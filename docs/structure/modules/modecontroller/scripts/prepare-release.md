@@ -11,8 +11,8 @@ description:
   en: >
       Assemble what a Release needs: verify the built artefacts, regenerate the assets bundle, list exactly which two files to upload and print the gh command — deliberately stopping short of uploading.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.230Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.506Z"
 fingerprint: 88c3a496134aaeab56f27cddad286cab9309ec32357b0d992c20ab0684162fd7
 source:
   - path: "scripts/prepare_release.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Build the hint word table the panel uses to describe options, by mining real mod inis for variable naming patterns and keeping only the words that actually helped.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.229Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.504Z"
 fingerprint: c75127f94ddfa4c30e7c283486d0badadbc1cbb6df8c822380b581218fbf2540
 source:
   - path: "scripts/gen_hotkey_hints.py"

@@ -11,19 +11,19 @@ description:
   en: >
       The mod-side checks: are the selected mods actually staged, is anything in the staging tree damaged (older versions deleted shader-assembly endif), do staged mods overwrite each other's resources, is the controller mod and its panel data present and consistent.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.223Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.498Z"
 fingerprint: 01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51
 source:
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4792
-    end_line: 8176
+    line: 4822
+    end_line: 8236
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4986
-    end_line: 8349
+    line: 5016
+    end_line: 8409
   - path: "endfieldmodcontroller/initialize.py"
-    line: 5063
-    end_line: 8382
+    line: 5093
+    end_line: 8442
 apis:
   - protocol: rpc
     path: "staging"

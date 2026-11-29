@@ -11,8 +11,8 @@ description:
   en: >
       EndfieldJiggle (touch-deformation mod) is now a plain assist mod in the library: auto-installed and pre-selected, staged into EFMI\Mods by the normal launch flow. Also carries content-level integrity checks and local re-pack repair.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.206Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.479Z"
 fingerprint: c1a8c8e5faa0b0a8a0f7ca2aa203fa83742783950f0fc6b8ed1ee2a08d2b178a
 source:
   - path: "endfieldmodcontroller/efmi_jiggle.py"

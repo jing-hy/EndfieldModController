@@ -11,8 +11,8 @@ description:
   en: >
       Replace the running program with a newer one: check the release, rank and pick the right exe asset, download and sanity-check it, then apply by writing a helper batch script that waits for us to exit — the single most fragile operation in the program.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.228Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.503Z"
 fingerprint: a5ee41bb8663952a70284b22e889b1cc5bea505af97b375394233e6d757920fd
 source:
   - path: "endfieldmodcontroller/selfupdate.py"

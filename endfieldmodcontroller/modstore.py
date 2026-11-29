@@ -320,7 +320,12 @@ def chinese_character(name: str) -> str:
     if not zh:
         return str(name)
     if suffix in ("F", "M"):
-        zh = f"{zh}（{'女' if suffix == 'F' else '男'}）"
+        gender = "女" if suffix == "F" else "男"
+        # 表里已经把管理员拆成「男管理员 / 女管理员」两个角色 ⇒ 按香蕉网的 (F)/(M) 定，
+        # 不要再拼一遍性别。2026-11-29 现场：卡片显示「男管理员（女）」—— 裸
+        # `endministrator` 当时在别名表里男女各一条，`_character_table()` 的 setdefault
+        # 取到了男的那条（core 侧已修成唯一归属，这里再按后缀把它纠正回正确的性别）。
+        zh = f"{gender}管理员" if zh in ("男管理员", "女管理员") else f"{zh}（{gender}）"
     return zh
 
 

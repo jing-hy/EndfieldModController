@@ -30,10 +30,10 @@ const isLite = computed(() => ((store.state && store.state.edition) || "full") =
 
     <Card v-else :title="t('轻量版：只保留换装与插件')">
       <ul class="list-disc pl-5 space-y-1.5 text-sm leading-6">
-        <li><b>{{ t("轻量版不含 ReShade") }}</b>{{ t("：不下载、不安装、不注入 ReShade / DLSS5 / 第一人称 / 统一面板，相关开关与路径都不出现在界面上。") }}</li>
+        <li><b>{{ t("轻量版不含 ReShade") }}</b>{{ t("：不下载、不安装、不注入 ReShade / DLSS5 / 第一人称，相关开关与路径都不出现在界面上；统一面板仍可用（外部覆盖层）。") }}</li>
         <li>{{ t("游戏目录里已有的 ReShade 残留会在每次启动时被移走（只移动、有备份、可还原）；XXMI 注入库也只保留 EFMI 的服装 Mod loader。") }}</li>
         <li>{{ t("服装 Mod（XXMI / EFMI）、乳摇（ShakingBreastManager）、Endfield Poser 与完整版完全一致。") }}</li>
-        <li>{{ t("想用 DLSS5 / 第一人称 / 统一面板，换回完整版的 exe 即可 —— 数据根与配置共用，设置原样保留。") }}</li>
+        <li>{{ t("想用 DLSS5 / 第一人称，换回完整版的 exe 即可 —— 数据根与配置共用，设置原样保留。") }}</li>
       </ul>
     </Card>
 

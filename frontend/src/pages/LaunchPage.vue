@@ -113,8 +113,11 @@ async function hotReload() {
 //   防护开的时候一起锁**」）：面板就装在 ReShade 里，总闸的世界里根本没有面板 ⇒
 //   锁掉 Mod 原键却没有替代入口 = 把用户的换装入口直接拿走。
 //   前端这道只是"别让他白点"，后端 `set_hotkey_takeover` 会**再拒一次**。
+// 2026-11-29：`hotkey_takeover`（Mod 快捷键锁定）与 `panel_enabled`（统一面板）**已移出**——
+// 这两件事都不再由 ReShade 负责（用户原话：「全量中 reshade 不应该在组织统一管理器和 mod 锁定」
+// 「lite 版里也要统一面板和 mod 锁定的选项」）。面板搬到了外部覆盖层，锁键也不再依赖 ReShade 底座。
 const RESHADE_DEPENDENT = ["minimal_injection", "dlss5_addon_enabled",
-                           "firstperson_addon_enabled", "hotkey_takeover"];
+                           "firstperson_addon_enabled"];
 
 // 轻量版不含 ReShade：总闸与 4 个依赖它的开关都不显示（后端同样门控，这里只是不让人点空气）。
 const RESHADE_ONLY_SWITCHES = new Set(["reshade_disabled", ...RESHADE_DEPENDENT]);
@@ -127,22 +130,11 @@ const SWITCHES = [
     // ⚠️ 这里是**纯文本**插值（`{{ swText(sw) }}`，不解析 markdown）——写 `**加粗**`
     //    会原样显示成星号（2026-10-10 用户：「那里的 `**` 会直接显示」）。所以别用标记语法。
     desc: "阻止所有 ReShade 注入，能大幅提升账号安全性（风险不为零）；开启后会把已有的"
-      + " ReShade 注入清理出终末地（可还原）。代价是 DLSS5 神经渲染、第一人称视角、"
-      + "统一管理器面板都不可用。",
+      + " ReShade 注入清理出终末地（可还原）。代价是 DLSS5 神经渲染、第一人称视角都不可用"
+      + "（统一面板与 Mod 快捷键锁定与 ReShade 无关，不受这个总闸影响）。",
     apply: (v) => call("set_reshade_disabled", v) },
-  // ★ 统一管理器（2026-10-06 用户定名与语义：「那个开关就要叫统一管理器，不要讲那么多，
-  //   默认开，如果这个不开，锁快捷键强制关，如果开锁快捷键，这个强制开」）。
-  { k: "minimal_injection", name: "统一管理器", desc: "注入 ReShade 与统一管理器面板",
-    apply: (v) => call("set_minimal_injection", v),
-    locked: () => reshadeLocked("minimal_injection"),
-    lockReason: () => RESHADE_LOCK_REASON },
-  // ★ **紧跟统一管理器**（2026-10-13 用户要求：「mod 快捷键锁定放到聚合面板开关下面」）——
-  //   这两个本来就是一体的：面板是锁键的前提（面板不开 ⇒ 锁键会被强制关）。
-  { k: "hotkey_takeover", name: "Mod 快捷键锁定", desc: "把 Mod 自带快捷键锁成内部键，避免 Mod 之间抢键",
-    apply: (v) => call("set_hotkey_takeover", v),
-    // 总闸开着时锁键没有意义（没有面板可点）⇒ 与上面几个一样灰掉、点不动。
-    locked: () => reshadeLocked("hotkey_takeover"),
-    lockReason: () => RESHADE_LOCK_REASON },
+  // ★ 2026-11-29 用户要求「调整一下注入开关顺序，第一人称和 dlss5 挪到上面」：
+  //   这两个是**注入类**开关，排在总闸之后最上面；面板/锁键等非注入项往下挪。
   { k: "dlss5_addon_enabled", name: "DLSS5 神经渲染", desc: "把游戏自身的 DLSS 输出替换成 DLSS5 神经渲染",
     apply: (v) => call("set_component_addon", "dlss5", v),
     locked: () => reshadeLocked("dlss5_addon_enabled"),
@@ -151,6 +143,16 @@ const SWITCHES = [
     apply: (v) => call("set_component_addon", "firstperson", v),
     locked: () => reshadeLocked("firstperson_addon_enabled"),
     lockReason: () => RESHADE_LOCK_REASON },
+  // ★ 统一面板 + Mod 快捷键锁定（2026-11-29 用户要求：这两件事**不再由 ReShade 负责**，
+  //   而且**轻量版也要有**）。面板 = 管理器自己的外部覆盖层浮窗（游戏内按热键呼出）；
+  //   锁键 = 把 Mod 自带键改写成内部键避免互抢，替代入口就是这块面板。
+  //   两者都不依赖 ReShade ⇒ 不受上面的总闸管制，Lite 下同样显示。
+  { k: "panel_enabled", name: "统一面板",
+    desc: "游戏内浮窗：按热键呼出，点一下就切 Mod 档位（不依赖 ReShade；改了要重启管理器生效）",
+    apply: (v) => call("set_panel_enabled", v) },
+  { k: "hotkey_takeover", name: "Mod 快捷键锁定",
+    desc: "把 Mod 自带快捷键锁成内部键，避免多个 Mod 抢同一个键；操作改到统一面板",
+    apply: (v) => call("set_hotkey_takeover", v) },
   { k: "efmi_injection", name: "皮肤 Mod", desc: "EFMI 服装 Mod 注入（关掉后不加载任何皮肤）" },
   { k: "secondary_motion_injection", name: "ShakingBreastManager", desc: "乳摇物理效果",
     // 拨动即装卸（不止写配置）：开启走 `secondary_motion_install`（装 proxy + plugin\sbm.dll
@@ -168,7 +170,8 @@ const SWITCHES = [
     } },
 ];
 
-// 实际渲染的开关：轻量版去掉总闸与 4 个依赖 ReShade 的项（顺序与 SWITCHES 一致）。
+// 实际渲染的开关：轻量版只去掉「ReShade 那一组」（总闸 + DLSS5 + 第一人称）。
+// 统一面板、Mod 快捷键锁定、皮肤 Mod、乳摇、摆姿**两版都显示**。
 const visibleSwitches = computed(() => (
   isLite.value ? SWITCHES.filter((sw) => !RESHADE_ONLY_SWITCHES.has(sw.k)) : SWITCHES
 ));

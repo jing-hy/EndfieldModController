@@ -11,13 +11,13 @@ description:
   en: >
       Settings page (Vue): six groups, top action row, runtime status and a detail probe panel.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.239Z"
-fingerprint: 40bc83262de532c54190689364014941854bf106ff5ca14d4a9584f794c6dd2f
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.516Z"
+fingerprint: 4f03c0bba6a6654161e48046b819d8a5a0bd4136195d071d580cff9b6b766ad1
 source:
   - path: "frontend/src/pages/SettingsPage.vue"
     line: 2
-    end_line: 2664
+    end_line: 2660
 apis:
   - protocol: rpc
     path: "web.refreshFromState"

@@ -42,10 +42,11 @@ ROOT = Path(__file__).resolve().parents[1]
 LAUNCH_PAGE = ROOT / "frontend" / "src" / "pages" / "LaunchPage.vue"
 
 DEPENDENT = ("minimal_injection", "dlss5_addon_enabled",
-             "firstperson_addon_enabled", "hotkey_takeover")
+             "firstperson_addon_enabled")
 
-#: 「关掉时」在 `set_reshade_disabled` 返回里出现的标签（与四个依赖开关一一对应）。
-DEPENDENT_LABELS = {"统一管理器", "DLSS5 神经渲染", "第一人称视角", "Mod 快捷键锁定"}
+#: 「关掉时」在 `set_reshade_disabled` 返回里出现的标签（与依赖开关一一对应）。
+#  2026-11-29：`hotkey_takeover` 已移出 —— 锁键与 ReShade 无关，总闸不再碰它。
+DEPENDENT_LABELS = {"统一管理器", "DLSS5 神经渲染", "第一人称视角"}
 
 #: 假的 ReShade 载荷（内容里有 `ReShade` 字样 ⇒ 判据会认它是第三方注入物）。
 RESHADE_PAYLOAD = b"MZ" + b"\x00" * 64 + b"ReShade\x00crosire"
@@ -135,12 +136,22 @@ def test_dependent_switches_are_rejected_while_master_is_on(env):
 
     for call_it in (lambda: env.inst.set_minimal_injection(True),
                     lambda: env.inst.set_component_addon("dlss5", True),
-                    lambda: env.inst.set_component_addon("firstperson", True),
-                    lambda: env.inst.set_hotkey_takeover(True)):
+                    lambda: env.inst.set_component_addon("firstperson", True)):
         result = call_it()
         assert result["ok"] is False, result
         assert result.get("rejected") == "reshade_disabled", result
         assert "禁用所有 ReShade 注入" in result["message"]
+
+
+def test_hotkey_lock_is_not_blocked_by_the_master_switch(env):
+    """2026-11-29：锁键与 ReShade 解绑 —— 总闸开着也不该拒它（它不往游戏目录写东西）。"""
+    env.config.reshade_disabled = True
+    env.config.hotkey_takeover = False
+
+    result = env.inst.set_hotkey_takeover(True)
+
+    assert result.get("rejected") != "reshade_disabled"
+    assert env.config.hotkey_takeover is True
 
 
 def test_rejected_switch_does_not_write_config(env):
@@ -153,12 +164,11 @@ def test_rejected_switch_does_not_write_config(env):
     assert env.config.dlss5_addon_enabled is False
 
 
-def test_locking_hotkeys_cannot_sneak_the_panel_open(env):
-    """★ 用户实测报的 bug（原话：「**现在如果开锁快捷键，就算开了防 reshade 注入，
-    统一面板的开关也会开**」）。
+def test_locking_hotkeys_never_touches_the_reshade_panel(env):
+    """锁键不再和「统一管理器」联动（2026-11-29 解绑）。
 
-    根因是 `set_hotkey_takeover` 无条件把 `minimal_injection` 置 True，绕过了总闸闸门。
-    这里同时钉住"被拒"和"一个字都没改"。
+    旧实现开锁键会无条件把 `minimal_injection` 置 True（用户当年报过"就算开了防 ReShade
+    注入，面板开关也会被带开"）；解绑后锁键既不带开面板，也不被总闸拒。
     """
     env.config.reshade_disabled = True
     env.config.hotkey_takeover = False
@@ -166,22 +176,22 @@ def test_locking_hotkeys_cannot_sneak_the_panel_open(env):
 
     result = env.inst.set_hotkey_takeover(True)
 
-    assert result["ok"] is False and result.get("rejected") == "reshade_disabled"
-    assert env.config.hotkey_takeover is False, "被拒就不该锁键"
-    assert env.config.minimal_injection is False, "更不该把被禁用的统一管理器带开"
+    assert env.config.hotkey_takeover is True
+    assert env.config.minimal_injection is False, "锁键不该再把统一管理器带开"
+    assert result.get("rejected") != "reshade_disabled"
 
 
-def test_locking_hotkeys_still_force_opens_the_panel_without_the_master(env):
-    """总闸关着时，2026-10-06 的既定语义不变：开锁键 ⇒ 统一管理器强制开。"""
+def test_locking_hotkeys_keeps_minimal_injection_untouched(env):
+    """总闸关着时也一样：开锁键只改锁键，不动「统一管理器」。"""
     env.config.reshade_disabled = False
     env.config.minimal_injection = False
     env.config.hotkey_takeover = False
 
     result = env.inst.set_hotkey_takeover(True)
 
-    assert result["ok"] is not False, result
+    assert result["ok"] is True
     assert env.config.hotkey_takeover is True
-    assert env.config.minimal_injection is True, "面板是锁键的前提，必须一起开"
+    assert env.config.minimal_injection is False
 
 
 # ---------------------------------------------------------------------------
@@ -200,13 +210,8 @@ def test_enabling_master_switch_closes_the_dependents(env):
     assert set(result["closed"]) == DEPENDENT_LABELS
 
 
-def test_enabling_master_switch_still_closes_hotkey_lock_alone(env):
-    """★ 统一管理器**本来就是关的**时，锁键也要被关掉。
-
-    这条是 2026-10-13 补的：`set_reshade_disabled` 里那个循环对"本来就是 False"的项会
-    `continue`，而"关锁键"那句正写在 `apply_minimal_injection()` 里面 ⇒ 不单独补一次，
-    锁键就会残留成"开着、却没有面板"。
-    """
+def test_master_switch_leaves_hotkey_lock_alone(env):
+    """2026-11-29：总闸不再顺手关锁键（锁键与 ReShade 无关）。"""
     env.config.minimal_injection = False
     env.config.dlss5_addon_enabled = False
     env.config.firstperson_addon_enabled = False
@@ -214,8 +219,8 @@ def test_enabling_master_switch_still_closes_hotkey_lock_alone(env):
 
     result = env.inst.set_reshade_disabled(True)
 
-    assert env.config.hotkey_takeover is False, "总闸开着时锁键必须一起关"
-    assert "Mod 快捷键锁定" in result["closed"]
+    assert env.config.hotkey_takeover is True, "总闸不该碰锁键"
+    assert "Mod 快捷键锁定" not in (result.get("closed") or [])
 
 
 def test_disabling_master_switch_does_not_turn_anything_back_on(env):
@@ -282,15 +287,24 @@ def test_frontend_master_switch_is_the_first_one():
     text = LAUNCH_PAGE.read_text(encoding="utf-8")
     first = text.index('k: "reshade_disabled"')
 
-    for other in (*DEPENDENT, "efmi_injection", "secondary_motion_injection", "poser_injection"):
+    # 2026-11-29：`minimal_injection` 已从界面摘掉（面板改外部覆盖层），总闸后面接的是
+    # 「统一面板 / Mod 快捷键锁定 / DLSS5 / 第一人称」，它们都不该排到总闸前面。
+    for other in ("panel_enabled", "hotkey_takeover", "dlss5_addon_enabled",
+                  "firstperson_addon_enabled", "efmi_injection",
+                  "secondary_motion_injection", "poser_injection"):
         assert text.index(f'k: "{other}"') > first, f"{other} 不该排在总闸前面"
 
 
 def test_frontend_locks_the_dependents_while_master_is_on():
     text = LAUNCH_PAGE.read_text(encoding="utf-8")
 
-    for key in DEPENDENT:
+    # 真正还依赖 ReShade 的只有这两个插件开关（统一管理器已从界面摘掉）。
+    for key in ("dlss5_addon_enabled", "firstperson_addon_enabled"):
         assert f'reshadeLocked("{key}")' in text, f"{key} 没挂上总闸的锁"
+    # 2026-11-29：锁键与 ReShade 解绑 ⇒ 不该再被总闸灰掉。
+    assert 'locked: () => reshadeLocked("hotkey_takeover")' not in text, (
+        "锁键已与 ReShade 解绑，不该再受总闸管制"
+    )
     assert "emphasis" in text, "总闸要标记成'明显一点'的那一行"
 
 
@@ -299,24 +313,29 @@ def test_frontend_copy_names_every_affected_feature():
     text = LAUNCH_PAGE.read_text(encoding="utf-8")
 
     for probe in ("禁用所有 ReShade 注入", "阻止所有 ReShade 注入", "DLSS5 神经渲染",
-                  "第一人称视角", "统一管理器面板",
+                  "第一人称视角", "统一面板与 Mod 快捷键锁定与 ReShade 无关",
                   "大幅提升账号安全性", "风险不为零"):
         assert probe in text, f"文案缺「{probe}」"
 
 
-def test_frontend_hotkey_lock_sits_right_under_the_panel_switch():
-    """用户 2026-10-13：「**mod 快捷键锁定放到聚合面板开关下面**」。
+def test_frontend_panel_and_lock_sit_together_and_ship_in_both_editions():
+    """2026-11-29：「统一面板」与「Mod 快捷键锁定」相邻，而且**两版都有**。
 
-    两者本来是一体的（面板不开 ⇒ 锁键会被强制关），排在隔壁一眼就能看懂联动。
+    用户要求：「全量中 reshade 不应该在组织统一管理器和 mod 锁定」＋「lite 版里也要统一面板
+    和 mod 锁定的选项」⇒ 这两项必须在 ReShade 依赖名单之外，轻量版也不能被过滤掉。
     """
     text = LAUNCH_PAGE.read_text(encoding="utf-8")
-    panel = text.index('k: "minimal_injection"')
+    panel = text.index('k: "panel_enabled"')
     lock = text.index('k: "hotkey_takeover"')
-    others = [text.index(f'k: "{key}"') for key in
-              ("dlss5_addon_enabled", "firstperson_addon_enabled", "efmi_injection")]
+    # 2026-11-29：DLSS5 / 第一人称被用户要求挪到最上面（注入类优先），
+    # 所以这里只断言"面板与锁键仍相邻、且其后紧跟皮肤 Mod"。
+    after = text.index('k: "efmi_injection"')
 
-    assert lock > panel, "锁键要排在统一管理器之后"
-    assert all(lock < pos for pos in others), "锁键要**紧接着**统一管理器，别被别的开关隔开"
+    assert lock > panel, "锁键要排在统一面板之后"
+    assert after > lock, "锁键要紧接着统一面板，别被别的开关隔开"
+    dependents_block = text[text.index("const RESHADE_DEPENDENT"):][:240]
+    assert "panel_enabled" not in dependents_block
+    assert "hotkey_takeover" not in dependents_block
 
 
 # ---------------------------------------------------------------------------

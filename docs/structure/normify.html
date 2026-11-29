@@ -164,13 +164,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-11-28T16:51:11.551Z",
+    "compiled_at": "2026-11-29T09:24:24.824Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 181,
-      "leaf_count": 162,
-      "api_count": 413,
-      "dep_count": 89,
+      "module_count": 184,
+      "leaf_count": 165,
+      "api_count": 421,
+      "dep_count": 93,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
       "layout_count": 19,
@@ -202,9 +202,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 180,
+        "descendant_count": 183,
         "own_api_count": 0,
-        "inherited_api_count": 413,
+        "inherited_api_count": 421,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -236,8 +236,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "reshade_addon/src/vkey_inject.h"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.977Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.461Z",
       "fingerprint": "67534b502098f6b0064275c1deba775e973a1ba23cd51ad75fe36099770c8ceb",
       "deps": [
         {
@@ -274,8 +274,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "en": "Panel UI & Action List"
       },
       "description": {
-        "zh": "面板本体：加载 `actions.tsv`（`hint` / `key_label` / `char_group` / `condition`）、按 **角色 → Mod** 分栏、**每一项画成一个按钮**（点一下 = **按一次这个 Mod 自己的那个键**，由 Mod 自己的逻辑切档；没有开关也没有滑块），走进程内按键注入发出去。顶部显示“注入 OK · EFMI 命中 N · 面板已发 M 次”。另外保留了（但不再调用）“F13..F24 内部通道”的序列发送器 —— 那条实测改不动 Mod 变量。\n",
-        "en": "The panel itself: loads `actions.tsv` (`hint` / `key_label` / `char_group` / `condition`), groups by **character → mod**, draws **every entry as a button** (one click = press that mod's own key, which cycles its own logic; no toggles, no sliders), and sends it through the in-process key injection. Shows the \"injection OK · EFMI hits N · sent M\" line. Keeps (but no longer calls) the F13..F24 internal sequencer, which could not change mod variables.\n"
+        "zh": "面板本体：加载 `actions.tsv`、按角色到 Mod 分栏、每一项画成一个按钮（点一下 = 按一次该 Mod 自己的原键，由 Mod 自己的逻辑切档），走进程内按键注入发出去；顶部显示注入/命中/发送计数。另外保留了但不再调用的 F13..F24 内部通道（实测改不动 Mod 变量）。 ⚠️ 2026-11-29 起统一面板默认由外部覆盖层承载（`backend.shell.overlay-host`），本 addon 仅在 `panel_backend=\"reshade\"` 回退时部署。\n",
+        "en": "Panel body: loads `actions.tsv`, groups by character then mod, draws every entry as a button (one click = press that mod own key), sent through in-process key injection; shows the injection / hits / sent line. Keeps the F13..F24 sequencer but no longer calls it. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend=\"reshade\"`.\n"
       },
       "source": [
         {
@@ -284,8 +284,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 2176
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.977Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.461Z",
       "fingerprint": "7e4bf6c06c90452fe5ed8659515576ff632a5e9b16c977dad375db10648d06ec",
       "apis": [
         {
@@ -375,8 +375,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 71
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.978Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.461Z",
       "fingerprint": "f6f8d9f16107b70d3bae4d76b9ea6b1409c6257c67334e635ab6b182c9c32010",
       "apis": [
         {
@@ -432,8 +432,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1307
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.978Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.462Z",
       "fingerprint": "b7c3308d6a7510637f261d0e9693ae965d386f84980c8a17315fbee8fb1f74ce",
       "apis": [
         {
@@ -512,13 +512,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.994Z",
-      "fingerprint": "5c7c2279db67968b7f3d9f6c848f6275338b2480d66693aed5c48815cb55c107",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.482Z",
+      "fingerprint": "525ef70a60964f4e0e6b0dd4f7c23ff93aac05a775b0151c8b9521cdc70a0492",
       "aggregate": {
-        "descendant_count": 118,
+        "descendant_count": 120,
         "own_api_count": 0,
-        "inherited_api_count": 339,
+        "inherited_api_count": 345,
         "dep_out": 0,
         "dep_in": 1
       }
@@ -545,8 +545,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/activation.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.978Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.462Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "deps": [
         {
@@ -597,8 +597,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1295
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.978Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.462Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -643,8 +643,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 665
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.978Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.462Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -714,8 +714,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 403
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.978Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.463Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -785,8 +785,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 522
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.979Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.463Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -856,8 +856,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1549
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.979Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.464Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -939,9 +939,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.981Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.466Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "aggregate": {
         "descendant_count": 14,
         "own_api_count": 0,
@@ -971,23 +971,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3518,
-          "end_line": 8671
+          "line": 3573,
+          "end_line": 8999
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3698,
-          "end_line": 12541
+          "line": 3753,
+          "end_line": 12869
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10053,
-          "end_line": 17534
+          "line": 10217,
+          "end_line": 17862
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.979Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.464Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1076,8 +1076,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 8594,
-          "end_line": 16463
+          "line": 8758,
+          "end_line": 16791
         },
         {
           "path": "endfieldmodcontroller/moddl.py",
@@ -1085,9 +1085,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1458
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.980Z",
-      "fingerprint": "6dd9aaea8aed0e5270769d6a9ce4555077c648a9a4afaa73c596038bb2a9edbd",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.465Z",
+      "fingerprint": "422ad3921f3d9ca0976e67de65b342df94d1fb37e298e6dcb4928072fb3e0eba",
       "apis": [
         {
           "protocol": "rpc",
@@ -1157,13 +1157,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 9287,
-          "end_line": 17154
+          "line": 9451,
+          "end_line": 17482
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.980Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.465Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1251,18 +1251,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4630,
-          "end_line": 13288
+          "line": 4685,
+          "end_line": 13616
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10128,
-          "end_line": 17621
+          "line": 10292,
+          "end_line": 17949
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.981Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.466Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1359,23 +1359,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3434,
-          "end_line": 8624
+          "line": 3489,
+          "end_line": 8952
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4513,
-          "end_line": 13312
+          "line": 4568,
+          "end_line": 13640
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 6249,
-          "end_line": 17007
+          "line": 6310,
+          "end_line": 17335
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.982Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.467Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1472,23 +1472,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 872,
-          "end_line": 4675
+          "line": 930,
+          "end_line": 4791
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4393,
-          "end_line": 12722
+          "line": 4448,
+          "end_line": 13050
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10309,
-          "end_line": 17716
+          "line": 10473,
+          "end_line": 18044
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.982Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.467Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1567,23 +1567,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4497,
-          "end_line": 12890
+          "line": 4552,
+          "end_line": 13218
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 5285,
-          "end_line": 14014
+          "line": 5346,
+          "end_line": 14342
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10234,
-          "end_line": 17659
+          "line": 10398,
+          "end_line": 17987
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.982Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.468Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1662,18 +1662,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3377,
-          "end_line": 8412
+          "line": 3432,
+          "end_line": 8740
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 5300,
-          "end_line": 17260
+          "line": 5361,
+          "end_line": 17588
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.983Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.468Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1759,13 +1759,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4946,
-          "end_line": 13758
+          "line": 5007,
+          "end_line": 14086
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.983Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.469Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1853,13 +1853,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 1399,
-          "end_line": 5696
+          "line": 1443,
+          "end_line": 5818
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.983Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.469Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -1965,23 +1965,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 474,
-          "end_line": 4049
+          "line": 532,
+          "end_line": 4159
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3275,
-          "end_line": 8057
+          "line": 3330,
+          "end_line": 8385
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4604,
-          "end_line": 13127
+          "line": 4659,
+          "end_line": 13455
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.984Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.470Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -2086,18 +2086,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 415,
-          "end_line": 881
+          "line": 473,
+          "end_line": 988
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3059,
-          "end_line": 8039
+          "line": 3114,
+          "end_line": 8367
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.984Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.470Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -2168,9 +2168,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.985Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.471Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -2348,18 +2348,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3117,
-          "end_line": 7074
+          "line": 3172,
+          "end_line": 7402
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 9956,
-          "end_line": 17440
+          "line": 10120,
+          "end_line": 17768
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.985Z",
-      "fingerprint": "1b7ec7d51ca05e96c185c5dc96dd06789596407dc57c436b6c8353238ab5882d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.471Z",
+      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
       "apis": [
         {
           "protocol": "rpc",
@@ -2455,8 +2455,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/runtime_assets.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.987Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.473Z",
       "fingerprint": "a50333d9d987eaa35d4db5d326fc5a35b97a7e2fe28d37d2b0515c9756dfce7f",
       "aggregate": {
         "descendant_count": 9,
@@ -2495,8 +2495,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 2024
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.985Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.471Z",
       "fingerprint": "51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75",
       "apis": [
         {
@@ -2564,8 +2564,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 2790
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.986Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.472Z",
       "fingerprint": "51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75",
       "apis": [
         {
@@ -2649,8 +2649,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 3072
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.986Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.472Z",
       "fingerprint": "935962854b6181a1a652c3cce8e57f384d9d7782a4afe2a8aadc594a4cfbcde4",
       "apis": [
         {
@@ -2714,8 +2714,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1129
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.986Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.472Z",
       "fingerprint": "3b1c1d35581af4754ca3dae5406b46a90f17d7f7f7561cd284b8d34068ee7681",
       "apis": [
         {
@@ -2799,8 +2799,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 838
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.987Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.472Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -2884,8 +2884,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 5568
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.987Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.472Z",
       "fingerprint": "c63cde136dd2cd94f7d36b907bb4e98fac91b7bfbe407dd9e1067b93ae244ae3",
       "apis": [
         {
@@ -2958,8 +2958,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 520
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.987Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.473Z",
       "fingerprint": "87441ca526e5dfe7263b1f857d9facb82c61fba76d519994d0dda806e90c7903",
       "apis": [
         {
@@ -3027,8 +3027,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1034
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.988Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.473Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -3112,8 +3112,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1082
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.988Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.473Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -3180,9 +3180,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/version.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.989Z",
-      "fingerprint": "4c2a595285976830f70c299339354b18a290b0b74c49ba47e5736b2fa8712a9b",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.475Z",
+      "fingerprint": "463bfab382839ca28b69a6b3dd0841c1f726c8027391cbab50d2ac4d34aeef40",
       "aggregate": {
         "descendant_count": 6,
         "own_api_count": 0,
@@ -3218,13 +3218,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1326,
-          "end_line": 1860
+          "line": 1357,
+          "end_line": 1922
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.988Z",
-      "fingerprint": "adfbcf27300d0027eaf971941e9ee983647383047d33d0622bd15649c6f77c26",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.474Z",
+      "fingerprint": "841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9",
       "apis": [
         {
           "protocol": "rpc",
@@ -3291,18 +3291,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1415,
-          "end_line": 2264
+          "line": 1446,
+          "end_line": 2326
         },
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1501,
-          "end_line": 2438
+          "line": 1532,
+          "end_line": 2500
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.988Z",
-      "fingerprint": "adfbcf27300d0027eaf971941e9ee983647383047d33d0622bd15649c6f77c26",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.474Z",
+      "fingerprint": "841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9",
       "apis": [
         {
           "protocol": "rpc",
@@ -3377,8 +3377,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 264
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.988Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.474Z",
       "fingerprint": "dd591fefc72f435264c087efcfccc98596e219fdaadd21d69236b31d9c465bb3",
       "apis": [
         {
@@ -3438,8 +3438,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1160
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.989Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.475Z",
       "fingerprint": "a34bf8d397341b7c6b0db76ef902d7c0599848994427cb4f1a437aad9d2c79d8",
       "apis": [
         {
@@ -3504,17 +3504,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/config.py",
           "line": 334,
-          "end_line": 1749
+          "end_line": 1811
         },
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1389,
-          "end_line": 1886
+          "line": 1420,
+          "end_line": 1948
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.989Z",
-      "fingerprint": "adfbcf27300d0027eaf971941e9ee983647383047d33d0622bd15649c6f77c26",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.476Z",
+      "fingerprint": "841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9",
       "apis": [
         {
           "protocol": "rpc",
@@ -3576,9 +3576,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 200
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.989Z",
-      "fingerprint": "729183fd7539f81b5c857fe9e44bbf3b0887a07540b14f2df058cc59e76a42a7",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.476Z",
+      "fingerprint": "35becd075fc7bac37c92650aa39cd65a42788084d7b2c0b95c41fe23517c6512",
       "apis": [
         {
           "protocol": "rpc",
@@ -3630,8 +3630,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/ini_lint.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.990Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.477Z",
       "fingerprint": "dec860c273531e6490d1e080869610046a0c5b4304c17256e1d3fc54c9458989",
       "aggregate": {
         "descendant_count": 4,
@@ -3675,8 +3675,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 520
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.990Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.476Z",
       "fingerprint": "abb343d1fc6f44dd68d9c3132bb06024c8e5c265994679589a14ee542a6886dc",
       "apis": [
         {
@@ -3744,8 +3744,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 482
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.990Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.476Z",
       "fingerprint": "b1658757fe5e453d2c1e62d58ad68dfd13a79c319ddedbde2e2ab52fe60eed3c",
       "apis": [
         {
@@ -3813,8 +3813,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 582
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.990Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.477Z",
       "fingerprint": "d9c0db91e1e211b686c2623a3dd1e9629c69f738949cd878610793ea0bd19cb7",
       "apis": [
         {
@@ -3864,8 +3864,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 320
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.991Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.477Z",
       "fingerprint": "7004f655a9a1d82d89b47c2d1183b2db8ecd48030dc67e342f6aaa3704afaafe",
       "apis": [
         {
@@ -3935,9 +3935,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/secondary_motion.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.992Z",
-      "fingerprint": "5cace41b8b6892d7b3993e1bbaf9c5cf0cbf8615a2cb59e68bce9d9e9c2d431a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.479Z",
+      "fingerprint": "8dc36710cc1a42ab20dda06e219dd9311f55cfb4a485b3ecde1d70a0759d4db4",
       "aggregate": {
         "descendant_count": 11,
         "own_api_count": 0,
@@ -3972,12 +3972,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/game_clean.py",
           "line": 206,
-          "end_line": 866
+          "end_line": 880
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.991Z",
-      "fingerprint": "5aedaa3b106c994d9f2306613b8a3702ac42cdda2a5d935fbccf439f5a62c511",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.477Z",
+      "fingerprint": "e8f89396c3b55444dd30d4ba4db01672958f190c7f3e355ff70f6a4596415be4",
       "apis": [
         {
           "protocol": "rpc",
@@ -4027,17 +4027,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/game_clean.py",
           "line": 541,
-          "end_line": 1323
+          "end_line": 1337
         },
         {
           "path": "endfieldmodcontroller/game_clean.py",
           "line": 587,
-          "end_line": 2407
+          "end_line": 2421
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.991Z",
-      "fingerprint": "5aedaa3b106c994d9f2306613b8a3702ac42cdda2a5d935fbccf439f5a62c511",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.477Z",
+      "fingerprint": "e8f89396c3b55444dd30d4ba4db01672958f190c7f3e355ff70f6a4596415be4",
       "apis": [
         {
           "protocol": "rpc",
@@ -4106,23 +4106,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 807,
-          "end_line": 1551
+          "line": 816,
+          "end_line": 1569
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 933,
-          "end_line": 2041
+          "line": 942,
+          "end_line": 2059
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 2225,
-          "end_line": 3305
+          "line": 2234,
+          "end_line": 3323
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.991Z",
-      "fingerprint": "0349ed6888285bb3f99b53390aa868f8ad657a9499de5d67c34e63214c7c3653",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.478Z",
+      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
           "protocol": "rpc",
@@ -4189,8 +4189,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 192
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.991Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.478Z",
       "fingerprint": "b6cbec448155bcff8bec81042a89a2e3f4b10bcd33d3d3bd295314fed852276c",
       "apis": [
         {
@@ -4240,18 +4240,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 2071,
-          "end_line": 3305
+          "line": 2080,
+          "end_line": 3323
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 2231,
-          "end_line": 3554
+          "line": 2240,
+          "end_line": 3572
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.992Z",
-      "fingerprint": "0349ed6888285bb3f99b53390aa868f8ad657a9499de5d67c34e63214c7c3653",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.479Z",
+      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
           "protocol": "rpc",
@@ -4332,8 +4332,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1198
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.993Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.479Z",
       "fingerprint": "0444fe1f5d82dfe97261001ecc713afc87f4c5667a0f4e890ec59bd62aa53241",
       "apis": [
         {
@@ -4418,8 +4418,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 2871
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.992Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.479Z",
       "fingerprint": "c1a8c8e5faa0b0a8a0f7ca2aa203fa83742783950f0fc6b8ed1ee2a08d2b178a",
       "apis": [
         {
@@ -4510,8 +4510,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "en": "Controller Panel Deploy"
       },
       "description": {
-        "zh": "我们自己的游戏内面板：addon 二进制在哪、ReShade 实际会扫哪几个目录、面板到底能不能用、部署与清理面板、装它的中文字体，以及退役旧版面板残留。⚠️ 2026-10-02 起面板**不再锁 Mod 热键** —— 它改成直接发每个 Mod 自己的**原键**（见 `modecontroller.addon.vkey-inject`），所以 `panel_info.txt` 里的 `takeover` 现在只表示\"原键是否真被锁住\"、恒为 0（面板据此不再误报\"原键被锁、面板按键不会生效\"）。\n",
-        "en": "Our own in-game panel: where the add-on binary lives, which directories ReShade actually scans for add-ons, whether the panel can work at all, deploying / cleaning up the panel, installing its CJK font, retiring legacy copies. NOTE — since 2026-10-02 the panel no longer locks mod hotkeys: it sends each mod's **own original key** (see `modecontroller.addon.vkey-inject`), so `panel_info.txt`'s `takeover` field now means \"are the original keys really locked\" and stays 0.\n"
+        "zh": "我们自己的游戏内面板：addon 二进制在哪、ReShade 会扫哪几个目录、面板能不能用、部署与清理、中文字体、退役旧版残留。⚠️ 2026-10-02 起面板不再锁 Mod 热键（改为直接发原键，见 `modecontroller.addon.vkey-inject`），`panel_info.txt` 的 `takeover` 恒为 0。 ⚠️ 2026-11-29 起统一面板默认由外部覆盖层承载（`backend.shell.overlay-host`），本 addon 仅在 `panel_backend=\"reshade\"` 回退时部署。\n",
+        "en": "Our own in-game panel: where the add-on binary lives, which directories ReShade scans, whether it can work, deploy / cleanup, its CJK font, retiring legacy copies. NOTE 2026-10-02: the panel no longer locks mod hotkeys (it sends the original key; see `modecontroller.addon.vkey-inject`), so `takeover` stays 0. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend=\"reshade\"`.\n"
       },
       "source": [
         {
@@ -4522,12 +4522,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
           "line": 226,
-          "end_line": 1280
+          "end_line": 1298
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.993Z",
-      "fingerprint": "0349ed6888285bb3f99b53390aa868f8ad657a9499de5d67c34e63214c7c3653",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.480Z",
+      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
           "protocol": "rpc",
@@ -4599,8 +4599,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1148
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.993Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.480Z",
       "fingerprint": "1899de8184111c94304a12496d00a8ac1f69e5e027a905e086dc340ea0106ec8",
       "apis": [
         {
@@ -4668,18 +4668,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1139,
-          "end_line": 2354
+          "line": 1148,
+          "end_line": 2372
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 758,
-          "end_line": 1420
+          "line": 767,
+          "end_line": 1438
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1416,
-          "end_line": 2540
+          "line": 1425,
+          "end_line": 2558
         },
         {
           "path": "endfieldmodcontroller/reshade.py",
@@ -4687,9 +4687,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 235
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.994Z",
-      "fingerprint": "d827058e97015208517bea2cd8e8525a42a52e2a060e6bbfa1cf220a2459a8b0",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.480Z",
+      "fingerprint": "1493f5377c4906547314a72d677e5e7edadd6a6be330b032b695a0a9ade89543",
       "apis": [
         {
           "protocol": "rpc",
@@ -4758,23 +4758,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1340,
-          "end_line": 2587
+          "line": 1349,
+          "end_line": 2605
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1525,
-          "end_line": 2853
+          "line": 1534,
+          "end_line": 2871
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1749,
-          "end_line": 3033
+          "line": 1758,
+          "end_line": 3051
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.994Z",
-      "fingerprint": "0349ed6888285bb3f99b53390aa868f8ad657a9499de5d67c34e63214c7c3653",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.481Z",
+      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
           "protocol": "rpc",
@@ -4826,17 +4826,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "en": "One-Click Launch"
       },
       "description": {
-        "zh": "一键启动：收编手动放的 Mod、重做中转、维护 XXMI 注入库、改写 XXMI Launcher Config.json、确保签名密钥在位、补齐缺失依赖、清理残留进程、以无界面方式（--nogui --xxmi EFMI）直接拉起游戏，并在之后跟踪游戏进程。\n",
-        "en": "One-click launch: adopt manual mods, re-stage, maintain the XXMI injection library, rewrite XXMI Launcher Config.json, make sure the XXMI signing key exists, install missing dependencies, kill leftovers, start the game headlessly through XXMI (--nogui --xxmi EFMI), and track the game process afterwards.\n"
+        "zh": "一键启动：收编手动放的 Mod、重做中转、维护 XXMI 注入库、改写 XXMI Launcher Config.json、确保签名密钥在位、补齐缺失依赖、清理残留进程、拉起 XXMI Launcher（默认开窗口由用户点 Start，可用设置项改为 --nogui 直启），并在之后跟踪游戏进程。\n",
+        "en": "One-click launch: adopt manual mods, re-stage, maintain the XXMI injection library, rewrite XXMI Launcher Config.json, make sure the XXMI signing key exists, install missing dependencies, kill leftovers, start XXMI Launcher (window by default, with an opt-in --nogui mode), and track the game process afterwards.\n"
       },
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.997Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.484Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "deps": [
         {
           "kind": "call",
@@ -4881,13 +4881,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 2802,
-          "end_line": 6532
+          "line": 2854,
+          "end_line": 6644
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.995Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.482Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -4956,23 +4956,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4439,
-          "end_line": 7809
+          "line": 4495,
+          "end_line": 7921
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4776,
-          "end_line": 8090
+          "line": 4832,
+          "end_line": 8202
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4871,
-          "end_line": 8318
+          "line": 4927,
+          "end_line": 8430
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.995Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.483Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5050,23 +5050,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 651,
-          "end_line": 1204
+          "line": 708,
+          "end_line": 1318
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 1502,
-          "end_line": 5878
+          "line": 1559,
+          "end_line": 5990
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 2975,
-          "end_line": 6766
+          "line": 3032,
+          "end_line": 6878
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.995Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.483Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5151,18 +5151,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5117,
-          "end_line": 8481
+          "line": 5173,
+          "end_line": 8593
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5210,
-          "end_line": 8652
+          "line": 5266,
+          "end_line": 8764
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.996Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.483Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5225,23 +5225,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 742,
-          "end_line": 5818
+          "line": 799,
+          "end_line": 5930
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 2470,
-          "end_line": 6359
+          "line": 2527,
+          "end_line": 6471
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4685,
-          "end_line": 8024
+          "line": 4741,
+          "end_line": 8136
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.996Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.484Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5300,22 +5300,22 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 139,
-          "end_line": 1053
+          "end_line": 1167
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4011,
-          "end_line": 7735
+          "line": 4067,
+          "end_line": 7847
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4845,
-          "end_line": 8134
+          "line": 4901,
+          "end_line": 8246
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.996Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.484Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5373,18 +5373,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3162,
-          "end_line": 7118
+          "line": 3218,
+          "end_line": 7230
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3414,
-          "end_line": 7549
+          "line": 3470,
+          "end_line": 7661
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.997Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.485Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5458,18 +5458,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4407,
-          "end_line": 7767
+          "line": 4463,
+          "end_line": 7879
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5068,
-          "end_line": 8387
+          "line": 5124,
+          "end_line": 8499
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.997Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.485Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5519,13 +5519,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 1725,
-          "end_line": 6131
+          "line": 1782,
+          "end_line": 6243
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.997Z",
-      "fingerprint": "3157c48139c85ce9af179ef5b8b380ae1aade7329205bd4bf4ce61b20d5894a9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.486Z",
+      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
       "apis": [
         {
           "protocol": "rpc",
@@ -5577,9 +5577,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/core.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.999Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.488Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "deps": [
         {
           "kind": "reference",
@@ -5592,9 +5592,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         }
       ],
       "aggregate": {
-        "descendant_count": 13,
+        "descendant_count": 14,
         "own_api_count": 0,
-        "inherited_api_count": 40,
+        "inherited_api_count": 43,
         "dep_out": 1,
         "dep_in": 1
       }
@@ -5619,18 +5619,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1945,
-          "end_line": 4766
+          "line": 1978,
+          "end_line": 4832
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3537,
-          "end_line": 5296
+          "line": 3570,
+          "end_line": 5362
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.998Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.486Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -5667,7 +5667,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 3
       }
     },
     "modecontroller.backend.library.character": {
@@ -5690,13 +5690,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 658,
-          "end_line": 2032
+          "line": 675,
+          "end_line": 2098
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.998Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.486Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -5764,27 +5764,27 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/core.py",
           "line": 488,
-          "end_line": 734
+          "end_line": 800
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 592,
-          "end_line": 834
+          "line": 609,
+          "end_line": 900
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1085,
-          "end_line": 2032
+          "line": 1118,
+          "end_line": 2098
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1373,
-          "end_line": 2534
+          "line": 1406,
+          "end_line": 2600
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.998Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.486Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -5861,13 +5861,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3287,
-          "end_line": 5211
+          "line": 3320,
+          "end_line": 5277
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.998Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.487Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -5945,13 +5945,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3638,
-          "end_line": 5459
+          "line": 3671,
+          "end_line": 5525
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.998Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.487Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6009,13 +6009,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3187,
-          "end_line": 5051
+          "line": 3220,
+          "end_line": 5117
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.999Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.487Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6076,22 +6076,22 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/core.py",
           "line": 330,
-          "end_line": 658
+          "end_line": 692
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1930,
-          "end_line": 3917
+          "line": 1963,
+          "end_line": 3983
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 2776,
-          "end_line": 4816
+          "line": 2809,
+          "end_line": 4882
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.999Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.488Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6168,13 +6168,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 2830,
-          "end_line": 4966
+          "line": 2863,
+          "end_line": 5032
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.999Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.488Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6232,13 +6232,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3575,
-          "end_line": 5392
+          "line": 3608,
+          "end_line": 5458
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:56.999Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.488Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6267,6 +6267,83 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "dep_in": 0
       }
     },
+    "modecontroller.backend.library.panel-model": {
+      "uid": "7c41e0a2",
+      "id": "modecontroller.backend.library.panel-model",
+      "parent": "modecontroller.backend.library",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "panel",
+        "overlay",
+        "actions"
+      ],
+      "name": {
+        "zh": "面板动作模型",
+        "en": "Panel Action Model"
+      },
+      "description": {
+        "zh": "把 actions.json 的每个动作变成「可点的一颗按钮」并算下一档：cycle 取下一个候选值、toggle 取反，写进 d3dx_user.ini 后由调用方触发 F10 重载。这是外部面板为什么能改档位的全部依据——合成按键在终末地被吞（见 addon.vkey-inject），持久变量 + 重载是唯一官方入口。\n",
+        "en": "Turns each actions.json entry into one clickable item and computes its next option: cycle advances to the next candidate value, toggle flips it, writing into d3dx_user.ini while the caller triggers an F10 reload. This is the whole basis for an external panel being able to change options — synthetic input is swallowed in Endfield (see addon.vkey-inject), so persisted variables plus reload are the only official path.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/panel_model.py",
+          "line": 1,
+          "end_line": 340
+        }
+      ],
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.489Z",
+      "fingerprint": "fd942e9fea88181b729570260a1825d467ae390d82359f655bc3a4b357f4cafa",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "load_views",
+          "description": {
+            "zh": "读 actions.json 并给出可切换判定（不能切换的带人话原因）。\n",
+            "en": "Read actions.json and classify switchable vs unsupported with a human reason.\n"
+          },
+          "key": "rpc:load_views"
+        },
+        {
+          "protocol": "rpc",
+          "path": "apply_action",
+          "description": {
+            "zh": "把动作切到下一档：只改目标行，返回从什么到什么、是否需要重载。\n",
+            "en": "Advance one action: touch only the target lines, report from/to and whether a reload is needed.\n"
+          },
+          "key": "rpc:apply_action"
+        },
+        {
+          "protocol": "rpc",
+          "path": "group_views",
+          "description": {
+            "zh": "按角色到 Mod 分组，给面板两栏渲染。\n",
+            "en": "Group by character then mod for the two-pane overlay.\n"
+          },
+          "key": "rpc:group_views"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.library.user-vars",
+          "label": {
+            "zh": "写 d3dx_user.ini 的持久变量",
+            "en": "Writes d3dx_user.ini values"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 1
+      }
+    },
     "modecontroller.backend.library.prepare": {
       "uid": "b1d0a00d",
       "id": "modecontroller.backend.library.prepare",
@@ -6287,13 +6364,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3705,
-          "end_line": 5509
+          "line": 3738,
+          "end_line": 5575
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.000Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.489Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6353,18 +6430,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1077,
-          "end_line": 1961
+          "line": 1110,
+          "end_line": 2027
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1500,
-          "end_line": 3876
+          "line": 1533,
+          "end_line": 3942
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.000Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.489Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6442,13 +6519,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3457,
-          "end_line": 5329
+          "line": 3490,
+          "end_line": 5395
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.000Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.490Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6483,7 +6560,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 1
+        "dep_in": 2
       }
     },
     "modecontroller.backend.library.util": {
@@ -6510,9 +6587,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 492
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.000Z",
-      "fingerprint": "f08da56ae44508d278998f3738ddb9b81293ce8714052a77b63f367259d40c0d",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.490Z",
+      "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
           "protocol": "rpc",
@@ -6588,9 +6665,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/deviceinfo.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.004Z",
-      "fingerprint": "edf2feb65bfe8e8ecb6b1dd930f4d1bb89f78e6ed3b0316a9cea430a97365fcc",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.493Z",
+      "fingerprint": "f04a93620fe1ef49f01dc97a2dd8904a0d2a7de35347a038f882b09c7a34c3ff",
       "aggregate": {
         "descendant_count": 17,
         "own_api_count": 0,
@@ -6628,8 +6705,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 6286
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.001Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.490Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -6713,8 +6790,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 3546
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.001Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.491Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -6768,9 +6845,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 9802
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.002Z",
-      "fingerprint": "5c23b9ac6bdf6ca67f26bb131914af620c41542b2b0bf8b9994dc85ce52f7ff3",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.491Z",
+      "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
           "protocol": "rpc",
@@ -6822,8 +6899,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/desktop_root.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.002Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.491Z",
       "fingerprint": "e7bb2bcad4582accc6d9ed2caa3b12c4412e9a5b5b65f72ce5c781c9c007cffa",
       "apis": [
         {
@@ -6909,8 +6986,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 691
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.002Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.492Z",
       "fingerprint": "8af80a163504813dd8f1bea7970ee4403e31fce901e48b3fed0dd7366474cd31",
       "apis": [
         {
@@ -6978,9 +7055,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 10792
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.002Z",
-      "fingerprint": "5c23b9ac6bdf6ca67f26bb131914af620c41542b2b0bf8b9994dc85ce52f7ff3",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.492Z",
+      "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
           "protocol": "rpc",
@@ -7034,8 +7111,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 5666
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.003Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.492Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7086,17 +7163,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/filewatch.py",
           "line": 50,
-          "end_line": 463
+          "end_line": 529
         },
         {
           "path": "endfieldmodcontroller/filewatch.py",
-          "line": 528,
-          "end_line": 877
+          "line": 561,
+          "end_line": 943
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.003Z",
-      "fingerprint": "47b81c33e1050dd8a9f960ae828a2fab141dfa07387a3244e5e399ee5278c0fc",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.493Z",
+      "fingerprint": "75012be478331ecddfa426987a4925cc16a3d2ab309cd03f94b0d831e4e3ce81",
       "apis": [
         {
           "protocol": "rpc",
@@ -7159,8 +7236,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 306
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.004Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.494Z",
       "fingerprint": "28d125a528d7e121be8c628fec75c2c7e1d2dcbf5ddc32adba08886212791de2",
       "apis": [
         {
@@ -7226,8 +7303,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 392
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.004Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.494Z",
       "fingerprint": "9e43317f51b0c3362ad6458e8ed0a4b360518ae232ac45943eb2fb04fde2d757",
       "apis": [
         {
@@ -7291,9 +7368,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 10844
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.004Z",
-      "fingerprint": "5c23b9ac6bdf6ca67f26bb131914af620c41542b2b0bf8b9994dc85ce52f7ff3",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.494Z",
+      "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
           "protocol": "rpc",
@@ -7355,8 +7432,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 5186
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.004Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.494Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7457,9 +7534,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 9680
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.005Z",
-      "fingerprint": "5c23b9ac6bdf6ca67f26bb131914af620c41542b2b0bf8b9994dc85ce52f7ff3",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.495Z",
+      "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
           "protocol": "rpc",
@@ -7508,8 +7585,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 5831
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.005Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.495Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7554,8 +7631,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 302
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.005Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.496Z",
       "fingerprint": "99050db55888c707486326fd44636fd7f5c0892df1d0427df6700dffc471cd12",
       "apis": [
         {
@@ -7610,8 +7687,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "line": 121
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.005Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.496Z",
       "fingerprint": "72ac52554edf435758343dd0f700415261d4ea603fd09d2b67e8a1f9835fb5ed",
       "apis": [
         {
@@ -7697,8 +7774,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 6414
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.006Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.496Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7773,9 +7850,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/integrity.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.007Z",
-      "fingerprint": "a0e3b2e178c325f5530b2b7faf22a7d65d9a9f1abd4c078e3ed7bc2ac7306dcf",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.497Z",
+      "fingerprint": "b525df850a7155fd756d7568a0aa19eac50240edcbcee3e5cc971f215ab584d5",
       "deps": [
         {
           "kind": "call",
@@ -7829,13 +7906,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 5096,
-          "end_line": 8431
+          "line": 5126,
+          "end_line": 8491
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.006Z",
-      "fingerprint": "76b2f761d9ea49316814f86ba891173986a92c8dae86ee0749287163f8a88d4a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.496Z",
+      "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
           "protocol": "rpc",
@@ -7885,22 +7962,22 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/initialize.py",
           "line": 886,
-          "end_line": 3653
+          "end_line": 3713
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
           "line": 1450,
-          "end_line": 7463
+          "end_line": 7523
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4700,
-          "end_line": 8082
+          "line": 4730,
+          "end_line": 8142
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.006Z",
-      "fingerprint": "76b2f761d9ea49316814f86ba891173986a92c8dae86ee0749287163f8a88d4a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.497Z",
+      "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
           "protocol": "rpc",
@@ -7979,12 +8056,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/integrity.py",
           "line": 2,
-          "end_line": 1110
+          "end_line": 1148
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.007Z",
-      "fingerprint": "bf22c4530ef3c5869e619218b33ff486093edd77e0ed7cdd41e810e561240ca7",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.497Z",
+      "fingerprint": "fd05e88bc89ca0bed3de0589a24608f9a38f54739028111537c85aa0f48af282",
       "apis": [
         {
           "protocol": "rpc",
@@ -8035,23 +8112,23 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4792,
-          "end_line": 8176
+          "line": 4822,
+          "end_line": 8236
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4986,
-          "end_line": 8349
+          "line": 5016,
+          "end_line": 8409
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 5063,
-          "end_line": 8382
+          "line": 5093,
+          "end_line": 8442
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.007Z",
-      "fingerprint": "76b2f761d9ea49316814f86ba891173986a92c8dae86ee0749287163f8a88d4a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.498Z",
+      "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
           "protocol": "rpc",
@@ -8129,13 +8206,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 3730,
-          "end_line": 7304
+          "line": 3760,
+          "end_line": 7364
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.007Z",
-      "fingerprint": "76b2f761d9ea49316814f86ba891173986a92c8dae86ee0749287163f8a88d4a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.498Z",
+      "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
           "protocol": "rpc",
@@ -8184,13 +8261,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "source": [
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4888,
-          "end_line": 8274
+          "line": 4918,
+          "end_line": 8334
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.008Z",
-      "fingerprint": "76b2f761d9ea49316814f86ba891173986a92c8dae86ee0749287163f8a88d4a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.498Z",
+      "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
           "protocol": "rpc",
@@ -8255,18 +8332,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4140,
-          "end_line": 7988
+          "line": 4170,
+          "end_line": 8048
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4737,
-          "end_line": 8082
+          "line": 4767,
+          "end_line": 8142
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.008Z",
-      "fingerprint": "76b2f761d9ea49316814f86ba891173986a92c8dae86ee0749287163f8a88d4a",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.498Z",
+      "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
           "protocol": "rpc",
@@ -8342,9 +8419,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/cli.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.009Z",
-      "fingerprint": "348ac1ae7d9d0e51dd4ecc9298350391b2b4816a9f323f6027790c9e715be5e9",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.499Z",
+      "fingerprint": "4f73f6d9f01fd433121115835d1bfbc3d1afb4eebb0fb0e0ef0eccaf4082d67c",
       "deps": [
         {
           "kind": "call",
@@ -8357,9 +8434,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         }
       ],
       "aggregate": {
-        "descendant_count": 3,
+        "descendant_count": 4,
         "own_api_count": 0,
-        "inherited_api_count": 8,
+        "inherited_api_count": 11,
         "dep_out": 1,
         "dep_in": 0
       }
@@ -8388,8 +8465,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 62
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.008Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.499Z",
       "fingerprint": "465e23ad6dd5883b4049bd377cfa04797da6b6c70a17c7ecd5a672929fc6f74d",
       "apis": [
         {
@@ -8431,17 +8508,17 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "endfieldmodcontroller/app.py",
           "line": 2,
-          "end_line": 1857
+          "end_line": 2395
         },
         {
           "path": "endfieldmodcontroller/app.py",
-          "line": 1103,
-          "end_line": 1975
+          "line": 1372,
+          "end_line": 2513
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.009Z",
-      "fingerprint": "cd797dc8b0f9333ee7fa5fbb7080b5333067d75855b3f327eec0c443816eda81",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.499Z",
+      "fingerprint": "1cbe279a6fd25bbee6914bf4f564d4ba30209e7a6b481d5dc0a6c290632004ec",
       "apis": [
         {
           "protocol": "rpc",
@@ -8499,6 +8576,98 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "dep_in": 0
       }
     },
+    "modecontroller.backend.shell.overlay-host": {
+      "uid": "7c41e0a1",
+      "id": "modecontroller.backend.shell.overlay-host",
+      "parent": "modecontroller.backend.shell",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "panel",
+        "overlay",
+        "window",
+        "hotkey"
+      ],
+      "name": {
+        "zh": "游戏内覆盖层面板",
+        "en": "In-Game Overlay Panel"
+      },
+      "description": {
+        "zh": "统一面板的外部载体：一个透明置顶窗口（frameless / on_top / transparent / focus=False）+ 全局热键，显隐走 Win32，首次显示后把前台还给游戏；同一模块里给覆盖层挂一个精简 js_api（bootstrap / apply_action / reload / status / close），并把多次 F10 合并成一次。两版都用它，不依赖 ReShade。\n",
+        "en": "The external carrier for the unified panel: a transparent top-most window (frameless / on_top / transparent / focus=False) with a global hotkey, shown and hidden through Win32 while handing the foreground back to the game after the first show. The same module exposes a minimal js_api to that window (bootstrap / apply_action / reload / status / close) and coalesces repeated F10 reloads. Both editions use it; no ReShade involved.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/overlay_host.py",
+          "line": 1,
+          "end_line": 420
+        },
+        {
+          "path": "endfieldmodcontroller/overlay_api.py",
+          "line": 1,
+          "end_line": 300
+        }
+      ],
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.500Z",
+      "fingerprint": "f1e661013f8307d066242a0ce33c618cc070cb0ac24ba51fd6337392a0ea6a3b",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "OverlayApi.bootstrap",
+          "description": {
+            "zh": "首屏：分组动作 + 当前档位 + 环境状态。\n",
+            "en": "First paint: grouped actions, current options and environment status.\n"
+          },
+          "key": "rpc:OverlayApi.bootstrap"
+        },
+        {
+          "protocol": "rpc",
+          "path": "OverlayApi.apply_action",
+          "description": {
+            "zh": "切一档（写持久变量）并按需排队一次 F10。\n",
+            "en": "Advance one option (writes the persisted variable) and queue at most one F10.\n"
+          },
+          "key": "rpc:OverlayApi.apply_action"
+        },
+        {
+          "protocol": "rpc",
+          "path": "OverlayApi.status",
+          "description": {
+            "zh": "游戏是否在跑、动作清单是否就绪、重载是否在进行。\n",
+            "en": "Game running, manifest ready, reload in flight.\n"
+          },
+          "key": "rpc:OverlayApi.status"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.library.panel-model",
+          "label": {
+            "zh": "读动作、算下一档",
+            "en": "Reads and advances actions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.library.actions",
+          "label": {
+            "zh": "动作清单来源",
+            "en": "Source of the action manifest"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 1
+      }
+    },
     "modecontroller.backend.shell.ui-automation": {
       "uid": "b1d0e501",
       "id": "modecontroller.backend.shell.ui-automation",
@@ -8525,8 +8694,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 852
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.009Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.500Z",
       "fingerprint": "9f6706b26ebfbc553622ac8a91ec63695b379c7453091581b05c644e641818ba",
       "apis": [
         {
@@ -8606,9 +8775,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/downloads.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.010Z",
-      "fingerprint": "9b910c52b09282bf1939444511c36b18200980a7c4a86a16baeb3dc7e61ec2a3",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.501Z",
+      "fingerprint": "2f772eace1fa05241e35fef3116b9738b9e6a4ef97352d945fbe1835b87d538c",
       "aggregate": {
         "descendant_count": 2,
         "own_api_count": 0,
@@ -8641,9 +8810,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/modstore.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.009Z",
-      "fingerprint": "c5abafd116139fc02e93cff2c7376fa794170e8cfa4fdc9864bb97d7476ac332",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.501Z",
+      "fingerprint": "e81535ac701f82b2db64bd032069a58aa32c63813c1ec6c2ae12c10c36688e03",
       "apis": [
         {
           "protocol": "http",
@@ -8748,8 +8917,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/downloads.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.010Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.501Z",
       "fingerprint": "4503d50ecceb74eeb357ab8fefab3c7e3aad705ca920fd1fb98499173ee5ad43",
       "aggregate": {
         "descendant_count": 0,
@@ -8788,8 +8957,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "endfieldmodcontroller/updates.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.011Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.502Z",
       "fingerprint": "186e221bf69a964ab6d243e366539eae8bc57d99e9ebde6e2f53cc2857f89c4d",
       "aggregate": {
         "descendant_count": 5,
@@ -8833,8 +9002,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 586
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.010Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.501Z",
       "fingerprint": "61e4200c51fc3ae4d81a51771336215e914c075a1dfca97f280e9d86b226f1d7",
       "apis": [
         {
@@ -8925,8 +9094,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1806
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.010Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.502Z",
       "fingerprint": "e96957448569ef2c72b87d54fde3298279986c45471b0e272d5de320071316c6",
       "apis": [
         {
@@ -9005,8 +9174,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 400
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.011Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.502Z",
       "fingerprint": "1f1047fece7d9e31fbd9488032a3cb31fde66687185b73dc82760f1f8728b46d",
       "apis": [
         {
@@ -9078,8 +9247,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "line": 57
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.011Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.503Z",
       "fingerprint": "07a0ba0c9b94190b8498d469e737883452aae54b8cd286a7e5f84ec68de58ac9",
       "apis": [
         {
@@ -9134,8 +9303,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1270
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.011Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.503Z",
       "fingerprint": "a5ee41bb8663952a70284b22e889b1cc5bea505af97b375394233e6d757920fd",
       "apis": [
         {
@@ -9223,8 +9392,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "scripts/release_version.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.013Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.505Z",
       "fingerprint": "90922789bd69014e5a0f25fcae94d1eb70ca12f26434b580e29f94eba3a6e4e4",
       "aggregate": {
         "descendant_count": 20,
@@ -9258,8 +9427,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 150
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.011Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.503Z",
       "fingerprint": "78c604ce667961c54b43bb137749210cf9f4aaff911c3b84564173e5c0c4bbae",
       "apis": [
         {
@@ -9304,8 +9473,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 127
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.012Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.503Z",
       "fingerprint": "71e964bcb8e5ff8f6003c41fca2b7fd9df48af20a097a099640ccd194e2facf2",
       "apis": [
         {
@@ -9347,12 +9516,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "scripts/build_exe.py",
           "line": 2,
-          "end_line": 1390
+          "end_line": 1480
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.012Z",
-      "fingerprint": "9c4329f3eafdb4fbf325b7e498081d1131ede8b754c856183cde61d514bf099f",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.503Z",
+      "fingerprint": "ab9958e67718b1fd030f56df48f232be692ee4832f926d68f259c82dbe85773e",
       "apis": [
         {
           "protocol": "rpc",
@@ -9395,8 +9564,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "line": 2
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.012Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.503Z",
       "fingerprint": "a48432cfcd0d37eba6c566a7844f2d1c465a08e6783dcf7a152a75cbe751ab08",
       "apis": [
         {
@@ -9452,8 +9621,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 17
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.012Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.504Z",
       "fingerprint": "0b4effd72537003b0148461f7616e567148f629e4a82460128c233b36f39d210",
       "apis": [
         {
@@ -9498,8 +9667,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 72
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.012Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.504Z",
       "fingerprint": "a7cf5760e474f0098e77247e53987d36bb820a127af6eb0c4156d5b653b0509f",
       "apis": [
         {
@@ -9555,8 +9724,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 127
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.012Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.504Z",
       "fingerprint": "c75127f94ddfa4c30e7c283486d0badadbc1cbb6df8c822380b581218fbf2540",
       "apis": [
         {
@@ -9612,8 +9781,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 147
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.013Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.504Z",
       "fingerprint": "8db019704f804ce71a690b5fbe0117890d6d1461ad571637d4eb05953940b932",
       "apis": [
         {
@@ -9658,8 +9827,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 262
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.013Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.505Z",
       "fingerprint": "f9eb14726711f9b336760e078e358dbb98b237ca057d693903e0a300dc12b7c8",
       "apis": [
         {
@@ -9705,8 +9874,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1610
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.013Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.505Z",
       "fingerprint": "98e59651d728eb65e63362f91fc5cb24001a9f36b93386853d469be7313a9720",
       "aggregate": {
         "descendant_count": 0,
@@ -9740,8 +9909,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 323
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.506Z",
       "fingerprint": "2f80e30a5e518be9950d1d23eb920badb89fcef0a165793880e6dc18350877ed",
       "apis": [
         {
@@ -9786,8 +9955,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 428
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.506Z",
       "fingerprint": "88c3a496134aaeab56f27cddad286cab9309ec32357b0d992c20ab0684162fd7",
       "apis": [
         {
@@ -9843,8 +10012,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 793
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.506Z",
       "fingerprint": "413abf4358c1eebed1b0288e49f1ac5e2ef54c686335e803e9a8088189f88c7d",
       "apis": [
         {
@@ -9889,8 +10058,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 376
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.506Z",
       "fingerprint": "3f58e2e907e36beab4ed9dc6db4c17c9ef3958af9f9aa8e7a7078b8621380fd0",
       "apis": [
         {
@@ -9935,8 +10104,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 90
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.506Z",
       "fingerprint": "03c382191f5be6d77ebdbbd6282ce27d9f9dacbc426a93a227ee9cc5c6fd128d",
       "apis": [
         {
@@ -9981,8 +10150,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 22
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.507Z",
       "fingerprint": "cb180272d278b4edf7a8bd6bb5730c7de77d945e0583d8cae57267ef0cd83f76",
       "apis": [
         {
@@ -10027,8 +10196,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 318
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.014Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.507Z",
       "fingerprint": "bd4a8aed00d388e805d8bf0bc2c1fdb509c6fee8f9abbcc9ef75abd2c46c0ed4",
       "apis": [
         {
@@ -10075,8 +10244,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 290
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.015Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.507Z",
       "fingerprint": "c73a660094d826b5d52e9200bf9b324df0047484a633b7cab19a2f6e810c38fb",
       "apis": [
         {
@@ -10133,8 +10302,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 542
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.015Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.507Z",
       "fingerprint": "e3143135416810e9866c9566d1c4538ded16fe3a920ca2eea9c814fb4bec4a10",
       "apis": [
         {
@@ -10190,8 +10359,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 298
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.015Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.507Z",
       "fingerprint": "638a42806b249cddc5b17b0de428d85f16d889cabdfe0e1cf96e56517f979db6",
       "apis": [
         {
@@ -10261,8 +10430,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/test_risk_memory.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.020Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.512Z",
       "fingerprint": "905fa5f868b3948688cf51eeb82d91bd2e1846265e22db123c31d28f2477663a",
       "aggregate": {
         "descendant_count": 16,
@@ -10311,8 +10480,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 141
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.015Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.508Z",
       "fingerprint": "f02cf1dab7ddc412fd373b2c15056699519b24c7fe98b612c6a78ff145a14a56",
       "aggregate": {
         "descendant_count": 0,
@@ -10347,8 +10516,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 128
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.016Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.508Z",
       "fingerprint": "2960266cb74ae4e94505324f8a19eca5379748645cafd8636da532d7ae1a3b76",
       "apis": [
         {
@@ -10419,8 +10588,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 96
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.016Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.509Z",
       "fingerprint": "d32de68f55d1ec8f2ccc7f0b4a335268b24245eec908e9bc406c8556d364b384",
       "aggregate": {
         "descendant_count": 0,
@@ -10453,8 +10622,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/test_config_data_root_relocation.py"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.016Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.509Z",
       "fingerprint": "a22e76d0d82ab82238f6bae8be5072ffc46540ff4eb45a60f4dac34c81377c73",
       "apis": [
         {
@@ -10514,8 +10683,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 51
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.017Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.510Z",
       "fingerprint": "24f3563a07772badf505ed65597ac3ff4f262f8cba188a58a17352de15d96717",
       "aggregate": {
         "descendant_count": 0,
@@ -10564,8 +10733,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 133
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.018Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.511Z",
       "fingerprint": "b4c9c1af82e7344de461ccfb34cd6ea11d710225aac71af1c9ab27310d4609a2",
       "aggregate": {
         "descendant_count": 0,
@@ -10599,8 +10768,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 387
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.019Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.511Z",
       "fingerprint": "1228365e25a64a1b070eed63b44333fd83e1816cf582cb950741e5e6cdb30c24",
       "aggregate": {
         "descendant_count": 0,
@@ -10635,8 +10804,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 784
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.019Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.511Z",
       "fingerprint": "5f50635ada39cc25ef362aee6293b5a299b5d64175876088776f078cd9034d4e",
       "aggregate": {
         "descendant_count": 0,
@@ -10671,8 +10840,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 532
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.019Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.511Z",
       "fingerprint": "8872126dfca7e53ef495fefad6e1a57f95d6c7e0cc575a89989051ec4c8c9257",
       "aggregate": {
         "descendant_count": 0,
@@ -10706,8 +10875,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "line": 101
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.019Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.511Z",
       "fingerprint": "f502d7b9a79caec3a648bc420632a02bbf4b1b1272c72d24f77701f815ac92f3",
       "aggregate": {
         "descendant_count": 0,
@@ -10741,8 +10910,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 2040
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.020Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.512Z",
       "fingerprint": "ce911df192bf61c9f3a65abbb7c7cb77957144f1a7d2898abbc39fcf21add2f5",
       "aggregate": {
         "descendant_count": 0,
@@ -10773,12 +10942,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "tests/test_launcher_api.py",
           "line": 2,
-          "end_line": 2094
+          "end_line": 2110
         },
         {
           "path": "tests/test_hotkey_panel.py",
           "line": 2,
-          "end_line": 2759
+          "end_line": 2855
         },
         {
           "path": "tests/test_controller_ini_lint.py",
@@ -10788,16 +10957,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "tests/test_e2e_offline.py",
           "line": 2,
-          "end_line": 140
+          "end_line": 146
         },
         {
           "path": "tests/test_startup_no_network.py",
           "line": 115
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.021Z",
-      "fingerprint": "f1d415fe9f4b3db758d0b504e5c6a6d4412eca5e7c301aa6f3e0b35ad424a0fa",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.513Z",
+      "fingerprint": "f2dbc70ff2653fd38ea1f2ef6667037135fc75d46013d429ff6460138265ec7e",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -10845,8 +11014,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 133
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.021Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.514Z",
       "fingerprint": "8854c84be2426cd3b0886b4b59d014db9de27320dc7c6b83fecd569a4e7ff6c0",
       "aggregate": {
         "descendant_count": 0,
@@ -10880,8 +11049,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 822
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.021Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.515Z",
       "fingerprint": "5bc1804876b0c020416c380154032766eb9cf80ac45ef5f9abd6de97fe2ed6e8",
       "aggregate": {
         "descendant_count": 0,
@@ -10915,8 +11084,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 642
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.021Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.515Z",
       "fingerprint": "b050a91a0b71ec0ff4ce407a7660d313692f86951945443746f13632b0bef63b",
       "aggregate": {
         "descendant_count": 0,
@@ -10968,8 +11137,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 214
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.022Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.516Z",
       "fingerprint": "267ed7f40e8bdbca2fd5876903eaf62bd1e4b5de66dabe1379f0c50bccceced9",
       "aggregate": {
         "descendant_count": 0,
@@ -11004,9 +11173,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1984
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.024Z",
-      "fingerprint": "57fc747e85837e9ed618d40b47e6f87d4a63f98e527952e590d5191d927d1809",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.517Z",
+      "fingerprint": "b37401ee3e40d737fba14328ca3b242d2ca7aa64df05ea65fd7506b212e22168",
       "deps": [
         {
           "kind": "call",
@@ -11019,9 +11188,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         }
       ],
       "aggregate": {
-        "descendant_count": 18,
+        "descendant_count": 19,
         "own_api_count": 0,
-        "inherited_api_count": 45,
+        "inherited_api_count": 47,
         "dep_out": 1,
         "dep_in": 0
       }
@@ -11050,8 +11219,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 48
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.022Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.516Z",
       "fingerprint": "188f6837c09e8073f36bf40ab7ef7237e82911a58568df89a17b6716c3056f6e",
       "apis": [
         {
@@ -11114,8 +11283,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 110
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.022Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.516Z",
       "fingerprint": "251bd7e907a4dabcd43892f3af99c11560aee1dc0769e6144e74bd06552c8c0c",
       "apis": [
         {
@@ -11189,9 +11358,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 2660
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.023Z",
-      "fingerprint": "23ae80a188f710f127830e5d7c5f20c59da4c30a6bee9f579b060a0ea24bdcf8",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.516Z",
+      "fingerprint": "4f03c0bba6a6654161e48046b819d8a5a0bd4136195d071d580cff9b6b766ad1",
       "apis": [
         {
           "protocol": "rpc",
@@ -11273,9 +11442,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1984
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.023Z",
-      "fingerprint": "57fc747e85837e9ed618d40b47e6f87d4a63f98e527952e590d5191d927d1809",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.516Z",
+      "fingerprint": "b37401ee3e40d737fba14328ca3b242d2ca7aa64df05ea65fd7506b212e22168",
       "apis": [
         {
           "protocol": "rpc",
@@ -11328,8 +11497,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1486
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.023Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.516Z",
       "fingerprint": "48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2",
       "apis": [
         {
@@ -11403,8 +11572,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 202
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.023Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.517Z",
       "fingerprint": "846f79e3a0112d0a568ccffa1fb6ebd49e539f3281cd2fdba06521c56d2f2a97",
       "apis": [
         {
@@ -11495,9 +11664,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "frontend/src/pages/DownloadsPage.vue"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.024Z",
-      "fingerprint": "31eedf8a27c8336c901b000133282d5dee517cbc11ae5c8d56bfb76d032154b1",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.517Z",
+      "fingerprint": "55f070f80f31103012b4efe2b661f55a7d12ab33766a85498ddd7ed16e810b5f",
       "deps": [
         {
           "kind": "call",
@@ -11541,8 +11710,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 204
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.024Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.517Z",
       "fingerprint": "8f2d373805429f1474b0c574f5b28c471583b76c1f17f223c95817e1a02c423a",
       "apis": [
         {
@@ -11604,12 +11773,12 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "path": "frontend/src/pages/LaunchPage.vue",
           "line": 2,
-          "end_line": 2156
+          "end_line": 2162
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.024Z",
-      "fingerprint": "3f418d9b21cd8b3c6b382ed9d1f6526243f87868048b3a16ea945534fe744fb8",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.518Z",
+      "fingerprint": "f9106c56a76ff82046b23a55bb4415ef4d4c04adca2906dd3d87812ee1a96cf3",
       "apis": [
         {
           "protocol": "rpc",
@@ -11709,8 +11878,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1486
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.025Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.518Z",
       "fingerprint": "48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2",
       "apis": [
         {
@@ -11789,9 +11958,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 588
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.025Z",
-      "fingerprint": "2e863f97265b5bf02074bfb159f438acdf43f8f0e4a0f1e68829ea4d03e25239",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.518Z",
+      "fingerprint": "b934ee53fccb6d8e0a36341fc7f3a4227492410f2f536fd3e1745acaf0a62538",
       "apis": [
         {
           "protocol": "file",
@@ -11835,8 +12004,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1340
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.025Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.519Z",
       "fingerprint": "6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654",
       "apis": [
         {
@@ -11910,8 +12079,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1340
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.025Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.519Z",
       "fingerprint": "6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654",
       "apis": [
         {
@@ -11929,6 +12098,99 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.overlay": {
+      "uid": "7c41e0a3",
+      "id": "modecontroller.web.overlay",
+      "parent": "modecontroller.web",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "panel",
+        "overlay",
+        "frontend"
+      ],
+      "name": {
+        "zh": "面板前端",
+        "en": "Overlay UI"
+      },
+      "description": {
+        "zh": "游戏内覆盖层的前端：独立的单文件构建（web/dist/overlay/overlay.html）+ 自有样式。角色 chip、Mod 分组、每个动作一行（整行可点，右侧显示当前档位）；不能切换的动作灰显并写明原因；失败只在面板内提示，不弹系统框（弹框会穿透到游戏画面）。\n",
+        "en": "Front-end of the in-game overlay: a separate single-file build (web/dist/overlay/overlay.html) with its own styling. Character chips, then mod groups, then one row per action (whole row clickable, current option shown on the right); unsupported actions are dimmed with a stated reason; failures surface inside the panel only, never as system dialogs (which would punch through the game frame).\n"
+      },
+      "source": [
+        {
+          "path": "frontend/overlay.html",
+          "line": 1,
+          "end_line": 20
+        },
+        {
+          "path": "frontend/vite.overlay.config.js",
+          "line": 1,
+          "end_line": 40
+        },
+        {
+          "path": "frontend/src/overlay/main.js",
+          "line": 1,
+          "end_line": 10
+        },
+        {
+          "path": "frontend/src/overlay/bridge.js",
+          "line": 1,
+          "end_line": 45
+        },
+        {
+          "path": "frontend/src/overlay/OverlayApp.vue",
+          "line": 1,
+          "end_line": 200
+        },
+        {
+          "path": "frontend/src/overlay/overlay.css",
+          "line": 1,
+          "end_line": 320
+        }
+      ],
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.520Z",
+      "fingerprint": "bd5bb3a3d99e60e8dfa30389688fe3ddcb3eda8e871b43d075063b1a0de34b02",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "window.pywebview.api",
+          "description": {
+            "zh": "覆盖层唯一的后端入口（只暴露面板相关方法）。\n",
+            "en": "The overlay window only exposes panel methods here.\n"
+          },
+          "key": "rpc:window.pywebview.api"
+        },
+        {
+          "protocol": "file",
+          "path": "web/dist/overlay/overlay.html",
+          "description": {
+            "zh": "构建产物（viteSingleFile，约 95 KB）。\n",
+            "en": "Build artifact (viteSingleFile, about 95 KB).\n"
+          },
+          "key": "file:web/dist/overlay/overlay.html"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.shell.overlay-host",
+          "label": {
+            "zh": "调覆盖层 js_api",
+            "en": "Calls the overlay js_api"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 1,
         "dep_in": 0
       }
     },
@@ -11956,8 +12218,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 597
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.025Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.520Z",
       "fingerprint": "61fc5886a526687e5c7feed17e04077010f1f168adb2080fb47f70d70ce42c91",
       "apis": [
         {
@@ -12020,8 +12282,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "frontend/src/pages/StorePage.vue"
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.026Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.520Z",
       "fingerprint": "cc53ca5159915049a194487ad3e8f180ac73d6206dadfeac5e17d60ea93cbf9a",
       "deps": [
         {
@@ -12066,8 +12328,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 588
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.026Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.520Z",
       "fingerprint": "1c7b6d82683670c229a19ed8179b0c349b04c2c2ecce6a6711311237b9b49fd1",
       "apis": [
         {
@@ -12121,9 +12383,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 1984
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.026Z",
-      "fingerprint": "57fc747e85837e9ed618d40b47e6f87d4a63f98e527952e590d5191d927d1809",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.520Z",
+      "fingerprint": "b37401ee3e40d737fba14328ca3b242d2ca7aa64df05ea65fd7506b212e22168",
       "apis": [
         {
           "protocol": "rpc",
@@ -12187,8 +12449,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 898
         }
       ],
-      "revision": "702c5e42321f8e9b483e17ba55f39b5eed1fc548",
-      "updated_at": "2026-11-28T16:50:57.026Z",
+      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
+      "updated_at": "2026-11-29T09:24:09.521Z",
       "fingerprint": "146f8b09822b8e4e9d681a5987818599c7d93aa25fac5d9cbc66db36742daed7",
       "apis": [
         {
@@ -12233,6 +12495,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
   "api_index": {
     "file:actions.tsv": "modecontroller.addon.panel",
     "file:runtime/cache/modstore/thumbs/{sha1}.jpg": "modecontroller.backend.store.catalog",
+    "file:web/dist/overlay/overlay.html": "modecontroller.web.overlay",
     "file:web/index.html+style.css": "modecontroller.web.markup",
     "GET /apiv11/Game/21842/Subfeed": "modecontroller.backend.store.catalog",
     "GET /apiv11/Mod/{id}": "modecontroller.backend.store.catalog",
@@ -12261,6 +12524,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:app._cleanup_stale_mei_dirs": "modecontroller.backend.shell.main",
     "rpc:app._focus_our_window": "modecontroller.backend.shell.main",
     "rpc:app.main": "modecontroller.backend.shell.main",
+    "rpc:apply_action": "modecontroller.backend.library.panel-model",
     "rpc:apply_app_update": "modecontroller.backend.api.update",
     "rpc:apply_default_action_states": "modecontroller.backend.activation.stage",
     "rpc:apply_selection": "modecontroller.backend.api.mods",
@@ -12386,6 +12650,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:get_download_settings": "modecontroller.backend.api.settings",
     "rpc:get_mod_cover": "modecontroller.backend.api.mods",
     "rpc:get_state": "modecontroller.backend.api.state",
+    "rpc:group_views": "modecontroller.backend.library.panel-model",
     "rpc:guess_character": "modecontroller.backend.library.character",
     "rpc:has_any_ini": "modecontroller.backend.library.scan",
     "rpc:has_mod_resources": "modecontroller.backend.library.classify",
@@ -12427,6 +12692,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:LibraryGuardError": "modecontroller.backend.activation.guard",
     "rpc:load_character_aliases": "modecontroller.backend.library.character",
     "rpc:load_manifest": "modecontroller.backend.components.manifest",
+    "rpc:load_views": "modecontroller.backend.library.panel-model",
     "rpc:locate_d3dx_user_ini": "modecontroller.backend.library.user-vars",
     "rpc:log_efmi_state": "modecontroller.backend.observe.logs",
     "rpc:log_event": "modecontroller.backend.observe.logs",
@@ -12459,6 +12725,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:open_download_dir": "modecontroller.backend.api.download",
     "rpc:open_path": "modecontroller.backend.api.settings",
     "rpc:open_poser_web_ui": "modecontroller.backend.api.plugins",
+    "rpc:OverlayApi.apply_action": "modecontroller.backend.shell.overlay-host",
+    "rpc:OverlayApi.bootstrap": "modecontroller.backend.shell.overlay-host",
+    "rpc:OverlayApi.status": "modecontroller.backend.shell.overlay-host",
     "rpc:panel:hotkey_conflicts": "modecontroller.backend.selfcheck.panel",
     "rpc:panel:protocol_lint": "modecontroller.backend.selfcheck.panel",
     "rpc:parse_constants": "modecontroller.backend.library.ini-parse",
@@ -12640,6 +12909,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:web.tourShow": "modecontroller.web.tour",
     "rpc:window.__mcUi.act": "modecontroller.web.ui-automation",
     "rpc:window.__mcUi.snapshot": "modecontroller.web.ui-automation",
+    "rpc:window.pywebview.api": "modecontroller.web.overlay",
     "rpc:write_action_queue": "modecontroller.backend.library.actions",
     "rpc:write_report": "modecontroller.backend.observe.report",
     "rpc:xxmi_foreign_loader": "modecontroller.backend.launch.dlss5-targets",
@@ -13117,6 +13387,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       }
     },
     {
+      "from": "modecontroller.backend.library.panel-model",
+      "to": "modecontroller.backend.library.user-vars",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "写 d3dx_user.ini 的持久变量",
+        "en": "Writes d3dx_user.ini values"
+      }
+    },
+    {
       "from": "modecontroller.backend.library.prepare",
       "to": "modecontroller.backend.library.controller",
       "kind": "call",
@@ -13274,6 +13554,26 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "构造 API",
         "en": "Builds the API"
+      }
+    },
+    {
+      "from": "modecontroller.backend.shell.overlay-host",
+      "to": "modecontroller.backend.library.actions",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "动作清单来源",
+        "en": "Source of the action manifest"
+      }
+    },
+    {
+      "from": "modecontroller.backend.shell.overlay-host",
+      "to": "modecontroller.backend.library.panel-model",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "读动作、算下一档",
+        "en": "Reads and advances actions"
       }
     },
     {
@@ -13514,6 +13814,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "调 Mod 操作",
         "en": "Calls mod actions"
+      }
+    },
+    {
+      "from": "modecontroller.web.overlay",
+      "to": "modecontroller.backend.shell.overlay-host",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调覆盖层 js_api",
+        "en": "Calls the overlay js_api"
       }
     },
     {

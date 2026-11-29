@@ -2901,6 +2901,36 @@ def _check_hotkey_panel(config: AppConfig, report: Report, log: Callable[[str], 
     而面板根本用不了时（没开 ReShade 注入 / 底座缺失 / addon 文件丢了），启动链路
     会拒绝锁键，这里如实报出来，而不是假装一切正常。
     """
+    backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+    if backend == "off":
+        report.add("hotkey_panel", True, "统一面板已关闭（panel_backend=off）")
+        return
+    if backend == "overlay":
+        # 外部覆盖层：面板资产是前端产物，热键在窗口就绪后才注册 —— 启动自检只判静态资产，
+        # 注册结果由 app.py 写进运行日志（失败会退到备用组合，仍失败则只能从主窗口打开）。
+        from . import overlay_host
+
+        if not bool(getattr(config, "panel_enabled", True)):
+            # 2026-11-29：面板现在是"两版都能开关的一等功能"，关掉属于用户选择，不是故障。
+            # 但此时锁键**不会**生效（替代入口不存在），如实说明，别让人以为键被锁了。
+            report.add(
+                "hotkey_panel",
+                True,
+                "统一面板已关闭（启动页「统一面板」开关关着）—— 此时不会锁 Mod 快捷键",
+            )
+            return
+        html = overlay_host.overlay_html_path()
+        if html.is_file():
+            report.add("hotkey_panel", True, "统一面板（外部覆盖层）已就绪，游戏内按热键呼出")
+        else:
+            report.add(
+                "hotkey_panel",
+                False,
+                f"统一面板没构建：缺 {html} → 重新构建前端产物（index 与 overlay 两次构建）",
+                manual=True,
+            )
+        return
+
     from . import reshade_integration
 
     status = reshade_integration.panel_status(config)

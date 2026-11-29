@@ -277,6 +277,7 @@ export default {
   "已下载": "Downloaded",
   "本次运行内保留（重启后清空）": "kept for this session (cleared on restart)",
   "已入库": "Imported",
+  "已解压 · 无 .ini": "Extracted · no .ini",
   "大小": "Size",
   "打开": "Open",
   "依赖 / 组件": "Dependencies / Components",

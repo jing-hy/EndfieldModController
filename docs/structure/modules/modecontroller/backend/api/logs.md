@@ -11,19 +11,19 @@ description:
   en: >
       Logs and bundles from the UI: read / clear the launch log, read the controller log, export a diagnostic bundle, and the frontend error sink that keeps UI crashes out of the void.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.197Z"
-fingerprint: 7f7c011857d722ed49eb8150b2b966c4b3e120694ac0ff909bdf5e60834fbb65
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.467Z"
+fingerprint: a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 872
-    end_line: 4675
+    line: 930
+    end_line: 4791
   - path: "endfieldmodcontroller/api.py"
-    line: 4393
-    end_line: 12722
+    line: 4448
+    end_line: 13050
   - path: "endfieldmodcontroller/api.py"
-    line: 10309
-    end_line: 17716
+    line: 10473
+    end_line: 18044
 apis:
   - protocol: rpc
     path: "read_launch_log"

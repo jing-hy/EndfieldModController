@@ -11,9 +11,9 @@ description:
   en: >
       Persist the last static-conflict verdict so the crash watcher (running on another thread, often in a later session) can still tell whether this crash had a known conflict behind it — and keep the answer tied to the exact staged mod set it was computed for.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.216Z"
-fingerprint: 5c23b9ac6bdf6ca67f26bb131914af620c41542b2b0bf8b9994dc85ce52f7ff3
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.491Z"
+fingerprint: d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4
 source:
   - path: "endfieldmodcontroller/diagnostics.py"
     line: 4762

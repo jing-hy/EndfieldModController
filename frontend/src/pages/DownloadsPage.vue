@@ -360,7 +360,10 @@ useLogAutoScroll(logBox, () => logLines.value);
               <span class="text-sm truncate" :title="item.title || item.name">
                 {{ item.title || item.name || item.url }}
               </span>
-              <Badge tone="success">{{ t("已入库") }}</Badge>
+              <!-- 没有 .ini 的包不会成为 Mod 条目（`core.scan_library` 直接跳过），
+                   这时挂绿色「已入库」会让人以为装好了、却在服装页怎么都找不到
+                   （2026-11-29 现场：香蕉网「基石配色-管理员」只带一个 .bem 模型文件）。 -->
+              <Badge :tone="item.warning ? 'warn' : 'success'">{{ item.warning ? t("已解压 · 无 .ini") : t("已入库") }}</Badge>
               <span v-if="item.site_category" class="text-xs" style="color: var(--text-muted)">
                 {{ item.site_category }}
               </span>

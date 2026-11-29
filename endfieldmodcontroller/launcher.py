@@ -212,6 +212,37 @@ def _stop_gryphlink_launcher(config: AppConfig) -> None:
     _append_log(config, "已关闭官方启动器，继续启动流程")
 
 
+def _stop_file_blockers_for_restore(config: AppConfig) -> list[str]:
+    """还原/净化游戏目录前，收掉会**锁住游戏目录 dll** 的后台进程。
+
+    2026-11-29 用户实测：「现在还原游戏本体一直报错，但我游戏都没开」。现场：
+    `d3dcompiler_47.dll` / `vulkan-1.dll` / `plugin/poser.dll` 的移动全部
+    `[WinError 5] 拒绝访问`、日志文件 `[WinError 32] 另一个程序正在使用` —— 而
+    `Endfield.exe` 根本没在跑。根因是**官方启动器与它的 SDK 组件**（`Games.exe` /
+    `GameSDK.exe`）还在后台：它们把游戏目录的 proxy / 插件 dll 映射进了自己的进程，
+    映射中的文件既不能改名也不能删除。
+
+    所以还原前主动把它们收掉（和「一键启动前关官方启动器」是同一套动作）。
+    **绝不碰 `Endfield.exe`** —— 游戏在跑时由调用方直接拒绝还原。
+    返回被结束的映像名列表（给日志与界面显示）。
+    """
+    names = ["Games.exe", "GameSDK.exe", "XXMI Launcher.exe", "XXMI Launcher"]
+    running = _running_process_names(names)
+    if not running:
+        return []
+    _append_log(config, f"还原游戏目录前先结束占用文件的进程: {', '.join(running)}")
+    for name in running:
+        _taskkill_image(name)
+    time.sleep(0.5)
+    still = _running_process_names(names)
+    if still:
+        _append_log(
+            config,
+            f"WARN 仍有进程没结束: {', '.join(still)}（它们会继续锁着游戏目录的文件，还原可能失败）",
+        )
+    return running
+
+
 def _stop_locked_files_processes(config: AppConfig, *, include_game: bool = False) -> list[str]:
     """Kill stale loader/game processes before touching runtime files.
 
@@ -383,33 +414,63 @@ def resolve_hotkey_takeover(
         if log is not None:
             log(message)
 
-    possible, reason = reshade_integration.takeover_possible(config)
-    result = reshade_integration.deploy_panel(config, Path(controller_dir), log=note)
-    for warning in result.get("warnings", []):
-        note(f"WARN 统一面板: {warning}")
-    # 面板里的中文要靠 ReShade 加载一个中文字体（默认字体只有 ASCII）
-    font = reshade_integration.ensure_panel_font(config, log=note)
-    if font.get("reason") and not font.get("changed"):
-        note(f"面板字体: {font['reason']}")
-    if not possible:
-        note(f"整合 Mod 快捷键已打开，但面板用不了（{reason}）→ **本次不改写 Mod 热键**，原按键继续可用")
-        return False
-    if not result.get("deployed"):
-        note("整合 Mod 快捷键已打开，但面板文件一个都没写成功 → **本次不改写 Mod 热键**")
-        return False
+    backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+    if backend == "reshade":
+        # 回退载体：仍按老逻辑"先把 addon 铺进 ReShade，再决定能不能锁"。
+        possible, reason = reshade_integration.takeover_possible(config)
+        result = reshade_integration.deploy_panel(config, Path(controller_dir), log=note)
+        for warning in result.get("warnings", []):
+            note(f"WARN 统一面板: {warning}")
+        font = reshade_integration.ensure_panel_font(config, log=note)
+        if font.get("reason") and not font.get("changed"):
+            note(f"面板字体: {font['reason']}")
+        if not possible:
+            note(f"Mod 快捷键锁定已打开，但面板用不了（{reason}）→ **本次不改写 Mod 热键**，原按键继续可用")
+            return False
+        if not result.get("deployed"):
+            note("Mod 快捷键锁定已打开，但面板文件一个都没写成功 → **本次不改写 Mod 热键**")
+            return False
+    else:
+        # 2026-11-29：锁键**不再依赖 ReShade**。它的替代入口是统一面板（外部覆盖层，两版都有），
+        # 所以判据换成"面板开着且产物在"，与 ReShade 底座、addon 部署统统无关。
+        if not panel_available(config):
+            note(
+                "Mod 快捷键锁定已打开，但统一面板不可用（panel_enabled 关着 / panel_backend=off / "
+                "面板产物缺失）→ **本次不改写 Mod 热键**，原按键继续可用"
+            )
+            return False
+
     if not core.HOTKEY_LOCK_ENABLED:
-        note(
-            "游戏内 Mod 面板已就位: "
-            + "、".join(result.get("deployed", [])[:2])
-            + "；**不改写 Mod 热键** —— 面板直接发 Mod 自己的按键（游戏内按 Home 打开）"
-        )
+        note("Mod 快捷键锁定已打开，但锁键动作在 core.HOTKEY_LOCK_ENABLED 里被停用 → 不改写 Mod 热键")
         return False
     note(
-        "整合 Mod 快捷键已接管: 面板已就位 "
-        + "、".join(result.get("deployed", [])[:2])
-        + "；Mod 自带按键将被锁住（游戏内按 Home 打开 ReShade 面板操作）"
+        "Mod 快捷键锁定已接管：Mod 自带按键将被锁住"
+        + ("（面板已铺进 ReShade）" if backend == "reshade" else "；操作改到统一面板（游戏内按热键呼出）")
     )
     return True
+
+
+def panel_available(config: AppConfig) -> bool:
+    """统一面板此刻是否**真的能给用户当入口**（锁键、自检共用这一个判据）。
+
+    2026-11-29：面板已从 ReShade 搬到外部覆盖层，所以判据是"开关开着 + 载体不是 off +
+    产物存在"；`panel_backend="reshade"` 的回退形态仍按 ReShade 底座是否可用来判。
+    """
+    if not bool(getattr(config, "panel_enabled", True)):
+        return False
+    backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+    if backend == "off":
+        return False
+    if backend == "reshade":
+        possible, _reason = reshade_integration.takeover_possible(config)
+        return bool(possible)
+    from . import overlay_host
+
+    return overlay_host.overlay_html_path().is_file()
+
+
+# 只在**目标里没有这个键**时才补的键（有值一律不动）。判据见函数里那段说明。
+FILL_IF_ABSENT_KEYS: tuple[str, ...] = ("CameraFirstPerson",)
 
 
 def _sync_enhancer_section(source: Path, target: Path,
@@ -420,7 +481,8 @@ def _sync_enhancer_section(source: Path, target: Path,
                                #    它确实是"相机 hook 能不能装上"的关键（值为 `0` 时 enhancer
                                #    不会去装 hook ⇒ 永远等不到 `Camera controls installed.`），
                                #    但**开不开第一人称是用户自己的偏好**，不该由一键启动替他决定。
-                               #    想默认开的人自己按一次 F1 即可；我们只保证**不去动它**。
+                               #    ⇒ 不在这里覆盖；只有它**整个键都不存在**时才由
+                               #    `FILL_IF_ABSENT_KEYS` 补一次默认（见下）。
                                "CameraFirstPersonDialogue",
                                "CameraFirstPersonMovement",
                                "CameraMeshHeadHiding",
@@ -469,8 +531,17 @@ def _sync_enhancer_section(source: Path, target: Path,
             key, _, value = text.partition("=")
             good[key.strip()] = value.strip()
     wanted = {key: good[key] for key in keys if key in good}
-    if not wanted:
+    # ⚠️ **缺键补默认、有值一律不动**。`CameraFirstPerson` 是"开不开第一人称"的用户偏好
+    # （2026-10-05 用户原话：「你不要复写我的第一人称开启状态配置」）⇒ 它不在上面的同步
+    # 白名单里，绝不覆盖已有值。但"这个键根本不存在"**不等于**"用户关掉了它":
+    # enhancer 遇到缺失按 0 处理 ⇒ **不装相机 hook** ⇒ 用户按 F1 毫无反应，ReShade.log 里
+    # 连 `Camera controls installed.` 都不会出现（2026-11-21 反馈者现场：生效那份 ini 的
+    # [endfield-enhancer] 里就没有 CameraFirstPerson 这一行，用户只看到"第一人称不生效"）。
+    # 所以只在目标里**没有这个键**时，把模板里的默认值补进去。
+    fill_absent = {key: good[key] for key in FILL_IF_ABSENT_KEYS if key in good}
+    if not wanted and not fill_absent:
         return 0
+    combined = {**wanted, **fill_absent}
 
     lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
     out: list[str] = []
@@ -512,14 +583,14 @@ def _sync_enhancer_section(source: Path, target: Path,
     if inside and insert_at is None:
         insert_at = len(out)
 
-    missing = [key for key in wanted if key not in present]
+    missing = [key for key in combined if key not in present]
     if not section_seen:
         # 整段都不在（初始化重建 ini 后的常态）⇒ 补段，否则这些键在生效那份里根本不存在
-        out.extend(["", "[endfield-enhancer]"] + [f"{key}={wanted[key]}" for key in wanted])
-        changed += len(wanted)
+        out.extend(["", "[endfield-enhancer]"] + [f"{key}={combined[key]}" for key in combined])
+        changed += len(combined)
     elif missing:
         position = insert_at if insert_at is not None else len(out)
-        out[position:position] = [f"{key}={wanted[key]}" for key in missing]
+        out[position:position] = [f"{key}={combined[key]}" for key in missing]
         changed += len(missing)
 
     if changed:

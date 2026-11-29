@@ -214,6 +214,22 @@ class ImportArchiveTests(unittest.TestCase):
         leftovers = sorted(p.name for p in inbox.iterdir()) if inbox.is_dir() else []
         self.assertEqual(leftovers, [])
 
+    def test_package_without_ini_reports_possible_damage(self) -> None:
+        """2026-11-29 现场：香蕉网「基石配色-管理员」（mod 745087）里只有一个 `.bem`。
+
+        没有 `.ini` 的目录**不会成为 Mod 条目**（`core.scan_library` 跳过），所以必须
+        提示"包可能已损坏"，别只写「已入库」让用户去服装页白找。用户 2026-11-29 明确
+        要求「只要提示 mod 可能损坏就行」—— 不去猜它是哪个工具的包。
+        """
+        archive = self.incoming / "女管-基石.zip"
+        with zipfile.ZipFile(archive, "w") as zf:
+            zf.writestr("女管-基石.bem", b"BEM\x00" * 64)
+        result = self._import_chunked(archive.name, archive.read_bytes())
+        self.assertTrue(result.get("ok"), result)
+        warning = str(result.get("warning") or "")
+        self.assertIn("损坏", warning)
+        self.assertNotIn("Better Endfield", warning)
+
 
 if __name__ == "__main__":
     unittest.main()

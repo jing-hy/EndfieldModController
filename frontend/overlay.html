@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>统一面板</title>
+    <!-- 主题跟随管理器：属性必须设在 <html> 上（与主界面 store.applyTheme 一致）。
+         2026-11-29 踩过：原来写在 <body data-theme="dark"> 上，而 JS 改的是 html，
+         body 上那份 dark 变量会就近压过 html 的 light ⇒ 浅色主题下面板文字仍是白的。 -->
+    <script>
+      (function () {
+        try {
+          var base = localStorage.getItem("mc-theme") === "dark" ? "dark" : "light";
+          var accent = localStorage.getItem("mc-theme-accent") || "blue";
+          document.documentElement.setAttribute("data-theme", base);
+          document.documentElement.setAttribute("data-theme-accent", accent);
+        } catch (e) { /* 隐私模式忽略 */ }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/overlay/main.js"></script>
+  </body>
+</html>

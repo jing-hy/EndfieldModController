@@ -49,6 +49,9 @@ $hat = 0,1
             staging_mods_dir=str(self.staging),
             xxmi_launcher=str(self.xxmi),
             game_exe=str(self.game),
+            # 这条端到端链路验的是"含面板落盘"的完整流水线；面板默认载体已改成外部
+            # 覆盖层（2026-11-29），这里显式声明 ReShade 载体以保住原覆盖范围。
+            panel_backend="reshade",
             dependency_manifest=str(Path(__file__).resolve().parents[1] / "dependencies.json"),
         ).save(self.config_path)
 

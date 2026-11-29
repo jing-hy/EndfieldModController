@@ -3153,6 +3153,14 @@ def create_diagnostic_bundle(
                         continue
                     _zip_tracked(archive, entry, f"plugin/{entry.name}", manifest,
                                  required=entry.name.lower() == "sbm_log.txt")
+            # ①b2 **Poser 日志显式记一条（不存在也记）**
+            #   2026-11-29 用户：「日志包收集不能强制要求所有都有日志，有可能有些功能没用过，
+            #   只提示，但还是要生成日志包，并在日志包中记录」——而 ①b 只遍历**已经存在**的
+            #   文件 ⇒ 没用过摆姿功能时，包里连"这条没采到"都没有，事后只能再问一轮。
+            #   这里不传 required：功能没用过属于正常，清单里写"按当前配置不存在"就够。
+            from . import poser as _poser
+
+            _zip_tracked(archive, plugin / _poser.LOG_NAME, f"plugin/{_poser.LOG_NAME}", manifest)
             # ①c SecondaryMotion 的 json（插件运行状态 / 角色数据 / 预设）
             secondary = game_path / "SecondaryMotion"
             if secondary.is_dir():

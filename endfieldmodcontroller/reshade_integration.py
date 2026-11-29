@@ -333,6 +333,15 @@ def deploy_panel(
         return {"addon_source": "", "base_dirs": [], "deployed": [], "warnings": [],
                 "possible": False, "reason": "轻量版不含 ReShade", "takeover": False,
                 "action_count": 0}
+    # 2026-11-29：统一面板默认改由**外部覆盖层**承载（`config.panel_backend = "overlay"`）。
+    # 这里加一道闸，让七个调用点（启动自检 / 完整性 / 一键启动 / 修复 …）一处都不用改：
+    # 只有显式回退成 "reshade" 时才继续往 ReShade 目录写 addon 与 actions.tsv。
+    backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+    if backend != "reshade":
+        return {"addon_source": "", "base_dirs": [], "deployed": [], "warnings": [],
+                "possible": False,
+                "reason": f"统一面板由外部覆盖层承载（panel_backend={backend}），不再向 ReShade 目录写 addon",
+                "takeover": False, "action_count": 0}
     addon_source = built_addon_path()
     actions_source = Path(controller_dir) / "actions.tsv"
     deployed: list[str] = []

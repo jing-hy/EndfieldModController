@@ -366,6 +366,64 @@ class EndfieldModControllerApi:
             with self._modbackup_lock:
                 self._modbackup_running = False
 
+    def _panel_status_for_ui(self) -> dict[str, Any]:
+        """统一面板状态（设置页滑块 / 首屏提示共用一套判据）。
+
+        2026-11-29 起面板默认由**外部覆盖层**承载，旧 addon 判据只在回退成
+        `panel_backend="reshade"` 时用。前端只看 `ready` 与 `message` 两个字段，
+        所以两种载体都在这里补齐，避免前端改三处。
+        """
+        backend = str(getattr(self.config, "panel_backend", "overlay") or "overlay").strip().lower()
+        if backend == "overlay":
+            from . import overlay_host
+
+            html = overlay_host.overlay_html_path()
+            hotkey = str(getattr(self.config, "panel_hotkey", "") or overlay_host.DEFAULT_HOTKEY)
+            if not bool(getattr(self.config, "panel_enabled", True)):
+                return {
+                    "backend": "overlay",
+                    "enabled": False,
+                    "ready": False,
+                    "possible": False,
+                    "reason": "面板开关已关闭",
+                    "path": str(html),
+                    "hotkey": hotkey,
+                    "message": "统一面板已关闭（重启管理器后不再创建）",
+                    "addon_present": False,
+                    "actions_present": (self.config.controller_dir / "actions.tsv").is_file(),
+                }
+            ready = html.is_file()
+            return {
+                "backend": "overlay",
+                "ready": ready,
+                "possible": ready,
+                "reason": "" if ready else f"缺前端产物：{html}",
+                "path": str(html),
+                "hotkey": hotkey,
+                "message": (
+                    f"统一面板走游戏内覆盖层：游戏运行时按 {hotkey} 呼出"
+                    if ready else f"统一面板没构建（缺 {html}）"
+                ),
+                "addon_present": False,
+                "actions_present": (self.config.controller_dir / "actions.tsv").is_file(),
+            }
+        if backend == "off":
+            return {
+                "backend": "off",
+                "ready": False,
+                "possible": False,
+                "reason": "已关闭",
+                "message": "统一面板已关闭（panel_backend=off）",
+            }
+        status = reshade_integration.panel_status(self.config)
+        status["backend"] = "reshade"
+        status["message"] = (
+            "统一面板（ReShade 内）已就位"
+            if status.get("ready")
+            else f"统一面板（ReShade 内）不可用：{status.get('reason') or '未部署'}"
+        )
+        return status
+
     def mod_backup_status(self) -> dict[str, Any]:
         """备份仓现状（设置页显示）。"""
         from . import modbackup
@@ -906,11 +964,8 @@ class EndfieldModControllerApi:
         warnings: list[str] = []
         if enabled:
             # ② 三个依赖 ReShade 的开关一律关掉（在"真正执行动作的这一层"做，不只改配置）
-            # ⚠️ 锁键要**先记下"进来时是不是开着"**：`launcher.apply_minimal_injection()`
-            #    在关统一管理器时会**顺手**把锁键也关掉（那句写在它内部），等循环跑完再判
-            #    `hotkey_takeover` 就已经是 False 了 ⇒ 明明刚被关掉、`closed` 里却不记一笔，
-            #    前端与日志都会显示"什么都没发生"（2026-10-13 测试当场抓到）。
-            hotkey_was_on = bool(getattr(self.config, "hotkey_takeover", False))
+            # （2026-11-29：原来这里要先记下锁键状态，因为 `apply_minimal_injection()` 会顺手
+            #  把它关掉；现在锁键与 ReShade 解绑、不再被那次调用影响，故删掉。
             for key, label, closer in (
                 ("dlss5_addon_enabled", "DLSS5 神经渲染",
                  lambda: launcher.set_component_addons(self.config, "dlss5", False)),
@@ -928,20 +983,9 @@ class EndfieldModControllerApi:
                 except Exception as exc:  # noqa: BLE001
                     warnings.append(f"关闭「{label}」时出错: {exc}")
                 closed.append(label)
-            # ★ 「Mod 快捷键锁定」也要一起关掉（2026-10-13 用户要求：「**mod 快捷键锁定在
-            #   reshade 注入防护开的时候一起锁**」）。
-            #   ⚠️ **不能只靠上面那个循环**：`minimal_injection` 本来就是 False 时循环会
-            #   `continue`，`apply_minimal_injection()` 就不会被调到，而"关锁键"那句正写在
-            #   它里面 ⇒ 锁键会残留成"开着、却没有面板"。这里无条件补一次。
-            if bool(getattr(self.config, "hotkey_takeover", False)):
-                self.config.hotkey_takeover = False
-                try:
-                    launcher.apply_minimal_injection(
-                        self.config, log=lambda m: launcher._append_log(self.config, m))
-                except Exception as exc:  # noqa: BLE001
-                    warnings.append(f"关闭「Mod 快捷键锁定」时出错: {exc}")
-            if hotkey_was_on and "Mod 快捷键锁定" not in closed:
-                closed.append("Mod 快捷键锁定")
+            # ★ 2026-11-29：**不再关「Mod 快捷键锁定」**。用户要求「全量中 reshade 不应该在组织
+            #   统一管理器和 mod 锁定」—— 锁键的替代入口是外部覆盖层面板，与 ReShade 无关，
+            #   总闸没有理由碰它（关掉它会让用户手按失效、面板却只是"没开 ReShade"而已）。
         self.config.reshade_disabled = enabled
         try:
             self.config.save()
@@ -1756,8 +1800,10 @@ class EndfieldModControllerApi:
     #: 受「禁用所有 ReShade 注入」总闸管制的开关 —— 总闸开着时它们**必须都是"关"**。
     #  ⚠️ 与 `frontend/src/pages/LaunchPage.vue` 的 `RESHADE_DEPENDENT` **一一对应**：
     #     往任一边加开关，另一边要一起改（那条清单还兼管"界面灰掉"）。
+    #  2026-11-29：`hotkey_takeover` **已移出**（用户要求「reshade 不应该在组织…mod 锁定」）——
+    #  锁键不再依赖 ReShade，也就不该被「禁用所有 ReShade 注入」总闸管着。
     MASTER_SWITCH_DEPENDENTS = ("minimal_injection", "dlss5_addon_enabled",
-                               "firstperson_addon_enabled", "hotkey_takeover")
+                               "firstperson_addon_enabled")
 
     def _enforce_master_switch_consistency(self) -> list[str]:
         """总闸开着 ⇒ 依赖它的那几个开关必须落成"关"（**纠正配置里的不一致**）。
@@ -1837,8 +1883,9 @@ class EndfieldModControllerApi:
             "render_api": render_api,
             "controller_ready": (self.config.controller_dir / "controller.ini").is_file(),
             # 统一面板的现状（前端用它显示「整合 Mod 快捷键」滑块是否真的生效）。
-            # 判据在 reshade_integration.panel_status —— 单一实现，别在这儿另写一套。
-            "hotkey_panel": reshade_integration.panel_status(self.config),
+            # 2026-11-29：载体可能是外部覆盖层 / ReShade addon / 关闭，判据统一在
+            # `_panel_status_for_ui`（单一实现，别在这儿另写一套）。
+            "hotkey_panel": self._panel_status_for_ui(),
             # Mod 备份仓现状（设置页显示"备份了几个、占多大、还差几个"）
             "mod_backup": self.mod_backup_status(),
             "reshade_addon_ready": (self.config.dlss5_path / reshade_integration.ADDON_NAME).is_file(),
@@ -2047,96 +2094,104 @@ class EndfieldModControllerApi:
             _launcher._append_log(self.config, f"WARN 切换本机 Web 服务失败: {exc}")
             return {"ok": False, "message": str(exc)}
 
-    def set_hotkey_takeover(self, enabled: bool) -> dict[str, Any]:
-        """启动页「游戏内 Mod 面板」开关的后端。
+    def set_panel_enabled(self, enabled: bool = True) -> dict[str, Any]:
+        """启动页「统一面板」开关的后端（2026-11-29，**两版都有，与 ReShade 无关**）。
 
-        用户 2026-10-01 原话：「开了要锁 mod 快捷键，注入 reshade」—— 而面板 2026-10-02
-        换成了**直接发 Mod 自己原键**的形态（用户：「让面板走 mod 的按键」），锁键会让
-        这条链路直接失效（见 `core.HOTKEY_LOCK_ENABLED` 的说明）。所以这个开关现在
-        只做一件事：**把面板部署进 ReShade 会读的目录**；锁键动作已停用。
+        面板是外部覆盖层窗口，窗口在管理器启动时创建 ⇒ 这里只能改配置，
+        要**重启管理器**才真正生效，返回值里如实带上 `restart_required`。
         """
-        # Lite 不含 ReShade：这个开关管的是"把面板铺进 ReShade 会读的目录" ⇒ 直接拒，
-        # 不改配置（它还会顺带写 minimal_injection）。
-        if edition.is_lite():
-            return {"ok": False, "message": "轻量版不含 ReShade 相关功能"}
-        # ★★ 总闸开着 ⇒ 这个也"点不开"（2026-10-13 用户实测报的 bug，原话：
-        #    「现在如果开锁快捷键，就算开了防 reshade 注入，统一面板的开关也会开」）。
-        #    根因：下面那句**无条件**把 `minimal_injection` 置 True，**绕过了**
-        #    `set_minimal_injection` 里那道总闸闸门；而总闸的世界里根本没有 ReShade 底座，
-        #    面板不可能存在 ⇒ 结果就是"锁了 Mod 原键、却没有替代入口"（正是 2026-10-06
-        #    那条链要防的事）。这里先拒，且**一个字都不改**。
-        if enabled and bool(getattr(self.config, "reshade_disabled", False)):
-            return {
-                "ok": False,
-                "rejected": "reshade_disabled",
-                "message": ("「禁用所有 ReShade 注入」正开着 —— 统一管理器的面板就装在 ReShade 里，"
-                            "没有注入就没有面板。\n\n"
-                            "这时锁掉 Mod 自带快捷键会没有替代入口，所以这里直接拦住。"
-                            "要开它，先到启动页最上面把那个总闸关掉。"),
-            }
-        self.config.hotkey_takeover = bool(enabled)
-        if enabled:
-            # ★ 用户 2026-10-06：「**如果开锁快捷键，这个强制开**」—— 面板是锁键的前提：
-            #   锁了 Mod 原键、又没有面板可点，等于把用户的换装入口直接拿走
-            #   （2026-10-06 反馈者"皮肤打不进去"就是这条链）。
-            #   ⚠️ 上面那道总闸闸门必须排在这句**之前**：否则被禁用的面板照样会被"带开"。
-            self.config.minimal_injection = True
-        self.config.save()
-        deploy: dict[str, Any] = {"warnings": [], "deployed": []}
-        if enabled:
-            # 面板先放回 ReShade 会读的目录（统一管理器关着时它躺在 `_disabled` 里）
-            launcher.apply_minimal_injection(
-                self.config, log=lambda message: launcher._append_log(self.config, message)
-            )
-            deploy = reshade_integration.deploy_panel(
-                self.config,
-                self.config.controller_dir,
-                log=lambda message: launcher._append_log(self.config, message),
-            )
-            # 面板里的中文要靠 ReShade 加载中文字体（默认字体只有 ASCII）
-            reshade_integration.ensure_panel_font(
-                self.config, log=lambda message: launcher._append_log(self.config, message)
-            )
-        status = reshade_integration.panel_status(self.config)
+        self.config.panel_enabled = bool(enabled)
+        try:
+            self.config.save()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "message": f"写配置失败: {exc}"}
+        launcher._append_log(
+            self.config,
+            f"统一面板开关{'开启' if enabled else '关闭'}（重启管理器后生效）",
+        )
+        # 用 ok=False + config 的组合：前端据此"保持开关状态不动 + 弹窗说明"，
+        # 而不是把开关弹回去（配置确实已经落盘，回滚反而骗人）。
+        return {
+            "ok": False,
+            "config": {"panel_enabled": bool(enabled)},
+            "enabled": bool(enabled),
+            "restart_required": True,
+            "message": (
+                "已保存：面板窗口在管理器启动时创建 —— 重启管理器后才会出现/消失。\n\n"
+                "重启后：游戏里按热键呼出统一面板。"
+                if enabled
+                else "已保存：面板窗口在管理器启动时创建 —— 重启管理器后不再创建游戏内面板。"
+            ),
+        }
 
-        reprepared = False
+    def set_hotkey_takeover(self, enabled: bool) -> dict[str, Any]:
+        """启动页「Mod 快捷键锁定」的后端（2026-11-29 起**与 ReShade 解绑**）。
+
+        锁键做的事没变：把 staging 里每个 Mod 的 [Key*] 改写成内部键，避免多个 Mod
+        抢同一个真实键。变的是它的前提 —— 替代入口不再是铺在 ReShade 里的 addon，
+        而是**统一面板**（外部覆盖层，两版都有）。所以这里：
+          * 不再要求 ReShade 底座可用；
+          * 不再往 ReShade 目录里写 addon / actions.tsv / 字体；
+          * 不再被「禁用所有 ReShade 注入」总闸拦住（锁键与 ReShade 无关）。
+        """
+        from . import launcher
+
+        self.config.hotkey_takeover = bool(enabled)
+        try:
+            self.config.save()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "message": f"写配置失败: {exc}"}
+
+        # 锁键能不能真的生效，只取决于两件事：面板可用（替代入口）+ 锁键动作没被模块开关停用。
+        panel_ok = launcher.panel_available(self.config)
+        lock_possible = bool(panel_ok and core.HOTKEY_LOCK_ENABLED)
+
         running = False
         try:
             running = bool(self.game_running().get("running"))
         except Exception:  # noqa: BLE001
             running = False
-        # 开到关 / 关到开都重新生成一次控制器：`actions.tsv` 会随勾选的 Mod 变，
-        # 而且上一版（锁键还生效时）可能已经把 staging 里的 `key` 行改写成 `VK_F24`，
-        # 重铺一次才是"面板拿到的就是现在的库"。
-        #
-        # ⚠️ **必须丢后台**（2026-10-06 用户反馈：「**这个按钮反应也太慢了吧，过了好几秒
-        #    才会同步统一管理器和 mod 锁定快捷键**」）—— `prepare()` 要重铺 staging、
-        #    重新生成控制器与 `actions.tsv`，是**秒级**的重活；同步跑就把整个
-        #    `set_hotkey_takeover` 调用堵住，界面几秒后才动，手感就是"点了没反应"。
-        #    重铺结果不影响这次点击的返回值（下次进游戏用的才是新 staging）。
-        if status["possible"] and not running:
+
+        reprepared = False
+        if not running:
+            # 锁键写在 staging 副本上 ⇒ 必须重铺一次才会落到下次启动使用的文件里。
+            # 只重铺、不跑 prepare_launch（那会展开 100MB 资产，见 hot_reload 的教训）。
             reprepared = True
             self._run_background(self._reprepare_in_background)
 
+        launcher._append_log(
+            self.config,
+            f"Mod 快捷键锁定{'开启' if enabled else '关闭'}"
+            f"（锁键{'会' if lock_possible else '不会'}生效；统一面板{'可用' if panel_ok else '不可用'}）",
+        )
+
         if not enabled:
-            message = "已关闭：下次启动不再铺面板（已经铺好的那份不删，Mod 自带按键一直照常生效）"
-        elif not status["possible"]:
-            message = f"面板用不了（{status['reason']}）—— Mod 自带按键照常生效"
+            message = "已关闭：Mod 自带按键照常生效"
+        elif not panel_ok:
+            message = (
+                "已记录，但统一面板当前不可用（面板开关关着 / 载体为 off / 产物缺失）—— "
+                "这时不会锁键，Mod 自带按键继续有效"
+            )
+        elif not core.HOTKEY_LOCK_ENABLED:
+            message = "已记录，但锁键动作已在 core.HOTKEY_LOCK_ENABLED 里停用"
         elif running:
-            message = "已打开：退出游戏后点「一键启动」才会把面板铺进 ReShade（进游戏按 Home 打开）"
-        elif reprepared:
-            message = "已打开：面板已就位 —— 正在后台重铺 Mod（几秒），进游戏按 Home 打开"
+            message = "已打开：退出游戏后点「一键启动」才会把锁键写进 staging"
         else:
-            message = "已打开：下次「一键启动」时把面板铺进 ReShade"
+            message = "已打开：正在后台重铺 Mod（几秒），下次进游戏生效；操作改到统一面板"
 
         return {
             "ok": True,
+            "config": {"hotkey_takeover": bool(enabled)},
             "enabled": bool(enabled),
-            "possible": bool(status["possible"]),
-            "ready": bool(status["ready"]),
-            "reason": status["reason"],
-            "panel": status,
-            "warnings": deploy.get("warnings", []),
+            "possible": panel_ok,
+            "ready": lock_possible,
+            "reason": "" if panel_ok else "统一面板不可用",
+            "panel": {
+                "backend": str(getattr(self.config, "panel_backend", "overlay") or "overlay"),
+                "enabled": bool(getattr(self.config, "panel_enabled", True)),
+                "available": panel_ok,
+            },
+            "warnings": [],
             "reprepared": reprepared,
             "game_running": running,
             "message": message,
@@ -3591,7 +3646,11 @@ class EndfieldModControllerApi:
             return {"ok": False, "message": "未定位到游戏目录", "lines": [], "path": ""}
         path = game / "plugin" / poser.LOG_NAME
         if not path.is_file():
-            return {"ok": False, "message": "还没有 Poser 日志（进过一次游戏才会有）",
+            # 「功能还没用过」不是错误（用户 2026-11-29：「有些功能没用过，只提示」）：
+            # 返回 ok=True + missing=True，前端按普通提示展示 —— 以前这里回 ok=False，
+            # 设置页的 run() 每次都弹一条**红色** toast，连点几次就把界面糊满一屏。
+            return {"ok": True, "missing": True,
+                    "message": "还没有 Poser 日志（进过一次游戏才会有）",
                     "lines": [], "path": str(path)}
         try:
             content = path.read_text(encoding="utf-8", errors="replace").splitlines()
@@ -4193,7 +4252,9 @@ class EndfieldModControllerApi:
         # 必须如实告诉用户，否则界面只会说"已导入"，用户会以为成功了。
         warning = ""
         if target is None:
-            warning = "已解压到 Mod 库，但没在里面找到 .ini，可能不是有效的服装 Mod 包"
+            # 不改写具体原因（用户 2026-11-29：「只要提示 mod 可能损坏就行」）：
+            # 没有 .ini 的目录不会成为 Mod 条目，一句"可能损坏"就够，别去猜是哪个工具的包。
+            warning = "已解压到 Mod 库，但没在里面找到 .ini，Mod 包可能已损坏或不完整"
         launcher._append_log(
             self.config,
             f"导入: 完成 {dest.name}（识别={target.group if target else '未识别'}"
@@ -4716,6 +4777,12 @@ class EndfieldModControllerApi:
             item["mod_id"] = result.get("mod_id", "")
             item["group"] = result.get("group", "")
             item["need_confirm"] = bool(result.get("need_confirm"))
+            # 「解压进了库目录」和「Mod 库里多了一个 Mod」不是一回事：没有 .ini 的包
+            # 不会成为 Mod 条目（`core.scan_library` 直接跳过），界面上只写一句绿色
+            # 「已入库」会让人以为装好了、然后在服装页怎么都找不到（2026-11-29 现场：
+            # 香蕉网「基石配色-管理员」只带一个 .bem 模型文件，没有任何 .ini）。
+            # 这里把 warning 单独挂出来，前端据此把徽章换成黄色并说清原因。
+            item["warning"] = str(result.get("warning") or "")
             item["message"] = result.get("warning") or result.get("name") or "已解压进 Mod 库"
             # **入库成功后删掉下载目录里的源包**（用户 2026-10-02：「成功入库就删掉」）——
             # 内容已经在 Mod 库里了，留着只是占空间。只删这一次下回来的那个文件（`path` 是
@@ -7031,8 +7098,49 @@ class EndfieldModControllerApi:
         return report
 
     def game_clean_backup_and_clean(self, include_plugin_data: bool = True) -> dict[str, Any]:
-        """先整体备份，再把游戏目录净化成原版（只移动不删除，可一键还原）。"""
+        """先整体备份，再把游戏目录净化成原版（只移动不删除，可一键还原）。
+
+        2026-11-29 用户实测（原话：「按了还原游戏本体之后 poser 居然还注入了，这是绝对
+        不允许的行为」）：根因是净化只搬文件、不动开关 —— 游戏目录当场清干净了，但
+        poser_injection / secondary_motion_injection 仍是 True，下一次「一键启动」又按开关
+        把 plugin/poser.dll 与 loader proxy 铺回来。用户走官方启动器时看到的「poser 还注入」，
+        就是这份被铺回的文件（游戏目录里的 proxy 会加载 plugin 下所有 dll）。
+
+        现在三件事一起做：
+          1) 游戏正在跑就**直接拒绝**（运行中搬 proxy/dll 会因占用失败，而"部分成功"
+             正是上面那次误判的来源）；
+          2) 净化成功就把所有会往游戏目录写东西的开关**同步关掉并落盘**；
+          3) 净化失败明确说出"没完成"和失败项，不再只回一句"已移走 N 项"。
+        """
         from . import game_clean
+
+        running = False
+        try:
+            running = bool(self.game_running().get("running"))
+        except Exception:  # noqa: BLE001
+            running = False
+        if running:
+            launcher._append_log(self.config, "还原游戏本体：游戏正在运行，已拒绝")
+            return {
+                "ok": False,
+                "moved": [],
+                "backup_dir": "",
+                "message": (
+                    "终末地正在运行 —— 还原要移动游戏目录里的 proxy 与插件 dll，"
+                    "运行中会因占用失败。\n\n请先退出游戏，再点一次「还原游戏本体」。"
+                ),
+            }
+
+        # 2026-11-29：先把**会锁住游戏目录 dll** 的后台进程收掉。
+        # 现场（用户原话「还原游戏本体一直报错，但我游戏都没开」）：Endfield.exe 没在跑，
+        # 但官方启动器与它的 SDK（Games.exe / GameSDK.exe）在后台，把
+        # d3dcompiler_47.dll / plugin/poser.dll 映射进了自己的进程 ⇒ 移动时报
+        # WinError 5（拒绝访问）/ WinError 32（另一个程序正在使用）。
+        stopped_processes: list[str] = []
+        try:
+            stopped_processes = launcher._stop_file_blockers_for_restore(self.config)
+        except Exception as exc:  # noqa: BLE001 —— 收不掉也要继续试还原
+            launcher._append_log(self.config, f"WARN 结束占用进程失败（忽略）: {exc}")
 
         launcher._append_log(self.config, "backup & clean game dir requested from UI")
         result = game_clean.backup_and_clean(
@@ -7040,8 +7148,70 @@ class EndfieldModControllerApi:
             log=lambda message: launcher._append_log(self.config, message),
             include_plugin_data=bool(include_plugin_data),
         )
-        launcher._append_log(self.config, result.get("message", ""))
+        launcher._append_log(self.config, str(result.get("message", "")))
+
+        result["stopped_processes"] = stopped_processes
+        if not result.get("ok", True):
+            errors = [str(item) for item in (result.get("errors") or [])]
+            locked = any(
+                ("WinError 5" in item) or ("WinError 32" in item) or ("拒绝访问" in item)
+                for item in errors
+            )
+            head = f"还原没有完成：{len(errors)} 项没移走。"
+            if locked:
+                head += (
+                    chr(10) + chr(10) +
+                    "这些文件正被其它进程占用 —— 官方启动器（含托盘里的 Games.exe）、"
+                    "它带的 GameSDK、正在运行的游戏本体、或杀毒软件的实时扫描都可能锁住它们。"
+                    "把启动器彻底退出（托盘也要退）后再点一次「还原游戏本体」。"
+                )
+            elif errors:
+                head += "请退出游戏、关闭启动器后重试。"
+            detail = chr(10) + "· " + (chr(10) + "· ").join(errors[:8]) if errors else ""
+            result["message"] = head + detail
+            result["locked_by_other_process"] = locked
+            launcher._append_log(self.config, "还原游戏本体未完成：" + "；".join(errors[:5]))
+            return result
+
+        disabled = self._disable_injection_switches_for_vanilla()
+        result["switches_disabled"] = disabled
+        joined = chr(12289).join(disabled)
+        suffix = (
+            f"；已同时关闭 {len(disabled)} 个注入开关（{joined}），下次启动不会再铺回来"
+            if disabled
+            else "；注入开关本来就是关的，下次启动不会铺回来"
+        )
+        result["message"] = str(result.get("message") or "") + suffix
         return result
+
+    def _disable_injection_switches_for_vanilla(self) -> list[str]:
+        """还原为原版后，把「会往游戏目录写东西」的开关全部关掉并落盘。
+
+        这些开关是**下次启动铺不铺**的唯一依据。只清文件不关开关，用户点完还原看起来
+        "游戏干净了"，下一次「一键启动」又原样铺回去 —— 用户就会以为还原无效。
+        """
+        wanted = (
+            "poser_injection",
+            "secondary_motion_injection",
+            "minimal_injection",
+            "dlss5_addon_enabled",
+            "firstperson_addon_enabled",
+        )
+        disabled: list[str] = []
+        for key in wanted:
+            if bool(getattr(self.config, key, False)):
+                setattr(self.config, key, False)
+                disabled.append(key)
+        if not bool(getattr(self.config, "reshade_disabled", False)):
+            self.config.reshade_disabled = True
+            disabled.append("reshade_disabled")
+        if disabled:
+            try:
+                self.config.save()
+            except Exception as exc:  # noqa: BLE001
+                launcher._append_log(self.config, f"WARN 还原后保存开关失败（内存已关）: {exc}")
+            launcher._append_log(self.config, "还原游戏本体：已关闭注入开关 " + "、".join(disabled))
+        return disabled
 
     def reset_dependencies_and_redownload(
         self, *, restore_first: bool = True, keep_game_backup: bool = False,

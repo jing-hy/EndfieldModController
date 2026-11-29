@@ -46,6 +46,9 @@ $cape = 0,1
             xxmi_launcher=str(self.xxmi),
             game_exe=str(self.game),
             dependency_manifest=str(Path(__file__).resolve().parents[1] / "dependencies.json"),
+            # 本类验的是 ReShade 运行时准备链路（含面板落盘）。2026-11-29 起默认载体
+            # 是外部覆盖层，这里显式声明回退载体，保住原来的覆盖范围。
+            panel_backend="reshade",
         )
         self.config.save(self.config_path)
 

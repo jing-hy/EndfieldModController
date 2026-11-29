@@ -1,0 +1,544 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* 覆盖层面板样式：深色半透明，贴在游戏画面上要能看清又不刺眼。
+   颜色全部走 tokens.css 的变量，强调色跟随用户在管理器里选的 accent。 */
+
+.ov {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 10px;
+  border-radius: 20px;
+  background: rgba(12, 14, 18, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+  color: var(--text, #fafafa);
+  font-family: var(--font-sans, system-ui, sans-serif);
+  font-size: 13.5px;
+  overflow: hidden;
+  user-select: none;
+}
+
+.ov-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px 10px;
+}
+
+.ov-title {
+  font-weight: 600;
+  font-size: 15px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ov-count {
+  font-weight: 400;
+  font-size: 11px;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.ov-state {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.ov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--text-muted, #71717a);
+}
+
+.ov-state.ok .ov-dot {
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+}
+
+.ov-icon {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--text-muted, #a1a1aa);
+  border-radius: 10px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.ov-icon:hover {
+  color: var(--text, #fafafa);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.ov-chars {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.ov-chars::-webkit-scrollbar {
+  display: none;
+}
+
+.ov-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted, #a1a1aa);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ov-chip.active {
+  color: var(--text, #fafafa);
+  border-color: var(--accent, #5b9dff);
+  background: rgba(91, 157, 255, 0.16);
+}
+
+.ov-chip-n {
+  font-size: 10px;
+  opacity: 0.7;
+}
+
+.ov-body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.ov-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ov-body::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+}
+
+.ov-empty {
+  padding: 18px 8px;
+  text-align: center;
+  color: var(--text-muted, #a1a1aa);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.ov-fatal {
+  color: #f87171;
+}
+
+.ov-muted {
+  color: var(--text-muted, #71717a);
+}
+
+.ov-mod {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ov-mod-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 2px;
+}
+
+.ov-mod-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text, #fafafa);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-mod-count {
+  margin-left: auto;
+  font-size: 10px;
+  color: var(--text-muted, #71717a);
+}
+
+.ov-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.ov-row:hover:not(.disabled) {
+  background: rgba(91, 157, 255, 0.14);
+  border-color: rgba(91, 157, 255, 0.5);
+}
+
+.ov-row.disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ov-row.busy {
+  opacity: 0.6;
+}
+
+.ov-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ov-label {
+  font-size: 12.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-sub {
+  font-size: 10.5px;
+  color: var(--text-muted, #71717a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-value {
+  flex: 0 0 auto;
+  max-width: 45%;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ov-reload {
+  flex: 0 0 auto;
+  padding: 5px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text, #fafafa);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ov-reload:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ov-hint {
+  font-size: 10.5px;
+  color: var(--text-muted, #71717a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 54px;
+  transform: translateX(-50%);
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(24, 24, 27, 0.96);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+  max-width: 90%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-toast.ok {
+  border-color: rgba(74, 222, 128, 0.5);
+  color: #bbf7d0;
+}
+
+.ov-toast.error {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: #fecaca;
+}
+/* ===== 首次使用提示页（免责 + 用法）===== */
+.ov-intro {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(10, 12, 16, 0.985);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ov-intro-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text, #fafafa);
+}
+
+.ov-intro-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.ov-intro-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.ov-intro-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 3px;
+}
+
+.ov-intro-h {
+  margin: 8px 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent, #5b9dff);
+}
+
+.ov-intro-p {
+  margin: 3px 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.ov-intro-ok {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--accent, #5b9dff);
+  background: rgba(91, 157, 255, 0.18);
+  color: var(--text, #fafafa);
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+.ov-intro-ok:hover {
+  background: rgba(91, 157, 255, 0.3);
+}
+/* 标题栏 = 唯一的拖动热区（拖动由后端 WM_NCLBUTTONDOWN 接管） */
+.ov-head {
+  cursor: grab;
+}
+
+.ov-head:active {
+  cursor: grabbing;
+}
+
+.ov-head button {
+  cursor: pointer;
+}
+
+/* ===== 键识别信息（中文推测 + 原快捷键 + 条件）===== */
+.ov-key {
+  display: inline-block;
+  padding: 0 5px;
+  margin-right: 4px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: var(--font-mono, ui-monospace, Consolas, monospace);
+  font-size: 10px;
+  line-height: 1.5;
+  color: var(--text, #fafafa);
+}
+
+.ov-sub-name {
+  margin-right: 4px;
+  opacity: 0.8;
+}
+
+.ov-cond {
+  opacity: 0.75;
+  font-style: italic;
+}
+
+/* ===== 不可拖动 / 不可拖拽内容 ===== */
+/* windows 后端的 easy_drag 不生效，窗口层已在 overlay_host.bind() 里去掉了
+   WS_CAPTION / WS_THICKFRAME；这里再关掉页面元素的拖拽与选中，
+   避免"拖到图片/文字就开始拖选"的观感。 */
+.ov,
+.ov * {
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+img,
+a {
+  -webkit-user-drag: none;
+}
+
+/* ===== 浅色主题：面板跟随管理器（浅底 + 深字 + 同强调色）===== */
+[data-theme="light"] .ov {
+  background: rgba(252, 252, 253, 0.95);
+  border-color: rgba(0, 0, 0, 0.1);
+  box-shadow: 0 18px 50px rgba(16, 24, 40, 0.22);
+}
+
+[data-theme="light"] .ov-row {
+  background: rgba(0, 0, 0, 0.03);
+  border-color: rgba(0, 0, 0, 0.07);
+}
+
+[data-theme="light"] .ov-row:hover:not(.disabled) {
+  background: var(--accent-soft, #edf3f9);
+  border-color: var(--accent, #3f6fae);
+}
+
+[data-theme="light"] .ov-value {
+  background: rgba(0, 0, 0, 0.06);
+}
+
+[data-theme="light"] .ov-key {
+  border-color: rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="light"] .ov-chip {
+  background: rgba(0, 0, 0, 0.04);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .ov-chip.active {
+  background: var(--accent-soft, #edf3f9);
+  border-color: var(--accent, #3f6fae);
+}
+
+[data-theme="light"] .ov-icon,
+[data-theme="light"] .ov-reload {
+  border-color: rgba(0, 0, 0, 0.14);
+  background: rgba(0, 0, 0, 0.03);
+}
+
+[data-theme="light"] .ov-foot {
+  border-top-color: rgba(0, 0, 0, 0.08);
+}
+
+[data-theme="light"] .ov-intro {
+  background: rgba(252, 252, 253, 0.99);
+  border-color: rgba(0, 0, 0, 0.1);
+}
+
+[data-theme="light"] .ov-intro-p {
+  color: var(--text-muted, #71717a);
+}
+
+[data-theme="light"] .ov-intro-ok {
+  background: var(--accent-soft, #edf3f9);
+  border-color: var(--accent, #3f6fae);
+}
+
+[data-theme="light"] .ov-toast {
+  background: rgba(255, 255, 255, 0.98);
+  border-color: rgba(0, 0, 0, 0.12);
+}
+/* ===== 两级界面（选 Mod → 细分控制）===== */
+.ov-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text, #fafafa);
+  cursor: pointer;
+}
+
+.ov-card:hover {
+  border-color: var(--accent, #5b9dff);
+  background: rgba(91, 157, 255, 0.14);
+}
+
+.ov-card-name {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.ov-card-meta {
+  font-size: 11px;
+  color: var(--text-muted, #a1a1aa);
+}
+
+.ov-card-preview {
+  font-size: 11px;
+  color: var(--text-muted, #71717a);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-back {
+  align-self: flex-start;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: transparent;
+  color: var(--text-muted, #a1a1aa);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.ov-back:hover {
+  color: var(--text, #fafafa);
+  border-color: var(--accent, #5b9dff);
+}
+
+/* ===== 重载提示（松开 Alt 键）===== */
+.ov-reload-hint {
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.16);
+  color: #fbbf24;
+  font-size: 12px;
+  text-align: center;
+}

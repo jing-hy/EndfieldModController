@@ -692,8 +692,15 @@ def backup_and_clean(
         _move_finding(finding, files_dir, log, entries, moved, errors)
 
     # proxy 移走后必须把系统模块补回去，否则游戏会缺 d3dcompiler_47/vulkan-1
+    # ⚠️ 2026-11-29 修：**只对真的移走了的那几条**做补回。原来不管移动成没成功都试，
+    #    移动失败（WinError 5 = 被进程映射）时还会多报一条
+    #    "已移走但无法补回系统原版"——自相矛盾，把真正的占用原因盖住，
+    #    用户看到的就成了"还原一直报错"却不知道是谁占着。
+    moved_relatives = {str(item.get("relative") or "") for item in moved}
     for finding in main_findings:
         if finding.category != "loader_proxy":
+            continue
+        if finding.relative not in moved_relatives:
             continue
         name = Path(finding.relative).name
         module = _restore_system_module(game_dir, name, log)

@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import atexit
+import subprocess
+import threading
+import time
 import json
 import os
 import sys
@@ -69,6 +72,45 @@ def _instance_root() -> Path:
 _PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
 _LOCK_NAME = ".mc.lock"
 _TITLE_PREFIX = "EndfieldModController"
+
+
+#: 锁这么老还没有窗口 ⇒ 视为"窗口关了、进程没退"的残骸（正常启动几秒内就会建窗）。
+ZOMBIE_LOCK_AGE = 60.0
+
+
+def _lock_age_seconds(lock: Path) -> float | None:
+    """锁文件写了多久（锁是启动时写的 ⇒ 约等于这个实例已经存活多久）。"""
+    try:
+        return max(0.0, time.time() - lock.stat().st_mtime)
+    except OSError:
+        return None
+
+
+def _taskkill_pid(pid: int) -> None:
+    """结束一个**已确认是残骸**的实例进程（无窗口 + 锁很老）。失败静默。"""
+    try:
+        subprocess.run(
+            ["taskkill", "/F", "/PID", str(pid)],
+            capture_output=True,
+            timeout=10,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except Exception:  # noqa: BLE001
+        pass
+
+
+def _log_reclaim(pid: int, age: float) -> None:
+    try:
+        from . import launcher
+        from .config import AppConfig
+
+        launcher._append_log(
+            AppConfig.load(),
+            f"上一个实例只关了窗口、进程还留着（PID {pid}，已 {int(age)} 秒没有窗口）"
+            " → 已结束它并接管锁，本次正常启动",
+        )
+    except Exception:  # noqa: BLE001
+        pass
 
 
 def _lock_path() -> Path:
@@ -268,8 +310,24 @@ def _already_running() -> bool:
                 recorded = str(info.get("fp") or "")
                 current = _process_fingerprint(pid)
                 same_process = bool(recorded and current and recorded == current)
-                if same_process or _our_windows():
-                    return True               # 真的还有一个实例（进程对得上，或窗口就在屏幕上）
+                if _our_windows():
+                    return True               # 屏幕上有窗口 ⇒ 真的还有一个实例
+                if same_process:
+                    # 进程对得上但**没有窗口**：两种可能 ——
+                    #   ① 它刚启动、窗口还没建（正常，几秒内）⇒ 别动它；
+                    #   ② 窗口已经关了、进程却没退（2026-11-29 用户实测「管理器启动不起来」：
+                    #      日志是「已有实例在运行 → 本次启动退出」，而那个进程其实是残骸）。
+                    # 用锁的年龄区分：锁是启动时写的，超过 ZOMBIE_LOCK_AGE 还没窗口 ⇒ 残骸。
+                    age = _lock_age_seconds(lock)
+                    if age is not None and age > ZOMBIE_LOCK_AGE:
+                        _log_reclaim(pid, age)
+                        _taskkill_pid(pid)
+                        try:
+                            lock.unlink()
+                        except OSError:
+                            pass
+                        return False          # 接管这把锁
+                    return True
                 # 落到这里 = PID 活着，但**不是写这把锁的那个进程**（PID 被系统复用了），
                 # 而且屏幕上也没有我们的窗口 ⇒ 陈旧锁，接管（"关掉再打开没反应"的根因）
             # 陈旧锁（进程早没了 / 内容坏了 / PID 被复用）⇒ 删掉后重新抢
@@ -488,6 +546,72 @@ def main(argv: list[str] | None = None) -> int:
         # pywebview 默认 text_select=False，会在 WebView2 层禁掉选择，CSS 压不住。
         text_select=True,
     )
+
+    # ── 统一面板（外部覆盖层，2026-11-29）─────────────────────────────────────
+    # 面板不再住在 ReShade 里；而且**不随管理器启动**（用户要求：「同一面板应该在游戏启动后
+    # 再启动」，参考 Poser 那种"跟着游戏走"的形态）。这里只做待命：
+    #   * 准备好 js_api 与宿主对象（此时**还没有窗口**）；
+    #   * 真正的透明置顶窗口留到监督线程检测到终末地在跑再创建（见下面的 _overlay_supervisor），
+    #     所以管理器先起来时屏幕上不会多一个窗口，也没有常驻的 WebView2 实例。
+    overlay_window = None
+    overlay_host_obj = None
+    overlay_api_obj = None
+    overlay_html = None
+    overlay_state = {"window": None, "failed": False}
+    overlay_stop = threading.Event()
+    overlay_backend = str(getattr(api.config, "panel_backend", "overlay") or "overlay").strip().lower()
+    if overlay_backend == "overlay" and bool(getattr(api.config, "panel_enabled", True)):
+        try:
+            from . import launcher as _overlay_log
+            from . import overlay_api as _overlay_api
+            from . import overlay_host as _overlay_host
+
+            overlay_html = _overlay_host.overlay_html_path()
+            if overlay_html.is_file():
+                panel_hotkey = str(
+                    getattr(api.config, "panel_hotkey", "") or _overlay_host.DEFAULT_HOTKEY
+                )
+                overlay_api_obj = _overlay_api.OverlayApi(
+                    api,
+                    hotkey=panel_hotkey,
+                    scale=float(getattr(api.config, "panel_scale", 1.0) or 1.0),
+                )
+                def _save_panel_position(x: int, y: int) -> None:
+                    """拖动结束把位置记住（下次呼出还在原处）。"""
+                    try:
+                        api.config.panel_x = int(x)
+                        api.config.panel_y = int(y)
+                        api.config.save()
+                    except Exception:  # noqa: BLE001
+                        pass
+
+                overlay_host_obj = _overlay_host.OverlayHost(
+                    None,   # 窗口等游戏起来再建（2026-11-29）
+                    hotkey=panel_hotkey,
+                    log=lambda message: _overlay_log._append_log(api.config, message),
+                    on_moved=_save_panel_position,
+                )
+                # 上次拖到的位置（0/0 = 还没拖过，按屏幕右侧自动摆放）
+                overlay_host_obj.set_fixed_position(
+                    int(getattr(api.config, "panel_x", 0) or 0),
+                    int(getattr(api.config, "panel_y", 0) or 0),
+                )
+                overlay_api_obj.bind_host(overlay_host_obj)
+            else:
+                _overlay_log._append_log(
+                    api.config, f"统一面板未构建（缺 {overlay_html}），本次不提供游戏内面板"
+                )
+        except Exception as exc:  # noqa: BLE001 - 面板不可用绝不能挡住主程序
+            overlay_window = None
+            overlay_host_obj = None
+            overlay_api_obj = None
+            try:
+                from . import launcher as _overlay_log2
+
+                _overlay_log2._append_log(api.config, f"统一面板初始化失败（忽略）：{exc}")
+            except Exception:  # noqa: BLE001
+                pass
+
     try:
         from . import startup_trace
 
@@ -562,6 +686,30 @@ def main(argv: list[str] | None = None) -> int:
     # （保留 `active_download_count` / `confirm_exit` 等能力，将来若要用原生
     #  `MessageBoxW` 同步弹框可以接上；本次不接，见 app.py 里的 `_ask_native` 注释。）
     def _on_closing():
+        # ⚠️⚠️ 2026-11-29 用户实测「管理器启动不起来」的根因就在这里：
+        #   面板窗口（hidden）还活着时关主窗口，pywebview 的 GUI 循环**不会退出**
+        #   ⇒ 进程留在后台、继续持有 `.mc.lock` ⇒ 下一次启动被防多开挡掉
+        #   （日志原文：`已有实例在运行 → 本次启动退出（防多开）`，用户看到的就是"点了没反应"）。
+        #   所以关主窗口这一下，必须先把面板窗口销毁、把监督线程停掉。
+        try:
+            overlay_stop.set()
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            panel_window = overlay_state.get("window")
+            if panel_window is not None:
+                panel_window.destroy()
+                overlay_state["window"] = None
+        except Exception:  # noqa: BLE001
+            pass
+        try:
+            if overlay_host_obj is not None:
+                overlay_host_obj.stop()
+        except Exception:  # noqa: BLE001
+            pass
+        # ⚠️ pywebview 的语义（event.py `Event.set()`）：`return len(false_values) != 0`
+        #   ⇒ **回调返回 False 才表示"取消关闭"**；返回 True / 不返回 = 允许关闭。
+        #   所以这里必须返回 True（2026-11-29 一度改成 False，反而把 × 变成了"点了没反应"）。
         return True
 
     try:
@@ -570,13 +718,134 @@ def main(argv: list[str] | None = None) -> int:
             events.closing += _on_closing
     except Exception:  # noqa: BLE001
         pass
-    webview.start()
+    def _overlay_create() -> bool:
+        """终末地起来后再创建覆盖层窗口（只建一次），建完绑句柄 + 注册热键。"""
+        if overlay_state["window"] is not None:
+            return True
+        try:
+            from . import launcher as _overlay_log
+            from . import overlay_host as _overlay_host
+
+            window = webview.create_window(
+                "统一面板",
+                str(overlay_html),
+                js_api=overlay_api_obj,
+                width=384,
+                height=700,
+                frameless=True,
+                on_top=True,
+                transparent=True,
+                focus=False,
+                resizable=False,
+                easy_drag=False,
+                hidden=True,
+                text_select=False,
+            )
+            overlay_state["window"] = window
+            overlay_host_obj.attach(window)
+            info = overlay_host_obj.bind()
+            if not info.get("ok"):
+                _overlay_log._append_log(
+                    api.config, f"统一面板窗口不可用：{info.get('error')}"
+                )
+                return False
+            overlay_host_obj.start_hotkey()
+            # 2026-11-29 用户要求「进游戏应该默认显示」：建窗/绑好后**直接显示**一次，
+            # 不用先按热键；之后热键仍然是显示↔隐藏的切换。
+            try:
+                overlay_host_obj.show()
+            except Exception as exc:  # noqa: BLE001
+                _overlay_log._append_log(api.config, f"统一面板首次显示失败（忽略）：{exc}")
+            _overlay_log._append_log(
+                api.config,
+                f"统一面板已随游戏启动（{getattr(api.config, 'panel_hotkey', '') or _overlay_host.DEFAULT_HOTKEY} 呼出）",
+            )
+            return True
+        except Exception as exc:  # noqa: BLE001
+            try:
+                from . import launcher as _overlay_log2
+
+                _overlay_log2._append_log(api.config, f"统一面板创建失败（忽略）：{exc}")
+            except Exception:  # noqa: BLE001
+                pass
+            return False
+
+    def _overlay_supervisor() -> None:
+        """等游戏启动 → 建面板；游戏退出 → 收起。
+
+        用户要求：「同一面板应该在游戏启动后再启动」——管理器先起来时**不该**在屏幕上
+        多一个窗口/WebView2 实例；终末地一启动，面板才创建（隐藏待命），热键同时可用。
+        轮询 2 秒一次（`game_running` 是枚举窗口，开销小）。
+
+        ⚠️ 只"进程出现"还不够（用户 2026-11-29：「学一下 poser，现在统一管理器出现太早了」）：
+        Poser 要找到 GameAssembly 且 runtime ready（约 9 秒）才起 GUI —— 我们也一样，
+        **游戏连续运行够 `OVERLAY_READY_DELAY` 秒**才建窗；加载界面阶段按热键不会有反应。
+        """
+        from . import overlay_host as _ovh
+
+        running_since = 0.0
+        while not overlay_stop.is_set():
+            running = False
+            try:
+                running = bool(api.game_running().get("running"))
+            except Exception:  # noqa: BLE001
+                running = False
+            now = time.monotonic()
+            if running and not running_since:
+                running_since = now
+            elif not running:
+                running_since = 0.0
+            if running and _ovh.overlay_ready(running_since, now):
+                if overlay_state["window"] is None and not overlay_state["failed"]:
+                    if not _overlay_create():
+                        overlay_state["failed"] = True
+            elif not running and overlay_state["window"] is not None:
+                try:
+                    overlay_host_obj.hide()
+                except Exception:  # noqa: BLE001
+                    pass
+            overlay_stop.wait(2.0)
+
+    def _overlay_ready() -> None:
+        """GUI 就绪：**不建窗**，只起监督线程等游戏起来。
+
+        窗口要等游戏运行时才创建（`_overlay_create`），这是 2026-11-29 用户要求
+        「同一面板应该在游戏启动后再启动」的落点。
+        """
+        if overlay_host_obj is None:
+            return
+        try:
+            from . import launcher as _overlay_log
+
+            _overlay_log._append_log(
+                api.config,
+                "统一面板待命：终末地启动后自动创建（游戏内按热键呼出）",
+            )
+        except Exception:  # noqa: BLE001
+            pass
+        threading.Thread(
+            target=_overlay_supervisor, name="mc-overlay-supervisor", daemon=True
+        ).start()
+
+    if overlay_host_obj is not None:
+        webview.start(_overlay_ready)
+    else:
+        webview.start()
     # 关闭窗口后必须真的退出：后台还可能有下载/监控类工作线程，
     # 用 os._exit 兜底，避免 pythonw 变成关不掉的僵尸进程（占着端口）。
     try:
         from . import ui_automation
 
         ui_automation.stop()
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        # 先叫停监督线程（否则它可能在退出途中又去建窗）
+        overlay_stop.set()
+        if overlay_host_obj is not None:
+            overlay_host_obj.stop()
+        if overlay_api_obj is not None:
+            overlay_api_obj.shutdown()
     except Exception:  # noqa: BLE001
         pass
     try:

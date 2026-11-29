@@ -28,12 +28,14 @@ export default {
   "已关闭": "Off",
   "（不可用）": "(unavailable)",
   "禁用所有 ReShade 注入": "Disable all ReShade injections",
-  "阻止所有 ReShade 注入，能大幅提升账号安全性（风险不为零）；开启后会把已有的 ReShade 注入清理出终末地（可还原）。代价是 DLSS5 神经渲染、第一人称视角、统一管理器面板都不可用。":
-    "Blocks every ReShade injection and greatly improves account safety (the risk is not zero). When on, existing ReShade injections are cleaned out of Endfield (restorable). The cost: DLSS5 neural rendering, first-person view and the unified manager panel are all unavailable.",
-  "统一管理器": "Unified manager",
-  "注入 ReShade 与统一管理器面板": "Injects ReShade and the unified manager panel",
+  "阻止所有 ReShade 注入，能大幅提升账号安全性（风险不为零）；开启后会把已有的 ReShade 注入清理出终末地（可还原）。代价是 DLSS5 神经渲染、第一人称视角都不可用（统一面板与 Mod 快捷键锁定与 ReShade 无关，不受这个总闸影响）。":
+    "Blocks every ReShade injection and greatly improves account safety (the risk is not zero). When on, existing ReShade injections are cleaned out of Endfield (restorable). The cost: DLSS5 neural rendering and first-person view become unavailable (the unified panel and the Mod hotkey lock are independent of ReShade and are not affected).",
+  "统一面板": "Unified panel",
+  "游戏内浮窗：按热键呼出，点一下就切 Mod 档位（不依赖 ReShade；改了要重启管理器生效）":
+    "An in-game overlay: press the hotkey, click to switch a Mod option (no ReShade needed; restart the manager for changes to apply)",
   "Mod 快捷键锁定": "Mod hotkey locking",
-  "把 Mod 自带快捷键锁成内部键，避免 Mod 之间抢键": "Maps Mod hotkeys to internal keys so Mods stop fighting over keys",
+  "把 Mod 自带快捷键锁成内部键，避免多个 Mod 抢同一个键；操作改到统一面板":
+    "Maps Mod hotkeys to internal keys so Mods stop fighting over the same key; operate them from the unified panel",
   "DLSS5 神经渲染": "DLSS5 neural rendering",
   "把游戏自身的 DLSS 输出替换成 DLSS5 神经渲染": "Replaces the game's own DLSS output with DLSS5 neural rendering",
   "第一人称视角": "First-person view",

@@ -92,7 +92,12 @@ def test_lock_is_allowed_when_a_plugin_keeps_the_base(env):
 def test_resolve_hotkey_takeover_returns_false_so_hotkeys_stay(env, monkeypatch):
     """端到端：判据说不该锁 ⇒ `resolve_hotkey_takeover` 必须返回 False。
     （返回值就是 `stage_and_prepare(hotkey_takeover=...)` 用的那个值，
-      返回 False = Mod 原键不被改写 = 用户按键继续可用。）"""
+      返回 False = Mod 原键不被改写 = 用户按键继续可用。）
+
+    2026-11-29：这条判据**只对 ReShade 回退载体成立**。默认载体已是外部覆盖层，
+    那时锁键只看"面板可用不可用"（见 `launcher.panel_available`），与 ReShade 底座无关。
+    """
+    env.panel_backend = "reshade"
     env.minimal_injection = False
     env.dlss5_addon_enabled = False
     env.firstperson_addon_enabled = False

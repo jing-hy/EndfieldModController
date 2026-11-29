@@ -112,12 +112,17 @@ def test_repeated_apply_is_idempotent(env):
     assert isinstance(first["moved"], list)
 
 
-def test_enabling_the_lock_switch_forces_the_panel_on():
-    """反向联动：开「Mod 快捷键锁定」⇒「统一管理器」强制开（用户原话）。"""
+def test_lock_switch_no_longer_forces_the_panel_on():
+    """2026-11-29 解绑：开「Mod 快捷键锁定」**不再**强制打开「统一管理器」。
+
+    用户要求：「全量中 reshade 不应该在组织统一管理器和 mod 锁定」——锁键的替代入口已经
+    换成外部覆盖层面板（两版都有、与 ReShade 无关），所以两者不再联动。
+    """
     src = inspect.getsource(EndfieldModControllerApi.set_hotkey_takeover)
-    assert "self.config.minimal_injection = True" in src, (
-        "开锁键时必须把统一管理器一起打开 —— 否则面板可能是被停用的，锁了键却没有换装入口"
+    assert "minimal_injection = True" not in src, (
+        "锁键与 ReShade 解绑后，不该再强制打开「统一管理器」"
     )
+    assert "self.config.hotkey_takeover = bool(enabled)" in src
 
 
 def test_lock_switch_does_not_block_on_the_heavy_prepare():

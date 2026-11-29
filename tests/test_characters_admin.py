@@ -116,3 +116,42 @@ def test_legacy_merged_admin_row_is_absorbed() -> None:
 def test_conflict_group_merges_the_two_administrators() -> None:
     # 同一个游戏角色 ⇒ 同角色互斥必须归到一组，避免男女两套 Mod 能同时装
     assert core.CHARACTER_CONFLICT_MERGE == {"男管理员": "管理员", "女管理员": "管理员"}
+
+
+def test_administrator_codename_is_not_ambiguous() -> None:
+    """官网给男女管理员的 codename 都是 `Endministrator` —— 它没有区分力。
+
+    2026-11-29 现场：商城下载的「基石配色-管理员」（分类
+    `Skins / Operators / Endministrator (F)`）角色**认不出来**。根因两条：
+      ① `load_character_aliases` 把两个人的 codename 都收进别名表 ⇒ 名字里一出现
+         `endministrator` 就同时命中男女两条，置信度永远是 low（界面只显示「未识别」）；
+      ② `Endministrator1/2` 又都含 `endministrator` ⇒ 连带序号的明确写法也判成 low。
+    现在：codename 只补给没被占用的写法；同一起点上更长的别名压过短的。
+    """
+    assert core.match_character("endministrator") == "女管理员", "裸 codename 按默认外观归女管理员"
+    assert core.match_character("Endministrator (F)") == "女管理员", "香蕉网的分类写法要认得"
+    assert core.match_character("Endministrator1") == "女管理员"
+    assert core.match_character("Endministrator2") == "男管理员"
+
+
+def test_banana_gender_suffix_picks_the_right_admin() -> None:
+    """香蕉网分类写法 `Endministrator (F)` / `(M)` 要按后缀定性别。
+
+    2026-11-29 用户追问「那男管理员呢」：别名表里裸 `endministrator` 归女管理员，
+    所以 `(M)` 会被认成女管理员。现在按后缀换到对应的男女外观；其它角色的
+    括号后缀只是投稿备注，不受影响。
+    """
+    assert core.match_character("Endministrator (M)") == "男管理员"
+    assert core.match_character("Endministrator (F)") == "女管理员"
+    assert core.match_character("Perlica (F)") == "佩丽卡"
+    meta_male = {"site_category": "Skins / Operators / Endministrator (M)",
+                 "site_category_root": "Skins"}
+    assert core.infer_kind_and_group(["x_skin"], meta_male, None) == ("character", "男管理员")
+
+
+def test_site_category_lands_on_the_right_character() -> None:
+    """商城分类 → 角色：下载页拿到的 `_aCategory` 要能落到分组上。"""
+    meta = {"site_category": "Skins / Operators / Endministrator (F)",
+            "site_category_root": "Skins"}
+    assert core.site_category_character(meta) == "Endministrator (F)"
+    assert core.infer_kind_and_group(["-__0130c"], meta, None) == ("character", "女管理员")

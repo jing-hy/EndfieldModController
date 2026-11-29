@@ -890,14 +890,12 @@ useLogAutoScroll(probeBox, () => probeText);
         <Card :title="t('ReShade 与 DLSS5（仅完整版）')">
           <SettingSwitch k="auto_disable_feed_on_native_dlss" :label="t('游戏自带 DLSS 时自动停用喂帧组件')"
             :hint="t('终末地自带 DLSS 时，喂帧组件会与游戏自己的 DLSS 抢同一条 NGX 链路。开启时自检会把它停用（移进 runtime\\dlss5\\_disabled，可逆）—— 但只有游戏确实跑在 D3D12 时才停：被 XXMI/EFMI 强制 -force_d3d11 时游戏建不出自己的 DLSS，喂帧组件是 DLSS5 的必需环节，此时会保持启用。')" />
-          <SettingSwitch k="inject_reshade_ui" :label="t('注入统一控制面板（自研 ReShade addon）')"
-            :hint="t('放进 ReShade 真正读取的目录（d3d12.dll 所在处）。关掉后不注入面板；此时「整合 Mod 快捷键」会拒绝锁键。')" />
-          <SettingSwitch k="reshade_panel_font" :label="t('面板自动用系统中文字体')"
-            :hint="t('ReShade 默认字体只有 ASCII，面板里的中文会显示成方块。开启时（仅在 Font 还为空时）自动指向系统中文字体，写前会备份。')" />
+          <!-- 2026-11-29：面板已搬到外部覆盖层，这两个开关随之退役（ReShade 里不再有我们的面板）。
+               「统一面板」与「Mod 快捷键锁定」两个开关挪到启动页，两版都有。 -->
         </Card>
       </template>
       <div v-else class="text-xs" style="color: var(--text-muted)">
-        {{ t("当前是") }}<b>{{ t("轻量版") }}</b>{{ t("：不含 ReShade / DLSS5 / 第一人称 / 统一面板，相关开关与路径都不显示；") }}
+        {{ t("当前是") }}<b>{{ t("轻量版") }}</b>{{ t("：不含 ReShade / DLSS5 / 第一人称，相关开关与路径都不显示；统一面板仍然可用（外部覆盖层，不依赖 ReShade）。") }}
         {{ t("游戏目录里已有的 ReShade 残留会在每次启动时被移走（有备份，可还原）。") }}
       </div>
     </section>
@@ -1182,9 +1180,13 @@ useLogAutoScroll(probeBox, () => probeText);
       </Card>
 
       <Card :title="t('组件与诊断')">
+        <!-- 「导出诊断包」放这一块**最上面、做成大按钮**（2026-11-29 用户要求）：
+             反馈问题时几乎每次都要先导包，夹在按钮墙第二个位置不好找。 -->
+        <Btn variant="primary" class="w-full mb-3"
+             style="padding: 12px 16px; font-size: 15px; font-weight: 600"
+             @click="exportDiagnostics">{{ t("导出诊断包") }}</Btn>
         <div class="flex flex-wrap gap-2">
           <Btn variant="primary" @click="runFullCheck">{{ t("一键检测全部") }}</Btn>
-          <Btn @click="exportDiagnostics">{{ t("导出诊断包") }}</Btn>
           <Btn @click="showResult('read_launch_log', t('启动日志'))">{{ t("查看启动日志") }}</Btn>
           <Btn @click="showResult('poser_log_tail', t('Poser 日志'))">{{ t("打开 Poser 日志") }}</Btn>
           <Btn @click="run('launch_official_gui')">{{ t("启动官方 XXMI / EFMI 界面") }}</Btn>

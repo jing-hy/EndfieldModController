@@ -11,19 +11,19 @@ description:
   en: >
       Verify the runtime's own files: unpack bundled assets, restore bundled components that drifted from the baseline, make sure the game folder has the dlls the launch chain expects, and keep ReShade.ini coherent with what the program assumes.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.224Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.498Z"
 fingerprint: 01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51
 source:
   - path: "endfieldmodcontroller/initialize.py"
     line: 459
     end_line: 1893
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4140
-    end_line: 7988
+    line: 4170
+    end_line: 8048
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4737
-    end_line: 8082
+    line: 4767
+    end_line: 8142
 apis:
   - protocol: rpc
     path: "bundled_assets"

@@ -11,16 +11,16 @@ description:
   en: >
       Make the EFMI framework itself work: declare the core global keys it expects, make sure its early includes are loaded (a wrong setting here means mods silently never appear), keep legacy costume sections working and turn on its debug log on request.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.210Z"
-fingerprint: b180e94a510cefd184f5d9f183137c5e9bc867357b1a125f3e2ccb55530bb429
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.483Z"
+fingerprint: 03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5116
-    end_line: 8479
+    line: 5173
+    end_line: 8593
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5209
-    end_line: 8650
+    line: 5266
+    end_line: 8764
 apis:
   - protocol: rpc
     path: "ensure_efmi_library_globals"

@@ -263,6 +263,9 @@ class PanelDeployTests(unittest.TestCase):
             dlss5_dir=str(self.dlss5),
             reshade_injection="xxmi_extra",
             reshade_dll=str(self.dlss5 / "d3d12.dll"),
+            # 这组用例验的是 **ReShade addon 载体**。2026-11-29 起默认载体改成外部覆盖层，
+            # 所以这里显式声明回退载体；闸门挡住的是"不该再写 ReShade 文件"，不是本用例要验的东西。
+            panel_backend="reshade",
         )
         self.patcher = mock.patch.object(reshade_integration, "built_addon_path", return_value=self.addon)
         self.patcher.start()
@@ -307,6 +310,34 @@ class PanelDeployTests(unittest.TestCase):
                         "锁键的同时必须把面板铺进 ReShade")
         # 关掉开关 ⇒ 一个键都不改写（留后路：想手按就关掉）
         self.config.hotkey_takeover = False
+        self.assertFalse(launcher.resolve_hotkey_takeover(self.config, self.controller))
+
+    def test_overlay_backend_does_not_write_reshade_files(self) -> None:
+        """默认载体是外部覆盖层：部署闸必须挡住，一个 ReShade 文件都不写。"""
+        self.config.panel_backend = "overlay"
+        result = reshade_integration.deploy_panel(self.config, self.controller)
+        self.assertEqual(result["deployed"], [])
+        self.assertFalse((self.dlss5 / reshade_integration.ADDON_NAME).exists())
+        self.assertFalse((self.dlss5 / "actions.tsv").exists())
+        self.assertIn("覆盖层", result["reason"])
+
+    def test_lock_key_works_without_reshade_backend(self) -> None:
+        """2026-11-29：锁键与 ReShade 解绑 —— 覆盖层载体下照样能锁，且不写 ReShade 文件。
+
+        锁键的替代入口是统一面板（外部覆盖层），所以判据不再是"addon 在不在 ReShade 目录里"。
+        """
+        self.config.panel_backend = "overlay"
+        self.config.panel_enabled = True
+        self.config.hotkey_takeover = True
+        self.assertTrue(launcher.resolve_hotkey_takeover(self.config, self.controller))
+        self.assertFalse((self.dlss5 / reshade_integration.ADDON_NAME).exists())
+        self.assertFalse((self.dlss5 / "actions.tsv").exists())
+
+    def test_lock_key_refused_when_panel_disabled(self) -> None:
+        """面板关着 ⇒ 锁键没有替代入口 ⇒ 拒绝（老红线"钥匙收了、门没有"）。"""
+        self.config.panel_backend = "overlay"
+        self.config.panel_enabled = False
+        self.config.hotkey_takeover = True
         self.assertFalse(launcher.resolve_hotkey_takeover(self.config, self.controller))
 
     def test_panel_status_reports_readiness(self) -> None:
@@ -357,6 +388,9 @@ class InitializePanelCheckTests(unittest.TestCase):
             dlss5_dir=str(self.dlss5),
             reshade_injection="xxmi_extra",
             reshade_dll=str(self.dlss5 / "d3d12.dll"),
+            # 这组用例验的是 **ReShade addon 载体**。2026-11-29 起默认载体改成外部覆盖层，
+            # 所以这里显式声明回退载体；闸门挡住的是"不该再写 ReShade 文件"，不是本用例要验的东西。
+            panel_backend="reshade",
         )
         self.patcher = mock.patch.object(reshade_integration, "built_addon_path", return_value=self.addon)
         self.patcher.start()
@@ -430,6 +464,9 @@ class HotkeySwitchTests(unittest.TestCase):
             dlss5_dir=str(self.dlss5),
             reshade_injection="xxmi_extra",
             reshade_dll=str(self.dlss5 / "d3d12.dll"),
+            # 同 PanelDeployTests：这一组验的是 ReShade addon 载体的开关行为
+            # （2026-11-29 前是唯一载体）；默认载体已改成外部覆盖层。
+            panel_backend="reshade",
             allow_same_character_mods=True,
             dependency_manifest=str(Path(core.__file__).parents[1] / "dependencies.json"),
         )
@@ -469,6 +506,17 @@ class HotkeySwitchTests(unittest.TestCase):
                     if stripped.lower().startswith("key") and "=" in stripped:
                         keys.append(stripped.split("=", 1)[1].strip().lower())
         return keys
+
+    def test_panel_toggle_saves_and_requires_restart(self) -> None:
+        """「统一面板」开关：落盘 + 明确告知要重启（窗口在启动时创建）。"""
+        result = self.api.set_panel_enabled(False)
+        self.assertFalse(result["ok"])            # ok=False + config ⇒ 前端"保持开关 + 弹窗说明"
+        self.assertEqual(result["config"]["panel_enabled"], False)
+        self.assertTrue(result["restart_required"])
+        self.assertFalse(bool(self.api.config.panel_enabled))
+        again = self.api.set_panel_enabled(True)
+        self.assertEqual(again["config"]["panel_enabled"], True)
+        self.assertTrue(bool(self.api.config.panel_enabled))
 
     def test_switch_deploys_panel_and_locks_mod_keys(self) -> None:
         """开关打开 = **铺面板 + 锁 Mod 按键**（2026-10-02 晚恢复的「Mod 快捷键锁定」）。

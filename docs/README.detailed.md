@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # EndfieldModController —— 详细文档
 
-当前版本 **1.6.5** ｜ [下载最新版](https://github.com/jing-hy/EndfieldModController/releases)
+当前版本 **1.7.1** ｜ [下载最新版](https://github.com/jing-hy/EndfieldModController/releases)
 
 > 这是详细版：安装、各页面用法、目录结构、逐项排查都在这里。
 > 只想快速上手的话看 **[简略版 README](../README.md)**；想改代码看 **[维护者指南](../CONTRIBUTING.md)**。
@@ -90,7 +90,7 @@ run.bat --cli      :: 不开界面，直接打印当前状态 JSON
 
 **导入**：把压缩包拖进窗口 → 出现全屏提示框 → 松手即导入（只有这一页接受拖放；
 拖出窗口或按 Esc 取消）。支持 **`.zip` / `.7z` / `.rar`**。加密包、缺分卷、坏包都会给出可读原因，
-且**不会在 `library\` 里留下半成品目录**；解压出来一个 `.ini` 都没有时会提示"可能不是有效的服装 Mod 包"。
+且**不会在 `library\` 里留下半成品目录**；解压出来一个 `.ini` 都没有时会提示"Mod 包可能已损坏或不完整"。
 
 **角色识别**：导入后按 Mod 名与 ini 里的线索猜角色。识别依据有三类写法 ——
 中文名（含常见误译与社区昵称，如「小羊」=艾尔黛拉、「杰哥」=洁尔佩塔）、官网英文代号、

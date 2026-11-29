@@ -533,15 +533,32 @@ def load_character_aliases() -> list[tuple[str, tuple[str, ...]]]:
     source = CHARACTERS_OVERRIDE if (CHARACTERS_OVERRIDE and CHARACTERS_OVERRIDE.is_file()) else CHARACTERS_JSON
     try:
         payload = json.loads(source.read_text(encoding="utf-8"))
+        # ① **明确写给这个角色的**别名先收：名字、key（`endministrator1/2`）、表里的 aliases。
+        claimed: set[str] = set()
+        staged: list[tuple[str, list[str], str]] = []
         for item in payload.get("characters", []):
+            if not isinstance(item, dict):
+                continue
             name = str(item.get("name", "")).strip()
             if not name:
                 continue
             aliases: list[str] = [name]
-            for extra in (item.get("codename"), item.get("key")):
-                if extra and str(extra).strip():
-                    aliases.append(str(extra).strip())
+            key = str(item.get("key") or "").strip()
+            if key:
+                aliases.append(key)
             aliases.extend(str(a).strip() for a in item.get("aliases", []) if str(a).strip())
+            aliases = list(dict.fromkeys(aliases))
+            claimed.update(alias.lower() for alias in aliases)
+            staged.append((name, aliases, str(item.get("codename") or "").strip()))
+        # ② codename 后补，**不抢已被占用的写法**：官网把男女管理员都写成
+        #    `Endministrator`，这条对两者没有区分力。原先两条都收 ⇒ 名字里一出现
+        #    `endministrator` 就同时命中男女管理员、置信度永远是 low
+        #    （商城下载的 `Skins / Operators / Endministrator (F)` 明明带着角色，却认不出来）。
+        #    裸 `endministrator` 已经在女管理员的表内别名里 ⇒ 男管理员这条自动让出。
+        for name, aliases, codename in staged:
+            if codename and codename.lower() not in claimed:
+                aliases.append(codename)
+                claimed.add(codename.lower())
             # 去重但保持顺序（长别名优先在匹配时另行排序）
             entries.append((name, tuple(dict.fromkeys(aliases))))
     except (OSError, json.JSONDecodeError, AttributeError, TypeError):
@@ -687,32 +704,85 @@ def match_character_detail(haystack: str) -> dict[str, Any]:
                          if not (canonical == "女管理员" and alias == "管理员")]
     plain = _match_in(text.lower(), pairs)
     if plain["confidence"] == "high":
-        return {**plain, "guess": plain["character"]}
+        return _apply_gender_suffix({**plain, "guess": plain["character"]}, text)
 
     compact = _match_in(compact_text(text), compact_pairs)
     if compact["confidence"] == "high":
-        return {**compact, "guess": compact["character"]}
+        return _apply_gender_suffix({**compact, "guess": compact["character"]}, text)
 
     guess = guess_character(text)
     if plain["confidence"] == "low" or compact["confidence"] == "low":
         merged = list(dict.fromkeys(list(plain["candidates"]) + list(compact["candidates"])))
-        return {"character": "", "confidence": "low", "candidates": merged, "guess": guess}
-    return {"character": "", "confidence": "none", "candidates": [], "guess": guess}
+        return _apply_gender_suffix(
+            {"character": "", "confidence": "low", "candidates": merged, "guess": guess}, text)
+    return _apply_gender_suffix(
+        {"character": "", "confidence": "none", "candidates": [], "guess": guess}, text)
+
+
+# 香蕉网的分类写法带性别后缀：`Skins / Operators / Endministrator (F)`。
+_GENDER_SUFFIX_RE = re.compile(r"\(\s*([FfMm])\s*\)")
+
+
+def _apply_gender_suffix(result: dict[str, Any], haystack: str) -> dict[str, Any]:
+    """按名字里的 `(F)` / `(M)` 换到对应的男女外观。
+
+    2026-11-29 现场：香蕉网把分类写成 `Endministrator (M)`，而别名表里裸
+    `endministrator` 归女管理员 ⇒ **男管理员的包会被认成女管理员**。这里只对
+    `CHARACTER_CONFLICT_MERGE` 登记过的"同一角色、不同外观"生效（目前只有管理员），
+    其它角色完全不受影响 —— 它们的括号后缀是投稿备注，不代表性别。
+    """
+    match = _GENDER_SUFFIX_RE.search(str(haystack or ""))
+    if not match:
+        return result
+    wanted = "女" if match.group(1).upper() == "F" else "男"
+
+    def switch(name: str) -> str:
+        group = CHARACTER_CONFLICT_MERGE.get(name)
+        if not group:
+            return name
+        for candidate, merged in CHARACTER_CONFLICT_MERGE.items():
+            if merged == group and wanted in candidate:
+                return candidate
+        return name
+
+    candidates = [switch(name) for name in (result.get("candidates") or [])]
+    return {
+        **result,
+        "character": switch(str(result.get("character") or "")),
+        "candidates": list(dict.fromkeys(candidates)),
+        "guess": switch(str(result.get("guess") or "")),
+    }
 
 
 def _match_in(text: str, pairs: Sequence[tuple[str, str]]) -> dict[str, Any]:
-    """在 ``text`` 上跑一遍"位置靠前优先"的匹配（``pairs`` 已按长度降序）。"""
-    hits: dict[str, int] = {}
+    """在 ``text`` 上跑一遍"位置靠前优先"的匹配（``pairs`` 已按长度降序）。
+
+    2026-11-29 补一条：**同一起点上，更长的别名压过短的**。
+    `Endministrator2`（男管理员）里必然含 `endministrator`（女管理员），
+    不剔除就会同时命中男女两条 ⇒ 置信度永远 low、猜出来还可能是另一个性别。
+    长别名是更具体的写法，同一起点就说明它才是这个名字的主体。
+    """
+    hits: dict[str, tuple[int, int]] = {}      # canonical -> (最早位置, 该处的别名长度)
     for alias, canonical in pairs:
         pos = text.find(alias)
         if pos < 0:
             continue
-        if canonical not in hits or pos < hits[canonical]:
-            hits[canonical] = pos
+        before = hits.get(canonical)
+        if before is None or pos < before[0] or (pos == before[0] and len(alias) > before[1]):
+            hits[canonical] = (pos, len(alias))
     if not hits:
         return {"character": "", "confidence": "none", "candidates": []}
 
-    ordered = sorted(hits.items(), key=lambda kv: (kv[1], -len(kv[0])))
+    kept = {
+        canonical: pos
+        for canonical, (pos, length) in hits.items()
+        if not any(other != canonical and other_pos == pos and other_len > length
+                   for other, (other_pos, other_len) in hits.items())
+    }
+    if not kept:                              # 全是前缀关系时别把结果清空，退回原口径
+        kept = {canonical: pos for canonical, (pos, _length) in hits.items()}
+
+    ordered = sorted(kept.items(), key=lambda kv: (kv[1], -len(kv[0])))
     candidates = [name for name, _ in ordered]
     first_pos = ordered[0][1]
 
@@ -1176,8 +1246,8 @@ def looks_like_texture_only(
     然后给个**其他 group（其他和壁纸那些并列）**」。
 
     判据（**只看"改了什么"，不看"属于谁"**）：
-    ① **有贴图资源**（`Textures\` 目录，或目录里有 .dds/.png/.tga）；
-    ② **没有网格资源**（没有 `Meshes\`，也没有 .buf/.ib/.vb/.mesh 文件）——
+    ① **有贴图资源**（`Textures` 目录，或目录里有 .dds/.png/.tga）；
+    ② **没有网格资源**（没有 `Meshes`，也没有 .buf/.ib/.vb/.mesh 文件）——
        只要在换模型就说明是换装（服装/皮肤），该留在角色库参与同角色互斥；
        **只换贴图、不换模型**的才算这一类。
 
@@ -1329,7 +1399,7 @@ def scan_library(library_root: Path, mods_root: Path) -> list[ModInfo]:
             # **穿透"只有一个子目录"的包裹层**（2026-10-01 用户要求 B）：很多包被**整包**拷进
             # 库时会多包一层（`<包名>/<真 Mod>/…`）。只有一个子目录时那不是"按角色分组"，而是
             # "多包了一层" —— 若仍按分组处理，同一个 Mod 会被扫成**两条**（真实案例：
-            # `library\Hide UI＆UID\` 与 `library\【辅助】隐藏UI和UID_alt加1\Hide UI＆UID\`
+            # `library\Hide UI＆UID` 与 `library\【辅助】隐藏UI和UID_alt加1\Hide UI＆UID`
             # 各算一个，界面上出现两个同名条目、还会同时进 staging）。这里把它当**一个 Mod**，
             # 名字取里层目录名（与"导入 zip"得到的结果一致）；**只改扫描视角，不动文件系统**。
             # 子目录 ≥2 个时仍按"分组布局"处理（那才是 `library/<角色>/<Mod>/`）。

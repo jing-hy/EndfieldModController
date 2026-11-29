@@ -11,19 +11,19 @@ description:
   en: >
       Work out the facts before touching anything: find the real game directory (config, XXMI config, XXMI log), detect which render API the game uses, and detect an already-installed ReShade rather than fighting it.
       
-revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
-updated_at: "2026-11-29T07:13:59.205Z"
+revision: 701b6f70213545670d5aad934e15f5f407a987f0
+updated_at: "2026-11-29T09:24:09.478Z"
 fingerprint: 823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 807
-    end_line: 1551
+    line: 816
+    end_line: 1569
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 933
-    end_line: 2041
+    line: 942
+    end_line: 2059
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 2225
-    end_line: 3305
+    line: 2234
+    end_line: 3323
 apis:
   - protocol: rpc
     path: "reshade_integration.detect_game_dir"

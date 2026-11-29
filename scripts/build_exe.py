@@ -371,6 +371,23 @@ def main() -> int:
         if result.returncode != 0:
             print("\n!! ReShade 面板编译失败（可加 --skip-addon 沿用上次产物）")
             return result.returncode
+
+    # 统一面板的产物（web/dist/overlay/overlay.html）也必须先构建好。
+    # 2026-11-29 起面板走外部覆盖层，缺了它 exe 里就没有游戏内面板 —— 用户只会看到
+    # 启动日志里的"统一面板未构建"。两次构建的顺序（主界面 → 覆盖层）写死在
+    # scripts/build_frontend.py 里：主构建的 emptyOutDir 会把 overlay 目录清掉。
+    overlay_html = ROOT / "web" / "dist" / "overlay" / "overlay.html"
+    if "--skip-frontend" in args:
+        print("[frontend] 跳过前端构建（--skip-frontend），沿用现有产物", flush=True)
+        if not overlay_html.is_file():
+            print(f"!! 缺覆盖层产物：{overlay_html}（去掉 --skip-frontend 让它重建）")
+            return 1
+    else:
+        frontend_script = ROOT / "scripts" / "build_frontend.py"
+        result = subprocess.run([sys.executable, str(frontend_script)], cwd=str(ROOT))
+        if result.returncode != 0:
+            print("\n!! 前端构建失败（主界面 + 覆盖层必须一起构建；可加 --skip-frontend 沿用上次产物）")
+            return result.returncode
     for src, _dest in data_items:
         if not (ROOT / src).exists():
             print(f"!! 缺少随包资源：{src}")
@@ -381,14 +398,42 @@ def main() -> int:
     # edition.current() 本来就返回 full，多一个文件反而会让完整版 exe 的字节内容变了。
     if edition == "lite":
         with tempfile.TemporaryDirectory(prefix="mc-edition-json-") as tmp:
-            return _run_pyinstaller(
+            code = _run_pyinstaller(
                 app_name=app_name,
                 data_items=data_items + [(str(_write_edition_json(Path(tmp), edition)), ".")],
                 onefile=onefile,
                 keep_console=keep_console,
             )
-    return _run_pyinstaller(app_name=app_name, data_items=data_items,
+            return _verify_bundled_overlay(app_name, code)
+    code = _run_pyinstaller(app_name=app_name, data_items=data_items,
                             onefile=onefile, keep_console=keep_console)
+    return _verify_bundled_overlay(app_name, code)
+
+
+def _verify_bundled_overlay(app_name: str, code: int) -> int:
+    """打包后确认覆盖层页面真的进了包。
+
+    ⚠️ 2026-11-29 用户实测踩到：包内路径是 `web\\overlay\\overlay.html`
+    （`ADD_DATA` 把源目录 `web/dist` 映射成目标 `web`），而运行期代码只认
+    `web/dist/overlay/...` ⇒ 启动自检报"缺少前端产物"、面板建不出来。
+    这个自检直接读 PyInstaller 的 PKG 清单，缺了就以非零退出，
+    别让"少一个文件"的包再流到用户手上。
+    """
+    if code != 0:
+        return code
+    toc = ROOT / "build" / app_name / "PKG-00.toc"
+    try:
+        text = toc.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        print(f"WARN 找不到打包清单 {toc}，跳过覆盖层自检")
+        return code
+    sep = chr(92) * 2
+    needle = "web" + sep + "overlay" + sep + "overlay.html"
+    if needle not in text:
+        print("!! 包内没有 " + needle + " —— 游戏内统一面板会启动失败（检查 ADD_DATA 与前端构建）")
+        return 1
+    print("[OK] 覆盖层页面已打进包：" + needle)
+    return code
 
 
 def _run_pyinstaller(*, app_name: str, data_items: list[tuple[str, str]],

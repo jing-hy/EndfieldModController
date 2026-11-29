@@ -218,8 +218,27 @@ def check_integrity(config: AppConfig) -> dict:
     #      **不是故障**，不能报 critical —— 否则每个不用 xxmi_extra 注入的用户一装就报红。
     #   ② **环境支持、面板该在却不在**（addon 文件缺 / actions.tsv 缺）→ 这才会导致
     #      "键被锁死而入口不存在"，算 critical，走「修复」就能补齐。
-    # Lite 没有 ReShade ⇒ 统一面板（住在 ReShade 里）不存在也不用列
-    if getattr(config, "hotkey_takeover", False) and edition.has_reshade():
+    # 2026-11-29：面板载体从 ReShade addon 改成**外部覆盖层**（默认）。三档：
+    #   * overlay：判据是前端产物在不在（缺了就等于游戏内没有面板入口）；
+    #   * reshade：沿用原来的 addon / actions.tsv 判据（回退一版用）；
+    #   * off：不列这一项。
+    panel_backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+    panel_on = bool(getattr(config, "panel_enabled", True))
+    if panel_backend == "overlay" and not panel_on:
+        pass  # 用户主动关掉了统一面板 ⇒ 没有面板是正常状态，不列这一项
+    elif panel_backend == "overlay":
+        from . import overlay_host
+
+        overlay_html = overlay_host.overlay_html_path()
+        add(
+            "hotkey_panel",
+            overlay_html,
+            overlay_html.is_file(),
+            "统一面板（外部覆盖层）" if overlay_html.is_file()
+            else f"统一面板（外部覆盖层）缺少前端产物：{overlay_html}",
+        )
+    # Lite 没有 ReShade ⇒ 旧面板（住在 ReShade 里）不存在也不用列
+    elif panel_backend == "reshade" and getattr(config, "hotkey_takeover", False) and edition.has_reshade():
         status = reshade_integration.panel_status(config)
         present = bool(status["addon_present"] and status["actions_present"])
         if present:
