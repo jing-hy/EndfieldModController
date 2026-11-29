@@ -11,8 +11,8 @@ description:
   en: >
       Getting and keeping the runtime's third-party pieces: read the editable dependencies.json manifest, download (with retry and line switching), verify sha256, extract zip/7z/rar via 7-Zip or Windows bsdtar, install into _deps, and keep the built-in XXMI / Libraries / EFMI / Poser / DLSS5-feeder components in place.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.823Z"
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.202Z"
 fingerprint: a50333d9d987eaa35d4db5d326fc5a35b97a7e2fe28d37d2b0515c9756dfce7f
 source:
   - path: "endfieldmodcontroller/dependencies.py"

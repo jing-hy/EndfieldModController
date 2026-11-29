@@ -11,9 +11,9 @@ description:
   en: >
       Makes configured paths follow the program directory: remembers the previous data root, rewrites absolute paths that lived under an old root back to relative ones on load (with a conservative heuristic when there is no record: missing or empty-shell old root), normalizes every program-derived path before it is stored, makes "leave blank = automatic" actually work, and stops creating directories outside the current data root.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.823Z"
-fingerprint: 0c42274d50b983766b8d83d8406b2b8e7930565b3c2f43c0fa39599da885956f
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.202Z"
+fingerprint: 841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9
 source:
   - path: "endfieldmodcontroller/config.py"
     line: 163

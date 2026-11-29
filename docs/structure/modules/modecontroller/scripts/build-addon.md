@@ -11,8 +11,8 @@ description:
   en: >
       Compile the ReShade add-on from source and drop it where the panel deploy step expects it — the panel is native code, so it cannot ship as a Python script.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.845Z"
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.228Z"
 fingerprint: 71e964bcb8e5ff8f6003c41fca2b7fd9df48af20a097a099640ccd194e2facf2
 source:
   - path: "scripts/build_addon.py"

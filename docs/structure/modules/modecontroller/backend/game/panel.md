@@ -6,14 +6,14 @@ tags: [panel]
 name: {zh: "控制器面板部署", en: "Controller Panel Deploy"}
 description:
   zh: >
-      我们自己的游戏内面板：addon 二进制在哪、ReShade 实际会扫哪几个目录、面板到底能不能用、部署与清理面板、装它的中文字体，以及退役旧版面板残留。⚠️ 2026-10-02 起面板**不再锁 Mod 热键** —— 它改成直接发每个 Mod 自己的**原键**（见 `modecontroller.addon.vkey-inject`），所以 `panel_info.txt` 里的 `takeover` 现在只表示"原键是否真被锁住"、恒为 0（面板据此不再误报"原键被锁、面板按键不会生效"）。
+      我们自己的游戏内面板：addon 二进制在哪、ReShade 会扫哪几个目录、面板能不能用、部署与清理、中文字体、退役旧版残留。⚠️ 2026-10-02 起面板不再锁 Mod 热键（改为直接发原键，见 `modecontroller.addon.vkey-inject`），`panel_info.txt` 的 `takeover` 恒为 0。 ⚠️ 2026-11-29 起统一面板默认由外部覆盖层承载（`backend.shell.overlay-host`），本 addon 仅在 `panel_backend="reshade"` 回退时部署。
       
   en: >
-      Our own in-game panel: where the add-on binary lives, which directories ReShade actually scans for add-ons, whether the panel can work at all, deploying / cleaning up the panel, installing its CJK font, retiring legacy copies. NOTE — since 2026-10-02 the panel no longer locks mod hotkeys: it sends each mod's **own original key** (see `modecontroller.addon.vkey-inject`), so `panel_info.txt`'s `takeover` field now means "are the original keys really locked" and stays 0.
+      Our own in-game panel: where the add-on binary lives, which directories ReShade scans, whether it can work, deploy / cleanup, its CJK font, retiring legacy copies. NOTE 2026-10-02: the panel no longer locks mod hotkeys (it sends the original key; see `modecontroller.addon.vkey-inject`), so `takeover` stays 0. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend="reshade"`.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.828Z"
-fingerprint: 0349ed6888285bb3f99b53390aa868f8ad657a9499de5d67c34e63214c7c3653
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.207Z"
+fingerprint: 823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
     line: 57

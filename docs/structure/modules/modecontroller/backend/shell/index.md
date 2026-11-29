@@ -11,9 +11,9 @@ description:
   en: >
       Process entry points and the pywebview shell: one-instance guard, stale _MEI temp-dir cleanup, window creation with an early static loading screen, bind js_api, run the webview loop; plus the --cli entry for headless smoke tests.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.843Z"
-fingerprint: 348ac1ae7d9d0e51dd4ecc9298350391b2b4816a9f323f6027790c9e715be5e9
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.225Z"
+fingerprint: 4f73f6d9f01fd433121115835d1bfbc3d1afb4eebb0fb0e0ef0eccaf4082d67c
 source:
   - path: "endfieldmodcontroller/app.py"
   - path: "endfieldmodcontroller/__main__.py"

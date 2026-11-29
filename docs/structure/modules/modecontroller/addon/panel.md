@@ -6,13 +6,13 @@ tags: [panel, native, ui]
 name: {zh: "面板本体与清单渲染", en: "Panel UI & Action List"}
 description:
   zh: >
-      面板本体：加载 `actions.tsv`（`hint` / `key_label` / `char_group` / `condition`）、按 **角色 → Mod** 分栏、**每一项画成一个按钮**（点一下 = **按一次这个 Mod 自己的那个键**，由 Mod 自己的逻辑切档；没有开关也没有滑块），走进程内按键注入发出去。顶部显示“注入 OK · EFMI 命中 N · 面板已发 M 次”。另外保留了（但不再调用）“F13..F24 内部通道”的序列发送器 —— 那条实测改不动 Mod 变量。
+      面板本体：加载 `actions.tsv`、按角色到 Mod 分栏、每一项画成一个按钮（点一下 = 按一次该 Mod 自己的原键，由 Mod 自己的逻辑切档），走进程内按键注入发出去；顶部显示注入/命中/发送计数。另外保留了但不再调用的 F13..F24 内部通道（实测改不动 Mod 变量）。 ⚠️ 2026-11-29 起统一面板默认由外部覆盖层承载（`backend.shell.overlay-host`），本 addon 仅在 `panel_backend="reshade"` 回退时部署。
       
   en: >
-      The panel itself: loads `actions.tsv` (`hint` / `key_label` / `char_group` / `condition`), groups by **character → mod**, draws **every entry as a button** (one click = press that mod's own key, which cycles its own logic; no toggles, no sliders), and sends it through the in-process key injection. Shows the "injection OK · EFMI hits N · sent M" line. Keeps (but no longer calls) the F13..F24 internal sequencer, which could not change mod variables.
+      Panel body: loads `actions.tsv`, groups by character then mod, draws every entry as a button (one click = press that mod own key), sent through in-process key injection; shows the injection / hits / sent line. Keeps the F13..F24 sequencer but no longer calls it. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend="reshade"`.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.813Z"
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.192Z"
 fingerprint: 7e4bf6c06c90452fe5ed8659515576ff632a5e9b16c977dad375db10648d06ec
 source:
   - path: "reshade_addon/src/endfieldmodcontroller_addon.cpp"

@@ -11,9 +11,9 @@ description:
   en: >
       Tests for the launch path: the api surface the UI calls, linting the generated controller ini, the unified hotkey panel protocol, one offline end-to-end run, and 'the first screen never hits the network' (it reads the update cache and lets background warm-up fetch — the 2026-11-05 slow-start fix). The suite that would catch a launch-time regression before a user does.
       
-revision: b124e58720a8b882c922f28505d3d1412c494693
-updated_at: "2026-11-28T17:22:47.853Z"
-fingerprint: 38b107387776438d1d12a6a8f5ac062cd5c19cb0236b58603dbade0b13d675f5
+revision: 48d4ce0ee436984b3bda4f420d45b6e5c36dea1e
+updated_at: "2026-11-29T07:13:59.236Z"
+fingerprint: f2dbc70ff2653fd38ea1f2ef6667037135fc75d46013d429ff6460138265ec7e
 source:
   - path: "tests/test_launcher_api.py"
     line: 2
