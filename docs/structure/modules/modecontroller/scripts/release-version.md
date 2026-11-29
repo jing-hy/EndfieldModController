@@ -11,8 +11,8 @@ description:
   en: >
       Enforce the version rule: the local version must equal the latest GitHub Release plus one, and pushing source without publishing a Release must not bump it — checked from three entry points so it cannot drift.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.506Z"
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.486Z"
 fingerprint: 3f58e2e907e36beab4ed9dc6db4c17c9ef3958af9f9aa8e7a7078b8621380fd0
 source:
   - path: "scripts/release_version.py"

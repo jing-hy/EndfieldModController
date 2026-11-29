@@ -11,8 +11,8 @@ description:
   en: >
       Push main safely: snapshot the environment first (git state, test data root, game folder inventory), then push with the token — and refuse to push if the snapshot failed.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.506Z"
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.486Z"
 fingerprint: 413abf4358c1eebed1b0288e49f1ac5e2ef54c686335e803e9a8088189f88c7d
 source:
   - path: "scripts/push.py"

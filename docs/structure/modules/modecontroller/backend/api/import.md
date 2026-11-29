@@ -11,13 +11,13 @@ description:
   en: >
       Getting a dropped archive into the library: chunked receive for big files (so WebView2 does not choke on a huge base64 payload), one-shot receive for small ones, extract, adopt and identify, then report which character it landed on and whether the user must confirm.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.465Z"
-fingerprint: a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.441Z"
+fingerprint: 91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 9451
-    end_line: 17482
+    line: 9695
+    end_line: 17970
 apis:
   - protocol: rpc
     path: "import_mod_begin"

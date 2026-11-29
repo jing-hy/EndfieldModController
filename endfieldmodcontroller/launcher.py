@@ -180,6 +180,28 @@ def _taskkill_image(name: str, *, timeout: float = 15) -> None:
 
 GRYPHLINK_LAUNCHER_IMAGE = "Games.exe"
 
+def _kill_process_ids(pids: list[int], *, timeout: float = 15) -> list[int]:
+    """按 PID 硬结束进程（`taskkill /F /PID`），返回**确实结束掉**的那些。
+
+    为什么按 PID 而不是按映像名（与 `_taskkill_image` 并存）：这里的目标是「刚刚由
+    Restart Manager 查出来的持锁进程」（2026-11-29 用户要求「加个进程追踪，提示要关掉
+    哪个」）。按 PID 精确，同名多实例时不会连带杀掉用户另外开着的那份。
+    """
+    killed: list[int] = []
+    for pid in pids:
+        try:
+            result = subprocess.run(
+                ["taskkill", "/F", "/PID", str(pid)],
+                capture_output=True,
+                creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+                timeout=timeout,
+            )
+        except Exception:  # noqa: BLE001 —— 结束不掉就如实不报成功
+            continue
+        if result.returncode == 0:
+            killed.append(int(pid))
+    return killed
+
 
 def _stop_gryphlink_launcher(config: AppConfig) -> None:
     """拉起 XXMI 之前先收掉**官方启动器**（`Games.exe`）。
@@ -212,6 +234,35 @@ def _stop_gryphlink_launcher(config: AppConfig) -> None:
     _append_log(config, "已关闭官方启动器，继续启动流程")
 
 
+def _restore_blocker_images(config: AppConfig) -> list[str]:
+    """还原前要收掉的映像名：固定名单 + 游戏目录里除游戏本体之外的 exe。
+
+    2026-11-29 第二次现场（用户：「我把托盘的都关了」还是失败）：真正持锁的是
+    **游戏目录自带的 `PlatformProcess.exe`**（官方平台的常驻进程，随游戏一起分发），
+    它把同目录的 `d3dcompiler_47.dll`、`plugin/*.dll` 映射进自己的进程 —— 映射中的
+    dll 既不能改名也不能删（WinError 5），日志文件则是 WinError 32。它**不在托盘里**，
+    名字也不在原来的硬编码名单中，所以「还原游戏本体」每次都失败。
+
+    与其继续往名单里追加名字，不如按"游戏目录里的可执行文件"取：除 `Endfield.exe`
+    （游戏本体；它在运行时由调用方直接拒绝还原）之外的都算占用嫌疑。
+    """
+    names = ["Games.exe", "GameSDK.exe", "XXMI Launcher.exe", "XXMI Launcher"]
+    try:
+        game_dir = reshade_integration.detect_game_dir(config, prefer_actual=True)
+    except Exception:  # noqa: BLE001 —— 定位失败就只用固定名单，不阻塞还原
+        game_dir = None
+    if game_dir is not None:
+        try:
+            for item in game_dir.glob("*.exe"):
+                if item.name.lower() == "endfield.exe":
+                    continue
+                if item.name not in names:
+                    names.append(item.name)
+        except OSError:
+            pass
+    return names
+
+
 def _stop_file_blockers_for_restore(config: AppConfig) -> list[str]:
     """还原/净化游戏目录前，收掉会**锁住游戏目录 dll** 的后台进程。
 
@@ -226,7 +277,7 @@ def _stop_file_blockers_for_restore(config: AppConfig) -> list[str]:
     **绝不碰 `Endfield.exe`** —— 游戏在跑时由调用方直接拒绝还原。
     返回被结束的映像名列表（给日志与界面显示）。
     """
-    names = ["Games.exe", "GameSDK.exe", "XXMI Launcher.exe", "XXMI Launcher"]
+    names = _restore_blocker_images(config)
     running = _running_process_names(names)
     if not running:
         return []

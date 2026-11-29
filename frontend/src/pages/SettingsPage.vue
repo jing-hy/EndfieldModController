@@ -1182,7 +1182,7 @@ useLogAutoScroll(probeBox, () => probeText);
       <Card :title="t('组件与诊断')">
         <!-- 「导出诊断包」放这一块**最上面、做成大按钮**（2026-11-29 用户要求）：
              反馈问题时几乎每次都要先导包，夹在按钮墙第二个位置不好找。 -->
-        <Btn variant="primary" class="w-full mb-3"
+        <Btn variant="primary" class="w-full mb-3 justify-center"
              style="padding: 12px 16px; font-size: 15px; font-weight: 600"
              @click="exportDiagnostics">{{ t("导出诊断包") }}</Btn>
         <div class="flex flex-wrap gap-2">

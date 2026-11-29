@@ -11,16 +11,16 @@ description:
   en: >
       Browse and edit the library from the UI: rescan, fetch a mod's cover image, show its detail sheet, reassign its character or kind, remove it from the library, and list the characters the program knows plus those still waiting for confirmation.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.468Z"
-fingerprint: a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.443Z"
+fingerprint: 91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3432
-    end_line: 8740
+    line: 3487
+    end_line: 9228
   - path: "endfieldmodcontroller/api.py"
-    line: 5361
-    end_line: 17588
+    line: 5440
+    end_line: 18076
 apis:
   - protocol: rpc
     path: "scan"

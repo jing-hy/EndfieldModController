@@ -26,13 +26,15 @@ from types import SimpleNamespace
 
 import pytest
 
-from endfieldmodcontroller import game_clean, reshade_integration
+from endfieldmodcontroller import game_clean, reshade_integration, secondary_motion
 from endfieldmodcontroller.config import AppConfig
 
-# 判据是**标记级**的（`looks_like_loader_proxy()` 认这些串），所以造一个带标记的小文件
-# 就等价于"这是个 loader proxy"，不需要真的 DLL。
+# 判据是**标记级 + 尺寸级**的：`looks_like_loader_proxy()` 认标记；
+# `_restore_system_module()` 还认尺寸（小于 `secondary_motion.PROXY_MAX_SIZE` 的 `.bak`
+# 是 proxy 的副本、不是系统原版）。所以"假原版"必须做成系统模块该有的大小，
+# 否则测到的就不是真实形态（真实的 d3dcompiler_47 / vulkan-1 原版都远大于这个门槛）。
 POSER_PROXY = b"MZ" + b"\x00" * 64 + b"[PROXY] plugins loaded via d3dcompiler_47.dll\n"
-REAL_MODULE = b"MZ" + b"\x00" * 4096
+REAL_MODULE = b"MZ" + b"\x00" * (secondary_motion.PROXY_MAX_SIZE + 4096)
 PROXY_NAME = "d3dcompiler_47.dll"
 
 
@@ -146,3 +148,28 @@ def test_system_module_is_restored_from_the_bak_before_it_moves(env):
     game_clean.backup_and_clean(env.config)
 
     assert (env.game / PROXY_NAME).read_bytes() == REAL_MODULE, "必须用游戏原本的 .bak 恢复"
+
+# ---------------------------------------------------------------------------
+# ⑥ .bak 是 proxy 副本时，不许把它当系统原版补回去（2026-11-29 现场）
+# ---------------------------------------------------------------------------
+def test_proxy_sized_bak_is_not_used_as_system_module(env, monkeypatch):
+    """`.bak` 存在 ≠ 它是系统原版：proxy 副本（几十 KB）不许被当成原版补回。
+
+    2026-11-29 现场：`d3dcompiler_47.dll.bak` 只有 35,840 B —— 它就是上一份 proxy。
+    把它当原版补回游戏目录，净化等于没做，日志却写"已恢复系统模块"。
+    正确做法是改从 System32 取，并且把"这不是游戏原版"讲给用户看。
+    """
+    game = env.game
+    (game / PROXY_NAME).write_bytes(POSER_PROXY)
+    (game / f"{PROXY_NAME}.bak").write_bytes(POSER_PROXY)   # 尺寸是 proxy 尺寸 ⇒ 不是原版
+    fake_sys = env.tmp / "System32"
+    fake_sys.mkdir()
+    sys_module = b"MZ" + b"\x00" * (secondary_motion.PROXY_MAX_SIZE + 8192)
+    (fake_sys / PROXY_NAME).write_bytes(sys_module)
+    monkeypatch.setenv("SystemRoot", str(env.tmp))
+
+    result = game_clean.backup_and_clean(env.config)
+
+    assert (game / PROXY_NAME).read_bytes() == sys_module, "必须改从 System32 取，而不是把 proxy 补回去"
+    assert result["system_module_notes"], "补的是系统版时必须让用户看见（它不是游戏原版）"
+

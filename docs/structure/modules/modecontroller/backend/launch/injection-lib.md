@@ -11,16 +11,16 @@ description:
   en: >
       Keeping XXMI's injection library correct: ensure the launcher exists, register our ReShade d3d12.dll and the EFMI d3d11.dll as extra libraries, point the importer at the real game folder, and keep the launcher config valid — the piece that decides whether mods load at all.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.485Z"
-fingerprint: 03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.457Z"
+fingerprint: 950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 3218
-    end_line: 7230
+    line: 3398
+    end_line: 7590
   - path: "endfieldmodcontroller/launcher.py"
-    line: 3470
-    end_line: 7661
+    line: 3650
+    end_line: 8021
 apis:
   - protocol: rpc
     path: "ensure_injections"

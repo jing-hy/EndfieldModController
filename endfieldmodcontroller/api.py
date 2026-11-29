@@ -4846,6 +4846,12 @@ class EndfieldModControllerApi:
                         item["cover_saved"] = True
                     except OSError as exc:
                         launcher._append_log(self.config, f"Mod 下载: 封面没存进库（{exc}）")
+                # ⚠️ 2026-11-29 修（用户：「有图片，不重启识别不到」）：上面这几步刚刚改过
+                # 这个 Mod 目录（写了 mod.meta.json、拷了 cover.jpg、还可能移走了旧版），
+                # 而 `_mods()` 的扫描结果在**解压那一刻**就缓存好了 —— 不失效的话，前端
+                # 拿到的仍是"没有封面"的旧列表，必须重启管理器重新扫描才看得到图。
+                # 只清缓存，下一次列表请求会重扫（这里不主动扫，避免下载线程里做重活）。
+                self._invalidate_mods()
         else:
             # ⚠️ **下载侧的解压失败也要给出两个路径**（2026-10-03 用户：
             # 「issue 反馈的应该也是类似问题，**下载或拖入解压失败或不支持没有弹出
@@ -7157,13 +7163,48 @@ class EndfieldModControllerApi:
                 ("WinError 5" in item) or ("WinError 32" in item) or ("拒绝访问" in item)
                 for item in errors
             )
+            # ★ 2026-11-29 用户要求「加个进程追踪，提示要关掉哪个」：真正锁文件的是游戏目录
+            #   自带的 PlatformProcess.exe —— 它不在托盘里、名字也不在任何名单中，用户只能瞎猜。
+            #   这里用 Restart Manager 把「哪个 PID / 哪个程序 / 锁着哪个文件」查出来；
+            #   属于"还原本来就该收掉的"那几个，直接按 PID 结束；其它的只列出来让用户自己关。
+            holders = self._locked_file_holders(result)
+            killed: list[int] = []
+            allowed = {str(name).lower() for name in launcher._restore_blocker_images(self.config)}
+            targets = sorted({
+                int(row.get("pid") or 0)
+                for rows in holders.values() for row in rows
+                if str(row.get("name") or "").lower() in allowed and int(row.get("pid") or 0) > 0
+            })
+            if targets:
+                killed = launcher._kill_process_ids(targets)
+                if killed:
+                    launcher._append_log(
+                        self.config,
+                        "还原游戏本体：按持锁进程结束 " + "、".join(str(pid) for pid in killed),
+                    )
+            result["locked_by"] = holders
+            result["killed_pids"] = killed
+
             head = f"还原没有完成：{len(errors)} 项没移走。"
-            if locked:
+            if holders:
+                lines = [
+                    f"{row.get('name') or '未知程序'}（PID {row.get('pid')}）锁着 {Path(path).name}"
+                    for path, rows in holders.items() for row in rows
+                ]
+                head += chr(10) + chr(10) + "占用它们的是：" + chr(10) + "· " + (chr(10) + "· ").join(lines[:8])
+                if killed:
+                    head += chr(10) + chr(10) + f"已结束其中 {len(killed)} 个进程，请再点一次「还原游戏本体」。"
+                else:
+                    head += (
+                        chr(10) + chr(10) +
+                        "上面的进程本程序没能结束（可能是受保护进程）。请在任务管理器里把它们结束掉，"
+                        "或者重启电脑，再点一次「还原游戏本体」。"
+                    )
+            elif locked:
                 head += (
                     chr(10) + chr(10) +
-                    "这些文件正被其它进程占用 —— 官方启动器（含托盘里的 Games.exe）、"
-                    "它带的 GameSDK、正在运行的游戏本体、或杀毒软件的实时扫描都可能锁住它们。"
-                    "把启动器彻底退出（托盘也要退）后再点一次「还原游戏本体」。"
+                    "这些文件正被其它进程占用，但查不出具体是哪个（可能来自系统服务或杀毒软件）。"
+                    "把官方启动器彻底退出（托盘也要退）后再点一次「还原游戏本体」。"
                 )
             elif errors:
                 head += "请退出游戏、关闭启动器后重试。"
@@ -7212,6 +7253,26 @@ class EndfieldModControllerApi:
                 launcher._append_log(self.config, f"WARN 还原后保存开关失败（内存已关）: {exc}")
             launcher._append_log(self.config, "还原游戏本体：已关闭注入开关 " + "、".join(disabled))
         return disabled
+
+    def _locked_file_holders(self, result: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
+        """查「哪个进程锁着刚才没搬走的那些文件」（Restart Manager，2026-11-29）。
+
+        用户原话：「加个进程追踪，提示要关掉哪个」—— 以前只说"被其它进程占用"，而真凶是
+        游戏目录自带的 `PlatformProcess.exe`（不在托盘里、名字也不在任何名单中）。
+        这里把 `backup_and_clean` 回传的失败项映射成绝对路径再查；查不到就返回空 ——
+        它不是判据，只是提示来源。
+        """
+        from . import winlocks
+
+        game_dir = Path(str(result.get("game_dir") or ""))
+        paths: list[Path] = []
+        for item in (result.get("failed") or []):
+            relative = str((item or {}).get("relative") or "")
+            if relative and str(game_dir):
+                paths.append(game_dir / relative)
+        if not paths:
+            return {}
+        return winlocks.lock_holders(paths)
 
     def reset_dependencies_and_redownload(
         self, *, restore_first: bool = True, keep_game_backup: bool = False,

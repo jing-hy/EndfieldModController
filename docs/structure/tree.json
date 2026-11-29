@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-11-29T09:24:24.824Z",
+    "compiled_at": "2026-11-29T10:29:39.683Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 184,
-      "leaf_count": 165,
+      "module_count": 185,
+      "leaf_count": 166,
       "api_count": 421,
-      "dep_count": 93,
+      "dep_count": 92,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
       "layout_count": 19,
@@ -47,7 +47,7 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 183,
+        "descendant_count": 184,
         "own_api_count": 0,
         "inherited_api_count": 421,
         "dep_out": 0,
@@ -81,8 +81,8 @@
           "path": "reshade_addon/src/vkey_inject.h"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.461Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.436Z",
       "fingerprint": "67534b502098f6b0064275c1deba775e973a1ba23cd51ad75fe36099770c8ceb",
       "deps": [
         {
@@ -129,8 +129,8 @@
           "end_line": 2176
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.461Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.437Z",
       "fingerprint": "7e4bf6c06c90452fe5ed8659515576ff632a5e9b16c977dad375db10648d06ec",
       "apis": [
         {
@@ -220,8 +220,8 @@
           "end_line": 71
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.461Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.437Z",
       "fingerprint": "f6f8d9f16107b70d3bae4d76b9ea6b1409c6257c67334e635ab6b182c9c32010",
       "apis": [
         {
@@ -277,8 +277,8 @@
           "end_line": 1307
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.462Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.437Z",
       "fingerprint": "b7c3308d6a7510637f261d0e9693ae965d386f84980c8a17315fbee8fb1f74ce",
       "apis": [
         {
@@ -357,11 +357,11 @@
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.482Z",
-      "fingerprint": "525ef70a60964f4e0e6b0dd4f7c23ff93aac05a775b0151c8b9521cdc70a0492",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.455Z",
+      "fingerprint": "0d72a918605e26f5f6edc554cf5874e1679ca2e3d48a1939ebd86a58116702e2",
       "aggregate": {
-        "descendant_count": 120,
+        "descendant_count": 121,
         "own_api_count": 0,
         "inherited_api_count": 345,
         "dep_out": 0,
@@ -390,8 +390,8 @@
           "path": "endfieldmodcontroller/activation.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.462Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.438Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "deps": [
         {
@@ -442,8 +442,8 @@
           "end_line": 1295
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.462Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.438Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -488,8 +488,8 @@
           "end_line": 665
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.462Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.438Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -559,8 +559,8 @@
           "end_line": 403
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.463Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.438Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -630,8 +630,8 @@
           "end_line": 522
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.463Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.438Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -701,8 +701,8 @@
           "end_line": 1549
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.464Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.439Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -784,9 +784,9 @@
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.466Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.441Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "aggregate": {
         "descendant_count": 14,
         "own_api_count": 0,
@@ -816,23 +816,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3573,
-          "end_line": 8999
+          "line": 3628,
+          "end_line": 9487
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3753,
-          "end_line": 12869
+          "line": 3812,
+          "end_line": 13357
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10217,
-          "end_line": 17862
+          "line": 10461,
+          "end_line": 18350
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.464Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.439Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -921,8 +921,8 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 8758,
-          "end_line": 16791
+          "line": 9002,
+          "end_line": 17279
         },
         {
           "path": "endfieldmodcontroller/moddl.py",
@@ -930,9 +930,9 @@
           "end_line": 1458
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.465Z",
-      "fingerprint": "422ad3921f3d9ca0976e67de65b342df94d1fb37e298e6dcb4928072fb3e0eba",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.440Z",
+      "fingerprint": "2dffc892651ac387a7dc7ed4d2428102df205e1a2152a586794c4de0be6024cb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1002,13 +1002,13 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 9451,
-          "end_line": 17482
+          "line": 9695,
+          "end_line": 17970
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.465Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.441Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1096,18 +1096,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4685,
-          "end_line": 13616
+          "line": 4746,
+          "end_line": 14104
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10292,
-          "end_line": 17949
+          "line": 10536,
+          "end_line": 18437
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.466Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.441Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1204,23 +1204,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3489,
-          "end_line": 8952
+          "line": 3544,
+          "end_line": 9440
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4568,
-          "end_line": 13640
+          "line": 4629,
+          "end_line": 14128
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 6310,
-          "end_line": 17335
+          "line": 6389,
+          "end_line": 17823
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.467Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.442Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1317,23 +1317,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 930,
-          "end_line": 4791
+          "line": 985,
+          "end_line": 4949
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4448,
-          "end_line": 13050
+          "line": 4509,
+          "end_line": 13538
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10473,
-          "end_line": 18044
+          "line": 10717,
+          "end_line": 18532
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.467Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.442Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1412,23 +1412,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4552,
-          "end_line": 13218
+          "line": 4613,
+          "end_line": 13706
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 5346,
-          "end_line": 14342
+          "line": 5425,
+          "end_line": 14830
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10398,
-          "end_line": 17987
+          "line": 10642,
+          "end_line": 18475
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.468Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.443Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1461,19 +1461,10 @@
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.selfcheck",
+          "to": "modecontroller.backend.game.file-locks",
           "label": {
-            "zh": "跑自检链",
-            "en": "Runs the checks"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.upkeep",
-          "label": {
-            "zh": "移出库到回收区",
-            "en": "Trashes removed mods"
+            "zh": "还原失败时查出持锁进程并点名",
+            "en": "Names the locking process"
           },
           "cross_tree": false
         }
@@ -1482,7 +1473,7 @@
         "descendant_count": 0,
         "own_api_count": 3,
         "inherited_api_count": 0,
-        "dep_out": 2,
+        "dep_out": 1,
         "dep_in": 0
       }
     },
@@ -1507,18 +1498,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3432,
-          "end_line": 8740
+          "line": 3487,
+          "end_line": 9228
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 5361,
-          "end_line": 17588
+          "line": 5440,
+          "end_line": 18076
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.468Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.443Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1604,13 +1595,13 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 5007,
-          "end_line": 14086
+          "line": 5086,
+          "end_line": 14574
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.469Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.444Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1698,13 +1689,13 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 1443,
-          "end_line": 5818
+          "line": 1487,
+          "end_line": 5976
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.469Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.444Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1810,23 +1801,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 532,
-          "end_line": 4159
+          "line": 590,
+          "end_line": 4279
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3330,
-          "end_line": 8385
+          "line": 3385,
+          "end_line": 8873
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 4659,
-          "end_line": 13455
+          "line": 4720,
+          "end_line": 13943
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.470Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.445Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -1931,18 +1922,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 473,
-          "end_line": 988
+          "line": 531,
+          "end_line": 1076
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3114,
-          "end_line": 8367
+          "line": 3169,
+          "end_line": 8855
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.470Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.445Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -2013,9 +2004,9 @@
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.471Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.446Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -2193,18 +2184,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 3172,
-          "end_line": 7402
+          "line": 3227,
+          "end_line": 7890
         },
         {
           "path": "endfieldmodcontroller/api.py",
-          "line": 10120,
-          "end_line": 17768
+          "line": 10364,
+          "end_line": 18256
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.471Z",
-      "fingerprint": "a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.446Z",
+      "fingerprint": "91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb",
       "apis": [
         {
           "protocol": "rpc",
@@ -2300,8 +2291,8 @@
           "path": "endfieldmodcontroller/runtime_assets.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.473Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.448Z",
       "fingerprint": "a50333d9d987eaa35d4db5d326fc5a35b97a7e2fe28d37d2b0515c9756dfce7f",
       "aggregate": {
         "descendant_count": 9,
@@ -2340,8 +2331,8 @@
           "end_line": 2024
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.471Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.446Z",
       "fingerprint": "51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75",
       "apis": [
         {
@@ -2409,8 +2400,8 @@
           "end_line": 2790
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.472Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.447Z",
       "fingerprint": "51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75",
       "apis": [
         {
@@ -2494,8 +2485,8 @@
           "end_line": 3072
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.472Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.447Z",
       "fingerprint": "935962854b6181a1a652c3cce8e57f384d9d7782a4afe2a8aadc594a4cfbcde4",
       "apis": [
         {
@@ -2559,8 +2550,8 @@
           "end_line": 1129
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.472Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.447Z",
       "fingerprint": "3b1c1d35581af4754ca3dae5406b46a90f17d7f7f7561cd284b8d34068ee7681",
       "apis": [
         {
@@ -2644,8 +2635,8 @@
           "end_line": 838
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.472Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.447Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -2729,8 +2720,8 @@
           "end_line": 5568
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.472Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.447Z",
       "fingerprint": "c63cde136dd2cd94f7d36b907bb4e98fac91b7bfbe407dd9e1067b93ae244ae3",
       "apis": [
         {
@@ -2803,8 +2794,8 @@
           "end_line": 520
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.473Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.448Z",
       "fingerprint": "87441ca526e5dfe7263b1f857d9facb82c61fba76d519994d0dda806e90c7903",
       "apis": [
         {
@@ -2872,8 +2863,8 @@
           "end_line": 1034
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.473Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.448Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -2957,8 +2948,8 @@
           "end_line": 1082
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.473Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.448Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -3025,9 +3016,9 @@
           "path": "endfieldmodcontroller/version.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.475Z",
-      "fingerprint": "463bfab382839ca28b69a6b3dd0841c1f726c8027391cbab50d2ac4d34aeef40",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.449Z",
+      "fingerprint": "2c1e1335e4dba57ce96db5657f9026cc32237f470aa7f23bfd541a5c8488dfe5",
       "aggregate": {
         "descendant_count": 6,
         "own_api_count": 0,
@@ -3063,12 +3054,12 @@
         },
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1357,
-          "end_line": 1922
+          "line": 1379,
+          "end_line": 1966
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.474Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.449Z",
       "fingerprint": "841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9",
       "apis": [
         {
@@ -3136,17 +3127,17 @@
       "source": [
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1446,
-          "end_line": 2326
+          "line": 1468,
+          "end_line": 2370
         },
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1532,
-          "end_line": 2500
+          "line": 1554,
+          "end_line": 2544
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.474Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.449Z",
       "fingerprint": "841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9",
       "apis": [
         {
@@ -3222,8 +3213,8 @@
           "end_line": 264
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.474Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.449Z",
       "fingerprint": "dd591fefc72f435264c087efcfccc98596e219fdaadd21d69236b31d9c465bb3",
       "apis": [
         {
@@ -3283,8 +3274,8 @@
           "end_line": 1160
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.475Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.449Z",
       "fingerprint": "a34bf8d397341b7c6b0db76ef902d7c0599848994427cb4f1a437aad9d2c79d8",
       "apis": [
         {
@@ -3349,16 +3340,16 @@
         {
           "path": "endfieldmodcontroller/config.py",
           "line": 334,
-          "end_line": 1811
+          "end_line": 1855
         },
         {
           "path": "endfieldmodcontroller/config.py",
-          "line": 1420,
-          "end_line": 1948
+          "line": 1442,
+          "end_line": 1992
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.476Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.450Z",
       "fingerprint": "841ccff7bbf6541a17a5a2b7324272917d9f6e9605ae83b56bba525ad7c809e9",
       "apis": [
         {
@@ -3421,9 +3412,9 @@
           "end_line": 200
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.476Z",
-      "fingerprint": "35becd075fc7bac37c92650aa39cd65a42788084d7b2c0b95c41fe23517c6512",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.450Z",
+      "fingerprint": "8f3b83a902a05669ac121cc3ed5dd0afa7f924194ffb796aaf67c2cdc1052421",
       "apis": [
         {
           "protocol": "rpc",
@@ -3475,8 +3466,8 @@
           "path": "endfieldmodcontroller/ini_lint.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.477Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.451Z",
       "fingerprint": "dec860c273531e6490d1e080869610046a0c5b4304c17256e1d3fc54c9458989",
       "aggregate": {
         "descendant_count": 4,
@@ -3520,8 +3511,8 @@
           "end_line": 520
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.476Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.450Z",
       "fingerprint": "abb343d1fc6f44dd68d9c3132bb06024c8e5c265994679589a14ee542a6886dc",
       "apis": [
         {
@@ -3589,8 +3580,8 @@
           "end_line": 482
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.476Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.450Z",
       "fingerprint": "b1658757fe5e453d2c1e62d58ad68dfd13a79c319ddedbde2e2ab52fe60eed3c",
       "apis": [
         {
@@ -3658,8 +3649,8 @@
           "end_line": 582
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.477Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.451Z",
       "fingerprint": "d9c0db91e1e211b686c2623a3dd1e9629c69f738949cd878610793ea0bd19cb7",
       "apis": [
         {
@@ -3709,8 +3700,8 @@
           "end_line": 320
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.477Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.451Z",
       "fingerprint": "7004f655a9a1d82d89b47c2d1183b2db8ecd48030dc67e342f6aaa3704afaafe",
       "apis": [
         {
@@ -3780,11 +3771,11 @@
           "path": "endfieldmodcontroller/secondary_motion.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.479Z",
-      "fingerprint": "8dc36710cc1a42ab20dda06e219dd9311f55cfb4a485b3ecde1d70a0759d4db4",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.453Z",
+      "fingerprint": "2ae44ce0f781a5b66f449a37fe5681641a5ddeddbe2e4e589559531bb65c1859",
       "aggregate": {
-        "descendant_count": 11,
+        "descendant_count": 12,
         "own_api_count": 0,
         "inherited_api_count": 36,
         "dep_out": 0,
@@ -3817,12 +3808,12 @@
         {
           "path": "endfieldmodcontroller/game_clean.py",
           "line": 206,
-          "end_line": 880
+          "end_line": 1046
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.477Z",
-      "fingerprint": "e8f89396c3b55444dd30d4ba4db01672958f190c7f3e355ff70f6a4596415be4",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.451Z",
+      "fingerprint": "8ef6f86b3969377f4800affd0d8917dcae9aeb14f2e0ec40261020b59bdab2c8",
       "apis": [
         {
           "protocol": "rpc",
@@ -3871,18 +3862,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/game_clean.py",
-          "line": 541,
-          "end_line": 1337
+          "line": 581,
+          "end_line": 1503
         },
         {
           "path": "endfieldmodcontroller/game_clean.py",
-          "line": 587,
-          "end_line": 2421
+          "line": 627,
+          "end_line": 2587
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.477Z",
-      "fingerprint": "e8f89396c3b55444dd30d4ba4db01672958f190c7f3e355ff70f6a4596415be4",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.451Z",
+      "fingerprint": "8ef6f86b3969377f4800affd0d8917dcae9aeb14f2e0ec40261020b59bdab2c8",
       "apis": [
         {
           "protocol": "rpc",
@@ -3951,22 +3942,22 @@
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 816,
-          "end_line": 1569
+          "line": 825,
+          "end_line": 1587
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 942,
-          "end_line": 2059
+          "line": 951,
+          "end_line": 2077
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 2234,
-          "end_line": 3323
+          "line": 2243,
+          "end_line": 3341
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.478Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.452Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4034,8 +4025,8 @@
           "end_line": 192
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.478Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.452Z",
       "fingerprint": "b6cbec448155bcff8bec81042a89a2e3f4b10bcd33d3d3bd295314fed852276c",
       "apis": [
         {
@@ -4065,6 +4056,41 @@
         "dep_in": 0
       }
     },
+    "modecontroller.backend.game.file-locks": {
+      "uid": "b1d1000c",
+      "id": "modecontroller.backend.game.file-locks",
+      "parent": "modecontroller.backend.game",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "windows",
+        "file-lock",
+        "restore"
+      ],
+      "name": {
+        "zh": "文件锁持有者查询",
+        "en": "File Lock Holders"
+      },
+      "description": {
+        "zh": "用 Windows Restart Manager 反查「哪个进程锁着游戏目录里的文件」，还原失败时点名要结束的进程。\n",
+        "en": "Uses Windows Restart Manager to find which process holds a game-folder file, so restore can name the process to close.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/winlocks.py"
+        }
+      ],
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:39.319Z",
+      "fingerprint": "9b8fc648a101ec91790a799c9428b2e4773953d517f48c781820ca0c2cf3d8d0",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 1
+      }
+    },
     "modecontroller.backend.game.injection-audit": {
       "uid": "b1d10009",
       "id": "modecontroller.backend.game.injection-audit",
@@ -4085,17 +4111,17 @@
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 2080,
-          "end_line": 3323
+          "line": 2089,
+          "end_line": 3341
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 2240,
-          "end_line": 3572
+          "line": 2249,
+          "end_line": 3590
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.479Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.453Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4177,8 +4203,8 @@
           "end_line": 1198
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.479Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.453Z",
       "fingerprint": "0444fe1f5d82dfe97261001ecc713afc87f4c5667a0f4e890ec59bd62aa53241",
       "apis": [
         {
@@ -4263,8 +4289,8 @@
           "end_line": 2871
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.479Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.453Z",
       "fingerprint": "c1a8c8e5faa0b0a8a0f7ca2aa203fa83742783950f0fc6b8ed1ee2a08d2b178a",
       "apis": [
         {
@@ -4367,11 +4393,11 @@
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
           "line": 226,
-          "end_line": 1298
+          "end_line": 1316
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.480Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.453Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4444,8 +4470,8 @@
           "end_line": 1148
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.480Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.454Z",
       "fingerprint": "1899de8184111c94304a12496d00a8ac1f69e5e027a905e086dc340ea0106ec8",
       "apis": [
         {
@@ -4513,18 +4539,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1148,
-          "end_line": 2372
+          "line": 1157,
+          "end_line": 2390
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 767,
-          "end_line": 1438
+          "line": 776,
+          "end_line": 1456
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1425,
-          "end_line": 2558
+          "line": 1434,
+          "end_line": 2576
         },
         {
           "path": "endfieldmodcontroller/reshade.py",
@@ -4532,8 +4558,8 @@
           "end_line": 235
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.480Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.454Z",
       "fingerprint": "1493f5377c4906547314a72d677e5e7edadd6a6be330b032b695a0a9ade89543",
       "apis": [
         {
@@ -4603,22 +4629,22 @@
       "source": [
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1349,
-          "end_line": 2605
+          "line": 1358,
+          "end_line": 2623
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1534,
-          "end_line": 2871
+          "line": 1543,
+          "end_line": 2889
         },
         {
           "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1758,
-          "end_line": 3051
+          "line": 1767,
+          "end_line": 3069
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.481Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.454Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4679,9 +4705,9 @@
           "path": "endfieldmodcontroller/launcher.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.484Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.457Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "deps": [
         {
           "kind": "call",
@@ -4726,13 +4752,13 @@
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 2854,
-          "end_line": 6644
+          "line": 3034,
+          "end_line": 7004
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.482Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.455Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -4801,23 +4827,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4495,
-          "end_line": 7921
+          "line": 4675,
+          "end_line": 8281
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4832,
-          "end_line": 8202
+          "line": 5012,
+          "end_line": 8562
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4927,
-          "end_line": 8430
+          "line": 5107,
+          "end_line": 8790
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.483Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.456Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -4895,23 +4921,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 708,
-          "end_line": 1318
+          "line": 888,
+          "end_line": 1678
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 1559,
-          "end_line": 5990
+          "line": 1739,
+          "end_line": 6350
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3032,
-          "end_line": 6878
+          "line": 3212,
+          "end_line": 7238
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.483Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.456Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -4996,18 +5022,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5173,
-          "end_line": 8593
+          "line": 5353,
+          "end_line": 8953
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5266,
-          "end_line": 8764
+          "line": 5446,
+          "end_line": 9124
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.483Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.456Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -5070,23 +5096,23 @@
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 799,
-          "end_line": 5930
+          "line": 979,
+          "end_line": 6290
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 2527,
-          "end_line": 6471
+          "line": 2707,
+          "end_line": 6831
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4741,
-          "end_line": 8136
+          "line": 4921,
+          "end_line": 8496
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.484Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.456Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -5145,22 +5171,22 @@
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 139,
-          "end_line": 1167
+          "end_line": 1527
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4067,
-          "end_line": 7847
+          "line": 4247,
+          "end_line": 8207
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4901,
-          "end_line": 8246
+          "line": 5081,
+          "end_line": 8606
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.484Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.457Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -5218,18 +5244,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3218,
-          "end_line": 7230
+          "line": 3398,
+          "end_line": 7590
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3470,
-          "end_line": 7661
+          "line": 3650,
+          "end_line": 8021
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.485Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.457Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -5303,18 +5329,18 @@
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4463,
-          "end_line": 7879
+          "line": 4643,
+          "end_line": 8239
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5124,
-          "end_line": 8499
+          "line": 5304,
+          "end_line": 8859
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.485Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.458Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -5364,13 +5390,13 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 1782,
-          "end_line": 6243
+          "line": 1962,
+          "end_line": 6603
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.486Z",
-      "fingerprint": "03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.458Z",
+      "fingerprint": "950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e",
       "apis": [
         {
           "protocol": "rpc",
@@ -5422,8 +5448,8 @@
           "path": "endfieldmodcontroller/core.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.488Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.460Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "deps": [
         {
@@ -5464,17 +5490,17 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1978,
-          "end_line": 4832
+          "line": 2048,
+          "end_line": 4972
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3570,
-          "end_line": 5362
+          "line": 3640,
+          "end_line": 5502
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.486Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.459Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5535,12 +5561,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 675,
-          "end_line": 2098
+          "line": 692,
+          "end_line": 2238
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.486Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.459Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5609,26 +5635,26 @@
         {
           "path": "endfieldmodcontroller/core.py",
           "line": 488,
-          "end_line": 800
+          "end_line": 940
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 609,
-          "end_line": 900
+          "line": 626,
+          "end_line": 1040
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1118,
-          "end_line": 2098
+          "line": 1188,
+          "end_line": 2238
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1406,
-          "end_line": 2600
+          "line": 1476,
+          "end_line": 2740
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.486Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.459Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5706,12 +5732,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3320,
-          "end_line": 5277
+          "line": 3390,
+          "end_line": 5417
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.487Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.459Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5790,12 +5816,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3671,
-          "end_line": 5525
+          "line": 3741,
+          "end_line": 5665
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.487Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.460Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5854,12 +5880,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3220,
-          "end_line": 5117
+          "line": 3290,
+          "end_line": 5257
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.487Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.460Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5921,21 +5947,21 @@
         {
           "path": "endfieldmodcontroller/core.py",
           "line": 330,
-          "end_line": 692
+          "end_line": 769
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1963,
-          "end_line": 3983
+          "line": 2033,
+          "end_line": 4123
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 2809,
-          "end_line": 4882
+          "line": 2879,
+          "end_line": 5022
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.488Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.460Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6013,12 +6039,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 2863,
-          "end_line": 5032
+          "line": 2933,
+          "end_line": 5172
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.488Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.461Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6077,12 +6103,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3608,
-          "end_line": 5458
+          "line": 3678,
+          "end_line": 5598
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.488Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.461Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6134,12 +6160,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/panel_model.py",
-          "line": 1,
-          "end_line": 340
+          "line": 311,
+          "end_line": 960
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.489Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.461Z",
       "fingerprint": "fd942e9fea88181b729570260a1825d467ae390d82359f655bc3a4b357f4cafa",
       "apis": [
         {
@@ -6209,12 +6235,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3738,
-          "end_line": 5575
+          "line": 3808,
+          "end_line": 5715
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.489Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.461Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6275,17 +6301,17 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1110,
-          "end_line": 2027
+          "line": 1180,
+          "end_line": 2167
         },
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 1533,
-          "end_line": 3942
+          "line": 1603,
+          "end_line": 4082
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.489Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.462Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6364,12 +6390,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/core.py",
-          "line": 3490,
-          "end_line": 5395
+          "line": 3560,
+          "end_line": 5535
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.490Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.462Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6432,8 +6458,8 @@
           "end_line": 492
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.490Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.462Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6510,8 +6536,8 @@
           "path": "endfieldmodcontroller/deviceinfo.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.493Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.465Z",
       "fingerprint": "f04a93620fe1ef49f01dc97a2dd8904a0d2a7de35347a038f882b09c7a34c3ff",
       "aggregate": {
         "descendant_count": 17,
@@ -6550,8 +6576,8 @@
           "end_line": 6286
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.490Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.462Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -6635,8 +6661,8 @@
           "end_line": 3546
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.491Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.463Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -6686,12 +6712,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/diagnostics.py",
-          "line": 4762,
-          "end_line": 9802
+          "line": 4770,
+          "end_line": 9818
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.491Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.463Z",
       "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
@@ -6744,8 +6770,8 @@
           "path": "endfieldmodcontroller/desktop_root.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.491Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.463Z",
       "fingerprint": "e7bb2bcad4582accc6d9ed2caa3b12c4412e9a5b5b65f72ce5c781c9c007cffa",
       "apis": [
         {
@@ -6831,8 +6857,8 @@
           "end_line": 691
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.492Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.463Z",
       "fingerprint": "8af80a163504813dd8f1bea7970ee4403e31fce901e48b3fed0dd7366474cd31",
       "apis": [
         {
@@ -6891,17 +6917,17 @@
       "source": [
         {
           "path": "endfieldmodcontroller/diagnostics.py",
-          "line": 4813,
-          "end_line": 10726
+          "line": 4821,
+          "end_line": 10742
         },
         {
           "path": "endfieldmodcontroller/diagnostics.py",
-          "line": 5816,
-          "end_line": 10792
+          "line": 5824,
+          "end_line": 10808
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.492Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.464Z",
       "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
@@ -6956,8 +6982,8 @@
           "end_line": 5666
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.492Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.464Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7016,8 +7042,8 @@
           "end_line": 943
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.493Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.464Z",
       "fingerprint": "75012be478331ecddfa426987a4925cc16a3d2ab309cd03f94b0d831e4e3ce81",
       "apis": [
         {
@@ -7081,8 +7107,8 @@
           "end_line": 306
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.494Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.465Z",
       "fingerprint": "28d125a528d7e121be8c628fec75c2c7e1d2dcbf5ddc32adba08886212791de2",
       "apis": [
         {
@@ -7148,8 +7174,8 @@
           "end_line": 392
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.494Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.466Z",
       "fingerprint": "9e43317f51b0c3362ad6458e8ed0a4b360518ae232ac45943eb2fb04fde2d757",
       "apis": [
         {
@@ -7209,12 +7235,12 @@
         },
         {
           "path": "endfieldmodcontroller/diagnostics.py",
-          "line": 5853,
-          "end_line": 10844
+          "line": 5861,
+          "end_line": 10860
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.494Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.466Z",
       "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
@@ -7277,8 +7303,8 @@
           "end_line": 5186
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.494Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.466Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7376,11 +7402,11 @@
         {
           "path": "endfieldmodcontroller/diagnostics.py",
           "line": 574,
-          "end_line": 9680
+          "end_line": 9696
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.495Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.467Z",
       "fingerprint": "d9b14882a84ddadac8bffa2ba19af5b3300ce3e80af6cec819a12e53aa59a5a4",
       "apis": [
         {
@@ -7430,8 +7456,8 @@
           "end_line": 5831
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.495Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.467Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7476,8 +7502,8 @@
           "end_line": 302
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.496Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.467Z",
       "fingerprint": "99050db55888c707486326fd44636fd7f5c0892df1d0427df6700dffc471cd12",
       "apis": [
         {
@@ -7532,8 +7558,8 @@
           "line": 121
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.496Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.467Z",
       "fingerprint": "72ac52554edf435758343dd0f700415261d4ea603fd09d2b67e8a1f9835fb5ed",
       "apis": [
         {
@@ -7619,8 +7645,8 @@
           "end_line": 6414
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.496Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.467Z",
       "fingerprint": "074b522f94b7140aa28c336795b3c4dae66913e35745baf8f6838773c8f9a078",
       "apis": [
         {
@@ -7695,8 +7721,8 @@
           "path": "endfieldmodcontroller/integrity.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.497Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.468Z",
       "fingerprint": "b525df850a7155fd756d7568a0aa19eac50240edcbcee3e5cc971f215ab584d5",
       "deps": [
         {
@@ -7723,7 +7749,7 @@
         "own_api_count": 0,
         "inherited_api_count": 18,
         "dep_out": 2,
-        "dep_in": 1
+        "dep_in": 0
       }
     },
     "modecontroller.backend.selfcheck.core": {
@@ -7751,12 +7777,12 @@
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 5126,
-          "end_line": 8491
+          "line": 5156,
+          "end_line": 8551
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.496Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.468Z",
       "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
@@ -7807,21 +7833,21 @@
         {
           "path": "endfieldmodcontroller/initialize.py",
           "line": 886,
-          "end_line": 3713
+          "end_line": 3773
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
           "line": 1450,
-          "end_line": 7523
+          "end_line": 7583
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4730,
-          "end_line": 8142
+          "line": 4760,
+          "end_line": 8202
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.497Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.468Z",
       "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
@@ -7901,11 +7927,11 @@
         {
           "path": "endfieldmodcontroller/integrity.py",
           "line": 2,
-          "end_line": 1148
+          "end_line": 1186
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.497Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.468Z",
       "fingerprint": "fd05e88bc89ca0bed3de0589a24608f9a38f54739028111537c85aa0f48af282",
       "apis": [
         {
@@ -7957,22 +7983,22 @@
       "source": [
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4822,
-          "end_line": 8236
+          "line": 4852,
+          "end_line": 8296
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 5016,
-          "end_line": 8409
+          "line": 5046,
+          "end_line": 8469
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 5093,
-          "end_line": 8442
+          "line": 5123,
+          "end_line": 8502
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.498Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.469Z",
       "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
@@ -8051,12 +8077,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 3760,
-          "end_line": 7364
+          "line": 3790,
+          "end_line": 7424
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.498Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.469Z",
       "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
@@ -8106,12 +8132,12 @@
       "source": [
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4918,
-          "end_line": 8334
+          "line": 4948,
+          "end_line": 8394
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.498Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.469Z",
       "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
@@ -8177,17 +8203,17 @@
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4170,
-          "end_line": 8048
+          "line": 4200,
+          "end_line": 8108
         },
         {
           "path": "endfieldmodcontroller/initialize.py",
-          "line": 4767,
-          "end_line": 8142
+          "line": 4797,
+          "end_line": 8202
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.498Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.472Z",
       "fingerprint": "01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51",
       "apis": [
         {
@@ -8264,8 +8290,8 @@
           "path": "endfieldmodcontroller/cli.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.499Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.474Z",
       "fingerprint": "4f73f6d9f01fd433121115835d1bfbc3d1afb4eebb0fb0e0ef0eccaf4082d67c",
       "deps": [
         {
@@ -8310,8 +8336,8 @@
           "end_line": 62
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.499Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.472Z",
       "fingerprint": "465e23ad6dd5883b4049bd377cfa04797da6b6c70a17c7ecd5a672929fc6f74d",
       "apis": [
         {
@@ -8353,16 +8379,16 @@
         {
           "path": "endfieldmodcontroller/app.py",
           "line": 2,
-          "end_line": 2395
+          "end_line": 2933
         },
         {
           "path": "endfieldmodcontroller/app.py",
-          "line": 1372,
-          "end_line": 2513
+          "line": 1641,
+          "end_line": 3051
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.499Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.474Z",
       "fingerprint": "1cbe279a6fd25bbee6914bf4f564d4ba30209e7a6b481d5dc0a6c290632004ec",
       "apis": [
         {
@@ -8444,17 +8470,17 @@
       "source": [
         {
           "path": "endfieldmodcontroller/overlay_host.py",
-          "line": 1,
-          "end_line": 420
+          "line": 678,
+          "end_line": 1774
         },
         {
           "path": "endfieldmodcontroller/overlay_api.py",
-          "line": 1,
-          "end_line": 300
+          "line": 317,
+          "end_line": 932
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.500Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.475Z",
       "fingerprint": "f1e661013f8307d066242a0ce33c618cc070cb0ac24ba51fd6337392a0ea6a3b",
       "apis": [
         {
@@ -8539,8 +8565,8 @@
           "end_line": 852
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.500Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.475Z",
       "fingerprint": "9f6706b26ebfbc553622ac8a91ec63695b379c7453091581b05c644e641818ba",
       "apis": [
         {
@@ -8620,8 +8646,8 @@
           "path": "endfieldmodcontroller/downloads.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.501Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.476Z",
       "fingerprint": "2f772eace1fa05241e35fef3116b9738b9e6a4ef97352d945fbe1835b87d538c",
       "aggregate": {
         "descendant_count": 2,
@@ -8655,8 +8681,8 @@
           "path": "endfieldmodcontroller/modstore.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.501Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.475Z",
       "fingerprint": "e81535ac701f82b2db64bd032069a58aa32c63813c1ec6c2ae12c10c36688e03",
       "apis": [
         {
@@ -8762,8 +8788,8 @@
           "path": "endfieldmodcontroller/downloads.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.501Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.476Z",
       "fingerprint": "4503d50ecceb74eeb357ab8fefab3c7e3aad705ca920fd1fb98499173ee5ad43",
       "aggregate": {
         "descendant_count": 0,
@@ -8802,15 +8828,15 @@
           "path": "endfieldmodcontroller/updates.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.502Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.478Z",
       "fingerprint": "186e221bf69a964ab6d243e366539eae8bc57d99e9ebde6e2f53cc2857f89c4d",
       "aggregate": {
         "descendant_count": 5,
         "own_api_count": 0,
         "inherited_api_count": 17,
         "dep_out": 0,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.upkeep.alerts": {
@@ -8847,8 +8873,8 @@
           "end_line": 586
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.501Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.477Z",
       "fingerprint": "61e4200c51fc3ae4d81a51771336215e914c075a1dfca97f280e9d86b226f1d7",
       "apis": [
         {
@@ -8939,8 +8965,8 @@
           "end_line": 1806
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.502Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.477Z",
       "fingerprint": "e96957448569ef2c72b87d54fde3298279986c45471b0e272d5de320071316c6",
       "apis": [
         {
@@ -9019,8 +9045,8 @@
           "end_line": 400
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.502Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.479Z",
       "fingerprint": "1f1047fece7d9e31fbd9488032a3cb31fde66687185b73dc82760f1f8728b46d",
       "apis": [
         {
@@ -9092,8 +9118,8 @@
           "line": 57
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.503Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.479Z",
       "fingerprint": "07a0ba0c9b94190b8498d469e737883452aae54b8cd286a7e5f84ec68de58ac9",
       "apis": [
         {
@@ -9148,8 +9174,8 @@
           "end_line": 1270
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.503Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.479Z",
       "fingerprint": "a5ee41bb8663952a70284b22e889b1cc5bea505af97b375394233e6d757920fd",
       "apis": [
         {
@@ -9237,8 +9263,8 @@
           "path": "scripts/release_version.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.505Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.484Z",
       "fingerprint": "90922789bd69014e5a0f25fcae94d1eb70ca12f26434b580e29f94eba3a6e4e4",
       "aggregate": {
         "descendant_count": 20,
@@ -9272,8 +9298,8 @@
           "end_line": 150
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.503Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.480Z",
       "fingerprint": "78c604ce667961c54b43bb137749210cf9f4aaff911c3b84564173e5c0c4bbae",
       "apis": [
         {
@@ -9318,8 +9344,8 @@
           "end_line": 127
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.503Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.480Z",
       "fingerprint": "71e964bcb8e5ff8f6003c41fca2b7fd9df48af20a097a099640ccd194e2facf2",
       "apis": [
         {
@@ -9361,11 +9387,11 @@
         {
           "path": "scripts/build_exe.py",
           "line": 2,
-          "end_line": 1480
+          "end_line": 1570
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.503Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.480Z",
       "fingerprint": "ab9958e67718b1fd030f56df48f232be692ee4832f926d68f259c82dbe85773e",
       "apis": [
         {
@@ -9409,8 +9435,8 @@
           "line": 2
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.503Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.480Z",
       "fingerprint": "a48432cfcd0d37eba6c566a7844f2d1c465a08e6783dcf7a152a75cbe751ab08",
       "apis": [
         {
@@ -9466,8 +9492,8 @@
           "end_line": 17
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.504Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.481Z",
       "fingerprint": "0b4effd72537003b0148461f7616e567148f629e4a82460128c233b36f39d210",
       "apis": [
         {
@@ -9512,8 +9538,8 @@
           "end_line": 72
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.504Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.481Z",
       "fingerprint": "a7cf5760e474f0098e77247e53987d36bb820a127af6eb0c4156d5b653b0509f",
       "apis": [
         {
@@ -9569,8 +9595,8 @@
           "end_line": 127
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.504Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.481Z",
       "fingerprint": "c75127f94ddfa4c30e7c283486d0badadbc1cbb6df8c822380b581218fbf2540",
       "apis": [
         {
@@ -9626,8 +9652,8 @@
           "end_line": 147
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.504Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.482Z",
       "fingerprint": "8db019704f804ce71a690b5fbe0117890d6d1461ad571637d4eb05953940b932",
       "apis": [
         {
@@ -9672,8 +9698,8 @@
           "end_line": 262
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.505Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.484Z",
       "fingerprint": "f9eb14726711f9b336760e078e358dbb98b237ca057d693903e0a300dc12b7c8",
       "apis": [
         {
@@ -9719,8 +9745,8 @@
           "end_line": 1610
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.505Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.485Z",
       "fingerprint": "98e59651d728eb65e63362f91fc5cb24001a9f36b93386853d469be7313a9720",
       "aggregate": {
         "descendant_count": 0,
@@ -9754,8 +9780,8 @@
           "end_line": 323
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.506Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.485Z",
       "fingerprint": "2f80e30a5e518be9950d1d23eb920badb89fcef0a165793880e6dc18350877ed",
       "apis": [
         {
@@ -9800,8 +9826,8 @@
           "end_line": 428
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.506Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.486Z",
       "fingerprint": "88c3a496134aaeab56f27cddad286cab9309ec32357b0d992c20ab0684162fd7",
       "apis": [
         {
@@ -9857,8 +9883,8 @@
           "end_line": 793
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.506Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.486Z",
       "fingerprint": "413abf4358c1eebed1b0288e49f1ac5e2ef54c686335e803e9a8088189f88c7d",
       "apis": [
         {
@@ -9903,8 +9929,8 @@
           "end_line": 376
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.506Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.486Z",
       "fingerprint": "3f58e2e907e36beab4ed9dc6db4c17c9ef3958af9f9aa8e7a7078b8621380fd0",
       "apis": [
         {
@@ -9949,8 +9975,8 @@
           "end_line": 90
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.506Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.487Z",
       "fingerprint": "03c382191f5be6d77ebdbbd6282ce27d9f9dacbc426a93a227ee9cc5c6fd128d",
       "apis": [
         {
@@ -9995,8 +10021,8 @@
           "end_line": 22
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.507Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.487Z",
       "fingerprint": "cb180272d278b4edf7a8bd6bb5730c7de77d945e0583d8cae57267ef0cd83f76",
       "apis": [
         {
@@ -10041,8 +10067,8 @@
           "end_line": 318
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.507Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.488Z",
       "fingerprint": "bd4a8aed00d388e805d8bf0bc2c1fdb509c6fee8f9abbcc9ef75abd2c46c0ed4",
       "apis": [
         {
@@ -10089,8 +10115,8 @@
           "end_line": 290
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.507Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.488Z",
       "fingerprint": "c73a660094d826b5d52e9200bf9b324df0047484a633b7cab19a2f6e810c38fb",
       "apis": [
         {
@@ -10147,8 +10173,8 @@
           "end_line": 542
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.507Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.489Z",
       "fingerprint": "e3143135416810e9866c9566d1c4538ded16fe3a920ca2eea9c814fb4bec4a10",
       "apis": [
         {
@@ -10204,8 +10230,8 @@
           "end_line": 298
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.507Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.489Z",
       "fingerprint": "638a42806b249cddc5b17b0de428d85f16d889cabdfe0e1cf96e56517f979db6",
       "apis": [
         {
@@ -10275,8 +10301,8 @@
           "path": "tests/test_risk_memory.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.512Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.500Z",
       "fingerprint": "905fa5f868b3948688cf51eeb82d91bd2e1846265e22db123c31d28f2477663a",
       "aggregate": {
         "descendant_count": 16,
@@ -10325,8 +10351,8 @@
           "end_line": 141
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.508Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.491Z",
       "fingerprint": "f02cf1dab7ddc412fd373b2c15056699519b24c7fe98b612c6a78ff145a14a56",
       "aggregate": {
         "descendant_count": 0,
@@ -10361,8 +10387,8 @@
           "end_line": 128
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.508Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.492Z",
       "fingerprint": "2960266cb74ae4e94505324f8a19eca5379748645cafd8636da532d7ae1a3b76",
       "apis": [
         {
@@ -10433,8 +10459,8 @@
           "end_line": 96
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.509Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.493Z",
       "fingerprint": "d32de68f55d1ec8f2ccc7f0b4a335268b24245eec908e9bc406c8556d364b384",
       "aggregate": {
         "descendant_count": 0,
@@ -10467,8 +10493,8 @@
           "path": "tests/test_config_data_root_relocation.py"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.509Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.494Z",
       "fingerprint": "a22e76d0d82ab82238f6bae8be5072ffc46540ff4eb45a60f4dac34c81377c73",
       "apis": [
         {
@@ -10528,8 +10554,8 @@
           "end_line": 51
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.510Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.495Z",
       "fingerprint": "24f3563a07772badf505ed65597ac3ff4f262f8cba188a58a17352de15d96717",
       "aggregate": {
         "descendant_count": 0,
@@ -10578,8 +10604,8 @@
           "end_line": 133
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.511Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.497Z",
       "fingerprint": "b4c9c1af82e7344de461ccfb34cd6ea11d710225aac71af1c9ab27310d4609a2",
       "aggregate": {
         "descendant_count": 0,
@@ -10613,8 +10639,8 @@
           "end_line": 387
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.511Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.497Z",
       "fingerprint": "1228365e25a64a1b070eed63b44333fd83e1816cf582cb950741e5e6cdb30c24",
       "aggregate": {
         "descendant_count": 0,
@@ -10649,8 +10675,8 @@
           "end_line": 784
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.511Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.498Z",
       "fingerprint": "5f50635ada39cc25ef362aee6293b5a299b5d64175876088776f078cd9034d4e",
       "aggregate": {
         "descendant_count": 0,
@@ -10685,8 +10711,8 @@
           "end_line": 532
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.511Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.498Z",
       "fingerprint": "8872126dfca7e53ef495fefad6e1a57f95d6c7e0cc575a89989051ec4c8c9257",
       "aggregate": {
         "descendant_count": 0,
@@ -10720,8 +10746,8 @@
           "line": 101
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.511Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.499Z",
       "fingerprint": "f502d7b9a79caec3a648bc420632a02bbf4b1b1272c72d24f77701f815ac92f3",
       "aggregate": {
         "descendant_count": 0,
@@ -10755,8 +10781,8 @@
           "end_line": 2040
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.512Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.500Z",
       "fingerprint": "ce911df192bf61c9f3a65abbb7c7cb77957144f1a7d2898abbc39fcf21add2f5",
       "aggregate": {
         "descendant_count": 0,
@@ -10787,12 +10813,12 @@
         {
           "path": "tests/test_launcher_api.py",
           "line": 2,
-          "end_line": 2110
+          "end_line": 2116
         },
         {
           "path": "tests/test_hotkey_panel.py",
           "line": 2,
-          "end_line": 2855
+          "end_line": 2951
         },
         {
           "path": "tests/test_controller_ini_lint.py",
@@ -10802,15 +10828,15 @@
         {
           "path": "tests/test_e2e_offline.py",
           "line": 2,
-          "end_line": 146
+          "end_line": 152
         },
         {
           "path": "tests/test_startup_no_network.py",
           "line": 115
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.513Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.502Z",
       "fingerprint": "f2dbc70ff2653fd38ea1f2ef6667037135fc75d46013d429ff6460138265ec7e",
       "aggregate": {
         "descendant_count": 0,
@@ -10859,8 +10885,8 @@
           "end_line": 133
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.514Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.504Z",
       "fingerprint": "8854c84be2426cd3b0886b4b59d014db9de27320dc7c6b83fecd569a4e7ff6c0",
       "aggregate": {
         "descendant_count": 0,
@@ -10894,8 +10920,8 @@
           "end_line": 822
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.515Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.504Z",
       "fingerprint": "5bc1804876b0c020416c380154032766eb9cf80ac45ef5f9abd6de97fe2ed6e8",
       "aggregate": {
         "descendant_count": 0,
@@ -10929,8 +10955,8 @@
           "end_line": 642
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.515Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.505Z",
       "fingerprint": "b050a91a0b71ec0ff4ce407a7660d313692f86951945443746f13632b0bef63b",
       "aggregate": {
         "descendant_count": 0,
@@ -10982,8 +11008,8 @@
           "end_line": 214
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.516Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.507Z",
       "fingerprint": "267ed7f40e8bdbca2fd5876903eaf62bd1e4b5de66dabe1379f0c50bccceced9",
       "aggregate": {
         "descendant_count": 0,
@@ -11018,8 +11044,8 @@
           "end_line": 1984
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.517Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.510Z",
       "fingerprint": "b37401ee3e40d737fba14328ca3b242d2ca7aa64df05ea65fd7506b212e22168",
       "deps": [
         {
@@ -11064,8 +11090,8 @@
           "end_line": 48
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.516Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.508Z",
       "fingerprint": "188f6837c09e8073f36bf40ab7ef7237e82911a58568df89a17b6716c3056f6e",
       "apis": [
         {
@@ -11128,8 +11154,8 @@
           "end_line": 110
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.516Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.508Z",
       "fingerprint": "251bd7e907a4dabcd43892f3af99c11560aee1dc0769e6144e74bd06552c8c0c",
       "apis": [
         {
@@ -11200,12 +11226,12 @@
         {
           "path": "frontend/src/pages/SettingsPage.vue",
           "line": 2,
-          "end_line": 2660
+          "end_line": 2664
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.516Z",
-      "fingerprint": "4f03c0bba6a6654161e48046b819d8a5a0bd4136195d071d580cff9b6b766ad1",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.508Z",
+      "fingerprint": "d6b73087727d5f552584be6cc804b30df7b2979c734178e02c63de3856976763",
       "apis": [
         {
           "protocol": "rpc",
@@ -11287,8 +11313,8 @@
           "end_line": 1984
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.516Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.508Z",
       "fingerprint": "b37401ee3e40d737fba14328ca3b242d2ca7aa64df05ea65fd7506b212e22168",
       "apis": [
         {
@@ -11342,8 +11368,8 @@
           "end_line": 1486
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.516Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.509Z",
       "fingerprint": "48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2",
       "apis": [
         {
@@ -11417,8 +11443,8 @@
           "end_line": 202
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.517Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.509Z",
       "fingerprint": "846f79e3a0112d0a568ccffa1fb6ebd49e539f3281cd2fdba06521c56d2f2a97",
       "apis": [
         {
@@ -11509,8 +11535,8 @@
           "path": "frontend/src/pages/DownloadsPage.vue"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.517Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.510Z",
       "fingerprint": "55f070f80f31103012b4efe2b661f55a7d12ab33766a85498ddd7ed16e810b5f",
       "deps": [
         {
@@ -11555,8 +11581,8 @@
           "end_line": 204
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.517Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.510Z",
       "fingerprint": "8f2d373805429f1474b0c574f5b28c471583b76c1f17f223c95817e1a02c423a",
       "apis": [
         {
@@ -11618,11 +11644,11 @@
         {
           "path": "frontend/src/pages/LaunchPage.vue",
           "line": 2,
-          "end_line": 2162
+          "end_line": 2168
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.518Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.511Z",
       "fingerprint": "f9106c56a76ff82046b23a55bb4415ef4d4c04adca2906dd3d87812ee1a96cf3",
       "apis": [
         {
@@ -11723,8 +11749,8 @@
           "end_line": 1486
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.518Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.511Z",
       "fingerprint": "48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2",
       "apis": [
         {
@@ -11803,8 +11829,8 @@
           "end_line": 588
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.518Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.512Z",
       "fingerprint": "b934ee53fccb6d8e0a36341fc7f3a4227492410f2f536fd3e1745acaf0a62538",
       "apis": [
         {
@@ -11849,8 +11875,8 @@
           "end_line": 1340
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.519Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.512Z",
       "fingerprint": "6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654",
       "apis": [
         {
@@ -11924,8 +11950,8 @@
           "end_line": 1340
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.519Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.512Z",
       "fingerprint": "6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654",
       "apis": [
         {
@@ -11968,37 +11994,37 @@
       "source": [
         {
           "path": "frontend/overlay.html",
-          "line": 1,
-          "end_line": 20
+          "line": 26,
+          "end_line": 70
         },
         {
           "path": "frontend/vite.overlay.config.js",
-          "line": 1,
-          "end_line": 40
+          "line": 29,
+          "end_line": 96
         },
         {
           "path": "frontend/src/overlay/main.js",
-          "line": 1,
-          "end_line": 10
+          "line": 17,
+          "end_line": 42
         },
         {
           "path": "frontend/src/overlay/bridge.js",
-          "line": 1,
-          "end_line": 45
+          "line": 38,
+          "end_line": 119
         },
         {
           "path": "frontend/src/overlay/OverlayApp.vue",
-          "line": 1,
-          "end_line": 200
+          "line": 343,
+          "end_line": 884
         },
         {
           "path": "frontend/src/overlay/overlay.css",
-          "line": 1,
-          "end_line": 320
+          "line": 545,
+          "end_line": 1408
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.520Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.514Z",
       "fingerprint": "bd5bb3a3d99e60e8dfa30389688fe3ddcb3eda8e871b43d075063b1a0de34b02",
       "apis": [
         {
@@ -12063,8 +12089,8 @@
           "end_line": 597
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.520Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.514Z",
       "fingerprint": "61fc5886a526687e5c7feed17e04077010f1f168adb2080fb47f70d70ce42c91",
       "apis": [
         {
@@ -12127,8 +12153,8 @@
           "path": "frontend/src/pages/StorePage.vue"
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.520Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.515Z",
       "fingerprint": "cc53ca5159915049a194487ad3e8f180ac73d6206dadfeac5e17d60ea93cbf9a",
       "deps": [
         {
@@ -12173,8 +12199,8 @@
           "end_line": 588
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.520Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.515Z",
       "fingerprint": "1c7b6d82683670c229a19ed8179b0c349b04c2c2ecce6a6711311237b9b49fd1",
       "apis": [
         {
@@ -12228,8 +12254,8 @@
           "end_line": 1984
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.520Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.516Z",
       "fingerprint": "b37401ee3e40d737fba14328ca3b242d2ca7aa64df05ea65fd7506b212e22168",
       "apis": [
         {
@@ -12294,8 +12320,8 @@
           "end_line": 898
         }
       ],
-      "revision": "701b6f70213545670d5aad934e15f5f407a987f0",
-      "updated_at": "2026-11-29T09:24:09.521Z",
+      "revision": "254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624",
+      "updated_at": "2026-11-29T10:29:22.516Z",
       "fingerprint": "146f8b09822b8e4e9d681a5987818599c7d93aa25fac5d9cbc66db36742daed7",
       "apis": [
         {
@@ -12923,22 +12949,12 @@
     },
     {
       "from": "modecontroller.backend.api.maintenance",
-      "to": "modecontroller.backend.selfcheck",
+      "to": "modecontroller.backend.game.file-locks",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "跑自检链",
-        "en": "Runs the checks"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api.maintenance",
-      "to": "modecontroller.backend.upkeep",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "移出库到回收区",
-        "en": "Trashes removed mods"
+        "zh": "还原失败时查出持锁进程并点名",
+        "en": "Names the locking process"
       }
     },
     {
@@ -13988,17 +14004,18 @@
     "modecontroller.backend.game": {
       "schema_version": 1,
       "id": "modecontroller.backend.game",
-      "updated_at": "2026-10-13T15:23:42.871Z",
+      "updated_at": "2026-11-29T10:29:18.252Z",
       "mode": "groups",
       "reading": {
-        "zh": "这一层全都碰游戏目录，所以按风险顺序读：先探测与审计（只读），再是可逆的安全操作，然后是 ReShade 本体，最后是顺带搭车的几个可选子插件。两个 jiggle 是一对：插件（换游戏目录 proxy 注入）与触摸形变 Mod（只铺 EFMI\\Mods，完全不碰游戏目录）。",
-        "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then the reversible safety operations, then ReShade itself, and finally the optional sub-plugins that ride along. The two jiggle entries are a pair: the plugin (game-folder proxy injection) and the touch-deformation Mod (EFMI\\Mods only, no game folder at all)."
+        "zh": "这一层全都碰游戏目录，所以按风险顺序读：先探测与审计（只读），再是可逆的安全操作（还原被占用时先看「文件锁持有者查询」点名的是哪个进程），然后是 ReShade 本体，最后是顺带搭车的几个可选子插件。",
+        "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then reversible operations (when restore is blocked, see File Lock Holders to learn which process to close), then ReShade itself, and finally the optional sub-plugins."
       },
       "order": [
         "modecontroller.backend.game.detect",
         "modecontroller.backend.game.clean-audit",
         "modecontroller.backend.game.injection-audit",
         "modecontroller.backend.game.clean-restore",
+        "modecontroller.backend.game.file-locks",
         "modecontroller.backend.game.safe-mode",
         "modecontroller.backend.game.reshade-deploy",
         "modecontroller.backend.game.panel",
@@ -14028,6 +14045,7 @@
           },
           "children": [
             "modecontroller.backend.game.clean-restore",
+            "modecontroller.backend.game.file-locks",
             "modecontroller.backend.game.safe-mode"
           ]
         },

@@ -442,7 +442,7 @@ def _copy_tree(src: Path, dest: Path) -> None:
 
 def _move_finding(finding: Finding, files_dir: Path, log: Log,
                   entries: list[dict[str, Any]], moved: list[dict[str, Any]],
-                  errors: list[str]) -> bool:
+                  errors: list[str], failed: list[dict[str, Any]] | None = None) -> bool:
     """把一条 finding **复制进备份区**、再从原位移走（只移动、不删除）。
 
     ① 和 ② 的顺序不能反：**先确认备份区里已经有完整一份，才允许动原位** —— 反过来
@@ -462,6 +462,10 @@ def _move_finding(finding: Finding, files_dir: Path, log: Log,
             source.unlink()
     except OSError as exc:
         errors.append(f"{finding.relative}: {exc}")
+        # 结构化留一份（2026-11-29）：调用方要拿它去查"到底是哪个进程锁着这个文件"，
+        # 只从错误字符串里正则抠路径太脆（文件名里可能带冒号/引号）。
+        if failed is not None:
+            failed.append({"relative": finding.relative, "error": str(exc)})
         _log(log, f"⚠ 处理 {finding.relative} 失败: {exc}")
         return False
     entries.append({**finding.to_dict(), "backup_relative": finding.relative})
@@ -472,9 +476,21 @@ def _move_finding(finding: Finding, files_dir: Path, log: Log,
 
 def _restore_system_module(game_dir: Path, name: str, log: Log) -> dict[str, Any] | None:
     """proxy 移走后，把真正的系统模块放回游戏目录（官方启动器会校验它）。"""
-    backup = game_dir / (name + ".bak")
+    backup: Path | None = game_dir / (name + ".bak")
     target = game_dir / name
-    if backup.is_file():
+    # ⚠️ 2026-11-29：「.bak 存在」≠「它是游戏原本那份」。loader proxy 自己只有几十 KB，
+    #    它留下的 `.bak` 也可能就是上一份 proxy（本机现场：`d3dcompiler_47.dll.bak` 35,840 B）。
+    #    把 proxy 当原版补回去 ⇒ 净化等于没做，日志却写"已恢复系统模块"。
+    if backup is not None and backup.is_file():
+        from . import secondary_motion
+
+        try:
+            if backup.stat().st_size < secondary_motion.PROXY_MAX_SIZE:
+                _log(log, f"跳过 {backup.name}：{backup.stat().st_size:,} B 是 loader proxy 的副本，不是系统原版")
+                backup = None
+        except OSError:
+            backup = None
+    if backup is not None and backup.is_file():
         try:
             shutil.copy2(backup, target)
             _log(log, f"已用 {backup.name} 恢复系统模块 {name}（{target.stat().st_size:,} B）")
@@ -654,7 +670,11 @@ def backup_and_clean(
     entries: list[dict[str, Any]] = []
     moved: list[dict[str, Any]] = []
     restored_modules: list[dict[str, Any]] = []
+    # 补回的并不是游戏原本那一份时（只能从 System32 取），必须让用户看见 ——
+    # 只写一行日志的结果是"还原成功"但游戏还是起不来（2026-11-29 现场）。
+    system_module_notes: list[str] = []
     errors: list[str] = []
+    failed: list[dict[str, Any]] = []
 
     # ⚠️⚠️ **先落一份"计划清单"，再动第一个文件**（2026-10-04 修，备份语义）。
     #
@@ -689,7 +709,7 @@ def backup_and_clean(
     main_findings = [f for f in findings if f.category != "injector_backup"]
 
     for finding in main_findings:
-        _move_finding(finding, files_dir, log, entries, moved, errors)
+        _move_finding(finding, files_dir, log, entries, moved, errors, failed)
 
     # proxy 移走后必须把系统模块补回去，否则游戏会缺 d3dcompiler_47/vulkan-1
     # ⚠️ 2026-11-29 修：**只对真的移走了的那几条**做补回。原来不管移动成没成功都试，
@@ -706,6 +726,12 @@ def backup_and_clean(
         module = _restore_system_module(game_dir, name, log)
         if module:
             restored_modules.append(module)
+            if module.get("source") == "system32":
+                system_module_notes.append(
+                    f"{name}: 补回的是 System32 版本，不是游戏原版 —— 游戏目录里原本那份已经没有备份了。"
+                    f"请用官方启动器的「校验 / 修复游戏文件」把它换回来，否则游戏仍会在启动约 30 秒后"
+                    f"以 STATUS_DLL_NOT_FOUND 退出。"
+                )
         elif not dry_run:
             # 2026-10-01 修（⑤c）：proxy 已移走却补不回系统模块 → 游戏目录会缺
             # d3dcompiler_47/vulkan-1（游戏可能起不来），不能只写一行日志还报 ok=True。
@@ -716,7 +742,7 @@ def backup_and_clean(
     #    只移动、不删除，照样写进同一份清单 ⇒ `restore()` 会把它们原样搬回，**完全可还原**。
     #    这一步也让"以前用过还原、备份文件留在游戏目录"的老用户，在下次净化时自动被搬到外部。
     for finding in backup_findings:
-        _move_finding(finding, files_dir, log, entries, moved, errors)
+        _move_finding(finding, files_dir, log, entries, moved, errors, failed)
 
     manifest = {
         "stamp": stamp,
@@ -749,7 +775,11 @@ def backup_and_clean(
         "moved": moved,
         "restored_modules": restored_modules,
         "errors": errors,
-        "message": f"已备份并移走 {len(moved)} 项；备份在 {root}",
+        # 被占用而没搬走的条目（相对路径 + 错误原文）：调用方据此查持锁进程并点名。
+        "failed": failed,
+        "system_module_notes": system_module_notes,
+        "message": (f"已备份并移走 {len(moved)} 项；备份在 {root}"
+                    + "".join(chr(10) + chr(10) + note for note in system_module_notes)),
     }
 
 

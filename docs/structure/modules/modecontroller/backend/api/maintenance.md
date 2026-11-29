@@ -11,19 +11,19 @@ description:
   en: >
       Repairing things: the integrity check / repair pair, the whole-config rollback entry, and the jiggle-physics data sync status. Per-mod fix/rollback was removed on 2026-11-27.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.468Z"
-fingerprint: a835967cd3336137f0d817a29801cbb5b7ae03bf458be40e972ac1a34c2499f5
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.443Z"
+fingerprint: 91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 4552
-    end_line: 13218
+    line: 4613
+    end_line: 13706
   - path: "endfieldmodcontroller/api.py"
-    line: 5346
-    end_line: 14342
+    line: 5425
+    end_line: 14830
   - path: "endfieldmodcontroller/api.py"
-    line: 10398
-    end_line: 17987
+    line: 10642
+    end_line: 18475
 apis:
   - protocol: rpc
     path: "check_integrity"
@@ -54,9 +54,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.selfcheck
-    label: {zh: "跑自检链", en: "Runs the checks"}
-  - kind: call
-    to: modecontroller.backend.upkeep
-    label: {zh: "移出库到回收区", en: "Trashes removed mods"}
+    to: modecontroller.backend.game.file-locks
+    label: {zh: "还原失败时查出持锁进程并点名", en: "Names the locking process"}
 ---

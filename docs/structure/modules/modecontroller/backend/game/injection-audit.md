@@ -11,16 +11,16 @@ description:
   en: >
       Look at what is injected into the game folder and classify it: our loader proxy, OptiScaler, the game's own DLSS libraries, or a system module that has been replaced — then disable/restore selectively instead of nuking everything.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.479Z"
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.453Z"
 fingerprint: 823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 2080
-    end_line: 3323
+    line: 2089
+    end_line: 3341
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 2240
-    end_line: 3572
+    line: 2249
+    end_line: 3590
 apis:
   - protocol: rpc
     path: "reshade_integration.audit_game_dir_injections"

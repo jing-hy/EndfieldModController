@@ -4,12 +4,12 @@
 
 ## modecontroller（https://github.com/jing-hy/EndfieldModController）
 
-- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 184 · API 421]
+- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 185 · API 421]
   - modecontroller.addon — 游戏内面板（C++ add-on） / In-game Panel (C++ add-on) — 自研 ReShade add-on：把 `actions.tsv` 渲染成"**每一项就是一个按钮**"的 Mod 控制面板，并把按钮点击变成该 Mod 原键的… — [模块 4 · API 8]
     - modecontroller.addon.panel — 面板本体与清单渲染 / Panel UI & Action List — 面板本体：加载 `actions.tsv`、按角色到 Mod 分栏、每一项画成一个按钮（点一下 = 按一次该 Mod 自己的原键，由 Mod 自己的逻辑切档），… — [模块 1 · API 3]
     - modecontroller.addon.tests — 面板注入离线自测 / Offline Injection Self-test — 离线验证注入链路：造一个“假 EFMI”（**只通过导入表轮询 `GetAsyncKeyState`**，与真 EFMI 同一种读法）+ 一个宿主 exe，逐条… — [模块 1 · API 2]
     - modecontroller.addon.vkey-inject — 进程内按键注入 / In-Process Key Injection — 不经 Windows 输入队列的按键注入：找 EFMI 的 `d3d11.dll` → 遍历它的**导入表**把 `GetAsyncKeyState` 换成我们… — [模块 1 · API 3]
-  - modecontroller.backend — 后端 Python 包 / Backend Python Package — endfieldmodcontroller/ 包：管理器全部业务逻辑 —— 配置与路径、Mod 库扫描与识别、激活 staging、一键启动与注入库维护、启动自… — [模块 121 · API 345]
+  - modecontroller.backend — 后端 Python 包 / Backend Python Package — endfieldmodcontroller/ 包：管理器全部业务逻辑 —— 配置与路径、Mod 库扫描与识别、激活 staging、一键启动与注入库维护、启动自… — [模块 122 · API 345]
     - modecontroller.backend.activation — 激活与中转 / Activation & Staging — 把「勾选」变成「游戏真正加载的东西」：解同角色互斥与按需依赖，决定每份依赖用哪一份，把选中的 Mod 拷进 EFMI 的 Mods 中转区、处理热键、写控制器产… — [模块 6 · API 10]
       - modecontroller.backend.activation.guard — Mod 库安全护栏 / Library Safety Guard — “用户的 Mod 库一概不动”这道硬闸：当中转目录就是库、在库内部、或库的上级时，直接报错并拒绝执行 —— 因为曾经就是这种配置把一位用户的整库删光了。 — [模块 1 · API 1]
       - modecontroller.backend.activation.manual-import — 手动 Mod 收编 / Manual Mod Adoption — 收编用户直接丢进游戏 Mods 目录的 Mod：找出不是控制器生成的目录，靠 namespace 特征识别（改名也认得），搬进库，并只在能证明安全时才删掉原目录… — [模块 1 · API 2]
@@ -53,11 +53,12 @@
       - modecontroller.backend.data.hotkey-hints — 面板词表 / Panel Wording — 把 Mod 的变量名翻成人话：分词、过滤噪声词、拼出短语，实在认不出时退回可读的按键名 —— 面板能说“开大后”而不是甩一串变量名，靠的就是它。 — [模块 1 · API 3]
       - modecontroller.backend.data.ini-lint — ini 体检 / Ini Linter — 按 3DMigoto 自己的源码规则体检生成的 ini，找出会被**静默跳过**的行：非法/重名的 [Constants]、赋给未声明变量的行、`run` 目标… — [模块 1 · API 1]
       - modecontroller.backend.data.sbm — 乳摇参数同步 / Jiggle Parameter Sync — 把乳摇参数表与上游同步：解析上游发布的表、按角色合并、写到插件会读的位置，并报告已装数据是不是最新的。 — [模块 1 · API 2]
-    - modecontroller.backend.game — 游戏目录侧集成 / Game-Side Integrations — 所有会碰游戏目录的事：把第三方文件备份后移走（可一键还原）、通过 Poser 自带的 deploy.ps1 安装/卸载摆姿插件、注入乳摇物理 dll，以及把 R… — [模块 12 · API 36]
+    - modecontroller.backend.game — 游戏目录侧集成 / Game-Side Integrations — 所有会碰游戏目录的事：把第三方文件备份后移走（可一键还原）、通过 Poser 自带的 deploy.ps1 安装/卸载摆姿插件、注入乳摇物理 dll，以及把 R… — [模块 13 · API 36]
       - modecontroller.backend.game.clean-audit — 游戏目录审计 / Game Folder Audit — 读游戏目录并指出哪些东西不属于它：按内容认出 ReShade 载荷与第三方代理、给每条发现算哈希，并报告“会移走什么、移到哪” —— 清理流程里只读的那一半。 — [模块 1 · API 2]
       - modecontroller.backend.game.clean-restore — 备份净化与还原 / Backup, Clean & Restore — 把游戏目录弄干净但一个都不丢：把第三方文件移进带时间戳的备份（**从不删除**）、把系统原版模块另存以便放回、列出备份、并支持按需还原。 — [模块 1 · API 3]
       - modecontroller.backend.game.detect — 游戏目录与渲染 API 探测 / Game Dir & API Detection — 动手之前先把事实查清：找到真正的游戏目录（配置、XXMI 配置、XXMI 日志三条路），判出游戏用哪个渲染 API，并识别已有的 ReShade 而不是与它硬碰… — [模块 1 · API 3]
       - modecontroller.backend.game.dll-injector — DLL 注入器 / DLL Injector — 一个精简的 Win32 DLL 注入器：按 exe 名找进程、打开、分配并写入 dll 路径、远程建线程；另含“等进程起来再注入”的辅助函数。 — [模块 1 · API 2]
+      - modecontroller.backend.game.file-locks — 文件锁持有者查询 / File Lock Holders — 用 Windows Restart Manager 反查「哪个进程锁着游戏目录里的文件」，还原失败时点名要结束的进程。 — [模块 1 · API 0]
       - modecontroller.backend.game.injection-audit — 游戏注入审计 / Game Injection Audit — 看清游戏目录里被注入了什么并分类：我们的 loader 代理、OptiScaler、游戏自带的 DLSS 库、还是被替换掉的系统模块 —— 然后**按类选择性停… — [模块 1 · API 4]
       - modecontroller.backend.game.jiggle — 乳摇物理插件 / Jiggle Physics Plugin — 乳摇物理插件：报告已装版本与代理归属、决定用哪份上游构建、注入或移除它的 dll、同步它的管理器设置，并从控制器里启动它的管理器界面。 — [模块 1 · API 4]
       - modecontroller.backend.game.jiggle-efmi — EndfieldJiggle 触摸形变 / EndfieldJiggle Touch Deformation — EndfieldJiggle（触摸形变 Mod）：已改成 Mod 库里的普通辅助 Mod —— 自动装进库并默认勾选，一键启动按普通 Mod 流程 stage … — [模块 1 · API 5]

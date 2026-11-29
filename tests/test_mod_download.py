@@ -603,3 +603,66 @@ if __name__ == "__main__":
     unittest.main()
 
 
+
+
+class CoverInvalidateTests(unittest.TestCase):
+    """2026-11-29：封面是**入库收尾时**才拷进 Mod 目录的，扫描缓存必须跟着失效。
+
+    用户原话：「是有图片不重启识别不到」。根因：`_import_archive_file()` 解压完就
+    `_invalidate_mods()` 过，紧接着扫描出来的列表被缓存；而 `cover.jpg` 是在**那之后**
+    才复制进目录的 —— 缓存里这条 Mod 永远没有封面，必须重启管理器重扫才看得到图。
+    """
+
+    def setUp(self) -> None:
+        from endfieldmodcontroller.api import EndfieldModControllerApi
+
+        self.tmp = TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.library = self.root / "library"
+        self.runtime = self.root / "runtime"
+        self.staging = self.root / "staging"
+        for path in (self.library, self.runtime, self.staging):
+            path.mkdir(parents=True, exist_ok=True)
+        self.config_path = self.root / "config.json"
+        AppConfig(
+            library_dir=str(self.library),
+            runtime_dir=str(self.runtime),
+            staging_mods_dir=str(self.staging),
+            dependency_manifest=str(Path(core.__file__).parents[1] / "dependencies.json"),
+        ).save(self.config_path)
+        self.running_patcher = mock.patch.object(
+            EndfieldModControllerApi, "game_running", return_value={"running": False})
+        self.running_patcher.start()
+        self.api = EndfieldModControllerApi(self.config_path)
+
+    def tearDown(self) -> None:
+        self.running_patcher.stop()
+        self.tmp.cleanup()
+
+    def test_cover_written_after_import_invalidates_mods_cache(self) -> None:
+        mod_dir = self.library / "demo-mod"
+        mod_dir.mkdir()
+        download_dir = self.root / "downloads"
+        download_dir.mkdir()
+        cover_src = download_dir / "cover_abc.jpg"
+        cover_src.write_bytes(b"\xff\xd8\xff\xd9")
+        package = download_dir / "demo.zip"
+        package.write_bytes(b"PK\x03\x04")
+
+        item = {
+            "url": "https://a.example/demo.zip",
+            "name": "demo.zip",
+            "cover": str(cover_src),
+        }
+        invalidated: list[str] = []
+
+        with mock.patch.object(moddl, "download", return_value=(package, None, False)), \
+             mock.patch.object(self.api, "_import_archive_file",
+                               return_value={"ok": True, "dest": str(mod_dir), "name": "demo"}), \
+             mock.patch.object(self.api, "_invalidate_mods",
+                               side_effect=lambda: invalidated.append("x")):
+            self.api._mod_download_one(item, download_dir)
+
+        self.assertTrue((mod_dir / "cover.jpg").is_file(), "封面必须被拷进 Mod 目录")
+        self.assertTrue(invalidated, "拷完封面必须让 Mod 列表缓存失效，否则界面要重启才出图")
+

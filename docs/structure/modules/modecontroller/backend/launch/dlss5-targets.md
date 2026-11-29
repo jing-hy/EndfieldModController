@@ -11,19 +11,19 @@ description:
   en: >
       What goes into the injection library (extra_libraries) and who it must agree with: the ReShade base d3d12.dll plus EFMI's d3d11.dll, in that order. The loader listed must be the same file XXMI itself injects (same path, so it dedupes); when importer_folder points elsewhere XXMI injects a second same-named loader, so no second entry is added and that setting is repaired back to this installation's own directory.
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.483Z"
-fingerprint: 03a3499a6c0e7096a5fcbcbfdfbac1bfa054d2e74c98e1aedfbcf4638da8a107
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.456Z"
+fingerprint: 950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 708
-    end_line: 1318
+    line: 888
+    end_line: 1678
   - path: "endfieldmodcontroller/launcher.py"
-    line: 1559
-    end_line: 5990
+    line: 1739
+    end_line: 6350
   - path: "endfieldmodcontroller/launcher.py"
-    line: 3032
-    end_line: 6878
+    line: 3212
+    end_line: 7238
 apis:
   - protocol: rpc
     path: "dlss5_injection_targets"

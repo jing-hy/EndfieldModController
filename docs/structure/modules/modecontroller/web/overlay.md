@@ -11,28 +11,28 @@ description:
   en: >
       Front-end of the in-game overlay: a separate single-file build (web/dist/overlay/overlay.html) with its own styling. Character chips, then mod groups, then one row per action (whole row clickable, current option shown on the right); unsupported actions are dimmed with a stated reason; failures surface inside the panel only, never as system dialogs (which would punch through the game frame).
       
-revision: 701b6f70213545670d5aad934e15f5f407a987f0
-updated_at: "2026-11-29T09:24:09.520Z"
+revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
+updated_at: "2026-11-29T10:29:22.514Z"
 fingerprint: bd5bb3a3d99e60e8dfa30389688fe3ddcb3eda8e871b43d075063b1a0de34b02
 source:
   - path: "frontend/overlay.html"
-    line: 1
-    end_line: 20
+    line: 26
+    end_line: 70
   - path: "frontend/vite.overlay.config.js"
-    line: 1
-    end_line: 40
+    line: 29
+    end_line: 96
   - path: "frontend/src/overlay/main.js"
-    line: 1
-    end_line: 10
+    line: 17
+    end_line: 42
   - path: "frontend/src/overlay/bridge.js"
-    line: 1
-    end_line: 45
+    line: 38
+    end_line: 119
   - path: "frontend/src/overlay/OverlayApp.vue"
-    line: 1
-    end_line: 200
+    line: 343
+    end_line: 884
   - path: "frontend/src/overlay/overlay.css"
-    line: 1
-    end_line: 320
+    line: 545
+    end_line: 1408
 apis:
   - protocol: rpc
     path: "window.pywebview.api"
