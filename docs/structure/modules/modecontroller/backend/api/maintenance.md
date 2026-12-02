@@ -11,19 +11,19 @@ description:
   en: >
       Repairing things: the integrity check / repair pair, the whole-config rollback entry, and the jiggle-physics data sync status. Per-mod fix/rollback was removed on 2026-11-27.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.443Z"
-fingerprint: 91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.780Z"
+fingerprint: d041dd45a6f046e3fc2f6bc6ff22b7981f1e48a7ee4b2346e183f7dbd422c9f6
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 4613
-    end_line: 13706
+    line: 4646
+    end_line: 14110
   - path: "endfieldmodcontroller/api.py"
-    line: 5425
-    end_line: 14830
+    line: 5464
+    end_line: 15234
   - path: "endfieldmodcontroller/api.py"
-    line: 10642
-    end_line: 18475
+    line: 10844
+    end_line: 18879
 apis:
   - protocol: rpc
     path: "check_integrity"

@@ -11,8 +11,8 @@ description:
   en: >
       Records six marks along the startup chain (process creation, entering main, API construction, window creation, frontend bridge ready, first get_state return) and writes one human-readable line to the log. It exists to answer 'startup is slow, but which part?' — onefile extraction, window/WebView2 init, and the first state fetch have very different owners. Marking does no IO and log failures are silent.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.467Z"
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.802Z"
 fingerprint: 72ac52554edf435758343dd0f700415261d4ea603fd09d2b67e8a1f9835fb5ed
 source:
   - path: "endfieldmodcontroller/startup_trace.py"

@@ -11,13 +11,13 @@ description:
   en: >
       Checks for the two optional sub-plugins: whether Poser is actually deployed (and not re-running its wizard on every repair because an install record looks missing) and whether jiggle physics is installed and injected.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.469Z"
-fingerprint: 01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.804Z"
+fingerprint: 4496f9368c6740b81d21a9dc19c788f16bebed2ef23932cfa13a01f72f788280
 source:
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4948
-    end_line: 8394
+    line: 4992
+    end_line: 8482
 apis:
   - protocol: rpc
     path: "poser"

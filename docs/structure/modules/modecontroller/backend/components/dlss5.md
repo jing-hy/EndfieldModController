@@ -11,8 +11,8 @@ description:
   en: >
       The DLSS5 sub-components (ReShade base, the feed add-on, iMMERSE): per-component markers, version comparison against upstream, asset picking from the release, and the installers that write files atomically beside the game.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.447Z"
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.783Z"
 fingerprint: 3b1c1d35581af4754ca3dae5406b46a90f17d7f7f7561cd284b8d34068ee7681
 source:
   - path: "endfieldmodcontroller/dlss5_fetcher.py"

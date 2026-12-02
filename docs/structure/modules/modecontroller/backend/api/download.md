@@ -11,13 +11,13 @@ description:
   en: >
       Paste URLs on the library page to fetch mods. Up to 4 jobs run in parallel (each through fastnet); files land in `runtime\downloads\`, extractable ones are imported like drag-and-drop, the rest are reported as "manual extraction needed". GameBanana page URLs are resolved via apiv11 into the real file URL plus cover, author and version; unreachable pops a VPN hint. Downloads parallel, importing serial.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.440Z"
-fingerprint: 2dffc892651ac387a7dc7ed4d2428102df205e1a2152a586794c4de0be6024cb
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.777Z"
+fingerprint: 868afff1d9080f71cdb072d7126b65d20cf480c1abc82f12dedd829bcd287bf8
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 9002
-    end_line: 17279
+    line: 9204
+    end_line: 17683
   - path: "endfieldmodcontroller/moddl.py"
     line: 608
     end_line: 1458

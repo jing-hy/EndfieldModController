@@ -11,19 +11,19 @@ description:
   en: >
       The loader that actually injects: assemble the runtime beside the game, tell d3dx which loader target to use, and start the multi-loader exe — including detecting and migrating the legacy framework layout.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.458Z"
-fingerprint: 950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.794Z"
+fingerprint: 6d19a29f6ac994af369323c796e94bb9a2640654e3cf7838cc9c5b3c8ea4ae51
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 57
     end_line: 141
   - path: "endfieldmodcontroller/launcher.py"
-    line: 4643
-    end_line: 8239
+    line: 4764
+    end_line: 8481
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5304
-    end_line: 8859
+    line: 5425
+    end_line: 9101
 apis:
   - protocol: rpc
     path: "launcher.ensure_migoto_runtime"

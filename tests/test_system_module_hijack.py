@@ -86,7 +86,7 @@ def test_switch_on_reports_the_real_consequence(hijacked):
     assert check is not None and check["ok"] is False
     assert check["manual"] is True, "这是要让用户做的决定，不能只记成已修复"
     # 不能只说"有个 proxy"：必须点名后果与出口
-    assert "0xC0000135" in check["message"]
+    assert "HGSwapchain" in check["message"]
     assert "HGSetupCustomVulkan" in check["message"]
     assert "Poser" in check["message"]
     assert "关掉" in check["message"]
@@ -106,7 +106,7 @@ def test_switches_off_still_reported_and_points_at_cleanup(hijacked):
     assert check is not None and check["ok"] is False
     assert check["manual"] is True
     assert "清理游戏目录注入" in check["message"]
-    assert "0xC0000135" in check["message"]
+    assert "HGSwapchain" in check["message"]
 
 
 def test_both_switches_listed_when_both_are_on(hijacked):
@@ -178,7 +178,7 @@ def test_diagnostics_summary_names_the_conflict(hijacked):
     blob = "\n".join(diagnostics._game_injection_summary(config, game))
 
     assert "系统模块被 loader proxy 顶替" in blob
-    assert "0xC0000135" in blob
+    assert "HGSwapchain" in blob
     assert "HGSetupCustomVulkan" in blob
 
 

@@ -246,10 +246,10 @@ def test_enabling_master_switch_cleans_reshade_out_of_the_game_dir(env):
 
     assert result["ok"] is True
     assert not (env.game / "ReShade.ini").exists(), "ReShade 痕迹必须被搬出游戏目录"
-    # ⚠️ `d3d12.dll` 是**系统模块名**：净化搬走注入物后必须**补回系统原版**
-    #    （否则游戏缺这个模块直接起不来）—— 所以这里断言的是"不再是我们那份假载荷"，
-    #    而不是"不存在"。补回的来源见 `game_clean._restore_system_module()`。
-    assert (env.game / "d3d12.dll").read_bytes() != RESHADE_PAYLOAD
+    # ⚠️ `d3d12.dll` 是**系统模块名**，但**原版游戏目录本来就没有它**（游戏从 System32 加载）。
+    #    2026-12-02 起，没有可信基线时净化**不补任何文件**（System32 版不是游戏原版），
+    #    所以这里断言"被搬走"，而不是"被换成了另一份"。基线机制见 `game_original`。
+    assert not (env.game / "d3d12.dll").exists(), "注入物被搬走后不补 System32 版"
     assert result["backup_dir"], "搬走必须留下可还原的备份"
     assert (Path(result["backup_dir"]) / "files" / "d3d12.dll").read_bytes() == RESHADE_PAYLOAD
     assert any(item["category"] in ("reshade", "loader_proxy") for item in result["moved"])

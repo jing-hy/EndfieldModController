@@ -11,16 +11,16 @@ description:
   en: >
       The add-ons that ride along with the ReShade payload: our unified hotkey panel and the DLSS5 feed add-on — install, enable/disable, and report status; the feed one must switch itself off when the game already does DLSS natively.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.455Z"
-fingerprint: 950e7bc1a0bfa071eb37ae1ed9e511d07b505ad125716265c8fe2c5326bfbf8e
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.792Z"
+fingerprint: 6d19a29f6ac994af369323c796e94bb9a2640654e3cf7838cc9c5b3c8ea4ae51
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 53
     end_line: 72
   - path: "endfieldmodcontroller/launcher.py"
-    line: 3034
-    end_line: 7004
+    line: 3107
+    end_line: 7246
 apis:
   - protocol: rpc
     path: "set_component_addons"

@@ -1,17 +1,19 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.game",
-  "updated_at": "2026-11-29T10:29:18.252Z",
+  "updated_at": "2026-12-02T16:59:33.542Z",
   "mode": "groups",
   "reading": {
-    "zh": "这一层全都碰游戏目录，所以按风险顺序读：先探测与审计（只读），再是可逆的安全操作（还原被占用时先看「文件锁持有者查询」点名的是哪个进程），然后是 ReShade 本体，最后是顺带搭车的几个可选子插件。",
-    "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then reversible operations (when restore is blocked, see File Lock Holders to learn which process to close), then ReShade itself, and finally the optional sub-plugins."
+    "zh": "这一层全都碰游戏目录，所以按风险顺序读：先探测与审计（只读），再是可逆的安全操作（还原被占用时先看「文件锁持有者查询」；净化靠「游戏原版基线」决定能不能把原版放回去；着色器缓存与驱动不匹配时自动改名重建），然后是 ReShade 本体，最后是顺带搭车的几个可选子插件。",
+    "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then reversible operations (File Lock Holders when restore is blocked; the Game Original Baseline decides whether an original can be restored; the Shader Cache is renamed when older than the GPU driver), then ReShade itself, and finally the optional sub-plugins."
   },
   "order": [
     "modecontroller.backend.game.detect",
     "modecontroller.backend.game.clean-audit",
     "modecontroller.backend.game.injection-audit",
     "modecontroller.backend.game.clean-restore",
+    "modecontroller.backend.game.game-original",
+    "modecontroller.backend.game.pso-cache",
     "modecontroller.backend.game.file-locks",
     "modecontroller.backend.game.safe-mode",
     "modecontroller.backend.game.reshade-deploy",
@@ -42,6 +44,8 @@
       },
       "children": [
         "modecontroller.backend.game.clean-restore",
+        "modecontroller.backend.game.game-original",
+        "modecontroller.backend.game.pso-cache",
         "modecontroller.backend.game.file-locks",
         "modecontroller.backend.game.safe-mode"
       ]

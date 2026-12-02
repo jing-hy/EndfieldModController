@@ -2407,6 +2407,17 @@ def ensure_injections(config: AppConfig) -> dict[str, Any]:
                 except Exception as exc:  # noqa: BLE001
                     warnings.append(f"切换 {label} 失败: {exc}")
 
+    # ⓪e **乳摇改走注入库时，先把 `sbm.dll` 部署到位**（2026-12-02 切割）：
+    #      XXMI 的 `extra_libraries` 按**绝对路径**列 DLL，文件不在就列不进去 ⇒
+    #      第一次启动会漏注入。必须在下面写注入库**之前**跑。
+    try:
+        from . import secondary_motion
+
+        secondary_motion.ensure_extra_library_dll(
+            config, log=lambda message: actions.append(message))
+    except Exception as exc:  # noqa: BLE001
+        warnings.append(f"部署乳摇注入库 DLL 失败: {exc}")
+
     # ⓪d **写注入库之前，先把 EFMI 的 loader 部署到位**（2026-10-06 现场）：
     #     否则 `active_efmi_loader()` 会回退到 XXMI 包目录那份，注入库里就写到**另一条路径**
     #     ⇒ XXMI 去重不掉 ⇒ `Inject('d3d11.dll, d3d12.dll, d3d11.dll')` ⇒ 第二次注入失败
@@ -3618,6 +3629,37 @@ def launch(
              + "）——本方案不使用它，唯一底座由 XXMI 注入；"
              "建议用「清理游戏目录注入」把它停放，避免两个 ReShade 抢 hook。"),
         )
+
+    # ★ 2026-12-02：**原版基线核对**，必须排在净化**之前** —— 净化会把 proxy 搬走，
+    #   之后再判就分不清"是我们铺的"还是"别人铺的"。它只读 + 必要时刷新基线，
+    #   任何异常都只记日志、**不阻断启动**（基线不是启动的前置条件）。
+    if not dry_run:
+        try:
+            from . import game_original
+
+            baseline_state = game_original.preflight(
+                config, log=lambda message: _append_log(config, message))
+            _append_log(
+                config,
+                "原版基线: " + str(baseline_state.get("state") or "?")
+                + "（" + str(baseline_state.get("message") or "") + "）",
+            )
+        except Exception as exc:  # noqa: BLE001
+            _append_log(config, f"WARN 原版基线核对失败（继续启动）: {exc}")
+
+    # ★ 2026-12-02：**着色器缓存与显卡驱动不匹配 → 自动改名让游戏重建**。
+    #   用户原话：「这个应该自动处理，不用同意，只在日志提示，自动改」。
+    #   判据只比时间（缓存早于驱动），不解析缓存内容；失败只记日志、不阻断启动。
+    if not dry_run:
+        try:
+            from . import pso_cache
+
+            pso_state = pso_cache.check_and_clean(
+                log=lambda message: _append_log(config, message))
+            if pso_state.get("cleared"):
+                _append_log(config, "着色器缓存: " + str(pso_state.get("message")))
+        except Exception as exc:  # noqa: BLE001
+            _append_log(config, f"WARN 着色器缓存检查失败（继续启动）: {exc}")
 
     # **一键启动前的自动净化**（2026-10-04 用户要求；设置页开关，默认开）。
     #

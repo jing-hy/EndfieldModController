@@ -25,7 +25,7 @@ from endfieldmodcontroller.config import AppConfig
 def _config(tmp_path: Path, game: Path) -> AppConfig:
     runtime = tmp_path / "runtime"
     runtime.mkdir(parents=True, exist_ok=True)
-    return AppConfig(reshade_disabled=False,
+    cfg = AppConfig(reshade_disabled=False,
         runtime_dir=str(runtime),
         library_dir=str(tmp_path / "library"),
         game_exe=str(game / "Endfield.exe"),
@@ -33,6 +33,9 @@ def _config(tmp_path: Path, game: Path) -> AppConfig:
         builtin_runtime_dir=str(runtime / "builtin"),
         dependency_manifest=str(tmp_path / "dependencies.json"),
     )
+    # 原版基线落在"数据根"（= config.json 的父目录）；不设它会指向仓库根
+    cfg._config_path = str(tmp_path / "config.json")
+    return cfg
 
 
 @pytest.fixture()
@@ -82,9 +85,13 @@ def test_skips_while_game_running(env, monkeypatch):
     assert proxy.is_file()
 
 
-def test_foreign_proxy_is_moved_and_system_module_put_back(env):
-    """**别人的** proxy（只有"与 System32 不同"这一条命中）也要被移走，
-    并且必须把系统原版补回去（否则游戏当场起不来）。"""
+def test_foreign_proxy_is_moved_but_not_faked_as_original(env):
+    """**别人的** proxy 也要被移走；但**没有可信基线时不许拿 System32 版冒充原版**。
+
+    2026-12-02 改了语义：旧行为是「从 System32 复制一份放回去」，而故障机证明
+    System32 版不是游戏原版（放回去游戏照样起不来）。现在宁缺勿假：移走 + 如实提示
+    走官方校验，并且**不把这件事记成净化失败**（否则依赖清空会被卡住）。
+    """
     config, game = env
     proxy = game / "d3dcompiler_47.dll"
     original = b"MZ" + b"\x00" * 2048
@@ -94,12 +101,31 @@ def test_foreign_proxy_is_moved_and_system_module_put_back(env):
 
     assert result["moved"], result
     assert "d3dcompiler_47.dll" in {item["relative"] for item in result["moved"]}
-    assert proxy.is_file(), "系统原版要补回游戏目录"
-    assert proxy.stat().st_size > 200_000, "留下的应该是系统原版，而不是那份 proxy"
+    assert result["ok"], result
+    assert not proxy.exists(), "没有基线时不补任何文件（System32 版不是游戏原版）"
+    assert "备份游戏原版系统模块" in result["message"], result["message"]
     backup = Path(result["backup_dir"])
     assert (backup / "manifest.json").is_file()
     assert (backup / "files" / "d3dcompiler_47.dll").is_file()
     assert (backup / "files" / "d3dcompiler_47.dll").read_bytes() == original
+
+
+def test_with_baseline_the_module_is_restored(env):
+    """有**可信基线**时才还原：净化移走 proxy 后，放回的是基线里那份原版。"""
+    from endfieldmodcontroller import game_original
+
+    config, game = env
+    proxy = game / "d3dcompiler_47.dll"
+    genuine = b"MZ" + b"\x00" * 300_000
+    proxy.write_bytes(genuine)
+    assert game_original.capture(config, reason="manual")["ok"] is True
+
+    proxy.write_bytes(b"[LOADER] started" + b"\x00" * 2048)
+    result = game_clean.auto_clean_before_launch(config)
+
+    assert result["moved"], result
+    assert proxy.is_file(), "有基线就该把原版放回去"
+    assert proxy.read_bytes() == genuine
 
 
 def test_our_own_loader_proxy_is_cleared_too(env):

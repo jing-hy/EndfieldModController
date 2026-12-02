@@ -293,3 +293,118 @@ def render(entries: list[dict[str, Any]] | None = None, *, config: Any = None) -
                          + "、".join(f"{name}={dlss5.get(name, 0):,}B" for name in _DLSS5_FILES)
                          + "；addon: " + ("、".join(dlss5.get("addons") or []) or "(无)"))
     return "\n".join(lines) + "\n"
+
+
+# ── 「这局游戏没带上 ReShade / Mod」的一次性提醒 ───────────────────────────────
+# 2026-11-30 现场（diagnostics-20261130-185551）：一键启动按默认路子**只打开 XXMI 窗口**
+# （`build_launch_command(start_game=False)`），用户改从官方启动器开游戏 ⇒ 注入库里的
+# `d3d12.dll` / `d3d11.dll` 一个都没进进程，ReShade、第一人称、DLSS5 和服装 Mod 全都没有。
+# 管理器其实**知道**（时间线里就写着「缺 d3d12.dll、d3d11.dll」），但只写日志 ⇒ 用户看不到，
+# 只能来问「ReShade 注入不进去」。这里把同一条判据搬到界面上：主动说"这局没带上"以及
+# "从 XXMI 点 Start 重进"。
+#
+# **不能一检测到进程就判**：注入是进程起来**之后**由 XXMI 做的（现场实测 0.5~1.5 秒内），
+# 进程刚出现时模块还没进 ⇒ 立刻判会误报。宽限 `INJECTION_GRACE_SECONDS` 后再判，整局只判一次。
+INJECTION_GRACE_SECONDS = 15.0
+_MAX_MODULE_PROBES = 40
+
+_NOTICE: dict[str, Any] | None = None
+_WATCH_INFO: dict[str, Any] = {}
+
+
+def _expected_from_injection(config: Any) -> list[str]:
+    """「注入库里写了、因此应该出现在游戏进程里」的模块名（小写）。
+
+    按**注入库的实际内容**算，不硬编码两条：用户关掉 EFMI / DLSS5 注入时，注入库里就
+    没有那一条 —— 此时不该报"没进进程"（否则关掉注入的人会天天挨这个弹窗）。
+    """
+    try:
+        state = _injection_state(config)
+    except Exception:  # noqa: BLE001
+        return []
+    if not state.get("enabled"):
+        return []
+    names = {os.path.basename(str(path)).lower() for path in (state.get("extra_libraries") or [])}
+    return [name for name in ("d3d12.dll", "d3d11.dll") if name in names]
+
+
+def _looks_like_official_launcher(command_line: str) -> bool:
+    """这条命令行是不是**官方启动器**（HY 启动器）拉起来的。
+
+    现场实测两种命令行（2026-11-30 同一台机器、同一个游戏目录）：
+      XXMI 拉起：  Endfield.exe -force-d3d11
+      官方拉起：  Endfield.exe -launcher_lang=zh-cn -force-d3d11 -tracking_code=... -launcher_sub_channel=840
+    后两个参数是官方启动器的启动上下文，XXMI 不会带。
+    """
+    text = str(command_line or "").lower()
+    return "-launcher_sub_channel" in text or "-tracking_code" in text
+
+
+def arm_game_start(config: Any, pid: int, *, command_line: str = "", log: Any = None) -> None:
+    """游戏进程刚出现：记下这一刻（+ 本局命令行），供 `poll_game_start` 过宽限期再判。"""
+    global _WATCH_INFO
+    _WATCH_INFO = {"pid": int(pid), "at": time.time(), "checked": False,
+                   "probes": 0, "command_line": str(command_line or "")}
+
+
+def poll_game_start(config: Any, pid: int, *, log: Any = None) -> None:
+    """每轮监视调用：过了宽限期、注入确实没进进程 ⇒ 生成一条给界面看的提醒。
+
+    读不到进程模块就**不判**（宁可不弹，也不要把"权限不够/采样失败"误报成"注入失败"）；
+    连续 `_MAX_MODULE_PROBES` 次都读不到才放弃。
+    """
+    global _NOTICE, _WATCH_INFO
+    try:
+        if not _WATCH_INFO or _WATCH_INFO.get("pid") != int(pid):
+            arm_game_start(config, pid)
+        if _WATCH_INFO.get("checked"):
+            return
+        if time.time() - float(_WATCH_INFO.get("at") or 0.0) < INJECTION_GRACE_SECONDS:
+            return
+        expected = _expected_from_injection(config)
+        if not expected:
+            _WATCH_INFO["checked"] = True       # 注入库是空的（用户没开）⇒ 没什么可提醒的
+            return
+        process = _process_state(int(pid))
+        modules = [os.path.basename(str(path)).lower() for path in (process.get("modules") or [])]
+        if not modules:
+            _WATCH_INFO["probes"] = int(_WATCH_INFO.get("probes") or 0) + 1
+            if _WATCH_INFO["probes"] >= _MAX_MODULE_PROBES:
+                _WATCH_INFO["checked"] = True   # 一直读不到就放弃，别每轮重试到天荒地老
+            return
+        _WATCH_INFO["checked"] = True
+        missing = [name for name in expected if name not in modules]
+        if not missing:
+            return
+        command_line = str(_WATCH_INFO.get("command_line") or "")
+        kind = "official_launcher" if _looks_like_official_launcher(command_line) else "injection_missing"
+        _NOTICE = {
+            "key": f"game-injection-{int(_WATCH_INFO['at'])}-{int(pid)}",
+            "kind": kind,
+            "missing": missing,
+            "command_line": command_line,
+            "at": time.strftime("%H:%M:%S", time.localtime()),
+        }
+        if log:
+            log("注入提醒: 这局游戏没有带上 " + "、".join(missing)
+                + ("（从官方启动器启动，没经过 XXMI）" if kind == "official_launcher"
+                   else "（XXMI 应该注入，但进程里没有）"))
+    except Exception as exc:  # noqa: BLE001 —— 提醒算不出来不能影响监视与取证
+        if log:
+            log(f"注入提醒: 判定失败（忽略）: {exc}")
+
+
+def pending_notice() -> dict[str, Any] | None:
+    """给界面轮询取（**不清除**）：前端按 key 去重，弹过之后自己调 `dismiss_notice`。"""
+    return dict(_NOTICE) if _NOTICE else None
+
+
+def dismiss_notice(key: str = "") -> bool:
+    """前端弹过之后调 —— 同一条不再重复弹（key 对不上时不动它）。"""
+    global _NOTICE
+    if not _NOTICE:
+        return False
+    if key and str(key) != str(_NOTICE.get("key")):
+        return False
+    _NOTICE = None
+    return True

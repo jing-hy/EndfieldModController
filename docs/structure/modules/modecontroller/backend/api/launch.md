@@ -11,19 +11,19 @@ description:
   en: >
       Everything that gets the game running: stage-and-prepare, the pre-launch preview payload (what will be staged, what risks were found), and the launch entries for the official GUI, the migoto loader and the game itself, plus force-close and the running-state probes.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.442Z"
-fingerprint: 91f8a78c1e6f07ab1c68cce189abccdc6f7ba5a4291766646c832639d327b5eb
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.779Z"
+fingerprint: d041dd45a6f046e3fc2f6bc6ff22b7981f1e48a7ee4b2346e183f7dbd422c9f6
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3544
-    end_line: 9440
+    line: 3577
+    end_line: 9844
   - path: "endfieldmodcontroller/api.py"
-    line: 4629
-    end_line: 14128
+    line: 4662
+    end_line: 14532
   - path: "endfieldmodcontroller/api.py"
-    line: 6389
-    end_line: 17823
+    line: 6428
+    end_line: 18227
 apis:
   - protocol: rpc
     path: "prepare"

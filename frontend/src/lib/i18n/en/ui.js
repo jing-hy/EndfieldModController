@@ -326,4 +326,17 @@ export default {
   "点这个「一键启动」：程序会补齐缺失组件、同步注入库、跑一遍初始化自检，\n然后拉起 XXMI Launcher（不会自动进游戏，进游戏在 XXMI 里点 Start）。\n\n第一次可能会提示「请再点一次一键启动」，看到后再点一次即可。": "Click “Launch with one click”: the app installs any missing components, syncs the injection library and runs the self-check,\nthen starts XXMI Launcher (it does not enter the game — press Start inside XXMI).\n\nThe first time it may ask you to click “Launch with one click” again; just click once more.",
   "第四步：随时可以还原": "Step 4: restore whenever you need to",
   "左侧导航栏最下面的「设置」→「维护」里有「还原游戏本体」：\n本程序对游戏目录做的任何改动都可回滚（净化前会完整备份、只移动不删除）。\n\n同一页还有「依赖清空并重新下载」——组件装坏了、缺文件时可以一键清空重来。": "At the bottom of the left navigation, “Settings” → “Maintenance” holds “Restore game files”:\nevery change this app makes to the game folder can be rolled back (it backs up before cleaning and only moves files, never deletes them).\n\nThe same page also has “Clear dependencies and re-download” — one click to start over when components break or files go missing.",
+  // ── 「这局游戏没带上 ReShade / Mod」提醒（2026-11-30）──
+  "这局游戏不是从 XXMI 进的": "This game session did not start from XXMI",
+  "ReShade / Mod 没进到这局游戏": "ReShade / Mods did not get into this game session",
+  "游戏进程里没有 ReShade 的 d3d12.dll，也没有 EFMI 的 d3d11.dll。": "The game process has neither ReShade's d3d12.dll nor EFMI's d3d11.dll.",
+  "这一局是从官方启动器启动的，没经过 XXMI 注入 —— 所以 ReShade（DLSS5 / 第一人称）、": "This session was started from the official launcher, so XXMI never injected anything — ReShade (DLSS5 / first person),",
+  "统一面板和服装 Mod 都不会生效，和开关开没开无关。": "the unified panel and outfit Mods therefore do nothing, no matter how the switches are set.",
+  "想带上它们：先完全退出游戏，回到已经打开的 XXMI Launcher 窗口点 Start；": "To get them: quit the game completely, go back to the already-open XXMI Launcher window and press Start;",
+  "不要用官方启动器或桌面快捷方式进游戏。": "do not enter the game from the official launcher or a desktop shortcut.",
+  "XXMI 的注入库里写着 ": "The XXMI injection library lists ",
+  "，但游戏进程里找不到它们。": ", but they are missing from the game process.",
+  "这说明注入没成功，不是某个开关没开。": "That means the injection did not succeed — it is not a switch you forgot to turn on.",
+  "先完全退出游戏，重新从 XXMI Launcher 点 Start 进一次；": "Quit the game completely and enter again via Start in XXMI Launcher;",
+  "还是这样就生成一个诊断包发出来。": "if it still happens, generate a diagnostic bundle and send it over.",
 };

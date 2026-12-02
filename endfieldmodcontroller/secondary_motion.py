@@ -52,53 +52,60 @@ def _is_proxy(path: Path) -> bool:
     except OSError:
         return False
 
-def ensure_proxy_backup(game: Path, name: str, log: Callable[[str], None] | None = None) -> Path | None:
-    """确保 `<game>\\<name>.bak` 有一份**原版**（缺了就补上），返回它；补不到返回 None。
+def _baseline_sha256(config: AppConfig | None, name: str) -> str:
+    """基线里该文件的原版 sha256（没有基线 / 读不出来 → 空串）。"""
+    if config is None:
+        return ""
+    try:
+        from . import game_original
 
-    ⚠️ 为什么要有（2026-10-04，真实反馈者机器上的状态）：游戏目录里常见
-    "**proxy 在位、`.bak` 不在**" —— 那种状态**无法安全还原**：删掉 proxy 之后
-    没有原版可以放回去，游戏目录会**永久缺 `d3dcompiler_47.dll`**（历史事故，
-    见 `game_clean` 里的注释）。而原版其实就在 `System32`，所以"补齐备份"是
-    **能自动做掉**的一步 —— 用户定的判据是"能自动补齐的就别让他手动"。
+        manifest = game_original.read_manifest(config)
+    except Exception:  # noqa: BLE001
+        return ""
+    for entry in (manifest or {}).get("files") or []:
+        if str(entry.get("relative") or "").lower() == name.lower():
+            return str(entry.get("sha256") or "").lower()
+    return ""
+def _sha256_of(path: Path) -> str:
+    try:
+        from . import fsutil
 
-    ⚠️⚠️ **2026-10-04 修：补之前必须先看游戏目录里那份本体**。原实现**跳过本体直接
-    从 System32 复制**，于是出现这条不可逆的破坏链：`.bak` 被写成 System32 版 ⇒ 接下来
-    装 proxy 时（`poser.ensure_loader` 见 `.bak` 已存在就**不再备份本体**）⇒ **游戏自带的
-    原版被 proxy 覆盖、永久丢失** ⇒ 之后"一键还原"还原回来的是 System32 版，不是游戏原本那份。
-    对照证据：本机（能正常玩）`d3dcompiler_47.dll.bak` = 4,524,496 B 且 mtime = 游戏安装日
-    2026-01-24；反馈者 = 4,669,440 B（System32 版）。判据用 `_is_proxy` 的另一端：
-    **明显大于 proxy 就是真原版**。
+        return fsutil.sha256_file(path).lower()
+    except OSError:
+        return ""
+
+
+def ensure_proxy_backup(game: Path, name: str,
+                         log: Callable[[str], None] | None = None,
+                         *, config: AppConfig | None = None) -> Path | None:
+    """确保 `<game>\\<name>.bak` 里有一份**能证明是游戏原版**的副本，返回它。
+    ★ 2026-12-02 重写：判据从「≥200 KB 就是原版」改成「**与 `game_original` 基线的
+      sha256 一致**」。现场教训：故障机的 `vulkan-1.dll.bak` 是 1,695,280 B 的
+      **System32 版**（与 System32 逐字节相同），照旧判据会被当成真原版放回去，
+      游戏照样起不来；而 `.bak` 存在与否、大小多少，都证明不了它是游戏自带那份。
+    返回 None 的语义没变：调用方**保留现状、不删 proxy**，并提示走官方校验。
     """
     backup = game / f"{name}.bak"
+    expected = _baseline_sha256(config, name)
+    if not expected:
+        _log(log, f"{name}: 没有可信的原版基线（或基线里没有它）—— "
+                  f"不认定 {backup.name} 是原版；要还原请用官方启动器的「校验/修复游戏文件」")
+        return None
     try:
-        if backup.is_file() and backup.stat().st_size >= PROXY_MAX_SIZE:
+        if backup.is_file() and _sha256_of(backup) == expected:
             return backup
     except OSError:
         pass
-    # ① 本体还在、而且是真原版 ⇒ 那才是"这个游戏目录原本的样子"，优先存它。
     target = game / name
     try:
-        if target.is_file() and not _is_proxy(target):
+        if target.is_file() and _sha256_of(target) == expected:
             shutil.copy2(target, backup)
-            _log(log, f"已备份游戏目录里的原版 {name} → {backup.name}"
-                      f"（{backup.stat().st_size:,} B）")
+            _log(log, f"已备份游戏原版 {name} → {backup.name}（{backup.stat().st_size:,} B）")
             return backup
     except OSError as exc:
         _log(log, f"⚠ 备份 {name} 失败: {exc}")
         return None
-    # ② 本体不在（或它自己就是 proxy）⇒ **不拿 System32 那份冒充"游戏原版"**。
-    #
-    #    ★ 2026-11-28（本机实测对照）：`d3dcompiler_47.dll` 的游戏原版是 **4,524,496 B**
-    #      （安装日 2026-01-24），System32 那份是 **4,669,440 B**；`vulkan-1.dll` 游戏原版
-    #      **831,488 B**，System32 那份 **1,730,096 / 1,695,280 B**。两者根本不是一个文件。
-    #    以前这里"缺 .bak 就从 System32 拷一份"，于是：`.bak` 变成系统版 ⇒ 之后装 proxy 时
-    #    见 `.bak` 已存在就不再备份本体 ⇒ **游戏自带原版被永久覆盖**，此后"还原"还原出来
-    #    的永远是系统版（本机 `.bak` 现在就是这样）。
-    #    ⇒ 宁可返回 None、让调用方走"保留现状 + 如实报告"：
-    #      `remove_injection()` 遇到 None 会**不删 proxy**（删了就没法还原），
-    #      并提示用户用官方启动器校验文件恢复游戏本体。
-    _log(log, f"{name}: 没有游戏原版备份，且本体已是 proxy —— **不拿 System32 冒充原版**；"
-              f"要还原请用官方启动器的「校验/修复游戏文件」")
+    _log(log, f"{name}: 游戏目录里没有与基线一致的原版副本 —— **不拿 System32 / proxy 冒充原版**")
     return None
 
 
@@ -140,7 +147,12 @@ def _other_plugin_dlls(game: Path) -> list[str]:
 
 
 def status(config: AppConfig) -> dict[str, Any]:
-    """工具 / 注入 / 运行时的当前状态，供 UI 显示。"""
+    """工具 / 注入 / 运行时的当前状态，供 UI 显示。
+
+    `mode` 是 2026-12-02 加的：`extra_library` = 由 XXMI 注入库加载（游戏目录不动），
+    `proxy` = 老路子。两种模式下 `injected` 的判据不同（见下）。
+    """
+    extra_target = _extra_library_target(config)
     root = config.secondary_motion_root
     tool = _tool_dir(config)
     exe = config.secondary_motion_exe
@@ -152,8 +164,11 @@ def status(config: AppConfig) -> dict[str, Any]:
         "tool_version": _tool_version(root) if root else "",
         "pack_version": _pack_version(tool) if tool else "",
         "game_dir": "",
+        "mode": "extra_library" if extra_target is not None else "proxy",
+        "dll_path": str(extra_target) if extra_target is not None else "",
+        "dll_exists": bool(extra_target and extra_target.is_file()),
         "proxies": {},
-        "injected": False,
+        "injected": bool(extra_target and extra_target.is_file()),
         "plugin_exists": False,
         "backup_ok": False,
         # 谁在提供 loader（proxy）："sbm" / "poser" / ""。2026-10-01 起 Endfield Poser
@@ -177,7 +192,11 @@ def status(config: AppConfig) -> dict[str, Any]:
             "size": target.stat().st_size if target.is_file() else 0,
             "backup": backup.is_file(),
         }
-    result["injected"] = all(item["installed"] for item in result["proxies"].values())
+    if extra_target is None:
+        result["injected"] = all(item["installed"] for item in result["proxies"].values())
+    else:
+        # 注入库模式：proxy 与本方式无关，判据只看"要注入的那份 DLL 在不在"
+        result["injected"] = bool(result["dll_exists"])
     result["backup_ok"] = all(item["backup"] for item in result["proxies"].values())
 
     # 谁在提供 loader：Endfield Poser 也用同一套 proxy + `plugin\*.dll` 机制，
@@ -328,8 +347,63 @@ def _backup_plugin(path: Path) -> Path | None:
         return None
 
 
+def _extra_library_target(config: AppConfig) -> Path | None:
+    """乳摇改走「XXMI 注入库」时 `sbm.dll` 的部署目标；留空 = 仍旧用 proxy 方式。
+
+    这是"切割"的唯一开关（见 `config.secondary_motion_dll`）：只回答"往哪放"，
+    不判断文件在不在 —— 文件由 :func:`ensure_extra_library_dll` 负责部署。
+    """
+    value = str(getattr(config, "secondary_motion_dll", "") or "").strip()
+    if not value:
+        return None
+    try:
+        return config.resolve_path(value)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def ensure_extra_library_dll(config: AppConfig,
+                             log: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """把 `sbm.dll` 部署到注入库那条路径（**不碰游戏目录**）。
+
+    为什么必须单独一步：XXMI 的 `extra_libraries` 是按**绝对路径**列 DLL 的，而
+    `launcher.ensure_injections` 写这份列表**早于** `initialize.ensure_all` ——
+    文件不在就列不进去 ⇒ 第一次启动会漏注入。所以部署要在写注入库之前先跑一次。
+    """
+    target = _extra_library_target(config)
+    if target is None:
+        return {"ok": True, "skipped": "proxy_mode", "changed": False, "path": "", "message": ""}
+    source = _pick(_source_candidates(config), "plugin", PLUGIN_NAME)
+    if source is None:
+        message = ("找不到 sbm.dll 注入源（assets/secondary_motion 与乳摇工具目录都没有）"
+                   "—— 乳摇这次不会生效")
+        _log(log, "WARN " + message)
+        return {"ok": False, "changed": False, "path": str(target), "message": message}
+    if target.is_file() and _same_file(source, target):
+        return {"ok": True, "changed": False, "path": str(target), "message": ""}
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        if target.is_file():
+            _backup_plugin(target)      # 只增不删：换错了能放回去
+        shutil.copy2(source, target)
+    except OSError as exc:
+        message = f"部署 sbm.dll 到 {target} 失败: {exc}"
+        _log(log, "WARN " + message)
+        return {"ok": False, "changed": False, "path": str(target), "message": message}
+    message = f"乳摇改为经注入库加载：{target}"
+    _log(log, message)
+    return {"ok": True, "changed": True, "path": str(target), "message": message}
+
+
 def ensure_injection(config: AppConfig, log: Callable[[str], None] | None = None) -> dict[str, Any]:
-    """补齐乳摇注入：两个 proxy + plugin\\sbm.dll + 插件数据。已装的不动，缺失才补。"""
+    """补齐乳摇注入。已装的不动，缺失才补。
+
+    两种模式（由 `secondary_motion_dll` 决定，见 :func:`_extra_library_target`）：
+      * **注入库模式**（该字段有值）：只部署 `sbm.dll` 到那条路径 —— 游戏目录
+        **一个文件都不动**（2026-12-02 用户拍板「切割」）；
+      * **proxy 模式**（留空）：两个 loader proxy + `plugin\\sbm.dll`，老路子。
+    两种模式都要装插件数据（`SecondaryMotion\\` 下的 characters/presets/config）。
+    """
     actions: list[str] = []
     warnings: list[str] = []
 
@@ -343,13 +417,16 @@ def ensure_injection(config: AppConfig, log: Callable[[str], None] | None = None
     elif not settings_state.get("ok"):
         warnings.append(str(settings_state.get("message")))
 
+    # ★ 2026-12-02 切割：注入库模式只需要随包 `assets` 里的 `sbm.dll`，
+    #   **不依赖乳摇工具目录**（管理器没装也能注入）。
+    extra_target = _extra_library_target(config)
     # 2026-11-28：**工具目录没有 ⇒ 这次不铺**（管理器 / 数据 / 更新源都不在，铺了也没法用），
     # 但**只跳过、不改动游戏目录里的任何东西** —— 以前这里会调 `remove_injection()` 把已经
     # 铺着的 proxy 拆掉、把 `plugin\sbm.dll` 删掉，而那份 proxy 可能是**上一个人装的**、
     # 或者用户正靠它用 Poser（两者共用同一个 loader）。乳摇是**独立加载**的，
     # 拆不拆只应由用户点「清理游戏目录注入」决定。
     tool_dir = _tool_dir(config)
-    if tool_dir is None:
+    if tool_dir is None and extra_target is None:
         message = ("没有找到乳摇工具目录 —— 这次跳过乳摇注入（游戏目录里的文件一个都没动）")
         _log(log, message)
         return {"ok": True, "skipped": "no-tool-dir", "message": message,
@@ -367,11 +444,31 @@ def ensure_injection(config: AppConfig, log: Callable[[str], None] | None = None
             "warnings": warnings,
         }
 
+    # ★ 2026-12-02 用户拍板「切割」：(`secondary_motion_dll` 填了路径时) 乳摇由
+    #   **XXMI 注入库**在进程启动时注入 `sbm.dll`，游戏目录里的
+    #   `d3dcompiler_47.dll` / `vulkan-1.dll` **一个都不动**。
+    #   留空则走老路子（各自 loader proxy），见下面的 2026-11-28 注释。
+    if extra_target is not None:
+        deployed = ensure_extra_library_dll(config, log=log)
+        if deployed.get("changed"):
+            actions.append(str(deployed.get("message")))
+        elif not deployed.get("ok"):
+            warnings.append(str(deployed.get("message")))
+        else:
+            actions.append(f"乳摇经 XXMI 注入库加载（游戏目录未改动）：{extra_target}")
+        for name in PROXY_NAMES:
+            if _is_proxy(game / name):
+                warnings.append(
+                    f"游戏目录里仍有 {name} 的 loader proxy —— 这次不动它"
+                    f"（基线可信时可用「备份并净化游戏目录」还原；"
+                    f"否则请用官方启动器的「校验 / 修复游戏文件」换回原版）")
     # ⚠️ 2026-11-28（用户口径：「**sbm 本来就是独立加载的，应该保持独立加载**」）：
-    #    乳摇继续用**自己的 loader proxy** 独立加载 —— 不改成"由 XXMI 注入库注入"，
-    #    也不在启动时自动把已铺的 proxy 拆掉（那是改变用户现状；顶替状态下有些人
+    #    留空 `secondary_motion_dll` 时乳摇继续用**自己的 loader proxy** 独立加载 ——
+    #    不在启动时自动把已铺的 proxy 拆掉（那是改变用户现状；顶替状态下有些人
     #    一直用得正常）。要拆只有用户自己点「清理游戏目录注入」时才拆。
     for name in PROXY_NAMES:
+        if extra_target is not None:
+            break            # 注入库模式：不铺 proxy（切割的全部意义）
         target = game / name
         source = _pick(candidates, "plugin", name)
         if source is None:
@@ -406,7 +503,7 @@ def ensure_injection(config: AppConfig, log: Callable[[str], None] | None = None
     # 现在补一条：**源里那份与游戏目录里那份内容不同 ⇒ 备份旧的、换上**。
     # 源本身仍是"随包 assets 优先、乳摇工具目录其次"（`_source_candidates`），
     # 而随包那份就是照上游 3.2.1 取的，所以两条路都通向同一个新版。
-    if plugin_source is not None and (
+    if extra_target is None and plugin_source is not None and (
         not plugin_target.is_file() or not _same_file(plugin_source, plugin_target)
     ):
         plugin_target.parent.mkdir(parents=True, exist_ok=True)
@@ -570,7 +667,7 @@ def remove_injection(config: AppConfig, log: Callable[[str], None] | None = None
         # 现在：先把 `.bak` 补齐（System32 里就有现成的原版），补不到就
         # **保留注入不动**并如实报出来。
         if not backup.is_file():
-            if ensure_proxy_backup(game, name, log) is None:
+            if ensure_proxy_backup(game, name, log, config=config) is None:
                 warnings.append(
                     f"{name}: 没有原版备份（{backup.name}）且在系统里找不到同名原版 —— "
                     f"**保留注入不动**（删了就没法还原、游戏可能起不来；"

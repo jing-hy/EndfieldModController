@@ -136,6 +136,41 @@ def _apply_gpu_defaults(cfg: "AppConfig") -> bool:
     return True
 
 
+def _apply_secondary_motion_policy(cfg: "AppConfig") -> bool:
+    r"""把乳摇从「proxy 顶替游戏 DLL」切到「XXMI 注入库注入」（一次性迁移）。
+
+    ★ 2026-12-02 用户拍板（原话：「切割」）：游戏目录里的 `d3dcompiler_47.dll` /
+      `vulkan-1.dll` 被 loader proxy 顶替，是 2026-11-29 那串崩溃的现场条件；改成由
+      XXMI 的 `extra_libraries` 在进程启动时注入 `sbm.dll` 后，游戏目录一个文件都不动。
+
+    只做一次（`secondary_motion_dll_policy_applied`）：
+      * 用户自己填过路径 ⇒ 只置标记、**不动**他的选择；
+      * 注入源里还没有 `plugin\sbm.dll` ⇒ **不填、也不置标记**（下次加载再试；这与
+        `_apply_gpu_defaults`「探测失败一个字都不改」同一口径）；
+      * 迁移之后再清空该字段 ⇒ 标记已 True，值不会被改回来 —— 回退是用户的显式选择。
+    """
+    if getattr(cfg, "secondary_motion_dll_policy_applied", False):
+        return False
+    if str(getattr(cfg, "secondary_motion_dll", "") or "").strip():
+        cfg.secondary_motion_dll_policy_applied = True
+        return True
+    try:
+        from . import secondary_motion
+
+        source = secondary_motion._pick(
+            secondary_motion._source_candidates(cfg),
+            "plugin",
+            secondary_motion.PLUGIN_NAME,
+        )
+    except Exception:  # noqa: BLE001 —— 探测失败不改配置（见 docstring）
+        source = None
+    if source is None:
+        return False
+    cfg.secondary_motion_dll = "sbm/sbm.dll"
+    cfg.secondary_motion_dll_policy_applied = True
+    return True
+
+
 def _quarantine_broken_config(path: Path) -> None:
     """把解析不了的 config.json 挪成带时间戳的副本，便于事后排查。
 
@@ -448,10 +483,16 @@ class AppConfig:
     secondary_motion_dir: str = ""
     # 启动前自动补齐乳摇插件的注入（两个 proxy + plugin\sbm.dll）
     secondary_motion_injection: bool = True
-    # 【可选】改用「经 XXMI 注入 sbm.dll」的方式时，sbm.dll 的部署路径。
-    # 留空 = 用 proxy 替换方式（老路子，会和 ReShade/EFMI 抢 D3D 链路）；
-    # 填了短路径（如 D:\\zmdmod\\SBM\\sbm.dll）= 由 XXMI 注入，游戏目录不换任何系统 DLL。
+    # 乳摇插件（`sbm.dll`）**由谁加载** —— 这是"切割"的唯一开关：
+    # 留空 = 旧方式（把 `d3dcompiler_47.dll` / `vulkan-1.dll` 换成 loader proxy，会顶替
+    #        游戏目录里的系统模块，正是 2026-11-29 那串崩溃的现场条件）；
+    # 填了路径（如 `sbm/sbm.dll`）= 由 XXMI 注入库（`extra_libraries`）在进程启动时注入，
+    #        游戏目录**一个文件都不动**。相对路径按数据根解析。
+    # ★ 2026-12-02 用户拍板「切割」：默认值由下面的一次性迁移填成 `sbm/sbm.dll`；
+    #   想回退就把这个字段清空（回到 proxy 方式），不需要别的开关。
     secondary_motion_dll: str = ""
+    # 上一条迁移是否已执行过（一次性；用户之后自己清空不会被改回来）。
+    secondary_motion_dll_policy_applied: bool = False
     # Endfield Poser（摆姿 / MMD 播放插件）安装包目录，留空 = <主路径>/runtime/poser。
     # 包本体不随我们分发（上游 AGPL-3.0），由依赖页/一键启动从官方 Release 下载到这里。
     poser_dir: str = ""
@@ -751,6 +792,9 @@ class AppConfig:
         if not cfg.efmi_dll_order_applied:
             cfg.extra_libraries_include_efmi_dll = True
             cfg.efmi_dll_order_applied = True
+            migrated = True
+        # 乳摇改走「XXMI 注入库」（2026-12-02 用户拍板「切割」；一次性迁移）
+        if _apply_secondary_motion_policy(cfg):
             migrated = True
         # 同一次加载里顺手按显卡代次定 DLSS5 的默认（非 50 系 → 关）
         if _apply_gpu_defaults(cfg):

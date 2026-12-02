@@ -660,12 +660,39 @@ async function autodetectPaths() {
   }
 }
 
+// 原版基线（2026-12-02）：进设置页拉一次状态，按钮点完再拉一次。
+const gameOriginal = ref(null);
+async function loadGameOriginal() {
+  try {
+    gameOriginal.value = await call("game_original_status");
+  } catch (e) {
+    gameOriginal.value = null;
+  }
+}
+const gameOriginalLine = computed(() => {
+  const g = gameOriginal.value;
+  if (!g) return t("原版基线：未读取");
+  if (!g.has_baseline) return t("原版基线：还没有（点「备份游戏原版系统模块」）");
+  const official = (g.official || {}).present ? t("官方清单已导入") : t("官方清单未导入");
+  return t("原版基线：") + (g.base_dir || "") + " · " + humanSize(g.bytes) + " · "
+    + String(g.message || "") + " · " + official;
+});
+async function backupGameOriginal() {
+  await showResult("game_original_backup", t("备份游戏原版系统模块"));
+  await loadGameOriginal();
+}
+async function checkGameOriginal() {
+  await showResult("game_original_check", t("核对原版基线"));
+  await loadGameOriginal();
+}
+
 onMounted(() => {
   // 线路状况进页面就查一次（0.9.5 的 refreshDownloadStatus 也是打开设置页时刷新）
   loadDownloadStatus();
   // 调试/关于要的环境信息、Web 服务状态（没有桥时静默为空）
   loadDebugInfo();
   loadUiApi();
+  loadGameOriginal();
 });
 
 // ⚠️ **不能把 kind 当路径传**（2026-10-03 修）。
@@ -1173,6 +1200,12 @@ useLogAutoScroll(probeBox, () => probeText);
           <Btn variant="danger" @click="resetDependencies">{{ t("依赖清空并重新下载") }}</Btn>
           <Btn @click="globalRollback">{{ t("回滚控制器产物") }}</Btn>
         </div>
+        <div class="flex flex-wrap gap-2 mt-2">
+          <Btn @click="backupGameOriginal">{{ t("备份游戏原版系统模块") }}</Btn>
+          <Btn @click="checkGameOriginal">{{ t("核对原版基线") }}</Btn>
+          <Btn @click="showResult('game_original_open_dir', t('原版基线目录'))">{{ t("打开基线目录") }}</Btn>
+        </div>
+        <div class="text-xs mt-1" style="color: var(--text-muted)">{{ gameOriginalLine }}</div>
         <div class="text-xs mt-2" style="color: var(--text-muted)">
           {{ t("「还原游戏本体」只从备份区把非原版文件搬回去，不动你的 Mod 库；") }}
           {{ t("「依赖清空并重新下载」会清掉 runtime 与 assets（") }}<b>{{ t("保留 Mod 库与 exe") }}</b>{{ t("）后重新拉取。") }}

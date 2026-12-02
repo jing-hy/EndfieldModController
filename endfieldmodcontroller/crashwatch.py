@@ -3181,6 +3181,7 @@ def take_bundle() -> dict[str, Any] | None:
 
 
 def arm_runtime_watch(config: AppConfig, pid: int, *,
+                      command_line: str = "",
                       log: Callable[[str], None] | None = None) -> dict[str, Any]:
     """游戏进程**刚出现**时调用：重置采样 + 记一张"终末地启动后"的注入照片。
 
@@ -3203,6 +3204,9 @@ def arm_runtime_watch(config: AppConfig, pid: int, *,
     try:
         from . import injecttrace
 
+        # 「这局没带上 ReShade / Mod」提醒的计时起点就在这儿。命令行传下去是为了区分
+        # "从官方启动器进的"还是"XXMI 注入了但没进进程"—— 两种给用户的话不一样。
+        injecttrace.arm_game_start(config, pid, command_line=command_line, log=emit)
         injecttrace.record(config, phase="game-started", pid=pid, log=emit)
     except Exception as exc:  # noqa: BLE001 —— 取证失败绝不能打断跟踪
         emit(f"注入时间线: 记录失败（忽略）: {exc}")
@@ -3218,6 +3222,15 @@ def poll_runtime_watch(config: AppConfig, pid: int, state: dict[str, Any], *,
     """
     emit: Callable[[str], None] = log or (lambda message: None)
     now = time.time()
+    # ★ 「这局游戏没带上 ReShade / Mod」的提醒（2026-11-30）：每轮都问一次
+    #   （没过宽限期时几乎零成本），过了宽限期且注入确实没进进程就生成一条给界面。
+    #   放在采样门控**之前**：采样是 5 秒一次，而这个只要 15 秒后判一次。
+    try:
+        from . import injecttrace
+
+        injecttrace.poll_game_start(config, pid, log=emit)
+    except Exception as exc:  # noqa: BLE001 —— 提醒算不出来不能影响采样
+        emit(f"注入提醒: 判定失败（忽略）: {exc}")
     if now - float(state.get("last") or 0.0) < interval:
         return False
     state["last"] = now

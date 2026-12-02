@@ -1840,7 +1840,7 @@ def _monitor_process(config: Any, game_dir: Path | None, image_name: str, timeou
                         from . import crashwatch
 
                         runtime_state = crashwatch.arm_runtime_watch(
-                            config, pid,
+                            config, pid, command_line=command_line,
                             log=lambda message: log_event(config, message, category="crash"))
                     except Exception as exc:  # noqa: BLE001 —— 取证失败绝不打断监视
                         log_event(config, f"运行时取证: 就位失败（忽略）: {exc}",
@@ -2135,11 +2135,13 @@ def _game_injection_summary(config: Any, game_dir: Path | None) -> list[str]:
                 who = "对应注入开关都已关闭 ⇒ 属于净化后没清干净的残留"
             lines.append(
                 "⚠ **系统模块被 loader proxy 顶替**：" + "、".join(hijacked) + f"（{who}）"
-                "—— 可用配方要求这两个文件是游戏原版；实测这种状态游戏会在启动约 30 秒后以 "
-                "`0xC0000135 STATUS_DLL_NOT_FOUND` 退出（`Player.log` 可见 "
-                "`Could not load symbol HGSetupCustomVulkan`）。"
-                "要让游戏能进：启动页关掉 Poser / 乳摇 的注入开关后重新一键启动"
-                "（启动前净化会把原版还原回去）。"
+                "—— 可用配方要求这两个文件是游戏原版；实测这种状态游戏会在启动十几秒后"
+                "崩在 Vulkan 交换链创建处（`Player.log` 末行是 `HGSwapchain Adjust ...`，"
+                "退出码 `0xC0000005`）。注意：`Could not load symbol HGSetupCustomVulkan`"
+                "在**能正常进游戏的机器上也会出现**，它不是判据（2026-12-02 本机对照）。"
+                "要让游戏能进：先把游戏目录那两份换回游戏自带版本（官方启动器的"
+                "「校验 / 修复游戏文件」），再在设置页「备份游戏原版系统模块」采集基线；"
+                "之后一键启动会按基线核对。"
             )
     except Exception:  # noqa: BLE001 —— 诊断包不能因为多一段判定就整包失败
         pass
@@ -2153,6 +2155,15 @@ def _game_injection_summary(config: Any, game_dir: Path | None) -> list[str]:
             pass
     if len(lines) == 2:
         lines.append("（游戏目录里没有检测到第三方注入 proxy）")
+    # ★ 2026-12-02：原版基线（我们到底有没有那两份**可信的**原版副本）
+    try:
+        from . import game_original
+
+        lines.append("")
+        lines.append("-- 游戏原版基线（game_original）--")
+        lines.extend(game_original.summary_lines(config))
+    except Exception as exc:  # noqa: BLE001 —— 诊断包不能因为多一段就整包失败
+        lines.append(f"（基线摘要读取失败: {exc}）")
     return lines
 
 
@@ -2853,7 +2864,10 @@ def _dlss5_dir_summary(config: Any, game_dir: Path | None) -> list[str]:
     return lines
 
 
-# 游戏**自带**的那两个系统模块的已知大小（2026-11-28 实测对照）。
+# 游戏**自带**的那两个系统模块的**参考**大小（2026-11-28 实测；2026-12-02 复核有出入）。
+# ⚠️ 只用来在诊断报告里标「与记录不一致」，**不是权威判据**：权威是 `game_original`
+#    基线（sha256）。本机 2026-12-02 实测 `vulkan-1.dll` = 1,695,280 B（与 System32
+#    同 sha256）且游戏能正常启动 ⇒ 下面这条 831,488 至少不是所有安装的通用值。
 # 被 loader proxy 或 System32 版顶替后大小会变，而这正是"游戏起不来"的判据之一。
 GAME_ORIGINAL_MODULE_SIZES = {
     "d3dcompiler_47.dll": 4_524_496,   # 游戏安装日 2026-01-24 那份；System32 版是 4,669,440

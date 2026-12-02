@@ -1115,7 +1115,7 @@ class EndfieldModControllerApi:
     # `import_assets_bundle()`（导入依赖的随包 zip，带逐条校验）。
     def crash_bundle_status(self) -> dict[str, Any]:
         """前端轮询用：取走刚生成的崩溃包（含终末地日志的 zip），只提示一次。"""
-        from . import crashwatch
+        from . import crashwatch, injecttrace
 
         fresh = crashwatch.take_bundle()
         return {
@@ -1125,7 +1125,18 @@ class EndfieldModControllerApi:
             # 连续启动失败的计数 —— 与崩溃包**同一个轮询**里带出去，
             # 免得前端为它再开一条定时器（用户 2026-10-05 要求"连续 3 次失败就弹窗"）。
             "strong_repair": crashwatch.strong_repair_status(self.config),
+            # 「这局游戏没带上 ReShade / Mod」（2026-11-30）：一键启动默认只打开 XXMI 窗口，
+            # 用户若改从官方启动器进游戏，注入库里的 d3d12/d3d11 一个都不会进进程。
+            # 以前只写日志 ⇒ 用户来问「ReShade 注入不进去」；这里带出去让界面主动说清楚。
+            # **不清除**（前端按 key 去重、弹完调 dismiss_injection_notice）。
+            "injection_notice": injecttrace.pending_notice(),
         }
+
+    def dismiss_injection_notice(self, key: str = "") -> dict[str, Any]:
+        """前端弹过「这局游戏没带上 ReShade / Mod」之后调 —— 同一条不再重复弹。"""
+        from . import injecttrace
+
+        return {"ok": injecttrace.dismiss_notice(key)}
 
     def mark_strong_repair_prompted(self) -> dict[str, Any]:
         """前端弹过「强力修复」窗之后**立刻**调 —— 同一档不再重复弹。"""
@@ -7469,6 +7480,60 @@ class EndfieldModControllerApi:
 
         return {"backups": game_clean.list_backups(self.config)}
 
+    # ------------------------------------------------------------------
+    # 游戏原版基线（game_original，2026-12-02）
+    # ------------------------------------------------------------------
+    def game_original_status(self) -> dict[str, Any]:
+        """原版基线的一眼状态（设置页与诊断包共用）。"""
+        from . import game_original
+        try:
+            return game_original.status(self.config)
+        except Exception as exc:  # noqa: BLE001
+            launcher._append_log(self.config, f"game original status failed: {exc}")
+            return {"ok": False, "message": str(exc), "has_baseline": False, "files": []}
+
+    def game_original_backup(self) -> dict[str, Any]:
+        """备份游戏原版系统模块（按钮入口；**拒绝**把 proxy 当原版备份）。"""
+        from . import game_original
+        launcher._append_log(self.config, "backup game original modules requested from UI")
+        try:
+            return game_original.capture(
+                self.config, reason="manual",
+                log=lambda message: launcher._append_log(self.config, message))
+        except Exception as exc:  # noqa: BLE001
+            launcher._append_log(self.config, f"game original backup failed: {exc}")
+            raise
+    def game_original_check(self) -> dict[str, Any]:
+        """手动跑一次「启动前核对」（与一键启动同一套逻辑）。"""
+        from . import game_original
+        launcher._append_log(self.config, "check game original baseline requested from UI")
+        try:
+            return game_original.preflight(
+                self.config, log=lambda message: launcher._append_log(self.config, message))
+        except Exception as exc:  # noqa: BLE001
+            launcher._append_log(self.config, f"game original check failed: {exc}")
+            raise
+    def game_original_open_dir(self) -> dict[str, Any]:
+        """在资源管理器里打开基线目录（不存在就如实报错，不自动创建）。"""
+        from . import game_original
+        path = game_original.base_dir(self.config)
+        if not path.is_dir():
+            return {"ok": False, "message": f"基线目录还不存在：{path}"}
+        try:
+            os.startfile(str(path))  # type: ignore[attr-defined]
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "message": f"打开失败：{exc}"}
+        return {"ok": True, "message": f"已打开 {path}"}
+
+    def game_original_import_official(self, json_path: str = "") -> dict[str, Any]:
+        """导入官方清单 JSON（预留接口：抓包得到的 latest_games 可直接喂进来）。"""
+        from . import game_original
+        launcher._append_log(self.config, f"import official baseline: {json_path!r}")
+        try:
+            return game_original.import_official(self.config, json_path)
+        except Exception as exc:  # noqa: BLE001
+            launcher._append_log(self.config, f"import official baseline failed: {exc}")
+            return {"ok": False, "message": str(exc)}
     def audit_game_injections(self) -> dict[str, Any]:
         """Report third-party loader DLLs / plugin payloads in the game folder.
 

@@ -474,43 +474,25 @@ def _move_finding(finding: Finding, files_dir: Path, log: Log,
     return True
 
 
-def _restore_system_module(game_dir: Path, name: str, log: Log) -> dict[str, Any] | None:
-    """proxy 移走后，把真正的系统模块放回游戏目录（官方启动器会校验它）。"""
-    backup: Path | None = game_dir / (name + ".bak")
-    target = game_dir / name
-    # ⚠️ 2026-11-29：「.bak 存在」≠「它是游戏原本那份」。loader proxy 自己只有几十 KB，
-    #    它留下的 `.bak` 也可能就是上一份 proxy（本机现场：`d3dcompiler_47.dll.bak` 35,840 B）。
-    #    把 proxy 当原版补回去 ⇒ 净化等于没做，日志却写"已恢复系统模块"。
-    if backup is not None and backup.is_file():
-        from . import secondary_motion
-
-        try:
-            if backup.stat().st_size < secondary_motion.PROXY_MAX_SIZE:
-                _log(log, f"跳过 {backup.name}：{backup.stat().st_size:,} B 是 loader proxy 的副本，不是系统原版")
-                backup = None
-        except OSError:
-            backup = None
-    if backup is not None and backup.is_file():
-        try:
-            shutil.copy2(backup, target)
-            _log(log, f"已用 {backup.name} 恢复系统模块 {name}（{target.stat().st_size:,} B）")
-            return {"name": name, "source": "bak", "sha256": _sha256(target)}
-        except OSError as exc:
-            _log(log, f"恢复 {name} 失败: {exc}")
-            return None
-    # 2026-10-01 修（⑤c）：不再硬编码 C:\Windows —— 系统装在 D 盘时这里必然失败，
-    # 而失败的后果是"游戏目录缺 d3dcompiler_47/vulkan-1 + 界面仍报成功"。
-    system_root = os.environ.get("SystemRoot") or r"C:\Windows"
-    source = Path(system_root) / "System32" / name
-    if source.is_file():
-        try:
-            shutil.copy2(source, target)
-            _log(log, f"已从 System32 复制系统模块 {name}（{target.stat().st_size:,} B）")
-            return {"name": name, "source": "system32", "sha256": _sha256(target)}
-        except OSError as exc:
-            _log(log, f"复制 {name} 失败: {exc}")
-            return None
-    _log(log, f"⚠ 找不到 {name} 的系统原版（既没有 .bak 也不在 System32），游戏目录里暂时没有这个模块")
+def _restore_system_module(config: AppConfig, game_dir: Path, name: str,
+                           log: Log) -> dict[str, Any] | None:
+    """proxy 移走后，把**游戏原版**放回游戏目录（只认可信基线）。
+    ★ 2026-12-02 改：旧实现是「有 `.bak` 就用 `.bak`，没有就从 System32 复制」。
+      现场证明两条都不安全 —— 故障机的 `.bak` 是 **System32 版**（1,695,280 B），
+      放回游戏目录后游戏照样起不来；而 System32 那份根本不是游戏自带的模块。
+      现在唯一可信来源是 `game_original` 基线（还原时逐字节校验 sha256），
+      基线不可用就**什么都不补**，并明确告诉用户走官方校验。
+    """
+    try:
+        from . import game_original
+        restored = game_original.restore_module(config, name, log=log)
+    except Exception as exc:  # noqa: BLE001
+        restored = {"ok": False, "message": f"读原版基线失败: {exc}"}
+    if restored.get("ok"):
+        return {"name": name, "source": "baseline",
+                "sha256": restored.get("sha256") or ""}
+    _log(log, f"⚠ {name}: 没有可信的游戏原版基线 —— **不补任何文件**"
+              f"（System32 版不是游戏原版）。{restored.get("message") or ""}")
     return None
 
 
@@ -596,7 +578,7 @@ def quarantine_injector(
         _log(log, f"已备份并移走第三方 NGX 注入器文件: {relative}（{size:,} B）")
         # proxy 被移走后要把系统原版补回，否则游戏可能找不到这个模块
         if path.name.lower() in proxy_names and not dry_run:
-            module = _restore_system_module(game_dir, path.name, log)
+            module = _restore_system_module(config, game_dir, path.name, log)
             if module:
                 restored.append(module)
 
@@ -723,7 +705,7 @@ def backup_and_clean(
         if finding.relative not in moved_relatives:
             continue
         name = Path(finding.relative).name
-        module = _restore_system_module(game_dir, name, log)
+        module = _restore_system_module(config, game_dir, name, log)
         if module:
             restored_modules.append(module)
             if module.get("source") == "system32":
@@ -735,7 +717,13 @@ def backup_and_clean(
         elif not dry_run:
             # 2026-10-01 修（⑤c）：proxy 已移走却补不回系统模块 → 游戏目录会缺
             # d3dcompiler_47/vulkan-1（游戏可能起不来），不能只写一行日志还报 ok=True。
-            errors.append(f"{name}: 已移走但无法补回系统原版，游戏可能启动失败（请用「还原」）")
+            # 2026-12-02：没有可信基线 ⇒ **不补任何文件**（System32 版不是游戏原版）。
+            # ⚠️ 这**不算净化失败**（ok 的语义是"这次搬移完成"），但必须让用户看见 ——
+            #    记进 `errors` 会让「依赖清空 / 强力修复」整条流程中止，那是过度严格。
+            system_module_notes.append(
+                f"{name}: 已移走，但没有可信的游戏原版基线可补 —— 游戏目录现在缺这个模块。"
+                f"请用官方启动器的「校验 / 修复游戏文件」把它换回来，再到设置页"
+                f"「备份游戏原版系统模块」采集基线")
 
     # ③ **最后**把游戏目录里遗留的备份文件也搬进外部备份区（用户 2026-10-09：
     #    「在终末地本体清空之后，不要留备份在终末地的文件夹，全部处理到外面」）。

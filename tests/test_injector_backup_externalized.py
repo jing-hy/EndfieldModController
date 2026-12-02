@@ -42,6 +42,8 @@ PROXY_NAME = "d3dcompiler_47.dll"
 def env(tmp_path, monkeypatch):
     """假数据根 + 假游戏目录（净化 / 还原全都对着它跑）。"""
     config = AppConfig()
+    # 原版基线落在"数据根"（= config.json 的父目录）；不设它会指向仓库根
+    config._config_path = str(tmp_path / "config.json")
     game = tmp_path / "game"
     game.mkdir(parents=True, exist_ok=True)
     (game / "Endfield.exe").write_bytes(b"MZ")
@@ -138,16 +140,20 @@ def test_restore_round_trip_is_complete(env):
 # ---------------------------------------------------------------------------
 # ⑤ 顺序：先用来放回原版，再搬走
 # ---------------------------------------------------------------------------
-def test_system_module_is_restored_from_the_bak_before_it_moves(env):
-    """⑤ `.bak` 要**先**把游戏原本那份系统模块放回去，之后才被搬走。
+def test_bak_is_not_trusted_without_a_baseline(env):
+    """⑤ 没有可信基线时，`.bak` 不被当原版放回（2026-12-02 改）。
 
-    反过来（先搬 `.bak`）也能跑完，但放回的是 System32 那一份 —— 不是游戏原本那份。
-    这条断言正好能区分两种顺序。
+    旧行为是「先把 `.bak` 复制回游戏目录、再搬走它」。故障机证明「存在一份大文件 `.bak`」
+    证明不了它是游戏原版（System32 版同样能有 1,695,280 B）；所以现在只认
+    `game_original` 基线的 sha256，没有基线就**一个文件都不补**、如实提示走官方校验。
     """
     _inject(env)
-    game_clean.backup_and_clean(env.config)
+    result = game_clean.backup_and_clean(env.config)
 
-    assert (env.game / PROXY_NAME).read_bytes() == REAL_MODULE, "必须用游戏原本的 .bak 恢复"
+    assert not (env.game / PROXY_NAME).exists(), "没有可信基线就不补任何文件"
+    assert result["system_module_notes"], "补不了时必须让用户看见（要去走官方校验）"
+    backup_root = Path(result["backup_dir"])
+    assert (backup_root / "files" / f"{PROXY_NAME}.bak").is_file(), "`.bak` 照规矩搬进备份区"
 
 # ---------------------------------------------------------------------------
 # ⑥ .bak 是 proxy 副本时，不许把它当系统原版补回去（2026-11-29 现场）
@@ -170,6 +176,6 @@ def test_proxy_sized_bak_is_not_used_as_system_module(env, monkeypatch):
 
     result = game_clean.backup_and_clean(env.config)
 
-    assert (game / PROXY_NAME).read_bytes() == sys_module, "必须改从 System32 取，而不是把 proxy 补回去"
-    assert result["system_module_notes"], "补的是系统版时必须让用户看见（它不是游戏原版）"
+    assert not (game / PROXY_NAME).exists(), "System32 版与 proxy 都不许补回去"
+    assert result["system_module_notes"], "补不了时必须让用户看见（要去走官方校验）"
 

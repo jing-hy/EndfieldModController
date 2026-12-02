@@ -11,16 +11,16 @@ description:
   en: >
       The spine of the self-check: the Report model (ok / fixed / manual per item plus an action list), the ordered ensure_all entry that every check hangs off, and the rule that repair re-runs exactly the same chain so the two buttons never drift apart.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.468Z"
-fingerprint: 01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.803Z"
+fingerprint: 4496f9368c6740b81d21a9dc19c788f16bebed2ef23932cfa13a01f72f788280
 source:
   - path: "endfieldmodcontroller/initialize.py"
     line: 313
     end_line: 1387
   - path: "endfieldmodcontroller/initialize.py"
-    line: 5156
-    end_line: 8551
+    line: 5200
+    end_line: 8639
 apis:
   - protocol: rpc
     path: "initialize.ensure_all"

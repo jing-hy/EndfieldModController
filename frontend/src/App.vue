@@ -141,6 +141,46 @@ onMounted(() => {
 // `[crash] 已生成诊断包 reason=process_disappeared`、包也生成了，只是没人告诉他。
 let crashTimer = null;
 let crashPolling = false;
+
+// ── 「这局游戏没带上 ReShade / Mod」提醒（2026-11-30）────────────────────────
+// 现场：一键启动按默认路子只打开 XXMI 窗口，用户改从官方启动器进游戏 ⇒ 注入库里的
+// d3d12.dll / d3d11.dll 一个都没进进程，ReShade、第一人称、DLSS5 与服装 Mod 全没有。
+// 后端一直判得出来（注入时间线里就写着「缺 d3d12.dll、d3d11.dll」），但以前只写日志，
+// 用户能看到的只有"ReShade 没反应"。这里摊开说清楚，并给出下一步动作。
+const shownInjectionNotices = new Set();
+async function maybeShowInjectionNotice(notice) {
+  if (!notice || !notice.key) return;
+  const key = String(notice.key);
+  if (shownInjectionNotices.has(key)) return;
+  shownInjectionNotices.add(key);   // 先记：弹窗期间轮询再回来也不会重复弹
+  const missing = (Array.isArray(notice.missing) ? notice.missing : []).join(" / ");
+  const official = String(notice.kind || "") === "official_launcher";
+  const lines = official
+    ? [
+        t("游戏进程里没有 ReShade 的 d3d12.dll，也没有 EFMI 的 d3d11.dll。"),
+        t("这一局是从官方启动器启动的，没经过 XXMI 注入 —— 所以 ReShade（DLSS5 / 第一人称）、"),
+        t("统一面板和服装 Mod 都不会生效，和开关开没开无关。"),
+        "",
+        t("想带上它们：先完全退出游戏，回到已经打开的 XXMI Launcher 窗口点 Start；"),
+        t("不要用官方启动器或桌面快捷方式进游戏。"),
+      ]
+    : [
+        t("XXMI 的注入库里写着 ") + missing + t("，但游戏进程里找不到它们。"),
+        t("这说明注入没成功，不是某个开关没开。"),
+        "",
+        t("先完全退出游戏，重新从 XXMI Launcher 点 Start 进一次；"),
+        t("还是这样就生成一个诊断包发出来。"),
+      ];
+  try {
+    await showModalDialog({
+      title: official ? t("这局游戏不是从 XXMI 进的") : t("ReShade / Mod 没进到这局游戏"),
+      message: lines.join("\n"),
+      okText: t("知道了"),
+      showCancel: false,
+    });
+  } catch (e) { /* 弹窗失败不该影响轮询 */ }
+  try { await call("dismiss_injection_notice", key); } catch (e) { /* 清不掉下次再弹一次而已 */ }
+}
 async function pollCrash() {
   if (crashPolling) return;
   // ⚠️ 没有 pywebview 桥时直接跳过（2026-10-04 修）：`#preview` / `?demo=1` / 直接
@@ -248,6 +288,8 @@ async function pollCrash() {
         try { await call("open_path_in_explorer", path); } catch (e) { /* 忽略 */ }
       }
     }
+    // 放在崩溃包之后：崩了更要紧，注入提醒晚 3 秒再弹也不迟（没标记就下轮再弹）。
+    if (r && r.injection_notice) await maybeShowInjectionNotice(r.injection_notice);
   } catch (e) { /* 忽略轮询错误 */ } finally {
     crashPolling = false;
   }

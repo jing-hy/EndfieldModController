@@ -11,19 +11,19 @@ description:
   en: >
       Everything DLSS5 needs verified before it can show a frame: the dlss5 folder, the shader set, the preset (and not nuking ReShade's own activation flags), GPU generation support, third-party NGX interception, whether the NR path bound last run, feeder redundancy, and the NRStyle report-only rule.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.468Z"
-fingerprint: 01fef06a0525ba1e84ea02ebf6b37b331bd921840601b5ed1b03aba41734ef51
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.803Z"
+fingerprint: 4496f9368c6740b81d21a9dc19c788f16bebed2ef23932cfa13a01f72f788280
 source:
   - path: "endfieldmodcontroller/initialize.py"
     line: 886
-    end_line: 3773
+    end_line: 3861
   - path: "endfieldmodcontroller/initialize.py"
     line: 1450
-    end_line: 7583
+    end_line: 7671
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4760
-    end_line: 8202
+    line: 4804
+    end_line: 8290
 apis:
   - protocol: rpc
     path: "dlss5_dir"

@@ -182,3 +182,90 @@ def test_on_game_exit_is_shared_by_both_watchers():
 def test_phases_constant_matches_labels():
     assert set(injecttrace.PHASES) == set(injecttrace._PHASE_LABEL)
     assert len(injecttrace.PHASES) == 5
+
+
+# --------------------------------------------------------------- 注入缺失提醒（2026-11-30）
+def _reset_notice(monkeypatch):
+    monkeypatch.setattr(injecttrace, "_WATCH_INFO", {}, raising=False)
+    monkeypatch.setattr(injecttrace, "_NOTICE", None, raising=False)
+
+
+def test_game_injection_notice_flags_official_launcher(tmp_path, monkeypatch):
+    """★ 一键启动后从官方启动器进游戏 ⇒ 必须提醒（2026-11-30 现场）。
+
+    判据与注入时间线同一套：注入库里写着 d3d12/d3d11，进程模块里却没有。
+    宽限期内不许判 —— 注入是进程起来之后才做的，立刻判会误报。
+    """
+    cfg = _isolate(monkeypatch, tmp_path)
+    _reset_notice(monkeypatch)
+    monkeypatch.setattr(injecttrace, "_process_state", lambda pid: {
+        "pid": pid, "alive": True, "module_count": 40,
+        "modules": ["Endfield.exe", "EndfieldBase.dll"],
+        "expect_missing": ["d3d12.dll", "d3d11.dll"]})
+    injecttrace.arm_game_start(
+        cfg, 4242,
+        command_line="Endfield.exe -launcher_lang=zh-cn -force-d3d11 "
+                     "-tracking_code=x -launcher_sub_channel=840")
+    injecttrace.poll_game_start(cfg, 4242)          # 宽限期内：不许判
+    assert injecttrace.pending_notice() is None
+    injecttrace._WATCH_INFO["at"] -= injecttrace.INJECTION_GRACE_SECONDS + 1
+    injecttrace.poll_game_start(cfg, 4242)
+    notice = injecttrace.pending_notice()
+    assert notice is not None, "缺了注入却没提醒 ⇒ 用户又只能看到「ReShade 没反应」"
+    assert notice["kind"] == "official_launcher"
+    assert notice["missing"] == ["d3d12.dll", "d3d11.dll"]
+    # 取一次不清除（前端按 key 去重），弹完 dismiss 才不再弹
+    assert injecttrace.pending_notice()["key"] == notice["key"]
+    assert injecttrace.dismiss_notice(notice["key"]) is True
+    assert injecttrace.pending_notice() is None
+
+
+def test_game_injection_notice_silent_when_modules_present(tmp_path, monkeypatch):
+    """注入确实进了进程 ⇒ 一条都不许弹（否则正常玩家天天挨提醒）。"""
+    cfg = _isolate(monkeypatch, tmp_path)
+    _reset_notice(monkeypatch)
+    monkeypatch.setattr(injecttrace, "_process_state", lambda pid: {
+        "pid": pid, "alive": True, "module_count": 40,
+        "modules": ["Endfield.exe", "d3d12.dll", "d3d11.dll"], "expect_missing": []})
+    injecttrace.arm_game_start(cfg, 7, command_line="Endfield.exe -force-d3d11")
+    injecttrace._WATCH_INFO["at"] -= injecttrace.INJECTION_GRACE_SECONDS + 1
+    injecttrace.poll_game_start(cfg, 7)
+    assert injecttrace.pending_notice() is None
+    assert injecttrace._WATCH_INFO["checked"] is True
+
+
+def test_game_injection_notice_respects_turned_off_injection(tmp_path, monkeypatch):
+    """用户自己关掉了注入（注入库空 / enabled=False）⇒ 不许弹。
+
+    期望项必须按**注入库的实际内容**算 —— 硬编码两条会让关掉注入的人天天挨提醒。
+    """
+    cfg = _isolate(monkeypatch, tmp_path)
+    _reset_notice(monkeypatch)
+    monkeypatch.setattr(injecttrace, "_injection_state", lambda config: {
+        "enabled": False, "extra_libraries": [], "signature_len": 0, "config_path": ""})
+    monkeypatch.setattr(injecttrace, "_process_state", lambda pid: {
+        "pid": pid, "alive": True, "modules": ["Endfield.exe"], "expect_missing": []})
+    injecttrace.arm_game_start(cfg, 8)
+    injecttrace._WATCH_INFO["at"] -= injecttrace.INJECTION_GRACE_SECONDS + 1
+    injecttrace.poll_game_start(cfg, 8)
+    assert injecttrace.pending_notice() is None
+    assert injecttrace._WATCH_INFO["checked"] is True
+
+
+def test_injection_notice_is_wired_into_the_shared_watch_entry():
+    """★ 静态钉住接线：两个监视器共用的 arm/poll 必须真的接上它。
+
+    少接一处，就会退回到"只有日志、界面上一句话都没有"的老现场。
+    """
+    arm_src = inspect.getsource(crashwatch.arm_runtime_watch)
+    assert "injecttrace.arm_game_start(" in arm_src
+    assert "command_line=command_line" in arm_src
+    poll_src = inspect.getsource(crashwatch.poll_runtime_watch)
+    assert "injecttrace.poll_game_start(" in poll_src
+    # 主路径必须把命令行传进去（否则分不出"官方启动器拉起的"）
+    monitor_src = inspect.getsource(diagnostics._monitor_process)
+    assert "command_line=command_line" in monitor_src
+    # 界面轮询的那条路上要能读到它，且弹完能清
+    api_src = (Path(injecttrace.__file__).parent / "api.py").read_text(encoding="utf-8")
+    assert "injection_notice" in api_src
+    assert "dismiss_injection_notice" in api_src

@@ -11,16 +11,16 @@ description:
   en: >
       Read the game folder and say what does not belong there: recognise ReShade payloads and third-party proxies by content, hash each finding, and report what would be moved where — the read-only half of the cleaning flow.
       
-revision: 254deb2eeb2758ff03ba62e6dc6c8e5f0a3ec624
-updated_at: "2026-11-29T10:29:22.451Z"
-fingerprint: 8ef6f86b3969377f4800affd0d8917dcae9aeb14f2e0ec40261020b59bdab2c8
+revision: b379f4ce4954b1594299a204a83e2fc6cb165895
+updated_at: "2026-12-02T17:02:09.788Z"
+fingerprint: 315b8d910179297e691b7762c60c15104741618eb805cc743bd7bb6b3ba5eca4
 source:
   - path: "endfieldmodcontroller/game_clean.py"
     line: 103
     end_line: 282
   - path: "endfieldmodcontroller/game_clean.py"
     line: 206
-    end_line: 1046
+    end_line: 1058
 apis:
   - protocol: rpc
     path: "game_clean.audit"

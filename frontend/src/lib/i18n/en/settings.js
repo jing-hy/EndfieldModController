@@ -369,4 +369,13 @@ export default {
   "运行方式": "Run mode",
   "自动": "Auto",
   "当前是轻量版": "This is the lite edition",
+  "备份游戏原版系统模块": "Back up original game system modules",
+  "核对原版基线": "Check the original baseline",
+  "原版基线目录": "Original baseline folder",
+  "打开基线目录": "Open baseline folder",
+  "原版基线：未读取": "Original baseline: not loaded",
+  "原版基线：还没有（点「备份游戏原版系统模块」）": "Original baseline: none yet (click Back up original game system modules)",
+  "官方清单已导入": "official manifest imported",
+  "官方清单未导入": "official manifest not imported",
+  "原版基线：": "Original baseline: ",
 };

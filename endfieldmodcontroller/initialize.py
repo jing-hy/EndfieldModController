@@ -2638,13 +2638,20 @@ def _check_secondary_motion(config: AppConfig, report: Report, log: Callable[[st
         return
     for action in result.get("actions", []):
         report.action(f"乳摇：{action}")
-    ok = state.get("injected") and state.get("plugin_exists") and state.get("data_ready", True)
+    # 2026-12-02 切割：注入库模式下游戏目录**不需要** plugin\sbm.dll，判据换成
+    # "要注入的那份 DLL 在位 + 插件数据就位"。
+    extra_mode = state.get("mode") == "extra_library"
+    ok = (bool(state.get("injected"))
+          and bool(state.get("data_ready", True))
+          and (extra_mode or bool(state.get("plugin_exists"))))
     report.add(
         "sbm",
         bool(ok),
-        ("proxy、plugin\\sbm.dll 与插件数据均已就位" if ok else
-         "注入不完整（proxy / plugin\\sbm.dll / SecondaryMotion 数据三者缺一，"
-         "插件会自我禁用，表现为管理器显示游戏未启动、游戏里也没效果）"),
+        (("注入已就位（由 XXMI 注入库加载的 sbm.dll + 插件数据）" if extra_mode
+          else "proxy、plugin\\sbm.dll 与插件数据均已就位") if ok else
+         ("注入库里的 sbm.dll 或插件数据缺失（插件会自我禁用）" if extra_mode
+          else "注入不完整（proxy / plugin\\sbm.dll / SecondaryMotion 数据三者缺一，"
+               "插件会自我禁用，表现为管理器显示游戏未启动、游戏里也没效果）")),
         fixed=bool(result.get("actions")),
         manual=not ok,
     )
@@ -2838,9 +2845,10 @@ def _check_system_modules_not_hijacked(
         owners.append("乳摇")
 
     consequence = (
-        "**实测后果**：这种状态游戏会在启动约 30 秒后以 "
-        "`0xC0000135 STATUS_DLL_NOT_FOUND` 退出"
-        "（`Player.log` 里有 `Could not load symbol HGSetupCustomVulkan`）"
+        "**实测后果**：游戏会在启动十几秒后崩在 Vulkan 交换链创建处"
+        "（`Player.log` 最后一行是 `HGSwapchain Adjust ...`，退出码 `0xC0000005`），"
+        "窗口始终不出现。注意：`Could not load symbol HGSetupCustomVulkan` 那一行"
+        "在**能正常进游戏的机器上也会出现**，它不是判据（2026-12-02 本机对照）"
     )
     if owners:
         message = (
@@ -2857,6 +2865,20 @@ def _check_system_modules_not_hijacked(
             f"先确认你不需要在别处单独用它们，再点启动页「清理游戏目录注入」"
             f"（会先备份、可一键撤销）。"
         )
+    # 2026-12-02：把"原版基线"接进这一项 —— 有基线才谈得上"还原成原版"；
+    # 没有基线时的唯一出口是官方启动器的「校验 / 修复游戏文件」。
+    try:
+        from . import game_original
+
+        baseline = game_original.status(config)
+        if baseline.get("has_baseline"):
+            count = len(baseline.get("files") or [])
+            message += ("；原版基线：" + str(count) + " 个文件"
+                        "（设置页「备份游戏原版系统模块」可核对 / 还原）")
+        else:
+            message += "；还没有原版基线（设置页「备份游戏原版系统模块」可采集）"
+    except Exception:  # noqa: BLE001 —— 基线读不出来不该让自检整项失败
+        pass
     report.add("game_dir:system_modules", False, message, manual=True)
 
 
