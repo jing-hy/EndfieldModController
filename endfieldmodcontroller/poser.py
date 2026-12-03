@@ -486,6 +486,13 @@ def ensure_loader(config: AppConfig, log: Log = None) -> dict[str, Any]:
 
     for name in LOADER_PROXY_NAMES:
         target = game / name
+        # 2026-12-03 用户拍板：「做成开关，默认不铺」。
+        # `vulkan-1.dll` 在新装里**本来就没有**（1671 文件 / 67.91 GB 实测），铺它等于
+        # 凭空给游戏目录加一个系统模块、且没有基线原版可还原 ⇒ 默认跳过；
+        # 只有用户在设置里打开 `poser_loader_vulkan`（Vulkan 后端要让 Poser 生效）才铺。
+        if name == LOADER_PROXY_NAMES[1] and not bool(
+                getattr(config, "poser_loader_vulkan", False)):
+            continue
         source = _proxy_source(config, name)
         if source is None:
             warnings.append(f"安装包里没有 {name} 的 proxy，跳过")

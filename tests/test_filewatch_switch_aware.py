@@ -105,7 +105,10 @@ class FilewatchSwitchAwareTests(unittest.TestCase):
 
 
 class LaunchNoguiSwitchTests(unittest.TestCase):
-    """launch_nogui 开关：默认开窗口，开了才用 --nogui 直启。"""
+    """launch_nogui 开关（2026-12-03 用户拍板**默认开** = 无窗口直启）。
+
+    关掉时退回"只开 XXMI 窗口、由用户点 Start"—— 那条路能看见 XXMI 自己弹的确认框。
+    """
 
     def setUp(self) -> None:
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-nogui-")
@@ -127,9 +130,16 @@ class LaunchNoguiSwitchTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.tmp.cleanup()
 
-    def test_default_opens_window_only(self) -> None:
-        """默认（开关关）：只开窗口 —— 看得见界面，也看得见 XXMI 的确认框。"""
-        self.assertFalse(self.config.launch_nogui)
+    def test_default_uses_nogui(self) -> None:
+        """默认（2026-12-03 起）：`--nogui` 直启，少点一次 Start。"""
+        self.assertTrue(self.config.launch_nogui)
+        cmd = launcher.build_launch_command(self.config)
+        self.assertIn("--nogui", cmd)
+        self.assertIn("--xxmi", cmd)
+
+    def test_switch_off_opens_window_only(self) -> None:
+        """关掉开关：只开窗口 —— 看得见界面，也看得见 XXMI 的确认框。"""
+        self.config.launch_nogui = False
         cmd = launcher.build_launch_command(self.config)
         # 短路径（ADMINI~1）与长路径指的是同一个文件 —— 按 resolve 比较
         self.assertEqual([Path(p).resolve() for p in cmd], [self.xxmi.resolve()])
@@ -143,6 +153,7 @@ class LaunchNoguiSwitchTests(unittest.TestCase):
 
     def test_start_game_never_nogui_when_switch_off(self) -> None:
         """start_game=True 且开关关：带窗口 + --xxmi（不是 --nogui）。"""
+        self.config.launch_nogui = False
         cmd = launcher.build_launch_command(self.config, start_game=True)
         self.assertIn("--xxmi", cmd)
         self.assertNotIn("--nogui", cmd)

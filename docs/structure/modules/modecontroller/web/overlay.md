@@ -11,8 +11,8 @@ description:
   en: >
       Front-end of the in-game overlay: a separate single-file build (web/dist/overlay/overlay.html) with its own styling. Character chips, then mod groups, then one row per action (whole row clickable, current option shown on the right); unsupported actions are dimmed with a stated reason; failures surface inside the panel only, never as system dialogs (which would punch through the game frame).
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.822Z"
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.346Z"
 fingerprint: bd5bb3a3d99e60e8dfa30389688fe3ddcb3eda8e871b43d075063b1a0de34b02
 source:
   - path: "frontend/overlay.html"

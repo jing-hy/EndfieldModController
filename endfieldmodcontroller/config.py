@@ -499,6 +499,13 @@ class AppConfig:
     # 启动前自动补齐 Poser 的注入（d3dcompiler_47 proxy + plugin\poser.dll）。
     # 默认 True —— 与 DLSS5 / EFMI / 乳摇三个组件一致：装不上就报可读原因，不静默。
     poser_injection: bool = True
+    # Poser 的 loader 是否**也**铺 `vulkan-1.dll` proxy（2026-12-03 用户拍板：「做成开关，默认不铺」）。
+    # 为什么默认关：2026-12-03 重装实测（1671 文件 / 67.91 GB）游戏目录里**根本没有**
+    #   `vulkan-1.dll`（旧版启动器/更新包才放它）——铺进去等于凭空给游戏目录添加一个系统模块，
+    #   而且 `game_original` 基线里没有它的原版可还原（想撤只能直接删）。
+    # 什么时候要开：游戏走 **Vulkan** 后端时不会加载 `d3dcompiler_47.dll`，只有 vulkan-1 的
+    #   proxy 才能让 Poser / 乳摇生效 —— 那种场景由用户自己打开这个开关。
+    poser_loader_vulkan: bool = False
     # EndfieldJiggle（触摸形变 Mod）组件目录：默认 <主路径>/runtime/jiggle_efmi，
     # 里面放上游安装包原文（_pack）、本地载荷（_payload）、停用副本（_parked）与 version.txt。
     jiggle_efmi_dir: str = ""
@@ -669,15 +676,15 @@ class AppConfig:
     # 要用的那一份重新铺好 —— 于是"清干净"与"功能还在"不再互斥。
     # 备份落在 `runtime\game_backup\<时间戳>\`，随时可一键还原。默认 True。
     clear_game_injections_on_launch: bool = True
-    # ⚠️ **一键启动用「无界面」方式拉游戏**（2026-11-29 用户要求做成开关，**默认关**）。
+    # **一键启动用「无界面」方式拉游戏**（`XXMI Launcher.exe --nogui --xxmi EFMI <game>`）。
     #
-    # 关（默认）：只打开 XXMI Launcher 窗口，由用户在里面点 Start —— 看得见界面，
-    #   也看得见 XXMI 自己弹的确认框（「已找到官方启动器」「性能提示」等）。
-    # 开：直接 `XXMI Launcher.exe --nogui --xxmi EFMI <game>`，少点一次 Start。
-    # ⚠️ 2026-11-29 实测：`--nogui` 下 XXMI **照样会弹模态框**（例如 Mods 里有
-    #   「无限资源槽触发器」类 Mod 时的「性能提示」），而那时没有主窗口、用户看不见，
-    #   启动就卡在那里（表现是「点了没反应 / 游戏起不来」）。所以默认关。
-    launch_nogui: bool = False
+    # 2026-11-29 曾因「`--nogui` 下 XXMI 仍弹模态框、失败无可见输出」**默认关**；
+    # ★ 2026-12-03 用户拍板**改回默认开**（原话：「把无窗口启动改成默认开」）——
+    #   少点一次 Start，注入与启动在一条链上跑完，便于复现/对照。
+    # ⚠️ 已知限制：Mods 里有「无限资源槽触发器」类 Mod 时 XXMI 会弹「性能提示」，
+    #   `--nogui` 下没有主窗口承载它、流程会卡住（表现是「点了没反应」）；此时把
+    #   这个开关关掉、回到可见窗口点 Start 即可。
+    launch_nogui: bool = True
     # ⚠️ **自动把游戏目录 / 数据根加进 Windows Defender 白名单**（2026-10-04 用户要求，
     # **默认开**：原话是「3 默认开，在设置留个开关」）。
     #

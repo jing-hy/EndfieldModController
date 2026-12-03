@@ -148,13 +148,34 @@ def test_restore_module_requires_baseline(env):
 
 
 def test_restore_module_from_baseline(env):
+    """还原写回之后，清单里这条的 **mtime 也要跟着同步**（2026-12-04 用户指出）。
+
+    内容没变（sha256 已核），但 EMC 写回会换掉文件时间；清单停在采集那一刻就会让
+    "与游戏目录一致"这句话与磁盘对不上。
+    """
+    from endfieldmodcontroller import fsutil
+
     cfg, game = env
     original = (game / "d3dcompiler_47.dll").read_bytes()
     game_original.capture(cfg, reason="manual")
+    # 把清单里这条的 mtime 手动改成 1970：这样"同步了"和"没同步"结果可区分
+    # （同一秒内 capture 与 restore 的 mtime 会相等，测不出差异）。
+    before = game_original.read_manifest(cfg)
+    recorded = next(f for f in before["files"] if f["relative"] == "d3dcompiler_47.dll")
+    recorded["mtime"] = 1
+    fsutil.write_json(game_original.manifest_path(cfg), before)
+
     (game / "d3dcompiler_47.dll").write_bytes(b"broken")
     result = game_original.restore_module(cfg, "d3dcompiler_47.dll")
+
     assert result["ok"] is True
     assert (game / "d3dcompiler_47.dll").read_bytes() == original
+    actual_mtime = int((game / "d3dcompiler_47.dll").stat().st_mtime)
+    after = game_original.read_manifest(cfg)
+    entry = next(f for f in after["files"] if f["relative"] == "d3dcompiler_47.dll")
+    assert entry["sha256"] == recorded["sha256"], "内容指纹不许变"
+    assert entry["mtime"] == actual_mtime, "清单 mtime 必须同步成写回后的真实值"
+    assert entry.get("restored_at"), "要留下一次还原的时间"
 
 
 def test_secondary_motion_switches_to_extra_library(tmp_path: Path, monkeypatch):

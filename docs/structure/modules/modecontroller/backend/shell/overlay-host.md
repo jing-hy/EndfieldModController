@@ -11,8 +11,8 @@ description:
   en: >
       The external carrier for the unified panel: a transparent top-most window (frameless / on_top / transparent / focus=False) with a global hotkey, shown and hidden through Win32 while handing the foreground back to the game after the first show. The same module exposes a minimal js_api to that window (bootstrap / apply_action / reload / status / close) and coalesces repeated F10 reloads. Both editions use it; no ReShade involved.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.806Z"
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.333Z"
 fingerprint: f1e661013f8307d066242a0ce33c618cc070cb0ac24ba51fd6337392a0ea6a3b
 source:
   - path: "endfieldmodcontroller/overlay_host.py"

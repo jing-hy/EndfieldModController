@@ -11,13 +11,13 @@ description:
   en: >
       Tests for the launch path: the api surface the UI calls, linting the generated controller ini, the unified hotkey panel protocol, one offline end-to-end run, and 'the first screen never hits the network' (it reads the update cache and lets background warm-up fetch — the 2026-11-05 slow-start fix). The suite that would catch a launch-time regression before a user does.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.816Z"
-fingerprint: f2dbc70ff2653fd38ea1f2ef6667037135fc75d46013d429ff6460138265ec7e
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.341Z"
+fingerprint: c3892f6a4354e8ee568f8086adf0b19c691e699e33664c58b4811b9223918c4b
 source:
   - path: "tests/test_launcher_api.py"
     line: 2
-    end_line: 2116
+    end_line: 2148
   - path: "tests/test_hotkey_panel.py"
     line: 2
     end_line: 2951
@@ -26,7 +26,7 @@ source:
     end_line: 68
   - path: "tests/test_e2e_offline.py"
     line: 2
-    end_line: 152
+    end_line: 168
   - path: "tests/test_startup_no_network.py"
     line: 115
 apis: []

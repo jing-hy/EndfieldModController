@@ -365,6 +365,34 @@ def test_ensure_loader_is_a_noop_when_proxy_already_there(env):
     assert result["actions"] == [], f"已经有 loader 就别再动它：{result}"
 
 
+def test_vulkan_loader_is_not_added_by_default(env):
+    """★ 2026-12-03 用户拍板：「做成开关，默认不铺」。
+
+    新装（1671 文件 / 67.91 GB 实测）游戏目录里本来就没有 `vulkan-1.dll` ——
+    铺它等于凭空添加一个系统模块，而且基线里没有它的原版可还原。
+    """
+    _write(env.game / "d3dcompiler_47.dll", SYSTEM_DLL)
+
+    result = poser.ensure_loader(env.config)
+
+    assert result["ok"], result
+    assert not (env.game / "vulkan-1.dll").exists(), "默认不许给游戏目录凭空加 vulkan-1.dll"
+    assert not any("vulkan-1" in action for action in result["actions"])
+
+
+def test_vulkan_loader_is_deployed_when_the_switch_is_on(env):
+    """打开开关（Vulkan 后端要让 Poser 生效）时才铺 vulkan-1 的 proxy。"""
+    _write(env.game / "d3dcompiler_47.dll", SYSTEM_DLL)
+    env.config.poser_loader_vulkan = True
+
+    result = poser.ensure_loader(env.config)
+
+    target = env.game / "vulkan-1.dll"
+    assert target.is_file(), result
+    assert reshade_integration.looks_like_loader_proxy(target) is True
+    assert any("vulkan-1" in action for action in result["actions"])
+
+
 def test_reopen_uses_our_loader_instead_of_the_upstream_wizard(env, monkeypatch):
     """★ 核心回归：**只缺 loader** 时不许去跑上游向导。
 

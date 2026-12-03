@@ -651,8 +651,19 @@ def restore_module(config: AppConfig, name: str, *, log: Log = None) -> dict[str
     except OSError as exc:
         return {"ok": False, "message": f"还原 {name} 失败（文件被占用？）: {exc}"}
     _log(log, f"已用基线还原 {name}（{target.stat().st_size:,} B）")
+    # ★ 2026-12-04（用户指出「EMC 改完之后你也没保存 md5」）：写回之后**把清单里这条的
+    #   实际 mtime 同步过去**。内容没变（上面已核过 sha256），变的只是文件时间；
+    #   不同步的话，清单还停在"采集那一刻"，`status` / 诊断里"与游戏目录一致"这句话
+    #   与磁盘上的文件时间对不上，看起来像基线没生效。
+    try:
+        entry["mtime"] = int(target.stat().st_mtime)
+        entry["restored_at"] = int(time.time())
+        fsutil.write_json(manifest_path(config), manifest)
+    except OSError as exc:
+        _log(log, f"WARN 同步基线清单的 mtime 失败（不影响本次还原）: {exc}")
     return {"ok": True, "message": f"已还原 {name}", "path": str(target),
-            "sha256": digest, "size": target.stat().st_size}
+            "sha256": digest, "size": target.stat().st_size,
+            "mtime": int(target.stat().st_mtime)}
 
 
 def summary_lines(config: AppConfig) -> list[str]:

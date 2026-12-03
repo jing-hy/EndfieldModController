@@ -113,6 +113,8 @@ $hat = 0,1
         self.assertEqual(core.read_user_var(api.config.user_ini_path, "mc_controller", "controller_action"), str(first["id"]))
 
         # Launch preview is built without executing anything.
+        # 2026-12-03 起 `launch_nogui` **默认开**；这里要验的是"关掉时只开窗口"，所以显式关。
+        api.config.launch_nogui = False
         preview = api.launch_preview()
         self.assertEqual(preview["command"], [str(api.config.xxmi_launcher_path)])
         self.assertNotIn("--xxmi", preview["command"])

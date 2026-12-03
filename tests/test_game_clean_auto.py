@@ -110,6 +110,25 @@ def test_foreign_proxy_is_moved_but_not_faked_as_original(env):
     assert (backup / "files" / "d3dcompiler_47.dll").read_bytes() == original
 
 
+def test_original_matching_baseline_is_not_treated_as_proxy(env):
+    """★ 2026-12-04：与基线 sha256 一致的**就是游戏原版**，不许被判成第三方 proxy。
+
+    实测现场：游戏自带 d3dcompiler_47.dll = 4,524,496 B，System32 那份是 4,669,440 B，
+    `is_third_party_proxy()` 的「与 System32 不同」那一条会把原版误判成第三方 ⇒
+    每次一键启动都"备份并移走 + 从基线还原"一遍（内容没变，但改 mtime、多出备份，
+    日志还写"移走第三方注入"，把人带偏）。
+    """
+    from endfieldmodcontroller import game_original
+
+    config, game = env
+    (game / "d3dcompiler_47.dll").write_bytes(b"MZ" + b"\x00" * 300_000)
+    assert game_original.capture(config, reason="manual")["ok"] is True
+
+    findings = game_clean.audit(config)["findings"]
+    proxies = [item for item in findings if item["category"] == "loader_proxy"]
+    assert proxies == [], f"与基线一致的原版被当成 proxy 了: {proxies}"
+
+
 def test_with_baseline_the_module_is_restored(env):
     """有**可信基线**时才还原：净化移走 proxy 后，放回的是基线里那份原版。"""
     from endfieldmodcontroller import game_original
@@ -126,6 +145,9 @@ def test_with_baseline_the_module_is_restored(env):
     assert result["moved"], result
     assert proxy.is_file(), "有基线就该把原版放回去"
     assert proxy.read_bytes() == genuine
+    # 同一个文件可能被判出多条 loader_proxy —— 只许还原一次（2026-12-04 实测见过重复）
+    names = [item["name"] for item in result["restored_modules"]]
+    assert names == sorted(set(names), key=names.index), f"还原记录重复了: {names}"
 
 
 def test_our_own_loader_proxy_is_cleared_too(env):

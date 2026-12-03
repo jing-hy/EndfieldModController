@@ -224,23 +224,24 @@ def download(url: str, dest_dir: Path, *, progress: Progress = None,
     # 并发对**慢线路**收益极大（今天三组实测）：
     #     无 VPN 直连香蕉网  单连接 0.008 MB/s ／ 4 连接 0.034 ／ 16 连接 0.104（13 倍）
     #     开 VPN            单连接 0.129 MB/s ／ 4 连接 0.090 ／ 16 连接 0.641（5 倍）
-    # 两次都是"4 条不够、十几条才吃满"，所以 Mod 下载**默认就强上并发**。
+    # 两次都是"4 条不够、十几条才吃满"，但是否并发仍由 fastnet 的站点门禁与试用窗口决定。
     #
-    # 但要**尊重用户的开关**（设置页「下载与网络 → 下载加速」三个档）：
+    # ★ 2026-12-03 修（用户反馈的现场）：这里**必须原样透传用户的档位**，不能把 `auto`
+    #   改写成 `always` —— `fastnet._parallel_gate` 对 `policy="always"` 是**直接放行**
+    #   （跳过 `NO_SPLIT_HOSTS` 的门禁），于是香蕉网被 32 路 Range 请求去拆，拿回 0 字节
+    #   分块、重试几次后判所有线路失败，181 MB 的包一个字节都没下到。
+    #   实测反证：`auto` 命中「这个下载源按连接数限流，单连接反而更快」⇒ 单连接，正常下载。
+    #
+    # 尊重设置页「下载与网络 → 下载加速」三个档：
     #   * `never`  → 走单连接（用户明确关了加速）；
-    #   * `always` → 直接并发；
-    #   * `auto`   → 也走并发 —— 因为"自动"的语义就是"慢时并发"，而香蕉网**没有镜像可换**，
-    #                `auto` 在这里唯一的后果就是"探测到慢就放弃并发"，正好把最该并发的场景排掉。
-    # 调用方显式传 `parallel=False`（比如用户在这里单独关掉）同样退回单连接。
-    #
-    # `policy="always"` 还会**跳过"判死线路"**那一步（`_attempt_line` 里 `policy != "always"`
-    # 才判死）—— 香蕉网没镜像，判死没有意义；去留交给 fastnet 的**试用窗口**：
-    # 上并发先跑 12 秒，实测没比单连接快就自己切回去。
+    #   * `always` → 直接并发（并且跳过"判死线路"，见下）；
+    #   * `auto`   → 交给 fastnet 按站点与实测速度决定。
+    # 调用方显式传 `parallel=False` 时同样退回单连接。
     try:
         _user_policy = fastnet.get_policy()
     except Exception:  # noqa: BLE001
         _user_policy = "auto"
-    _policy = "never" if (parallel is False or _user_policy == "never") else "always"
+    _policy = "never" if (parallel is False or _user_policy == "never") else _user_policy
     try:
         dependencies._http_get(
             url, target, timeout=timeout, chunk_callback=progress, log=log,

@@ -11,9 +11,9 @@ description:
   en: >
       Back up the system modules we may overwrite (d3dcompiler_47 / vulkan-1) into game_original under the data root, with sha256 and launch-anchor fingerprints; verify before each launch, refresh after game updates, and accept an imported official manifest.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.789Z"
-fingerprint: c98c3155ad7228d6b7ecd7c1c661c8a2926bcb0d2ef889fb14e86a3b6bd41934
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.316Z"
+fingerprint: 8298110f28b898b7625d71afd2d593938ea51fbd0181aa09f5464a58968ef5e0
 source:
   - path: "endfieldmodcontroller/game_original.py"
 apis:

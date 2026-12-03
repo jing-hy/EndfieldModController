@@ -1619,7 +1619,7 @@ def crash_advice(config: AppConfig, evidence: dict[str, Any]) -> dict[str, Any]:
                 "可以按这个顺序试：\n"
                 "① 关掉 NVIDIA App 里的「游戏内叠加层 / 游戏滤镜」（它会挂 present hook 并尝试 Vulkan）；\n"
                 "② 更新或回滚一版显卡驱动；\n"
-                "③ 用官方启动器「校验 / 修复游戏文件」，把 `d3dcompiler_47.dll` / `vulkan-1.dll` 恢复成游戏自带版本。"
+                "③ 用官方启动器「校验 / 修复游戏文件」，把游戏目录里被换过的系统模块（通常是 `d3dcompiler_47.dll`）恢复成游戏自带版本。"
             ),
         }
     hit = [m for m in fault_modules(config, evidence) if m in GRAPHICS_FAULT_MODULES]

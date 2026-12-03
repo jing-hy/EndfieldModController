@@ -1206,6 +1206,16 @@ useLogAutoScroll(probeBox, () => probeText);
           <Btn @click="showResult('game_original_open_dir', t('原版基线目录'))">{{ t("打开基线目录") }}</Btn>
         </div>
         <div class="text-xs mt-1" style="color: var(--text-muted)">{{ gameOriginalLine }}</div>
+        <!-- 2026-12-03 用户拍板：Poser 的 vulkan-1 loader 做开关、默认不铺（放设置页，不放启动页）。
+             新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线没有它的原版。 -->
+        <label class="flex items-center gap-2 mt-3 text-sm cursor-pointer">
+          <input type="checkbox" :checked="!!settings.poser_loader_vulkan"
+                 @change="saveSetting('poser_loader_vulkan', $event.target.checked)" />
+          <span>{{ t("Poser 也铺 Vulkan loader（vulkan-1.dll）") }}</span>
+        </label>
+        <div class="text-xs mt-1" style="color: var(--text-muted)">
+          {{ t("默认关：新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线里没有它的原版；只有游戏走 Vulkan 后端、又需要 Poser / 乳摇生效时才打开。") }}
+        </div>
         <div class="text-xs mt-2" style="color: var(--text-muted)">
           {{ t("「还原游戏本体」只从备份区把非原版文件搬回去，不动你的 Mod 库；") }}
           {{ t("「依赖清空并重新下载」会清掉 runtime 与 assets（") }}<b>{{ t("保留 Mod 库与 exe") }}</b>{{ t("）后重新拉取。") }}

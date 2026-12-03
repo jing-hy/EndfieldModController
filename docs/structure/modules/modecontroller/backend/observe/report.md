@@ -11,16 +11,16 @@ description:
   en: >
       Render the human-readable crash/exit report: process lifetime, injection snapshot, XXMI injection records, CrashSight summary, the game's crash stack excerpt, and the Player.log tail — every fact with its source, no speculation.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.802Z"
-fingerprint: 84711edb2d5d5b1f5a2dd80680c0e570ea8c2c61c3514ca4d5dd1feaac96e4fa
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.330Z"
+fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 3001
-    end_line: 5759
+    end_line: 5785
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 3082
-    end_line: 5909
+    end_line: 5935
 apis:
   - protocol: rpc
     path: "write_report"

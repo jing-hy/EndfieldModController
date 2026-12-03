@@ -151,6 +151,43 @@ def test_bundle_collects_reshade_log_from_runtime_dir(tmp_path: Path, monkeypatc
     assert "游戏目录清单" in inventory
 
 
+def test_bundle_also_collects_the_external_xxmi(tmp_path: Path, monkeypatch):
+    """★ 2026-12-03 补的缺口：另一份 XXMI（`xxmi_launcher` 字段指向的）也要收进包。
+
+    现场：界面开着「使用内置 XXMI」，而一键启动实际拉起的是外部那份 —— 包里只收
+    `xxmi_launcher_path` 指向的内置那份，于是「外部那份到底有没有注入」无从判断。
+    """
+    _quiet_collectors(monkeypatch)
+    staging = tmp_path / "EFMI" / "Mods"
+    staging.mkdir(parents=True)
+    config, game, _runtime = _make_config(tmp_path, staging=staging)
+
+    # 内置那份（`xxmi_launcher_path` 会解析到它）
+    builtin_bin = Path(config.builtin_runtime_path) / "XXMI" / "Resources" / "Bin"
+    builtin_bin.mkdir(parents=True, exist_ok=True)
+    (builtin_bin / "XXMI Launcher.exe").write_bytes(b"MZ")
+    (builtin_bin.parent.parent / "XXMI Launcher Log.txt").write_text("builtin-log\n", encoding="utf-8")
+
+    # 外部那份（`xxmi_launcher` 字段指向；目录层级同样推得到它的根）
+    ext_bin = tmp_path / "extXXMI" / "Resources" / "Bin"
+    ext_bin.mkdir(parents=True)
+    ext_launcher = ext_bin / "XXMI Launcher.exe"
+    ext_launcher.write_bytes(b"MZ")
+    (ext_bin.parent.parent / "XXMI Launcher Log.txt").write_text("external-log-line\n", encoding="utf-8")
+
+    config.xxmi_launcher = str(ext_launcher)
+    config.use_builtin_runtime = True      # 让生效的那份仍是内置（现场就是这么别扭）
+
+    bundle = diagnostics.create_diagnostic_bundle(config, game_dir=game, note="test")
+
+    with zipfile.ZipFile(bundle) as archive:
+        names = archive.namelist()
+        assert "xxmi/XXMI Launcher Log.txt" in names, names
+        assert "xxmi/external/XXMI Launcher Log.txt" in names, names
+        external = archive.read("xxmi/external/XXMI Launcher Log.txt").decode("utf-8")
+        assert "external-log-line" in external
+
+
 def test_manifest_marks_stale_logs_not_from_this_run(tmp_path: Path, monkeypatch):
     """旧日志要被标出来："上次运行留下的旧文件"不能当本次现场用。"""
     _quiet_collectors(monkeypatch)

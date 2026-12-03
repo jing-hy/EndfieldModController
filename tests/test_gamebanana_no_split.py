@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import pytest
 
-from endfieldmodcontroller import fastnet
+from endfieldmodcontroller import dependencies, fastnet, moddl
 
 
 @pytest.mark.parametrize("host", [
@@ -42,3 +42,24 @@ def test_explicit_always_still_wins() -> None:
     allowed, _reason = fastnet._parallel_gate(
         "https://filecache54.gamebanana.com/dl/1", probe_mbps=0.2, policy="always")
     assert allowed is True
+
+
+@pytest.mark.parametrize("policy", ["auto", "always", "never"])
+def test_mod_download_preserves_user_policy(tmp_path, monkeypatch, policy: str) -> None:
+    """★ Mod 下载入口不得改写用户的档位（2026-12-03 用户反馈的现场）。
+
+    原来把 `auto` 写死成 `always`，而 `_parallel_gate` 对 `always` 是**直接放行**、
+    跳过 GameBanana 的禁分块门禁 ⇒ 32 路 Range 拿回 0 字节、判所有线路失败。
+    """
+    monkeypatch.setattr(fastnet, "get_policy", lambda: policy)
+    seen: list[str] = []
+
+    def stop_after_policy(*_args, **kwargs) -> None:
+        seen.append(kwargs.get("policy"))
+        raise OSError("stop after policy capture")
+
+    monkeypatch.setattr(dependencies, "_http_get", stop_after_policy)
+    path, _message, _slow = moddl.download(
+        "https://gamebanana.com/dl/1911834", tmp_path, name="mod.zip")
+    assert path is None
+    assert seen == [policy], "Mod 入口必须原样透传用户档位（auto 不能被改成 always）"

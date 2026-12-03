@@ -11,16 +11,16 @@ description:
   en: >
       Package the scene for a human or an issue: copy controller logs, game logs, crash dumps, event-log slice, config excerpts and the mods tree into one zip plus a rendered report — because the user gets one shot at reporting.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.798Z"
-fingerprint: 84711edb2d5d5b1f5a2dd80680c0e570ea8c2c61c3514ca4d5dd1feaac96e4fa
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.326Z"
+fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 3016
-    end_line: 6119
+    end_line: 6145
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3608
-    end_line: 6364
+    line: 3621
+    end_line: 6390
 apis:
   - protocol: rpc
     path: "make_bundle"

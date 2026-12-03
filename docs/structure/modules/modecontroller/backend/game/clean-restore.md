@@ -11,16 +11,16 @@ description:
   en: >
       Make the game folder clean again without losing anything: move third-party files into a stamped backup (never delete), keep the original system module aside so it can be put back, list backups, and restore a backup on demand.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.788Z"
-fingerprint: 315b8d910179297e691b7762c60c15104741618eb805cc743bd7bb6b3ba5eca4
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.316Z"
+fingerprint: 8b6252f0599caa1b6ebb8334b8b6721482a59b76aaa14844c63b20b944279a34
 source:
   - path: "endfieldmodcontroller/game_clean.py"
-    line: 561
-    end_line: 1515
+    line: 572
+    end_line: 1605
   - path: "endfieldmodcontroller/game_clean.py"
-    line: 607
-    end_line: 2599
+    line: 618
+    end_line: 2689
 apis:
   - protocol: rpc
     path: "game_clean.backup_and_clean"

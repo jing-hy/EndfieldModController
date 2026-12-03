@@ -378,4 +378,7 @@ export default {
   "官方清单已导入": "official manifest imported",
   "官方清单未导入": "official manifest not imported",
   "原版基线：": "Original baseline: ",
+  "Poser 也铺 Vulkan loader（vulkan-1.dll）": "Poser also deploys a Vulkan loader (vulkan-1.dll)",
+  "默认关：新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线里没有它的原版；只有游戏走 Vulkan 后端、又需要 Poser / 乳摇生效时才打开。":
+    "Off by default: a fresh install has no vulkan-1.dll, so deploying one adds a system module out of nowhere (and the baseline has no original for it). Enable it only when the game runs on Vulkan and you need Poser / ShakingBreastManager to work.",
 };

@@ -91,6 +91,8 @@ $cape = 0,1
         v1.6.4 曾改成 `--nogui --xxmi EFMI <game>`，用户实测**拉不起来终末地**，
         且无界面时没有任何可见反馈。恢复成开窗口、由用户点 Start 的方式。
         """
+        # `launch_nogui` 自 2026-12-03 起默认开；这里验的是"关掉时只开窗口"。
+        self.config.launch_nogui = False
         result = launcher.launch(self.config, dry_run=True)
         self.assertEqual(result["command"], [str(self.config.xxmi_launcher_path)])
         self.assertNotIn("--xxmi", result["command"])
@@ -192,6 +194,8 @@ $cape = 0,1
         mod_id = state["mods"][0]["id"]
         result = api.prepare([mod_id])
         self.assertGreaterEqual(result["action_count"], 1)
+        # 同上：关掉 `launch_nogui` 才应"只开窗口"。
+        api.config.launch_nogui = False
         preview = api.launch_preview()
         self.assertEqual(preview["command"], [str(api.config.xxmi_launcher_path)])
         self.assertNotIn("--xxmi", preview["command"])

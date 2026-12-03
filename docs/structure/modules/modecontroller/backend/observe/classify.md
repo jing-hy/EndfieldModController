@@ -11,19 +11,19 @@ description:
   en: >
       Turn evidence into a verdict: only an uploaded crash dump counts as a crash; then attribute it — GPU shader compiler, mod resource conflict, or something else — and cross-check the DLSS5 add-on's own crash record so one verdict never contradicts another.
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.798Z"
-fingerprint: 84711edb2d5d5b1f5a2dd80680c0e570ea8c2c61c3514ca4d5dd1feaac96e4fa
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.326Z"
+fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 144
-    end_line: 3624
+    end_line: 3650
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 1089
-    end_line: 3704
+    end_line: 3730
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 1034
-    end_line: 3624
+    end_line: 3650
 apis:
   - protocol: rpc
     path: "is_crash"

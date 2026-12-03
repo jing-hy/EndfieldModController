@@ -1349,7 +1349,10 @@ def game_dir_inventory_text(config: Any, game_dir: Path | None, *, limit: int = 
     # 其余那些（`dxgi.dll` / `d3d11.dll` / `d3d12.dll` / `nvapi64.dll` / `winmm.dll`）
     # 是"别的注入器可能占用的位置"，**正常游戏目录本来就没有** —— 对它们报"缺失"纯属噪音，
     # 会把真正要看的那两行淹掉（本机实测：一次刷出 5 行假警报）。
-    required_loaders = {"d3dcompiler_47.dll", "vulkan-1.dll"}
+    # ⚠️ 2026-12-03 重装实测：**新装游戏目录里只有 `d3dcompiler_47.dll`**（4,524,496 B），
+    # 没有 `vulkan-1.dll` —— 那是旧版启动器/更新包留下的布局。原来把 vulkan-1 也算"必需"，
+    # 于是新装的每一份诊断包都会刷一条假的「vulkan-1.dll 缺失（proxy 与原版备份都不在）」。
+    required_loaders = {"d3dcompiler_47.dll"}
     # 轻量版不含 ReShade：不把 d3d12/dxgi 这些"ReShade 可能占用的位置"列进清单。
     lite = edition.is_lite()
     skip_proxy_names = {"d3d12.dll", "dxgi.dll"} if lite else set()
@@ -1531,8 +1534,11 @@ def game_dir_inventory_text(config: Any, game_dir: Path | None, *, limit: int = 
     return "\n".join(lines) + "\n"
 
 
-def sanitized_xxmi_config(config: Any) -> tuple[str, str]:
+def sanitized_xxmi_config(config: Any, launcher: Path | None = None) -> tuple[str, str]:
     """XXMI 的 `Config.json` **脱敏副本**（签名值只留长度）。
+
+    `launcher` 省略时取 `config.xxmi_launcher_path`（当前生效的那份）；
+    传进来则采**指定那一份**——用于 2026-12-03 补的「外部 XXMI 也采一份」缺口。
 
     为什么要塞整份：`_xxmi_summary` 只给几个字段，而"注入库到底列了什么、顺序如何、
     有没有多出别的库"全在原文里。签名字段是用户自己的 ECDSA 签名（私钥不在其中），
@@ -1540,7 +1546,8 @@ def sanitized_xxmi_config(config: Any) -> tuple[str, str]:
     """
     from . import reshade_integration
 
-    launcher = config.xxmi_launcher_path
+    if launcher is None:
+        launcher = config.xxmi_launcher_path
     if launcher is None:
         return "", "没有定位到 XXMI Launcher"
     path = reshade_integration.xxmi_config_path(launcher)
@@ -1568,6 +1575,24 @@ def sanitized_xxmi_config(config: Any) -> tuple[str, str]:
         return json.dumps(_walk(data), ensure_ascii=False, indent=2), ""
     except (TypeError, ValueError) as exc:
         return "", f"序列化失败: {exc}"
+
+
+def _external_xxmi_launcher(config: Any) -> Path | None:
+    """`config.xxmi_launcher` 字段指向的那份 XXMI（文件真在才算）。
+
+    ★ 2026-12-03 补的缺口：`xxmi_launcher_path` 在「使用内置 XXMI」开着时**只返回内置**，
+    而现场出现过「界面开关开着、一键启动实际拉起的却是字段里那个外部 XXMI」——
+    2026-12-03 的诊断包里 `launch.log` 的 launch command 指向外部 `XXMI` 目录，
+    包里却只有内置那份的日志，于是「外部 XXMI 到底有没有注入」无从判断。
+    """
+    raw = str(getattr(config, "xxmi_launcher", "") or "").strip()
+    if not raw:
+        return None
+    try:
+        path = Path(config.resolve_path(raw))
+    except Exception:  # noqa: BLE001
+        return None
+    return path if path.is_file() else None
 
 
 def _try_capture(config: Any, what: str, func: Any, *args: Any, **kwargs: Any) -> Any:
@@ -2864,14 +2889,14 @@ def _dlss5_dir_summary(config: Any, game_dir: Path | None) -> list[str]:
     return lines
 
 
-# 游戏**自带**的那两个系统模块的**参考**大小（2026-11-28 实测；2026-12-02 复核有出入）。
+# 游戏**自带**的系统模块的**参考**大小。
 # ⚠️ 只用来在诊断报告里标「与记录不一致」，**不是权威判据**：权威是 `game_original`
-#    基线（sha256）。本机 2026-12-02 实测 `vulkan-1.dll` = 1,695,280 B（与 System32
-#    同 sha256）且游戏能正常启动 ⇒ 下面这条 831,488 至少不是所有安装的通用值。
-# 被 loader proxy 或 System32 版顶替后大小会变，而这正是"游戏起不来"的判据之一。
+#    基线（sha256）。
+# 2026-12-03 重装实测（1671 文件 / 67.91 GB）：游戏目录里**只有** `d3dcompiler_47.dll`
+#    4,524,496 B，**没有** `vulkan-1.dll`（旧版启动器/更新包才放它；旧装实测过 1,695,280）。
+#    所以这里不再列 vulkan-1 —— 列了只会让每一份诊断包都报一条假警报。
 GAME_ORIGINAL_MODULE_SIZES = {
-    "d3dcompiler_47.dll": 4_524_496,   # 游戏安装日 2026-01-24 那份；System32 版是 4,669,440
-    "vulkan-1.dll": 831_488,           # 游戏自带那份；System32 版是 1,730,096 / 1,695,280
+    "d3dcompiler_47.dll": 4_524_496,
 }
 
 
@@ -3327,6 +3352,24 @@ def create_diagnostic_bundle(
             for name in ("XXMI Launcher Log.txt", "XXMI Launcher Log.old.txt"):
                 _zip_tracked(archive, xxmi_root / name, f"xxmi/{name}", manifest,
                              required=name == "XXMI Launcher Log.txt")
+        # ★ 2026-12-03：**另一份 XXMI 也收一份**（见 `_external_xxmi_launcher` 的说明）。
+        #   一字不改地放在 `xxmi/external/` 下 —— 它才是"实际被拉起的那份"的现场。
+        external = _external_xxmi_launcher(config)
+        if external is not None and (launcher is None or Path(external) != Path(launcher)):
+            ext_root = Path(external).parent.parent.parent
+            ext_text, ext_note = sanitized_xxmi_config(config, launcher=Path(external))
+            if ext_text:
+                archive.writestr("xxmi/external/Config.json", ext_text)
+                _manifest_add(manifest, arcname="xxmi/external/Config.json",
+                              source=f"(另一份 XXMI 的配置：{ext_root}；签名值已脱敏)",
+                              status="ok", note="signature 字段只保留长度")
+            else:
+                _manifest_add(manifest, arcname="xxmi/external/Config.json",
+                              source=f"(另一份 XXMI 的配置：{ext_root})",
+                              status="missing", note=ext_note)
+            for name in ("XXMI Launcher Log.txt", "XXMI Launcher Log.old.txt"):
+                _zip_tracked(archive, ext_root / name, f"xxmi/external/{name}", manifest,
+                             required=False)
         # DLSS5 现场：`dlss5-feed.log` 是判断"神经渲染有没有出帧、卡在哪一步"的关键证据。
         # 2026-09-30 有一个 issue 就因为它没被收进包里，导致只能靠猜（那条反馈最终是
         # 靠 dlss5-feed.addon64 的 fileVersion 才对上线索）。

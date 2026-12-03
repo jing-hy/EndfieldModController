@@ -11,19 +11,19 @@ description:
   en: >
       The configuration object everything else reads: dozens of persisted fields (paths, switches, download policy, UI state), safe save with a broken-config quarantine, first-run GPU defaults, and the project-root / resource-root resolution that differs between source run and frozen exe. (Path self-healing after the program directory is renamed/moved, path normalization before saving, blank-field refill and the "never create directories outside the data root" guard live in `config.data-root`.)
       
-revision: b379f4ce4954b1594299a204a83e2fc6cb165895
-updated_at: "2026-12-02T17:02:09.787Z"
-fingerprint: e766f4002d4f930702e8f4b3631505a5134fff9c92a78febee5392108b4aa641
+revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
+updated_at: "2026-12-03T16:11:49.314Z"
+fingerprint: 4a6dff396213b7885c13ad17dc8576322cfc9ef9b11cd66e6220b5845a9b9013
 source:
   - path: "endfieldmodcontroller/config.py"
     line: 17
-    end_line: 355
+    end_line: 425
   - path: "endfieldmodcontroller/config.py"
-    line: 404
-    end_line: 2031
+    line: 439
+    end_line: 2203
   - path: "endfieldmodcontroller/config.py"
-    line: 1530
-    end_line: 2168
+    line: 1616
+    end_line: 2340
 apis:
   - protocol: rpc
     path: "config.AppConfig"

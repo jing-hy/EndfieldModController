@@ -149,6 +149,31 @@ def _looks_like_reshade_payload(path: Path) -> bool:
     return False
 
 
+def _matches_baseline(config: AppConfig, path: Path) -> bool:
+    """这个文件的内容是不是**基线里记的那份原版**？（sha256 一致才算）
+
+    为什么需要它（2026-12-04 实测）：`is_third_party_proxy()` 里有一条判据是
+    "与 System32 的同名文件不同 ⇒ 被顶替"，而**游戏自带的 d3dcompiler_47.dll 本来**
+    就与 System32 不同（游戏 4,524,496 B / System32 4,669,440 B）⇒ 原版被**误判成**
+    第三方 proxy，每次一键启动都"备份并移走 + 从基线还原"一遍：内容没变，但改了
+    mtime、多出一份无意义备份，日志还写着"移走第三方注入"，把人往错方向带。
+    基线是原版的单一真源：与它逐字节一致就不是第三方。
+    """
+    try:
+        from . import game_original
+
+        manifest = game_original.read_manifest(config)
+        if not manifest:
+            return False
+        name = path.name.lower()
+        entry = next((item for item in manifest.get("files") or []
+                      if str(item.get("relative") or "").lower() == name), None)
+        recorded = str((entry or {}).get("sha256") or "")
+        return bool(recorded) and _sha256(path) == recorded
+    except Exception:  # noqa: BLE001 —— 读不到基线就按原逻辑走
+        return False
+
+
 def _stamp() -> str:
     return time.strftime("%Y%m%d-%H%M%S")
 
@@ -207,6 +232,10 @@ def audit(config: AppConfig, *, log: Log = None) -> dict[str, Any]:
             # 标记 → **整体漏判**，用户以为还原干净了、其实注入链还挂在那儿。
             origin = reshade_integration.is_third_party_proxy(path)
             if not origin:
+                continue
+            # ★ 2026-12-04：与基线逐字节一致 ⇒ 它就是游戏原版，**不是**第三方 proxy。
+            #   （见 `_matches_baseline` 的说明：原来游戏原版会被"与 System32 不同"误判）
+            if _matches_baseline(config, path):
                 continue
             backup = path.with_name(name + ".bak")
             origin_label = {
@@ -699,12 +728,19 @@ def backup_and_clean(
     #    "已移走但无法补回系统原版"——自相矛盾，把真正的占用原因盖住，
     #    用户看到的就成了"还原一直报错"却不知道是谁占着。
     moved_relatives = {str(item.get("relative") or "") for item in moved}
+    # ★ 2026-12-04：**同一个文件只还原一次**。审计对同一个 dll 可能判出多条
+    #   `loader_proxy`（内容标记一条、尺寸不符再一条）⇒ 原实现会把它还原两遍，
+    #   `restored_modules` 里出现重复项（实测「还原游戏本体」后就是两条一样的结果）。
+    restored_names: set[str] = set()
     for finding in main_findings:
         if finding.category != "loader_proxy":
             continue
         if finding.relative not in moved_relatives:
             continue
         name = Path(finding.relative).name
+        if name.lower() in restored_names:
+            continue
+        restored_names.add(name.lower())
         module = _restore_system_module(config, game_dir, name, log)
         if module:
             restored_modules.append(module)
@@ -1078,8 +1114,10 @@ def restore(config: AppConfig, *, stamp: str = "", log: Log = None) -> dict[str,
     errors: list[str] = []
     # ⚠️⚠️ **系统模块要"确认能还原 proxy 了再删"**（2026-10-04 修）。
     #
-    # 净化时我们把 proxy（`d3dcompiler_47.dll` / `vulkan-1.dll`）搬走、并从 System32
-    # **补回一份系统原版**（否则游戏当场起不来）。还原时必须反过来：先删补回的那份、
+    # 旧语义（2026-10-04）：净化把 proxy 搬走、从 System32 **补回一份"原版"**。
+    # ⚠️ 2026-12-02 起**不再补任何文件**（System32 版不是游戏原版，实测补回去照样起不来）——
+    # 现在只从 `game_original` 基线还原，没有基线就如实报"无可信原版可补"。
+    # 还原时必须反过来：先删补回的那份（若有）、
     # 再放回我们搬走的 proxy —— 顺序反了会被覆盖。
     # 但原实现是**无条件先全删**，然后才逐个尝试还原：只要某个 proxy 的备份源缺失
     #（清单损坏 / 备份被清理 / 复制失败），游戏目录就**永远缺这个模块**

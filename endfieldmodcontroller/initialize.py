@@ -2798,11 +2798,11 @@ def _check_system_modules_not_hijacked(
     """游戏目录的两个系统模块有没有被 loader proxy 顶替 —— 顶替了游戏就起不来。
 
     **为什么必须单列这一项**（2026-10-07 实测，就是要防这个现场）：
-    `docs\\dev\\可用状态配方.md` 与 `docs\\dev\\交接文档.md` §5.3 记的「游戏能进」基线要求
-    `<game>\\d3dcompiler_47.dll`（4,524,496 B）与 `<game>\\vulkan-1.dll`（1,730,096 B）
-    是**游戏原版**。被 Poser / 乳摇 的 loader proxy（35,840 / 56,832 B）顶替时，
-    **每一次**启动都在 25–33 秒后以 `exit_code=0xC0000135 STATUS_DLL_NOT_FOUND`
-    结束（`Player.log` 首行就是 `Could not load symbol HGSetupCustomVulkan`）。
+    2026-12-03 重装实测（1671 文件 / 67.91 GB）：新装游戏目录里**只有**
+    `<game>\\d3dcompiler_47.dll`（4,524,496 B），**没有** `<game>\\vulkan-1.dll`
+    （旧版启动器/更新包才放它）。被 loader proxy（几十 KB）顶替时，实测崩在
+    `HGSwapchain` 交换链创建、`exit_code=0xC0000005`；旧文案写的 `0xC0000135` /
+    25–33 秒与本现场不符，**2026-12-02 已作废**。
     而 `_check_proxy_backups` 只保证"proxy 有 `.bak` 可还原"——那种状态下它报
     "可安全还原"，自检**全部就绪**，用户从界面上完全看不出游戏其实进不去。
 
@@ -2833,9 +2833,13 @@ def _check_system_modules_not_hijacked(
         except OSError:
             continue
     if not hijacked:
+        # 2026-12-03 重装实测：新装游戏目录里**只有** `d3dcompiler_47.dll`，没有 `vulkan-1.dll`
+        # （旧版启动器/更新包才放它）。所以措辞只说「在位的没被顶替」，不去声称"两个都在"。
+        present = [name for name in secondary_motion.PROXY_NAMES
+                   if (Path(game) / name).is_file()]
         report.add("game_dir:system_modules", True,
-                   "游戏目录的 d3dcompiler_47.dll / vulkan-1.dll 是系统原版"
-                   "（= 可用配方里「游戏能进」的基线）")
+                   "游戏目录的注入底座没有被 loader proxy 顶替（在位："
+                   + ("、".join(present) if present else "一个都没有") + "）")
         return
 
     owners: list[str] = []
