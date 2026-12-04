@@ -11,8 +11,8 @@ description:
   en: >
       Startup self-check and self-healing: ~28 checks that each verify a fact, fix what can be fixed safely (restage broken staging, restore bundled files from baseline, rewrite the XXMI config) and report what cannot; the repair entry point reuses exactly the same chain so both buttons behave alike.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.741Z"
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:16.729Z"
 fingerprint: 69cca5bea85f42bc02e155f685bb97a858e22d0d34fe2d0a324480a72dbd692d
 source:
   - path: "endfieldmodcontroller/initialize.py"

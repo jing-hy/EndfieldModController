@@ -11,8 +11,8 @@ description:
   en: >
       Generate pinyin aliases for every character so a folder named in pinyin still matches the Chinese character name — the difference between "recognised" and "unknown character" for a lot of mods.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.746Z"
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:16.734Z"
 fingerprint: 8db019704f804ce71a690b5fbe0117890d6d1461ad571637d4eb05953940b932
 source:
   - path: "scripts/gen_character_pinyin.py"

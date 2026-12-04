@@ -11,8 +11,8 @@ description:
   en: >
       Turn a mod's variable names into words a player understands: tokenise names and mesh hints, filter noise words, assemble a phrase, and fall back to a readable key name when nothing meaningful is found — this is what makes the panel say "开大后" instead of a variable dump.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.725Z"
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:16.713Z"
 fingerprint: b1658757fe5e453d2c1e62d58ad68dfd13a79c319ddedbde2e2ab52fe60eed3c
 source:
   - path: "endfieldmodcontroller/hotkey_hints.py"

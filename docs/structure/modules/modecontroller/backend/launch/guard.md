@@ -11,19 +11,19 @@ description:
   en: >
       Processes and the heavy safety switches: list running processes, stop the ones locking our files, enter/restore the elevated anti-cheat safe mode and the d3d12 proxy mode, and enforce the single-instance rule for the game.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.731Z"
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:16.719Z"
 fingerprint: 9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 139
     end_line: 1629
   - path: "endfieldmodcontroller/launcher.py"
-    line: 4452
-    end_line: 8617
+    line: 4466
+    end_line: 8645
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5286
-    end_line: 9016
+    line: 5300
+    end_line: 9044
 apis:
   - protocol: rpc
     path: "launcher._stop_locked_files_processes"

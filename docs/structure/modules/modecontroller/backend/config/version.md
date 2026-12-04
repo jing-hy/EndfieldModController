@@ -6,18 +6,18 @@ tags: [version]
 name: {zh: "版本常量", en: "Version Constants"}
 description:
   zh: >
-      程序版本号与仓库坐标的唯一定义处 —— 自更新、发布脚本与界面比对的都是同一个字符串。
+      程序版本号与仓库坐标的唯一定义处 —— 自更新、发布脚本与界面比对的都是同一个字符串。版本比较只有 parse_version 一套口径：数字段 + 正式位 + beta 序号，因此 1.7.4-beta.2 > 1.7.4-beta.1 > 1.7.3，且 1.7.4 > 1.7.4-beta.9（正式版一发出来就提示更新）。
       
   en: >
-      The one place the program's version number and repository coordinates live — so the updater, the release scripts and the UI all compare against the same string.
+      Single source for the app version and repo coordinates shared by self-update, release scripts and the UI. All comparisons go through parse_version: numeric parts + release flag + beta index, so 1.7.4-beta.2 > 1.7.4-beta.1 > 1.7.3 and 1.7.4 > 1.7.4-beta.9.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.725Z"
-fingerprint: 26e3ded8224f9e40116f30f1e8f7db1d95c3aa11e7f46486a84548e4c705966b
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:45:07.662Z"
+fingerprint: 0f7c1d766425e4f880f6bd217660c7f335a6324a27b86eea8c1e8949ee871f4d
 source:
   - path: "endfieldmodcontroller/version.py"
     line: 2
-    end_line: 200
+    end_line: 228
 apis:
   - protocol: rpc
     path: "version.__version__"

@@ -11,8 +11,8 @@ description:
   en: >
       The in-game overlay frontend: its own single-file build plus dedicated styles. The page background lives in the non-scoped base.css (tokens.css paints an opaque body that would square off the corners); the whole panel drags except the .ov-body scroller and buttons. Mod groups with one row per action; unsupported actions grey out with a reason; failures stay inside the panel.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:09:38.451Z"
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:16.746Z"
 fingerprint: 6bf26c0e1bd6246690b120f44199bb19f65ed9db906612d40dc0e03f22287f00
 source:
   - path: "frontend/overlay.html"
@@ -23,19 +23,19 @@ source:
     end_line: 30
   - path: "frontend/src/overlay/main.js"
     line: 1
-    end_line: 20
+    end_line: 26
   - path: "frontend/src/overlay/base.css"
-    line: 1
-    end_line: 40
+    line: 29
+    end_line: 96
   - path: "frontend/src/overlay/bridge.js"
     line: 1
     end_line: 40
   - path: "frontend/src/overlay/OverlayApp.vue"
     line: 1
-    end_line: 360
+    end_line: 366
   - path: "frontend/src/overlay/overlay.css"
     line: 1
-    end_line: 560
+    end_line: 566
 apis:
   - protocol: rpc
     path: "window.pywebview.api"

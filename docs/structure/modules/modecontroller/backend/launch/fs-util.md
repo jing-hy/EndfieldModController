@@ -11,8 +11,8 @@ description:
   en: >
       Small but load-bearing helpers: copy only when content changed, atomic file/ini writes with unique backups, image-process probing, hotkey-takeover resolution, and the append-to-log sink used by every launch step.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.731Z"
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:16.718Z"
 fingerprint: 9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928
 source:
   - path: "endfieldmodcontroller/launcher.py"
@@ -20,13 +20,13 @@ source:
     end_line: 55
   - path: "endfieldmodcontroller/launcher.py"
     line: 1030
-    end_line: 6700
+    end_line: 6728
   - path: "endfieldmodcontroller/launcher.py"
     line: 2791
-    end_line: 7241
+    end_line: 7269
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5126
-    end_line: 8906
+    line: 5140
+    end_line: 8934
 apis:
   - protocol: rpc
     path: "_copy_if_changed"

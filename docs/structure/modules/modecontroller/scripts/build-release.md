@@ -6,14 +6,14 @@ tags: [release]
 name: {zh: "发布构建", en: "Release Build"}
 description:
   zh: >
-      一条命令走完发布构建：按「最新 Release + 1」核对版本号、发版闸核对**随包组件版本表与离线依赖包（deps-bundle.zip）**（对不上就中止并给出修复命令）、重建 exe、再构一个伪旧版用于测更新、把产物归置进 _old、并同步测试目录。
+      一条命令走完发布构建：测试构建先自动把版本号推进到「最新 Release + 1」加 -beta.N（序号由本脚本计数并写回 version.py），再核对版本规则、随包组件版本表与离线依赖包、重建 exe、按需构伪旧版、归置产物并同步测试目录；发版构建必须加 --release（版本号是正式号，否则中止）。
       
   en: >
-      The one-command release build: verify the version rule against the latest Release, gate on the bundled component-version table **and the offline deps bundle** (an outdated bundle aborts the build with the fix command), rebuild the exe, build a fake-old-version copy for update testing, tidy artefacts into _old, and sync the test directory.
+      One command for the whole build: test builds first advance the version to <latest release + 1>-beta.N (index counted here and written back to version.py), then check version rules, bundled component table and deps bundle, rebuild the exe, optionally build a fake-old, archive and sync to modtest. Release builds must pass --release and a plain version.
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.746Z"
-fingerprint: a48432cfcd0d37eba6c566a7844f2d1c465a08e6783dcf7a152a75cbe751ab08
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:34.930Z"
+fingerprint: 15cd6f3ceccdfba271438c25501b1a2b70c2dc3ebc49d35b44bb8cd1a6343013
 source:
   - path: "scripts/build_release.py"
     line: 2

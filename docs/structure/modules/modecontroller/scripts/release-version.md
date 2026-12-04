@@ -6,18 +6,18 @@ tags: [version]
 name: {zh: "版本号规则核对", en: "Version Rule Check"}
 description:
   zh: >
-      盯住版本号规则：本地版本必须等于“最新 GitHub Release + 1”，只推源码不发 Release 时不能改号 —— 三个入口各校验一遍，它就不可能走叉。
+      盯住版本号规则：本地版本必须等于「最新 GitHub Release + 1」，只推源码不发 Release 时不能改号 —— 三个入口各校验一遍，它就不可能走叉。同时提供测试版本号计算（test_version：以现有 beta 序号计数）与发版号校验（release_ready_version：拒绝带 beta 的发版构建）。
       
   en: >
-      Enforce the version rule: the local version must equal the latest GitHub Release plus one, and pushing source without publishing a Release must not bump it — checked from three entry points so it cannot drift.
+      Keeps the version rule honest: local must equal <latest GitHub release + 1> and must not move when only source is pushed. Also computes test versions (test_version counts beta indexes) and validates release versions (release_ready_version rejects any beta).
       
-revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
-updated_at: "2026-12-04T16:07:57.747Z"
-fingerprint: 3f58e2e907e36beab4ed9dc6db4c17c9ef3958af9f9aa8e7a7078b8621380fd0
+revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
+updated_at: "2026-12-04T16:41:34.930Z"
+fingerprint: e2007e613cb6841b843eb0a395bed52e829bf8bd242232c338d4c01f44c34ab1
 source:
   - path: "scripts/release_version.py"
     line: 2
-    end_line: 376
+    end_line: 452
 apis:
   - protocol: rpc
     path: "scripts.release_version.check"
