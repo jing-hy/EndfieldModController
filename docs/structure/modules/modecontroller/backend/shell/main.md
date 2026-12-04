@@ -11,16 +11,16 @@ description:
   en: >
       Start the program: refuse a second instance, clean stale _MEI folders in temp, show a static splash before the backend is ready, hand control to pywebview. The single-instance test needs the PID alive AND (process fingerprint matched OR one of our windows on screen); otherwise the lock is stale and is taken over. A real running instance gets its window brought to the front; the lock is released on exit.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.333Z"
-fingerprint: 1cbe279a6fd25bbee6914bf4f564d4ba30209e7a6b481d5dc0a6c290632004ec
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:07:57.743Z"
+fingerprint: c9bf40cc877f3b77fe2dd403b3b6cae3fbc535585463f47baab12366dc5b9b8e
 source:
   - path: "endfieldmodcontroller/app.py"
     line: 2
-    end_line: 2933
+    end_line: 3027
   - path: "endfieldmodcontroller/app.py"
-    line: 1641
-    end_line: 3051
+    line: 1688
+    end_line: 3145
 apis:
   - protocol: rpc
     path: "app.main"

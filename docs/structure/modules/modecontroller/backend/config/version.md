@@ -11,8 +11,8 @@ description:
   en: >
       The one place the program's version number and repository coordinates live — so the updater, the release scripts and the UI all compare against the same string.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.315Z"
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:07:57.725Z"
 fingerprint: 26e3ded8224f9e40116f30f1e8f7db1d95c3aa11e7f46486a84548e4c705966b
 source:
   - path: "endfieldmodcontroller/version.py"

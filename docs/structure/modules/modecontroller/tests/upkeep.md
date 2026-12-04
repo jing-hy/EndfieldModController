@@ -11,9 +11,9 @@ description:
   en: >
       Tests for upkeep and data: mod removal into trash (plus a regression pin that the repair feature is gone), library backup, the Poser plugin, character-table sync, jiggle-parameter sync, alert version gating, and the integrity check chain.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.342Z"
-fingerprint: daedcd64bab3c600a2bda6dc8471562a200ed0059033cad9103a768e68178085
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:07:57.754Z"
+fingerprint: cf8f1518ea6df850b4dbe8e1f55540a97d743d5447920e0cfdf392e35172ea74
 source:
   - path: "tests/test_modlib.py"
   - path: "tests/test_mod_backup.py"
@@ -21,7 +21,7 @@ source:
     end_line: 268
   - path: "tests/test_poser.py"
     line: 2
-    end_line: 272
+    end_line: 368
   - path: "tests/test_alerts.py"
     line: 2
     end_line: 218

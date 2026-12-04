@@ -11,16 +11,16 @@ description:
   en: >
       Find things on a stranger's machine: the game directory (config, common install roots, drive scan), the XXMI launcher, a legacy migoto loader, the official launcher, the jiggle-physics install — each with a cached result so startup stays fast.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.314Z"
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:07:57.724Z"
 fingerprint: 4a6dff396213b7885c13ad17dc8576322cfc9ef9b11cd66e6220b5845a9b9013
 source:
   - path: "endfieldmodcontroller/config.py"
-    line: 1642
-    end_line: 2718
+    line: 1649
+    end_line: 2732
   - path: "endfieldmodcontroller/config.py"
-    line: 1728
-    end_line: 2892
+    line: 1735
+    end_line: 2906
 apis:
   - protocol: rpc
     path: "config.auto_detect_game_dir"

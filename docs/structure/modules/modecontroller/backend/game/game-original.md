@@ -6,52 +6,79 @@ tags: [baseline, integrity]
 name: {zh: "游戏原版基线", en: "Game Original Baseline"}
 description:
   zh: >
-      把游戏目录里我们会覆盖的系统模块（d3dcompiler_47 / vulkan-1）原样备份到数据根下的 game_original，记 sha256 与游戏版本锚点；启动前核对、游戏更新后自动刷新，并预留官方清单导入。
+      以官方接口为唯一真源的游戏文件完整性模块：GET /api/game/get_latest 拉官方基线（版本 + game_files_md5 + 单文件下载基址），对候选文件发 HEAD 比大小生成修复计划（官方有则下载补回、官方无则移走），启动前只做离线的锚点比对。本地备份副本（files/ + manifest.json）已废弃。
       
   en: >
-      Back up the system modules we may overwrite (d3dcompiler_47 / vulkan-1) into game_original under the data root, with sha256 and launch-anchor fingerprints; verify before each launch, refresh after game updates, and accept an imported official manifest.
+      Game-file integrity with the official API as the single source of truth: pull the official baseline (version, game_files_md5, per-file download base) from GET /api/game/get_latest, HEAD each candidate to plan repairs (download when official has it, remove when it does not), and do an offline anchor check before launch. Local backup copies are deprecated.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.316Z"
-fingerprint: 8298110f28b898b7625d71afd2d593938ea51fbd0181aa09f5464a58968ef5e0
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:07:57.727Z"
+fingerprint: efad66546aa623ab495d024a14b98b5f133ec06e679ec0615378ca3b323940ec
 source:
   - path: "endfieldmodcontroller/game_original.py"
 apis:
   - protocol: rpc
-    path: "game_original.capture"
+    path: "game_original.fetch_official"
     description:
       zh: >
-          采集/刷新原版基线（拒绝把 proxy 当原版）
+          请求官方 get_latest 并写入 official.json（免鉴权）
           
       en: >
-          Capture or refresh the baseline (refuses proxies)
+          Fetch official get_latest and write official.json (no auth)
+          
+  - protocol: rpc
+    path: "game_original.plan_repair"
+    description:
+      zh: >
+          官方核对：HEAD 比大小出 need_download / need_remove；audit 命中官方大小一致的文件会被过滤掉
+          
+      en: >
+          Official check: HEAD sizes into need_download / need_remove, filtering audit false positives
+          
+  - protocol: rpc
+    path: "game_original.download_official_file"
+    description:
+      zh: >
+          按 file_path/{相对路径} 下载单文件，校验大小后原子替换
+          
+      en: >
+          Download one file via file_path/{rel}, verify size, atomic replace
+          
+  - protocol: rpc
+    path: "game_original.purge_legacy_backup"
+    description:
+      zh: >
+          删除旧的本地备份副本（files/ + manifest.json），保留 official.json
+          
+      en: >
+          Delete legacy local copies (files/ + manifest.json), keeping official.json
           
   - protocol: rpc
     path: "game_original.preflight"
     description:
       zh: >
-          启动前核对：锚点未变不动、更新后刷新、proxy 在位只报不改
+          启动前只读核对：离线比较 game_files md5 与官方基线（不联网、不写盘）
           
       en: >
-          Pre-launch check: no-op, refresh on update, report proxies
+          Read-only pre-launch check: compare game_files md5 with the official baseline (offline)
           
   - protocol: rpc
-    path: "game_original.restore_module"
+    path: "game_original.status"
     description:
       zh: >
-          用可信基线把某个系统模块放回游戏目录
+          设置页/诊断包一眼状态（官方版本、锚点是否一致、是否还有旧副本）
           
       en: >
-          Restore one module from a trusted baseline
+          One-glance status for settings and diagnostics
           
   - protocol: rpc
     path: "game_original.import_official"
     description:
       zh: >
-          导入外部官方清单 JSON（预留接口）
+          导入外部官方清单 JSON（旧接口，保留兼容）
           
       en: >
-          Import an external official manifest
+          Import an external official manifest (legacy, kept for compatibility)
           
 deps:
   - kind: reference
@@ -62,8 +89,10 @@ deps:
     label: {zh: "一次性迁移填注入方式", en: "Migration fills injection mode"}
 ---
 
-游戏原版基线的存放、核对与刷新。
+以官方接口为唯一真源（2026-12-04 起）。
 
-- 目录：`<数据根>\game_original\`（不在依赖清空的清理白名单里）。
-- 判定：原版只由基线 sha256 认定，`proxy` 用内容标记 + 随包 proxy 的 sha256 白名单识别。
-- 官方清单在本地是加密文件（`game_files` / `verify_files`），因此只能当版本锚点；逐文件核对需要导入外部 JSON。
+- 官方基线：`GET https://launcher.hypergryph.com/api/game/get_latest?appcode=6LL0KJuqHBVz33WK&channel=1&sub_channel=1&version=<本地版本>`，响应里的 `pkg.game_files_md5` 是版本锚点、`pkg.file_path` 是单文件下载基址。
+- 单文件下载：`{file_path}/{游戏内相对路径}`，免鉴权、支持 HEAD 与 Range；实测下载内容与本地原版逐字节一致。
+- 候选清单：我们可能覆盖的系统模块（d3dcompiler_47 / vulkan-1 / nvngx_dlss 系列 / sl.*.dll / CefView 两份），外加从 assets 扫到的 dll 名。
+- 双向判定：官方有但本地缺/大小不符 ⇒ 下载；官方没有但本地有（如根目录 vulkan-1.dll）⇒ 移走。
+- 本地备份副本（`files/` + `manifest.json`）已废弃；`preflight` 不再采集/刷新，只做离线锚点比对。

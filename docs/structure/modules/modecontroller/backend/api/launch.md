@@ -6,24 +6,24 @@ tags: [api, launch]
 name: {zh: "启动与预览", en: "Launch & Preview"}
 description:
   zh: >
-      让游戏跑起来的那一整条：中转准备、启动前预览（会加载什么、查到什么风险），以及官方界面 / migoto loader / 游戏本体的启动入口，加上强制关闭与“是否在跑”的探询。
+      让游戏跑起来的那一整条：中转准备、启动前预览（会加载什么、查到什么风险），以及官方界面 / migoto loader / 游戏本体的启动入口，加上强制关闭与「是否在跑」的探询。真正下发启动时记下 monotonic 时刻（api._launch_intent_at），供统一面板的门禁判断「这一趟游戏是不是我们拉起来的」。
       
   en: >
-      Everything that gets the game running: stage-and-prepare, the pre-launch preview payload (what will be staged, what risks were found), and the launch entries for the official GUI, the migoto loader and the game itself, plus force-close and the running-state probes.
+      The whole path that brings the game up: staging, pre-launch preview, and the entry points for the official UI / migoto loader / game itself, plus forced shutdown and running-state probes. A real launch records a monotonic timestamp (api._launch_intent_at) so the overlay gate can tell whether this game run was started by us.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.308Z"
-fingerprint: d041dd45a6f046e3fc2f6bc6ff22b7981f1e48a7ee4b2346e183f7dbd422c9f6
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:09:38.450Z"
+fingerprint: a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3588
-    end_line: 9974
+    line: 3611
+    end_line: 10970
   - path: "endfieldmodcontroller/api.py"
-    line: 4673
-    end_line: 14662
+    line: 4698
+    end_line: 15658
   - path: "endfieldmodcontroller/api.py"
-    line: 6439
-    end_line: 18357
+    line: 6484
+    end_line: 19353
 apis:
   - protocol: rpc
     path: "prepare"

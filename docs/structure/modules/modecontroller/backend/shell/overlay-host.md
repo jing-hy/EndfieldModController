@@ -2,22 +2,22 @@
 uid: 7c41e0a1
 id: modecontroller.backend.shell.overlay-host
 parent: modecontroller.backend.shell
-tags: [panel, overlay, window, hotkey]
+tags: [panel, overlay, window, hotkey, gate]
 name: {zh: "游戏内覆盖层面板", en: "In-Game Overlay Panel"}
 description:
   zh: >
-      统一面板的外部载体：一个透明置顶窗口（frameless / on_top / transparent / focus=False）+ 全局热键，显隐走 Win32，首次显示后把前台还给游戏；同一模块里给覆盖层挂一个精简 js_api（bootstrap / apply_action / reload / status / close），并把多次 F10 合并成一次。两版都用它，不依赖 ReShade。
+      统一面板的外部载体：一个半透明、圆角、不进任务栏的置顶窗口（frameless / on_top / transparent / focus=False；Win32 层用 LWA_ALPHA 压整窗透明度、SetWindowRgn 裁圆角，整块面板都能拖走），全局热键显隐，首次显示后把前台还给游戏。创建有门禁：只有本次从管理器启动、且进程里真注入了 EFMI 的 d3d11.dll 才建窗（evaluate_overlay_gate + injected_in_process）。同一模块给覆盖层挂精简 js_api，并把多次 F10 合并成一次。
       
   en: >
-      The external carrier for the unified panel: a transparent top-most window (frameless / on_top / transparent / focus=False) with a global hotkey, shown and hidden through Win32 while handing the foreground back to the game after the first show. The same module exposes a minimal js_api to that window (bootstrap / apply_action / reload / status / close) and coalesces repeated F10 reloads. Both editions use it; no ReShade involved.
+      The external carrier for the unified panel: a translucent, rounded, top-most window kept out of the taskbar (LWA_ALPHA sets opacity, SetWindowRgn rounds corners; the whole panel drags), a global hotkey, foreground returned after the first show. Creation is gated: only when launched by the manager and EFMI's d3d11.dll is truly injected. Also exposes a minimal js_api (bootstrap / apply_action / reload / status / close) and coalesces F10 reloads.
       
-revision: 866c08825ec9ae9bd57c55fad918d76001f63c6b
-updated_at: "2026-12-03T16:11:49.333Z"
-fingerprint: f1e661013f8307d066242a0ce33c618cc070cb0ac24ba51fd6337392a0ea6a3b
+revision: 6feddeacd9fe34622902ab3a066ae618cd65b153
+updated_at: "2026-12-04T16:09:38.450Z"
+fingerprint: 74a58060f33bcdc143f20481514538bc270fcf7494b83cb059e7beac38b0ccd2
 source:
   - path: "endfieldmodcontroller/overlay_host.py"
-    line: 678
-    end_line: 1774
+    line: 870
+    end_line: 2158
   - path: "endfieldmodcontroller/overlay_api.py"
     line: 317
     end_line: 932
