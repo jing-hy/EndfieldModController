@@ -2,7 +2,8 @@
 """构建流程的唯一入口：静态检查 → 构建最新版 → 带版本号副本 → 伪旧版 → 归置旧版 → 同步测试目录。
 
 用法：
-    python scripts/build_release.py                  # 正常构建（推荐）
+    python scripts/build_release.py                  # 测试构建（推荐）：自动把版本号推进到 <最新 Release+1>-beta.<N>
+    python scripts/build_release.py --release         # 发版构建：版本号必须是正式号（不带 beta），否则中止
     python scripts/build_release.py --with-tests     # 构建前顺便跑全量测试（内部走 run_tests.py）
     python scripts/build_release.py --skip-checks    # 跳过静态检查（只在明确知道原因时用）
     python scripts/build_release.py --skip-addon     # 不重编 ReShade 面板（沿用上次产物）
@@ -63,7 +64,11 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from release_version import report as report_version_rule  # noqa: E402
+from release_version import (  # noqa: E402
+    release_ready_version,
+    report as report_version_rule,
+    test_version as compute_test_version,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 DIST = ROOT / "dist"
@@ -123,6 +128,54 @@ def read_version() -> str:
     if not match:
         raise SystemExit("!! version.py 里找不到 __version__")
     return match.group(1)
+
+
+def write_version(new_version: str) -> None:
+    """把 version.py 里的 `__version__` 改成 new_version（只动那一行，写完回读）。"""
+    text = VERSION_PY.read_text(encoding="utf-8")
+    updated, count = re.subn(r'__version__ = "[^"]+"', f'__version__ = "{new_version}"', text, count=1)
+    if count != 1:
+        raise SystemExit("!! version.py 里找不到 __version__，无法写入测试版本号")
+    VERSION_PY.write_text(updated, encoding="utf-8", newline="\n")
+    back = read_version()
+    if back != new_version:
+        raise SystemExit(f"!! 版本号写回异常：期望 {new_version}，实际 {back}")
+
+
+def apply_test_version(version: str) -> str:
+    """测试构建：把版本号推进到 `<最新 Release + 1>-beta.<序号>`（序号自动计数）。
+
+    2026-12-05 用户：「test 用比最新多一，然后 beta.几，具体 beta 几由构建脚本自动计数」。
+    计数基准是 version.py 里已有的 beta 序号（同一 base 就 +1），所以源码、产物、
+    远端 main 三者看到的是同一个测试版本号；发版构建走 `--release`，不经过这里。
+    """
+    latest = latest_release_version()
+    target = compute_test_version(latest, version)
+    if not target:
+        print(f"[版本号] 推不出测试版本号（latest={latest!r}，本地={version}）—— 沿用 {version}",
+              flush=True)
+        return version
+    if target == version:
+        print(f"[版本号] 测试构建沿用 {version}", flush=True)
+        return version
+    write_version(target)
+    print(f"[版本号] 测试构建：{version} → {target}（最新 Release v{latest or '?'} + 1，beta 序号自动计数）",
+          flush=True)
+    return target
+
+
+def require_release_version(version: str) -> str:
+    """`--release`（发版构建）：版本号必须是正式号，否则中止 —— 带 beta 的发版 exe 会让
+    用户自更新无限提示（v1.0.19 的事故）。"""
+    ready = release_ready_version(version)
+    if not ready:
+        raise SystemExit(
+            f"!! --release 要求正式版本号，但当前是 {version!r}。"
+            "\n   发版顺序：① 先把 version.py / README 收成正式号（去掉 -beta.N）；"
+            "② 再跑 python scripts/build_release.py --release。"
+            "\n   日常测试构建**不要**加 --release —— 脚本会自动给 <最新 Release+1>-beta.<N>。"
+        )
+    return ready
 
 
 def parse_editions(args: list[str]) -> list[str]:
@@ -633,6 +686,12 @@ def main() -> int:
     _fix_console()
     args = sys.argv[1:]
     version = read_version()
+    # 版本号口径（2026-12-05 用户）：日常测试构建自动写 `<最新 Release + 1>-beta.<N>`；
+    # 发版构建（--release）必须已经是正式号 —— 带 beta 的 exe 会让用户自更新无限提示。
+    if "--release" in args:
+        version = require_release_version(version)
+    else:
+        version = apply_test_version(version)
     editions = parse_editions(args)
     print(f"== 构建 EndfieldModController {version}（{' + '.join(edition_label(e) for e in editions)}） ==",
           flush=True)

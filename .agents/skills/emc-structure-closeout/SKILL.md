@@ -87,7 +87,7 @@ python scripts\sync_structure.py              # 把产物同步回仓库 docs\st
 
 ```powershell
 cd D:\zmdmod\modecontroller
-python scripts\build_release.py --no-push     # 静态检查 + 构建 + 同步 modtest（+ 带版本号副本）
+python scripts\build_release.py --no-push     # 自动 beta.N + 静态检查 + 构建 + 同步 modtest（发版才加 --release）
 ```
 - **默认会推 main**；用户没让推就加 `--no-push`。
 - 它**只把 exe 同步进 `..\modtest\`**（其余文件一概不动），并核对 sha256。
@@ -126,6 +126,9 @@ python scripts\build_release.py --no-push     # 静态检查 + 构建 + 同步 m
 
 - 版本号**三处必须一致**：`endfieldmodcontroller\version.py` + `README.md` + `docs\README.detailed.md`
   （`build_release.py` 第 0 步会校验，不一致直接 exit 1）。
+- **平常构建不要手改版本号**：`build_release.py` 会自动写成 `<最新 Release+1>-beta.<N>`（N 自动计数）。
+  测试构建的 `-beta.N` **不写进 README**；**发版**时把 `version.py` 收成正式号，构建用 `--release`
+  （脚本会拒收带 beta 的发版构建 —— 自称 beta 的 exe 会让用户自更新无限提示）。
 - `RELEASE_NOTES.md` 只在**准备发版**时更新。
 - **未经用户明确同意不要发 Release**；推 main ≠ 发版。
 - 内置组件版本表 `endfieldmodcontroller\component_versions.json` 要随发版同步；

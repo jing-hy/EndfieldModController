@@ -38,7 +38,7 @@ whenToUse: 用户要发布重大信息（封禁风波、版本缺陷、风险提
 | `full` | 只发完整版（ReShade / DLSS5 / 第一人称这类 Lite 没有的功能） |
 | `lite` | 只发轻量版 |
 
-版本区间（比对的是本地 `endfieldmodcontroller/version.py` 的 `__version__`，beta 语义走全项目同一套 `version.parse_version`）：
+版本区间（比对的是本地 `endfieldmodcontroller/version.py` 的 `__version__`，beta 语义走全项目同一套 `version.parse_version`；测试构建的号形如 `1.7.4-beta.2`，`1.7.4 > 1.7.4-beta.2 > 1.7.3`）：
 
 | 写法 | 谁能收到 |
 | --- | --- |

@@ -59,11 +59,18 @@ python -m pytest tests -q
 ### 2. 版本号（只跟「最新 Release」比）
 
 * 规则：**本地 = 最新 Release + 1**；**只推了源码、没发 Release 时，版本号不用改**（这是软约束，可豁免但要说明）。
+* **测试构建由脚本自动取号**（2026-12-05 用户：「test 用比最新多一，然后 beta.几，具体 beta 几由构建脚本自动计数」）：
+  `scripts/build_release.py` 默认把 `version.py` 写成 `<最新 Release + 1>-beta.<N>` —— N 按现有 beta 序号自动 +1
+  （同一 base 递增；发了新 Release 就从 1 重新数），源码 / 产物 / 远端 main 三者拿到同一个测试版本号。
+* **排序语义**（全项目只用 `version.parse_version`，比较键里带 beta 序号）：
+  `1.7.4-beta.2 > 1.7.4-beta.1 > 1.7.3`，且 `1.7.4 > 1.7.4-beta.9` —— 装 beta 的用户不会被线上旧正式版"降级"，
+  正式版一发出来就提示更新。**自更新只认 GitHub 的 `releases/latest`（不含预发布）**，永远不会自动装 beta。
 * **两份 README 只写"已经发出去"的版本**（用户 2026-11-07：「为什么现在 github 上的 readme 会写
   1.4.11-beta 是最新版，都没推上去为什么要改」）：
-  * **未发版**（`version.py` 是 `X-beta`）⇒ `README.md` 与 `docs/README.detailed.md` **停在最新 Release 的号**；
+  * **未发版**（`version.py` 是 `X-beta.N`）⇒ `README.md` 与 `docs/README.detailed.md` **停在最新 Release 的号**；
   * **真正发版** ⇒ `version.py` 收成正式号，同时把这两处改成同一个正式号（三处一致）。
   * `scripts/build_release.py` 第 0 步按这条校验（不再要求把 beta 号写进 README），不一致直接 exit 1，别绕。
+* **发版构建必须加 `--release`**：版本号不是正式号时脚本直接中止 —— 带 beta 的 exe 发出去会让用户自更新无限提示（v1.0.19 的事故）。
 * 可以先跑 `python scripts/release_version.py` 看当前该怎么定号。
 
 ### 3. 结构树（normify）—— 改了源码就要刷新
@@ -125,7 +132,8 @@ exe 有两种形态，**同一份源码**，由构建参数决定。Lite 运行�
 两版**共用数据根**，可放在同一目录里互换（配置、Mod 库、备份、下载记录都保留）。
 
 ```powershell
-python scripts\build_release.py                    # 完整版（默认，行为与以前一样）
+python scripts\build_release.py                    # 测试构建：自动把版本号推进到 <最新 Release+1>-beta.<N>
+python scripts\build_release.py --release          # 发版构建：版本号必须是正式号（否则中止）
 python scripts\build_release.py --edition lite     # 轻量版
 python scripts\build_release.py --all-editions     # 两个一起构建
 ```
@@ -153,8 +161,9 @@ python -m pytest tests -q
 #    忘了就会看到 "Everything up-to-date" 白跑一趟）
 git add -A && git commit -m "…"
 
-# ③ 构建（会校验 version.py 与两份 README 一致；产出 dist/ + 同步 modtest）
-python scripts/build_release.py
+# ③ 构建（测试构建自动取 <最新 Release+1>-beta.N；**发版前**先把 version.py/README 收成正式号，
+#    再用 --release 构建 —— 脚本会拒收带 beta 的发版构建）
+python scripts/build_release.py --release
 
 # ④ 备齐 Release 附件并打印上传指引
 python scripts/prepare_release.py

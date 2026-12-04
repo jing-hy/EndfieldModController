@@ -9,14 +9,20 @@ GitHub 上只推了源码（main 更新）但没发 Release 时，版本号不�
 
 **2026-10-04 用户新增（原话）**：「在正式推版本之前，都采用比 release 多一，但是加 -beta，
 检测到 github 正式版要跳更新，比如 1.0.9 比 1.0.9-beta 新」+「推 release 的都不带 beta」。落地：
-  * **未发版**：本地版本 = 「最新 Release + 1」+ **`-beta`**（Release 是 `1.0.9` ⇒ 本地 `1.0.10-beta`）；
+  * **未发版**：本地版本 = 「最新 Release + 1」+ **`-beta.<序号>`**（Release 是 `1.0.9` ⇒ 本地 `1.0.10-beta.1`，
+    每构建一次序号 +1：`-beta.1` → `-beta.2` …；**序号由 `scripts/build_release.py` 自动计数并写回**，
+    2026-12-05 用户：「test 用比最新多一，然后 beta.几，具体 beta 几由构建脚本自动计数」）；
     ⚠️ 但**两份 README 不写这个 beta 号**（用户 2026-11-07：「都没推上去为什么要改」）——
     未发版时 README 停在**最新 Release 的号**，等发版再一起收成正式号；`build_release.py` 按这条校验。
-  * **同号时正式版更新**：`1.0.9` **比** `1.0.9-beta` 新（beta 是预发布语义，与 PEP 440 一致）
-    ⇒ 用户手上装着 `1.0.9-beta` 时，一旦 `1.0.9` 正式发布，更新检测**必须**提示可更新；
+  * **同号时正式版更新**：`1.0.9` **比** `1.0.9-beta.9` 新（beta 是预发布语义，与 PEP 440 一致）
+    ⇒ 用户手上装着 `1.0.9-beta.9` 时，一旦 `1.0.9` 正式发布，更新检测**必须**提示可更新；
+    同号 beta 之间按序号排：`1.0.9-beta.2` > `1.0.9-beta.1`；
   * **发 Release 时去掉 beta**：tag 与正文都是 `1.0.10`（`strip_prerelease` 负责这一步）。
+  * **自更新只认 GitHub 的 `releases/latest`**（API 与网页两条路线都会跳过预发布）
+    ⇒ 程序永远不会自动下载 beta；`github.releases_list(include_prerelease=True)` 只服务于
+    Poser 这类"只发预发布"的上游，EMC 自己的检查更新与自更新都不走它。
 
-`1.0.9` 与 `1.0.10-beta` 谁新？**后者**（数字大）；`1.0.9` 与 `1.0.9-beta` 谁新？**前者**。
+`1.0.9` 与 `1.0.10-beta.1` 谁新？**后者**（数字大）；`1.0.9` 与 `1.0.9-beta.1` 谁新？**前者**。
 两种情形都由 `parse_version` 一套口径回答，别再各处自己用正则抠数字 —— 全项目
 一共出现过 5 份同款实现（`updates` / `selfupdate` / `github` / `alerts` / `dlss5_fetcher`），
 加一维语义时漏掉任何一处都会变成"更新检测时灵时不灵"。
@@ -26,7 +32,7 @@ from __future__ import annotations
 import re
 
 APP_NAME = "EndfieldModController"
-__version__ = "1.7.3"
+__version__ = "1.7.4-beta.2"
 
 # 自我更新与"检查更新"指向的仓库
 REPO = "jing-hy/EndfieldModController"
@@ -40,6 +46,14 @@ WINDOW_TITLE = f"{APP_NAME} v{__version__}"
 
 # 预发布后缀（`-beta` / `-rc.1` / `+build` 都算预发布）
 _PRERELEASE = re.compile(r"[-+]")
+# beta 序号（`-beta.3` / `-beta3` / `-beta_3` 都认）
+_BETA_INDEX = re.compile(r"beta[._-]?(\d+)", re.IGNORECASE)
+
+
+def beta_index(value: str) -> int:
+    """`1.7.4-beta.3` → 3；没写序号（`1.7.4-beta`）算 0。"""
+    match = _BETA_INDEX.search(str(value or ""))
+    return int(match.group(1)) if match else 0
 
 
 def strip_prerelease(value: str) -> str:
@@ -55,12 +69,13 @@ def strip_prerelease(value: str) -> str:
 def parse_version(value: str) -> tuple[int, ...]:
     """把版本串解析成**可比较的元组**，把"是不是预发布"编码进最后一维。
 
-    比较键 = `(数字…, 1 或 0)`，**正式版 1 / 预发布 0**：
-      * `1.0.10-beta` → `(1, 0, 10, 0)`
-      * `1.0.10`      → `(1, 0, 10, 1)`
-      * `1.0.9`       → `(1, 0, 9, 1)`
-    ⇒ `1.0.10-beta > 1.0.9`（数字大）且 `1.0.9 > 1.0.9-beta`（同号时正式版更新），
-      两条正是用户要的语义。
+    比较键 = `(数字…, 正式位, beta 序号)`，**正式版 1 / 预发布 0**：
+      * `1.0.10-beta.1` → `(1, 0, 10, 0, 1)`
+      * `1.0.10-beta.3` → `(1, 0, 10, 0, 3)`
+      * `1.0.10`        → `(1, 0, 10, 1, 0)`
+      * `1.0.9`         → `(1, 0, 9, 1, 0)`
+    ⇒ `1.0.10-beta.1 > 1.0.9`（数字大）、`1.0.10-beta.2 > 1.0.10-beta.1`（序号大）、
+      `1.0.10 > 1.0.10-beta.9`（同号时正式版更新）—— 三条正是用户要的语义。
     """
     text = str(value or "").strip().lstrip("vV")
     prerelease = bool(_PRERELEASE.search(text))
@@ -70,7 +85,9 @@ def parse_version(value: str) -> tuple[int, ...]:
         #    `alerts.version_applies` 等地方就是靠"取不出数字"来判"未知版本 ⇒ 不挡"，
         #    返回 `(0, 0)` 会让那个判据失效（2026-10-04 实测：1 个既有测试因此变红）。
         return (0,)
-    return numbers + ((0,) if prerelease else (1,))
+    if not prerelease:
+        return numbers + (1, 0)
+    return numbers + (0, beta_index(text))
 
 
 def is_newer(candidate: str, current: str) -> bool:

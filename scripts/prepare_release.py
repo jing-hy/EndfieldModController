@@ -146,7 +146,8 @@ def _report_hard_failure(edition: str) -> None:
     exe_name = EDITIONS[edition][0]
     print(f"!! **发版闸拦下**：{exe_name} 不是这一版要发的正式号。", flush=True)
     print("   exe 会自称 beta ⇒ 用户装上后自更新会无限提示（v1.0.19 出过这个事故）。", flush=True)
-    print("   正确顺序：① 把版本号收成正式号（去掉 -beta）→ ② build_release.py 重建"
+    print("   正确顺序：① 把 version.py / README 收成正式号（去掉 -beta.N）"
+          " → ② `python scripts/build_release.py --release` 重建"
           " → ③ 再跑本脚本。", flush=True)
 
 
@@ -172,7 +173,7 @@ def main() -> int:
         print("!! 先完成构建：", flush=True)
         for item in problems:
             print(f"   - {item}", flush=True)
-        print("\n   请先运行：python scripts/build_release.py", flush=True)
+        print("\n   请先运行：python scripts/build_release.py --release", flush=True)
         return 1
 
     target = _release_version(version)
@@ -202,7 +203,7 @@ def main() -> int:
             print(f"[发版闸] ⚠ Lite 版没通过：{lite_message}", flush=True)
             print("         ⇒ 这一次**不要上传 Lite 版**（下面的上传命令里也不会带它）："
                   "它同样会因自称 beta 而自更新无限提示。", flush=True)
-            print("         修法：版本号收成正式号后 `python scripts/build_release.py --edition lite`"
+            print("         修法：版本号收成正式号后 `python scripts/build_release.py --release --edition lite`"
                   " 重建，再跑本脚本。", flush=True)
 
     if "lite" in wanted and not lite_ok:

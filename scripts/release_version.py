@@ -83,6 +83,44 @@ def next_version(version: str) -> str:
     return f"{major}.{minor}.{patch + 1}"
 
 
+def beta_index(value: str) -> int:
+    """`1.7.4-beta.3` → 3；没有序号（`1.7.4-beta`）返回 0。"""
+    match = re.search(r"beta[._-]?(\d+)", str(value or ""), re.IGNORECASE)
+    return int(match.group(1)) if match else 0
+
+
+def test_version(latest: str, current: str) -> str:
+    """测试构建要写的版本号：`<最新 Release + 1>-beta.<序号>`。
+
+    2026-12-05 用户：「test 用比最新多一，然后 beta.几，具体 beta 几由构建脚本自动计数」。
+    序号基准就是 `current` 里已经有的 beta 序号 —— 同一 base 就 +1，换 base（发了新 Release）
+    就从 1 重新开始。`latest` 传空（离线 / 本地没 tag）时：当前是 beta 就沿用它的 base 继续计数，
+    当前是正式号就按「当前号 + 1」起步 —— 离线构建也要能出测试版，且计数不停。
+    """
+    current_base = _strip_prerelease(current)
+    base = next_version(latest) if latest else ""
+    if not base:
+        base = current_base if beta_index(current) else next_version(current_base)
+    if not re.fullmatch(r"\d+\.\d+\.\d+", str(base or "")):
+        return ""
+    index = 1
+    if current_base == base:
+        index = beta_index(current) + 1
+    return f"{base}-beta.{index}"
+
+
+def release_ready_version(version: str) -> str:
+    """发版构建（`build_release.py --release`）要求的版本号：必须**不带**预发布后缀。
+
+    带 beta 的发版 exe 会让用户自更新无限提示（v1.0.19 的事故），所以这里直接把
+    不合规的值挡回去（返回空串，调用方报错退出）。
+    """
+    text = str(version or "").strip()
+    if not text or re.search(r"[-+]", text):
+        return ""
+    return text
+
+
 def _commits_since(tag: str) -> int:
     """`<tag>..HEAD` 之间有多少个提交（查不到 tag / 不在 git 仓库里 → 0）。
 
@@ -117,7 +155,7 @@ def check(local: str | None = None) -> dict[str, object]:
         return {
             "ok": None, "kind": "unknown", "local": local, "latest": "",
             "message": "查不到 GitHub 最新 Release（网络不通或 gh 未登录）—— 规则不变："
-                       "本地应保持在「最新 Release + 1」（未发版时写成 `<那个号>-beta`）；"
+                       "本地应保持在「最新 Release + 1」（未发版时写成 `<那个号>-beta.N`，序号由构建脚本计数）；"
                        "只推了源码没发 Release 时不动号",
         }
     if local_base == latest:
@@ -143,13 +181,13 @@ def check(local: str | None = None) -> dict[str, object]:
         return {
             "ok": True, "kind": "ahead-one", "local": local, "latest": latest,
             "message": f"本地 {local} = 最新 Release v{latest} + 1　✅ 符合规则"
-                       f"（未发版时应写作 {next_version(latest)}-beta；"
+                       f"（未发版时应写作 {next_version(latest)}-beta.N；"
                        f"main 上就算又推了源码没发 Release，这个号也不用动）",
         }
     return {
         "ok": False, "kind": "off", "local": local, "latest": latest,
         "message": f"本地 {local} 不是「最新 Release v{latest} + 1」"
-                   f"（应为 {next_version(latest)}，未发版时写成 {next_version(latest)}-beta）"
+                   f"（应为 {next_version(latest)}，未发版时写成 {next_version(latest)}-beta.N）"
                    f" —— 检查是不是凭空吃掉了版本号，或者忘了先发 Release",
     }
 
