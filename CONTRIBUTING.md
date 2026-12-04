@@ -54,7 +54,7 @@ python -m pytest tests -q
     （Vue 对未解析标签是**静默**跳过：页面空白 + `ref` 拿到 DOM 元素，调方法直接 TypeError）；
   * `tests/test_frontend_menu_actions.py` —— 模板里传的动作名必须在处理函数里有对应分支、`catch` 不许空吞；
   * `tests/test_undefined_names.py` —— 整包禁 `undefined name`（pyflakes）；
-  * `tests/test_memory_log.py` / `test_single_instance.py` / `test_injection_switches.py`。
+  * `tests/test_single_instance.py` / `test_injection_switches.py`。
 
 ### 2. 版本号（只跟「最新 Release」比）
 

@@ -11,8 +11,8 @@ description:
   en: >
       Read the machine's own kernel-level events from the System log — bugchecks (1001), unexpected shutdowns (Kernel-Power 41 / EventLog 6008), WHEA hardware errors and who initiated a shutdown (User32 1074) — rendered as a diagnostic-report section with a timeline. Previously only the Application log was read, so nothing from the System side was ever captured.
       
-revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
-updated_at: "2026-12-04T17:00:58.141Z"
+revision: d7a2fdc968393f67e34409fb13eee54b1bda3cdc
+updated_at: "2026-12-04T17:08:26.754Z"
 fingerprint: 9e43317f51b0c3362ad6458e8ed0a4b360518ae232ac45943eb2fb04fde2d757
 source:
   - path: "endfieldmodcontroller/kernel_instability.py"

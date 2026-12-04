@@ -11,8 +11,8 @@ description:
   en: >
       Tests for the library layer: folder layout scanning, ini parsing, character matching and aliases, assist-mod detection, the "looks like a dependency" rule, pruning entries whose files vanished, and the guard that refuses to touch the library itself.
       
-revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
-updated_at: "2026-12-04T17:00:58.156Z"
+revision: d7a2fdc968393f67e34409fb13eee54b1bda3cdc
+updated_at: "2026-12-04T17:08:26.769Z"
 fingerprint: 8854c84be2426cd3b0886b4b59d014db9de27320dc7c6b83fecd569a4e7ff6c0
 source:
   - path: "tests/test_core.py"

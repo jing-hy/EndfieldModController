@@ -1403,7 +1403,7 @@ useLogAutoScroll(probeBox, () => probeText);
             {{ t("版本") }} {{ debugInfo ? debugInfo.version : "—" }} · {{ debugInfo ? debugInfo.edition_label : "—" }}
           </div>
           <div class="text-xs leading-6 pt-1" style="color: var(--text-muted)">
-            {{ t("《明日方舟：终末地》Mod 管理器：编排 XXMI / EFMI / ReShade 等组件，负责 Mod 导入、同角色互斥、启动自检与故障排查。完整版含 DLSS5 / 第一人称 / 统一面板；轻量版不含 ReShade 链路，其余功能一致。") }}
+            {{ t("《明日方舟：终末地》Mod 管理器：编排 XXMI / EFMI / ReShade 等组件，负责 Mod 导入、同角色互斥、启动自检与故障排查。完整版含 DLSS5 / 第一人称；轻量版不含 ReShade 链路，其余功能一致（统一面板两版都有）。") }}
           </div>
         </div>
         <div class="flex flex-wrap gap-2 mt-3">

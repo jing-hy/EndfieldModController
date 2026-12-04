@@ -357,7 +357,7 @@ export default {
   "打开程序目录": "Open program folder",
   "立即清理运行日志": "Clean run logs now",
   "终末地 Mod 管理器": "Endfield Mod Manager",
-  "《明日方舟：终末地》Mod 管理器：编排 XXMI / EFMI / ReShade 等组件，负责 Mod 导入、同角色互斥、启动自检与故障排查。完整版含 DLSS5 / 第一人称 / 统一面板；轻量版不含 ReShade 链路，其余功能一致。": "Arknights: Endfield mod manager: orchestrates XXMI / EFMI / ReShade and other components, and handles mod import, same-character exclusivity, launch self-checks and troubleshooting. Universal adds DLSS5 / first-person / the unified panel; the Lite edition has no ReShade chain and is otherwise identical.",
+  "《明日方舟：终末地》Mod 管理器：编排 XXMI / EFMI / ReShade 等组件，负责 Mod 导入、同角色互斥、启动自检与故障排查。完整版含 DLSS5 / 第一人称；轻量版不含 ReShade 链路，其余功能一致（统一面板两版都有）。": "Arknights: Endfield mod manager: orchestrates XXMI / EFMI / ReShade and other components, and handles mod import, same-character exclusivity, launch self-checks and troubleshooting. Universal adds DLSS5 / first-person / the unified panel; the Lite edition has no ReShade chain and is otherwise identical.",
   "项目主页": "Project home",
   "问题反馈": "Report an issue",
   "本程序：": "This program: ",

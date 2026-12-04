@@ -40,5 +40,4 @@
 | 路径 | 由谁生成 |
 | --- | --- |
 | [`structure/`](structure/) | `scripts/sync_structure.py`（`push.py` 自动调用）—— normify 结构树整份镜像 |
-| [`AI-记忆日志.md`](AI-记忆日志.md) | `scripts/memory_log.py`（`push.py` 自动调用）—— 记忆库导出的开发日志 |
 | `social-preview.png` | 仓库社交预览图（在 GitHub 仓库设置里引用，请勿随意替换尺寸） |

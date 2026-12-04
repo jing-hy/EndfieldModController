@@ -44,7 +44,7 @@
 | 要改一个函数 / 接口 / 字段 / 导出名 | 先把**这个改动必须到达的每个位置**列出来（调用方 / 测试 / fixture / 配置 / 导出），再谈最小做法。改签名、返回值或行为必须逐个 `grep` 调用方 —— **"最短的 diff"只有在知道该动哪些地方之后才算短** |
 | 要交一份排查 / 审查**报告**（不改代码） | 按 **必须修 / 应该修 / 可选** 三组、**跨组连续编号**，每条四段：**这是什么 / 问题在哪 / 怎么修 / 不做会怎样**（格式见 §二④ 末尾） |
 | 缺截图 / 日志 / 复现步骤却要你直接改 | 按已有信息写初稿，把不确定处标成 `【待补：…】` 并列清还缺什么；**不许编造日志内容、路径、行号、数值** |
-| 改 ReShade 面板遥控（`MC_Panel<n>`） | 这是**双端契约**：`core.inject_panel_lists`（生成指令）↔ `reshade_addon/src/*.cpp`（按键与解析）。改动作号或协议键要**两边一起改**，并跑 `panel:hotkey_conflicts` 自检（协议键不许占用键盘上存在的键） |
+| 改 `MC_Panel<n>` 遥控指令 | `core.inject_panel_lists`（生成指令）↔ `reshade_addon/src/*.cpp`（按键与解析）是双端契约；改动作号或协议键要**两边一起改**，并跑 `panel:hotkey_conflicts` 自检。⚠️ 统一面板已迁到**外部覆盖层**（`overlay_host.py` + `panel_model.py`），MC_Panel 现在只服务于遗留的 ReShade addon 面板 —— 改统一面板的行为别来这里 |
 | 验证用的临时脚本 / 临时文件 | 放 `_tmp/`（已 gitignore），做完删掉；**根目录不留临时文件** |
 | 要判断「实例在不在跑」/ 想替换 exe / 想清理数据根 | 跑 `python scripts\who_is_running.py`（**四条证据**：可见窗口 / 同名进程 / `.mc.lock` 的 PID 指纹 / exe 能否独占打开）。**不要只看进程名** —— 源码方式启动时进程是 `pythonw.exe`，按名字查会判成「没在跑」 |
 
@@ -108,7 +108,7 @@
 
 ```bash
 python scripts/run_tests.py --changed     # 日常：改完就跑这一条（几十秒）
-python scripts/run_tests.py tests --serial  # 只在发版/交付前跑一次（实测 1604 passed / 约 5 分钟）
+python scripts/run_tests.py tests --serial  # 只在发版/交付前跑一次（实测 1800+ passed / 约 2~3 分钟）
 ```
 
 - **全部在本机跑，不要指望 CI**（2026-11-07 用户取消了 Actions 的 run，并要求「所有写了相关的流程全部改掉，都用本地的」）：`.github/workflows/ci.yml` 现在**只在手动触发时**运行，push / PR 不会起 run —— 也就是说「推上去等 CI」那条路已经不存在了。
