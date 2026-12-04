@@ -512,115 +512,95 @@ def _anchors_equal(left: dict[str, Any], right: dict[str, Any]) -> bool:
 
 
 def status(config: AppConfig) -> dict[str, Any]:
-    """给 UI / 诊断包看的一眼状态。"""
+    """给 UI / 诊断包看的一眼状态（2026-12-04：只看**官方基线**，不再有本地副本）。"""
     game = game_dir(config)
-    manifest = read_manifest(config)
     official = read_official(config)
+    current = anchors(game)
+    expected = str((official or {}).get("anchors", {}).get("game_files_md5")
+                   or (official or {}).get("game_files_md5") or "").lower()
+    local_md5 = str((current.get("game_files") or {}).get("md5") or "").lower()
+    match = bool(expected and local_md5 and expected == local_md5)
+    version = str((official or {}).get("version") or "")
     result: dict[str, Any] = {
         "ok": True,
         "base_dir": str(base_dir(config)),
         "game_dir": str(game) if game else "",
-        "has_baseline": bool(manifest),
-        "captured_at": int((manifest or {}).get("captured_at") or 0),
-        "anchors": (manifest or {}).get("anchors") or {},
-        "current_anchors": anchors(game),
+        # 兼容旧字段名（前端 / 诊断包还在读 has_baseline）
+        "has_baseline": bool(official),
+        "has_official": bool(official),
+        "official_version": version,
+        "official_game_files_md5": expected,
+        "local_game_files_md5": local_md5,
+        "anchors_match": match,
+        "captured_at": int((official or {}).get("captured_at") or 0),
+        "anchors": current,
+        "current_anchors": current,
         "official": {
             "present": bool(official),
             "source": (official or {}).get("source") or "none",
+            "version": version,
             "files": len((official or {}).get("files") or []),
+            "file_path": str((official or {}).get("file_path") or ""),
         },
+        "legacy_backup": files_dir(config).is_dir(),
         "files": [],
         "bytes": 0,
     }
-    total = 0
-    for entry in (manifest or {}).get("files") or []:
-        path = files_dir(config) / str(entry.get("relative") or "")
-        try:
-            total += path.stat().st_size
-        except OSError:
-            pass
-        item = {"relative": entry.get("relative"), "size": int(entry.get("size") or 0),
-                "sha256": entry.get("sha256") or "", "mtime": entry.get("mtime") or 0,
-                "backup_exists": path.is_file()}
-        if game is not None and entry.get("relative"):
-            item.update(_classify(config, game, entry, official))
-        result["files"].append(item)
-    result["bytes"] = total
-    if not manifest:
-        result["message"] = "还没有原版基线（点「备份游戏原版系统模块」）"
-    elif any(item.get("status") == "proxy" for item in result["files"]):
-        result["message"] = "游戏目录里的系统模块现在是 loader proxy，不是原版"
-    elif any(item.get("status") == "different" for item in result["files"]):
-        result["message"] = "游戏目录里的文件与基线不一致"
+    if not official:
+        result["message"] = "还没有官方基线（点「获取官方基线」）"
+    elif not local_md5:
+        result["message"] = "读不到 game_files（游戏目录对吗？）"
+    elif match:
+        result["message"] = "与官方基线一致（版本 %s）" % (version or "?")
     else:
-        result["message"] = "基线与游戏目录一致"
+        result["message"] = "版本锚点与官方不一致（游戏更新过或被改过）"
     return result
 
 
 def preflight(config: AppConfig, *, log: Log = None) -> dict[str, Any]:
-    """一键启动前的核对（**只报与刷新基线，不改游戏目录里的任何文件**）。
+    """一键启动前的核对（**只读、绝不联网、不写任何文件**）。
 
-    判定表（与计划书 §4.C 一致）：
+    2026-12-04 改（用户拍板「不必从游戏里面搬了，直接去掉备份文件夹」）：
+    不再采集/刷新本地文件副本，只回答一个问题 —— **游戏目录的版本锚点
+    （`game_files` 的 md5）跟官方基线对不对得上**。
+
+    判定表：
       * 没有游戏目录 → `no_game_dir`
-      * 没有基线 + 当前不是 proxy → 采集（`captured`）
-      * 没有基线 + 当前是 proxy → `no_trusted_baseline`（不采集）
-      * 有基线 + 任一受管文件是 proxy → `hijacked`（**不刷新**）
-      * 有基线 + 锚点变了 + 无 proxy → 刷新（`refreshed`）
-      * 有基线 + 锚点没变 + 某文件与基线不同 → `modified`（不刷新，避免把用户改动收编）
-      * 其它 → `ok`
+      * 没有官方基线 → `official_unknown`（不阻断启动；提示去设置页「获取官方基线」）
+      * 锚点一致 → `ok`
+      * 锚点不一致 → `anchor_mismatch`（游戏更新过或被改；需要重新获取官方基线再核对）
+      * 缺 md5 → `anchor_unknown`
     """
     game = game_dir(config)
     if game is None:
         return {"ok": False, "state": "no_game_dir", "message": "没有找到游戏目录", "files": []}
 
-    official = read_official(config)
-    manifest = read_manifest(config)
     current = anchors(game)
-
-    if manifest is None:
-        proxy_hits = [name for name in managed_modules(config)
-                      if looks_like_our_proxy(config, game / name)]
-        if proxy_hits:
-            message = ("游戏目录里的 " + "、".join(proxy_hits) + " 是 loader proxy，"
-                       "没有可信的原版基线可采。先把它们换回游戏自带那份"
-                       "（官方启动器的「校验 / 修复游戏文件」），再备份基线。")
-            _log(log, "WARN " + message)
-            return {"ok": False, "state": "no_trusted_baseline", "message": message,
-                    "files": [], "anchors": current}
-        captured = capture(config, reason="first_run", log=log)
-        captured["anchors"] = current
-        return captured
-
-    files = [_classify(config, game, entry, official) for entry in manifest.get("files") or []]
-    proxy_hits = [item["relative"] for item in files if item.get("status") == "proxy"]
-    if proxy_hits:
-        message = ("游戏目录里的 " + "、".join(proxy_hits) + " 现在是 loader proxy（不是原版）。"
-                   "原版可能已经被覆盖：不要点「还原游戏本体」，先用官方启动器的"
-                   "「校验 / 修复游戏文件」把这两份换回来，再点「备份游戏原版系统模块」。")
+    official = read_official(config)
+    if not official:
+        message = "还没有官方基线 —— 设置页点「获取官方基线」后才知道游戏文件是不是原版"
         _log(log, "WARN " + message)
-        return {"ok": False, "state": "hijacked", "message": message,
-                "files": files, "anchors": current}
+        return {"ok": True, "state": "official_unknown", "message": message,
+                "files": [], "anchors": current}
 
-    if _anchors_equal((manifest.get("anchors") or {}), current):
-        if any(item.get("status") == "different" for item in files):
-            message = "游戏目录里的系统模块与基线不一致（锚点未变，可能是手工改过）——基线保持不动"
-            _log(log, "WARN " + message)
-            return {"ok": False, "state": "modified", "message": message,
-                    "files": files, "anchors": current}
-        return {"ok": True, "state": "ok", "message": "原版基线与游戏目录一致",
-                "files": files, "anchors": current}
-
-    # 锚点变了 ⇒ 游戏更新过 ⇒ 用当前文件刷新基线（此时已确认没有 proxy）
-    refreshed = capture(config, reason="game_update", log=log)
-    refreshed["previous_anchors"] = manifest.get("anchors") or {}
-    refreshed["anchors"] = current
-    if refreshed.get("ok"):
-        refreshed["state"] = "refreshed"
-        refreshed["message"] = "游戏更新过 —— 已用当前文件刷新原版基线"
-        _log(log, "原版基线：检测到游戏更新，已刷新基线")
-    else:
-        refreshed["state"] = "refresh_failed"
-    return refreshed
+    expected = str((official.get("anchors") or {}).get("game_files_md5")
+                   or official.get("game_files_md5") or "").lower()
+    local_md5 = str((current.get("game_files") or {}).get("md5") or "").lower()
+    version = str(official.get("version") or "")
+    if not expected or not local_md5:
+        return {"ok": True, "state": "anchor_unknown",
+                "message": "拿不到 game_files 的 md5（本地或官方缺一项），无法核对版本",
+                "files": [], "anchors": current, "official_version": version}
+    if expected == local_md5:
+        return {"ok": True, "state": "ok",
+                "message": f"游戏目录与官方基线一致（版本 {version or '?'}）",
+                "files": [], "anchors": current, "official_version": version}
+    message = (f"游戏目录的版本锚点与官方基线不一致（本地 {local_md5[:8]}…，"
+               f"官方 {expected[:8]}…）—— 游戏更新过，或文件被改过。"
+               "去设置页点「获取官方基线」重新核对。")
+    _log(log, "WARN " + message)
+    return {"ok": False, "state": "anchor_mismatch", "message": message,
+            "files": [], "anchors": current, "official_version": version}
 
 
 def restore_module(config: AppConfig, name: str, *, log: Log = None) -> dict[str, Any]:
@@ -685,3 +665,385 @@ def summary_lines(config: AppConfig) -> list[str]:
         lines.append(f"    {item.get('relative')}: {item.get('status')}"
                      f"（官方核对 {official}）")
     return lines
+
+
+# ---------------------------------------------------------------------------
+# 官方接口（2026-12-04 实测；取证见 docs/dev/官方接口-20261204.md）
+# ---------------------------------------------------------------------------
+#: 官方版本接口。**参数名是 appcode** —— 写成 app_code 会得到
+#: 404 "app not patchExist"（踩过：那个错误码是"参数名不对"，不是"资源不存在"）。
+OFFICIAL_BASE = "https://launcher.hypergryph.com"
+OFFICIAL_APPCODE = "6LL0KJuqHBVz33WK"
+OFFICIAL_CHANNEL = "1"
+OFFICIAL_SUB_CHANNEL = "1"
+OFFICIAL_TIMEOUT = 20
+
+#: 原版**应该有**、且我们（或 Mod）可能替换掉的文件（相对游戏目录，POSIX 分隔）。
+#: 核对方式：对官方 CDN 发 HEAD 拿 Content-Length，与本地比大小（**不下载内容**）。
+#: 大小对不上 / 本地缺失 ⇒ 需要从官方 CDN 下载补回。
+CANDIDATE_FILES = (
+    "d3dcompiler_47.dll",
+    "vulkan-1.dll",
+    "nvngx_dlss.dll",
+    "nvngx_dlssg.dll",
+    "nvngx_dlssd.dll",
+    "nvngx_deepdvc.dll",
+    "sl.common.dll",
+    "sl.deepdvc.dll",
+    "sl.dlss.dll",
+    "sl.dlss_d.dll",
+    "sl.dlss_g.dll",
+    "sl.interposer.dll",
+    "sl.pcl.dll",
+    "sl.reflex.dll",
+    "CefView/d3dcompiler_47.dll",
+    "CefView/vulkan-1.dll",
+)
+
+
+def _official_opener():
+    """不走系统代理的 opener —— 游戏接口本来就是直连，多一层代理只多一个变数。"""
+    import urllib.request
+
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+
+def candidate_files(config: AppConfig) -> list[str]:
+    """要核对的文件清单：固定候选 + 从随包 assets 里扫到的 dll 名（将来加注入物不漏）。"""
+    names = set(CANDIDATE_FILES)
+    assets = Path(config.base_dir) / "assets"
+    try:
+        for root in (assets / "secondary_motion", assets / "poser"):
+            if not root.is_dir():
+                continue
+            for path in root.rglob("*.dll"):
+                name = path.name
+                if name.lower() in {"d3dcompiler_47.dll", "vulkan-1.dll"}:
+                    names.add(name)          # 只在根目录出现，别重复加子目录变体
+    except OSError:
+        pass
+    return sorted(names, key=lambda item: (item.lower().startswith("cefview"), item.lower()))
+
+
+def fetch_official(config: AppConfig, *, timeout: int = OFFICIAL_TIMEOUT,
+                   log: Log = None) -> dict[str, Any]:
+    """从官方接口拉最新版本信息，写 official.json（**不需要登录**，实测免鉴权）。
+
+    参数：appcode=6LL0KJuqHBVz33WK & channel=1 & sub_channel=1 & version=<本地版本>。
+    本地版本取自已有的 official.json；没有就传空串（服务端按"未知版本"返回当前最新）。
+    """
+    import urllib.error
+    import urllib.parse
+
+    previous = read_official(config) or {}
+    version = str((previous.get("anchors") or {}).get("version") or previous.get("version") or "")
+    query = urllib.parse.urlencode({
+        "appcode": OFFICIAL_APPCODE,
+        "channel": OFFICIAL_CHANNEL,
+        "sub_channel": OFFICIAL_SUB_CHANNEL,
+        "version": version,
+    })
+    url = OFFICIAL_BASE + "/api/game/get_latest?" + query
+    try:
+        with _official_opener().open(url, timeout=timeout) as resp:
+            payload = resp.read()
+    except urllib.error.HTTPError as exc:
+        return {"ok": False, "state": "http_error",
+                "message": "官方接口返回 %s（%s）" % (exc.code, exc.reason)}
+    except Exception as exc:  # noqa: BLE001 —— 断网/DNS 失败都要如实报
+        return {"ok": False, "state": "network_error",
+                "message": "请求官方接口失败: %s" % exc}
+
+    try:
+        data = json.loads(payload.decode("utf-8"))
+    except ValueError:
+        return {"ok": False, "state": "bad_json", "message": "官方接口返回的不是 JSON"}
+    if not isinstance(data, dict):
+        return {"ok": False, "state": "bad_json", "message": "官方接口返回的不是对象"}
+    pkg = data.get("pkg") or {}
+    game_md5 = str(pkg.get("game_files_md5") or "").lower()
+    file_path = str(pkg.get("file_path") or "")
+    if not file_path:
+        return {"ok": False, "state": "no_file_path",
+                "message": "官方响应里没有 file_path（拿不到单文件下载基址）"}
+
+    official_version = str(data.get("version") or "")
+    record: dict[str, Any] = {
+        "schema": 1,
+        "source": "official_api",
+        "captured_at": int(time.time()),
+        "version": official_version,
+        "client_version": str(data.get("client_version") or ""),
+        "game_files_md5": game_md5,
+        "file_path": file_path,
+        "total_size": int(pkg.get("total_size") or 0),
+        # 兼容旧的读取口径（read_official 认 anchors/files 任一非空）
+        "anchors": {"game_files_md5": game_md5, "version": official_version},
+        "files": [],
+    }
+    try:
+        base_dir(config).mkdir(parents=True, exist_ok=True)
+        fsutil.write_json(official_path(config), record)
+    except OSError as exc:
+        return {"ok": False, "state": "write_failed", "message": "写 official.json 失败: %s" % exc}
+
+    _log(log, "官方基线：版本 %s，game_files_md5 %s…" % (official_version, game_md5[:8]))
+    return {"ok": True, "state": "fetched", "version": official_version,
+            "game_files_md5": game_md5, "total_size": record["total_size"],
+            "message": "已获取官方基线（版本 %s）" % official_version}
+
+
+def official_file_url(official: dict[str, Any] | None, relpath: str) -> str:
+    """单文件下载地址 = file_path + / + 游戏内相对路径（实测免鉴权、免 auth_key）。"""
+    import urllib.parse
+
+    base = str((official or {}).get("file_path") or "").rstrip("/")
+    rel = str(relpath or "").replace("\\", "/").lstrip("/")
+    if not base or not rel:
+        return ""
+    return base + "/" + urllib.parse.quote(rel, safe="/")
+
+
+def official_probe(url: str, *, timeout: int = OFFICIAL_TIMEOUT) -> dict[str, Any]:
+    """用 HEAD 问官方 CDN「这个文件多大」（实测支持 HEAD，返回 Content-Length）。"""
+    import urllib.error
+    import urllib.request
+
+    if not url:
+        return {"exists": False, "size": 0, "state": "no_url", "message": "没有下载基址"}
+    try:
+        request = urllib.request.Request(url, method="HEAD")
+        with _official_opener().open(request, timeout=timeout) as resp:
+            size = int(resp.headers.get("content-length") or 0)
+            return {"exists": True, "size": size, "state": "ok", "message": ""}
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            return {"exists": False, "size": 0, "state": "not_found",
+                    "message": "官方 CDN 上没有这个文件"}
+        return {"exists": False, "size": 0, "state": "http_error", "message": "HTTP %s" % exc.code}
+    except Exception as exc:  # noqa: BLE001
+        return {"exists": False, "size": 0, "state": "network_error", "message": str(exc)}
+
+
+def plan_repair(config: AppConfig, *, log: Log = None, timeout: int = OFFICIAL_TIMEOUT) -> dict[str, Any]:
+    """核对「游戏目录 vs 官方」，产出一份可执行的修复计划（**先只读，不改文件**）。
+
+    给 UI 的两份清单：
+      * need_download：原版**应该有**、但本地缺失或大小与官方不符的文件（从官方 CDN 补回）
+      * need_remove  ：原版**根本没有**的文件（game_clean.audit() 的口径：注入 proxy、
+                       plugin/*.dll、插件数据目录…），由净化流程移走
+    """
+    game = game_dir(config)
+    if game is None:
+        return {"ok": False, "state": "no_game_dir", "message": "没有找到游戏目录",
+                "files": [], "need_download": [], "need_remove": []}
+
+    official = read_official(config)
+    fetched = False
+    if not official:
+        got = fetch_official(config, timeout=timeout, log=log)
+        if not got.get("ok"):
+            return {"ok": False, "state": "official_unknown",
+                    "message": (got.get("message") or "拿不到官方基线")
+                               + "（断网时会这样；稍后再试，或先用官方启动器修复）",
+                    "files": [], "need_download": [], "need_remove": []}
+        official = read_official(config)
+        fetched = True
+    if not official:
+        return {"ok": False, "state": "official_unknown", "message": "官方基线写盘后读不回来",
+                "files": [], "need_download": [], "need_remove": []}
+
+    expected_md5 = str((official.get("anchors") or {}).get("game_files_md5")
+                       or official.get("game_files_md5") or "").lower()
+    local_md5 = str((anchors(game).get("game_files") or {}).get("md5") or "").lower()
+    if not expected_md5 or not local_md5:
+        anchor_state = "unknown"
+    else:
+        anchor_state = "match" if expected_md5 == local_md5 else "mismatch"
+
+    candidates = candidate_files(config)
+    probes: dict[str, dict[str, Any]] = {}
+
+    def _probe(rel: str) -> tuple[str, dict[str, Any]]:
+        return rel, official_probe(official_file_url(official, rel), timeout=timeout)
+
+    try:
+        import concurrent.futures
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
+            for rel, result in pool.map(_probe, candidates):
+                probes[rel] = result
+    except Exception as exc:  # noqa: BLE001 —— 并发库出问题时退回串行
+        _log(log, "WARN 官方大小探测并发失败，改串行: %s" % exc)
+        for rel in candidates:
+            probes[rel] = _probe(rel)[1]
+
+    files: list[dict[str, Any]] = []
+    need_download: list[dict[str, Any]] = []
+    for rel in candidates:
+        local = game / rel
+        local_size = 0
+        local_present = False
+        try:
+            if local.is_file():
+                local_present = True
+                local_size = local.stat().st_size
+        except OSError:
+            local_present = False
+        probe = probes.get(rel) or {}
+        official_size = int(probe.get("size") or 0)
+        if not probe.get("exists"):
+            if probe.get("state") == "not_found":
+                # ★ 官方这个版本里**没有**这个文件（实测：根目录的 vulkan-1.dll 就是这种情况）：
+                #   本地有 = 多余的（移走），本地也没有 = 两边都没有，无事。
+                state = "extra_local" if local_present else "absent_on_both"
+                action = "remove" if local_present else "none"
+            else:
+                state = "probe_failed"
+                action = "none"
+        elif not local_present:
+            state = "missing"
+            action = "download"
+        elif official_size and local_size != official_size:
+            state = "size_mismatch"
+            action = "download"
+        else:
+            state = "ok"
+            action = "none"
+        item = {
+            "relative": rel,
+            "state": state,
+            "action": action,
+            "local_size": local_size,
+            "official_size": official_size,
+            "detail": str(probe.get("message") or ""),
+        }
+        files.append(item)
+        if action == "download":
+            need_download.append(item)
+
+    # 原版根本没有的文件（注入物 / plugin 载荷 / 插件数据目录）——交给净化去移走
+    need_remove: list[dict[str, Any]] = []
+    try:
+        from . import game_clean
+
+        audit = game_clean.audit(config)
+        # ★ 交叉过滤（2026-12-04 实测踩到）：audit 会把 CefView 下**与官方大小一致**的
+        #   d3dcompiler_47.dll / vulkan-1.dll 也判成 loader_proxy（它只按"与 System32 不同"
+        #   判第三方）。这里以「官方路径 + 官方大小」为准：命中 ok 的一律不是非原版。
+        ok_paths = {str(item["relative"]).lower() for item in files if item["state"] == "ok"}
+        for finding in audit.get("findings") or []:
+            if str(finding.get("relative") or "").lower() in ok_paths:
+                continue
+            need_remove.append({
+                "relative": finding.get("relative"),
+                "category": finding.get("category"),
+                "label": finding.get("label"),
+                "size": finding.get("size") or 0,
+                "is_dir": bool(finding.get("is_dir")),
+                "action": "remove",
+            })
+    except Exception as exc:  # noqa: BLE001
+        _log(log, "WARN 扫描「原版没有的文件」失败: %s" % exc)
+
+    # 官方清单里没有、但本地存在的那几个候选文件（例如根目录的 vulkan-1.dll）
+    for item in files:
+        if item.get("action") == "remove" and item.get("state") == "extra_local":
+            need_remove.append({
+                "relative": item.get("relative"),
+                "category": "official_absent",
+                "label": "原版没有这个文件",
+                "size": int(item.get("local_size") or 0),
+                "is_dir": False,
+                "action": "remove",
+            })
+
+    ok = not need_download and not need_remove
+    if need_download:
+        message = "需要补 %d 个官方文件" % len(need_download)
+    elif need_remove:
+        message = "有 %d 项非原版文件需要移走" % len(need_remove)
+    else:
+        message = "与官方一致：候选 %d 个文件都对得上" % len(candidates)
+    if anchor_state == "mismatch":
+        message += "；版本锚点与官方不一致（游戏可能更新过，建议重新获取官方基线）"
+    _log(log, "官方核查：%s（另有 %d 项非原版文件）" % (message, len(need_remove)))
+    return {
+        "ok": ok,
+        "state": "planned",
+        "fetched_official": fetched,
+        "anchor_state": anchor_state,
+        "local_game_files_md5": local_md5,
+        "official_game_files_md5": expected_md5,
+        "official_version": str(official.get("version") or ""),
+        "message": message,
+        "files": files,
+        "need_download": need_download,
+        "need_remove": need_remove,
+        "candidates": len(candidates),
+    }
+
+
+def download_official_file(config: AppConfig, relpath: str, *, timeout: int = 120,
+                           log: Log = None, expected_size: int = 0) -> dict[str, Any]:
+    """把官方 CDN 上的某个文件下载回来，**先写临时文件、校验通过再原子替换**。"""
+    import os
+
+    game = game_dir(config)
+    if game is None:
+        return {"ok": False, "message": "没有找到游戏目录"}
+    url = official_file_url(read_official(config), relpath)
+    if not url:
+        return {"ok": False, "message": "没有官方下载基址（先获取官方基线）"}
+    target = game / str(relpath).replace("\\", "/")
+    temp = target.with_name(target.name + ".emc-download")
+    written = 0
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with _official_opener().open(url, timeout=timeout) as resp, temp.open("wb") as handle:
+            while True:
+                chunk = resp.read(256 * 1024)
+                if not chunk:
+                    break
+                handle.write(chunk)
+                written += len(chunk)
+        if expected_size and written != expected_size:
+            temp.unlink()
+            return {"ok": False,
+                    "message": "%s 下载不完整（%d / %d B）" % (relpath, written, expected_size)}
+        os.replace(temp, target)
+    except Exception as exc:  # noqa: BLE001
+        try:
+            temp.unlink()
+        except OSError:
+            pass
+        return {"ok": False, "message": "下载 %s 失败: %s" % (relpath, exc)}
+    _log(log, "已从官方补回 %s（%d B）" % (relpath, written))
+    return {"ok": True, "message": "已还原 %s（%d B）" % (relpath, written),
+            "relative": relpath, "size": written, "path": str(target)}
+
+
+def purge_legacy_backup(config: AppConfig, *, log: Log = None) -> dict[str, Any]:
+    """删掉旧的本地备份副本（files 目录 + manifest.json）。
+
+    用户 2026-12-04：「不必从游戏里面搬了，可以直接去掉备份文件夹」——
+    官方 CDN 现在是唯一真源，本地副本既占空间又可能与新版本对不上。
+    official.json **不动**（那是官方基线本身）。
+    """
+    root = base_dir(config)
+    removed: list[str] = []
+    try:
+        files = files_dir(config)
+        if files.is_dir():
+            shutil.rmtree(files)
+            removed.append(FILES_DIR_NAME)
+        manifest = manifest_path(config)
+        if manifest.is_file():
+            manifest.unlink()
+            removed.append(MANIFEST_NAME)
+    except OSError as exc:
+        return {"ok": False, "message": "清理旧备份失败: %s" % exc, "removed": removed}
+    if removed:
+        _log(log, "已清理旧的本地备份副本: " + "、".join(removed))
+    return {"ok": True, "removed": removed,
+            "message": ("已清理 " + "、".join(removed)) if removed else "没有旧的本地备份副本"}

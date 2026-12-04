@@ -103,7 +103,10 @@ def test_foreign_proxy_is_moved_but_not_faked_as_original(env):
     assert "d3dcompiler_47.dll" in {item["relative"] for item in result["moved"]}
     assert result["ok"], result
     assert not proxy.exists(), "没有基线时不补任何文件（System32 版不是游戏原版）"
-    assert "备份游戏原版系统模块" in result["message"], result["message"]
+    # 2026-12-04 改：本地副本下线后，提示语指向「获取官方基线 → 还原游戏本体」；
+    # 同时缺哪个模块必须**往上传**（启动链据此中止），不能只写在 message 里。
+    assert "获取官方基线" in result["message"], result["message"]
+    assert "d3dcompiler_47.dll" in (result.get("system_module_missing") or []), result
     backup = Path(result["backup_dir"])
     assert (backup / "manifest.json").is_file()
     assert (backup / "files" / "d3dcompiler_47.dll").is_file()

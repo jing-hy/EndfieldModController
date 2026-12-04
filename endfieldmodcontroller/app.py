@@ -588,6 +588,14 @@ def main(argv: list[str] | None = None) -> int:
                 overlay_host_obj = _overlay_host.OverlayHost(
                     None,   # 窗口等游戏起来再建（2026-11-29）
                     hotkey=panel_hotkey,
+                    # 浅色面板在深色游戏画面上需要更实一点，否则透出来的画面会压过文字
+                    alpha=(
+                        _overlay_host._PANEL_ALPHA_LIGHT
+                        if str(getattr(api.config, "theme", "light") or "light") == "light"
+                        else _overlay_host._PANEL_ALPHA
+                    ),
+                    # 面板宽度按逻辑像素设计，显示时再乘显示器 DPI（见 overlay_host._dpi_scale）
+                    scale=float(getattr(api.config, "panel_scale", 1.0) or 1.0),
                     log=lambda message: _overlay_log._append_log(api.config, message),
                     on_moved=_save_panel_position,
                 )
@@ -771,7 +779,7 @@ def main(argv: list[str] | None = None) -> int:
             return False
 
     def _overlay_supervisor() -> None:
-        """等游戏启动 → 建面板；游戏退出 → 收起。
+        """等游戏启动 + **门禁通过** → 建面板；游戏退出 → 收起。
 
         用户要求：「同一面板应该在游戏启动后再启动」——管理器先起来时**不该**在屏幕上
         多一个窗口/WebView2 实例；终末地一启动，面板才创建（隐藏待命），热键同时可用。
@@ -780,25 +788,66 @@ def main(argv: list[str] | None = None) -> int:
         ⚠️ 只"进程出现"还不够（用户 2026-11-29：「学一下 poser，现在统一管理器出现太早了」）：
         Poser 要找到 GameAssembly 且 runtime ready（约 9 秒）才起 GUI —— 我们也一样，
         **游戏连续运行够 `OVERLAY_READY_DELAY` 秒**才建窗；加载界面阶段按热键不会有反应。
+
+        ⚠️ 只"够久"也还不够（用户 2026-12-04：「现在 emc 只要启动后看到有终末地，不管有没有
+        注入 xxmi、是不是 emc 启动的，就直接开统一管理器」）：**手动双击游戏**、或者 XXMI 没注入
+        成功时，面板切档和发 F10 全是空转。所以还要过 `overlay_host.evaluate_overlay_gate`：
+        必须有本次「一键启动」记录 + XXMI 在跑 + 进程里真注入了 d3d11.dll 才建窗。
         """
+        from . import launcher as _gate_launcher
         from . import overlay_host as _ovh
 
+        def _note(message: str) -> None:
+            try:
+                _gate_launcher._append_log(api.config, "统一面板：" + message)
+            except Exception:  # noqa: BLE001 - 记日志失败不能挡监督线程
+                pass
+
         running_since = 0.0
+        gate_reason = ""            # 上一次的门禁理由（只在变化时写日志，避免每 2 秒刷一条）
+        last_gate_check = 0.0       # 门禁节流：枚举模块 + tasklist 不该每 2 秒都做一次
+        gate_interval = 5.0
         while not overlay_stop.is_set():
             running = False
+            pids: list[int] = []
             try:
-                running = bool(api.game_running().get("running"))
+                state = api.game_running()
+                running = bool(state.get("running"))
+                pids = [int(pid) for pid in (state.get("pids") or [])]
             except Exception:  # noqa: BLE001
                 running = False
+                pids = []
             now = time.monotonic()
             if running and not running_since:
                 running_since = now
             elif not running:
                 running_since = 0.0
-            if running and _ovh.overlay_ready(running_since, now):
-                if overlay_state["window"] is None and not overlay_state["failed"]:
-                    if not _overlay_create():
-                        overlay_state["failed"] = True
+                gate_reason = ""
+            ready = running and _ovh.overlay_ready(running_since, now)
+            if ready and overlay_state["window"] is None and not overlay_state["failed"]:
+                if (now - last_gate_check) >= gate_interval:
+                    last_gate_check = now
+                    injected = any(_ovh.injected_in_process(pid) for pid in pids)
+                    try:
+                        xxmi_running = bool(_gate_launcher.xxmi_process_running(api.config))
+                    except Exception:  # noqa: BLE001
+                        xxmi_running = False
+                    decision = _ovh.evaluate_overlay_gate(
+                        running=running,
+                        running_since=running_since,
+                        now=now,
+                        launch_intent_at=float(getattr(api, "_launch_intent_at", 0.0) or 0.0),
+                        xxmi_running=xxmi_running,
+                        injected=injected,
+                    )
+                    reason = str(decision.get("reason") or "")
+                    if decision.get("show"):
+                        gate_reason = ""
+                        if not _overlay_create():
+                            overlay_state["failed"] = True
+                    elif reason != gate_reason:
+                        gate_reason = reason
+                        _note("本次不显示面板 —— " + reason)
             elif not running and overlay_state["window"] is not None:
                 try:
                     overlay_host_obj.hide()
@@ -819,7 +868,7 @@ def main(argv: list[str] | None = None) -> int:
 
             _overlay_log._append_log(
                 api.config,
-                "统一面板待命：终末地启动后自动创建（游戏内按热键呼出）",
+                "统一面板待命：只有从管理器启动、且 XXMI 注入生效后才创建（游戏内按热键呼出）",
             )
         except Exception:  # noqa: BLE001
             pass

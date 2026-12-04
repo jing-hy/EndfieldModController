@@ -9,7 +9,7 @@
   * 所有失败都落在面板内的一行提示里，不弹系统框（会穿透到游戏画面）。
 -->
 <template>
-  <div class="ov">
+  <div class="ov" @mousedown="startDrag">
     <!-- 首次使用提示页（2026-11-29 用户要求：第一次在游戏里用面板时，先用同一块面板
          说明免责与用法）。游戏没在跑时不会消耗这一次说明。 -->
     <div v-if="introVisible" class="ov-intro">
@@ -294,12 +294,15 @@ async function reload() {
   }
 }
 
-// 标题栏拖动（用户 2026-11-29：「统一管理器还是不能移动啊」）。
-// 窗口层已经去掉了 caption，所以拖动由后端用 Win32 的 WM_NCLBUTTONDOWN/HTCAPTION 接管；
-// 这里只负责"按在标题栏上才开始拖"，按钮上的点击不参与。
+// 拖动（用户 2026-11-29：「统一管理器还是不能移动啊」；2026-12-04 要求「自由拖动」）。
+// 窗口是无边框的，拖动由后端自己跟手（GetCursorPos + GetAsyncKeyState + SetWindowPos），
+// 这里只决定"按在哪里算拖"：整块面板空白处 + 标题栏都能拖；
+// 按钮/输入框照常点击，列表滚动区（.ov-body）留给自己滚动。
 function startDrag(event) {
   if (event.button !== 0) return;
-  if (event.target && event.target.closest && event.target.closest("button")) return;
+  const target = event.target;
+  if (!target || typeof target.closest !== "function") return;
+  if (target.closest("button, a, input, textarea, select, .ov-body")) return;
   call("panel_drag").catch(() => {});
 }
 

@@ -34,6 +34,8 @@ KIND_MODS = "mods"
 KIND_DEPS = "deps"
 #: 角色立绘下载（用户显式点的那个任务；2026-11-28 从"进角色墙自动抓"改成"按钮触发"）
 KIND_AVATARS = "avatars"
+#: 官方文件修复下载（2026-12-04：还原游戏本体时把「与官方大小不符」的文件从官方 CDN 补回）
+KIND_OFFICIAL = "official"
 
 
 def is_active(item: dict) -> bool:
@@ -161,6 +163,46 @@ def normalize_dep_task(dep_task: dict | None) -> dict | None:
     }
 
 
+def normalize_official_task(task: dict | None) -> dict | None:
+    """官方文件修复任务：一个任务、多文件，按「已完成/总数」给进度。
+
+    它与依赖任务同一口径：**不给暂停/终止按钮**（每项是一次性的小文件下载，
+    中途停下反而会让游戏目录里留下半套文件；要停就等它跑完再看结果）。
+    """
+    if not task:
+        return None
+    items = list(task.get("items") or [])
+    total = len(items)
+    done = sum(1 for item in items if str(item.get("status") or "") == "已完成")
+    failed = sum(1 for item in items if str(item.get("status") or "") == "失败")
+    running = bool(task.get("running"))
+    percent = round(done / total * 100.0, 1) if total else 0.0
+    if not running and total:
+        percent = 100.0
+    return {
+        "id": KIND_OFFICIAL,
+        "kind": KIND_OFFICIAL,
+        "title": "官方文件修复",
+        "status": "下载中" if running else ("已完成" if total else "空闲"),
+        "running": running,
+        "done": not running,
+        "percent": percent,
+        "byte_percent": percent,
+        "done_bytes": int(task.get("done_bytes") or 0),
+        "total_bytes": int(task.get("total_bytes") or 0),
+        "speed_bps": float(task.get("speed_bps") or 0.0),
+        "message": str(task.get("message") or ""),
+        "log": list(task.get("log") or []),
+        "items": items,
+        "counts": {"done": done, "failed": failed, "total": total},
+        "started_at": str(task.get("started_at") or ""),
+        "dir": "",
+        "controls": [],
+        "paused": False,
+        "stopped": False,
+    }
+
+
 def normalize_avatar_task(task: dict | None) -> dict | None:
     """角色立绘下载（用户显式点的那个任务）：单例、按"张数"给进度。
 
@@ -203,7 +245,7 @@ def normalize_avatar_task(task: dict | None) -> dict | None:
 
 
 def snapshot(*, mod_dl: dict | None = None, dep_task: dict | None = None,
-             avatar_task: dict | None = None,
+             avatar_task: dict | None = None, official_task: dict | None = None,
              downloads_dir: Any = "", mod_counts: dict | None = None) -> dict:
     """给界面/徽标用的一份总览。"""
     tasks = [normalize_mod_task(mod_dl or {}, downloads_dir=downloads_dir, counts=mod_counts)]
@@ -213,6 +255,9 @@ def snapshot(*, mod_dl: dict | None = None, dep_task: dict | None = None,
     avatars = normalize_avatar_task(avatar_task)
     if avatars is not None and (avatars["running"] or avatars["total"]):
         tasks.append(avatars)
+    official = normalize_official_task(official_task)
+    if official is not None and (official["running"] or official["items"]):
+        tasks.append(official)
     active = [task for task in tasks if task["running"]]
     return {
         "ok": True,

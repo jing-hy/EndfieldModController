@@ -10,7 +10,10 @@
   padding: 14px;
   gap: 10px;
   border-radius: 20px;
-  background: rgba(12, 14, 18, 0.9);
+  /* 底色不在这里：整块面板的透明度由窗口层统一控制（base.css 给 body 上不透明面板色，
+     overlay_host 用 LWA_ALPHA 把整窗调成半透明）。页面里再叠一层 rgba 只会和窗体的
+     浅灰底混成灰雾，透不出后面的游戏画面。 */
+  background: transparent;
   border: 1px solid rgba(255, 255, 255, 0.1);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
   backdrop-filter: blur(16px);
@@ -417,7 +420,7 @@ a {
 
 /* ===== 浅色主题：面板跟随管理器（浅底 + 深字 + 同强调色）===== */
 [data-theme="light"] .ov {
-  background: rgba(252, 252, 253, 0.95);
+  /* 浅色面板色在 base.css 的 body 上（见上面那段注释） */
   border-color: rgba(0, 0, 0, 0.1);
   box-shadow: 0 18px 50px rgba(16, 24, 40, 0.22);
 }

@@ -74,6 +74,21 @@ VK_LBUTTON = 0x01
 HWND_TOPMOST = -1
 SWP_SHOWWINDOW = 0x0040
 
+# 窗口外观相关的几样（2026-12-04 定案，见文件头「窗口外观」一节）
+WS_EX_TOOLWINDOW = 0x00000080   # 不进任务栏（alt+tab 也不出现）
+WS_EX_APPWINDOW = 0x00040000
+WS_EX_LAYERED = 0x00080000
+LWA_ALPHA = 0x00000002
+
+#: 面板圆角（与 overlay.css 的 border-radius 保持一致；Region 会比它再大 2px 把角外的底色裁掉）。
+_PANEL_RADIUS = 20
+#: 整窗透明度。WebView2 的合成面进不了 UpdateLayeredWindow 的 DIB，所以"半透明"只能靠
+#: LWA_ALPHA 统一压整窗 alpha；210/255 ≈ 0.82 是 2026-12-04 真机截图定下的档位
+#: （文字仍清晰、能明显看到后面的画面）。再低文字开始发灰，再高就看不出半透明。
+_PANEL_ALPHA = 210 / 255
+#: 浅色主题要更实一点（浅底半透明在深色游戏画面上对比度不够，2026-12-04 真机对比截图）。
+_PANEL_ALPHA_LIGHT = 235 / 255
+
 
 class _POINT(ctypes.Structure):
     _fields_ = [("x", ctypes.c_long), ("y", ctypes.c_long)]
@@ -126,13 +141,21 @@ _DEFAULT_SIZE = (384, 700)
 _DEFAULT_MARGIN = (12, 90)
 
 
+_USER32: Any = None
+_GDI32: Any = None
+
+
 def _user32():
-    """所有用到的 user32 函数都显式声明签名。
+    """所有用到的 user32 函数都显式声明签名（**只建一次**，之后复用）。
 
     64 位下 HWND 是 8 字节：不声明 restype/argtypes 时 ctypes 会按 C int 处理，
     句柄被截断成负数/0，随后 ShowWindow / SetForegroundWindow 全部作用在错误对象上
     （`injector.py` 头注释记过同一类事故）。这里一次配齐，别在调用点赌默认值。
     """
+    global _USER32
+    if _USER32 is not None:
+        # 拖动是 8ms 一帧的循环，每次重设一遍 argtypes 纯属白耗 CPU
+        return _USER32
     lib = ctypes.WinDLL("user32", use_last_error=True)
     lib.GetForegroundWindow.restype = wintypes.HWND
     lib.GetForegroundWindow.argtypes = []
@@ -182,6 +205,25 @@ def _user32():
     lib.GetMessageW.restype = ctypes.c_int
     lib.PostThreadMessageW.argtypes = [wintypes.DWORD, wintypes.UINT, wintypes.WPARAM, wintypes.LPARAM]
     lib.PostThreadMessageW.restype = wintypes.BOOL
+    lib.SetLayeredWindowAttributes.argtypes = [wintypes.HWND, wintypes.DWORD, ctypes.c_ubyte, wintypes.DWORD]
+    lib.SetLayeredWindowAttributes.restype = wintypes.BOOL
+    lib.SetWindowRgn.argtypes = [wintypes.HWND, wintypes.HANDLE, wintypes.BOOL]
+    lib.SetWindowRgn.restype = ctypes.c_int
+    _USER32 = lib
+    return lib
+
+
+def _gdi32():
+    """gdi32 句柄（圆角 Region 要用）；同样只建一次。"""
+    global _GDI32
+    if _GDI32 is not None:
+        return _GDI32
+    lib = ctypes.WinDLL("gdi32", use_last_error=True)
+    lib.CreateRoundRectRgn.argtypes = [ctypes.c_int] * 6
+    lib.CreateRoundRectRgn.restype = wintypes.HANDLE
+    lib.DeleteObject.argtypes = [wintypes.HANDLE]
+    lib.DeleteObject.restype = wintypes.BOOL
+    _GDI32 = lib
     return lib
 
 
@@ -353,6 +395,155 @@ def overlay_ready(running_since: float, now: float, delay: float = OVERLAY_READY
     return (now - running_since) >= float(delay)
 
 
+def evaluate_overlay_gate(
+    *,
+    running: bool,
+    running_since: float,
+    now: float,
+    launch_intent_at: float,
+    xxmi_running: bool,
+    injected: bool,
+    delay: float = OVERLAY_READY_DELAY,
+) -> dict[str, Any]:
+    """面板到底该不该出现（2026-12-04 用户要求：
+    「现在 emc 只要启动后看到有终末地，也不管有没有注入 xxmi、是不是 emc 启动的，就直接开统一管理器」）。
+
+    三个条件必须同时成立才建窗：
+      * 这一趟是**从管理器启动的**：点过一键启动、游戏在它之后才出现、XXMI 还在跑；
+      * XXMI/EFMI **真的注进了进程**（有非系统目录的 d3d11.dll）—— 没注入时面板切档、发 F10 都是空转；
+      * 游戏已经稳定运行够久（沿用 OVERLAY_READY_DELAY，上轮「出现太早」的结论）。
+    返回 {"show": bool, "reason": str}；reason 是人话，调用方按变化去重后写日志。
+    """
+    if not running:
+        return {"show": False, "reason": "终末地没在运行"}
+    if running_since <= 0:
+        return {"show": False, "reason": "正在等终末地稳定运行"}
+    if (now - running_since) < float(delay):
+        return {"show": False, "reason": f"终末地刚启动，等够 {int(delay)} 秒再显示面板"}
+    if launch_intent_at <= 0:
+        return {"show": False, "reason": "这次不是从管理器启动的游戏（没有一键启动记录）"}
+    if running_since < launch_intent_at - 1.0:
+        return {"show": False, "reason": "游戏在点「一键启动」之前就已经在跑了"}
+    if not xxmi_running:
+        return {"show": False, "reason": "XXMI 没在运行，注入不可能生效"}
+    if not injected:
+        return {"show": False, "reason": "进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）"}
+    return {"show": True, "reason": "管理器启动 + XXMI 已注入"}
+
+
+def injected_in_process(pid: int) -> bool:
+    """这个游戏进程里有没有 EFMI/3DMigoto 的 d3d11.dll（非系统目录）。
+
+    复用 `watchsample.sample()` 的模块枚举：它已经把 `Windows\\System32` 那类系统目录过滤掉了，
+    所以系统自带的 d3d11.dll 不会被误判成"已注入"。读不到进程 ⇒ False（宁可不显示面板）。
+    """
+    if not pid:
+        return False
+    try:
+        from . import watchsample
+
+        entry = watchsample.sample(int(pid))
+    except Exception:  # noqa: BLE001
+        return False
+    if not entry:
+        return False
+    for path in entry.get("modules") or []:
+        try:
+            if Path(str(path)).name.lower() == "d3d11.dll":
+                return True
+        except Exception:  # noqa: BLE001
+            continue
+    return False
+
+
+def style_overlay_window(hwnd: int, alpha: float | None = None) -> dict[str, Any]:
+    """把面板做成「不进任务栏 + 半透明 + 圆角」的浮窗，返回**回读**到的结果。
+
+    为什么是 LWA_ALPHA（2026-12-04 真机实验，Win11 26H2，脚本与截图在 _tmp/overlay_style）：
+      * 外部那个排轴器是 C# + UpdateLayeredWindow 逐像素 alpha（自己画 DIB）—— 我们能看不能学，
+        WebView2 的合成面进不了 DIB；
+      * 只开 pywebview 的 transparent=True：页面透明处露出的是 WinForms 窗体的浅灰，**不透**；
+      * SetWindowCompositionAttribute 的 accent（acrylic / blur）：本机实测对 WinForms+WebView2
+        没有可见的背景模糊、窗口仍是不透明灰底 ⇒ 这条无效路径**不引入**；
+      * 整窗 LWA_ALPHA 是唯一实测能让后面画面透出来的做法。
+    """
+    info: dict[str, Any] = {"ok": False, "toolwindow": False, "alpha": 0.0, "region": 0}
+    if not hwnd:
+        info["error"] = "没有窗口句柄"
+        return info
+    try:
+        lib = _user32()
+        style = lib.GetWindowLongW(hwnd, GWL_EXSTYLE)
+        want = (style | WS_EX_TOOLWINDOW | WS_EX_LAYERED) & ~WS_EX_APPWINDOW
+        if want != style:
+            lib.SetWindowLongW(hwnd, GWL_EXSTYLE, want)
+        level = int(round(255 * (_PANEL_ALPHA if alpha is None else float(alpha))))
+        level = max(128, min(255, level))
+        ok = bool(lib.SetLayeredWindowAttributes(hwnd, 0, level, LWA_ALPHA))
+        info.update(
+            ok=ok,
+            toolwindow=bool(want & WS_EX_TOOLWINDOW),
+            alpha=round(level / 255.0, 3) if ok else 0.0,
+        )
+        if not ok:
+            info["error"] = f"SetLayeredWindowAttributes 失败（{ctypes.get_last_error()}）"
+    except Exception as exc:  # noqa: BLE001
+        info["error"] = repr(exc)
+    info["region"] = apply_round_region(hwnd)
+    return info
+
+
+def _dpi_scale(hwnd: int) -> float:
+    """窗口所在显示器的 DPI 缩放（1.0 = 96 DPI）。
+
+    为什么需要：`compute_bounds` 拿到的是**物理像素**工作区，而面板尺寸（384x700）是按逻辑像素
+    设计的。200% 缩放下直接用 384 物理像素 ⇒ 面板只有屏幕宽度的 1/10，标题被挤成两行
+    （2026-12-04 预览窗口实测）。`create_window(width=384)` 那边 pywebview 已经按 DPI 放过大了，
+    所以 SetWindowPos 这里必须用同一个比例，否则一建窗就被 show() 改窄。
+    """
+    dpi = 0
+    try:
+        fn = getattr(_user32(), "GetDpiForWindow", None)
+        if fn is not None:
+            fn.argtypes = [wintypes.HWND]
+            fn.restype = wintypes.UINT
+            dpi = int(fn(hwnd))
+    except Exception:  # noqa: BLE001
+        dpi = 0
+    if dpi <= 0:
+        dpi = 96
+    return max(0.5, min(4.0, dpi / 96.0))
+
+
+def _scaled_radius(hwnd: int) -> int:
+    """按窗口 DPI 换算圆角像素（+2 让系统把 CSS 圆角外的那圈底色一起裁掉）。"""
+    return int(round(_PANEL_RADIUS * _dpi_scale(hwnd))) + 2
+
+
+def apply_round_region(hwnd: int, radius: int | None = None) -> int:
+    """把窗口裁成圆角矩形，返回实际用的半径像素（0 = 没裁成，退回直角）。"""
+    if not hwnd:
+        return 0
+    try:
+        lib = _user32()
+        gdi = _gdi32()
+        rect = wintypes.RECT()
+        if not lib.GetWindowRect(hwnd, ctypes.byref(rect)):
+            return 0
+        width = max(1, rect.right - rect.left)
+        height = max(1, rect.bottom - rect.top)
+        value = int(radius if radius is not None else _scaled_radius(hwnd))
+        value = max(2, min(value, width // 2, height // 2))
+        rgn = gdi.CreateRoundRectRgn(0, 0, width + 1, height + 1, value * 2, value * 2)
+        if not rgn:
+            return 0
+        if not lib.SetWindowRgn(hwnd, rgn, True):
+            gdi.DeleteObject(rgn)
+            return 0
+        return value
+    except Exception:  # noqa: BLE001 - 裁不出圆角也不该挡住面板
+        return 0
+
 class _MONITORINFO(ctypes.Structure):
     _fields_ = [
         ("cbSize", wintypes.DWORD),
@@ -361,6 +552,28 @@ class _MONITORINFO(ctypes.Structure):
         ("dwFlags", wintypes.DWORD),
     ]
 
+
+def resolve_hwnd(window: Any, timeout: float = 3.0) -> int:
+    """取窗口的 HWND；pywebview 的 `window.native` 是**异步**填进去的，等它就绪。
+
+    2026-12-04 实测：在 `webview.start(callback)` 的回调里立刻取，`window.native` 还是 None
+    ⇒ 原来那句 `int(handle...)` 直接 TypeError，面板于是没有半透明/圆角、拖动也拿不到句柄。
+    这里统一「等它出现」，返回 0 表示超时（调用方给明确错误，不静默）。
+    """
+    deadline = time.monotonic() + max(0.0, float(timeout))
+    while True:
+        native = getattr(window, "native", None)
+        handle = getattr(native, "Handle", None)
+        if handle is not None:
+            try:
+                value = int(handle.ToInt64() if hasattr(handle, "ToInt64") else handle)
+            except (TypeError, ValueError):
+                value = 0
+            if value:
+                return value
+        if time.monotonic() >= deadline:
+            return 0
+        time.sleep(0.05)
 
 class OverlayHost:
     """持有覆盖层窗口句柄、全局热键与显隐状态。
@@ -376,6 +589,8 @@ class OverlayHost:
         hotkey: str = DEFAULT_HOTKEY,
         log: Callable[[str], None] | None = None,
         on_moved: Callable[[int, int], None] | None = None,
+        alpha: float | None = None,
+        scale: float = 1.0,
     ) -> None:
         self._window = window
         self._hotkey_text = hotkey or DEFAULT_HOTKEY
@@ -391,6 +606,10 @@ class OverlayHost:
         self._fixed: tuple[int, int] | None = None
         self._dragging = False
         self._on_moved = on_moved
+        # 整窗透明度：深色主题用默认档，浅色主题由调用方传更实的一档（见 _PANEL_ALPHA_LIGHT）
+        self._alpha = _PANEL_ALPHA if alpha is None else max(0.5, min(1.0, float(alpha)))
+        # 用户可调的面板缩放（config.panel_scale）；实际显示还要再乘显示器的 DPI 比例
+        self._scale = max(0.5, min(2.5, float(scale or 1.0)))
 
     # -- 生命周期 ------------------------------------------------------------
 
@@ -409,11 +628,12 @@ class OverlayHost:
             info["error"] = "面板窗口还没创建（终末地未运行）"
             return info
         try:
-            native = self._window.native
-            handle = getattr(native, "Handle", None)
-            self._hwnd = int(handle.ToInt64() if hasattr(handle, "ToInt64") else handle)
+            self._hwnd = resolve_hwnd(self._window)
         except Exception as exc:  # noqa: BLE001
             info["error"] = f"拿不到窗口句柄：{exc!r}"
+            return info
+        if not self._hwnd:
+            info["error"] = "窗口句柄还没就绪（3 秒内没等到 window.native）"
             return info
 
         lib = _user32()
@@ -443,6 +663,20 @@ class OverlayHost:
             )
         except Exception:  # noqa: BLE001
             pass
+        # 2026-12-04：整窗半透明 + 圆角 + 不进任务栏（用户要求「学那个外部的，半透明圆角还能自由拖」）。
+        # 回读结果写进日志 —— 「设置了」不等于「生效了」。
+        look = style_overlay_window(self._hwnd, self._alpha)
+        info["look"] = look
+        if look.get("ok"):
+            parts = [f"圆角 {look.get('region')}px", f"整窗透明度 {look.get('alpha')}"]
+            if look.get("toolwindow"):
+                parts.append("不进任务栏")
+            self._log("面板样式：" + " / ".join(parts))
+        else:
+            self._log(
+                "面板半透明不可用（" + str(look.get("error") or "系统拒绝")
+                + "）—— 面板仍可用，只是退回不透明"
+            )
         try:
             self._previous_foreground = int(lib.GetForegroundWindow() or 0)
         except Exception:  # noqa: BLE001
@@ -469,7 +703,7 @@ class OverlayHost:
         if not self._hwnd:
             return
         lib = _user32()
-        bounds = compute_bounds(work_area_of_foreground())
+        bounds = compute_bounds(work_area_of_foreground(), scale=self._scale * _dpi_scale(self._hwnd))
         x, y = self._fixed if self._fixed else (bounds.x, bounds.y)
         # 呼出就**置顶**（用户 2026-11-29：「面板不会默认在前台」）：
         #   `HWND_TOPMOST` 保证它压在游戏画面之上；`SWP_NOACTIVATE` 保证这次显示
@@ -487,6 +721,8 @@ class OverlayHost:
             lib.MoveWindow(self._hwnd, x, y, bounds.width, bounds.height, True)
         except Exception:  # noqa: BLE001
             pass
+        # 尺寸变了，圆角 Region 要按新尺寸重画（不同缩放下半径也要跟着变）
+        apply_round_region(self._hwnd)
         lib.ShowWindow(self._hwnd, SW_SHOWNOACTIVATE)
         self._visible = True
         # 首次显示兜底：pywebview 的 Form.Show 会把窗口激活成前台，这里立刻还回去。
@@ -574,13 +810,6 @@ class OverlayHost:
                         self._on_moved(rect.left, rect.top)
             except Exception:  # noqa: BLE001
                 pass
-        """热键回调：显示 ↔ 隐藏。返回切换后是否可见。"""
-        with self._lock:
-            if self._visible:
-                self.hide()
-            else:
-                self.show()
-            return self._visible
 
     def toggle(self) -> bool:
         """热键回调：显示 ↔ 隐藏。返回切换后是否可见。

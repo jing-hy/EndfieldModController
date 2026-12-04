@@ -95,5 +95,47 @@ class ReadyDelayTests(unittest.TestCase):
         self.assertFalse(overlay_ready(0.0, 999.0))
 
 
+class OverlayLookTests(unittest.TestCase):
+    """面板要「半透明 + 圆角 + 整块可拖」（2026-12-04 用户要求，学外部那个浮窗）。
+
+    2026-12-04 之前：tokens.css 给 body 上了不透明底色 ⇒ 圆角外面是方角灰底，
+    用户看到的从来就不是圆角；整窗半透明由 overlay_host 的 LWA_ALPHA 统一压，
+    页面里再叠一层 rgba 只会和窗体灰底混成灰雾。
+    """
+
+    def test_base_css_sets_panel_background(self) -> None:
+        path = ROOT / "frontend" / "src" / "overlay" / "base.css"
+        self.assertTrue(path.is_file(), "缺 base.css：body 底色又会被 tokens.css 的不透明色占掉")
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("body", text)
+        self.assertIn("#0c0e12", text)
+
+    def test_main_js_imports_base_after_tokens(self) -> None:
+        text = (ROOT / "frontend" / "src" / "overlay" / "main.js").read_text(encoding="utf-8")
+        self.assertLess(
+            text.index("styles/tokens.css"),
+            text.index("./base.css"),
+            "base.css 必须排在 tokens.css 之后，否则又被 body 底色盖回去",
+        )
+
+    def test_panel_does_not_paint_its_own_opaque_background(self) -> None:
+        text = (ROOT / "frontend" / "src" / "overlay" / "overlay.css").read_text(encoding="utf-8")
+        self.assertNotIn(
+            "rgba(12, 14, 18, 0.9)", text,
+            "窗口层统一压 alpha，页面里再叠不透明底只会混成灰雾",
+        )
+
+    def test_drag_zone_covers_whole_panel(self) -> None:
+        text = (ROOT / "frontend" / "src" / "overlay" / "OverlayApp.vue").read_text(encoding="utf-8")
+        self.assertIn('<div class="ov" @mousedown="startDrag">', text)
+        self.assertIn('closest("button, a, input, textarea, select, .ov-body")', text)
+
+    def test_built_overlay_has_panel_background(self) -> None:
+        html = ROOT / "web" / "dist" / "overlay" / "overlay.html"
+        self.assertTrue(html.is_file(), "缺覆盖层产物：跑 python scripts/build_frontend.py")
+        text = html.read_text(encoding="utf-8", errors="replace")
+        self.assertIn("#0c0e12", text, "产物是旧的：跑 python scripts/build_frontend.py")
+
+
 if __name__ == "__main__":
     unittest.main()

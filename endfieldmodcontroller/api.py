@@ -168,6 +168,10 @@ class EndfieldModControllerApi:
         # 换掉 `_ui_ready` 事件（正在等的预热线程永远等不到），并**再起一个预热线程**
         # （重复全盘扫描、重复拉公告/角色表）。现在归位：setter 只赋值。
         self._mods_cache = None
+        # ★ 统一面板的门禁（2026-12-04 用户要求「不管有没有注入、是不是 emc 启动的，就直接开」）:
+        #   这里记「最后一次从管理器下发启动」的 monotonic 时刻；面板监督线程用它判
+        #   「这次游戏是不是我们拉起来的」。0 = 本次会话还没启动过。
+        self._launch_intent_at: float = 0.0
         # ★ 预热线程与首屏 `get_state()` 会**同时**想要这份扫描结果（2026-10-07）⇒ 加一把锁：
         #   没有它，两边各扫一遍（首屏那遍等于白等），有它则后来者等先来的那次结果。
         self._mods_lock = threading.RLock()
@@ -181,6 +185,10 @@ class EndfieldModControllerApi:
         # **不再随进角色墙自动联网**（用户：「不应该每次启动都连接」）。
         self._avatar_task: dict[str, Any] | None = None
         self._avatar_lock = threading.Lock()
+        # 官方文件修复任务（2026-12-04）：与依赖/立绘任务同一形状，供下载页显示；
+        # 每个 item 是「一个与官方大小不符、需要从官方 CDN 补回的文件」。
+        self._official_task: dict[str, Any] | None = None
+        self._official_lock = threading.Lock()
         # **待办队列 + "worker 在不在跑"标记**（2026-10-07 加）。
         # 用户原话：「把下载从依赖里面抽出来……**下载可以后台进行，可以追加任务**，
         # 看商城不用下一个就跳转一次，但是要有动态」。
@@ -3246,6 +3254,8 @@ class EndfieldModControllerApi:
             return {"started": False, "duplicate": True,
                     "message": "启动流程正在进行中（已忽略这次重复请求）"}
         try:
+            # 面板门禁的起点：**真正下发**才记（preview/dry_run 不算「启动过」）。
+            self._launch_intent_at = time.monotonic()
             return launcher.launch(self.config, dry_run=False, start_game=start_game)
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"launch failed: {exc}")
@@ -3262,6 +3272,7 @@ class EndfieldModControllerApi:
             return {"started": False, "duplicate": True,
                     "message": "启动流程正在进行中（已忽略这次重复请求）"}
         try:
+            self._launch_intent_at = time.monotonic()
             return launcher.launch(self.config, dry_run=False, start_game=True)
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"launch_game failed: {exc}")
@@ -3970,7 +3981,9 @@ class EndfieldModControllerApi:
                 pids |= launcher._image_pids(name)
             except Exception:  # noqa: BLE001
                 continue
-        return {"running": bool(pids), "count": len(pids)}
+        # `pids` 是给统一面板的门禁用的（2026-12-04）：要拿进程句柄去枚举模块，
+        # 判「XXMI 到底注进去了没有」——光看进程名在跑就开面板是这次要修的问题。
+        return {"running": bool(pids), "count": len(pids), "pids": sorted(pids)}
 
     def prepare_launch(self) -> dict[str, Any]:
         """一键启动前真正要跑的东西：收编手动 Mod + 同步 XXMI 注入库 + 完整初始化自检。
@@ -5078,6 +5091,7 @@ class EndfieldModControllerApi:
             mod_dl=mod_dl,
             dep_task=self._dep_task,
             avatar_task=avatar_task,
+            official_task=self._official_task,
             downloads_dir=str(moddl.downloads_dir(self.config)),
             mod_counts=counts,
         )
@@ -5098,6 +5112,10 @@ class EndfieldModControllerApi:
         with self._avatar_lock:
             if (self._avatar_task or {}).get("running"):
                 active += 1
+        official = self._official_task or {}
+        if official.get("running"):
+            active += 1
+            speed += float(official.get("speed_bps") or 0.0)
         return {"ok": True, "active": active, "speed_bps": speed}
 
     def downloads_pause(self, task_id: str = "") -> dict[str, Any]:
@@ -7492,17 +7510,8 @@ class EndfieldModControllerApi:
             launcher._append_log(self.config, f"game original status failed: {exc}")
             return {"ok": False, "message": str(exc), "has_baseline": False, "files": []}
 
-    def game_original_backup(self) -> dict[str, Any]:
-        """备份游戏原版系统模块（按钮入口；**拒绝**把 proxy 当原版备份）。"""
-        from . import game_original
-        launcher._append_log(self.config, "backup game original modules requested from UI")
-        try:
-            return game_original.capture(
-                self.config, reason="manual",
-                log=lambda message: launcher._append_log(self.config, message))
-        except Exception as exc:  # noqa: BLE001
-            launcher._append_log(self.config, f"game original backup failed: {exc}")
-            raise
+    # 2026-12-04 删除：`game_original_backup`（本地副本采集）随「不再从游戏里搬备份」一起下线。
+    # 原版基线现在只来自官方接口，见上面的 game_original_fetch_official。
     def game_original_check(self) -> dict[str, Any]:
         """手动跑一次「启动前核对」（与一键启动同一套逻辑）。"""
         from . import game_original
@@ -7534,6 +7543,126 @@ class EndfieldModControllerApi:
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"import official baseline failed: {exc}")
             return {"ok": False, "message": str(exc)}
+    def game_original_fetch_official(self) -> dict[str, Any]:
+        """从官方接口拉一次基线（设置页「获取官方基线」按钮；**只在这个动作里联网**）。"""
+        from . import game_original
+
+        launcher._append_log(self.config, "fetch official baseline from launcher api")
+        try:
+            return game_original.fetch_official(
+                self.config, log=lambda message: launcher._append_log(self.config, message))
+        except Exception as exc:  # noqa: BLE001
+            launcher._append_log(self.config, f"fetch official baseline failed: {exc}")
+            return {"ok": False, "message": str(exc)}
+
+    def game_original_plan_repair(self) -> dict[str, Any]:
+        """核对「游戏目录 vs 官方」，给出修复计划（只读；没有官方基线时会先拉一次）。"""
+        from . import game_original
+
+        launcher._append_log(self.config, "plan repair against official baseline")
+        try:
+            return game_original.plan_repair(
+                self.config, log=lambda message: launcher._append_log(self.config, message))
+        except Exception as exc:  # noqa: BLE001
+            launcher._append_log(self.config, f"plan repair failed: {exc}")
+            return {"ok": False, "state": "error", "message": str(exc),
+                    "need_download": [], "need_remove": []}
+
+    def game_original_apply_repair(self) -> dict[str, Any]:
+        """执行修复：后台把「与官方大小不符」的文件逐个补回，跑完再复检一次。
+
+        用户 2026-12-04 的口径：修复进度要能在**下载页**看见、跑完再检查大小，
+        还对不上就提示「可能存在其他未完全还原项，请通过官方启动器修复剩余部分」。
+        """
+        from . import game_clean, game_original
+
+        with self._official_lock:
+            if (self._official_task or {}).get("running"):
+                return {"ok": False, "message": "已经有一个官方文件修复任务在跑"}
+        if game_clean._game_running():
+            return {"ok": False, "message": "游戏正在运行 —— 先退出再修复（文件被占用会失败）"}
+        plan = game_original.plan_repair(
+            self.config, log=lambda message: launcher._append_log(self.config, message))
+        state = str(plan.get("state") or "")
+        if state in ("no_game_dir", "official_unknown", "error"):
+            return plan
+        pending = list(plan.get("need_download") or [])
+        items = [{
+            "relative": item.get("relative"),
+            "status": "等待中",
+            "size": int(item.get("official_size") or 0),
+            "local_size": int(item.get("local_size") or 0),
+            "message": "",
+        } for item in pending]
+        with self._official_lock:
+            self._official_task = {
+                "running": bool(items),
+                "items": items,
+                "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                "done_bytes": 0,
+                "total_bytes": sum(int(item.get("size") or 0) for item in items),
+                "speed_bps": 0.0,
+                "message": (f"正在补回 {len(items)} 个官方文件" if items
+                            else str(plan.get("message") or "与官方一致")),
+                "log": [],
+            }
+        if not items:
+            return {"ok": True, "nothing_to_do": True, "plan": plan,
+                    "message": str(plan.get("message") or "")}
+        threading.Thread(target=self._official_repair_worker, daemon=True).start()
+        return {"ok": True, "queued": len(items), "plan": plan,
+                "message": f"已开始补回 {len(items)} 个官方文件（进度见下载页）"}
+
+    def _official_repair_worker(self) -> None:
+        """官方文件修复的后台线程：**逐项下载 → 复检 → 收尾**。"""
+        from . import game_original
+
+        task = self._official_task
+        if task is None:
+            return
+        for item in task.get("items") or []:
+            relative = str(item.get("relative") or "")
+            item["status"] = "下载中"
+            started = time.time()
+            result = game_original.download_official_file(
+                self.config, relative, expected_size=int(item.get("size") or 0),
+                log=lambda message: launcher._append_log(self.config, message))
+            item["status"] = "已完成" if result.get("ok") else "失败"
+            item["message"] = str(result.get("message") or "")
+            if result.get("ok"):
+                task["done_bytes"] = int(task.get("done_bytes") or 0) + int(result.get("size") or 0)
+            elapsed = max(0.001, time.time() - started)
+            task["speed_bps"] = float(result.get("size") or 0) / elapsed
+        # ★ 复检（用户要求「下载完再检查大小」）：重跑一次计划，只看还剩几项。
+        verify = game_original.plan_repair(
+            self.config, log=lambda message: launcher._append_log(self.config, message))
+        remaining = [item.get("relative") for item in verify.get("need_download") or []]
+        task["verify"] = {
+            "state": verify.get("state"),
+            "anchor_state": verify.get("anchor_state"),
+            "remaining": remaining,
+            "message": verify.get("message"),
+        }
+        task["speed_bps"] = 0.0
+        task["running"] = False
+        if verify.get("ok"):
+            task["message"] = "官方文件已修复完成：游戏目录与官方一致"
+        elif str(verify.get("state") or "") in ("no_game_dir", "official_unknown", "error"):
+            task["message"] = str(verify.get("message") or "复检失败")
+        else:
+            task["message"] = ("还有 %d 个文件与官方不一致 —— 可能存在其他未完全还原项，"
+                               "请通过官方启动器修复剩余部分") % len(remaining)
+
+    def game_original_purge_backup(self) -> dict[str, Any]:
+        """清理旧的本地备份副本（2026-12-04：不再从游戏里搬，官方 CDN 才是唯一真源）。"""
+        from . import game_original
+
+        try:
+            return game_original.purge_legacy_backup(
+                self.config, log=lambda message: launcher._append_log(self.config, message))
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "message": str(exc)}
+
     def audit_game_injections(self) -> dict[str, Any]:
         """Report third-party loader DLLs / plugin payloads in the game folder.
 

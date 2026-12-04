@@ -51,7 +51,10 @@ const hasDone = computed(() => doneItems.value.length > 0);
 const hasDeps = computed(() => !!depTask.value);
 // 角色立绘下载（2026-11-28：从"进角色墙自动抓"改成用户点按钮才下）
 const avatarTask = computed(() => tasks.value.find((t) => t.kind === "avatars") || null);
-const nothing = computed(() => !hasMods.value && !hasDeps.value && !avatarTask.value);
+// 官方文件修复（2026-12-04）：还原游戏本体后，与官方大小不一致的文件从这里补回。
+const officialTask = computed(() => tasks.value.find((t) => t.kind === "official") || null);
+const officialItems = computed(() => (officialTask.value && officialTask.value.items) || []);
+const nothing = computed(() => !hasMods.value && !hasDeps.value && !avatarTask.value && !officialTask.value);
 
 // 状态徽标色调 —— 与后端 `moddl.summarize()` 的口径对齐
 const TONES = {
@@ -339,6 +342,39 @@ useLogAutoScroll(logBox, () => logLines.value);
       <ProgressBar :value="avatarTask.percent || 0"
                    :text="(avatarTask.finished || 0) + ' / ' + (avatarTask.total || 0)" />
     </Card>
+    <!-- 官方文件修复（2026-12-04）：设置页「还原游戏本体」发现与官方不一致时，
+         这里逐个补回官方文件，跑完自动复检；仍不一致就提示走官方启动器。 -->
+    <Card v-if="officialTask" :title="t('官方文件修复')">
+      <template #badge>
+        <span class="text-xs" style="color: var(--text-muted)">
+          {{ officialTask.counts && officialTask.counts.done || 0 }} / {{ officialTask.counts && officialTask.counts.total || officialItems.length }}
+          <template v-if="officialTask.running"> · {{ speedText(officialTask.speed_bps) }}</template>
+        </span>
+      </template>
+      <div v-if="officialTask.message" class="text-sm mb-2"
+           :style="officialTask.verify && officialTask.verify.remaining && officialTask.verify.remaining.length
+             ? 'color: var(--warn)' : 'color: var(--text-muted)'">
+        {{ officialTask.message }}
+      </div>
+      <ProgressBar :value="officialTask.percent || 0"
+                   :text="(officialTask.counts && officialTask.counts.done || 0) + ' / ' + (officialTask.counts && officialTask.counts.total || officialItems.length)" />
+      <div class="space-y-1 mt-3">
+        <div v-for="(item, index) in officialItems" :key="item.relative || index"
+             class="flex items-center gap-2 text-xs" style="color: var(--text-muted)">
+          <Badge :tone="item.status === '失败' ? 'danger' : (item.status === '已完成' ? 'success' : 'muted')">
+            {{ item.status || '等待中' }}
+          </Badge>
+          <span class="truncate" :title="item.relative">{{ item.relative }}</span>
+          <span v-if="item.size">{{ humanSize(item.size) }}</span>
+          <span v-if="item.message" :style="item.status === '失败' ? 'color: var(--danger)' : ''">{{ item.message }}</span>
+        </div>
+      </div>
+      <div v-if="officialTask.verify && officialTask.verify.remaining && officialTask.verify.remaining.length"
+           class="text-xs mt-2" style="color: var(--warn)">
+        {{ t("仍不一致：") }}{{ officialTask.verify.remaining.join(t("、")) }}
+      </div>
+    </Card>
+
     <!-- 已下载：本次运行里下完并入库的（重启后清空；用户 2026-11-28 要求单独一张卡） -->
     <Card v-if="hasDone" :title="t('已下载')">
       <template #badge>

@@ -684,6 +684,9 @@ def backup_and_clean(
     # 补回的并不是游戏原本那一份时（只能从 System32 取），必须让用户看见 ——
     # 只写一行日志的结果是"还原成功"但游戏还是起不来（2026-11-29 现场）。
     system_module_notes: list[str] = []
+    # ★ 2026-12-04：本地基线副本已废弃 ⇒ proxy 被移走后**补不回原版**。
+    #   这些模块名要往上传：游戏目录缺了系统模块，一键启动必须**中止**（否则必崩）。
+    system_module_missing: list[str] = []
     errors: list[str] = []
     failed: list[dict[str, Any]] = []
 
@@ -756,10 +759,11 @@ def backup_and_clean(
             # 2026-12-02：没有可信基线 ⇒ **不补任何文件**（System32 版不是游戏原版）。
             # ⚠️ 这**不算净化失败**（ok 的语义是"这次搬移完成"），但必须让用户看见 ——
             #    记进 `errors` 会让「依赖清空 / 强力修复」整条流程中止，那是过度严格。
+            system_module_missing.append(name)
             system_module_notes.append(
-                f"{name}: 已移走，但没有可信的游戏原版基线可补 —— 游戏目录现在缺这个模块。"
-                f"请用官方启动器的「校验 / 修复游戏文件」把它换回来，再到设置页"
-                f"「备份游戏原版系统模块」采集基线")
+                f"{name}: 已移走，但本地没有可信的原版副本可补 —— 游戏目录现在缺这个模块。"
+                f"打开设置页 →「获取官方基线」→ 点「还原游戏本体」，会把它从官方 CDN 补回来；"
+                f"也可以直接用官方启动器的「校验 / 修复游戏文件」。")
 
     # ③ **最后**把游戏目录里遗留的备份文件也搬进外部备份区（用户 2026-10-09：
     #    「在终末地本体清空之后，不要留备份在终末地的文件夹，全部处理到外面」）。
@@ -802,6 +806,8 @@ def backup_and_clean(
         # 被占用而没搬走的条目（相对路径 + 错误原文）：调用方据此查持锁进程并点名。
         "failed": failed,
         "system_module_notes": system_module_notes,
+        # 缺了哪些系统模块（需要「还原游戏本体」从官方补回；启动链据此中止）
+        "system_module_missing": system_module_missing,
         "message": (f"已备份并移走 {len(moved)} 项；备份在 {root}"
                     + "".join(chr(10) + chr(10) + note for note in system_module_notes)),
     }

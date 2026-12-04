@@ -593,17 +593,19 @@ async function globalRollback() {
   }
 }
 
-// ⚠️ **C9：「还原游戏本体」= 净化（不是"从备份还原"）**（见模板里的说明）。
-// 动作对齐 0.9.5：`game_clean_backup_and_clean(true)` —— 先整体备份，再移走第三方插件文件。
-// 破坏性动作按用户准则：**写清后果、按钮文字自解释、默认聚焦安全项**。
+// ⚠️ 「还原游戏本体」= 净化 + **官方核对**（2026-12-04 改）。
+// 用户拍板：「不必从游戏里面搬了，直接去掉备份文件夹」「还原的时候校验完整游戏大小，
+// 不一致就一次检查所有可能被覆盖的文件，整理成列表跳到下载页下载，下载完再检查大小」。
+// 所以流程是：净化（移走原版没有的文件）→ 官方比大小（HEAD，不下载内容）→
+// 有差异就跳下载页补回（后台任务 + 复检）→ 全对就报成功。
 async function restoreGameToVanilla() {
   const ok = await showModalDialog({
     title: t("一键还原游戏本体"),
     message: [
-      t("会把游戏目录里所有**第三方插件文件移走**，恢复成原版状态。"),
+      t("会把游戏目录里所有**第三方插件文件移走**，然后与官方比对文件大小。"),
       "",
       t("· 会**先整体备份**，随时可以用「从备份还原游戏目录」搬回来"),
-      t("· loader proxy 会用系统原版文件补回"),
+      t("· 与官方不一致的文件会从官方 CDN 补回（进度在下载页可见）"),
       t("· Mod 库、配置与已装组件都不受影响"),
     ].join("\n"),
     okText: t("备份并还原"), cancelText: t("先不还原"), focusCancel: true,
@@ -614,20 +616,70 @@ async function restoreGameToVanilla() {
     const r = await call("game_clean_backup_and_clean", true);
     if (r && r.ok === false) {
       showToast(String(r.message || t("还原失败")), "danger");
-    } else {
-      const actions = (r && (r.actions || r.moved)) || [];
+      return;
+    }
+    showProgressToast("game-restore", t("正在与官方核对文件大小…"));
+    const plan = await call("game_original_plan_repair");
+    const state = String((plan && plan.state) || "");
+    if (state === "no_game_dir") {
+      showToast(t("没有找到游戏目录"), "danger");
+      return;
+    }
+    if (state === "official_unknown") {
       await showModalDialog({
-        title: t("游戏本体已还原"),
-        message: [
-          (r && r.message) || t("游戏目录已恢复为原版状态。"),
-          actions.length ? "\n" + t("共处理") + " " + actions.length + " " + t("项：") : "",
-          ...actions.slice(0, 20).map((a) => "· " + (typeof a === "string" ? a : (a.label || a.name || a.path || ""))),
-          actions.length > 20 ? t("…另有") + " " + (actions.length - 20) + " " + t("项") : "",
-          (r && (r.backup_dir || r.backup)) ? "\n" + t("备份位置：") + (r.backup_dir || r.backup) : "",
-        ].filter((x) => x !== "").join("\n"),
+        title: t("拿不到官方基线"),
+        message: String((plan && plan.message) || t("联网失败，稍后再试")),
         okText: t("知道了"), showCancel: false,
       });
+      return;
     }
+    const needDownload = (plan && plan.need_download) || [];
+    const needRemove = (plan && plan.need_remove) || [];
+    if (needDownload.length) {
+      const detail = needDownload.slice(0, 20).map((item) =>
+        "· " + item.relative + "  " + humanSize(item.local_size || 0) + " → "
+        + humanSize(item.official_size || 0));
+      if (needDownload.length > 20) detail.push(t("…另有") + " " + (needDownload.length - 20) + " " + t("项"));
+      const go = await showModalDialog({
+        title: t("发现与官方不一致的文件"),
+        message: [
+          t("官方核对结果：") + String((plan && plan.message) || ""),
+          "",
+          ...detail,
+          "",
+          t("点「去下载」会从官方 CDN 补回这些文件，进度在下载页可见；下载完会自动复检。"),
+        ].join("\n"),
+        okText: t("去下载"), cancelText: t("稍后再说"),
+      });
+      if (!go) {
+        showToast(t("已跳过下载；随时可在下载页重试"), "info");
+        return;
+      }
+      const start = await call("game_original_apply_repair");
+      if (start && start.ok) {
+        store.tab = "downloads";
+        showToast(String(start.message || t("已开始补回官方文件")), "success");
+      } else {
+        showToast(String((start && start.message) || t("启动修复失败")), "danger");
+      }
+      return;
+    }
+    const actions = (r && (r.actions || r.moved)) || [];
+    await showModalDialog({
+      title: needRemove.length ? t("游戏目录仍有非原版文件") : t("游戏本体已还原"),
+      message: [
+        (r && r.message) || t("游戏目录已恢复为原版状态。"),
+        actions.length ? "\n" + t("本次移走") + " " + actions.length + " " + t("项：") : "",
+        ...actions.slice(0, 20).map((a) => "· " + (typeof a === "string" ? a : (a.label || a.name || a.path || ""))),
+        actions.length > 20 ? t("…另有") + " " + (actions.length - 20) + " " + t("项") : "",
+        (r && (r.backup_dir || r.backup)) ? "\n" + t("备份位置：") + (r.backup_dir || r.backup) : "",
+        "\n" + t("官方核对：") + String((plan && plan.message) || ""),
+        needRemove.length
+          ? "\n" + t("还有") + " " + needRemove.length + " " + t("项非原版文件没被移走（可能是正在被占用），请先退出游戏再试一次。")
+          : "",
+      ].filter((x) => x !== "").join("\n"),
+      okText: t("知道了"), showCancel: false,
+    });
   } catch (e) {
     showToast(String((e && e.message) || t("还原失败")), "danger");
   } finally {
@@ -671,18 +723,30 @@ async function loadGameOriginal() {
 }
 const gameOriginalLine = computed(() => {
   const g = gameOriginal.value;
-  if (!g) return t("原版基线：未读取");
-  if (!g.has_baseline) return t("原版基线：还没有（点「备份游戏原版系统模块」）");
-  const official = (g.official || {}).present ? t("官方清单已导入") : t("官方清单未导入");
-  return t("原版基线：") + (g.base_dir || "") + " · " + humanSize(g.bytes) + " · "
-    + String(g.message || "") + " · " + official;
+  if (!g) return t("官方基线：未读取");
+  if (!g.has_official) return t("官方基线：还没有（点「获取官方基线」）");
+  const tail = g.legacy_backup ? t(" · 仍有旧的本地备份副本（可点「清理旧本地备份」）") : "";
+  return t("官方基线：") + t("版本") + " " + String(g.official_version || "?")
+    + " · " + String(g.message || "") + tail;
 });
-async function backupGameOriginal() {
-  await showResult("game_original_backup", t("备份游戏原版系统模块"));
+// 2026-12-04：本地备份副本（files\ + manifest.json）已废弃 —— 官方 CDN 是唯一真源，
+// 这里只提供「拉/核对/清理」三个动作；不再有"从游戏里搬一份"的入口。
+async function fetchOfficialBaseline() {
+  await showResult("game_original_fetch_official", t("获取官方基线"));
   await loadGameOriginal();
 }
 async function checkGameOriginal() {
   await showResult("game_original_check", t("核对原版基线"));
+  await loadGameOriginal();
+}
+async function purgeLegacyBackup() {
+  const ok = await showModalDialog({
+    title: t("清理旧的本地备份副本"),
+    message: t("会删掉 game_original\files 目录与 manifest.json（官方基线 official.json 保留）。"),
+    okText: t("清理"), cancelText: t("不清了"), focusCancel: true,
+  });
+  if (!ok) return;
+  await showResult("game_original_purge_backup", t("清理旧本地备份"));
   await loadGameOriginal();
 }
 
@@ -1201,9 +1265,10 @@ useLogAutoScroll(probeBox, () => probeText);
           <Btn @click="globalRollback">{{ t("回滚控制器产物") }}</Btn>
         </div>
         <div class="flex flex-wrap gap-2 mt-2">
-          <Btn @click="backupGameOriginal">{{ t("备份游戏原版系统模块") }}</Btn>
+          <Btn @click="fetchOfficialBaseline">{{ t("获取官方基线") }}</Btn>
           <Btn @click="checkGameOriginal">{{ t("核对原版基线") }}</Btn>
           <Btn @click="showResult('game_original_open_dir', t('原版基线目录'))">{{ t("打开基线目录") }}</Btn>
+          <Btn v-if="gameOriginal && gameOriginal.legacy_backup" @click="purgeLegacyBackup">{{ t("清理旧本地备份") }}</Btn>
         </div>
         <div class="text-xs mt-1" style="color: var(--text-muted)">{{ gameOriginalLine }}</div>
         <!-- 2026-12-03 用户拍板：Poser 的 vulkan-1 loader 做开关、默认不铺（放设置页，不放启动页）。
@@ -1217,7 +1282,7 @@ useLogAutoScroll(probeBox, () => probeText);
           {{ t("默认关：新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线里没有它的原版；只有游戏走 Vulkan 后端、又需要 Poser / 乳摇生效时才打开。") }}
         </div>
         <div class="text-xs mt-2" style="color: var(--text-muted)">
-          {{ t("「还原游戏本体」只从备份区把非原版文件搬回去，不动你的 Mod 库；") }}
+          {{ t("「还原游戏本体」先移走非原版文件，再与官方比大小，不一致的去下载页补回；不动你的 Mod 库；") }}
           {{ t("「依赖清空并重新下载」会清掉 runtime 与 assets（") }}<b>{{ t("保留 Mod 库与 exe") }}</b>{{ t("）后重新拉取。") }}
         </div>
       </Card>

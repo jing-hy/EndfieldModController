@@ -63,80 +63,88 @@ def test_capture_refuses_proxy(env):
     assert not game_original.manifest_path(cfg).is_file()
 
 
-def test_preflight_captures_first_run(env):
+# ---- 2026-12-04 改：`preflight` 不再采集/刷新本地副本，只做**只读的官方锚点比对** ----
+# 用户拍板「不必从游戏里面搬了，直接去掉备份文件夹」；官方 CDN 成为唯一真源。
+import json  # noqa: E402  （本段新用例要用）
+
+
+def _write_official(cfg, game, *, version: str = "1.7.2", md5: str | None = None) -> str:
+    """造一份 official.json（game_files_md5 默认取本地当前值）。"""
+    local = md5 or game_original.anchors(game)["game_files"]["md5"]
+    path = game_original.official_path(cfg)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({
+        "schema": 1, "source": "official_api", "version": version,
+        "game_files_md5": local,
+        "anchors": {"game_files_md5": local, "version": version},
+        "files": [],
+    }), encoding="utf-8")
+    return local
+
+
+def test_preflight_without_official_is_unknown_and_writes_nothing(env):
+    """没有官方基线时如实报 official_unknown，且**一个字节都不写**（启动链禁静默联网/落盘）。"""
     cfg, game = env
     result = game_original.preflight(cfg)
-    assert result["state"] == "captured"
-    manifest = game_original.read_manifest(cfg)
-    assert manifest and len(manifest["files"]) == 2
-    assert manifest["reason"] == "first_run"
+    assert result["state"] == "official_unknown"
+    assert not game_original.manifest_path(cfg).is_file()
+    assert not game_original.files_dir(cfg).is_dir()
 
 
-def test_preflight_ok_when_anchors_unchanged(env):
+def test_preflight_ok_when_anchor_matches_official(env):
     cfg, game = env
-    game_original.capture(cfg, reason="manual")
+    _write_official(cfg, game)
+    result = game_original.preflight(cfg)
+    assert result["state"] == "ok"
+    assert result["official_version"] == "1.7.2"
+
+
+def test_preflight_reports_mismatch_after_game_update(env):
+    """游戏更新过（锚点变了）⇒ anchor_mismatch，且**不刷新任何东西**。"""
+    cfg, game = env
+    _write_official(cfg, game)
+    (game / "game_files").write_bytes(b"anchor-1-updated")
+    result = game_original.preflight(cfg)
+    assert result["state"] == "anchor_mismatch"
+    assert not game_original.manifest_path(cfg).is_file()
+
+
+def test_preflight_ignores_proxy_files(env):
+    """proxy 不再让 preflight 进 hijacked 分支 —— 它只回答"版本锚点对不对"。"""
+    cfg, game = env
+    _write_official(cfg, game)
+    (game / "d3dcompiler_47.dll").write_bytes(PROXY_MARKER)
     result = game_original.preflight(cfg)
     assert result["state"] == "ok"
 
 
-def test_preflight_refreshes_on_game_update(env):
+def test_status_reports_official_fields(env):
     cfg, game = env
-    game_original.capture(cfg, reason="manual")
-    old = game_original.read_manifest(cfg)
-    old_sha = old["files"][0]["sha256"]
-    # 游戏更新：锚点变了 + 游戏自带的那份 dll 换了内容
-    (game / "game_files").write_bytes(b"anchor-1-updated")
-    (game / "d3dcompiler_47.dll").write_bytes(BIG + b"new")
-    result = game_original.preflight(cfg)
-    assert result["state"] == "refreshed"
-    new = game_original.read_manifest(cfg)
-    assert new["files"][0]["sha256"] != old_sha
-    assert (game_original.base_dir(cfg) / "_prev").is_dir()
-
-
-def test_preflight_hijacked_does_not_refresh(env):
-    cfg, game = env
-    game_original.capture(cfg, reason="manual")
-    before = game_original.read_manifest(cfg)
-    (game / "game_files").write_bytes(b"anchor-1-updated")
-    (game / "d3dcompiler_47.dll").write_bytes(PROXY_MARKER)
-    result = game_original.preflight(cfg)
-    assert result["state"] == "hijacked"
-    after = game_original.read_manifest(cfg)
-    assert after["files"] == before["files"]
-
-
-def test_official_unknown_is_not_a_pass(env):
-    cfg, game = env
-    game_original.capture(cfg, reason="manual")
+    _write_official(cfg, game)
     state = game_original.status(cfg)
-    assert all(item["official"]["status"] == "official_unknown"
-               for item in state["files"])
+    assert state["has_official"] is True
+    assert state["official_version"] == "1.7.2"
+    assert state["anchors_match"] is True
+    # 逐文件比对已经搬到 plan_repair（要联网/HEAD），status 不再返回 files
+    assert state["files"] == []
 
 
-def test_import_official_and_compare(env, tmp_path):
+def test_status_flags_legacy_backup(env):
+    """旧的本地副本还在时 status 要提示（设置页据此显示「清理旧本地备份」）。"""
     cfg, game = env
     game_original.capture(cfg, reason="manual")
-    manifest = game_original.read_manifest(cfg)
-    good = next(item for item in manifest["files"]
-                if item["relative"] == "d3dcompiler_47.dll")
-    payload = {
-        "source": "captured-latest-games",
-        "files": [
-            {"path": "d3dcompiler_47.dll", "sha256": good["sha256"],
-             "size": good["size"]},
-            {"path": "vulkan-1.dll", "sha256": "0" * 64, "size": 1},
-        ],
-    }
-    import json
+    assert game_original.status(cfg)["legacy_backup"] is True
 
-    source = tmp_path / "official.json"
+
+def test_import_official_reads_anchors_back(env, tmp_path):
+    cfg, game = env
+    payload = {"source": "captured-latest-games", "game_files_md5": "ab" * 16,
+               "files": [{"path": "d3dcompiler_47.dll", "md5": "ab" * 16}]}
+    source = tmp_path / "official-in.json"
     source.write_text(json.dumps(payload), encoding="utf-8")
     assert game_original.import_official(cfg, source)["ok"] is True
-    state = game_original.status(cfg)
-    by_name = {item["relative"]: item for item in state["files"]}
-    assert by_name["d3dcompiler_47.dll"]["official"]["status"] == "ok"
-    assert by_name["vulkan-1.dll"]["official"]["status"] == "mismatch"
+    official = game_original.read_official(cfg)
+    assert official["anchors"]["game_files_md5"] == "ab" * 16
 
 
 def test_restore_module_requires_baseline(env):

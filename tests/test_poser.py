@@ -199,6 +199,30 @@ def test_sbm_uninstall_keeps_loader_for_other_plugins(env):
     assert any("保留 loader" in action for action in result["actions"])
 
 
+def test_sbm_uninstall_does_not_rewrite_when_already_vanilla(env):
+    """★ 2026-12-04：内容已经一致时**不许重写**。
+
+    现场：交接遗留「启动后 `d3dcompiler_47.dll` 的 mtime 会变、内容不变」。根因是
+    `remove_injection` 无条件 `write_bytes_atomic`：只要 .bak 还在、乳摇开关是关的，
+    每次一键启动都会把 4.5 MB 原版原样重写一遍（内容不变，mtime 每次都变）。
+    钉住：一致 ⇒ 跳过写回（mtime 不动）、内容保持；不一致（真的 proxy）⇒ 仍然还原。
+    """
+    import os
+
+    original = b"MZ" + b"o" * 4096
+    _write(env.game / "d3dcompiler_47.dll", original)
+    _write(env.game / "d3dcompiler_47.dll.bak", original)
+    os.utime(env.game / "d3dcompiler_47.dll", (1_700_000_000, 1_700_000_000))
+    before = (env.game / "d3dcompiler_47.dll").stat().st_mtime
+
+    result = secondary_motion.remove_injection(env.config)
+
+    assert result["ok"] is True
+    assert (env.game / "d3dcompiler_47.dll").read_bytes() == original
+    assert (env.game / "d3dcompiler_47.dll").stat().st_mtime == before, "内容一致时 mtime 必须不变"
+    assert any("跳过写回" in action for action in result["actions"]), result["actions"]
+
+
 def test_sbm_uninstall_restores_when_alone(env):
     _write(env.game / "d3dcompiler_47.dll", SBM_PROXY)
     _write(env.game / "d3dcompiler_47.dll.bak", SYSTEM_DLL)

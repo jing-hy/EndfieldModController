@@ -3670,6 +3670,7 @@ def launch(
     # 反过来的话，刚铺好的注入会被当成"残留"清掉。
     # 只搬不删、写备份清单、随时可一键还原（`game_clean.restore`）。
     purged: set[str] | None = None      # 净化后的"干净基线"，用来算"铺回了哪些"
+    missing_modules: list[str] = []     # 净化后缺失的系统模块（补不回原版时）
     if not dry_run:
         try:
             from . import game_clean
@@ -3684,8 +3685,21 @@ def launch(
             #   的显式说明也做一下」）：下面按开关铺回之后再扫一次，**差集**就是本次铺回来的
             #   —— 免得读日志的人把"我们又装回来的 poser/sbm"误判成"净化没生效"。
             purged = game_clean.injection_snapshot(config)
+            missing_modules = list(clean_report.get("system_module_missing") or [])
         except Exception as exc:  # noqa: BLE001 —— 净化失败不能拦住启动
             _append_log(config, f"WARN 启动前净化失败（继续启动）: {exc}")
+
+    # ★★★ 2026-12-04：**净化后缺系统模块 ⇒ 直接中止启动**。
+    #   本地基线副本已废弃（proxy 移走后补不回原版）：缺 d3dcompiler_47 / vulkan-1
+    #   还能把游戏拉起来，结果一定是崩溃。与其让用户去看崩溃，不如在这里挡住并说清怎么补。
+    if missing_modules:
+        blocked_message = (
+            "游戏目录缺系统模块（" + "、".join(missing_modules) + "）—— 刚才的净化把 proxy 移走了，"
+            "但本地已没有原版副本可以补回。直接启动必崩。\n\n"
+            "修复方式：设置页 →「获取官方基线」→ 点「还原游戏本体」，会从官方 CDN 补回这些文件。"
+        )
+        _append_log(config, "BLOCK 启动前中止：" + blocked_message.replace("\n", " "))
+        raise LaunchError(blocked_message)
 
     if not dry_run:
         injection_report = ensure_injections(config)

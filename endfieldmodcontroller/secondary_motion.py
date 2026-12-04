@@ -677,7 +677,17 @@ def remove_injection(config: AppConfig, log: Callable[[str], None] | None = None
         try:
             from . import fsutil
 
-            fsutil.write_bytes_atomic(target, backup.read_bytes())
+            # ★ 2026-12-04：**内容已经一致就别重写**。
+            #   原实现无条件 write_bytes_atomic ⇒ 只要游戏目录里还有 .bak、乳摇开关是关的，
+            #   每次「一键启动」都会把 d3dcompiler_47.dll 原样重写一遍：内容不变、mtime 却变。
+            #   交接里那条「启动后该文件 mtime 会变（内容不变）」的根因就是它（launch.log 里
+            #   "已备份游戏原版 … → .bak" + "还原原版 …" 两行，时间戳与该文件 mtime 精确同秒）。
+            payload = backup.read_bytes()
+            current = target.read_bytes() if target.is_file() else b""
+            if current == payload:
+                actions.append(f"{name}: 已是原版内容，跳过写回")
+                continue
+            fsutil.write_bytes_atomic(target, payload)
             actions.append(f"还原原版 {name}")
         except OSError as exc:
             warnings.append(f"还原 {name} 失败（这次不删注入，保持游戏可用）: {exc}")
