@@ -11,8 +11,8 @@ description:
   en: >
       Everything that touches the game folder itself: cleaning third-party files aside with a reversible backup, installing/removing the Poser posing plugin through its own deploy.ps1, injecting the jiggle-physics dll, and glueing ReShade (base dll + addons + preset) into the launch chain.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.715Z"
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.130Z"
 fingerprint: e563ca245fc9e8a531af99d6b15645279975b0d5fe9d9fdf6b9b46d671fe91b0
 source:
   - path: "endfieldmodcontroller/game_clean.py"

@@ -6,24 +6,18 @@ tags: [update]
 name: {zh: "程序自更新", en: "Program Self-Update"}
 description:
   zh: >
-      把正在跑的程序换成新版：查 release、挑出对的 exe 资产、下载并体检、然后写一个“等我们退出再替换”的辅助批处理来完成更换 —— 全程序最容易出错的一个操作。
+      程序自更新：查 GitHub release → 下载 → 退出后用 VBS 换 exe 并重启（失败回滚）。按设置里的「更新通道」取包：正式版走 releases/latest（永不拿测试包），预览版走 release 列表里最新的预发布（beta），没有预发布时回退正式版；检查缓存按通道区分。
       
   en: >
-      Replace the running program with a newer one: check the release, rank and pick the right exe asset, download and sanity-check it, then apply by writing a helper batch script that waits for us to exit — the single most fragile operation in the program.
+      Self-update: check the release, download, and swap the exe via a VBS script after exit (rollback on failure). The update channel decides the source: stable follows releases/latest and never sees test builds; preview takes the newest pre-release (beta) and falls back to stable.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.733Z"
-fingerprint: a5ee41bb8663952a70284b22e889b1cc5bea505af97b375394233e6d757920fd
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.148Z"
+fingerprint: 3bd0958b833c06dbe5c50e844d34b4fc19c469dc61a3d70465891f01440256c5
 source:
   - path: "endfieldmodcontroller/selfupdate.py"
-    line: 46
-    end_line: 425
-  - path: "endfieldmodcontroller/selfupdate.py"
-    line: 270
-    end_line: 1009
-  - path: "endfieldmodcontroller/selfupdate.py"
-    line: 685
-    end_line: 1270
+    line: 1
+    end_line: 833
 apis:
   - protocol: rpc
     path: "selfupdate.check_update"

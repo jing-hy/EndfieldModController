@@ -11,8 +11,8 @@ description:
   en: >
       The background watcher: follow the game process from launch to exit, sample it meanwhile, and when it exits collect evidence, write the report, build the bundle and decide whether this run was a success or a crash.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.728Z"
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.142Z"
 fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"

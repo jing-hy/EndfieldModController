@@ -878,6 +878,12 @@ function setRetention(value) {
   saveSetting("log_retention_days", Number.isFinite(n) ? n : 14);
 }
 
+// 更新通道（2026-12-05 用户要求）：默认正式版；预览版指向 latest 之外的预发布。
+function setUpdateChannel(value) {
+  const next = String(value) === "preview" ? "preview" : "stable";
+  saveSetting("update_channel", next);
+}
+
 async function clearLogsNow() {
   const r = await call("clear_run_logs");
   if (!r || r.ok === false) {
@@ -1308,6 +1314,17 @@ useLogAutoScroll(probeBox, () => probeText);
           <Btn variant="primary" @click="startFullUpdate">{{ t("一键安装/更新全部组件") }}</Btn>
           <Btn @click="showResult('check_app_update', t('程序更新检查'))">{{ t("检查程序更新") }}</Btn>
           <Btn v-if="!isLite" @click="updateReshade">{{ t("更新 ReShade 底座") }}</Btn>
+        </div>
+        <div class="flex items-center gap-3 py-1.5">
+          <span class="w-56 shrink-0 text-sm">{{ t("更新通道") }}</span>
+          <select class="field flex-1" :value="settings.update_channel || 'stable'"
+                  @change="setUpdateChannel($event.target.value)">
+            <option value="stable">{{ t("正式版（默认，推荐）") }}</option>
+            <option value="preview">{{ t("预览版（beta 预发布）") }}</option>
+          </select>
+        </div>
+        <div class="text-xs" style="color: var(--text-muted)">
+          {{ t("正式版只认 GitHub 的 latest（普通用户永远拿不到测试包）；预览版指向最新的预发布（prelatest），没有预发布时自动回退正式版。") }}
         </div>
         <div class="flex flex-wrap gap-2 mt-2">
           <Btn @click="showResult('game_clean_audit', t('游戏目录体检'))">{{ t("游戏目录体检") }}</Btn>

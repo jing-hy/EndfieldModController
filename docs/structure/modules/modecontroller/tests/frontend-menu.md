@@ -11,8 +11,8 @@ description:
   en: >
       Static regression for the front-end menu actions (the "change character assignment does nothing" report): every action name the template passes must have a branch in the handler, the handler's catch must not swallow errors, and the card badge must pass its own mod.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.739Z"
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.154Z"
 fingerprint: 8872126dfca7e53ef495fefad6e1a57f95d6c7e0cc575a89989051ec4c8c9257
 source:
   - path: "tests/test_frontend_menu_actions.py"

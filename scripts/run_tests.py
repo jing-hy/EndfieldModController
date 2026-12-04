@@ -89,7 +89,9 @@ def changed_test_targets() -> list[str]:
     for rel in changed:
         name = Path(rel).name
         if rel.startswith("tests/") and name.startswith("test_"):
-            picked.add(rel)                       # 测试自己改了，直接跑它
+            # ⚠️ 已删除的测试文件不能塞给 pytest（`file or directory not found` ⇒ 整个 --changed 失败）
+            if (ROOT / rel).is_file():
+                picked.add(rel)                   # 测试自己改了，直接跑它
         if rel.startswith(("frontend/", "web/dist/")):
             picked.update(str(t.relative_to(ROOT)) for t in tests_dir.glob("test_frontend*.py"))
         stem = Path(rel).stem
@@ -106,7 +108,8 @@ def changed_test_targets() -> list[str]:
                     picked.add(str(tf.relative_to(ROOT)))
             except OSError:
                 continue
-    return sorted(picked)
+    # 同理兜一层：只把**真实存在**的文件交给 pytest
+    return sorted(rel for rel in picked if (ROOT / rel).is_file())
 
 
 def run(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None) -> int:

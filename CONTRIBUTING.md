@@ -93,17 +93,11 @@ python -m pytest tests -q
 * **镜像进仓库**：`python scripts/sync_structure.py`（会整份覆盖 `docs/structure/`）。
   **这一步 `push.py` 会自动做**，你本地不用手动跑。
 
-### 4. 记忆日志
+### 4. 开发日志（`docs/dev/`）
 
-`docs/AI-记忆日志.md` 是从工作区记忆库（`.dsh-meow/memory.db`）导出的**可读开发日志**
-（决策、踩过的坑、为什么这么改），随源码一起给读者看。
-
-```bash
-python scripts/memory_log.py     # 重新导出（push.py 也会自动跑）
-```
-
-* 它是**自动生成**的，**不要手改**；要改内容 → 改记忆库，再重新导出。
-* 本机主目录路径会自动脱敏成 `C:\Users\<user>`；**记忆库本身（`memory.db`）不上传**。
+需要留"为什么这么改 / 踩过什么坑"的时候，**手写在 `docs/dev/` 下的 markdown** 里；
+AI 记忆日志（`scripts/memory_log.py` + `docs/AI-记忆日志.md`）已于 2026-12-05 停用并删除，
+仓库里不再有自动导出的记忆日志。
 
 ### 5. Release notes 与手测清单（改动面向用户时）
 
@@ -168,7 +162,7 @@ python scripts/build_release.py --release
 # ④ 备齐 Release 附件并打印上传指引
 python scripts/prepare_release.py
 
-# ⑤ 推送 main（**先做状态快照，快照失败就不推**；顺带刷新并提交记忆日志 + 结构树）
+# ⑤ 推送 main（**先做状态快照，快照失败就不推**；顺带同步并提交结构树）
 python scripts/push.py
 ```
 
@@ -178,6 +172,11 @@ python scripts/push.py
 gh release create v1.0.x --draft --title "…" --notes-file RELEASE_NOTES.md
 python scripts/upload_release_assets.py --tag v1.0.x     # DoH 查真实 IP + curl 直连
 gh release edit v1.0.x --draft=false --latest            # 转正
+
+# 测试版（带 beta）—— 必须是 pre-release，**不要 --latest**：
+gh release create v1.7.4-beta.2 --draft --prerelease --title "…" --notes-file RELEASE_NOTES.md
+python scripts/upload_release_assets.py --tag v1.7.4-beta.2
+gh release edit v1.7.4-beta.2 --draft=false --prerelease
 ```
 
 * ⚠️ `gh release create` 建出来的 release **不带附件**，附件靠中间那条命令补。
@@ -188,6 +187,9 @@ gh release edit v1.0.x --draft=false --latest            # 转正
 * 发完核对附件 sha256 与 `prepare_release.py` 打印的值一致。
 * 快照落在工作区**外**：`D:\zmdmod\_snapshot_<标签>-<时间戳>\`（不进 git）。
 * **`push main` ≠ 发 Release**：只推源码不动下载页 / Latest。
+* **无 beta 的推 latest，有 beta 的推 pre-release**（2026-12-05 用户定）：带 `-beta.N` 的必须 `--prerelease`
+  且**不设 latest** —— 这样「正式版」通道（`releases/latest`）永远拿不到测试包，只有把设置里
+  「更新通道」切到**预览版**的用户才会去查预发布（`release_ready_version` / `selfupdate.channel_of` 是准绳）。
 
 ### ⚠️ 发完必查：**别留下未发布的 draft**
 
@@ -262,7 +264,6 @@ gh api repos/jing-hy/EndfieldModController/releases --jq '[.[] | select(.draft==
 | 路径 | 由谁生成 | 说明 |
 | --- | --- | --- |
 | `docs/structure/` | `scripts/sync_structure.py`（`push.py` 自动调用） | normify 结构树整份镜像（`modules/` 是**源**，`tree.json` / `normify.html` 是产物） |
-| `docs/AI-记忆日志.md` | `scripts/memory_log.py`（`push.py` 自动调用） | 记忆库导出的开发日志 |
 | `web/dist/index.html` | `frontend/` 里 `npm run build` | 前端单文件产物；**必须构建后再打包 exe**，否则改动不会进 exe |
 | `dist/*.exe`、`assets-bundle.zip` | `scripts/build_release.py` / `prepare_release.py` | 发布产物，不进 git |
 | `dist/deps-bundle.zip`、`dist/deps-bundle-lite.zip` | `scripts/build_deps_bundle.py --all-editions` | **离线依赖包**（应急分发，**不进 Release**；**两版各一个**）；构建完会**自动放一份进 `modtest`**（用户 2026-10-14：「以后离线包也放 modtest」），`--skip-modtest` 可关 |

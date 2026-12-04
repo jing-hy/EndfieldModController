@@ -6,24 +6,18 @@ tags: [config]
 name: {zh: "配置模型", en: "Config Model"}
 description:
   zh: >
-      其他所有模块都读的配置对象：几十个持久字段（路径、开关、下载策略、界面状态）、带“损坏配置隔离”的安全落盘、首跑的显卡默认值，以及源码运行与打包 exe 两种形态下不同的项目根 / 资源根推导。 （“数据根改名/搬家后路径自动跟随”“写配置前归一化”“留空=自动回填”“不在数据根外凭空建目录”这四件事单独拆在 `config.data-root`。）
+      配置模型与路径推导：AppConfig 数据类（库/运行/中转/游戏目录路径与几十个开关）、原子写与损坏配置隔离、老配置迁移。含 2026-12-05 加的 update_channel（stable / preview，默认 stable）。
       
   en: >
-      The configuration object everything else reads: dozens of persisted fields (paths, switches, download policy, UI state), safe save with a broken-config quarantine, first-run GPU defaults, and the project-root / resource-root resolution that differs between source run and frozen exe. (Path self-healing after the program directory is renamed/moved, path normalization before saving, blank-field refill and the "never create directories outside the data root" guard live in `config.data-root`.)
+      Configuration model and path derivation: the AppConfig dataclass, atomic save with corruption quarantine, old-config migration. Includes update_channel (stable / preview, default stable) added 2026-12-05.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.712Z"
-fingerprint: 4a6dff396213b7885c13ad17dc8576322cfc9ef9b11cd66e6220b5845a9b9013
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.127Z"
+fingerprint: 29c87fe7be06c2b00c7ae77edd1740f6e6299b070c7ee15abd43280c56929362
 source:
   - path: "endfieldmodcontroller/config.py"
-    line: 17
-    end_line: 425
-  - path: "endfieldmodcontroller/config.py"
-    line: 439
-    end_line: 2217
-  - path: "endfieldmodcontroller/config.py"
-    line: 1623
-    end_line: 2354
+    line: 1
+    end_line: 1615
 apis:
   - protocol: rpc
     path: "config.AppConfig"

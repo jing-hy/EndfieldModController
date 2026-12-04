@@ -6,18 +6,18 @@ tags: [settings]
 name: {zh: "设置表单", en: "Settings Form"}
 description:
   zh: >
-      设置页（Vue）：六个分组 + 顶部动作区 + 运行状态 + 详细状态面板；表单项走 SettingPath / SettingSwitch / SettingSelect。
+      设置浮窗的分区与字段：通用 / 外观 / 路径 / 下载 / Web 服务 / 维护 / 调试，每项直接写 config。维护区含「更新通道」下拉（正式版 / 预览版）与「检查程序更新」。
       
   en: >
-      Settings page (Vue): six groups, top action row, runtime status and a detail probe panel.
+      The settings dialog sections and fields, each writing config directly. The maintenance section holds the update-channel dropdown and the update check.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.743Z"
-fingerprint: 00b3141dbbccda76c4a3b6997119546c70d4124d41c8f9ea1ba3961fbcf371ef
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.157Z"
+fingerprint: 2f17e161ef27a2a88b647a5888eeb1e57eec1070e9b6bec3df97571c6954a787
 source:
   - path: "frontend/src/pages/SettingsPage.vue"
-    line: 2
-    end_line: 3652
+    line: 1
+    end_line: 1425
 apis:
   - protocol: rpc
     path: "web.refreshFromState"

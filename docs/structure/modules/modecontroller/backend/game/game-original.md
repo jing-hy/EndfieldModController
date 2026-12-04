@@ -11,8 +11,8 @@ description:
   en: >
       Game-file integrity with the official API as the single source of truth: pull the official baseline (version, game_files_md5, per-file download base) from GET /api/game/get_latest, HEAD each candidate to plan repairs (download when official has it, remove when it does not), and do an offline anchor check before launch. Local backup copies are deprecated.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.714Z"
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.130Z"
 fingerprint: efad66546aa623ab495d024a14b98b5f133ec06e679ec0615378ca3b323940ec
 source:
   - path: "endfieldmodcontroller/game_original.py"

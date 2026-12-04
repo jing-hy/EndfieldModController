@@ -11,16 +11,16 @@ description:
   en: >
       Makes configured paths follow the program directory: remembers the previous data root, rewrites absolute paths that lived under an old root back to relative ones on load (with a conservative heuristic when there is no record: missing or empty-shell old root), normalizes every program-derived path before it is stored, makes "leave blank = automatic" actually work, and stops creating directories outside the current data root.
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.711Z"
-fingerprint: 4a6dff396213b7885c13ad17dc8576322cfc9ef9b11cd66e6220b5845a9b9013
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.126Z"
+fingerprint: 29c87fe7be06c2b00c7ae77edd1740f6e6299b070c7ee15abd43280c56929362
 source:
   - path: "endfieldmodcontroller/config.py"
     line: 268
-    end_line: 884
+    end_line: 892
   - path: "endfieldmodcontroller/config.py"
-    line: 1560
-    end_line: 2328
+    line: 1564
+    end_line: 2336
 apis:
   - protocol: rpc
     path: "config.store_path"

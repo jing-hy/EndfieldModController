@@ -9,7 +9,7 @@ r"""着色器缓存（PSO cache）与显卡驱动不匹配时**自动**改名，
     [Error] Vulkan PSO: Unable to get cache data size [...vulkan_pso_cache...]
 
 随后崩在交换链 / PSO 初始化（HGSwapchain Adjust 之后、HGCreateSwapchain 之前）。
-项目自己的《AI-记忆日志》早就记过这条：**更新 NVIDIA 驱动后必须清着色器缓存**
+项目自己的开发日志（docs/dev/）早就记过这条：**更新 NVIDIA 驱动后必须清着色器缓存**
 （dx11_pso_cache.bin / vulkan_pso_cache.bin，必要时还有 NVIDIA DXCache）。
 
 ## 判据：只比时间，不猜格式

@@ -125,13 +125,13 @@ python scripts/run_tests.py tests --serial  # 只在发版/交付前跑一次（
 | `frontend/`（Vue 源码） | 重建界面产物：`node node_modules/vite/bin/vite.js build` ⇒ `web/dist/index.html`（**程序实际加载的是产物，不是源码**） |
 | `endfieldmodcontroller/` 等后端源码 | `docs/structure/`（项目结构树镜像）；纯文档/测试改动可以不动 |
 | 任何要发布的改动 | **版本号三处必须一致**：`endfieldmodcontroller/version.py` + `README.md` + `docs/README.detailed.md`；测试构建的 `-beta.N` **不写进 README**，发版时才收成正式号并发版构建 `--release` |
-| 提交 / 推送之前 | `docs/AI-记忆日志.md`（由 `scripts/push.py` 自动刷新并提交；你自己 commit 时别漏） |
+| 提交 / 推送之前 | `docs/structure/`（`push.py` 会自动同步并提交；你自己 commit 时别漏业务改动） |
 | 要在本地跑端到端测试 | 把源码同步到测试副本（`modtest`）—— **不同步就会跑到旧代码上**，症状是"新改的逻辑一点痕迹都没有" |
 | `RELEASE_NOTES.md` | 只在**准备发版**时更新；正文写**客观陈述**，修了哪个 issue 就写明编号与链接 |
 
 > 两个脚本会自动替你完成一部分（但它们**都不会替你 commit 业务改动** —— 忘了 commit 就会看到 `Everything up-to-date` 白跑一趟）：
 > - `python scripts/build_release.py` —— 自动取测试版本号 `-beta.N` + 校验版本号三处一致 + 跑测试 + 构建 exe + 同步 `modtest`（发版构建加 `--release`）
-> - `python scripts/push.py` —— **先做状态快照**（快照失败就不推）→ 刷新记忆日志 → 同步结构树 → 推 main
+> - `python scripts/push.py` —— **先做状态快照**（快照失败就不推）→ 同步结构树 → 推 main
 
 ### ④ 交付 —— 选一条
 

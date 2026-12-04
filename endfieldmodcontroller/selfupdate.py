@@ -37,6 +37,15 @@ from .version import LATEST_API, REPO_URL, USER_AGENT, __version__
 UPDATE_DIR_NAME = "_update"
 CHECK_CACHE_SECONDS = 6 * 3600
 
+#: 更新通道：stable = releases/latest（只含正式版，默认）；preview = 最新预发布（beta）。
+CHANNELS = ("stable", "preview")
+
+
+def channel_of(config: AppConfig) -> str:
+    """读配置里的更新通道；非法值一律按 stable（默认必须是正式版）。"""
+    value = str(getattr(config, "update_channel", "stable") or "stable").strip().lower()
+    return value if value in CHANNELS else "stable"
+
 
 def _log(log: Callable[[str], None] | None, message: str) -> None:
     if log:
@@ -172,11 +181,20 @@ def check_update(
     use_cache: bool = True,
     timeout: int = 25,
 ) -> dict[str, Any]:
-    """查最新 release，返回 {current, latest, update_available, ...}。"""
+    """查最新 release，返回 {current, latest, update_available, ...}。
+
+    通道由 `config.update_channel` 决定（2026-12-05）：
+      * stable（默认）→ `releases/latest`，只含正式版；
+      * preview → release 列表里最新的**预发布**（beta），拿不到就回退正式版。
+    缓存**按通道区分** —— 否则切到预览版后会拿稳定版的 6 小时旧缓存，
+    表现成「切了通道却查不到 beta」。
+    """
     current = current_version()
+    channel = channel_of(config)
     if use_cache:
         cached = _read_cache(config)
-        if cached and (time.time() - float(cached.get("checked_at") or 0)) < CHECK_CACHE_SECONDS:
+        same_channel = str(cached.get("channel") or "stable") == channel
+        if cached and same_channel and (time.time() - float(cached.get("checked_at") or 0)) < CHECK_CACHE_SECONDS:
             cached["cached"] = True
             # 缓存里的 update_available 是**按当时的版本**算出来的；本机版本可能已经变了
             # （典型：刚自更新完），所以一律用当前版本重新判定，否则会出现
@@ -189,6 +207,7 @@ def check_update(
     result: dict[str, Any] = {
         "current": current,
         "latest": "",
+        "channel": channel,
         "update_available": False,
         "repo": REPO_URL,
         "checked_at": int(time.time()),
@@ -204,10 +223,23 @@ def check_update(
     repo_slug = REPO_URL.rsplit("github.com/", 1)[-1].strip("/")
     release: dict[str, Any] = {}
     error = ""
-    try:
-        release = github.releases_latest(repo_slug, ttl=0)
-    except Exception as exc:  # noqa: BLE001 —— 网页不通/仓库没 release
-        error = str(exc)
+    if channel == "preview":
+        # 预览通道：release 列表里最新的预发布（include_prerelease=True 拿到的第一条就是最新）。
+        # 仓库还没有任何预发布时回退正式版 —— 不能让预览通道变成"永远查不到更新"。
+        try:
+            release = github.releases_list(repo_slug, include_prerelease=True, ttl=0)
+        except Exception as exc:  # noqa: BLE001
+            error = str(exc)
+        if not release:
+            try:
+                release = github.releases_latest(repo_slug, ttl=0)
+            except Exception as exc:  # noqa: BLE001
+                error = error or str(exc)
+    else:
+        try:
+            release = github.releases_latest(repo_slug, ttl=0)
+        except Exception as exc:  # noqa: BLE001 —— 网页不通/仓库没 release
+            error = str(exc)
     if release:
         try:
             detail = _fetch_json(LATEST_API, timeout=timeout)
@@ -250,6 +282,7 @@ def check_update(
                   + ("（文件名须含 lite）" if edition.is_lite() else ""))
     result.update({
         "latest": tag,
+        "channel": channel,
         "tag": str(release.get("tag_name") or ""),
         "name": str(release.get("name") or ""),
         "notes": str(release.get("body") or "")[:4000],
@@ -262,8 +295,11 @@ def check_update(
         "digest": str((asset or {}).get("digest") or ""),
     })
     _write_cache(config, result)
-    _log(log, f"检查更新：本机 v{current}，最新 v{tag or '?'}"
-              + ("（有新版）" if result["update_available"] else "（已是最新）"))
+    channel_label = "预览版" if channel == "preview" else "正式版"
+    shown_latest = tag or "?"
+    tail = "（有新版）" if result["update_available"] else "（已是最新）"
+    _log(log, "检查更新（" + channel_label + "）：本机 v" + current
+              + "，最新 v" + shown_latest + tail)
     return result
 
 

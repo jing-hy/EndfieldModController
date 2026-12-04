@@ -6,18 +6,18 @@ tags: [git]
 name: {zh: "快照与推送", en: "Snapshot & Push"}
 description:
   zh: >
-      安全地推 main：先快照环境（git 状态、测试数据根、游戏目录清单），再用 token 推送 —— 快照失败就不推。
+      推送 main 的唯一出口：先做状态快照（失败就不推）→ 同步并单独提交 docs/structure → 带 GH_TOKEN 推 main（token 在输出里打码）→ 打印推送前后 hash 核对。2026-12-05 起不再刷新记忆日志（AI 记忆日志机制已停用）。
       
   en: >
-      Push main safely: snapshot the environment first (git state, test data root, game folder inventory), then push with the token — and refuse to push if the snapshot failed.
+      The only push path: snapshot first (abort if it fails), sync and commit docs/structure, push main with GH_TOKEN (masked), and print before/after hashes. Since 2026-12-05 it no longer refreshes a memory log (that mechanism was retired).
       
-revision: 3b2f33c43b7b6fbbb844de74512d6fe2d99d8419
-updated_at: "2026-12-04T16:41:16.735Z"
-fingerprint: 413abf4358c1eebed1b0288e49f1ac5e2ef54c686335e803e9a8088189f88c7d
+revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
+updated_at: "2026-12-04T17:00:58.150Z"
+fingerprint: 59d73eddd0861cf19bb8a493ff41d660c4bf5a379c67d23e4405bd20d259d4b6
 source:
   - path: "scripts/push.py"
-    line: 2
-    end_line: 793
+    line: 1
+    end_line: 217
 apis:
   - protocol: rpc
     path: "scripts.push"
