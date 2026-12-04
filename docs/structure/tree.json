@@ -9,7 +9,7 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-04T17:01:11.004Z",
+    "compiled_at": "2026-12-04T17:01:18.433Z",
     "stats": {
       "tree_count": 1,
       "module_count": 186,
@@ -23,7 +23,7 @@
       "deprecated_count": 0,
       "policy_rule_count": 2,
       "change_count": 3,
-      "open_change_count": 1
+      "open_change_count": 0
     }
   },
   "modules": {
@@ -3339,7 +3339,7 @@
         }
       ],
       "revision": "01c9067c44c96d7124d3def7d7a09812f0339e8c",
-      "updated_at": "2026-12-04T17:00:58.127Z",
+      "updated_at": "2026-12-04T17:01:17.624Z",
       "fingerprint": "29c87fe7be06c2b00c7ae77edd1740f6e6299b070c7ee15abd43280c56929362",
       "apis": [
         {
@@ -9309,7 +9309,7 @@
         }
       ],
       "revision": "01c9067c44c96d7124d3def7d7a09812f0339e8c",
-      "updated_at": "2026-12-04T17:00:58.148Z",
+      "updated_at": "2026-12-04T17:01:17.624Z",
       "fingerprint": "3bd0958b833c06dbe5c50e844d34b4fc19c469dc61a3d70465891f01440256c5",
       "apis": [
         {
@@ -9983,7 +9983,7 @@
         }
       ],
       "revision": "01c9067c44c96d7124d3def7d7a09812f0339e8c",
-      "updated_at": "2026-12-04T17:00:58.150Z",
+      "updated_at": "2026-12-04T17:01:17.625Z",
       "fingerprint": "59d73eddd0861cf19bb8a493ff41d660c4bf5a379c67d23e4405bd20d259d4b6",
       "apis": [
         {
@@ -11329,7 +11329,7 @@
         }
       ],
       "revision": "01c9067c44c96d7124d3def7d7a09812f0339e8c",
-      "updated_at": "2026-12-04T17:00:58.157Z",
+      "updated_at": "2026-12-04T17:01:17.624Z",
       "fingerprint": "2f17e161ef27a2a88b647a5888eeb1e57eec1070e9b6bec3df97571c6954a787",
       "apis": [
         {
@@ -14700,12 +14700,12 @@
     },
     {
       "id": "2026-12-04-update-channel-stable-vs-preview-prelatest",
-      "status": "in_progress",
+      "status": "verified",
       "title": {
         "zh": "更新通道：正式版 / 预览版（prelatest）",
         "en": "Update channel: stable vs preview (prelatest)"
       },
-      "updated_at": "2026-12-04T17:00:05.680Z"
+      "updated_at": "2026-12-04T17:01:18.259Z"
     }
   ]
 }

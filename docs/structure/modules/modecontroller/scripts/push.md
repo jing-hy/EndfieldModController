@@ -12,7 +12,7 @@ description:
       The only push path: snapshot first (abort if it fails), sync and commit docs/structure, push main with GH_TOKEN (masked), and print before/after hashes. Since 2026-12-05 it no longer refreshes a memory log (that mechanism was retired).
       
 revision: 01c9067c44c96d7124d3def7d7a09812f0339e8c
-updated_at: "2026-12-04T17:00:58.150Z"
+updated_at: "2026-12-04T17:01:17.625Z"
 fingerprint: 59d73eddd0861cf19bb8a493ff41d660c4bf5a379c67d23e4405bd20d259d4b6
 source:
   - path: "scripts/push.py"
