@@ -117,7 +117,12 @@ AI 记忆日志（`scripts/memory_log.py` + `docs/AI-记忆日志.md`）已于 2
 * `build_release.py` 带 `--strict` 跑 `scripts/check_component_versions.py`，第三道比对就是
   **表 vs 离线包里的 manifest**：包比表旧 ⇒ `stale`、包比表新 ⇒ `ahead`，**直接中止构建**并给出
   重打命令；**两版各核各的**（Lite 包本来就不打 ReShade 链路，核对时跳过那几项）；本机根本没有离线包时只提示、不阻断（从没打过包的机器不该被拦）。
-* 表里更新了组件版本 ⇒ 先重打离线包再发版；确实要带着旧包发版，用 `--skip-version-table-check`。
+* 表里更新了组件版本 ⇒ 先重打离线包再发版。
+* **被发版闸拦下就更新表，不许绕过**（2026-12-05 用户：「只要被拦就要更新表」）：
+  ① 表过期 → 改 `endfieldmodcontroller/component_versions.json`；② 离线包过期 → 跑
+  `python scripts\build_deps_bundle.py --all-editions` 重打；然后重新构建。
+  `--skip-version-table-check` **只给离线 / 临时构建用，发版不要用** —— 那张表只在发版时刷新，
+  带着过期表发出去的版本，用户看到的「有新版」提示就是错的。
 
 ### 7. 两个版本形态（Universal / Lite）
 

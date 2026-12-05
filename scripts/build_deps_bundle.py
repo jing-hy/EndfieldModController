@@ -134,11 +134,51 @@ def sha256_of(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _fetch(url: str, target: Path, *, digest: str = "", label: str = "") -> bool:
-    """下载一个原件（带 sha256 校验）；失败返回 False，不抛。"""
+def _reuse_from_previous_bundle(name: str, target: Path, edition: str) -> bool:
+    """从**现有的离线包**里捞出同名原件（重打时只有变了的组件需要联网）。
+
+    包是 `ZIP_STORED`（原样存储），`deps/<文件名>` 直接能读出来。
+    """
+    src = DIST / BUNDLE_NAMES.get(edition, BUNDLE_NAME)
+    if not src.is_file():
+        return False
+    try:
+        with zipfile.ZipFile(src) as archive:
+            member = next((item for item in archive.namelist()
+                           if item.replace("\\", "/") == f"deps/{name}"), "")
+            if not member:
+                return False
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with archive.open(member) as reader, open(target, "wb") as writer:
+                shutil.copyfileobj(reader, writer, 1 << 20)
+    except (OSError, KeyError, zipfile.BadZipFile):
+        return False
+    return target.is_file() and target.stat().st_size > 0
+
+
+def _fetch(url: str, target: Path, *, digest: str = "", label: str = "",
+           edition: str = "full") -> bool:
+    """下载一个原件（带 sha256 校验）；失败返回 False，不抛。
+
+    ★ 2026-12-05 用户：「这不是都有现成的高速下载器，你就不能改改脚本吗」——
+    下载器本来就是 `fastnet`（多线路 + 并发），真正拖时间的是**每次重打都把没变的
+    组件重下一遍**。现在先尝试从现有离线包 `deps/<文件名>` 复用，只有版本变了的
+    （文件名带版本号，如 `XXMI-PACKAGE-v1.4.3.zip`）才联网。
+    """
     if target.is_file() and target.stat().st_size:
         _log(f"{label or target.name}：本机已有，跳过下载")
         return True
+    if _reuse_from_previous_bundle(target.name, target, edition):
+        expected = str(digest or "").split(":")[-1].strip().lower()
+        if expected and sha256_of(target) != expected:
+            _log(f"{label or target.name}：旧包里的副本校验不符，改为重新下载")
+            try:
+                target.unlink()
+            except OSError:
+                pass
+        else:
+            _log(f"{label or target.name}：从现有离线包复用（不重新下载）")
+            return True
     _log(f"{label or target.name}：下载 {url}")
     try:
         dependencies._http_get(url, target, expected_sha256=digest, log=_log)
@@ -173,6 +213,9 @@ def collect(dest: Path, *, download: bool = True,
     修复，与 ReShade 无关）。
     """
     dest.mkdir(parents=True, exist_ok=True)
+    def fetch(url: str, target: Path, *, digest: str = "", label: str = "") -> bool:
+        """把 edition 透传给 _fetch（重打时据它去现有离线包里找可复用的原件）。"""
+        return _fetch(url, target, digest=digest, label=label, edition=edition)
     entries: dict[str, dict[str, Any]] = {}
     with_reshade = edition == "full"
 
@@ -207,7 +250,7 @@ def collect(dest: Path, *, download: bool = True,
             _log(f"!! {key}：查不到上游（{exc}）—— 若本机已有原件可加 --skip-download")
             continue
         target = dest / asset_name
-        if download and not _fetch(url, target, digest=digest, label=key):
+        if download and not fetch(url, target, digest=digest, label=key):
             continue
         if target.is_file():
             record(key, target, version, f"https://github.com/{repo}")
@@ -215,7 +258,7 @@ def collect(dest: Path, *, download: bool = True,
     try:
         release = runtime_deps._release_info(runtime_deps.XXMI_LIBS_REPO)
         manifest_url = runtime_deps._asset_url(release, "Manifest.json")
-        _fetch(manifest_url, dest / "Manifest.json", label="XXMI-Libs Manifest.json")
+        fetch(manifest_url, dest / "Manifest.json", label="XXMI-Libs Manifest.json")
     except Exception as exc:  # noqa: BLE001
         _log(f"!! XXMI-Libs 的 Manifest.json 没拿到：{exc}")
 
@@ -230,7 +273,7 @@ def collect(dest: Path, *, download: bool = True,
             name = f"ReShade_Setup_{version}_Addon.exe"
             target = dest / name
             url = dlss5_fetcher.RESHADE_ASSET_URL.format(version=version)
-            if (not download or _fetch(url, target, label="ReShade")) and target.is_file():
+            if (not download or fetch(url, target, label="ReShade")) and target.is_file():
                 record("ReShade", target, version, dlss5_fetcher.RESHADE_HOMEPAGE)
         except Exception as exc:  # noqa: BLE001
             _log(f"!! ReShade：{exc}")
@@ -245,7 +288,7 @@ def collect(dest: Path, *, download: bool = True,
             name = str(asset.get("name") or "DLSS5-Feeder.zip")
             target = dest / name
             url = str(asset.get("browser_download_url") or "")
-            if (not download or _fetch(url, target, digest=str(asset.get("digest") or ""),
+            if (not download or fetch(url, target, digest=str(asset.get("digest") or ""),
                                        label="DLSS5-Feeder")) and target.is_file():
                 record("DLSS5-Feeder", target, tag, f"https://github.com/{dlss5_fetcher.FEEDER_REPO}")
         except Exception as exc:  # noqa: BLE001
@@ -258,7 +301,7 @@ def collect(dest: Path, *, download: bool = True,
             target = dest / name
             url = (f"https://codeload.github.com/{dlss5_fetcher.IMMERSE_REPO}"
                    f"/zip/refs/heads/{dlss5_fetcher.IMMERSE_BRANCH}")
-            if (not download or _fetch(url, target, label="iMMERSE")) and target.is_file():
+            if (not download or fetch(url, target, label="iMMERSE")) and target.is_file():
                 record("iMMERSE", target, revision, f"https://github.com/{dlss5_fetcher.IMMERSE_REPO}")
         except Exception as exc:  # noqa: BLE001
             _log(f"!! iMMERSE：{exc}")
@@ -269,7 +312,7 @@ def collect(dest: Path, *, download: bool = True,
         url, version, asset_name, digest = runtime_deps._latest_release_asset(
             runtime_deps.POSER_REPO, runtime_deps.POSER_ASSET_PATTERN, include_prerelease=True)
         target = dest / asset_name
-        if (not download or _fetch(url, target, digest=digest, label="Poser")) and target.is_file():
+        if (not download or fetch(url, target, digest=digest, label="Poser")) and target.is_file():
             record("Poser", target, version, f"https://github.com/{runtime_deps.POSER_REPO}")
     except Exception as exc:  # noqa: BLE001
         _log(f"!! Poser：{exc}")
@@ -288,7 +331,7 @@ def collect(dest: Path, *, download: bool = True,
         version, asset = picked
         target = dest / str(asset.get("name") or "EndfieldJiggleEFMI-win64.zip")
         url = str(asset.get("browser_download_url") or "")
-        if (not download or _fetch(url, target, digest=str(asset.get("digest") or ""),
+        if (not download or fetch(url, target, digest=str(asset.get("digest") or ""),
                                    label="EndfieldJiggle")) and target.is_file():
             record("EndfieldJiggle", target, version, f"https://github.com/{efmi_jiggle.REPO}")
     except Exception as exc:  # noqa: BLE001
