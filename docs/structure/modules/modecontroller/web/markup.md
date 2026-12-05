@@ -11,13 +11,13 @@ description:
   en: >
       Page skeleton and styling (Vue): the sidebar layout, the header, and the design tokens / theme variables shared by all pages.
       
-revision: 0a27aba831aafce77c143a76e949eafc36342f80
-updated_at: "2026-12-05T06:48:16.706Z"
-fingerprint: 357d8f542cdbaa941004c5829a5ea327c1a52584ed075e0e7e175f6900b4cb7e
+revision: 11ead98bc82c57a035d6048d8af846558b769746
+updated_at: "2026-12-05T10:42:29.958Z"
+fingerprint: c76e1d3becdc6fab5dbac3a1ecc1461451b2763bd180f2da51158ad9226c151b
 source:
   - path: "frontend/src/App.vue"
     line: 2
-    end_line: 2320
+    end_line: 2348
   - path: "frontend/src/styles/tokens.css"
     line: 200
     end_line: 588

@@ -11,8 +11,8 @@ description:
   en: >
       Turning a selection into what the game actually loads: resolve same-character exclusivity and on-demand dependencies, plan which copy of each dependency wins, copy selected mods into the EFMI Mods staging area, patch hotkeys, write controller artifacts, adopt hand-placed mods, and refuse to run whenever staging would overlap the user's library.
       
-revision: 0a27aba831aafce77c143a76e949eafc36342f80
-updated_at: "2026-12-05T06:48:16.631Z"
+revision: 11ead98bc82c57a035d6048d8af846558b769746
+updated_at: "2026-12-05T10:42:29.894Z"
 fingerprint: 518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59
 source:
   - path: "endfieldmodcontroller/activation.py"

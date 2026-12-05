@@ -11,8 +11,8 @@ description:
   en: >
       Tests for fetching, installing and updating things: the dependency manifest and installer, built-in components, baseline repair, asset-fetch fallbacks, multi-line download bookkeeping, self-update including the stale-payload case, and the web fallback when the API is unreachable.
       
-revision: 0a27aba831aafce77c143a76e949eafc36342f80
-updated_at: "2026-12-05T06:48:16.699Z"
+revision: 11ead98bc82c57a035d6048d8af846558b769746
+updated_at: "2026-12-05T10:42:29.943Z"
 fingerprint: d32de68f55d1ec8f2ccc7f0b4a335268b24245eec908e9bc406c8556d364b384
 source:
   - path: "tests/test_dependencies.py"

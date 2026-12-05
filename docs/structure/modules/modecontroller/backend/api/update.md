@@ -11,8 +11,8 @@ description:
   en: >
       Self-update from the UI: is there a pending update, check GitHub, download the new exe, then apply it by writing a helper script and restarting (the trickiest part of the whole program).
       
-revision: 0a27aba831aafce77c143a76e949eafc36342f80
-updated_at: "2026-12-05T06:48:16.639Z"
+revision: 11ead98bc82c57a035d6048d8af846558b769746
+updated_at: "2026-12-05T10:42:29.901Z"
 fingerprint: a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9
 source:
   - path: "endfieldmodcontroller/api.py"

@@ -11,13 +11,13 @@ description:
   en: >
       Launch page (Vue): one-click start button, six injection toggles sharing settings with the settings page, console log box. The jiggle-physics / Poser toggles apply-and-persist: the backend writes the result back into the config and returns it, so the switch cannot be bounced back by the old value.
       
-revision: 0a27aba831aafce77c143a76e949eafc36342f80
-updated_at: "2026-12-05T06:48:16.706Z"
+revision: 11ead98bc82c57a035d6048d8af846558b769746
+updated_at: "2026-12-05T10:42:29.958Z"
 fingerprint: c2acb6109b4f769fc347166fef7696ab6d6ab6847581b8fb524d98c5edd48e4b
 source:
   - path: "frontend/src/pages/LaunchPage.vue"
     line: 2
-    end_line: 2330
+    end_line: 2384
 apis:
   - protocol: rpc
     path: "web.runOneClickLaunch"

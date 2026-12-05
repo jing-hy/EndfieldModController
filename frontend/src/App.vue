@@ -155,6 +155,10 @@ async function maybeShowInjectionNotice(notice) {
   shownInjectionNotices.add(key);   // 先记：弹窗期间轮询再回来也不会重复弹
   const missing = (Array.isArray(notice.missing) ? notice.missing : []).join(" / ");
   const official = String(notice.kind || "") === "official_launcher";
+  // ★ 2026-12-05：注入**成功**但游戏没走 D3D11 —— 以前这种情况静默（不弹），
+  //   用户只会问"为什么不生效"。用户原话：「现在不是已经有检查 xxmi 是否注入成功的吗，
+  //   如果没成功可以弹个弹窗说明」。
+  const notD3d11 = String(notice.kind || "") === "not_d3d11";
   const lines = official
     ? [
         t("游戏进程里没有 ReShade 的 d3d12.dll，也没有 EFMI 的 d3d11.dll。"),
@@ -163,6 +167,14 @@ async function maybeShowInjectionNotice(notice) {
         "",
         t("想带上它们：先完全退出游戏，回到已经打开的 XXMI Launcher 窗口点 Start；"),
         t("不要用官方启动器或桌面快捷方式进游戏。"),
+      ]
+    : notD3d11
+    ? [
+        t("这一局游戏不是 DX11 启动（命令行里没有 -force-d3d11）。"),
+        t("EFMI 的服装 Mod 只在 D3D11 下生效，所以这局的皮肤不会加载 —— 和开关开没开无关。"),
+        "",
+        t("常见原因：官方启动器（Games.exe）抢在 XXMI 前面把游戏拉起来了。"),
+        t("完全退出游戏和官方启动器，再点一次「一键启动」。"),
       ]
     : [
         t("XXMI 的注入库里写着 ") + missing + t("，但游戏进程里找不到它们。"),
@@ -173,7 +185,9 @@ async function maybeShowInjectionNotice(notice) {
       ];
   try {
     await showModalDialog({
-      title: official ? t("这局游戏不是从 XXMI 进的") : t("ReShade / Mod 没进到这局游戏"),
+      title: official ? t("这局游戏不是从 XXMI 进的")
+        : notD3d11 ? t("这局没走 DX11，服装 Mod 不会生效")
+        : t("ReShade / Mod 没进到这局游戏"),
       message: lines.join("\n"),
       okText: t("知道了"),
       showCancel: false,

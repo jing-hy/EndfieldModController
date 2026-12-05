@@ -308,6 +308,9 @@ def render(entries: list[dict[str, Any]] | None = None, *, config: Any = None) -
 INJECTION_GRACE_SECONDS = 15.0
 _MAX_MODULE_PROBES = 40
 
+#: EFMI 的 loader（`d3d11.dll`）只在 **D3D11 管线**上被调用；XXMI 靠这个参数让游戏走 DX11。
+D3D11_FLAG = "-force-d3d11"
+
 _NOTICE: dict[str, Any] | None = None
 _WATCH_INFO: dict[str, Any] = {}
 
@@ -374,9 +377,27 @@ def poll_game_start(config: Any, pid: int, *, log: Any = None) -> None:
             return
         _WATCH_INFO["checked"] = True
         missing = [name for name in expected if name not in modules]
-        if not missing:
-            return
         command_line = str(_WATCH_INFO.get("command_line") or "")
+        if not missing:
+            # ★ 2026-12-05（用户原话）：「现在不是已经有检查 xxmi 是否注入成功的吗，
+            #   如果没成功可以弹个弹窗说明，正常玩走官方启动没啥问题」。
+            #   这一支是"注入**成功**、但游戏没走 D3D11"—— 以前它静默 return，于是
+            #   EFMI 白注入：皮肤一个都不加载，用户只会问"为什么不生效"。
+            #   判据用命令行（`-force-d3d11`）而不是猜渲染后端：XXMI 拉起一定带它，
+            #   官方启动器/别的方式拉起则不带。**不替他改 XXMI 配置**，只如实说明。
+            if ("d3d11.dll" in expected and command_line.strip()
+                    and D3D11_FLAG not in command_line.lower()):
+                _NOTICE = {
+                    "key": f"game-not-d3d11-{int(_WATCH_INFO['at'])}-{int(pid)}",
+                    "kind": "not_d3d11",
+                    "missing": [],
+                    "command_line": command_line,
+                    "at": time.strftime("%H:%M:%S", time.localtime()),
+                }
+                if log:
+                    log("注入提醒: 这局游戏不是 DX11 启动（命令行里没有 -force-d3d11）"
+                        " —— EFMI 服装 Mod 不会生效")
+            return
         kind = "official_launcher" if _looks_like_official_launcher(command_line) else "injection_missing"
         _NOTICE = {
             "key": f"game-injection-{int(_WATCH_INFO['at'])}-{int(pid)}",

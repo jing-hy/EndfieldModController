@@ -234,6 +234,45 @@ def test_game_injection_notice_silent_when_modules_present(tmp_path, monkeypatch
     assert injecttrace._WATCH_INFO["checked"] is True
 
 
+def test_game_notice_when_injected_but_not_d3d11(tmp_path, monkeypatch):
+    """★ 2026-12-05：注入都在进程里，但命令行没有 `-force-d3d11` ⇒ 必须弹"服装 Mod 不会生效"。
+
+    用户原话：「现在不是已经有检查 xxmi 是否注入成功的吗，如果没成功可以弹个弹窗说明」。
+    现场（用户机诊断包）：命令行只有 `-launcher_lang / -tracking_code / -launcher_sub_channel`
+    （官方启动器拉起），游戏走 DX12/Vulkan ⇒ EFMI 的 d3d11.dll 白注入、皮肤一个都不加载，
+    而界面上一句话都没有。
+    """
+    cfg = _isolate(monkeypatch, tmp_path)
+    _reset_notice(monkeypatch)
+    monkeypatch.setattr(injecttrace, "_process_state", lambda pid: {
+        "pid": pid, "alive": True, "module_count": 40,
+        "modules": ["Endfield.exe", "d3d12.dll", "d3d11.dll"], "expect_missing": []})
+    injecttrace.arm_game_start(
+        cfg, 99,
+        command_line=('"D:\\game\\Endfield.exe" -launcher_lang=zh-cn '
+                      '-tracking_code=x -launcher_sub_channel=840'))
+    injecttrace._WATCH_INFO["at"] -= injecttrace.INJECTION_GRACE_SECONDS + 1
+    injecttrace.poll_game_start(cfg, 99)
+
+    notice = injecttrace.pending_notice()
+    assert notice is not None, "注入成功但没走 DX11 也不提醒 ⇒ 用户永远只会问「为什么不生效」"
+    assert notice["kind"] == "not_d3d11"
+    assert notice["missing"] == []
+
+
+def test_no_notice_when_injected_with_d3d11_flag(tmp_path, monkeypatch):
+    """带 `-force-d3d11` 且模块齐全 ⇒ 一条都不许弹（否则正常玩家天天挨提醒）。"""
+    cfg = _isolate(monkeypatch, tmp_path)
+    _reset_notice(monkeypatch)
+    monkeypatch.setattr(injecttrace, "_process_state", lambda pid: {
+        "pid": pid, "alive": True, "module_count": 40,
+        "modules": ["Endfield.exe", "d3d12.dll", "d3d11.dll"], "expect_missing": []})
+    injecttrace.arm_game_start(cfg, 100, command_line="Endfield.exe -force-d3d11")
+    injecttrace._WATCH_INFO["at"] -= injecttrace.INJECTION_GRACE_SECONDS + 1
+    injecttrace.poll_game_start(cfg, 100)
+    assert injecttrace.pending_notice() is None
+
+
 def test_game_injection_notice_respects_turned_off_injection(tmp_path, monkeypatch):
     """用户自己关掉了注入（注入库空 / enabled=False）⇒ 不许弹。
 
