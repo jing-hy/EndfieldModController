@@ -156,28 +156,59 @@ def existing_assets(tag: str, headers: dict[str, str]) -> dict[str, int]:
     return {str(a.get("name")): int(a.get("size") or 0) for a in (data.get("assets") or [])}
 
 
-def collect_assets(dist: Path = DIST) -> tuple[list[Path], list[str], list[str]]:
+def _artifact_version(dist: Path, edition: str) -> str:
+    """dist 里这个形态的 exe 是哪个版本（读 `build-info*.json`；没有记录返回空串）。"""
+    path = dist / ("build-info.json" if edition == "full" else f"build-info-{edition}.json")
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    return str(data.get("version") or "")
+
+
+def collect_assets(dist: Path = DIST, version: str = "") -> tuple[list[Path], list[str], list[str]]:
     """算出这次要上传的附件：`(要传的, 缺失的必需项说明, 要打印的提示)`。
 
     必需项（完整版 exe + `assets-bundle.zip`）缺失时第二个返回值非空，调用方据此中止；
     轻量版那两样（`…-Lite.exe` / `assets-bundle-lite.zip`）缺失只进"提示"，**不中止**
     —— 两版是各自独立的产物。抽成函数是为了能在不发任何网络请求的前提下验证这条行为。
+
+    ★ 2026-12-05：**附件必须真的是本次版本**。以前只看"文件在不在"—— 实测
+    `v1.7.4-beta.3` 的 Release 里 `EndfieldModController-Lite.exe` 是 **v1.7.3** 的旧文件
+    （`build-info-lite.json` 写着 1.7.3），用户手上正好是 Lite ⇒ 等于没更新。
+    现在按 `build-info*.json` 核对：完整版不一致 ⇒ 中止（发版必错）；
+    轻量版不一致 ⇒ **不上传**并给出提示（比挂一份旧 Lite 上去强）。
     """
+    current = str(version or read_version())
     required = [dist / name for name in REQUIRED_ASSETS]
     missing = [f"缺少 {item}" for item in required if not item.is_file()]
+    full_exe = dist / f"{APP_NAME}.exe"
+    full_version = _artifact_version(dist, "full")
+    if full_exe.is_file() and full_version and full_version != current:
+        missing.append(f"{full_exe.name} 是 {full_version} 的产物，本次要发 {current}"
+                       f"（先跑 build_release.py 重打）")
     assets = [item for item in required if item.is_file()]
     notes: list[str] = []
     lite_exe, lite_bundle = (dist / name for name in OPTIONAL_ASSETS)
-    if lite_exe.is_file():
+    lite_version = _artifact_version(dist, "lite")
+    if lite_exe.is_file() and lite_version and lite_version != current:
+        # 旧 Lite 比"没有 Lite"更糟：用户装的就是 Lite，他拿到一份号都不对的程序会以为
+        # 新版本没生效（v1.7.4-beta.3 现场）。如实提示、不传。
+        notes.append(f"!! {lite_exe.name} 是 {lite_version} 的旧产物（本次 {current}）"
+                     f" —— **不上传**；要一起发就先跑 build_release.py 重打")
+        lite_exe = None  # type: ignore[assignment]
+    if lite_exe is not None and lite_exe.is_file():
         # ⚠️ 轻量版的资产包**只在轻量版 exe 也在**时才传：dist 里可能留着一份上次试打的
         # `assets-bundle-lite.zip`，若让它自己判断"存在就传"，完整版发版时会悄悄把它带上，
         # Release 上就出现一份没有对应 Lite 版的资产包。两样绑定，才不会各自为政。
         assets.append(lite_exe)
         if lite_bundle.is_file():
             assets.append(lite_bundle)
-    if not lite_exe.is_file():
-        notes.append(f"提示：没有 {lite_exe.name} —— 本次只传完整版"
-                     f"（要一起传就用 `build_release.py --edition lite` 构建）")
+    if lite_exe is None:
+        pass                                   # 过期那条已经在上面说清楚了，不重复报
+    elif not lite_exe.is_file():
+        notes.append("提示：没有 EndfieldModController-Lite.exe —— 本次只传完整版"
+                     "（要一起传就跑 `build_release.py`，默认两版都构建）")
     elif not lite_bundle.is_file():
         notes.append(f"提示：有轻量版 exe 但没有 {lite_bundle.name}"
                      f"（`build_assets_bundle.py --edition lite`）—— 只传 exe")

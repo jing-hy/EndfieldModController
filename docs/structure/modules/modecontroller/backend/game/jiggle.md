@@ -11,8 +11,8 @@ description:
   en: >
       The jiggle-physics plugin: report installed version and proxy ownership, resolve which upstream build to use, inject or remove its dll, keep its manager settings in sync, and launch its manager UI from the controller.
       
-revision: d7a2fdc968393f67e34409fb13eee54b1bda3cdc
-updated_at: "2026-12-04T17:08:26.744Z"
+revision: 0a27aba831aafce77c143a76e949eafc36342f80
+updated_at: "2026-12-05T06:48:16.647Z"
 fingerprint: 6920f769b64484a95b65fdcbebfb9366f9d71d3cec44758d8d286dbf0e6fb91f
 source:
   - path: "endfieldmodcontroller/secondary_motion.py"

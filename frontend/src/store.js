@@ -60,6 +60,14 @@ export const store = reactive({
   autoStartDepsNote: "",
   // Mod 下载开始后跳到依赖页（那儿的日志框显示下载过程）
   autoStartModDownload: false,
+  // ── 缺系统模块 ⇒ 官方文件修复 ⇒ 回启动页继续启动（2026-12-05 用户要求）──────
+  // 启动页发现游戏目录缺 d3dcompiler_47.dll / vulkan-1.dll（净化后补不回原版）时：
+  // ① 提示缺哪些 dll；② 切到「下载」页，那一页看到 `autoStartOfficialRepair` 就自动
+  //    从官方 CDN 补回；③ 补完切回启动页，`autoLaunchPending` 让它直接再启动一次。
+  autoStartOfficialRepair: false,
+  autoStartOfficialNote: "",      // 下载页提示用的一句话（缺了哪些 dll）
+  resumeLaunchAfterRepair: false, // 修复跑完要回启动页继续启动（用户主动取消时清掉）
+  autoLaunchPending: false,       // 启动页 onActivated 看到就直接再点一次一键启动
   // **侧栏「下载」徽标 + 商城页"已加入下载"的同一份真源**（2026-10-07）：
   // 用户要求「看商城不用下一个就跳转一次，**但是要有动态**」—— 那个"动态"就是它：
   // App.vue 每 2 秒问一次 `downloads_active_count`，商城/下载页都读这一个数字，

@@ -3230,8 +3230,8 @@ def launch_official_gui(config: AppConfig) -> dict[str, Any]:
     except OSError as exc:  # noqa: PERF203
         if getattr(exc, "winerror", None) == 740:
             raise LaunchError(
-                "XXMI Launcher 需要管理员权限。请关闭本控制器，右键 run.vbs / run.bat 选"
-                "「以管理员身份运行」后重试。"
+                "XXMI Launcher 需要管理员权限。请关闭本控制器，"
+                + elevated_start_hint() + "后重试。"
             ) from exc
         raise
     # 启动崩溃监控：游戏是 XXMI 拉起来的，这里起个后台线程等进程出现、跟踪到退出，
@@ -3357,8 +3357,9 @@ def _spawn_command(config: AppConfig, command: list[str], cwd: str, env: dict[st
             # 正确做法是让用户「以管理员身份」启动本控制器，这样 XXMI 由普通
             # CreateProcess 启动，cwd 正确。
             raise LaunchError(
-                "XXMI Launcher 需要管理员权限。请关闭本控制器，右键 run.vbs / run.bat 选"
-                "「以管理员身份运行」后重试 —— 自动提权会让它丢失工作目录，导致游戏进不去。"
+                "XXMI Launcher 需要管理员权限。请关闭本控制器，"
+                + elevated_start_hint()
+                + "后重试 —— 自动提权会让它丢失工作目录，导致游戏进不去。"
             ) from exc
         raise
 
@@ -3482,6 +3483,46 @@ def current_launch_stage() -> dict[str, Any]:
     except (TypeError, ValueError):
         return {}
     return dict(stage)
+
+
+def elevated_start_hint() -> str:
+    """告诉用户「怎么用管理员身份重开本程序」。
+
+    2026-12-05 用户（原话）：「这里文案也要改，应该是提权 exe 文件」—— 打包版的用户手上
+    只有 `EndfieldModController.exe`，`run.vbs` / `run.bat` 只存在于源码仓库里，
+    照着旧提示去找是找不到的。
+    """
+    from . import selfupdate
+
+    try:
+        frozen = selfupdate.is_frozen()
+    except Exception:  # noqa: BLE001 —— 判不出来就按源码版说
+        frozen = False
+    if frozen:
+        return "右键 EndfieldModController.exe 选「以管理员身份运行」"
+    return "右键 run.bat（或 run.vbs）选「以管理员身份运行」"
+
+
+def missing_modules_block(missing_modules: list[str]) -> dict[str, Any] | None:
+    """净化后缺系统模块 ⇒ 返回「停止启动 + 交给下载页补回」的结果（**不是异常**）。
+
+    2026-12-05 用户要求：这里以前 `raise LaunchError(...)`，界面上就是一句
+    「launch failed: 游戏目录缺系统模块（…）—— 修复方式：设置页 →「获取官方基线」→
+    「还原游戏本体」」的死路红框。现在只如实说**缺哪些 dll**，由前端自动跳到
+    「下载」页从官方 CDN 补回，补完回启动页继续启动。
+
+    返回 None 表示不缺（照常往下走）。
+    """
+    modules = [str(name) for name in missing_modules if str(name or "").strip()]
+    if not modules:
+        return None
+    return {
+        "ok": False,
+        "code": "system_module_missing",
+        "missing_modules": modules,
+        "message": ("缺少系统模块：" + "、".join(modules)
+                    + "（游戏目录里已被净化移走，需要从官方 CDN 补回）"),
+    }
 
 
 def launch(
@@ -3691,15 +3732,14 @@ def launch(
 
     # ★★★ 2026-12-04：**净化后缺系统模块 ⇒ 直接中止启动**。
     #   本地基线副本已废弃（proxy 移走后补不回原版）：缺 d3dcompiler_47 / vulkan-1
-    #   还能把游戏拉起来，结果一定是崩溃。与其让用户去看崩溃，不如在这里挡住并说清怎么补。
-    if missing_modules:
-        blocked_message = (
-            "游戏目录缺系统模块（" + "、".join(missing_modules) + "）—— 刚才的净化把 proxy 移走了，"
-            "但本地已没有原版副本可以补回。直接启动必崩。\n\n"
-            "修复方式：设置页 →「获取官方基线」→ 点「还原游戏本体」，会从官方 CDN 补回这些文件。"
-        )
-        _append_log(config, "BLOCK 启动前中止：" + blocked_message.replace("\n", " "))
-        raise LaunchError(blocked_message)
+    #   还能把游戏拉起来，结果一定是崩溃。与其让用户去看崩溃，不如在这里挡住。
+    #   ★ 2026-12-05 用户要求：中止**不再抛异常**（那只是把用户堵在一条死路红框里），
+    #   改为返回结构化结果 —— 前端据此自动跳「下载」页从官方 CDN 补回，
+    #   补完回启动页继续启动（`code=system_module_missing`）。
+    blocked = missing_modules_block(missing_modules)
+    if blocked is not None:
+        _append_log(config, "BLOCK 启动前中止：" + str(blocked["message"]))
+        return blocked
 
     if not dry_run:
         injection_report = ensure_injections(config)

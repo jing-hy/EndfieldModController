@@ -9,7 +9,7 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-04T17:08:39.882Z",
+    "compiled_at": "2026-12-05T06:51:47.887Z",
     "stats": {
       "tree_count": 1,
       "module_count": 186,
@@ -81,8 +81,8 @@
           "path": "reshade_addon/src/vkey_inject.h"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.730Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.630Z",
       "fingerprint": "67534b502098f6b0064275c1deba775e973a1ba23cd51ad75fe36099770c8ceb",
       "deps": [
         {
@@ -129,8 +129,8 @@
           "end_line": 2176
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.730Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.630Z",
       "fingerprint": "7e4bf6c06c90452fe5ed8659515576ff632a5e9b16c977dad375db10648d06ec",
       "apis": [
         {
@@ -220,8 +220,8 @@
           "end_line": 71
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.730Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.631Z",
       "fingerprint": "f6f8d9f16107b70d3bae4d76b9ea6b1409c6257c67334e635ab6b182c9c32010",
       "apis": [
         {
@@ -277,8 +277,8 @@
           "end_line": 1307
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.631Z",
       "fingerprint": "b7c3308d6a7510637f261d0e9693ae965d386f84980c8a17315fbee8fb1f74ce",
       "apis": [
         {
@@ -357,8 +357,8 @@
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.746Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.649Z",
       "fingerprint": "775158aaa508b3b3ea0a302e375c396b959a3681175e04de4945b31ee0c6863d",
       "aggregate": {
         "descendant_count": 123,
@@ -390,8 +390,8 @@
           "path": "endfieldmodcontroller/activation.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.631Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "deps": [
         {
@@ -442,8 +442,8 @@
           "end_line": 1295
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.631Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -488,8 +488,8 @@
           "end_line": 665
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.632Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -559,8 +559,8 @@
           "end_line": 403
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.632Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -630,8 +630,8 @@
           "end_line": 522
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.632Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -701,8 +701,8 @@
           "end_line": 1549
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.731Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.632Z",
       "fingerprint": "518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59",
       "apis": [
         {
@@ -784,8 +784,8 @@
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.734Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.634Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "aggregate": {
         "descendant_count": 14,
@@ -830,8 +830,8 @@
           "end_line": 20138
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.732Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.632Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -930,8 +930,8 @@
           "end_line": 1472
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.733Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.633Z",
       "fingerprint": "b99bc04a6cddf7cb9897aa8113ab9f12d7994f3b76ca2acc7e1c9b49d47bd943",
       "apis": [
         {
@@ -1006,8 +1006,8 @@
           "end_line": 19758
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.733Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.633Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1105,8 +1105,8 @@
           "end_line": 20225
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.734Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.634Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1218,8 +1218,8 @@
           "end_line": 19611
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.734Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.635Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1331,8 +1331,8 @@
           "end_line": 20320
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.735Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.635Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1426,8 +1426,8 @@
           "end_line": 20263
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.735Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.635Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1507,8 +1507,8 @@
           "end_line": 19864
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.736Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.636Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1599,8 +1599,8 @@
           "end_line": 16362
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.736Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.636Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1693,8 +1693,8 @@
           "end_line": 6202
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.736Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.637Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1815,8 +1815,8 @@
           "end_line": 15731
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.737Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.637Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -1931,8 +1931,8 @@
           "end_line": 10643
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.737Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.638Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -2004,8 +2004,8 @@
           "path": "endfieldmodcontroller/api.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.737Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.638Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -2193,8 +2193,8 @@
           "end_line": 20044
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.738Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.639Z",
       "fingerprint": "a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9",
       "apis": [
         {
@@ -2291,8 +2291,8 @@
           "path": "endfieldmodcontroller/runtime_assets.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.740Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.641Z",
       "fingerprint": "a50333d9d987eaa35d4db5d326fc5a35b97a7e2fe28d37d2b0515c9756dfce7f",
       "aggregate": {
         "descendant_count": 9,
@@ -2331,8 +2331,8 @@
           "end_line": 2024
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.738Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.639Z",
       "fingerprint": "51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75",
       "apis": [
         {
@@ -2400,8 +2400,8 @@
           "end_line": 2790
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.738Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.639Z",
       "fingerprint": "51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75",
       "apis": [
         {
@@ -2485,8 +2485,8 @@
           "end_line": 3072
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.738Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.639Z",
       "fingerprint": "935962854b6181a1a652c3cce8e57f384d9d7782a4afe2a8aadc594a4cfbcde4",
       "apis": [
         {
@@ -2550,8 +2550,8 @@
           "end_line": 1129
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.739Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.640Z",
       "fingerprint": "3b1c1d35581af4754ca3dae5406b46a90f17d7f7f7561cd284b8d34068ee7681",
       "apis": [
         {
@@ -2635,8 +2635,8 @@
           "end_line": 838
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.739Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.640Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -2720,8 +2720,8 @@
           "end_line": 5568
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.739Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.640Z",
       "fingerprint": "c63cde136dd2cd94f7d36b907bb4e98fac91b7bfbe407dd9e1067b93ae244ae3",
       "apis": [
         {
@@ -2794,8 +2794,8 @@
           "end_line": 520
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.739Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.640Z",
       "fingerprint": "87441ca526e5dfe7263b1f857d9facb82c61fba76d519994d0dda806e90c7903",
       "apis": [
         {
@@ -2863,8 +2863,8 @@
           "end_line": 1034
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.740Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.641Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -2948,8 +2948,8 @@
           "end_line": 1082
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.740Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.641Z",
       "fingerprint": "3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b",
       "apis": [
         {
@@ -3016,9 +3016,9 @@
           "path": "endfieldmodcontroller/version.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.741Z",
-      "fingerprint": "85936a5a3793faced2528583a16ed00f4cdb307be79df01304fcfa03b50e0c0f",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:51:47.286Z",
+      "fingerprint": "79923a40a8730ad19a3a9f55251266c42cb95c017bf5286a9c71f5a31e2f5aa2",
       "aggregate": {
         "descendant_count": 6,
         "own_api_count": 0,
@@ -3058,8 +3058,8 @@
           "end_line": 2336
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.741Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.641Z",
       "fingerprint": "29c87fe7be06c2b00c7ae77edd1740f6e6299b070c7ee15abd43280c56929362",
       "apis": [
         {
@@ -3136,8 +3136,8 @@
           "end_line": 2914
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.741Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.641Z",
       "fingerprint": "29c87fe7be06c2b00c7ae77edd1740f6e6299b070c7ee15abd43280c56929362",
       "apis": [
         {
@@ -3213,8 +3213,8 @@
           "end_line": 264
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.741Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.642Z",
       "fingerprint": "dd591fefc72f435264c087efcfccc98596e219fdaadd21d69236b31d9c465bb3",
       "apis": [
         {
@@ -3274,8 +3274,8 @@
           "end_line": 1160
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.741Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.642Z",
       "fingerprint": "a34bf8d397341b7c6b0db76ef902d7c0599848994427cb4f1a437aad9d2c79d8",
       "apis": [
         {
@@ -3338,8 +3338,8 @@
           "end_line": 1615
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.643Z",
       "fingerprint": "29c87fe7be06c2b00c7ae77edd1740f6e6299b070c7ee15abd43280c56929362",
       "apis": [
         {
@@ -3402,9 +3402,9 @@
           "end_line": 262
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
-      "fingerprint": "8a4989c2aab742b1b4be1bbad4cf0107e3a92ebf3caa893b1b9f7250cf1afae4",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:51:47.288Z",
+      "fingerprint": "88cab71b446eb3546e766e0a547325bca1c7b6069b42ee27d316366de43bd680",
       "apis": [
         {
           "protocol": "rpc",
@@ -3456,8 +3456,8 @@
           "path": "endfieldmodcontroller/ini_lint.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.644Z",
       "fingerprint": "dec860c273531e6490d1e080869610046a0c5b4304c17256e1d3fc54c9458989",
       "aggregate": {
         "descendant_count": 4,
@@ -3501,8 +3501,8 @@
           "end_line": 520
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.643Z",
       "fingerprint": "abb343d1fc6f44dd68d9c3132bb06024c8e5c265994679589a14ee542a6886dc",
       "apis": [
         {
@@ -3570,8 +3570,8 @@
           "end_line": 482
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.643Z",
       "fingerprint": "b1658757fe5e453d2c1e62d58ad68dfd13a79c319ddedbde2e2ab52fe60eed3c",
       "apis": [
         {
@@ -3639,8 +3639,8 @@
           "end_line": 582
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.644Z",
       "fingerprint": "d9c0db91e1e211b686c2623a3dd1e9629c69f738949cd878610793ea0bd19cb7",
       "apis": [
         {
@@ -3690,8 +3690,8 @@
           "end_line": 320
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.742Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.644Z",
       "fingerprint": "7004f655a9a1d82d89b47c2d1183b2db8ecd48030dc67e342f6aaa3704afaafe",
       "apis": [
         {
@@ -3761,9 +3761,9 @@
           "path": "endfieldmodcontroller/secondary_motion.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.744Z",
-      "fingerprint": "e563ca245fc9e8a531af99d6b15645279975b0d5fe9d9fdf6b9b46d671fe91b0",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.646Z",
+      "fingerprint": "5bc412cfa30b3a72fc70a1cb75dbf037d75430c245569bf18f198a3538a97b59",
       "aggregate": {
         "descendant_count": 14,
         "own_api_count": 0,
@@ -3793,17 +3793,17 @@
         {
           "path": "endfieldmodcontroller/game_clean.py",
           "line": 103,
-          "end_line": 398
+          "end_line": 562
         },
         {
           "path": "endfieldmodcontroller/game_clean.py",
-          "line": 260,
-          "end_line": 1246
+          "line": 342,
+          "end_line": 1442
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.743Z",
-      "fingerprint": "bade90282ce34ad58e2ec70bb692686b66d1cac4903a30ee7d9d8dc48c7de35d",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.644Z",
+      "fingerprint": "978d73d4b6ba41fad69298095b7af8427559c8273f483e014a4c5ac72158f932",
       "apis": [
         {
           "protocol": "rpc",
@@ -3852,18 +3852,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/game_clean.py",
-          "line": 601,
-          "end_line": 1729
+          "line": 683,
+          "end_line": 1925
         },
         {
           "path": "endfieldmodcontroller/game_clean.py",
-          "line": 647,
-          "end_line": 2813
+          "line": 729,
+          "end_line": 3009
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.743Z",
-      "fingerprint": "bade90282ce34ad58e2ec70bb692686b66d1cac4903a30ee7d9d8dc48c7de35d",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.645Z",
+      "fingerprint": "978d73d4b6ba41fad69298095b7af8427559c8273f483e014a4c5ac72158f932",
       "apis": [
         {
           "protocol": "rpc",
@@ -3946,8 +3946,8 @@
           "end_line": 3341
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.743Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.645Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4015,8 +4015,8 @@
           "end_line": 192
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.743Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.645Z",
       "fingerprint": "b6cbec448155bcff8bec81042a89a2e3f4b10bcd33d3d3bd295314fed852276c",
       "apis": [
         {
@@ -4070,8 +4070,8 @@
           "path": "endfieldmodcontroller/winlocks.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.743Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.645Z",
       "fingerprint": "9b8fc648a101ec91790a799c9428b2e4773953d517f48c781820ca0c2cf3d8d0",
       "aggregate": {
         "descendant_count": 0,
@@ -4104,8 +4104,8 @@
           "path": "endfieldmodcontroller/game_original.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.743Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.646Z",
       "fingerprint": "efad66546aa623ab495d024a14b98b5f133ec06e679ec0615378ca3b323940ec",
       "apis": [
         {
@@ -4229,8 +4229,8 @@
           "end_line": 3590
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.744Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.647Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4312,8 +4312,8 @@
           "end_line": 1840
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.744Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.647Z",
       "fingerprint": "6920f769b64484a95b65fdcbebfb9366f9d71d3cec44758d8d286dbf0e6fb91f",
       "apis": [
         {
@@ -4398,8 +4398,8 @@
           "end_line": 2871
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.744Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.647Z",
       "fingerprint": "c1a8c8e5faa0b0a8a0f7ca2aa203fa83742783950f0fc6b8ed1ee2a08d2b178a",
       "apis": [
         {
@@ -4505,8 +4505,8 @@
           "end_line": 1316
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.744Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.647Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4579,8 +4579,8 @@
           "end_line": 1246
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.744Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.648Z",
       "fingerprint": "59c077b4e82bfcf9cc8bb9187f05a52074a6b92e4063c783bb86ba1d65375ed3",
       "apis": [
         {
@@ -4651,8 +4651,8 @@
           "path": "endfieldmodcontroller/pso_cache.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.745Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.648Z",
       "fingerprint": "1f01cdc4b5b7a72c4dc79fdeca132cf5445835e48470a1432d230beeabdc6138",
       "aggregate": {
         "descendant_count": 0,
@@ -4701,8 +4701,8 @@
           "end_line": 235
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.745Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.648Z",
       "fingerprint": "1493f5377c4906547314a72d677e5e7edadd6a6be330b032b695a0a9ade89543",
       "apis": [
         {
@@ -4786,8 +4786,8 @@
           "end_line": 3069
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.745Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.648Z",
       "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
       "apis": [
         {
@@ -4848,9 +4848,9 @@
           "path": "endfieldmodcontroller/launcher.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.747Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.653Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "deps": [
         {
           "kind": "call",
@@ -4896,12 +4896,12 @@
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 3118,
-          "end_line": 7442
+          "end_line": 7606
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.746Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.649Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -4970,23 +4970,23 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4894,
-          "end_line": 8719
+          "line": 4976,
+          "end_line": 8883
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5231,
-          "end_line": 9000
+          "line": 5313,
+          "end_line": 9164
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5326,
-          "end_line": 9228
+          "line": 5408,
+          "end_line": 9392
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.746Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.650Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5070,17 +5070,17 @@
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 1790,
-          "end_line": 6788
+          "end_line": 6952
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 3296,
-          "end_line": 7676
+          "end_line": 7840
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.747Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.650Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5165,18 +5165,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5572,
-          "end_line": 9391
+          "line": 5654,
+          "end_line": 9555
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5665,
-          "end_line": 9562
+          "line": 5747,
+          "end_line": 9726
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.747Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.651Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5240,22 +5240,22 @@
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 1030,
-          "end_line": 6728
+          "end_line": 6892
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 2791,
-          "end_line": 7269
+          "end_line": 7433
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5140,
-          "end_line": 8934
+          "line": 5222,
+          "end_line": 9098
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.747Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.652Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5318,18 +5318,18 @@
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4466,
-          "end_line": 8645
+          "line": 4548,
+          "end_line": 8809
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5300,
-          "end_line": 9044
+          "line": 5382,
+          "end_line": 9208
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.747Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.652Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5387,18 +5387,18 @@
       "source": [
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3482,
-          "end_line": 8028
+          "line": 3483,
+          "end_line": 8192
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 3869,
-          "end_line": 8459
+          "line": 3951,
+          "end_line": 8623
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.748Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.653Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5472,18 +5472,18 @@
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 4862,
-          "end_line": 8677
+          "line": 4944,
+          "end_line": 8841
         },
         {
           "path": "endfieldmodcontroller/launcher.py",
-          "line": 5523,
-          "end_line": 9297
+          "line": 5605,
+          "end_line": 9461
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.748Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.654Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5534,12 +5534,12 @@
         {
           "path": "endfieldmodcontroller/launcher.py",
           "line": 2013,
-          "end_line": 7041
+          "end_line": 7205
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.748Z",
-      "fingerprint": "9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.654Z",
+      "fingerprint": "9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76",
       "apis": [
         {
           "protocol": "rpc",
@@ -5591,8 +5591,8 @@
           "path": "endfieldmodcontroller/core.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.750Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.658Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "deps": [
         {
@@ -5642,8 +5642,8 @@
           "end_line": 5502
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.748Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.655Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5708,8 +5708,8 @@
           "end_line": 2238
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.749Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.655Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5796,8 +5796,8 @@
           "end_line": 2740
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.749Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.656Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5879,8 +5879,8 @@
           "end_line": 5417
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.749Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.656Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -5963,8 +5963,8 @@
           "end_line": 5665
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.749Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.657Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6027,8 +6027,8 @@
           "end_line": 5257
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.750Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.658Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6103,8 +6103,8 @@
           "end_line": 5022
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.750Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.659Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6186,8 +6186,8 @@
           "end_line": 5172
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.750Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.659Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6250,8 +6250,8 @@
           "end_line": 5598
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.751Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.660Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6307,8 +6307,8 @@
           "end_line": 960
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.751Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.661Z",
       "fingerprint": "fd942e9fea88181b729570260a1825d467ae390d82359f655bc3a4b357f4cafa",
       "apis": [
         {
@@ -6382,8 +6382,8 @@
           "end_line": 5715
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.751Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.661Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6453,8 +6453,8 @@
           "end_line": 4082
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.751Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.662Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6537,8 +6537,8 @@
           "end_line": 5535
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.751Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.662Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6601,8 +6601,8 @@
           "end_line": 492
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.752Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.663Z",
       "fingerprint": "21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df",
       "apis": [
         {
@@ -6679,8 +6679,8 @@
           "path": "endfieldmodcontroller/deviceinfo.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.754Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.667Z",
       "fingerprint": "b37e7ec05787c78a8f3f443b0b1a9ca8513b65a67023c57d29593807d61cfc0c",
       "aggregate": {
         "descendant_count": 17,
@@ -6719,8 +6719,8 @@
           "end_line": 6390
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.752Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.663Z",
       "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
       "apis": [
         {
@@ -6804,8 +6804,8 @@
           "end_line": 3650
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.752Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.663Z",
       "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
       "apis": [
         {
@@ -6859,8 +6859,8 @@
           "end_line": 10430
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.752Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.664Z",
       "fingerprint": "04d9ffa74b836bedc16e14329fb8ef61e1857a7293e395e8fcfaac630dfc2db2",
       "apis": [
         {
@@ -6913,8 +6913,8 @@
           "path": "endfieldmodcontroller/desktop_root.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.753Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.664Z",
       "fingerprint": "e7bb2bcad4582accc6d9ed2caa3b12c4412e9a5b5b65f72ce5c781c9c007cffa",
       "apis": [
         {
@@ -7000,8 +7000,8 @@
           "end_line": 691
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.753Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.665Z",
       "fingerprint": "8af80a163504813dd8f1bea7970ee4403e31fce901e48b3fed0dd7366474cd31",
       "apis": [
         {
@@ -7069,8 +7069,8 @@
           "end_line": 11420
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.753Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.665Z",
       "fingerprint": "04d9ffa74b836bedc16e14329fb8ef61e1857a7293e395e8fcfaac630dfc2db2",
       "apis": [
         {
@@ -7125,8 +7125,8 @@
           "end_line": 5770
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.753Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.666Z",
       "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
       "apis": [
         {
@@ -7185,8 +7185,8 @@
           "end_line": 943
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.753Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.666Z",
       "fingerprint": "75012be478331ecddfa426987a4925cc16a3d2ab309cd03f94b0d831e4e3ce81",
       "apis": [
         {
@@ -7250,8 +7250,8 @@
           "end_line": 1226
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.754Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.667Z",
       "fingerprint": "4b2d8dfc00dddb9eb32d8df5a8db489b487be1c001252b04e6e2f4e171cc3d95",
       "apis": [
         {
@@ -7317,8 +7317,8 @@
           "end_line": 392
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.754Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.668Z",
       "fingerprint": "9e43317f51b0c3362ad6458e8ed0a4b360518ae232ac45943eb2fb04fde2d757",
       "apis": [
         {
@@ -7382,8 +7382,8 @@
           "end_line": 11472
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.754Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.668Z",
       "fingerprint": "04d9ffa74b836bedc16e14329fb8ef61e1857a7293e395e8fcfaac630dfc2db2",
       "apis": [
         {
@@ -7446,8 +7446,8 @@
           "end_line": 5290
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.754Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.668Z",
       "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
       "apis": [
         {
@@ -7548,8 +7548,8 @@
           "end_line": 10308
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.755Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.669Z",
       "fingerprint": "04d9ffa74b836bedc16e14329fb8ef61e1857a7293e395e8fcfaac630dfc2db2",
       "apis": [
         {
@@ -7599,8 +7599,8 @@
           "end_line": 5935
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.755Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.669Z",
       "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
       "apis": [
         {
@@ -7645,8 +7645,8 @@
           "end_line": 302
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.755Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.670Z",
       "fingerprint": "99050db55888c707486326fd44636fd7f5c0892df1d0427df6700dffc471cd12",
       "apis": [
         {
@@ -7701,8 +7701,8 @@
           "line": 121
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.756Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.670Z",
       "fingerprint": "72ac52554edf435758343dd0f700415261d4ea603fd09d2b67e8a1f9835fb5ed",
       "apis": [
         {
@@ -7788,8 +7788,8 @@
           "end_line": 6518
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.756Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.671Z",
       "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
       "apis": [
         {
@@ -7864,8 +7864,8 @@
           "path": "endfieldmodcontroller/integrity.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.757Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.672Z",
       "fingerprint": "69cca5bea85f42bc02e155f685bb97a858e22d0d34fe2d0a324480a72dbd692d",
       "deps": [
         {
@@ -7924,8 +7924,8 @@
           "end_line": 8747
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.756Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.671Z",
       "fingerprint": "10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88",
       "apis": [
         {
@@ -7989,8 +7989,8 @@
           "end_line": 8398
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.756Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.672Z",
       "fingerprint": "10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88",
       "apis": [
         {
@@ -8073,8 +8073,8 @@
           "end_line": 1186
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.757Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.673Z",
       "fingerprint": "fd05e88bc89ca0bed3de0589a24608f9a38f54739028111537c85aa0f48af282",
       "apis": [
         {
@@ -8140,8 +8140,8 @@
           "end_line": 8698
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.757Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.673Z",
       "fingerprint": "10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88",
       "apis": [
         {
@@ -8224,8 +8224,8 @@
           "end_line": 7620
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.757Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.674Z",
       "fingerprint": "10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88",
       "apis": [
         {
@@ -8279,8 +8279,8 @@
           "end_line": 8590
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.758Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.675Z",
       "fingerprint": "10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88",
       "apis": [
         {
@@ -8355,8 +8355,8 @@
           "end_line": 8398
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.758Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.675Z",
       "fingerprint": "10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88",
       "apis": [
         {
@@ -8433,8 +8433,8 @@
           "path": "endfieldmodcontroller/cli.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.758Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.677Z",
       "fingerprint": "58f5f9c6fa02f922bc1297dc728f018cfd390ce83415ba79926ea61fff3fef73",
       "deps": [
         {
@@ -8479,8 +8479,8 @@
           "end_line": 62
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.758Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.675Z",
       "fingerprint": "465e23ad6dd5883b4049bd377cfa04797da6b6c70a17c7ecd5a672929fc6f74d",
       "apis": [
         {
@@ -8530,8 +8530,8 @@
           "end_line": 3243
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.758Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.677Z",
       "fingerprint": "bd273532fe669014e66af11dbf1e557886f6c2554eb891c416cf8f44fdf84f3c",
       "apis": [
         {
@@ -8623,8 +8623,8 @@
           "end_line": 932
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.759Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.678Z",
       "fingerprint": "d54ede2c918add19b20f1a8750cd2aab12b52ccafb1cdc008e05704ec6945058",
       "apis": [
         {
@@ -8709,8 +8709,8 @@
           "end_line": 852
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.759Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.678Z",
       "fingerprint": "9f6706b26ebfbc553622ac8a91ec63695b379c7453091581b05c644e641818ba",
       "apis": [
         {
@@ -8790,8 +8790,8 @@
           "path": "endfieldmodcontroller/downloads.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.759Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.679Z",
       "fingerprint": "583649deb6aca9eb3f6ce0b7c0215c21c2092228aca09f1ed2b83ebb6c2907de",
       "aggregate": {
         "descendant_count": 2,
@@ -8825,8 +8825,8 @@
           "path": "endfieldmodcontroller/modstore.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.759Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.678Z",
       "fingerprint": "e81535ac701f82b2db64bd032069a58aa32c63813c1ec6c2ae12c10c36688e03",
       "apis": [
         {
@@ -8932,8 +8932,8 @@
           "path": "endfieldmodcontroller/downloads.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.759Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.679Z",
       "fingerprint": "173cd3ad7af81b86bb4e9066bda15d537d0871fa55551741212f2b850a9296c1",
       "aggregate": {
         "descendant_count": 0,
@@ -8972,8 +8972,8 @@
           "path": "endfieldmodcontroller/updates.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.760Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.680Z",
       "fingerprint": "186e221bf69a964ab6d243e366539eae8bc57d99e9ebde6e2f53cc2857f89c4d",
       "aggregate": {
         "descendant_count": 5,
@@ -9017,8 +9017,8 @@
           "end_line": 586
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.760Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.679Z",
       "fingerprint": "61e4200c51fc3ae4d81a51771336215e914c075a1dfca97f280e9d86b226f1d7",
       "apis": [
         {
@@ -9109,8 +9109,8 @@
           "end_line": 1806
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.760Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.680Z",
       "fingerprint": "e96957448569ef2c72b87d54fde3298279986c45471b0e272d5de320071316c6",
       "apis": [
         {
@@ -9189,8 +9189,8 @@
           "end_line": 400
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.760Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.681Z",
       "fingerprint": "1f1047fece7d9e31fbd9488032a3cb31fde66687185b73dc82760f1f8728b46d",
       "apis": [
         {
@@ -9262,8 +9262,8 @@
           "line": 57
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.760Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.681Z",
       "fingerprint": "07a0ba0c9b94190b8498d469e737883452aae54b8cd286a7e5f84ec68de58ac9",
       "apis": [
         {
@@ -9308,8 +9308,8 @@
           "end_line": 833
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.760Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.682Z",
       "fingerprint": "3bd0958b833c06dbe5c50e844d34b4fc19c469dc61a3d70465891f01440256c5",
       "apis": [
         {
@@ -9397,9 +9397,9 @@
           "path": "scripts/release_version.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.762Z",
-      "fingerprint": "f3841ac48a5ea20226038b9edccd79a0b461f03acffdb281e073fbe693388c32",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.687Z",
+      "fingerprint": "87fee03aedf16d7f6ffe72aaf731ce8fbe627abe25d5ba666821b3413c87e4b6",
       "aggregate": {
         "descendant_count": 19,
         "own_api_count": 0,
@@ -9432,8 +9432,8 @@
           "end_line": 150
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.761Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.682Z",
       "fingerprint": "78c604ce667961c54b43bb137749210cf9f4aaff911c3b84564173e5c0c4bbae",
       "apis": [
         {
@@ -9478,8 +9478,8 @@
           "end_line": 127
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.761Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.682Z",
       "fingerprint": "71e964bcb8e5ff8f6003c41fca2b7fd9df48af20a097a099640ccd194e2facf2",
       "apis": [
         {
@@ -9524,8 +9524,8 @@
           "end_line": 1570
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.761Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.683Z",
       "fingerprint": "ab9958e67718b1fd030f56df48f232be692ee4832f926d68f259c82dbe85773e",
       "apis": [
         {
@@ -9567,12 +9567,12 @@
         {
           "path": "scripts/build_release.py",
           "line": 1,
-          "end_line": 849
+          "end_line": 893
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.761Z",
-      "fingerprint": "15cd6f3ceccdfba271438c25501b1a2b70c2dc3ebc49d35b44bb8cd1a6343013",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.684Z",
+      "fingerprint": "e4b368bbe8bd0aea442d5f0dd23cdb26fa2913fed5fb0e34f03b25c345c5974b",
       "apis": [
         {
           "protocol": "rpc",
@@ -9627,8 +9627,8 @@
           "end_line": 17
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.761Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.684Z",
       "fingerprint": "0b4effd72537003b0148461f7616e567148f629e4a82460128c233b36f39d210",
       "apis": [
         {
@@ -9673,8 +9673,8 @@
           "end_line": 72
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.761Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.685Z",
       "fingerprint": "a7cf5760e474f0098e77247e53987d36bb820a127af6eb0c4156d5b653b0509f",
       "apis": [
         {
@@ -9730,8 +9730,8 @@
           "end_line": 127
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.762Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.685Z",
       "fingerprint": "c75127f94ddfa4c30e7c283486d0badadbc1cbb6df8c822380b581218fbf2540",
       "apis": [
         {
@@ -9787,8 +9787,8 @@
           "end_line": 147
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.762Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.686Z",
       "fingerprint": "8db019704f804ce71a690b5fbe0117890d6d1461ad571637d4eb05953940b932",
       "apis": [
         {
@@ -9833,8 +9833,8 @@
           "end_line": 262
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.762Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.688Z",
       "fingerprint": "f9eb14726711f9b336760e078e358dbb98b237ca057d693903e0a300dc12b7c8",
       "apis": [
         {
@@ -9879,8 +9879,8 @@
           "end_line": 323
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.695Z",
       "fingerprint": "2f80e30a5e518be9950d1d23eb920badb89fcef0a165793880e6dc18350877ed",
       "apis": [
         {
@@ -9925,8 +9925,8 @@
           "end_line": 432
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.695Z",
       "fingerprint": "6e8cbd512cf8b8017fb8fed7f73ff12227d7b4a5a5947c0d58b39fcefc27adce",
       "apis": [
         {
@@ -9982,8 +9982,8 @@
           "end_line": 217
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.695Z",
       "fingerprint": "59d73eddd0861cf19bb8a493ff41d660c4bf5a379c67d23e4405bd20d259d4b6",
       "apis": [
         {
@@ -10028,8 +10028,8 @@
           "end_line": 218
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.696Z",
       "fingerprint": "e2007e613cb6841b843eb0a395bed52e829bf8bd242232c338d4c01f44c34ab1",
       "apis": [
         {
@@ -10074,8 +10074,8 @@
           "end_line": 90
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.696Z",
       "fingerprint": "03c382191f5be6d77ebdbbd6282ce27d9f9dacbc426a93a227ee9cc5c6fd128d",
       "apis": [
         {
@@ -10120,8 +10120,8 @@
           "end_line": 22
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.696Z",
       "fingerprint": "cb180272d278b4edf7a8bd6bb5730c7de77d945e0583d8cae57267ef0cd83f76",
       "apis": [
         {
@@ -10166,8 +10166,8 @@
           "end_line": 318
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.763Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.697Z",
       "fingerprint": "bd4a8aed00d388e805d8bf0bc2c1fdb509c6fee8f9abbcc9ef75abd2c46c0ed4",
       "apis": [
         {
@@ -10214,8 +10214,8 @@
           "end_line": 290
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.764Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.697Z",
       "fingerprint": "c73a660094d826b5d52e9200bf9b324df0047484a633b7cab19a2f6e810c38fb",
       "apis": [
         {
@@ -10272,8 +10272,8 @@
           "end_line": 542
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.764Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.697Z",
       "fingerprint": "e3143135416810e9866c9566d1c4538ded16fe3a920ca2eea9c814fb4bec4a10",
       "apis": [
         {
@@ -10326,12 +10326,12 @@
         {
           "path": "scripts/upload_release_assets.py",
           "line": 2,
-          "end_line": 298
+          "end_line": 422
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.764Z",
-      "fingerprint": "638a42806b249cddc5b17b0de428d85f16d889cabdfe0e1cf96e56517f979db6",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.697Z",
+      "fingerprint": "aa3758311f14f56ed6f3b151fad3454a85b31c0adf10f57a5c712667ebb0af81",
       "apis": [
         {
           "protocol": "rpc",
@@ -10400,8 +10400,8 @@
           "path": "tests/test_risk_memory.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.768Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.701Z",
       "fingerprint": "905fa5f868b3948688cf51eeb82d91bd2e1846265e22db123c31d28f2477663a",
       "aggregate": {
         "descendant_count": 16,
@@ -10450,8 +10450,8 @@
           "end_line": 141
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.764Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.698Z",
       "fingerprint": "f02cf1dab7ddc412fd373b2c15056699519b24c7fe98b612c6a78ff145a14a56",
       "aggregate": {
         "descendant_count": 0,
@@ -10486,8 +10486,8 @@
           "end_line": 128
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.764Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.698Z",
       "fingerprint": "2960266cb74ae4e94505324f8a19eca5379748645cafd8636da532d7ae1a3b76",
       "apis": [
         {
@@ -10558,8 +10558,8 @@
           "end_line": 96
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.765Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.699Z",
       "fingerprint": "d32de68f55d1ec8f2ccc7f0b4a335268b24245eec908e9bc406c8556d364b384",
       "aggregate": {
         "descendant_count": 0,
@@ -10592,8 +10592,8 @@
           "path": "tests/test_config_data_root_relocation.py"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.765Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.699Z",
       "fingerprint": "a22e76d0d82ab82238f6bae8be5072ffc46540ff4eb45a60f4dac34c81377c73",
       "apis": [
         {
@@ -10653,8 +10653,8 @@
           "end_line": 51
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.766Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.699Z",
       "fingerprint": "24f3563a07772badf505ed65597ac3ff4f262f8cba188a58a17352de15d96717",
       "aggregate": {
         "descendant_count": 0,
@@ -10703,8 +10703,8 @@
           "end_line": 133
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.767Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.700Z",
       "fingerprint": "b4c9c1af82e7344de461ccfb34cd6ea11d710225aac71af1c9ab27310d4609a2",
       "aggregate": {
         "descendant_count": 0,
@@ -10738,8 +10738,8 @@
           "end_line": 387
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.767Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.700Z",
       "fingerprint": "1228365e25a64a1b070eed63b44333fd83e1816cf582cb950741e5e6cdb30c24",
       "aggregate": {
         "descendant_count": 0,
@@ -10774,8 +10774,8 @@
           "end_line": 784
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.767Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.700Z",
       "fingerprint": "5f50635ada39cc25ef362aee6293b5a299b5d64175876088776f078cd9034d4e",
       "aggregate": {
         "descendant_count": 0,
@@ -10810,8 +10810,8 @@
           "end_line": 532
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.767Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.701Z",
       "fingerprint": "8872126dfca7e53ef495fefad6e1a57f95d6c7e0cc575a89989051ec4c8c9257",
       "aggregate": {
         "descendant_count": 0,
@@ -10845,8 +10845,8 @@
           "line": 101
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.767Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.701Z",
       "fingerprint": "f502d7b9a79caec3a648bc420632a02bbf4b1b1272c72d24f77701f815ac92f3",
       "aggregate": {
         "descendant_count": 0,
@@ -10880,8 +10880,8 @@
           "end_line": 2040
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.768Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.701Z",
       "fingerprint": "ce911df192bf61c9f3a65abbb7c7cb77957144f1a7d2898abbc39fcf21add2f5",
       "aggregate": {
         "descendant_count": 0,
@@ -10934,8 +10934,8 @@
           "line": 115
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.769Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.702Z",
       "fingerprint": "c3892f6a4354e8ee568f8086adf0b19c691e699e33664c58b4811b9223918c4b",
       "aggregate": {
         "descendant_count": 0,
@@ -10984,8 +10984,8 @@
           "end_line": 133
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.769Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.703Z",
       "fingerprint": "8854c84be2426cd3b0886b4b59d014db9de27320dc7c6b83fecd569a4e7ff6c0",
       "aggregate": {
         "descendant_count": 0,
@@ -11019,8 +11019,8 @@
           "end_line": 822
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.769Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.703Z",
       "fingerprint": "5bc1804876b0c020416c380154032766eb9cf80ac45ef5f9abd6de97fe2ed6e8",
       "aggregate": {
         "descendant_count": 0,
@@ -11054,8 +11054,8 @@
           "end_line": 642
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.769Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.703Z",
       "fingerprint": "b050a91a0b71ec0ff4ce407a7660d313692f86951945443746f13632b0bef63b",
       "aggregate": {
         "descendant_count": 0,
@@ -11107,8 +11107,8 @@
           "end_line": 214
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.770Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.704Z",
       "fingerprint": "cf8f1518ea6df850b4dbe8e1f55540a97d743d5447920e0cfdf392e35172ea74",
       "aggregate": {
         "descendant_count": 0,
@@ -11143,8 +11143,8 @@
           "end_line": 2320
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.772Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.705Z",
       "fingerprint": "b65ad90ae824c4949cef086d46fa64b358852925e0ded1411b2ae6ff2e0ced47",
       "deps": [
         {
@@ -11189,8 +11189,8 @@
           "end_line": 48
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.704Z",
       "fingerprint": "188f6837c09e8073f36bf40ab7ef7237e82911a58568df89a17b6716c3056f6e",
       "apis": [
         {
@@ -11253,8 +11253,8 @@
           "end_line": 110
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.704Z",
       "fingerprint": "251bd7e907a4dabcd43892f3af99c11560aee1dc0769e6144e74bd06552c8c0c",
       "apis": [
         {
@@ -11328,8 +11328,8 @@
           "end_line": 1425
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.704Z",
       "fingerprint": "1129d3453886941a971f548e1b497590fba7bf1f50e8be8d6c274efe226b492e",
       "apis": [
         {
@@ -11412,8 +11412,8 @@
           "end_line": 2320
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.704Z",
       "fingerprint": "b65ad90ae824c4949cef086d46fa64b358852925e0ded1411b2ae6ff2e0ced47",
       "apis": [
         {
@@ -11467,8 +11467,8 @@
           "end_line": 1486
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.704Z",
       "fingerprint": "48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2",
       "apis": [
         {
@@ -11542,8 +11542,8 @@
           "end_line": 202
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.705Z",
       "fingerprint": "846f79e3a0112d0a568ccffa1fb6ebd49e539f3281cd2fdba06521c56d2f2a97",
       "apis": [
         {
@@ -11634,9 +11634,9 @@
           "path": "frontend/src/pages/DownloadsPage.vue"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.771Z",
-      "fingerprint": "3aee794ee6b7c010f9bb9d60029298ae1dcc353f5002e68c4334b7f29fc2b556",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.705Z",
+      "fingerprint": "768d8554e29a24cd9707535214a4e52498d03926e39d008e63c0b2d0669de3c0",
       "deps": [
         {
           "kind": "call",
@@ -11680,8 +11680,8 @@
           "end_line": 204
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.772Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.705Z",
       "fingerprint": "8f2d373805429f1474b0c574f5b28c471583b76c1f17f223c95817e1a02c423a",
       "apis": [
         {
@@ -11743,12 +11743,12 @@
         {
           "path": "frontend/src/pages/LaunchPage.vue",
           "line": 2,
-          "end_line": 2168
+          "end_line": 2330
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.772Z",
-      "fingerprint": "f9106c56a76ff82046b23a55bb4415ef4d4c04adca2906dd3d87812ee1a96cf3",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.706Z",
+      "fingerprint": "c2acb6109b4f769fc347166fef7696ab6d6ab6847581b8fb524d98c5edd48e4b",
       "apis": [
         {
           "protocol": "rpc",
@@ -11848,8 +11848,8 @@
           "end_line": 1486
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.772Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.706Z",
       "fingerprint": "48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2",
       "apis": [
         {
@@ -11928,8 +11928,8 @@
           "end_line": 588
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.772Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.706Z",
       "fingerprint": "357d8f542cdbaa941004c5829a5ea327c1a52584ed075e0e7e175f6900b4cb7e",
       "apis": [
         {
@@ -11974,8 +11974,8 @@
           "end_line": 1340
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.772Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.707Z",
       "fingerprint": "6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654",
       "apis": [
         {
@@ -12049,8 +12049,8 @@
           "end_line": 1340
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.773Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.707Z",
       "fingerprint": "6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654",
       "apis": [
         {
@@ -12127,8 +12127,8 @@
           "end_line": 566
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.773Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.708Z",
       "fingerprint": "6bf26c0e1bd6246690b120f44199bb19f65ed9db906612d40dc0e03f22287f00",
       "apis": [
         {
@@ -12190,12 +12190,12 @@
         {
           "path": "frontend/src/store.js",
           "line": 2,
-          "end_line": 597
+          "end_line": 645
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.773Z",
-      "fingerprint": "61fc5886a526687e5c7feed17e04077010f1f168adb2080fb47f70d70ce42c91",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.709Z",
+      "fingerprint": "4736556fbd4cc831136d65297309cc5c9184f8dcba05f53d39257baf8016cbf2",
       "apis": [
         {
           "protocol": "rpc",
@@ -12257,8 +12257,8 @@
           "path": "frontend/src/pages/StorePage.vue"
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.774Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.709Z",
       "fingerprint": "cc53ca5159915049a194487ad3e8f180ac73d6206dadfeac5e17d60ea93cbf9a",
       "deps": [
         {
@@ -12303,8 +12303,8 @@
           "end_line": 588
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.774Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.709Z",
       "fingerprint": "1c7b6d82683670c229a19ed8179b0c349b04c2c2ecce6a6711311237b9b49fd1",
       "apis": [
         {
@@ -12358,8 +12358,8 @@
           "end_line": 2320
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.774Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.709Z",
       "fingerprint": "b65ad90ae824c4949cef086d46fa64b358852925e0ded1411b2ae6ff2e0ced47",
       "apis": [
         {
@@ -12424,8 +12424,8 @@
           "end_line": 898
         }
       ],
-      "revision": "d7a2fdc968393f67e34409fb13eee54b1bda3cdc",
-      "updated_at": "2026-12-04T17:08:26.774Z",
+      "revision": "0a27aba831aafce77c143a76e949eafc36342f80",
+      "updated_at": "2026-12-05T06:48:16.709Z",
       "fingerprint": "146f8b09822b8e4e9d681a5987818599c7d93aa25fac5d9cbc66db36742daed7",
       "apis": [
         {

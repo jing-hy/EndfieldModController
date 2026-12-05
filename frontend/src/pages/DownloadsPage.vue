@@ -87,6 +87,8 @@ async function refresh() {
     // 侧栏徽标读同一份真源（App.vue 每 2 秒也在刷；这里顺手对齐，切换更跟手）
     store.activeDownloads = activeCount.value;
     maybeSuggestOffline(depTask.value);
+    // 官方文件修复跑完 ⇒ 若这次是启动页送来的，回启动页继续启动（2026-12-05）
+    maybeResumeAfterRepair();
   } catch (e) { /* 轮询失败保持上一次的显示，不打扰用户 */ }
 }
 
@@ -183,6 +185,66 @@ async function startDeps(note = "") {
   await refresh();
 }
 
+// ★ 2026-12-05（用户要求）：启动页发现「缺系统模块」时把用户送到这里，本页自动从官方 CDN
+//   补回（还没有官方基线就先自动拉一次），补完再把他送回启动页继续启动。
+//   这条链不再弹"要不要去下载"的确认框 —— 用户已经点过一键启动了，这里只如实报结果。
+const waitingRepairResume = ref(false);
+
+function cancelRepairResume() {
+  waitingRepairResume.value = false;
+  store.resumeLaunchAfterRepair = false;
+}
+
+function resumeLaunch() {
+  waitingRepairResume.value = false;
+  store.resumeLaunchAfterRepair = false;
+  store.autoLaunchPending = true;      // 启动页 onActivated 看到就直接再启动一次
+  store.tab = "launch";
+}
+
+async function startOfficialRepair() {
+  const note = store.autoStartOfficialNote || "";
+  store.autoStartOfficialNote = "";
+  if (note) showToast(note, "info");
+  try {
+    let start = await call("game_original_apply_repair");
+    // 还没有官方基线 ⇒ 先自动拉一次再重试（用户要的是"自动补回"，不是让他去设置页点按钮）
+    if (start && start.ok === false && String(start.state || "") === "official_unknown") {
+      showToast(t("还没有官方基线，正在自动获取…"), "info");
+      await call("game_original_fetch_official");
+      start = await call("game_original_apply_repair");
+    }
+    if (!start || start.ok === false) {
+      showToast(String((start && start.message) || t("官方文件修复没起来")), "danger");
+      cancelRepairResume();
+    } else if (start.nothing_to_do) {
+      resumeLaunch();                    // 没有要补的（可能已被别处补过）⇒ 直接回去继续启动
+    } else {
+      waitingRepairResume.value = !!store.resumeLaunchAfterRepair;
+      showToast(String(start.message || t("已开始补回官方文件")), "success");
+    }
+  } catch (e) {
+    cancelRepairResume();
+  }
+  await sleep(300);
+  await refresh();
+}
+
+// 官方修复跑完（running 由 true 变 false）⇒ 决定要不要回启动页继续启动。
+// 还有文件没补回就**不硬启动**（再启动只会又崩一次），如实说出来。
+function maybeResumeAfterRepair() {
+  if (!waitingRepairResume.value) return;
+  const task = officialTask.value;
+  if (!task || task.running) return;
+  const remaining = ((task.verify || {}).remaining) || [];
+  if (remaining.length) {
+    cancelRepairResume();
+    showToast(t("还有") + " " + remaining.length + " " + t("个文件没补回，先不自动启动"), "danger");
+    return;
+  }
+  resumeLaunch();
+}
+
 // 别的页面把我送过来时带的两面旗（两个消费端都在这儿 —— 依赖页不再管这些东西）：
 //  * `autoStartModDownload`：Mod 下载那一步后端**已经在跑**了，接上轮询即可；
 //  * `autoStartDeps`：组件/依赖下载要**由本页发起**（清空重下、完整性补齐、一键更新都走它）。
@@ -198,6 +260,11 @@ async function consumeAutoStart() {
     const note = store.autoStartDepsNote || "";
     store.autoStartDepsNote = "";
     await startDeps(note || t("开始下载依赖组件…"));
+  }
+  // 启动页送来「缺系统模块」⇒ 自动从官方 CDN 补回，补完回启动页继续启动（2026-12-05）
+  if (store.autoStartOfficialRepair) {
+    store.autoStartOfficialRepair = false;
+    await startOfficialRepair();
   }
 }
 

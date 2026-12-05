@@ -91,10 +91,14 @@ def test_foreign_proxy_is_moved_but_not_faked_as_original(env):
     2026-12-02 改了语义：旧行为是「从 System32 复制一份放回去」，而故障机证明
     System32 版不是游戏原版（放回去游戏照样起不来）。现在宁缺勿假：移走 + 如实提示
     走官方校验，并且**不把这件事记成净化失败**（否则依赖清空会被卡住）。
+
+    ⚠️ 2026-12-05：这里的"别人的 proxy"必须是**内容能自证**的那种（loader / OptiScaler
+    标记）—— 没有标记、又恰好占着"游戏原版自带的位置"时，新规则下不再动它
+    （见 test_bundled_system_module_survives_without_baseline）。
     """
     config, game = env
     proxy = game / "d3dcompiler_47.dll"
-    original = b"MZ" + b"\x00" * 2048
+    original = b"[LOADER] started " + b"\x00" * 2048
     proxy.write_bytes(original)
 
     result = game_clean.auto_clean_before_launch(config)
@@ -111,6 +115,53 @@ def test_foreign_proxy_is_moved_but_not_faked_as_original(env):
     assert (backup / "manifest.json").is_file()
     assert (backup / "files" / "d3dcompiler_47.dll").is_file()
     assert (backup / "files" / "d3dcompiler_47.dll").read_bytes() == original
+
+
+def test_bundled_system_module_survives_without_baseline(env):
+    """没有可信基线时，**游戏原版自带的位置**不许被当第三方移走（2026-12-05 实测事故）。
+
+    现场（runtime/game_backup/20261205-135405/manifest.json）：新装环境还没有官方基线，
+    点一次一键启动，净化把 4,524,496 B 的游戏原版 `d3dcompiler_47.dll`（以及 CefView 那两份）
+    判成「第三方 proxy（顶替了系统模块）」移走 —— 之后每次启动都「缺系统模块」，
+    必须联网下 4.5 MB 才能补回。根因：`is_third_party_proxy()` 的第 ③ 条判据
+    「与 System32 不同」对"游戏自带与 System32 本来就不一样"的文件是**假阳性**，
+    而 `_matches_baseline()` 在没有基线时什么都比不了。
+
+    新口径：这几个位置没有基线时只认内容标记（sbm / poser / OptiScaler 自证第三方）。
+    """
+    from endfieldmodcontroller import game_original
+
+    config, game = env
+    assert not game_original.read_manifest(config), "本用例前提：没有可信基线"
+    vanilla = game / "d3dcompiler_47.dll"
+    vanilla.write_bytes(b"MZ" + b"\x00" * 300_000)      # 与假 System32 那份（400,000 B）不同
+    cef = game / "CefView"
+    cef.mkdir()
+    (cef / "vulkan-1.dll").write_bytes(b"MZ" + b"\x00" * 500)
+
+    result = game_clean.auto_clean_before_launch(config)
+
+    moved = {item["relative"] for item in result["moved"]}
+    assert "d3dcompiler_47.dll" not in moved, result
+    assert "CefView/vulkan-1.dll" not in moved, result
+    assert vanilla.is_file(), "游戏原版必须留在原地"
+    assert not (result.get("system_module_missing") or []), result
+
+
+def test_root_vulkan_without_marker_is_still_moved(env, tmp_path):
+    """但根目录 `vulkan-1.dll` 游戏本来就不自带（官方清单没有它）⇒ 没有标记也照旧移走。
+
+    保守只针对「游戏原版就会自带」的那几处位置 —— 不能顺手把真正的顶替放过去。
+    """
+    config, game = env
+    system32 = tmp_path / "windows" / "System32"
+    (system32 / "vulkan-1.dll").write_bytes(b"MZ" + b"\x00" * 900_000)
+    (game / "vulkan-1.dll").write_bytes(b"MZ" + b"\x00" * 1000)
+
+    result = game_clean.auto_clean_before_launch(config)
+
+    moved = {item["relative"] for item in result["moved"]}
+    assert "vulkan-1.dll" in moved, result
 
 
 def test_original_matching_baseline_is_not_treated_as_proxy(env):

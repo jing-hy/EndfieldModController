@@ -7,6 +7,9 @@
 # ── 用户数据 / 个人内容 —— 绝不提交 ──────────────────────────
 library/
 runtime/
+# <数据根>\game_original\ —— 官方基线（2026-12-04 起唯一真源，运行时获取/刷新，
+# 源码方式运行时落在仓库根：2026-12-05 首次跑一键启动后这里冒出未跟踪的 official.json）
+game_original/
 config.json
 config.json.*
 *.mc.bak

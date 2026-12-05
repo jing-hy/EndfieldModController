@@ -164,7 +164,10 @@ def test_injection_snapshot_lists_plugin_and_proxies(monkeypatch, tmp_path):
     (game_dir / "plugin" / "poser.dll").write_bytes(b"x" * 32)
     (game_dir / "plugin" / "sbm.dll").write_bytes(b"x" * 32)
     proxy = game_dir / "d3dcompiler_47.dll"
-    proxy.write_bytes(b"...poser loader marker..." * 8)
+    # ⚠️ 必须是**内容能自证**的 loader proxy（2026-12-05）：没有可信基线时，
+    #    "与 System32 不同"这一条不再足以判定同名文件是第三方（游戏原版本来就不同），
+    #    只有真标记（sbm / poser）才进注入快照。
+    proxy.write_bytes(reshade_integration._POSER_PROXY_MARKER + b"x" * 32)
 
     monkeypatch.setattr(reshade_integration, "detect_game_dir",
                         lambda config, prefer_actual=False: game_dir)

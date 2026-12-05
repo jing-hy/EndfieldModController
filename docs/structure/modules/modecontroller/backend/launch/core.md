@@ -11,19 +11,19 @@ description:
   en: >
       The launch sequence itself: build the environment and command line, pick normal vs elevated spawn, wait for the XXMI GUI, then watch the game process; plus the preview path used before the user commits.
       
-revision: d7a2fdc968393f67e34409fb13eee54b1bda3cdc
-updated_at: "2026-12-04T17:08:26.746Z"
-fingerprint: 9fdb8db96eef9a4b99aeadd39149831e856c23a54ed2f6e37e6c9e6bc4b18928
+revision: 0a27aba831aafce77c143a76e949eafc36342f80
+updated_at: "2026-12-05T06:48:16.650Z"
+fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 4894
-    end_line: 8719
+    line: 4976
+    end_line: 8883
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5231
-    end_line: 9000
+    line: 5313
+    end_line: 9164
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5326
-    end_line: 9228
+    line: 5408
+    end_line: 9392
 apis:
   - protocol: rpc
     path: "launcher.launch"

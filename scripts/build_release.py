@@ -13,10 +13,13 @@ python scripts/build_release.py --no-push        # 不自动推 main（默认构
 python scripts/build_release.py --modtest-fake-old # 测试目录改放伪旧版（隐含 --with-fake-old）
 python scripts/build_release.py --modtest-both     # 最新版与伪旧版**都**放进测试目录
 
-两个版本形态（词与 `endfieldmodcontroller/edition.py` 一致；**默认只做完整版**）：
+两个版本形态（词与 `endfieldmodcontroller/edition.py` 一致；**默认两版都做**，
+2026-12-05 用户：「你 beta 版本打包为什么不打 lite」—— 以前缺省只做完整版，于是 beta
+包里的 Lite 一直是上一版的旧产物，而用户装的正是 Lite ⇒ 等于没更新）：
 
+    python scripts/build_release.py --edition full     # 只做完整版（快速验证用）
     python scripts/build_release.py --edition lite     # 只做轻量版（不打包任何 ReShade 二进制）
-    python scripts/build_release.py --all-editions     # 一次产出完整版 + 轻量版
+    python scripts/build_release.py --all-editions     # 显式两版（与缺省等价）
 
 产出（全部在 `dist\\`）：
 
@@ -179,7 +182,13 @@ def require_release_version(version: str) -> str:
 
 
 def parse_editions(args: list[str]) -> list[str]:
-    """本次要构建哪些形态：`--all-editions` ⇒ 两版都做，否则按 `--edition`（缺省 full）。
+    """本次要构建哪些形态：**缺省两版都做**；`--edition X` 只做那一版。
+
+    2026-12-05 用户（原话）：「你 beta 版本打包为什么不打 lite，上次没打，你看看 release
+    里的 lite 是不是真的」—— 查证结果：`v1.7.4-beta.3` 那个 Release 挂的
+    `EndfieldModController-Lite.exe` 是 **v1.7.3** 的旧文件（`build-info-lite.json` 写着
+    1.7.3、sha256 与 beta.2 那次一致）。原因是缺省只构建完整版，Lite 沿用 dist 里上次的
+    产物，而上传只看"文件在不在"。⇒ 缺省改成两版，别再靠记性。
 
     取值口径与 `build_exe.py` 的 `--edition` 一致（同一份 `EDITIONS`）。两个脚本**刻意不
     互相 import**：import 会把对方的模块级代码（控制台 reconfigure、路径探测）一并拉进来，
@@ -187,12 +196,14 @@ def parse_editions(args: list[str]) -> list[str]:
     """
     if "--all-editions" in args:
         return list(EDITIONS)
-    edition = "full"
+    edition = ""
     for index, item in enumerate(args):
         if item == "--edition" and index + 1 < len(args):
             edition = args[index + 1]
         elif item.startswith("--edition="):
             edition = item.split("=", 1)[1]
+    if not str(edition).strip():
+        return list(EDITIONS)          # 不指定 = 两版都构建（见上面那条）
     value = str(edition).strip().lower()
     if value not in EDITIONS:
         raise SystemExit(f"!! --edition 只能是 {'/'.join(EDITIONS)}，收到的是 {edition!r}")

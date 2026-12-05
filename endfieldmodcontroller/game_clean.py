@@ -174,6 +174,37 @@ def _matches_baseline(config: AppConfig, path: Path) -> bool:
         return False
 
 
+#: 这几种「位置 + 名字」在**游戏原版本体**里本来就有（Unity 运行时 / CefView 自带）。
+#: 没有可信基线时，`is_third_party_proxy()` 的第 ③ 条判据（「与 System32 不同」）对它们
+#: **分不出「原版」与「被顶替」** —— 2026-12-05 实测事故：新装环境（还没有官方基线）
+#: 点一次一键启动，净化把 4,524,496 B 的游戏原版 `d3dcompiler_47.dll` 当第三方移走
+#:（`CefView` 下两份同样被移走），之后每次启动都「缺系统模块」，必须联网下 4.5 MB 才补回。
+#: 所以这几个位置**在没有基线时只认内容标记**（sbm / poser / OptiScaler 特征自证是第三方），
+#: 没有标记的一律保留 —— 漏移只是体检少报一项，误移会让游戏当场起不来。
+#: ⚠️ 根目录 `vulkan-1.dll` **不**在这个名单里：官方清单里没有它，出现即第三方。
+GAME_BUNDLED_SYSTEM_MODULES = (
+    "d3dcompiler_47.dll",
+    "CefView/d3dcompiler_47.dll",
+    "CefView/vulkan-1.dll",
+)
+_GAME_BUNDLED_LOWER = frozenset(item.lower() for item in GAME_BUNDLED_SYSTEM_MODULES)
+
+
+def _has_trusted_baseline(config: AppConfig) -> bool:
+    """有没有**可信的游戏原版基线**（逐文件 sha256 的本地 manifest）。"""
+    try:
+        from . import game_original
+
+        return bool(game_original.read_manifest(config))
+    except Exception:  # noqa: BLE001 —— 读不到就当没有
+        return False
+
+
+def _may_be_game_bundled(relative: str) -> bool:
+    """这个相对路径是不是「游戏原版就会自带」的位置（见上面的常量）。"""
+    return str(relative or "").replace("\\", "/").lower() in _GAME_BUNDLED_LOWER
+
+
 def _stamp() -> str:
     return time.strftime("%Y%m%d-%H%M%S")
 
@@ -236,6 +267,16 @@ def audit(config: AppConfig, *, log: Log = None) -> dict[str, Any]:
             # ★ 2026-12-04：与基线逐字节一致 ⇒ 它就是游戏原版，**不是**第三方 proxy。
             #   （见 `_matches_baseline` 的说明：原来游戏原版会被"与 System32 不同"误判）
             if _matches_baseline(config, path):
+                continue
+            relative = _relative_label(game_dir, path)
+            # ★ 2026-12-05：没有可信基线时，游戏原版自带的位置**不许**仅凭"与 System32
+            #   不同"就移走（见 `GAME_BUNDLED_SYSTEM_MODULES` 的注释：实测把 4.5 MB
+            #   原版 d3dcompiler_47.dll 当第三方移走，之后每次启动都缺系统模块）。
+            #   带 sbm / poser / OptiScaler 标记的 origin 不是 "third-party"，照旧移走。
+            if (origin == "third-party" and _may_be_game_bundled(relative)
+                    and not _has_trusted_baseline(config)):
+                _log(log, f"{relative}: 与 System32 不同，但这是游戏原版自带的位置、又没有可信基线"
+                           " —— 不判定为第三方注入，保留")
                 continue
             backup = path.with_name(name + ".bak")
             origin_label = {
@@ -826,13 +867,21 @@ def injection_snapshot(config: AppConfig) -> set[str]:
     if game_dir is None:
         return set()
     found: set[str] = set()
+    has_baseline = _has_trusted_baseline(config)
     for name in reshade_integration.LOADER_PROXY_MODULES:
         path = game_dir / name
         try:
-            if path.is_file() and reshade_integration.is_third_party_proxy(path):
-                found.add(name)
+            if not path.is_file():
+                continue
+            origin = reshade_integration.is_third_party_proxy(path)
         except OSError:
             continue
+        if not origin:
+            continue
+        # 与 audit() 同一条保守规则：没有基线时不把「游戏原版自带的位置」算成注入
+        if origin == "third-party" and _may_be_game_bundled(name) and not has_baseline:
+            continue
+        found.add(name)
     for name in getattr(reshade_integration, "INJECTOR_DATA_NAMES", ()):
         try:
             if (game_dir / name).is_file():

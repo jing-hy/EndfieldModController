@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
 // 启动页（旧 #tab-launch）：一键启动 + 六个注入开关（**与设置页共享同一份 settings 状态**）。
-import { ref, computed, onMounted, onUnmounted } from "vue";
+import { ref, computed, onActivated, onMounted, onUnmounted } from "vue";
 import { call } from "../lib/bridge.js";
 import { t } from "../lib/i18n.js";
 // ⚠️ 这里**必须把用到的都列全**（2026-10-04 修）：原先只导入了 showModalDialog / showAlert，
@@ -264,6 +264,16 @@ function startLogPolling() {
 onUnmounted(() => {
   if (logTimer) clearInterval(logTimer);
   if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
+});
+
+// ★ 2026-12-05：官方文件修复补完 ⇒ 下载页置 `autoLaunchPending` 并切回本页，
+// 这里直接再跑一次一键启动（用户要的是"补完就自己接着启动"，不用再点一次）。
+// 走的是完整 oneClick（启动前预警照旧），不另开一条绕过检查的捷径。
+onActivated(() => {
+  if (!store.autoLaunchPending) return;
+  store.autoLaunchPending = false;
+  if (running.value) return;
+  void oneClick();
 });
 // 每 3 秒看一次"游戏在不在跑"，只用来决定按钮布局（一次 IPC 查询，开销极小）
 refreshGameLive();
@@ -667,7 +677,24 @@ async function oneClick() {
 
   running.value = true;
   try {
-    await call("launch");
+    const launchResult = await call("launch");
+    // ★ 2026-12-05 用户要求：**缺系统模块不再是一条死路**。
+    //   净化把 proxy 移走后本地没有原版副本，后端以前 raise 成
+    //   「launch failed: 游戏目录缺系统模块（…）」的红框。现在后端返回结构化结果，
+    //   这里只说缺哪些 dll，然后把用户送到「下载」页从官方 CDN 自动补回 ——
+    //   补完由下载页置 `autoLaunchPending`，本页 onActivated 直接再启动一次。
+    if (launchResult && launchResult.ok === false
+        && launchResult.code === "system_module_missing") {
+      const names = (launchResult.missing_modules || []).join("、") || t("未知文件");
+      appendLog(t("缺少系统模块：") + names
+                + t(" —— 已转到「下载」页从官方 CDN 补回，补完自动回来继续启动"));
+      showToast(t("缺少系统模块：") + names + t("，已转到「下载」页补回"), "warning");
+      store.autoStartOfficialNote = t("缺少系统模块") + " " + names + t("，正在从官方 CDN 补回…");
+      store.autoStartOfficialRepair = true;
+      store.resumeLaunchAfterRepair = true;
+      store.tab = "downloads";
+      return;                       // finally 会把按钮复位，这里不再进"看启动结果"那段
+    }
     renderApi.value = store.state.render_api || "";
     // ⚠️ **不要打印 launch() 的返回值**（2026-10-03 用户反馈：「现在日志展示的是 json，
     // 不是启动过程」）—— 我一度把那坨字典 `JSON.stringify` 出来，结果启动页日志窗
