@@ -11,9 +11,9 @@ description:
   en: >
       js_api surface for the store flow and the download centre: listing, categories, detail, images, full and incremental index refresh, batch scan and update-all, plus download task control. List and category counts share the local index; index refresh is a background task with an honest status line; the top of the index is refreshed incrementally while the store page is open.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.956Z"
-fingerprint: 6303213befa5b876bef867496cd4f53ab662267f1f4898a8bb477d67a1423091
+revision: 6962bb2b8c920d57ca50f6b2619d879262bef908
+updated_at: "2026-12-06T12:28:37.277Z"
+fingerprint: e6b170f357ba71cdc95a7cc8fdf56b822a8f5f415d3fd37c9771d2d72d01c37a
 source:
   - path: "endfieldmodcontroller/api/mixins/store.py"
     line: 1

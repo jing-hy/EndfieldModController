@@ -11,9 +11,9 @@ description:
   en: >
       AST/file-shape guards only: the three clean-architecture red lines, launch/crash module layout and facade exports, undefined-name and frontend free-identifier checks, comment/copy consistency. The only group allowed to assert on source text; every other group asserts on behaviour.
       
-revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
-updated_at: "2026-12-06T12:22:17.532Z"
-fingerprint: 718d0ad4d93fe95a718dea86e203214d2231571b93f78bbba773e50d7444026d
+revision: 6962bb2b8c920d57ca50f6b2619d879262bef908
+updated_at: "2026-12-06T12:28:42.091Z"
+fingerprint: 2849e9e7a88f30d2eeb7cfb9b9eaee2c199521c0c5f030e1d8768bd6c9e162f8
 source:
   - path: "tests/architecture/_frontend_freevars.py"
   - path: "tests/architecture/test_arch_layering.py"
