@@ -32,6 +32,18 @@ description: 开始或结束一个模块重构时用（v2 重构期临时技能�
 - **拆包完成不算完成**：结构搬迁 + 守护测试只说明骨架搬出去了。
 - 表是唯一状态源：卡上的标题/留言都不算数，别按它判断进度（也别假设有 label 可看）。
 
+## 构建（≠ 发版）
+
+- **一个对象做完就构建一次**（用户 2026-12-06：「搞完一个模块就构建一个」），别攒到最后再打。
+- 命令：`python scripts\build_release.py --no-push`
+  - 不带 `--release` ⇒ **不受 `RELEASE_DISABLED` 拦**，也不推远端；
+  - 自动把版本推进成 `<最新 Release + 1>-beta.<N>`（本地 base 已领先时保留它，不会被拉回）、
+    两版（full + lite）都打、写 `dist\build-info*.json`、同步 `modtest`；
+  - 产物 `dist\EndfieldModController.exe` / `-Lite.exe` 与带版本号副本；
+  - **版本以窗口标题**（`EndfieldModController v…`）核对，exe 属性里没有版本资源。
+- 离线 / 上游校验不通：加 `--skip-version-table-check --skip-official-candidates-check`；
+  只想跳静态检查：`--skip-checks`。**发版构建不要加这些。**
+
 ## 边界
 
 - 纯移动与行为改动分开提交；每个 commit 中间态要能独立跑绿。

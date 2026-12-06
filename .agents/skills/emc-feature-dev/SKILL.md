@@ -68,6 +68,7 @@ python scripts/run_tests.py tests --serial   # 交付前
 - 改过 `frontend/` ⇒ `python scripts/build_frontend.py`（程序加载的是产物）。
 - 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`。
 - 开关类改动：开 / 关 / 启动时重放三条路径都实测，读回真实状态。
+- 改完一个模块就构建一次（构建 ≠ 发版）：`python scripts\build_release.py --no-push`，见 `emc-refactor`。
 - 修过的 bug 补测试并做反向验证（退回修复 ⇒ 测试变红）。
 
 ## 验收
