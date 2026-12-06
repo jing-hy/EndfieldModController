@@ -142,7 +142,7 @@
 | 测试迁移 | 12 个测试文件、约 40 处打桩点改指新家（`net.http._open` / `net.http.probe` / `net.sequential._download_sequential` / `net.pacing._stall_window` / `net.lines_cache.load` / `net.env.get_proxy` / `usecases.net.lines._line_blocked` / `usecases.net.gate._parallel_gate` / `usecases.net.attempt.attempt_line`）；token 打桩改直写 `_TOKEN_CACHE`（与门面同一 list 对象）+ autouse 恢复；3 处 `inspect.getsource/signature` 改指 `usecases.net.transfer.download_file` / `usecases.net.attempt.attempt_line` |
 | 回归 | `python scripts/run_tests.py tests --serial` → **1822 passed**（串行）+ 前端 vitest **164 passed**；`pyflakes` 对 `net/`、`usecases/net/`、`adapters/net_ports.py`、`fastnet.py` 0 报错；结构树 `validate` **0 error**（231 模块 / 477 API / 701 依赖） |
 | 结构树 | 新增 `backend.components.fastnet-net`（13 个 source）/ `fastnet-usecases`（11 个 source）/ `fastnet-adapters`（deps → fastnet-net）；`backend.components.fastnet` 改写为门面（source 指向新门面 + deps 指向三者，apis 保持 download / probe / resolve_lines）；`scripts/sync_structure.py` 已整份同步（255 文件） |
-| 真机验证 | 【待补】建议下载一个 50 MB 以上文件 + 一次「直连慢 → 换镜像抢块」实测 |
+| 真机验证 | 2026-12-06 重构后实跑两条真实链路（脚本调 `fastnet.download`，非模拟）：**GitHub** `EndfieldModController-Lite.exe` 22.92 MB → 直连不可用转 `gh.monlor.com`、探测 0.42 MB/s 触发 14 连接抢块，**36.07 s / 0.64 MB/s / 0 重试**，落位 24,032,760 B 与远端一致（`resumed_from=1048576`：探测阶段那 1 MB 被续用、没白下）；**GameBanana** `dl/1820618` 6.6 MB → 源层面判「按连接数限流」走单连接，60 s 下 0.84 MB（0.014 MB/s），**没有误开并发**（与「香蕉网分块慢 15 倍」的既有判据一致）。两条分支都与重构前设计一致 |
 | 提交 | `3ed0c3a1`（拆包 + 分层 + 端口 + 测试迁移 + 结构守护）+ 结构树与本文档同批提交 |
 
 ## 看板（Issues 即看板）
