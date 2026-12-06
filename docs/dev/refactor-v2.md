@@ -81,15 +81,16 @@
 
 | 主题 | 状态 | 看板 |
 | --- | --- | --- |
-| B 档：编排唯一化（orchestrator + 领域步骤，收掉三份编排） | `todo` | #18 |
-| C 档：接口层 adapters（领域模块只调接口） | `todo` | #19 |
-| 合回 main + 清理临时设施 | `todo` | #21 |
+| 编排唯一化（收掉 launch / ensure_all / integrity 三份编排） | `todo` | #22 `launch/` 卡 |
+| 接口层 adapters（领域声明端口、接口实现） | `todo` | 分散在各卡「目标形态」 |
+| 合回 main + 清理临时设施 | `todo` | #54 |
 
-## 看板
+## 看板（Issues 即看板）
 
-- 全部对象：`label:refactor`；三列用 label：`status:todo` / `status:doing` / `status:done`。
-- 过滤：`https://github.com/jing-hy/EndfieldModController/issues?q=label%3Arefactor`
-- 本机 token 目前只有 `repo` scope，建不了 Projects v2 板；换到带 `project` scope 的 token 后可以建。
+- 一张卡 = 本表一个对象，共 33 张（#22 ~ #54）。标题前缀区分：`backend:` / `frontend:` / `doc:` / `meta:`。
+- 三列用 label：`status:todo` / `status:doing` / `status:done`，**全局只允许一个 `doing`**。
+- 列表：`https://github.com/jing-hy/EndfieldModController/issues?q=label%3Arefactor`
+- 卡与表必须一致：动表就动 label，动 label 就动表。
 
 ## 维护规则
 
