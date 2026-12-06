@@ -5,9 +5,14 @@
 
 > 人看的维护者清单在 [CONTRIBUTING.md](CONTRIBUTING.md)（提交前必读）；
 > 使用者说明在 [README.md](README.md)；手测清单在 [TESTING.md](TESTING.md)；
-> 本项目自带的技能在 [.agents/skills/](.agents/skills/)（新增受管组件 / 诊断包分诊 / 收尾流程，
+> 本项目自带的技能在 [.agents/skills/](.agents/skills/)（对外动作 / 故障分诊 / 功能编写，
 > 非 DSH 客户端的入口见 [CLAUDE.md](CLAUDE.md)）。
 > 本文件只讲一件事：**你用 AI 来排查这个程序的故障时，该怎么做、做到哪一步。**
+>
+> **当前基线（2026-12-06）**：重构期改动只进 `v2` 分支，`main` 冻结在 `6877f37`；仓库根有
+> `RELEASE_DISABLED` 时发布链路已停用（`build_release.py --release` / `prepare_release.py` /
+> `upload_release_assets.py` 直接退出）。`push.py` 默认推当前基线。合回 main 的清单见
+> `.agents/skills/emc-release-ops/`。
 
 **一句话原则：把问题解决掉，而不是只报告问题。**
 维护者不一定有时间逐个排查，所以请**自己定位、自己改、自己测**，交出一个**能直接合并**的修复。
@@ -37,7 +42,7 @@
 | 要用户「点一下试试」 | 先把环境**冻结并打快照**（dll 大小 / 注入库 / proxy / 开关），一次只改**一个**变量，并告知当前指纹 |
 | 「帮我把 Mod 库整理 / 清理一下」 | **不动**（`library/` 只读是红线）；提醒并给出替代方案 |
 | 想让第三方组件（XXMI / EFMI / ReShade / 乳摇 / Poser）"改一改" | **不改本体**（改了会被上游更新覆盖、静默失效）；它们自己的问题去上游提 |
-| 打算发版 | **必须先拿到用户明确同意**；`version.py` 收成正式号（去掉 `-beta.N`）→ `build_release.py --release` → 三处一致 + `RELEASE_NOTES.md`（「推 main」不等于「发版」）；发布说明按 `CONTRIBUTING.md` 的「发布说明怎么写」+ `.agents/skills/emc-release-notes/`：两节编号列表、**每条一句话 ≤30 字、每节 1~6 条**、只写用户可感知、禁写机制词、beta 不强调预览版；**组件版本表被拦就更新表 + 重打离线包，不许用 `--skip-version-table-check` 绕过** |
+| 打算发版 | **必须先拿到用户明确同意**；`version.py` 收成正式号（去掉 `-beta.N`）→ `build_release.py --release` → 三处一致 + `RELEASE_NOTES.md`（「推 main」不等于「发版」）；发布说明按 `CONTRIBUTING.md` 的「发布说明怎么写」+ `.agents/skills/emc-release-ops/`：两节编号列表、**每条一句话 ≤30 字、每节 1~6 条**、只写用户可感知、禁写机制词、beta 不强调预览版；**组件版本表被拦就更新表 + 重打离线包，不许用 `--skip-version-table-check` 绕过** |
 | 平常构建 / 推 main | **不要手改版本号**：`build_release.py` 会自动写成 `<最新 Release+1>-beta.<N>`（N 自己计数）；手改会打断序号 |
 | 打算提交 / 推送 | 用户没让推就**不推**（`build_release.py` 走 `--no-push`）；commit 前先确认哪些文件该进 |
 | 「顺手加个开关 / 参数 / 说明字段」 | 只做被要求的那一件事。**用户没提的选项、参数、UI 文案字段不要自己加**（"抠个圆角" ≠ "重新设计"）—— 参数极简，能不加接口就不加；要不要新代码先过 §二① 的**阶梯**（本仓库已有 → 标准库 / 平台 → 已装依赖 → 一行 → 最小实现） |

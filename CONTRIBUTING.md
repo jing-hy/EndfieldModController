@@ -219,7 +219,7 @@ bug修复：
 * `RELEASE_NOTES.md` 顶部用 `# vX.Y.Z` 起段；GitHub Release 正文直接放同一段（别另写一版）。
 * 新段**先发给用户过目**；他说「太长」就按上面的上限重写，**不要只删几个字**。
 
-> 完整正反例与检查清单见 [.agents/skills/emc-release-notes/SKILL.md](.agents/skills/emc-release-notes/SKILL.md)（2026-12-06 因 v1.7.5 说明写得过长而新建）。
+> 完整正反例与检查清单见 [.agents/skills/emc-release-ops/SKILL.md](.agents/skills/emc-release-ops/SKILL.md)（2026-12-06 因 v1.7.5 说明写得过长而新建，同日并入「对外动作」）。
 
 ### ⚠️ 发完必查：**别留下未发布的 draft**
 
