@@ -57,11 +57,24 @@ def sync(src: Path, dst: Path, *, dry_run: bool = False) -> tuple[int, int]:
     if dry_run:
         return files, size
 
+    staging = dst.with_name(dst.name + ".new")
+    backup = dst.with_name(dst.name + ".old")
+
+    # ⚠️ 中断自愈（2026-12-06 实际踩到）：替换是「dst → .old」「.new → dst」两次 rename，
+    #    如果在两次之间被杀（进程超时 / 用户关窗口），仓库里会出现"docs/structure 不见了、
+    #    只剩 structure.new"。先在这里把 .old 还原回去，再继续同步。
+    if not dst.exists() and backup.exists():
+        print("[structure] 上次替换被中断，先把备份还原回 docs/structure")
+        backup.rename(dst)
+
     if dst.exists():
         # ⚠️ **不许"先整份删掉再复制"**（2026-10-04 修）：中途失败（文件被占用/权限/磁盘满）
         # 会让仓库里的 `docs/structure/` 只剩空目录，而 `push.py` 随后会把这次"删除"
-        # 提交并推送出去。改成"先复制到临时目录 → 全成功了才替换"。
-        staging = dst.with_name(dst.name + ".new")
+        # 提交并推送出去。改成"先复制到临时目录 → 两次 rename 替换"。
+        # ⚠️ 也**不许** rmtree(dst) 再 rename（2026-12-06 修）：rmtree 与 rename 之间有个
+        #    "dst 完全不存在"的窗口，正好在那里被杀就成了上面那种状态。改成先把 dst
+        #    rename 成 .old（瞬间完成），再把 .new rename 成 dst —— 全程要么有旧的、
+        #    要么有新的，不存在"都没有"的窗口。
         if staging.exists():
             shutil.rmtree(staging)
         staging.mkdir(parents=True, exist_ok=True)
@@ -70,8 +83,11 @@ def sync(src: Path, dst: Path, *, dry_run: bool = False) -> tuple[int, int]:
             staged = staging / relative
             staged.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(path, staged)
-        shutil.rmtree(dst)
+        if backup.exists():
+            shutil.rmtree(backup)
+        dst.rename(backup)
         staging.rename(dst)
+        shutil.rmtree(backup)
         return files, size
     for path, target in plan:
         target.parent.mkdir(parents=True, exist_ok=True)

@@ -17,6 +17,9 @@ config.json.*
 *.ini.bak*
 *.bak-before-*
 _tmp/
+# 结构树整份同步的中转/备份目录（中断时可能残留，见 scripts/sync_structure.py）
+docs/structure.new/
+docs/structure.old/
 dist/
 build/
 *.spec
