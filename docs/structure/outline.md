@@ -4,7 +4,7 @@
 
 ## modecontroller（https://github.com/jing-hy/EndfieldModController）
 
-- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 227 · API 477]
+- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 228 · API 477]
   - modecontroller.addon — 游戏内面板（C++ add-on） / In-game Panel (C++ add-on) — 自研 ReShade add-on：把 `actions.tsv` 渲染成"**每一项就是一个按钮**"的 Mod 控制面板，并把按钮点击变成该 Mod 原键的… — [模块 4 · API 8]
     - modecontroller.addon.panel — 面板本体与清单渲染 / Panel UI & Action List — 面板本体：加载 `actions.tsv`、按角色到 Mod 分栏、每一项画成一个按钮（点一下 = 按一次该 Mod 自己的原键，由 Mod 自己的逻辑切档），… — [模块 1 · API 3]
     - modecontroller.addon.tests — 面板注入离线自测 / Offline Injection Self-test — 离线验证注入链路：造一个“假 EFMI”（**只通过导入表轮询 `GetAsyncKeyState`**，与真 EFMI 同一种读法）+ 一个宿主 exe，逐条… — [模块 1 · API 2]
@@ -193,7 +193,7 @@
     - modecontroller.scripts.ui-ctl — 界面操作命令行 / UI Control CLI — 读 runtime/_state/ui_api.json 里的端口与 token，用命令行操作界面：看快照、按文字找元素、切页、点开关、赋值、滚动。 — [模块 1 · API 1]
     - modecontroller.scripts.upload-assets — 上传 Release 附件 / Upload Release Assets — 上传那两个 Release 附件，并绕开本机网络的坑：先用 DoH 拿到 GitHub 真实 IP，再用 curl --resolve 发送，避免上传死在 DN… — [模块 1 · API 1]
     - modecontroller.scripts.who-is-running — 实例检测命令 / Instance Detection Command — 四条独立证据（可见窗口 / 同名进程 / .mc.lock 的 PID 指纹 / exe 能否独占打开）判断控制器是否在跑，避免只看进程名误判。 — [模块 1 · API 3]
-  - modecontroller.tests — 测试套件 / Test Suite — tests/ 下 228 个离线单测（pytest，一律串行）按被测对象分成 16 组：路径一律打到 tmp_path，不联网、不碰真实游戏目录与 runtim… — [模块 18 · API 0]
+  - modecontroller.tests — 测试套件 / Test Suite — tests/ 下 228 个离线单测（pytest，一律串行）按被测对象分成 16 组：路径一律打到 tmp_path，不联网、不碰真实游戏目录与 runtim… — [模块 19 · API 0]
     - modecontroller.tests.activation — 激活与中转 / Activation & Staging — 选择解析与同角色互斥、依赖按需激活、staging 生成与清理、冲突解决。生成出来的 controller.ini 对不对，看这一组。 — [模块 1 · API 0]
     - modecontroller.tests.architecture — 结构守护与静态体检 / Architecture Guards — 只看 AST 与文件形态的守护：整洁架构三条红线（领域不摸 OS、依赖单向、编排唯一）、launch/crash 的模块布局与门面导出、未定义名字与前端自由标识… — [模块 1 · API 0]
     - modecontroller.tests.components — 内置组件与资产 / Components & Assets — 内置组件清单与安装、随包资产展开与基线、版本表、离线依赖包、PE 依赖、XXMI / RabbitFX 更新跟随。受管组件的 staging 三份平行白名单由这… — [模块 1 · API 0]
@@ -202,6 +202,7 @@
     - modecontroller.tests.diagnostics — 诊断包与日志 / Diagnostics & Logs — 诊断包采集范围与 zip 条目、日志文案不许误导、临时残留清理、图形栈事实采集。用户报故障时我们能不能拿到现场，取决于这一组。 — [模块 1 · API 0]
     - modecontroller.tests.downloads — 下载 / Downloads — 多线下载器（探测 / 线路排序 / 分片 / 进度 / 暂停 / 取消 / 锁）、下载中心、Mod 下载任务。这条链路是文件 IO 密集型，只能串行跑。 — [模块 1 · API 0]
     - modecontroller.tests.frontend — 前端基础设施 / Frontend Infrastructure — 组件 import 完整性、i18n 分片合并、主题色、更新徽标、打开路径。测的是"所有页面共用的那层"；具体页面的行为在各自域里。 — [模块 1 · API 0]
+    - modecontroller.tests.frontend-ui — 前端行为用例 / Frontend Behaviour Tests — frontend/tests/*.test.js：vitest + @vue/test-utils + jsdom。真挂载组件后断言**状态、后端调用（brid… — [模块 1 · API 0]
     - modecontroller.tests.game — 游戏目录 / Game Directory — 净化与还原（备份式、内容级判定）、原版基线、系统模块劫持、完整性自检、着色器缓存清理。改游戏目录必须可还原，这条靠这一组守。 — [模块 1 · API 0]
     - modecontroller.tests.launch — 启动链路与面板 / Launch & Panel — 一键启动的顺序与端口注入、热键与统一面板协议、overlay 宿主、第一人称与注入开关、首屏零网络、离线端到端。启动期回归在用户之前就被这里拦住；顺序类改动必须… — [模块 1 · API 0]
     - modecontroller.tests.library — Mod 库 / Mod Library — 库扫描与布局、角色识别、导入（zip / 长路径 / 去重 / 自动收编）、备份与库保护护栏、辅助 Mod 与服装分类、选中同步。库只读这条硬边界靠这里守着。 — [模块 1 · API 0]

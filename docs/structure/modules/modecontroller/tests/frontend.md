@@ -11,18 +11,10 @@ description:
   en: >
       Component import integrity, i18n shard merging, theme colors, update badge, open-path fallbacks: the cross-page basics; per-page behaviour lives in its domain group.
       
-revision: 2cf0e1e58c0b475ee84e918df1f6ad954347c9b7
-updated_at: "2026-12-06T11:22:02.477Z"
-fingerprint: 322907e5af1076401b9f0f3e6b9e8c95c01ed8afca5a7715d6f7a13a684cd5c3
+revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
+updated_at: "2026-12-06T12:22:17.561Z"
+fingerprint: c88219eac446ef2897e0414a5d33c4a1e661e8c412d14b64ecbda7df18dc1e7e
 source:
-  - path: "tests/frontend/test_frontend_components.py"
-  - path: "tests/frontend/test_frontend_loading_state.py"
-  - path: "tests/frontend/test_frontend_menu_actions.py"
-  - path: "tests/frontend/test_frontend_settings_dialog.py"
-  - path: "tests/frontend/test_frontend_store_keepalive.py"
-  - path: "tests/frontend/test_frontend_store_update_all.py"
-  - path: "tests/frontend/test_frontend_tour_targets.py"
-  - path: "tests/frontend/test_language_switch.py"
   - path: "tests/frontend/test_open_path_fallback.py"
   - path: "tests/frontend/test_open_path_target.py"
   - path: "tests/frontend/test_theme_base_accent.py"

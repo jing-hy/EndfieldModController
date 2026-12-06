@@ -11,9 +11,9 @@ description:
   en: >
       Atomic config writes and corruption isolation, data-root relocation, edition, lenient JSON, switch persistence round-trips, desktop-launch relocation.
       
-revision: 2cf0e1e58c0b475ee84e918df1f6ad954347c9b7
-updated_at: "2026-12-06T11:22:02.478Z"
-fingerprint: d43266f0c3bdff2698771f090110ab5c7f93407a69b3d51068ff2bd28a7fc7d3
+revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
+updated_at: "2026-12-06T12:22:17.562Z"
+fingerprint: 391f766a38e09a0ab867d5410deefaf5e762b154eb1ffd79cf6cd5ce00924cc9
 source:
   - path: "tests/config/test_config_data_root_relocation.py"
   - path: "tests/config/test_config_unsaved_changes.py"

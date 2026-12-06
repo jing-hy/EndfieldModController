@@ -11,16 +11,29 @@ description:
   en: >
       AST/file-shape guards only: the three clean-architecture red lines, launch/crash module layout and facade exports, undefined-name and frontend free-identifier checks, comment/copy consistency. The only group allowed to assert on source text; every other group asserts on behaviour.
       
-revision: 2cf0e1e58c0b475ee84e918df1f6ad954347c9b7
-updated_at: "2026-12-06T11:22:02.448Z"
-fingerprint: b40188e31c8fca8a5a9d7965cc7e0fbdd8bd048e8260414c7bd2f4c23c604e5a
+revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
+updated_at: "2026-12-06T12:22:17.532Z"
+fingerprint: 718d0ad4d93fe95a718dea86e203214d2231571b93f78bbba773e50d7444026d
 source:
   - path: "tests/architecture/_frontend_freevars.py"
   - path: "tests/architecture/test_arch_layering.py"
   - path: "tests/architecture/test_audit_comments_copy.py"
   - path: "tests/architecture/test_crash_module_layout.py"
+  - path: "tests/architecture/test_frontend_component_imports.py"
   - path: "tests/architecture/test_frontend_freevars.py"
+  - path: "tests/architecture/test_frontend_ui_suite.py"
   - path: "tests/architecture/test_launch_module_layout.py"
+  - path: "tests/architecture/test_source_contracts_addon_protocol_keys.py"
+  - path: "tests/architecture/test_source_contracts_asset_manifest_merge.py"
+  - path: "tests/architecture/test_source_contracts_component_labels.py"
+  - path: "tests/architecture/test_source_contracts_crash_cause.py"
+  - path: "tests/architecture/test_source_contracts_hot_reload_semantics.py"
+  - path: "tests/architecture/test_source_contracts_injecttrace.py"
+  - path: "tests/architecture/test_source_contracts_launch_dedup.py"
+  - path: "tests/architecture/test_source_contracts_launch_order.py"
+  - path: "tests/architecture/test_source_contracts_settings_overlay_css.py"
+  - path: "tests/architecture/test_source_contracts_store_image_concurrency.py"
+  - path: "tests/architecture/test_source_contracts_store_update_message.py"
   - path: "tests/architecture/test_tests_layering.py"
   - path: "tests/architecture/test_undefined_names.py"
 apis: []
