@@ -85,7 +85,7 @@ def test_missing_d3d11_is_detected(env_integrity) -> None:
 
 
 def test_efmi_dll_falls_back_to_package_dir(env_integrity) -> None:
-    """EFMI 的 `d3d11.dll` 还没被 XXMI 部署到 `EFMI\\` 时，也要算就位。
+    r"""EFMI 的 `d3d11.dll` 还没被 XXMI 部署到 `EFMI\\` 时，也要算就位。
 
         2026-10-02 反馈者截图：每次启动都弹「发现缺失文件：EFMI d3d11.dll（注入用）
         是否自动修复?」，点"继续"也修不好 —— 因为 `efmi_dir` 以前要求
@@ -113,7 +113,7 @@ def test_efmi_dll_is_not_listed_in_extra_libraries(env_integrity) -> None:
 
         —— 第一个 `d3d11.dll` 就是 XXMI 自带的 EFMI 注入。我们再在 extra_libraries 里列一遍
         （内容相同、路径不同），第二次注入必然失败，用户看到
-        「注入额外库 …\Packages\XXMI\d3d11.dll 失败：DLL 注入失败！」并且**启动直接中断**。
+        「注入额外库 …\\Packages\\XXMI\\d3d11.dll 失败：DLL 注入失败！」并且**启动直接中断**。
 
         EFMI 的注入本身**没有丢**：XXMI 那条照旧执行（用户实测「efmi 关了直接终末地拉不起来」，
         说明它确实是必需品 —— 但归 XXMI 管）。

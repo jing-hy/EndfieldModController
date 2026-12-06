@@ -15,7 +15,8 @@
 ② 装进库 + 写 sidecar + 默认勾选；已有则不动；用户移出后不再自动装回；
 ③ 旧 Mods 目录迁移（先复制成功再删来源）；失败节流；
 ④ 内容级校验（"文件在、内容不对"也查得出）；
-⑤ 不再有启动页开关 / 依赖页条目 / 完整性检项。
+⑤ 不再有启动页开关（已迁到 frontend/tests/launch-reshade-lock.test.js 行为化）、
+   依赖清单条目、完整性检项。
 """
 from __future__ import annotations
 import pytest
@@ -26,7 +27,7 @@ import zipfile
 from pathlib import Path
 from unittest import mock
 
-from endfieldmodcontroller import activation, core, efmi_jiggle, initialize, integrity
+from endfieldmodcontroller import activation, core, dependencies, efmi_jiggle, initialize, integrity
 from endfieldmodcontroller import api as api_mod
 
 MOD_FILES = {
@@ -312,41 +313,22 @@ def test_api_entrypoints(env_jiggle_library) -> None:
     assert ("in_library" in state)
 
 
-def test_launch_page_has_no_switch(env_jiggle_library) -> None:
-    """启动页不许再有这个组件的单独开关（用户：用和其他 Mod 一样的就行）。"""
-    vue = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "pages"
-           / "LaunchPage.vue").read_text(encoding="utf-8")
-    assert ("jiggle_efmi" not in vue)
+# ⑤ 启动页「没有单独开关」这条已迁到行为测试：
+#   frontend/tests/launch-reshade-lock.test.js →「触摸形变 Mod 没有自己的注入开关」
+#   （点遍启动页所有开关，看会不会去改它 —— 原来只是扫 LaunchPage.vue 找 "jiggle_efmi"）。
 
 
-def test_deps_page_has_no_entry(env_jiggle_library) -> None:
-    source = Path(api_mod.__file__).read_text(encoding="utf-8")
-    assert ('report["manifest"]["jiggle_efmi"]' not in source)
-    assert ("jiggle_efmi_injection" not in source)
+def test_dependency_manifest_has_no_entry(env_jiggle_library) -> None:
+    """它已经不是依赖/组件 ⇒ 依赖清单里不该再有它的条目（原来这条是扫 api.py 源码）。"""
+    manifest = dependencies.load_manifest(env_jiggle_library.config.dependency_manifest_path)
+    assert "jiggle_efmi" not in manifest
+    assert "jiggle_efmi_injection" not in manifest
 
 
 def test_pending_component_updates_excludes_it(env_jiggle_library) -> None:
     """它已经不是组件 ⇒ 启动前那张"有新版本，去下载页更新"的清单里不该出现。"""
     result = env_jiggle_library.api.pending_component_updates()
     assert ("jiggle_efmi" not in result.get("installed") or {})
-
-
-def test_launcher_install_before_stage(env_jiggle_library) -> None:
-    """一键启动必须在 stage **之前**保证它在库里（否则还是会"必须手动移进 Mods"）。
-
-        ⚠️ 守护对象是**真正写顺序的那一份实现**（`usecases/bootstrap.launch`）：
-        `launcher.launch` 已经缩成组合根（只注入端口并转调），扫它等于什么都没钉住。
-        """
-    import inspect
-
-    from endfieldmodcontroller.usecases import bootstrap as bootstrap_uc
-
-    source = inspect.getsource(bootstrap_uc.launch)
-    install = source.index("ensure_jiggle_in_library")
-    stage_call = source.index("stage_and_prepare(")
-    assert (install < stage_call), "Jiggle 必须在建 staging 之前进库"
-
-
 class _Env_JigglePackageParseTests:
     """（保留）上游包层级/CRC 的两个老判据 —— 它们是"铺一堆坏文件"的最后一道闸。"""
     def __init__(self) -> None:

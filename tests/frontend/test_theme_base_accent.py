@@ -4,6 +4,10 @@
 约束：`config.py` 的 THEME_BASES / THEME_ACCENTS 必须与 `frontend/src/store.js` 完全一致，
 否则用户选的存不住（2026-10-04 踩过：两边不一致 ⇒ 选琥珀后下次启动被静默改回 light）。
 旧配置（theme=amber/...）必须迁移成 dark + 对应强调色，不能直接变浅色。
+
+本文件只管**后端**这一半：白名单取值 + 旧配置迁移。前端那一半（store.js 的白名单、
+applyTheme / setThemeAccent 的 DOM 与落盘、tokens.css 的变量、index.html 的首屏脚本）
+是行为断言，见 `frontend/tests/theme-base-accent.test.js`。
 """
 from __future__ import annotations
 
@@ -11,8 +15,6 @@ import json
 from pathlib import Path
 
 from endfieldmodcontroller.config import AppConfig, THEME_ACCENTS, THEME_BASES
-
-ROOT = Path(__file__).resolve().parents[2]
 
 
 def _write(tmp_path: Path, payload: dict) -> Path:
@@ -40,23 +42,9 @@ def test_invalid_values_fall_back(tmp_path: Path) -> None:
 
 
 def test_whitelists_match_frontend() -> None:
-    store = (ROOT / "frontend" / "src" / "store.js").read_text(encoding="utf-8")
-    assert 'export const THEME_BASES = ["light", "dark"];' in store
-    assert 'export const THEME_ACCENTS = ["blue", "amber", "cyan", "violet", "emerald"];' in store
+    """后端钉住这两组值；前端 store.js 导出的必须是同样的两组（行为断言在 vitest）。
+
+    不一致的后果是"选琥珀下次启动被改回 light"——两边各钉一份同样的值即构成契约。
+    """
     assert THEME_BASES == ("light", "dark")
     assert THEME_ACCENTS == ("blue", "amber", "cyan", "violet", "emerald")
-
-
-def test_tokens_define_accent_and_soft_by_base() -> None:
-    css = (ROOT / "frontend" / "src" / "styles" / "tokens.css").read_text(encoding="utf-8")
-    for accent in ("amber", "cyan", "violet", "emerald"):
-        assert f'[data-theme-accent="{accent}"]' in css, f"缺少强调色 {accent} 的定义"
-    for base in ("light", "dark"):
-        assert f'[data-theme="{base}"][data-theme-accent="amber"]' in css
-
-
-def test_first_paint_script_sets_both_attributes() -> None:
-    html = (ROOT / "frontend" / "index.html").read_text(encoding="utf-8")
-    assert 'setAttribute("data-theme", t)' in html
-    assert 'setAttribute("data-theme-accent", a)' in html
-    assert "legacy[t]" in html, "首屏脚本没有迁移旧的六套主题值"

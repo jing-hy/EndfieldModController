@@ -18,7 +18,7 @@ reshade 注入，也能清理出终末地」。随后明确：「**不是 dlss4 
    包括 `minimal_injection` 本来就没开时也要单独补一次锁键；
 ④ **保险**：开总闸会把游戏目录里已有的 ReShade 痕迹搬出去（有备份、可还原）；
 ⑤ `auto_clean_before_launch` 在总闸开着时**无视**「启动前清除第三方注入」那个设置；
-⑥ 前端：总闸排在 `SWITCHES` **第一个**、四个开关挂了锁、文案写明了所有受影响的功能；
+⑥ 前端：总闸排在 **第一个**、依赖它的开关点不开（已迁到 frontend/tests/launch-reshade-lock.test.js）；
 ⑦ **默认值**（2026-10-13 用户定：「默认状态是开关 reshade 防护开，reshade 管的关，
    其他都开」）⇒ `reshade_disabled=True`、`minimal_injection=False`、其余开关仍为 True；
 ⑧ **开锁键不得绕过总闸**：总闸开着时 `set_hotkey_takeover(True)` 既要被拒，也不能把
@@ -29,6 +29,7 @@ reshade 注入，也能清理出终末地」。随后明确：「**不是 dlss4 
 """
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -37,16 +38,6 @@ import pytest
 from endfieldmodcontroller import api as api_mod
 from endfieldmodcontroller import game_clean, reshade_integration
 from endfieldmodcontroller.config import AppConfig
-
-
-def _api_source() -> str:
-    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
-    from pathlib import Path as _Path
-    root = _Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" / "mixins"
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
-
-ROOT = Path(__file__).resolve().parents[2]
-LAUNCH_PAGE = ROOT / "frontend" / "src" / "pages" / "LaunchPage.vue"
 
 DEPENDENT = ("minimal_injection", "dlss5_addon_enabled",
              "firstperson_addon_enabled")
@@ -288,61 +279,21 @@ def test_auto_clean_respects_the_setting_when_master_is_off(env, monkeypatch):
 
 
 # ---------------------------------------------------------------------------
-# ⑥ 前端
+# ⑥ 前端（已迁到行为测试）
 # ---------------------------------------------------------------------------
-def test_frontend_master_switch_is_the_first_one():
-    text = LAUNCH_PAGE.read_text(encoding="utf-8")
-    first = text.index('k: "reshade_disabled"')
-
-    # 2026-11-29：`minimal_injection` 已从界面摘掉（面板改外部覆盖层），总闸后面接的是
-    # 「统一面板 / Mod 快捷键锁定 / DLSS5 / 第一人称」，它们都不该排到总闸前面。
-    for other in ("panel_enabled", "hotkey_takeover", "dlss5_addon_enabled",
-                  "firstperson_addon_enabled", "efmi_injection",
-                  "secondary_motion_injection", "poser_injection"):
-        assert text.index(f'k: "{other}"') > first, f"{other} 不该排在总闸前面"
-
-
-def test_frontend_locks_the_dependents_while_master_is_on():
-    text = LAUNCH_PAGE.read_text(encoding="utf-8")
-
-    # 真正还依赖 ReShade 的只有这两个插件开关（统一管理器已从界面摘掉）。
-    for key in ("dlss5_addon_enabled", "firstperson_addon_enabled"):
-        assert f'reshadeLocked("{key}")' in text, f"{key} 没挂上总闸的锁"
-    # 2026-11-29：锁键与 ReShade 解绑 ⇒ 不该再被总闸灰掉。
-    assert 'locked: () => reshadeLocked("hotkey_takeover")' not in text, (
-        "锁键已与 ReShade 解绑，不该再受总闸管制"
-    )
-    assert "emphasis" in text, "总闸要标记成'明显一点'的那一行"
-
-
-def test_frontend_copy_names_every_affected_feature():
-    """用户明确要求详情里**写明所有需要 ReShade 的**功能与代价。"""
-    text = LAUNCH_PAGE.read_text(encoding="utf-8")
-
-    for probe in ("禁用所有 ReShade 注入", "阻止所有 ReShade 注入", "DLSS5 神经渲染",
-                  "第一人称视角", "统一面板与 Mod 快捷键锁定与 ReShade 无关",
-                  "大幅提升账号安全性", "风险不为零"):
-        assert probe in text, f"文案缺「{probe}」"
-
-
-def test_frontend_panel_and_lock_sit_together_and_ship_in_both_editions():
-    """2026-11-29：「统一面板」与「Mod 快捷键锁定」相邻，而且**两版都有**。
-
-    用户要求：「全量中 reshade 不应该在组织统一管理器和 mod 锁定」＋「lite 版里也要统一面板
-    和 mod 锁定的选项」⇒ 这两项必须在 ReShade 依赖名单之外，轻量版也不能被过滤掉。
-    """
-    text = LAUNCH_PAGE.read_text(encoding="utf-8")
-    panel = text.index('k: "panel_enabled"')
-    lock = text.index('k: "hotkey_takeover"')
-    # 2026-11-29：DLSS5 / 第一人称被用户要求挪到最上面（注入类优先），
-    # 所以这里只断言"面板与锁键仍相邻、且其后紧跟皮肤 Mod"。
-    after = text.index('k: "efmi_injection"')
-
-    assert lock > panel, "锁键要排在统一面板之后"
-    assert after > lock, "锁键要紧接着统一面板，别被别的开关隔开"
-    dependents_block = text[text.index("const RESHADE_DEPENDENT"):][:240]
-    assert "panel_enabled" not in dependents_block
-    assert "hotkey_takeover" not in dependents_block
+# 原先这四条是扫 LaunchPage.vue 源码找字符：
+#   * test_frontend_master_switch_is_the_first_one（总闸必须在 SWITCHES 第一个）
+#   * test_frontend_locks_the_dependents_while_master_is_on（依赖开关必须挂锁、锁键不许灰）
+#   * test_frontend_copy_names_every_affected_feature（详情文案必须逐字写出功能与代价）
+#   * test_frontend_panel_and_lock_sit_together_and_ship_in_both_editions（面板与锁键相邻、两版都有）
+# 现在改由真挂载页面、点开关看效果的行为测试守：
+#   frontend/tests/launch-reshade-lock.test.js
+#     - 总闸开着 ⇒ 只有依赖它的两个开关 disabled，其余照常可点；
+#     - 被锁的开关点了**不发任何后端调用**；
+#     - 第一个开关点下去就是 set_reshade_disabled（= 总闸排第一，用户看到的顺序）；
+#     - lite 下没有 ReShade 那一组，但面板 / 锁键照样能改。
+# ⚠️ 逐字文案断言按现行测试规范**删除**（改措辞就红、且证明不了任何行为）；
+#    "文案写明了哪些功能受影响"落到上面"哪些开关被灰掉"这个可观测事实上。
 
 
 # ---------------------------------------------------------------------------
@@ -379,14 +330,27 @@ def test_consistency_sweep_is_idempotent_and_harmless(env):
     assert env.config.minimal_injection is True
 
 
-def test_get_state_runs_the_consistency_sweep():
+def test_get_state_runs_the_consistency_sweep(tmp_path):
     """收敛要**挂在 `get_state()` 上** —— 界面一刷新就纠正老配置，不必等用户点开关。
 
-    ⚠️ 这里用**静态钉住**而不是真跑 `get_state()`：本文件的 `env` 用 `__new__` 绕过构造，
-    没有 `_ui_ready` 这些运行期成员，真调会直接炸在第一步（实测过）。
-    收敛**本身**的行为已由上面两条用例覆盖。
+    这里**真调** `get_state()`（真实构造的 api + 临时数据根），而不是扫源码找那行调用：
+    老配置里"总闸开着、依赖开关也开着"，刷新一次状态后依赖开关必须已经落成关。
+    `env` 那个夹具用 `__new__` 绕过构造（没有 `_ui_ready` 这些运行期成员），所以另起一个。
     """
-    source = _api_source()
-    body = source.split("def get_state(self)", 1)[1].split("\n    def ", 1)[0]
+    for name in ("runtime", "library"):
+        (tmp_path / name).mkdir(parents=True, exist_ok=True)
+    config_file = tmp_path / "config.json"
+    config_file.write_text(
+        json.dumps({"data_root": "", "runtime_dir": "runtime", "library_dir": "library"}),
+        encoding="utf-8",
+    )
+    api = api_mod.EndfieldModControllerApi(str(config_file))
+    api.config.reshade_disabled = True
+    for key in DEPENDENT:
+        setattr(api.config, key, True)
 
-    assert "_enforce_master_switch_consistency()" in body, "get_state 里必须调用一致性收敛"
+    state = api.get_state()
+
+    for key in DEPENDENT:
+        assert getattr(api.config, key) is False, f"{key} 没被收敛 ⇒ 刷新完还是「总闸开 + 功能也开」"
+        assert state["config"][key] is False, f"{key} 收敛后没出现在 get_state 的 config 里"

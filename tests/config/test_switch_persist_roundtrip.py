@@ -1,31 +1,25 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""开关"关掉之后过一会又自己打开"（2026-10-06 用户反馈）。
+"""开关「关掉之后过一会又自己打开」（2026-10-06 用户反馈）。
 
 **机制**：前端 `toggleSwitch()` 是「**乐观更新 + 后台刷新**」——
 它先按点击把界面画好，再 `refreshState() + loadSettings()` 整份重灌；
-判断"后端到底存了什么"的**唯一依据**是返回值里的 `config`
-（`persisted = !!(r && r.config && sw.k in r.config)`）。
+判断"后端到底存了什么"的**唯一依据**是返回值里的 `config`。
 
 ⚠️ `set_component_addon()` 以前**不回传 `config`** ⇒ 前端只能信自己记的值 ⇒
 后台刷新一旦读到旧值，界面就被弹回原样 = 用户说的「关了，过一会又开了」。
-`set_minimal_injection()` 一直是回传的，所以那个开关没有这个毛病。
 
-这几条钉住：**凡是改动插件开关的入口，都必须回传落盘后的配置**（含互斥时一起改掉的键）。
+这几条钉住**后端那一半**：凡是改动插件开关的入口，都必须回传落盘后的配置
+（含互斥时一起改掉的键）。
+
+**前端那一半**（"回传的 config 真的会被采信、整份刷新也不会弹回"）已迁到行为测试：
+`frontend/tests/launch-switch-persist.test.js`（原先这里那条只是扫 LaunchPage.vue 源码找
+`sw.k in r.config` 这串字符，证明不了行为）。
 """
 from __future__ import annotations
-
-import inspect
 
 import pytest
 
 from endfieldmodcontroller import api as apimod
-
-
-def _api_source() -> str:
-    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
-    from pathlib import Path as _Path
-    root = _Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" / "mixins"
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
 
 CLS = apimod.EndfieldModControllerApi
 
@@ -57,13 +51,3 @@ def test_returned_config_covers_every_switch_key(inst):
     result = inst.set_component_addon("firstperson", True)
     missing = SWITCH_KEYS - set(result.get("config") or {})
     assert not missing, f"回传的 config 缺这些键 ⇒ 互斥后的界面不同步：{missing}"
-
-
-def test_frontend_reads_the_returned_config():
-    """★ 前端确实按 `sw.k in r.config` 判断"后端存了什么"（这条链路别被改掉）。"""
-    page = (__import__("pathlib").Path(__file__).resolve().parents[2]
-            / "frontend" / "src" / "pages" / "LaunchPage.vue")
-    text = page.read_text(encoding="utf-8")
-    assert "sw.k in r.config" in text, (
-        "前端判断 persisted 的判据变了 —— 后端回传 config 的约定要一起复核"
-    )

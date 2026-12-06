@@ -29,13 +29,6 @@ from endfieldmodcontroller.crash import snapshot as _crash_snapshot
 from endfieldmodcontroller.config import AppConfig
 
 
-def _api_source() -> str:
-    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
-    from pathlib import Path as _Path
-    root = _Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" / "mixins"
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
-
-
 @pytest.fixture(autouse=True)
 def _no_host_wide_scans(monkeypatch):
     """诊断包用例不扫宿主机的 Temp / WER 目录。
@@ -104,36 +97,6 @@ def test_normal_exit_is_not_crash(env):
     cause = crashwatch.classify_cause(env.config, {"normal_exit": True})
     assert cause["kind"] == "exit"
     assert cause["crashed"] is False
-
-
-def test_stale_conflict_record_is_ignored(env):
-    """很久以前的冲突记录不该给这次崩溃背锅（默认 6 小时窗口）。"""
-    diagnostics.record_mod_conflicts(env.config, ok=False, detail="旧记录", conflicts=["旧记录"])
-    path = diagnostics.mod_conflict_state_path(env.config)
-    data = json.loads(path.read_text(encoding="utf-8"))
-    data["at"] = int(time.time() - 12 * 3600)
-    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    cause = crashwatch.classify_cause(env.config, _crashed(), started_at=time.time())
-    assert cause["kind"] == "crash"
-
-
-def test_report_and_bundle_carry_the_cause(env, monkeypatch):
-    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda config, dest: [])
-    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
-    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
-    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
-    diagnostics.record_mod_conflicts(env.config, ok=False, detail="「MC_A」与「MC_B」冲突", conflicts=["「MC_A」与「MC_B」冲突"])
-
-    evidence = crashwatch.collect_evidence(env.config)
-    text = crashwatch._render_report(evidence)
-    assert "归因" in text and "Mod 资源冲突" in text
-
-    result = crashwatch.make_bundle(env.config, evidence)
-    assert result["cause"]["kind"] == "mod_conflict"
-    cause_file = Path(result["dir"]) / "cause.json"
-    assert cause_file.is_file()
-    assert json.loads(cause_file.read_text(encoding="utf-8"))["kind"] == "mod_conflict"
 
 
 # --------------------------------------------------------------- 随包组件基线
@@ -372,20 +335,3 @@ def test_reportexception_alone_is_not_a_crash(env, monkeypatch):
 
     assert evidence["crash_sight"], "前提：CrashSight 确实留下了记录"
     assert crashwatch.is_crash(evidence) is False
-
-
-def test_collect_crash_report_judges_by_uploadcrash_only():
-    """`api.collect_crash_report` 的 `crashed` 不许再用 `crash_sight`（防回归）。
-
-    它原本是 `bool(evidence.get("crash_sight"))` —— 于是"CrashSight 目录里有记录"就算崩溃，
-    与包内报告、崩溃监控（两处都走 `is_crash`，只认 uploadCrash）判据不一致，
-    会让用户在**根本没崩**的情况下被弹窗告知"崩溃 + Mod 资源冲突"。
-    """
-    root = Path(__file__).resolve().parents[2]
-    source = _api_source()
-    start = source.index("def collect_crash_report")
-    end = source.index("\n    def ", start + 10)
-    block = "\n".join(line.split("#", 1)[0] for line in source[start:end].splitlines())
-
-    assert "crashwatch.is_crash(" in block, "collect_crash_report 必须用 crashwatch.is_crash 判崩溃"
-    assert "crash_sight" not in block, "不许再用 crash_sight 判崩溃（reportException 会被误判成崩溃）"

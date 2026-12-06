@@ -21,12 +21,6 @@ from endfieldmodcontroller import launcher
 from endfieldmodcontroller.config import AppConfig
 
 
-def _api_source() -> str:
-    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
-    from pathlib import Path as _Path
-    root = _Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" / "mixins"
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
-
 # `set_component_addons` 认的组件（它按 component 选 glob）
 KNOWN_COMPONENTS = ("dlss5", "firstperson")
 

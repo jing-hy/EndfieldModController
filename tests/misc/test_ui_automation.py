@@ -7,8 +7,10 @@
 本文件钉住的判据：
 * 只绑 127.0.0.1；`/state` 与 `/act` **必须带 token**（`/health` 只探活）；
 * 命令是「后端排队 → 前端取走执行 → 回传结果」，**前端不响应就如实报超时**，不假装成功；
-* 端口与 token 落在 `runtime/_state/ui_api.json`（CLI 靠它），`stop()` 时删掉；
-* 前端脚本那一半存在且挂上了 `window.__mcUi`（纯文本断言，防止被误删）。
+* 端口与 token 落在 `runtime/_state/ui_api.json`（CLI 靠它），`stop()` 时删掉。
+
+前端那一半（挂 `window.__mcUi`、在真实 DOM 上点/填/滚、把结果回传）是**行为**断言，
+见 `frontend/tests/ui-automation.test.js`；入口真的把通道启动起来见 `frontend/tests/main-entry.test.js`。
 """
 from __future__ import annotations
 
@@ -17,7 +19,6 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from pathlib import Path
 
 import pytest
 
@@ -197,18 +198,3 @@ def test_start_is_idempotent(channel):
     again = U.start(cfg, port=0)
     assert again["ok"] is True and again["already"] is True
     assert again["port"] == info["port"]
-
-
-def test_frontend_half_is_wired():
-    """前端那一半必须真的存在并挂上 window.__mcUi（防止被误删）。"""
-    root = Path(__file__).resolve().parent.parent.parent / "frontend" / "src"
-    module = (root / "lib" / "uiAutomation.js").read_text(encoding="utf-8")
-    assert "startUiAutomation" in module
-    assert "window.__mcUi" in module
-    assert "ui_automation_poll" in module
-    assert "ui_automation_result" in module
-    main = (root / "main.js").read_text(encoding="utf-8")
-    assert "startUiAutomation()" in main
-    app = (root / "App.vue").read_text(encoding="utf-8")
-    assert "data-mc-current-tab" in app
-    assert "tab:" in app

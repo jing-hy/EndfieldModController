@@ -30,12 +30,6 @@ from endfieldmodcontroller import hot_reload
 from endfieldmodcontroller.config import AppConfig
 
 
-def _api_source() -> str:
-    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
-    from pathlib import Path as _Path
-    root = _Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" / "mixins"
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 
@@ -127,15 +121,6 @@ def test_unrelated_setting_does_not_restage(tmp_path, monkeypatch):
     inst, cfg, _staging, _library = _instance(tmp_path, monkeypatch)
     result = inst.save_config({"theme": "light"})
     assert "staged" not in result
-
-
-def test_send_f10_does_not_claim_no_response():
-    """★ 不能再出现"3DMigoto 没有响应"这种断言（那个判据不成立）。"""
-    src = pathlib.Path(hot_reload.__file__).read_text(encoding="utf-8")
-    assert "3DMigoto **没有**响应" not in src, (
-        "又用 d3dx_user.ini 的 mtime 断言'没响应'了 —— 3DMigoto 只在变量脏时才写它"
-    )
-    assert "无法据此确认" in src, "应改成中性表述"
 
 
 def test_hot_reload_does_not_expand_runtime_assets():

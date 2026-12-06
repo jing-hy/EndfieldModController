@@ -14,14 +14,9 @@
 """
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
-import pytest
-
 from endfieldmodcontroller import modstore
-
-PAGE = Path(__file__).resolve().parents[2] / "frontend" / "src" / "pages" / "StorePage.vue"
 
 
 def _fake_detail(**extra: Any) -> dict:
@@ -71,22 +66,8 @@ def test_detail_preview_never_uses_the_100px_tier(monkeypatch) -> None:
 
 
 # ---------------------------------------------------------------- 前端：详情那一排用 preview
-def test_detail_row_uses_preview_tier() -> None:
-    text = PAGE.read_text(encoding="utf-8")
-    # ⚠️ 2026-11-14：详情那一排的显示源收进了 detailImgSrc() —— preview **优先**，
-    # thumb 只是"本地缓存里已经有就先顶着"的兜底（不许反过来，否则又变成 100px 撑大图）。
-    assert "detailImgSrc(img)" in text, "详情那一排必须用 preview（而不是可能只有 100px 的 thumb）"
-    assert "return imageSrc(img.preview) || imageSrc(img.thumb);" in text, (
-        "detailImgSrc 必须 preview 优先，thumb 只在本地已有时兜底"
-    )
-    # 详情那一排以前写的是 `imageSrc(img.thumb_big || img.thumb)` —— detail.images 里没有 thumb_big，
-    # 等于永远退到 thumb。断言它已经不在（只允许出现在列表卡片的 listSrc 那条路上）。
-    assert "imageSrc(img.thumb_big || img.thumb)" not in text
-    assert "openLightbox(img.full || img.big || img.preview, img.preview || img.thumb)" in text
+# 原本这里两条是「读 StorePage.vue 源码再断言里面有某段字符串」，已改写成**行为**测试：
+#   frontend/tests/store-detail-images.test.js（真挂载 StorePage.vue，看渲染出来的 <img src>
+#   是哪一档、打开详情时预取了哪些 URL）。断言源码写法改一次名就会红，却证明不了用户看到什么。
+# 下面三条是后端返回值断言（modstore.detail 的 has_files 与 preview 档位），不读源码，留在本组。
 
-
-def test_detail_prefetch_uses_preview() -> None:
-    text = PAGE.read_text(encoding="utf-8")
-    assert "img.preview || img.big || img.full || img.thumb" in text, (
-        "打开详情时要先预取 preview（530 档），点开灯箱才有缓存可用"
-    )
