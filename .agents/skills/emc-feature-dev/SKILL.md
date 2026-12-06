@@ -20,24 +20,34 @@ description: 给 EndfieldModController 写/改功能时用：分层规则（编�
 - 改公开接口必须留门面 re-export，并钉一条导出快照测试。
 - 用延迟 import / 反射"绕开"环 = 没分层；正确做法是调整归属或合模块。
 
-## 2. 动手之前
+## 2. 通用纪律（不限于本场景）
+
+- **先修根因**：能修根因就别加重试 / 延迟；用户要重试时先给根因分析再执行。
+- **修 bug 先 `grep` 全部调用方**，在共享代码里修一次——只修一个调用点＝换个入口复现。
+- **改签名 / 返回值 / 导出名**：先列出**必须到达的每个位置**（调用方 / 测试 / fixture / 配置 / 导出），再谈最小做法。
+- **最小实现阶梯**：需要存在吗 → 本仓库已有吗 → 标准库 / 平台自带吗 → 已装依赖够用吗 → 能一行写完吗 → 否则最小实现。
+  不为了变短而砍校验；已知上限写成 `shortcut: <上限>, <何时升级>`。
+- **缺信息就标 `【待补：…】`** 并列清还缺什么，**不编造**日志 / 路径 / 行号 / 数值。
+- 改 `MC_Panel<n>` 遥控指令：`core.inject_panel_lists` ↔ `reshade_addon/src/*.cpp` 是双端契约，**两边一起改**并跑 `panel:hotkey_conflicts`。
+
+## 3. 动手之前
 
 `git branch --show-current`（重构期只在 `v2` 动手）；先定位再改，先声明影响面（前端 / 后端 / 配置 / 测试 / 无）。
 
-## 3. 拆包 / 重构
+## 4. 拆包 / 重构
 
 1. 先统计引用面（`launcher.X` 被多少文件用）、结构树缺口、成环点。
 2. **先建新模块 → 改引用方 → 再删旧模块**（反过来会撞结构树悬空边死锁）。
 3. 纯移动与行为改动分开提交；**每个 commit 中间态要能独立跑绿**。
 4. 门面用符号快照钉住；补结构守护测试（行数上限 / 无环 / 分层方向 / 导出完整）。
 
-## 4. 新增受管组件
+## 5. 新增受管组件
 
 落点：`<name>.py` 实现 → `config.py` 字段与 `_DATA_ROOT_RELATIVE_FIELDS` → staging 三份平行白名单（`activation.CONTROLLER_OWNED_NAMES` / `initialize.MOD_CONFLICT_IGNORE_NAMES` / `crashwatch._CONTROLLER_DIRS`）→ `initialize` 自检（铺目录类排在 staging / controller 之后）→ `api` 的 status / install / uninstall 与 `_dependency_report` → `updates` 与 `component_versions.json` → 前端 `SWITCHES` / `PROBES`。
 
 三条硬边界：`library/` 只读；不动第三方本体；启动流程不偷偷下载。
 
-## 5. 收尾
+## 6. 收尾
 
 ```bash
 python scripts/run_tests.py --changed        # 日常

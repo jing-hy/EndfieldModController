@@ -258,6 +258,7 @@ gh api repos/jing-hy/EndfieldModController/releases --jq '[.[] | select(.draft==
 6. **归因先找对照**：没有对照证据不要下结论；不确定就直说"判据不够"，并列出还缺什么。
 7. **子进程一律带 `CREATE_NO_WINDOW`**（全程不许出现 cmd 黑窗）；启动脚本走 pythonw / vbs。
 8. **弹窗文案自解释**：不用"确定 / 取消"，写清动作本身；破坏性动作默认聚焦安全项。
+9. **临时脚本放 `_tmp/`**（已 gitignore），做完删掉；根目录不留临时文件。**提交用显式路径**，别 `git add -A` 把别人的本地改动带进去。
 
 ---
 
@@ -270,8 +271,8 @@ gh api repos/jing-hy/EndfieldModController/releases --jq '[.[] | select(.draft==
 | `config.py` | 配置读写（原子写 / 损坏隔离）、路径解析、内嵌组件探测（带缓存，分"深/浅"两档） |
 | `core.py` | Mod 库扫描、角色识别、ini 解析与热键改写（`patch_mod_hotkeys` **默认不启用**）、控制器产物生成、`d3dx_user.ini` 读写 |
 | `activation.py` | 选择解析（同角色互斥 / 依赖按需）、staging 生成与清理（**库保护护栏在这里**） |
-| `launcher.py` | 一键启动、注入库维护、注入器配置读写、ReShade 运行时准备、进程收尾 |
-| `api.py` | 暴露给前端的接口层（pywebview `js_api`）；**构造必须保持"快"**，重活丢后台预热线程 |
+| `launch/` | 一键启动：`sequence` 编排 → `importers` / `addons` / `reshade_runtime` / `dlss5_targets` / `efmi_*` / `xxmi_config` / `safe_mode` 等领域模块 → `procs` / `spawn` / `fs` / `state` 原语；`launcher.py` 只是 re-export 门面 |
+| `api/` | 暴露给前端的接口层：`__init__.py` 组合 16 个 mixin（`api/mixins/`）；**构造必须保持"快"**，重活丢后台预热线程 |
 | `initialize.py` | 初始化自检（重建配置时**必须保留所有段**、shader / preset / 运动矢量、游戏目录运行库、Mod 冲突检测） |
 | `runtime_assets.py` | 随包资产的展开与基线（**DLSS 运行库按显卡架构选变体的唯一落点在 `ensure_dlssnr()`**） |
 | `runtime_deps.py` / `dependencies.py` | 内置组件清单与安装（XXMI / Libraries / EFMI / Poser / 物理效果）、下载与解压（逐文件原子替换） |
