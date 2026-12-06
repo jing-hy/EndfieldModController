@@ -1,119 +1,31 @@
 ---
-uid: b1d15002
+uid: 3d6756ce
 id: modecontroller.tests.activation
 parent: modecontroller.tests
 tags: [tests]
-name: {zh: "激活与导入测试", en: "Activation & Import Tests"}
+name: {zh: "激活与中转", en: "Activation & Staging"}
 description:
   zh: >
-      中转的测试：同角色互斥、依赖规划与内外优先级规则、压缩包与手动导入、Mod 总开关、staging 完整性修复，以及冲突处理动作。
+      选择解析与同角色互斥、依赖按需激活、staging 生成与清理、冲突解决。生成出来的 controller.ini 对不对，看这一组。
       
   en: >
-      Tests for staging: same-character exclusivity, dependency planning and the internal/external priority rules, archive and manual import, the mods master switch, staging integrity repair, and the conflict-resolve action.
+      Selection resolution and same-character exclusivity, on-demand dependency activation, staging generation and cleanup, conflict resolution.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.989Z"
-fingerprint: c4c2c48d90bc5fb488012b48cab45bdc5a937ca090d1e5d107190bfd9a80fa75
+revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
+updated_at: "2026-12-06T10:52:44.418Z"
+fingerprint: a5c449bbc773492d2edf0ea055356ac33defd1ffde810b58e2d512edd6d3c1ab
 source:
-  - path: "tests/test_activation.py"
-    line: 2
-    end_line: 231
-  - path: "tests/test_dependency_activation.py"
-    line: 1
-    end_line: 239
-  - path: "tests/test_staging_integrity.py"
-    line: 1
-    end_line: 192
-  - path: "tests/test_conflict_resolve.py"
-    line: 1
-    end_line: 179
+  - path: "tests/activation/test_activation.py"
+  - path: "tests/activation/test_conflict_resolve.py"
+  - path: "tests/activation/test_dependency_activation.py"
+  - path: "tests/activation/test_dependency_package_detection.py"
+  - path: "tests/activation/test_staging_integrity.py"
 apis: []
 deps:
-  - kind: call
-    to: modecontroller.backend.config.model
-    label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.api.store
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.scan
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.deps
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.selfcheck.dlss5
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.api.risk
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.update
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.selfcheck.core
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.settings
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.mods
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.activation.stage
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.launch
+    to: modecontroller.backend.activation
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
     to: modecontroller.backend.api.inject-guard
     label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.config.detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.activation.resolve
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.plugins
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.archive-import
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.ini-sanitize
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.state
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.logs
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.maintenance
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.download
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.conflict-state
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.util
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.activation.plan-deps
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.memory
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.deps-detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.selfcheck.mods
-    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

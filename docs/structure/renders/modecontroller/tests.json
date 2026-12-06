@@ -1,28 +1,109 @@
 {
   "schema_version": 1,
   "id": "modecontroller.tests",
-  "updated_at": "2026-11-17T16:18:11.334Z",
-  "mode": "layers",
+  "updated_at": "2026-12-06T10:53:01.671Z",
+  "mode": "groups",
   "reading": {
-    "zh": "测试文件按「钉住哪件事」分组，顺序与程序实际运行一致：库 → 激活 → 配置（数据根自愈） → 启动 → DLSS5 → 崩溃 → 组件 → 运维，接着是前端的静态回归（菜单动作 / 组件导入 / 新手引导落点），最后是注入开关、单实例与面板注入链路（后者要编译器，没有就 skip）。全部离线：路径都打到临时目录，不碰你真实的游戏目录与 runtime。",
-    "en": "Test files grouped by the subject they pin down, in the order the program runs: library → activation → config (data-root self-healing) → launch → DLSS5 → crash → components → upkeep, then the static front-end regressions (menu actions / component imports / tour anchors), and finally injection switches, single-instance, and the panel's injection link. Everything is offline: paths are patched into tmp dirs, nothing touches the real game folder or runtime."
+    "zh": "测试按被测对象分 16 组：先看 architecture（结构守护，唯一断言源码形态的地方），再按后端域逐个看 —— 每组对应落点见 docs/dev/测试分组.md。",
+    "en": "228 tests grouped by subject under test. Start with architecture (the only group asserting on source shape), then read the backend domains one by one; the landing map is docs/dev/测试分组.md."
   },
   "order": [
-    "modecontroller.tests.library",
-    "modecontroller.tests.activation",
-    "modecontroller.tests.config",
+    "modecontroller.tests.architecture",
     "modecontroller.tests.launch",
-    "modecontroller.tests.dlss5",
     "modecontroller.tests.crash",
+    "modecontroller.tests.diagnostics",
+    "modecontroller.tests.activation",
+    "modecontroller.tests.library",
     "modecontroller.tests.components",
-    "modecontroller.tests.upkeep",
-    "modecontroller.tests.frontend-menu",
-    "modecontroller.tests.frontend-components",
-    "modecontroller.tests.frontend-tour",
-    "modecontroller.tests.injection-switches",
-    "modecontroller.tests.single-instance",
-    "modecontroller.tests.addon-hook",
-    "modecontroller.tests.ui-automation",
-    "modecontroller.tests.download-mirror"
+    "modecontroller.tests.downloads",
+    "modecontroller.tests.reshade-dlss",
+    "modecontroller.tests.store",
+    "modecontroller.tests.config",
+    "modecontroller.tests.game",
+    "modecontroller.tests.selfupdate",
+    "modecontroller.tests.frontend",
+    "modecontroller.tests.misc",
+    "modecontroller.tests.tools"
+  ],
+  "groups": [
+    {
+      "id": "guards",
+      "title": {
+        "zh": "结构守护",
+        "en": "Guards"
+      },
+      "children": [
+        "modecontroller.tests.architecture"
+      ]
+    },
+    {
+      "id": "startup",
+      "title": {
+        "zh": "启动与崩溃",
+        "en": "Launch & Crash"
+      },
+      "children": [
+        "modecontroller.tests.launch",
+        "modecontroller.tests.crash",
+        "modecontroller.tests.diagnostics",
+        "modecontroller.tests.activation"
+      ]
+    },
+    {
+      "id": "data",
+      "title": {
+        "zh": "库、组件与下载",
+        "en": "Library, Components, Downloads"
+      },
+      "children": [
+        "modecontroller.tests.library",
+        "modecontroller.tests.components",
+        "modecontroller.tests.downloads"
+      ]
+    },
+    {
+      "id": "graphics",
+      "title": {
+        "zh": "图形栈与商城",
+        "en": "Graphics & Store"
+      },
+      "children": [
+        "modecontroller.tests.reshade-dlss",
+        "modecontroller.tests.store"
+      ]
+    },
+    {
+      "id": "ops",
+      "title": {
+        "zh": "配置、目录与更新",
+        "en": "Config, Game Dir, Update"
+      },
+      "children": [
+        "modecontroller.tests.config",
+        "modecontroller.tests.game",
+        "modecontroller.tests.selfupdate"
+      ]
+    },
+    {
+      "id": "surface",
+      "title": {
+        "zh": "前端与外壳",
+        "en": "Frontend & Shell"
+      },
+      "children": [
+        "modecontroller.tests.frontend",
+        "modecontroller.tests.misc"
+      ]
+    },
+    {
+      "id": "tooling",
+      "title": {
+        "zh": "脚本",
+        "en": "Scripting"
+      },
+      "children": [
+        "modecontroller.tests.tools"
+      ]
+    }
   ]
 }

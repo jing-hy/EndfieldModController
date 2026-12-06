@@ -1,62 +1,49 @@
 ---
-uid: b1d15006
+uid: 2eb29451
 id: modecontroller.tests.components
 parent: modecontroller.tests
 tags: [tests]
-name: {zh: "下载与更新测试", en: "Fetch & Update Tests"}
+name: {zh: "内置组件与资产", en: "Components & Assets"}
 description:
   zh: >
-      下载/安装/更新的测试：依赖清单与安装器、内置组件、基线修复、资产拉取回退、多线下载的记账、程序自更新（含“残留载荷”那种情形），以及 API 不通时的网页回退。
+      内置组件清单与安装、随包资产展开与基线、版本表、离线依赖包、PE 依赖、XXMI / RabbitFX 更新跟随。受管组件的 staging 三份平行白名单由这里钉住。
       
   en: >
-      Tests for fetching, installing and updating things: the dependency manifest and installer, built-in components, baseline repair, asset-fetch fallbacks, multi-line download bookkeeping, self-update including the stale-payload case, and the web fallback when the API is unreachable.
+      Builtin component manifest and install, bundled asset expansion and baselines, version tables, offline dependency bundles, PE deps, XXMI / RabbitFX update following.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.989Z"
-fingerprint: d32de68f55d1ec8f2ccc7f0b4a335268b24245eec908e9bc406c8556d364b384
+revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
+updated_at: "2026-12-06T10:52:44.422Z"
+fingerprint: 604a592bbfc81181af638abd92b96d54d0004d16570b6c7bbb0ff1fc64631f44
 source:
-  - path: "tests/test_dependencies.py"
-    line: 1
-    end_line: 103
-  - path: "tests/test_runtime_deps.py"
-    line: 1
-    end_line: 215
-  - path: "tests/test_selfupdate_stale.py"
-    line: 1
-    end_line: 117
-  - path: "tests/test_asset_fetch_fallback.py"
-    line: 1
-    end_line: 122
+  - path: "tests/components/test_asset_expand_idempotent.py"
+  - path: "tests/components/test_asset_fetch_fallback.py"
+  - path: "tests/components/test_asset_group_fallback.py"
+  - path: "tests/components/test_asset_manifest_merge.py"
+  - path: "tests/components/test_asset_report_parked.py"
+  - path: "tests/components/test_assets_bundle_import.py"
+  - path: "tests/components/test_check_component_versions.py"
+  - path: "tests/components/test_check_component_versions_characters.py"
+  - path: "tests/components/test_check_updates_builtin.py"
+  - path: "tests/components/test_component_registry.py"
+  - path: "tests/components/test_component_toggle_log_labels.py"
+  - path: "tests/components/test_component_version_table.py"
+  - path: "tests/components/test_dep_progress_bytes.py"
+  - path: "tests/components/test_dependencies.py"
+  - path: "tests/components/test_offline_deps.py"
+  - path: "tests/components/test_pedeps.py"
+  - path: "tests/components/test_rabbitfx_update.py"
+  - path: "tests/components/test_runtime_deps.py"
+  - path: "tests/components/test_vc_runtime.py"
+  - path: "tests/components/test_xxmi_update_follows_user.py"
 apis: []
 deps:
   - kind: reference
-    to: modecontroller.backend.config.model
+    to: modecontroller.backend.components
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.config.data-root
+    to: modecontroller.backend.selfcheck
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.config.detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.upkeep.self-update
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.components.manifest
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.components.install
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.components.builtin
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.components.assets-ensure
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.components.download
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.config.version
+    to: modecontroller.backend.api.deps
     label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

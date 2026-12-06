@@ -1,65 +1,34 @@
 ---
-uid: b1d15005
+uid: c58abd28
 id: modecontroller.tests.crash
 parent: modecontroller.tests
 tags: [tests]
-name: {zh: "崩溃与守护测试", en: "Crash & Watchdog Tests"}
+name: {zh: "崩溃判定与取证", en: "Crash Verdict & Forensics"}
 description:
   zh: >
-      崩溃侧的测试：判定规则（只有真的上传转储才算崩）、崩溃记忆（含“跑通就移出”那条新行为）、关键文件守护，以及设备信息报告。
+      崩溃判定与证据装配、取证（crt 对话框 / NR / Streamline）、风险记忆、内核不稳、显卡驱动崩溃与设备证据。判"是不是我们的问题"这条链路只在这里被钉住。
       
   en: >
-      Tests for the crash side: the verdict rules (only an uploaded dump counts), crash memory including the forget-on-success behaviour, the key-file watchdog, and device reporting.
+      Crash verdict and evidence assembly, forensics (crt dialogs / NR / Streamline), risk memory, kernel instability, GPU-driver crashes and device evidence. The did-we-cause-it chain is pinned here.
       
-revision: 496ff1da3a57195e4635f3377d6dc5115b4e2789
-updated_at: "2026-12-06T09:31:05.558Z"
-fingerprint: f68d565591aebb09e20719cfeff492d008d142eb2ecdcfd1a22eb7caef9c96d5
+revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
+updated_at: "2026-12-06T10:52:44.412Z"
+fingerprint: a0b2ade90727d00775c84b29c8c2815327d6e1090924804f5711c9b7528d5f45
 source:
-  - path: "tests/test_crash_cause.py"
-    line: 2
-    end_line: 326
-  - path: "tests/test_risk_memory.py"
-    line: 2
-    end_line: 263
-  - path: "tests/test_filewatch.py"
-    line: 1
-    end_line: 229
-  - path: "tests/test_deviceinfo.py"
-    line: 1
-    end_line: 65
+  - path: "tests/crash/test_crash_cause.py"
+  - path: "tests/crash/test_crash_evidence.py"
+  - path: "tests/crash/test_crash_forensics.py"
+  - path: "tests/crash/test_deviceinfo.py"
+  - path: "tests/crash/test_driver_evidence_and_streamline_autofix.py"
+  - path: "tests/crash/test_gpu_driver_crash.py"
+  - path: "tests/crash/test_kernel_instability.py"
+  - path: "tests/crash/test_risk_memory.py"
 apis: []
 deps:
   - kind: reference
-    to: modecontroller.backend.config.model
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.memory
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.file-watch
+    to: modecontroller.backend.observe
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.config.data-root
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.conflict-state
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.config.detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.classify
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.evidence
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.bundle
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.device
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.diag-bundle
+    to: modecontroller.backend.api.risk
     label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

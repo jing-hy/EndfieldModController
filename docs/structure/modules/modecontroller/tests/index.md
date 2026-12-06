@@ -6,22 +6,20 @@ tags: [tests, quality]
 name: {zh: "测试套件", en: "Test Suite"}
 description:
   zh: >
-      tests/ 下的离线单测（pytest，45 个文件 / 418 例）：全部把路径打到 tmp_path，不联网、不碰真实游戏目录与 runtime。覆盖库扫描布局、激活与依赖、Mod 库安全护栏、崩溃归因与记忆、诊断包、自更新、公告版本区间、ini 体检等。跑法 python -m pytest tests -q。
+      tests/ 下 228 个离线单测（pytest，一律串行）按被测对象分成 16 组：路径一律打到 tmp_path，不联网、不碰真实游戏目录与 runtime。分组与归属规则见 docs/dev/测试分组.md；跑法 python scripts/run_tests.py（--changed 日常 / --group 单组 / tests --serial 交付前）。
       
   en: >
-      Offline unit tests under tests/ (pytest, 45 files / 418 cases): every path is patched to tmp_path — no network, no touching the real game dir or runtime. Covers library-scan layout, activation and dependencies, library-safety guards, crash attribution and memory, diagnostic bundles, self-update, alert version gating and ini linting. Run: python -m pytest tests -q.
+      228 offline pytest files under tests/, grouped by subject under test (16 groups): every path is patched to tmp_path, no network, no touching the real game dir or runtime. Grouping rules: docs/dev/测试分组.md; run scripts/run_tests.py (--changed daily / --group one group / tests --serial before delivery).
       
-revision: 496ff1da3a57195e4635f3377d6dc5115b4e2789
-updated_at: "2026-12-06T09:31:05.559Z"
-fingerprint: 073b22fa3088d02c46399c83536d5779df54e0f4dcc001bab90fd2ceb066d101
+revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
+updated_at: "2026-12-06T10:52:44.403Z"
+fingerprint: 422e275586ca57ea25d580776532e5a3913796e642d6c158e70870b330a1c46a
 source:
-  - path: "tests/test_activation.py"
-    line: 1
-    end_line: 231
-  - path: "tests/test_crash_cause.py"
-    line: 1
-    end_line: 380
-  - path: "tests/test_risk_memory.py"
-    line: 1
-    end_line: 338
+  - path: "pytest.ini"
+  - path: "tests/conftest.py"
+  - path: "docs/dev/测试分组.md"
+deps:
+  - kind: reference
+    to: modecontroller.backend
+    label: {zh: "离线单测", en: "Offline unit tests"}
 ---

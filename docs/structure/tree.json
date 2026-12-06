@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T09:31:06.759Z",
+    "compiled_at": "2026-12-06T10:53:01.899Z",
     "stats": {
       "tree_count": 1,
       "module_count": 226,
       "leaf_count": 207,
-      "api_count": 479,
-      "dep_count": 836,
+      "api_count": 477,
+      "dep_count": 695,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
       "layout_count": 18,
@@ -49,7 +49,7 @@
       "aggregate": {
         "descendant_count": 225,
         "own_api_count": 0,
-        "inherited_api_count": 479,
+        "inherited_api_count": 477,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -382,7 +382,7 @@
         "own_api_count": 0,
         "inherited_api_count": 400,
         "dep_out": 0,
-        "dep_in": 1
+        "dep_in": 3
       }
     },
     "modecontroller.backend.activation": {
@@ -464,7 +464,7 @@
         "own_api_count": 0,
         "inherited_api_count": 10,
         "dep_out": 5,
-        "dep_in": 3
+        "dep_in": 4
       }
     },
     "modecontroller.backend.activation.guard": {
@@ -600,7 +600,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.activation.plan-deps": {
@@ -680,7 +680,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.activation.resolve": {
@@ -760,7 +760,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.activation.stage": {
@@ -926,7 +926,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 10,
-        "dep_in": 9
+        "dep_in": 7
       }
     },
     "modecontroller.backend.api": {
@@ -1796,7 +1796,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 9
+        "dep_in": 5
       }
     },
     "modecontroller.backend.api.core": {
@@ -1988,7 +1988,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 8
+        "dep_in": 5
       }
     },
     "modecontroller.backend.api.download": {
@@ -2074,7 +2074,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 7
+        "dep_in": 4
       }
     },
     "modecontroller.backend.api.inject-guard": {
@@ -2204,7 +2204,7 @@
         "own_api_count": 6,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 7
+        "dep_in": 4
       }
     },
     "modecontroller.backend.api.launch": {
@@ -2370,7 +2370,7 @@
         "own_api_count": 6,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 13
+        "dep_in": 10
       }
     },
     "modecontroller.backend.api.logs": {
@@ -2482,7 +2482,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 7
+        "dep_in": 4
       }
     },
     "modecontroller.backend.api.maintenance": {
@@ -2594,7 +2594,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 5,
-        "dep_in": 7
+        "dep_in": 3
       }
     },
     "modecontroller.backend.api.mods": {
@@ -2832,7 +2832,7 @@
         "own_api_count": 6,
         "inherited_api_count": 0,
         "dep_out": 16,
-        "dep_in": 9
+        "dep_in": 6
       }
     },
     "modecontroller.backend.api.plugins": {
@@ -2944,7 +2944,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 6
+        "dep_in": 2
       }
     },
     "modecontroller.backend.api.risk": {
@@ -3110,7 +3110,7 @@
         "own_api_count": 6,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 7
+        "dep_in": 4
       }
     },
     "modecontroller.backend.api.settings": {
@@ -3276,7 +3276,7 @@
         "own_api_count": 7,
         "inherited_api_count": 0,
         "dep_out": 7,
-        "dep_in": 8
+        "dep_in": 5
       }
     },
     "modecontroller.backend.api.state": {
@@ -3441,7 +3441,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 10,
-        "dep_in": 9
+        "dep_in": 5
       }
     },
     "modecontroller.backend.api.store": {
@@ -3635,7 +3635,7 @@
         "own_api_count": 14,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 6
+        "dep_in": 3
       }
     },
     "modecontroller.backend.api.ui-automation": {
@@ -3782,7 +3782,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 7
+        "dep_in": 4
       }
     },
     "modecontroller.backend.components": {
@@ -3974,7 +3974,7 @@
         "own_api_count": 0,
         "inherited_api_count": 40,
         "dep_out": 16,
-        "dep_in": 1
+        "dep_in": 4
       }
     },
     "modecontroller.backend.components.assets-baseline": {
@@ -4160,7 +4160,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.components.builtin": {
@@ -4220,7 +4220,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 9
+        "dep_in": 8
       }
     },
     "modecontroller.backend.components.dlss5": {
@@ -4417,7 +4417,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.components.fastnet": {
@@ -4491,7 +4491,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.components.github": {
@@ -4650,7 +4650,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.components.manifest": {
@@ -4735,7 +4735,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.components.offline-deps": {
@@ -5066,7 +5066,7 @@
         "own_api_count": 0,
         "inherited_api_count": 16,
         "dep_out": 0,
-        "dep_in": 2
+        "dep_in": 3
       }
     },
     "modecontroller.backend.config.data-root": {
@@ -5156,7 +5156,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 32
+        "dep_in": 21
       }
     },
     "modecontroller.backend.config.detect": {
@@ -5241,7 +5241,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 31
+        "dep_in": 20
       }
     },
     "modecontroller.backend.config.edition": {
@@ -5378,7 +5378,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 14
+        "dep_in": 13
       }
     },
     "modecontroller.backend.config.model": {
@@ -5467,7 +5467,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 39
+        "dep_in": 28
       }
     },
     "modecontroller.backend.config.version": {
@@ -5513,7 +5513,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 8
+        "dep_in": 7
       }
     },
     "modecontroller.backend.data": {
@@ -5786,7 +5786,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.data.ini-lint": {
@@ -5832,7 +5832,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.data.sbm": {
@@ -6041,7 +6041,7 @@
         "own_api_count": 0,
         "inherited_api_count": 43,
         "dep_out": 10,
-        "dep_in": 3
+        "dep_in": 5
       }
     },
     "modecontroller.backend.game.clean-audit": {
@@ -6112,7 +6112,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 6
+        "dep_in": 4
       }
     },
     "modecontroller.backend.game.clean-restore": {
@@ -6215,7 +6215,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 7
+        "dep_in": 5
       }
     },
     "modecontroller.backend.game.detect": {
@@ -6327,7 +6327,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 17
+        "dep_in": 16
       }
     },
     "modecontroller.backend.game.dll-injector": {
@@ -6672,7 +6672,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.game.jiggle": {
@@ -6771,7 +6771,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.game.jiggle-efmi": {
@@ -6987,7 +6987,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.game.poser": {
@@ -7075,7 +7075,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.game.pso-cache": {
@@ -7196,7 +7196,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.game.safe-mode": {
@@ -7281,7 +7281,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 1
+        "dep_in": 0
       }
     },
     "modecontroller.backend.launch": {
@@ -7552,7 +7552,7 @@
         "own_api_count": 0,
         "inherited_api_count": 11,
         "dep_out": 26,
-        "dep_in": 2
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.adapters": {
@@ -7972,7 +7972,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 12
+        "dep_in": 11
       }
     },
     "modecontroller.backend.launch.efmi-globals": {
@@ -8139,7 +8139,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.launch.hot-reload": {
@@ -8356,7 +8356,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 6
+        "dep_in": 4
       }
     },
     "modecontroller.backend.launch.nr-autostart": {
@@ -8694,7 +8694,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.sequence": {
@@ -8758,7 +8758,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.signing": {
@@ -9156,7 +9156,7 @@
         "own_api_count": 0,
         "inherited_api_count": 54,
         "dep_out": 11,
-        "dep_in": 1
+        "dep_in": 2
       }
     },
     "modecontroller.backend.library.actions": {
@@ -9254,7 +9254,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 8
+        "dep_in": 6
       }
     },
     "modecontroller.backend.library.archive-check": {
@@ -9385,7 +9385,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.library.character-avatars": {
@@ -9577,7 +9577,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 8
+        "dep_in": 7
       }
     },
     "modecontroller.backend.library.controller": {
@@ -9676,7 +9676,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 8
+        "dep_in": 7
       }
     },
     "modecontroller.backend.library.deps-detect": {
@@ -9770,7 +9770,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 10
+        "dep_in": 8
       }
     },
     "modecontroller.backend.library.hotkey": {
@@ -9859,7 +9859,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.library.ini-parse": {
@@ -10036,7 +10036,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.library.launch-env": {
@@ -10096,7 +10096,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.library.longpath": {
@@ -10445,7 +10445,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 14
+        "dep_in": 11
       }
     },
     "modecontroller.backend.library.user-vars": {
@@ -10519,7 +10519,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 9
+        "dep_in": 7
       }
     },
     "modecontroller.backend.library.util": {
@@ -10607,7 +10607,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 11
+        "dep_in": 10
       }
     },
     "modecontroller.backend.observe": {
@@ -10871,7 +10871,7 @@
         "own_api_count": 0,
         "inherited_api_count": 75,
         "dep_out": 24,
-        "dep_in": 3
+        "dep_in": 6
       }
     },
     "modecontroller.backend.observe.bundle": {
@@ -10982,7 +10982,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 6,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.observe.classify": {
@@ -11057,7 +11057,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.observe.conflict-state": {
@@ -11128,7 +11128,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 7
+        "dep_in": 5
       }
     },
     "modecontroller.backend.observe.crash-adapters": {
@@ -12366,7 +12366,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.observe.diag-bundle": {
@@ -12441,7 +12441,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.observe.evidence": {
@@ -12525,7 +12525,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.observe.file-watch": {
@@ -12599,7 +12599,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.observe.inject-trace": {
@@ -12900,7 +12900,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 7
+        "dep_in": 4
       }
     },
     "modecontroller.backend.observe.proc-monitor": {
@@ -13172,7 +13172,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.observe.watch": {
@@ -13429,7 +13429,7 @@
         "own_api_count": 0,
         "inherited_api_count": 23,
         "dep_out": 12,
-        "dep_in": 0
+        "dep_in": 2
       }
     },
     "modecontroller.backend.selfcheck.core": {
@@ -13518,7 +13518,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 6
+        "dep_in": 2
       }
     },
     "modecontroller.backend.selfcheck.dlss5": {
@@ -13782,7 +13782,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 21,
-        "dep_in": 8
+        "dep_in": 4
       }
     },
     "modecontroller.backend.selfcheck.integrity": {
@@ -13902,7 +13902,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.selfcheck.mods": {
@@ -14040,7 +14040,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 13
+        "dep_in": 8
       }
     },
     "modecontroller.backend.selfcheck.panel": {
@@ -14405,7 +14405,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 10,
-        "dep_in": 3
+        "dep_in": 1
       }
     },
     "modecontroller.backend.shell": {
@@ -14642,7 +14642,7 @@
         "own_api_count": 0,
         "inherited_api_count": 11,
         "dep_out": 21,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.backend.shell.cli": {
@@ -14897,7 +14897,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 9,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.shell.overlay-host": {
@@ -15089,7 +15089,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.store": {
@@ -15131,7 +15131,7 @@
         "own_api_count": 0,
         "inherited_api_count": 6,
         "dep_out": 0,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.backend.store.catalog": {
@@ -15460,7 +15460,7 @@
         "own_api_count": 0,
         "inherited_api_count": 23,
         "dep_out": 14,
-        "dep_in": 2
+        "dep_in": 3
       }
     },
     "modecontroller.backend.upkeep.alerts": {
@@ -15591,7 +15591,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.upkeep.antivirus": {
@@ -15919,7 +15919,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.upkeep.modlib": {
@@ -15966,7 +15966,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.upkeep.self-update": {
@@ -16129,7 +16129,7 @@
         "own_api_count": 0,
         "inherited_api_count": 22,
         "dep_out": 0,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.scripts.assets-bundle": {
@@ -16977,9 +16977,9 @@
           "end_line": 54
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.987Z",
-      "fingerprint": "03c382191f5be6d77ebdbbd6282ce27d9f9dacbc426a93a227ee9cc5c6fd128d",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.447Z",
+      "fingerprint": "03740bcbb3528cb350f0eeec6cb69fac4191170d229c1bb2fc1ddc013589b9a5",
       "apis": [
         {
           "protocol": "rpc",
@@ -17196,7 +17196,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 1
+        "dep_in": 0
       }
     },
     "modecontroller.scripts.ui-ctl": {
@@ -17399,39 +17399,44 @@
         "en": "Test Suite"
       },
       "description": {
-        "zh": "tests/ 下的离线单测（pytest，45 个文件 / 418 例）：全部把路径打到 tmp_path，不联网、不碰真实游戏目录与 runtime。覆盖库扫描布局、激活与依赖、Mod 库安全护栏、崩溃归因与记忆、诊断包、自更新、公告版本区间、ini 体检等。跑法 python -m pytest tests -q。\n",
-        "en": "Offline unit tests under tests/ (pytest, 45 files / 418 cases): every path is patched to tmp_path — no network, no touching the real game dir or runtime. Covers library-scan layout, activation and dependencies, library-safety guards, crash attribution and memory, diagnostic bundles, self-update, alert version gating and ini linting. Run: python -m pytest tests -q.\n"
+        "zh": "tests/ 下 228 个离线单测（pytest，一律串行）按被测对象分成 16 组：路径一律打到 tmp_path，不联网、不碰真实游戏目录与 runtime。分组与归属规则见 docs/dev/测试分组.md；跑法 python scripts/run_tests.py（--changed 日常 / --group 单组 / tests --serial 交付前）。\n",
+        "en": "228 offline pytest files under tests/, grouped by subject under test (16 groups): every path is patched to tmp_path, no network, no touching the real game dir or runtime. Grouping rules: docs/dev/测试分组.md; run scripts/run_tests.py (--changed daily / --group one group / tests --serial before delivery).\n"
       },
       "source": [
         {
-          "path": "tests/test_activation.py",
-          "line": 1,
-          "end_line": 231
+          "path": "pytest.ini"
         },
         {
-          "path": "tests/test_crash_cause.py",
-          "line": 1,
-          "end_line": 380
+          "path": "tests/conftest.py"
         },
         {
-          "path": "tests/test_risk_memory.py",
-          "line": 1,
-          "end_line": 338
+          "path": "docs/dev/测试分组.md"
         }
       ],
-      "revision": "496ff1da3a57195e4635f3377d6dc5115b4e2789",
-      "updated_at": "2026-12-06T09:31:05.559Z",
-      "fingerprint": "073b22fa3088d02c46399c83536d5779df54e0f4dcc001bab90fd2ceb066d101",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.403Z",
+      "fingerprint": "422e275586ca57ea25d580776532e5a3913796e642d6c158e70870b330a1c46a",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend",
+          "label": {
+            "zh": "离线单测",
+            "en": "Offline unit tests"
+          },
+          "cross_tree": false
+        }
+      ],
       "aggregate": {
         "descendant_count": 16,
         "own_api_count": 0,
-        "inherited_api_count": 2,
-        "dep_out": 0,
+        "inherited_api_count": 0,
+        "dep_out": 1,
         "dep_in": 1
       }
     },
     "modecontroller.tests.activation": {
-      "uid": "b1d15002",
+      "uid": "3d6756ce",
       "id": "modecontroller.tests.activation",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
@@ -17440,150 +17445,37 @@
         "tests"
       ],
       "name": {
-        "zh": "激活与导入测试",
-        "en": "Activation & Import Tests"
+        "zh": "激活与中转",
+        "en": "Activation & Staging"
       },
       "description": {
-        "zh": "中转的测试：同角色互斥、依赖规划与内外优先级规则、压缩包与手动导入、Mod 总开关、staging 完整性修复，以及冲突处理动作。\n",
-        "en": "Tests for staging: same-character exclusivity, dependency planning and the internal/external priority rules, archive and manual import, the mods master switch, staging integrity repair, and the conflict-resolve action.\n"
+        "zh": "选择解析与同角色互斥、依赖按需激活、staging 生成与清理、冲突解决。生成出来的 controller.ini 对不对，看这一组。\n",
+        "en": "Selection resolution and same-character exclusivity, on-demand dependency activation, staging generation and cleanup, conflict resolution.\n"
       },
       "source": [
         {
-          "path": "tests/test_activation.py",
-          "line": 2,
-          "end_line": 231
+          "path": "tests/activation/test_activation.py"
         },
         {
-          "path": "tests/test_dependency_activation.py",
-          "line": 1,
-          "end_line": 239
+          "path": "tests/activation/test_conflict_resolve.py"
         },
         {
-          "path": "tests/test_staging_integrity.py",
-          "line": 1,
-          "end_line": 192
+          "path": "tests/activation/test_dependency_activation.py"
         },
         {
-          "path": "tests/test_conflict_resolve.py",
-          "line": 1,
-          "end_line": 179
+          "path": "tests/activation/test_dependency_package_detection.py"
+        },
+        {
+          "path": "tests/activation/test_staging_integrity.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.989Z",
-      "fingerprint": "c4c2c48d90bc5fb488012b48cab45bdc5a937ca090d1e5d107190bfd9a80fa75",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.418Z",
+      "fingerprint": "a5c449bbc773492d2edf0ea055356ac33defd1ffde810b58e2d512edd6d3c1ab",
       "deps": [
         {
-          "kind": "call",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
           "kind": "reference",
-          "to": "modecontroller.backend.api.store",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.scan",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.deps",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.dlss5",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.api.risk",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.update",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.core",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.settings",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.mods",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation.stage",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.launch",
+          "to": "modecontroller.backend.activation",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -17598,73 +17490,63 @@
             "en": "Covered by tests"
           },
           "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.architecture": {
+      "uid": "262d70c8",
+      "id": "modecontroller.tests.architecture",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "结构守护与静态体检",
+        "en": "Architecture Guards"
+      },
+      "description": {
+        "zh": "只看 AST 与文件形态的守护：整洁架构三条红线（领域不摸 OS、依赖单向、编排唯一）、launch/crash 的模块布局与门面导出、未定义名字与前端自由标识符体检、注释与文案一致性。唯一允许断言\"源码形态\"的组 —— 其余组断言行为与产物。\n",
+        "en": "AST/file-shape guards only: the three clean-architecture red lines, launch/crash module layout and facade exports, undefined-name and frontend free-identifier checks, comment/copy consistency. The only group allowed to assert on source text; every other group asserts on behaviour.\n"
+      },
+      "source": [
+        {
+          "path": "tests/architecture/_frontend_freevars.py"
         },
+        {
+          "path": "tests/architecture/test_arch_layering.py"
+        },
+        {
+          "path": "tests/architecture/test_audit_comments_copy.py"
+        },
+        {
+          "path": "tests/architecture/test_crash_module_layout.py"
+        },
+        {
+          "path": "tests/architecture/test_frontend_freevars.py"
+        },
+        {
+          "path": "tests/architecture/test_launch_module_layout.py"
+        },
+        {
+          "path": "tests/architecture/test_undefined_names.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.405Z",
+      "fingerprint": "e63cc2f3cd3da386db66d980b3134016e33001039c48673ef7e92a70646577ff",
+      "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation.resolve",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.plugins",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.archive-import",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.ini-sanitize",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.state",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.logs",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.maintenance",
+          "to": "modecontroller.backend",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -17673,64 +17555,10 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.api.download",
+          "to": "modecontroller.web",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.conflict-state",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.util",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation.plan-deps",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.memory",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.deps-detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.selfcheck.mods",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
           },
           "cross_tree": false
         }
@@ -17739,70 +17567,12 @@
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 29,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.addon-hook": {
-      "uid": "7a3c1f25",
-      "id": "modecontroller.tests.addon-hook",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "panel",
-        "test"
-      ],
-      "name": {
-        "zh": "注入链路回归测试",
-        "en": "Injection Link Regression"
-      },
-      "description": {
-        "zh": "注入链路的 pytest 外壳：跑 `scripts.test-addon-hook` 并断言输出里有\"0 项失败\"；**编译器不在就 skip**（不让一台没装 MSVC 的机器把整个套件弄红）。这条链路一旦坏掉（例如某版 Windows 改了导入表形态，或有人把 `press` 的窗口语义改成\"每帧都置低位\"导致 toggle 连跳），它会立刻变红。\n",
-        "en": "The pytest shell for the injection link: runs `scripts.test-addon-hook` and asserts the output says \"0 failures\"; it **skips when no compiler is present** (a machine without MSVC must not turn the whole suite red). If this link breaks — e.g. a Windows version changes the import-table shape, or `press` starts setting the low bit every frame — this test goes red.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_addon_hook.py",
-          "line": 24,
-          "end_line": 39
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.989Z",
-      "fingerprint": "2960266cb74ae4e94505324f8a19eca5379748645cafd8636da532d7ae1a3b76",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "AddonHookTests.test_key_injection_link",
-          "description": {
-            "zh": "跑一次离线自测；编译器不可用（退出码 2）时 skip。\n",
-            "en": "Run the offline self-test once; skip when the compiler is unavailable (exit code 2).\n"
-          },
-          "key": "rpc:AddonHookTests.test_key_injection_link"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.scripts.test-addon-hook",
-          "label": {
-            "zh": "跑离线自测",
-            "en": "Runs the offline self-test"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 1,
-        "inherited_api_count": 0,
-        "dep_out": 1,
+        "dep_out": 2,
         "dep_in": 0
       }
     },
     "modecontroller.tests.components": {
-      "uid": "b1d15006",
+      "uid": "2eb29451",
       "id": "modecontroller.tests.components",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
@@ -17811,42 +17581,82 @@
         "tests"
       ],
       "name": {
-        "zh": "下载与更新测试",
-        "en": "Fetch & Update Tests"
+        "zh": "内置组件与资产",
+        "en": "Components & Assets"
       },
       "description": {
-        "zh": "下载/安装/更新的测试：依赖清单与安装器、内置组件、基线修复、资产拉取回退、多线下载的记账、程序自更新（含“残留载荷”那种情形），以及 API 不通时的网页回退。\n",
-        "en": "Tests for fetching, installing and updating things: the dependency manifest and installer, built-in components, baseline repair, asset-fetch fallbacks, multi-line download bookkeeping, self-update including the stale-payload case, and the web fallback when the API is unreachable.\n"
+        "zh": "内置组件清单与安装、随包资产展开与基线、版本表、离线依赖包、PE 依赖、XXMI / RabbitFX 更新跟随。受管组件的 staging 三份平行白名单由这里钉住。\n",
+        "en": "Builtin component manifest and install, bundled asset expansion and baselines, version tables, offline dependency bundles, PE deps, XXMI / RabbitFX update following.\n"
       },
       "source": [
         {
-          "path": "tests/test_dependencies.py",
-          "line": 1,
-          "end_line": 103
+          "path": "tests/components/test_asset_expand_idempotent.py"
         },
         {
-          "path": "tests/test_runtime_deps.py",
-          "line": 1,
-          "end_line": 215
+          "path": "tests/components/test_asset_fetch_fallback.py"
         },
         {
-          "path": "tests/test_selfupdate_stale.py",
-          "line": 1,
-          "end_line": 117
+          "path": "tests/components/test_asset_group_fallback.py"
         },
         {
-          "path": "tests/test_asset_fetch_fallback.py",
-          "line": 1,
-          "end_line": 122
+          "path": "tests/components/test_asset_manifest_merge.py"
+        },
+        {
+          "path": "tests/components/test_asset_report_parked.py"
+        },
+        {
+          "path": "tests/components/test_assets_bundle_import.py"
+        },
+        {
+          "path": "tests/components/test_check_component_versions.py"
+        },
+        {
+          "path": "tests/components/test_check_component_versions_characters.py"
+        },
+        {
+          "path": "tests/components/test_check_updates_builtin.py"
+        },
+        {
+          "path": "tests/components/test_component_registry.py"
+        },
+        {
+          "path": "tests/components/test_component_toggle_log_labels.py"
+        },
+        {
+          "path": "tests/components/test_component_version_table.py"
+        },
+        {
+          "path": "tests/components/test_dep_progress_bytes.py"
+        },
+        {
+          "path": "tests/components/test_dependencies.py"
+        },
+        {
+          "path": "tests/components/test_offline_deps.py"
+        },
+        {
+          "path": "tests/components/test_pedeps.py"
+        },
+        {
+          "path": "tests/components/test_rabbitfx_update.py"
+        },
+        {
+          "path": "tests/components/test_runtime_deps.py"
+        },
+        {
+          "path": "tests/components/test_vc_runtime.py"
+        },
+        {
+          "path": "tests/components/test_xxmi_update_follows_user.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.989Z",
-      "fingerprint": "d32de68f55d1ec8f2ccc7f0b4a335268b24245eec908e9bc406c8556d364b384",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.422Z",
+      "fingerprint": "604a592bbfc81181af638abd92b96d54d0004d16570b6c7bbb0ff1fc64631f44",
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.model",
+          "to": "modecontroller.backend.components",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -17855,146 +17665,7 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.upkeep.self-update",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.manifest",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.install",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.builtin",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.assets-ensure",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.download",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.version",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 0,
-        "inherited_api_count": 0,
-        "dep_out": 10,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.config": {
-      "uid": "4c8be1d8",
-      "id": "modecontroller.tests.config",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "tests",
-        "config"
-      ],
-      "name": {
-        "zh": "配置测试",
-        "en": "Config Tests"
-      },
-      "description": {
-        "zh": "配置与数据根的自愈回归：改名跟随、幂等、外部路径不被改写、旧根不被重建、留空回填、store_path 归一化，以及第一次安装乳摇时记相对路径。\n",
-        "en": "Regression tests for config and data-root self-healing: follow a rename, stay idempotent, never rewrite external paths, never resurrect the old root, refill blanks, normalize stored paths, and record a relative tool dir on first install.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_config_data_root_relocation.py",
-          "line": 1,
-          "end_line": 328
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.990Z",
-      "fingerprint": "a22e76d0d82ab82238f6bae8be5072ffc46540ff4eb45a60f4dac34c81377c73",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "tests.test_config_data_root_relocation",
-          "description": {
-            "zh": "14 条配置/数据根自愈用例。\n",
-            "en": "Fourteen config / data-root self-healing cases.\n"
-          },
-          "key": "rpc:tests.test_config_data_root_relocation"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.store",
+          "to": "modecontroller.backend.selfcheck",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18009,10 +17680,63 @@
             "en": "Covered by tests"
           },
           "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.config": {
+      "uid": "7f328a10",
+      "id": "modecontroller.tests.config",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "配置与数据根",
+        "en": "Config & Data Root"
+      },
+      "description": {
+        "zh": "配置原子写与损坏隔离、数据根迁移、发行形态、宽松 JSON、开关持久化往返、桌面启动搬家。配置被写坏会连带所有功能，所以单独一组。\n",
+        "en": "Atomic config writes and corruption isolation, data-root relocation, edition, lenient JSON, switch persistence round-trips, desktop-launch relocation.\n"
+      },
+      "source": [
+        {
+          "path": "tests/config/test_config_data_root_relocation.py"
         },
         {
+          "path": "tests/config/test_config_unsaved_changes.py"
+        },
+        {
+          "path": "tests/config/test_desktop_root.py"
+        },
+        {
+          "path": "tests/config/test_edition.py"
+        },
+        {
+          "path": "tests/config/test_lenient_json.py"
+        },
+        {
+          "path": "tests/config/test_settings_extras.py"
+        },
+        {
+          "path": "tests/config/test_switch_persist_roundtrip.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.438Z",
+      "fingerprint": "a71138571aab7ea11130e84337baf4b729bb8314b78b6f84da738bf2012873c5",
+      "deps": [
+        {
           "kind": "reference",
-          "to": "modecontroller.backend.api.update",
+          "to": "modecontroller.backend.config",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18027,126 +17751,18 @@
             "en": "Covered by tests"
           },
           "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.mods",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.risk",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.launch",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.inject-guard",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.api.state",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.plugins",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.archive-import",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.logs",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.maintenance",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.download",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
         }
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 1,
+        "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 17,
+        "dep_out": 2,
         "dep_in": 0
       }
     },
     "modecontroller.tests.crash": {
-      "uid": "b1d15005",
+      "uid": "c58abd28",
       "id": "modecontroller.tests.crash",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
@@ -18155,60 +17771,46 @@
         "tests"
       ],
       "name": {
-        "zh": "崩溃与守护测试",
-        "en": "Crash & Watchdog Tests"
+        "zh": "崩溃判定与取证",
+        "en": "Crash Verdict & Forensics"
       },
       "description": {
-        "zh": "崩溃侧的测试：判定规则（只有真的上传转储才算崩）、崩溃记忆（含“跑通就移出”那条新行为）、关键文件守护，以及设备信息报告。\n",
-        "en": "Tests for the crash side: the verdict rules (only an uploaded dump counts), crash memory including the forget-on-success behaviour, the key-file watchdog, and device reporting.\n"
+        "zh": "崩溃判定与证据装配、取证（crt 对话框 / NR / Streamline）、风险记忆、内核不稳、显卡驱动崩溃与设备证据。判\"是不是我们的问题\"这条链路只在这里被钉住。\n",
+        "en": "Crash verdict and evidence assembly, forensics (crt dialogs / NR / Streamline), risk memory, kernel instability, GPU-driver crashes and device evidence. The did-we-cause-it chain is pinned here.\n"
       },
       "source": [
         {
-          "path": "tests/test_crash_cause.py",
-          "line": 2,
-          "end_line": 326
+          "path": "tests/crash/test_crash_cause.py"
         },
         {
-          "path": "tests/test_risk_memory.py",
-          "line": 2,
-          "end_line": 263
+          "path": "tests/crash/test_crash_evidence.py"
         },
         {
-          "path": "tests/test_filewatch.py",
-          "line": 1,
-          "end_line": 229
+          "path": "tests/crash/test_crash_forensics.py"
         },
         {
-          "path": "tests/test_deviceinfo.py",
-          "line": 1,
-          "end_line": 65
+          "path": "tests/crash/test_deviceinfo.py"
+        },
+        {
+          "path": "tests/crash/test_driver_evidence_and_streamline_autofix.py"
+        },
+        {
+          "path": "tests/crash/test_gpu_driver_crash.py"
+        },
+        {
+          "path": "tests/crash/test_kernel_instability.py"
+        },
+        {
+          "path": "tests/crash/test_risk_memory.py"
         }
       ],
-      "revision": "496ff1da3a57195e4635f3377d6dc5115b4e2789",
-      "updated_at": "2026-12-06T09:31:05.558Z",
-      "fingerprint": "f68d565591aebb09e20719cfeff492d008d142eb2ecdcfd1a22eb7caef9c96d5",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.412Z",
+      "fingerprint": "a0b2ade90727d00775c84b29c8c2815327d6e1090924804f5711c9b7528d5f45",
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.memory",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.file-watch",
+          "to": "modecontroller.backend.observe",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18217,70 +17819,7 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.conflict-state",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.classify",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.evidence",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.bundle",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.device",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.diag-bundle",
+          "to": "modecontroller.backend.api.risk",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18292,13 +17831,13 @@
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 11,
+        "dep_out": 2,
         "dep_in": 0
       }
     },
-    "modecontroller.tests.dlss5": {
-      "uid": "b1d15004",
-      "id": "modecontroller.tests.dlss5",
+    "modecontroller.tests.diagnostics": {
+      "uid": "1daa2969",
+      "id": "modecontroller.tests.diagnostics",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
       "depth": 3,
@@ -18306,42 +17845,43 @@
         "tests"
       ],
       "name": {
-        "zh": "DLSS5 与 ReShade 测试",
-        "en": "DLSS5 & ReShade Tests"
+        "zh": "诊断包与日志",
+        "en": "Diagnostics & Logs"
       },
       "description": {
-        "zh": "DLSS5 / ReShade 侧测试：NRStyle 只报不改的规则、生成 preset 时不砸掉 ReShade 自己的标记、游戏自带 DLSS 时自动停喂帧、游戏目录与渲染 API 探测、显卡代次默认值，以及 OptiScaler 处理。\n",
-        "en": "Tests for the DLSS5 / ReShade side: the NRStyle report-only rule, preset generation without clobbering ReShade's own flags, feed auto-disable on native DLSS, game-dir and render-api detection, GPU generation defaults, and OptiScaler handling.\n"
+        "zh": "诊断包采集范围与 zip 条目、日志文案不许误导、临时残留清理、图形栈事实采集。用户报故障时我们能不能拿到现场，取决于这一组。\n",
+        "en": "Diagnostic bundle scope and zip entries, non-misleading log wording, stale temp cleanup, graphics-stack facts. Whether we can see the user scene at all depends on this group.\n"
       },
       "source": [
         {
-          "path": "tests/test_dlss5_preset_and_game_dir.py",
-          "line": 1,
-          "end_line": 387
+          "path": "tests/diagnostics/test_diagnosis_collects_logs.py"
         },
         {
-          "path": "tests/test_dlss5_nrstyle.py",
-          "line": 1,
-          "end_line": 166
+          "path": "tests/diagnostics/test_diagnosis_files.py"
         },
         {
-          "path": "tests/test_reshade_integration.py",
-          "line": 1,
-          "end_line": 230
+          "path": "tests/diagnostics/test_diagnosis_wiring.py"
         },
         {
-          "path": "tests/test_optiscaler_and_clean.py",
-          "line": 1,
-          "end_line": 175
+          "path": "tests/diagnostics/test_diagnostics_capture.py"
+        },
+        {
+          "path": "tests/diagnostics/test_graphics_stack_report.py"
+        },
+        {
+          "path": "tests/diagnostics/test_log_wording_no_misleading.py"
+        },
+        {
+          "path": "tests/diagnostics/test_stale_temp_cleanup.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.991Z",
-      "fingerprint": "7567c9fb03027a2a7f4a8fe8ad98037ec10729d55c11d4fc265a0926b7a99581",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.413Z",
+      "fingerprint": "7c5b1c499263da8240045fe1f8cb1d9edf587c1c5177963114ea477989ea53f7",
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.model",
+          "to": "modecontroller.backend.observe",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18350,136 +17890,10 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
+          "to": "modecontroller.backend.api.logs",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.core",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.runtime",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.injection-audit",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.clean-restore",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.importers",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.memory",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.clean-audit",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.dlss5",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.safe-mode",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.safe-mode",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.selfcheck.mods",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
           },
           "cross_tree": false
         }
@@ -18488,13 +17902,13 @@
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 16,
+        "dep_out": 2,
         "dep_in": 0
       }
     },
-    "modecontroller.tests.download-mirror": {
-      "uid": "b1d0e505",
-      "id": "modecontroller.tests.download-mirror",
+    "modecontroller.tests.downloads": {
+      "uid": "ce661eb3",
+      "id": "modecontroller.tests.downloads",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
       "depth": 3,
@@ -18502,36 +17916,91 @@
         "tests"
       ],
       "name": {
-        "zh": "镜像源测试",
-        "en": "Mirror Source Tests"
+        "zh": "下载",
+        "en": "Downloads"
       },
       "description": {
-        "zh": "钉住 GitHub 镜像表的判据：自动/仅直连/手选某条、脏域名回落自动、死域名不硬塞、选完能切回自动。\n",
-        "en": "Pins the mirror table semantics: auto / direct-only / picked mirror, unknown names fall back to auto, dead domains are not forced first, and switching back to auto always works.\n"
+        "zh": "多线下载器（探测 / 线路排序 / 分片 / 进度 / 暂停 / 取消 / 锁）、下载中心、Mod 下载任务。这条链路是文件 IO 密集型，只能串行跑。\n",
+        "en": "Multi-line downloader (probe / line ordering / pieces / progress / pause / cancel / lock), download center, Mod download tasks. IO-heavy, so always run serially.\n"
       },
       "source": [
         {
-          "path": "tests/test_download_mirror.py",
-          "line": 1,
-          "end_line": 130
+          "path": "tests/downloads/test_download_center.py"
+        },
+        {
+          "path": "tests/downloads/test_download_mirror.py"
+        },
+        {
+          "path": "tests/downloads/test_download_pause.py"
+        },
+        {
+          "path": "tests/downloads/test_download_retire_old.py"
+        },
+        {
+          "path": "tests/downloads/test_download_speed_card.py"
+        },
+        {
+          "path": "tests/downloads/test_download_stall_fixes.py"
+        },
+        {
+          "path": "tests/downloads/test_downloads_keep_done.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_direct_slow.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_download_lock.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_lines.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_parallel_defaults.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_payload_guard.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_pcl_rules.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_progress_honesty.py"
+        },
+        {
+          "path": "tests/downloads/test_fastnet_upsell_guard.py"
+        },
+        {
+          "path": "tests/downloads/test_line_ordering.py"
+        },
+        {
+          "path": "tests/downloads/test_mod_download.py"
+        },
+        {
+          "path": "tests/downloads/test_multi_line_download.py"
+        },
+        {
+          "path": "tests/downloads/test_pause_semantics.py"
+        },
+        {
+          "path": "tests/downloads/test_probe_deadline.py"
+        },
+        {
+          "path": "tests/downloads/test_progress_completion_aligned.py"
+        },
+        {
+          "path": "tests/downloads/test_progress_monotonic.py"
+        },
+        {
+          "path": "tests/downloads/test_slow_line_parallel.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.991Z",
-      "fingerprint": "1228365e25a64a1b070eed63b44333fd83e1816cf582cb950741e5e6cdb30c24",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.426Z",
+      "fingerprint": "6ac6b8f3aa7d55ad82249eca838f0385a490d8e1c735158d784bc3579c915741",
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.fastnet",
+          "to": "modecontroller.backend.components",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18540,16 +18009,7 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
+          "to": "modecontroller.backend.api.download",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18561,45 +18021,75 @@
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 4,
+        "dep_out": 2,
         "dep_in": 0
       }
     },
-    "modecontroller.tests.frontend-components": {
-      "uid": "b1d1ab04",
-      "id": "modecontroller.tests.frontend-components",
+    "modecontroller.tests.frontend": {
+      "uid": "8e108705",
+      "id": "modecontroller.tests.frontend",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
       "depth": 3,
       "tags": [
-        "tests",
-        "web"
+        "tests"
       ],
       "name": {
-        "zh": "前端组件导入测试",
-        "en": "Front-end Component Import Tests"
+        "zh": "前端基础设施",
+        "en": "Frontend Infrastructure"
       },
       "description": {
-        "zh": "静态检查：模板里用到的每个组件标签都必须 import。Vue 对未解析的标签**静默跳过**（页面上什么都不渲染，而 ref 拿到的是 DOM 元素而不是组件实例，调方法直接 `openFor is not a function`）—— 正是「更改角色归属点了没反应」的真因（服装页那个归类弹窗从来没 import，辅助页有）。顺带抓出同一页 `<Badge>` 也漏了 import。\n",
-        "en": "Static check that every component tag used in a template is actually imported. Vue silently treats an unresolved tag as a custom element: nothing renders, and a template ref hands back a DOM element instead of the component instance (calling its methods throws `openFor is not a function`) — which is exactly the \"change character assignment does nothing\" bug.\n"
+        "zh": "组件 import 完整性、i18n 分片合并、主题色、更新徽标、打开路径。测的是\"所有页面共用的那层\"；具体页面的行为在各自域里。\n",
+        "en": "Component import integrity, i18n shard merging, theme colors, update badge, open-path fallbacks: the cross-page basics; per-page behaviour lives in its domain group.\n"
       },
       "source": [
         {
-          "path": "tests/test_frontend_components.py",
-          "line": 1,
-          "end_line": 114
+          "path": "tests/frontend/test_frontend_components.py"
+        },
+        {
+          "path": "tests/frontend/test_frontend_loading_state.py"
+        },
+        {
+          "path": "tests/frontend/test_frontend_menu_actions.py"
+        },
+        {
+          "path": "tests/frontend/test_frontend_settings_dialog.py"
+        },
+        {
+          "path": "tests/frontend/test_frontend_store_keepalive.py"
+        },
+        {
+          "path": "tests/frontend/test_frontend_store_update_all.py"
+        },
+        {
+          "path": "tests/frontend/test_frontend_tour_targets.py"
+        },
+        {
+          "path": "tests/frontend/test_language_switch.py"
+        },
+        {
+          "path": "tests/frontend/test_open_path_fallback.py"
+        },
+        {
+          "path": "tests/frontend/test_open_path_target.py"
+        },
+        {
+          "path": "tests/frontend/test_theme_base_accent.py"
+        },
+        {
+          "path": "tests/frontend/test_update_badge_frontend.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.991Z",
-      "fingerprint": "5f50635ada39cc25ef362aee6293b5a299b5d64175876088776f078cd9034d4e",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.436Z",
+      "fingerprint": "322907e5af1076401b9f0f3e6b9e8c95c01ed8afca5a7715d6f7a13a684cd5c3",
       "deps": [
         {
-          "kind": "dataflow",
+          "kind": "reference",
           "to": "modecontroller.web",
           "label": {
-            "zh": "静态读前端源码",
-            "en": "Reads front-end sources"
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
           },
           "cross_tree": false
         }
@@ -18612,103 +18102,9 @@
         "dep_in": 0
       }
     },
-    "modecontroller.tests.frontend-menu": {
-      "uid": "b1d1ab03",
-      "id": "modecontroller.tests.frontend-menu",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "tests",
-        "web"
-      ],
-      "name": {
-        "zh": "前端菜单动作测试",
-        "en": "Front-end Menu Action Tests"
-      },
-      "description": {
-        "zh": "前端菜单动作的静态回归（用户反馈「Mod 的更多中点击更改角色归属无反应」）：模板里传的每个动作名都必须在处理函数里有对应分支；catch 不许静默吞错；卡片上的标签必须把自己那条 Mod 一起传进去。vite build 不会报这类错，所以单独钉住。\n",
-        "en": "Static regression for the front-end menu actions (the \"change character assignment does nothing\" report): every action name the template passes must have a branch in the handler, the handler's catch must not swallow errors, and the card badge must pass its own mod.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_frontend_menu_actions.py",
-          "line": 1,
-          "end_line": 77
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.991Z",
-      "fingerprint": "8872126dfca7e53ef495fefad6e1a57f95d6c7e0cc575a89989051ec4c8c9257",
-      "deps": [
-        {
-          "kind": "dataflow",
-          "to": "modecontroller.web",
-          "label": {
-            "zh": "静态读前端源码",
-            "en": "Reads front-end sources"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 0,
-        "inherited_api_count": 0,
-        "dep_out": 1,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.frontend-tour": {
-      "uid": "b1d1ab06",
-      "id": "modecontroller.tests.frontend-tour",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "tests",
-        "web"
-      ],
-      "name": {
-        "zh": "新手引导落点测试",
-        "en": "Front-end Tour Anchor Tests"
-      },
-      "description": {
-        "zh": "前端静态回归：新手引导每一步的高亮目标 id 必须在源码里真的存在（0.9.5 那条落点不存在的坑），并钉住第 2 步就是「Mod 商城」、正文讲清拖入 / 商城 / 粘贴网址三种添加方式。vite build 不会报这类错。\n",
-        "en": "Static front-end regression: every tour step's highlight target id must actually exist in the sources (the 0.9.5 dangling-anchor bug), and step 2 must point at the Mod Store while its copy covers all three ways to add a mod. vite build cannot catch this.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_frontend_tour_targets.py",
-          "line": 1,
-          "end_line": 100
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.991Z",
-      "fingerprint": "f502d7b9a79caec3a648bc420632a02bbf4b1b1272c72d24f77701f815ac92f3",
-      "deps": [
-        {
-          "kind": "dataflow",
-          "to": "modecontroller.web",
-          "label": {
-            "zh": "静态读前端源码",
-            "en": "Reads front-end sources"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 0,
-        "inherited_api_count": 0,
-        "dep_out": 1,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.injection-switches": {
-      "uid": "b1d1ab01",
-      "id": "modecontroller.tests.injection-switches",
+    "modecontroller.tests.game": {
+      "uid": "ed5650dc",
+      "id": "modecontroller.tests.game",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
       "depth": 3,
@@ -18716,27 +18112,67 @@
         "tests"
       ],
       "name": {
-        "zh": "注入开关测试",
-        "en": "Injection Switch Tests"
+        "zh": "游戏目录",
+        "en": "Game Directory"
       },
       "description": {
-        "zh": "注入开关的落配置回归（2026-10-03 的「乳摇 / Poser 关不掉」）：动作成功 ⇒ 配置跟着变且落盘；失败且没动手 ⇒ 一个字不改并给出人话原因；关掉之后启动自检不许再装回来。\n",
-        "en": "Regression for the injection switches that toggle real install/uninstall state: a successful action must write the switch back into the config, a failure that did nothing must leave the config untouched and explain why, and the launch self-check must not reinstall what the user turned off.\n"
+        "zh": "净化与还原（备份式、内容级判定）、原版基线、系统模块劫持、完整性自检、着色器缓存清理。改游戏目录必须可还原，这条靠这一组守。\n",
+        "en": "Clean and restore (backup-based, content-level), vanilla baselines, system-module hijacking, integrity self-check, shader cache cleanup.\n"
       },
       "source": [
         {
-          "path": "tests/test_injection_switches.py",
-          "line": 1,
-          "end_line": 305
+          "path": "tests/game/test_baseline_repair.py"
+        },
+        {
+          "path": "tests/game/test_clean_and_backup_judgements.py"
+        },
+        {
+          "path": "tests/game/test_force_repair.py"
+        },
+        {
+          "path": "tests/game/test_game_clean_auto.py"
+        },
+        {
+          "path": "tests/game/test_game_clean_user_config.py"
+        },
+        {
+          "path": "tests/game/test_game_original.py"
+        },
+        {
+          "path": "tests/game/test_game_original_official.py"
+        },
+        {
+          "path": "tests/game/test_integrity.py"
+        },
+        {
+          "path": "tests/game/test_integrity_respects_switches.py"
+        },
+        {
+          "path": "tests/game/test_integrity_xxmi_root.py"
+        },
+        {
+          "path": "tests/game/test_optiscaler_and_clean.py"
+        },
+        {
+          "path": "tests/game/test_pso_cache.py"
+        },
+        {
+          "path": "tests/game/test_restore_blockers.py"
+        },
+        {
+          "path": "tests/game/test_restore_vanilla_switches.py"
+        },
+        {
+          "path": "tests/game/test_system_module_hijack.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.992Z",
-      "fingerprint": "ce911df192bf61c9f3a65abbb7c7cb77957144f1a7d2898abbc39fcf21add2f5",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.440Z",
+      "fingerprint": "7ffaab7cacb6ce854e3dee262ceedb25fbffb4ea06606143e7d4845bab3c1568",
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.model",
+          "to": "modecontroller.backend.game",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18745,7 +18181,7 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
+          "to": "modecontroller.backend.selfcheck",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18754,37 +18190,10 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
+          "to": "modecontroller.backend.upkeep",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.core",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.dlss5",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.selfcheck.mods",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
           },
           "cross_tree": false
         }
@@ -18793,12 +18202,12 @@
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 6,
+        "dep_out": 3,
         "dep_in": 0
       }
     },
     "modecontroller.tests.launch": {
-      "uid": "b1d15003",
+      "uid": "a15ee1cc",
       "id": "modecontroller.tests.launch",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
@@ -18807,47 +18216,635 @@
         "tests"
       ],
       "name": {
-        "zh": "启动与面板测试",
-        "en": "Launch & Panel Tests"
+        "zh": "启动链路与面板",
+        "en": "Launch & Panel"
       },
       "description": {
-        "zh": "启动路径的测试：界面调用的那层 api、生成出来的 controller.ini 体检、统一热键面板协议、一次离线端到端跑，以及「首屏绝不发网络请求」（首屏只读更新缓存、联网交给后台预热 —— 2026-11-05 用户报「启动慢、加载页很久」的那条）。启动期的回归在用户之前就被它拦住。\n",
-        "en": "Tests for the launch path: the api surface the UI calls, linting the generated controller ini, the unified hotkey panel protocol, one offline end-to-end run, and 'the first screen never hits the network' (it reads the update cache and lets background warm-up fetch — the 2026-11-05 slow-start fix). The suite that would catch a launch-time regression before a user does.\n"
+        "zh": "一键启动的顺序与端口注入、热键与统一面板协议、overlay 宿主、第一人称与注入开关、首屏零网络、离线端到端。启动期回归在用户之前就被这里拦住；顺序类改动必须回到这一组。\n",
+        "en": "Launch ordering and port injection, hotkey/unified panel protocol, overlay host, first-person and injection switches, first-screen no-network, offline end-to-end. Launch regressions are caught here before a user sees them.\n"
       },
       "source": [
         {
-          "path": "tests/test_launcher_api.py",
-          "line": 1,
-          "end_line": 328
+          "path": "tests/launch/test_component_position_alignment.py"
         },
         {
-          "path": "tests/test_hotkey_panel.py",
-          "line": 1,
-          "end_line": 854
+          "path": "tests/launch/test_controller_ini_lint.py"
         },
         {
-          "path": "tests/test_controller_ini_lint.py",
-          "line": 1,
-          "end_line": 90
+          "path": "tests/launch/test_e2e_offline.py"
         },
         {
-          "path": "tests/test_e2e_offline.py",
-          "line": 1,
-          "end_line": 132
+          "path": "tests/launch/test_firstperson_defaults.py"
         },
         {
-          "path": "tests/test_startup_no_network.py",
-          "line": 1,
-          "end_line": 114
+          "path": "tests/launch/test_firstperson_sync.py"
+        },
+        {
+          "path": "tests/launch/test_game_dir_subdir_injections.py"
+        },
+        {
+          "path": "tests/launch/test_hot_reload.py"
+        },
+        {
+          "path": "tests/launch/test_hot_reload_semantics.py"
+        },
+        {
+          "path": "tests/launch/test_hotkey_lock_guard.py"
+        },
+        {
+          "path": "tests/launch/test_hotkey_panel.py"
+        },
+        {
+          "path": "tests/launch/test_injection_switches.py"
+        },
+        {
+          "path": "tests/launch/test_injector_backup_externalized.py"
+        },
+        {
+          "path": "tests/launch/test_injecttrace.py"
+        },
+        {
+          "path": "tests/launch/test_launch_dedup.py"
+        },
+        {
+          "path": "tests/launch/test_launch_missing_modules.py"
+        },
+        {
+          "path": "tests/launch/test_launch_pure_helpers.py"
+        },
+        {
+          "path": "tests/launch/test_launch_stability_guards.py"
+        },
+        {
+          "path": "tests/launch/test_launch_stage_progress.py"
+        },
+        {
+          "path": "tests/launch/test_launcher_api.py"
+        },
+        {
+          "path": "tests/launch/test_locked_hotkey.py"
+        },
+        {
+          "path": "tests/launch/test_minimal_injection.py"
+        },
+        {
+          "path": "tests/launch/test_overlay_api.py"
+        },
+        {
+          "path": "tests/launch/test_overlay_gate.py"
+        },
+        {
+          "path": "tests/launch/test_overlay_host.py"
+        },
+        {
+          "path": "tests/launch/test_overlay_html_path.py"
+        },
+        {
+          "path": "tests/launch/test_overlay_window_move.py"
+        },
+        {
+          "path": "tests/launch/test_panel_model.py"
+        },
+        {
+          "path": "tests/launch/test_startup_no_network.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.993Z",
-      "fingerprint": "f80a71c89966e79f60e1de67ebcd70d0cb969462cf27d3273062590be035deda",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.410Z",
+      "fingerprint": "9550f8539b776a4a5dca1985db7590e9514e7cc0f35ea8c16f08214d38f78e54",
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.model",
+          "to": "modecontroller.backend.launch",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.api.launch",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.library": {
+      "uid": "fe35bc6f",
+      "id": "modecontroller.tests.library",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "Mod 库",
+        "en": "Mod Library"
+      },
+      "description": {
+        "zh": "库扫描与布局、角色识别、导入（zip / 长路径 / 去重 / 自动收编）、备份与库保护护栏、辅助 Mod 与服装分类、选中同步。库只读这条硬边界靠这里守着。\n",
+        "en": "Library scan and layout, character recognition, import (zip / long paths / dedupe / auto-adopt), backups and library-safety guards, assist-Mod and garment classification, selection sync.\n"
+      },
+      "source": [
+        {
+          "path": "tests/library/test_archive_check.py"
+        },
+        {
+          "path": "tests/library/test_assist_mods.py"
+        },
+        {
+          "path": "tests/library/test_auto_adopt_manual_mods.py"
+        },
+        {
+          "path": "tests/library/test_character_avatars_download.py"
+        },
+        {
+          "path": "tests/library/test_character_match.py"
+        },
+        {
+          "path": "tests/library/test_character_sync.py"
+        },
+        {
+          "path": "tests/library/test_characters_admin.py"
+        },
+        {
+          "path": "tests/library/test_core.py"
+        },
+        {
+          "path": "tests/library/test_extract_failure_hints.py"
+        },
+        {
+          "path": "tests/library/test_import_archive.py"
+        },
+        {
+          "path": "tests/library/test_import_dedup.py"
+        },
+        {
+          "path": "tests/library/test_import_manual_mods.py"
+        },
+        {
+          "path": "tests/library/test_library_prewarm.py"
+        },
+        {
+          "path": "tests/library/test_library_safeguard.py"
+        },
+        {
+          "path": "tests/library/test_long_path_import.py"
+        },
+        {
+          "path": "tests/library/test_manual_extract_keeps_file.py"
+        },
+        {
+          "path": "tests/library/test_missing_library_prune.py"
+        },
+        {
+          "path": "tests/library/test_mod_backup.py"
+        },
+        {
+          "path": "tests/library/test_mod_classification_ui_and_garment.py"
+        },
+        {
+          "path": "tests/library/test_mod_manage_menu.py"
+        },
+        {
+          "path": "tests/library/test_modlib.py"
+        },
+        {
+          "path": "tests/library/test_mods_master_switch.py"
+        },
+        {
+          "path": "tests/library/test_scan_library_layout.py"
+        },
+        {
+          "path": "tests/library/test_selection_sync_and_reveal.py"
+        },
+        {
+          "path": "tests/library/test_texture_only_group.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.417Z",
+      "fingerprint": "f4d90886378e2136ab4ca4fc0f868f32077a080d1c7bd9b077d23e1a92c3adff",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.library",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.api.mods",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.misc": {
+      "uid": "911d18e3",
+      "id": "modecontroller.tests.misc",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "外壳与杂项",
+        "en": "Shell & Misc"
+      },
+      "description": {
+        "zh": "单实例与进程锁、僵尸进程回收、文件守护提示（杀软白名单）、公告、杀软探测、UI 自动化、提权提示。这些没有独立领域，但出事时用户最先感知。\n",
+        "en": "Single instance and process locks, zombie reclamation, file-watch prompts, alerts, antivirus detection, UI automation, elevation hints.\n"
+      },
+      "source": [
+        {
+          "path": "tests/misc/test_alerts.py"
+        },
+        {
+          "path": "tests/misc/test_antivirus.py"
+        },
+        {
+          "path": "tests/misc/test_elevated_hint.py"
+        },
+        {
+          "path": "tests/misc/test_filewatch.py"
+        },
+        {
+          "path": "tests/misc/test_filewatch_switch_aware.py"
+        },
+        {
+          "path": "tests/misc/test_single_instance.py"
+        },
+        {
+          "path": "tests/misc/test_ui_automation.py"
+        },
+        {
+          "path": "tests/misc/test_who_is_running.py"
+        },
+        {
+          "path": "tests/misc/test_winlocks.py"
+        },
+        {
+          "path": "tests/misc/test_zombie_reclaim.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.446Z",
+      "fingerprint": "ead3e965cfc4500ea21ffa03f76007d3f1e85b3dd0760bc10efc0e45cd135761",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.shell",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.reshade-dlss": {
+      "uid": "5354521c",
+      "id": "modecontroller.tests.reshade-dlss",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "图形栈插件",
+        "en": "ReShade & DLSS"
+      },
+      "description": {
+        "zh": "ReShade 部署与 ini 稳定、DLSS5 / DLSS NR 资产与预设、Streamline、EFMI loader、乳摇与摆姿。第三方本体一律不动，这里是\"怎么摆放\"的判据。\n",
+        "en": "ReShade deployment and ini stability, DLSS5 / DLSS NR assets and presets, Streamline, EFMI loader, SecondaryMotion and Poser. Third-party bodies stay untouched.\n"
+      },
+      "source": [
+        {
+          "path": "tests/reshade-dlss/test_dlss5_nrstyle.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_dlss5_preset_and_game_dir.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_dlss5_preset_mv_provider.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_dlss5_preset_technique_path.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_dlss5_shader_assets.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_dlssnr_variant.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_dlssnr_variant_marker.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_efmi_importer_folder.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_efmi_loader_deploy.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_efmi_loader_external_folder.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_efmi_loader_validation.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_gpu_dlss5_defaults.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_jiggle_efmi.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_no_duplicate_neural_addons.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_nr_autostart.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_nr_engine_swap.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_nr_firstperson_split.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_nr_frames_judgement.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_poser.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_poser_log_prompt.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_reshade_disabled_master_switch.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_reshade_download.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_reshade_ini_stability.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_reshade_integration.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_reshade_language.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_sbm_data_root.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_sbm_data_sync.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_sbm_plugin_sync.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_sbm_version_and_update_dedup.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_streamline_manifest.py"
+        },
+        {
+          "path": "tests/reshade-dlss/test_streamline_upgrade.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.432Z",
+      "fingerprint": "5112357720ad7f062e9a7fb9737e003336bb40823cd36573a8746b5f7686fc85",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.components",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.game",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.dlss5-targets",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.selfupdate": {
+      "uid": "eec82554",
+      "id": "modecontroller.tests.selfupdate",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "自更新",
+        "en": "Self-update"
+      },
+      "description": {
+        "zh": "自更新查询 / 下载 / 替换、更新通道与公告订阅、更新估算、网页回退、版本号语义（beta 大于上一版本）。更新链坏了用户就收不到修好。\n",
+        "en": "Self-update query / download / replace, update channel and announcement feeds, estimate, web fallbacks, version semantics. If this breaks users never receive fixes.\n"
+      },
+      "source": [
+        {
+          "path": "tests/selfupdate/test_app_update_cache.py"
+        },
+        {
+          "path": "tests/selfupdate/test_explicit_update_not_blocked.py"
+        },
+        {
+          "path": "tests/selfupdate/test_feed_addon_toggle.py"
+        },
+        {
+          "path": "tests/selfupdate/test_feed_auto_disable.py"
+        },
+        {
+          "path": "tests/selfupdate/test_feed_known_good_versions.py"
+        },
+        {
+          "path": "tests/selfupdate/test_selfupdate_forensics.py"
+        },
+        {
+          "path": "tests/selfupdate/test_selfupdate_ineffective.py"
+        },
+        {
+          "path": "tests/selfupdate/test_selfupdate_stale.py"
+        },
+        {
+          "path": "tests/selfupdate/test_selfupdate_template.py"
+        },
+        {
+          "path": "tests/selfupdate/test_update_channel.py"
+        },
+        {
+          "path": "tests/selfupdate/test_update_entry_conflict.py"
+        },
+        {
+          "path": "tests/selfupdate/test_update_estimate.py"
+        },
+        {
+          "path": "tests/selfupdate/test_version_beta.py"
+        },
+        {
+          "path": "tests/selfupdate/test_web_fallback.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.443Z",
+      "fingerprint": "ee09c19e6da967388aa9607137f89dc0b79c0a13b26a5360970bba3ad916e828",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.upkeep.self-update",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.api.update",
+          "label": {
+            "zh": "测试覆盖",
+            "en": "Covered by tests"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.tests.store": {
+      "uid": "b7ef5b15",
+      "id": "modecontroller.tests.store",
+      "parent": "modecontroller.tests",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "tests"
+      ],
+      "name": {
+        "zh": "Mod 商城",
+        "en": "Mod Store"
+      },
+      "description": {
+        "zh": "商城目录 / 搜索 / 详情、站点分类推断、GameBanana 选文件策略、商城页滚动与图片慢加载。这个域的前端行为留在这里，不搬去 frontend 组。\n",
+        "en": "Store catalog / search / details, site category inference, GameBanana file selection, store-page scrolling and slow image loading. Per-domain frontend behaviour stays here.\n"
+      },
+      "source": [
+        {
+          "path": "tests/store/test_gamebanana_no_split.py"
+        },
+        {
+          "path": "tests/store/test_moddl_gamebanana.py"
+        },
+        {
+          "path": "tests/store/test_modstore.py"
+        },
+        {
+          "path": "tests/store/test_modstore_counts.py"
+        },
+        {
+          "path": "tests/store/test_site_category_inference.py"
+        },
+        {
+          "path": "tests/store/test_store_detail_image_slow_load.py"
+        },
+        {
+          "path": "tests/store/test_store_detail_images.py"
+        },
+        {
+          "path": "tests/store/test_store_refresh_and_lightbox.py"
+        },
+        {
+          "path": "tests/store/test_store_scroll_and_speed_format.py"
+        },
+        {
+          "path": "tests/store/test_store_scroll_restore.py"
+        }
+      ],
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.434Z",
+      "fingerprint": "e6cd0e4d91a77366b2bff11b0af83c316fde85d63402cf88492e42f85616ed95",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.store",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -18865,455 +18862,7 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.api.deps",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.update",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.api.mods",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.settings",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.api.launch",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.risk",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.inject-guard",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.plugins",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.archive-import",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.data.hotkey-hints",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.api.logs",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.state",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.api.maintenance",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.download",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.controller",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.panel",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.actions",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.runtime",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.fs",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.core",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.dlss5",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.sequence",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.importers",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.data.ini-lint",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.user-vars",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.scan",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.dlss5-targets",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.startup-trace",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.selfcheck.mods",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 0,
-        "inherited_api_count": 0,
-        "dep_out": 33,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.library": {
-      "uid": "b1d15001",
-      "id": "modecontroller.tests.library",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "tests"
-      ],
-      "name": {
-        "zh": "库与解析测试",
-        "en": "Library & Parsing Tests"
-      },
-      "description": {
-        "zh": "库层的测试：目录布局扫描、ini 解析、角色匹配与别名、辅助 Mod 识别、“名字像依赖”那条判据、把文件已消失的条目剔掉，以及“绝不碰库本身”的护栏。\n",
-        "en": "Tests for the library layer: folder layout scanning, ini parsing, character matching and aliases, assist-mod detection, the \"looks like a dependency\" rule, pruning entries whose files vanished, and the guard that refuses to touch the library itself.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_core.py",
-          "line": 1,
-          "end_line": 139
-        },
-        {
-          "path": "tests/test_scan_library_layout.py",
-          "line": 1,
-          "end_line": 120
-        },
-        {
-          "path": "tests/test_character_match.py",
-          "line": 1,
-          "end_line": 157
-        },
-        {
-          "path": "tests/test_library_safeguard.py",
-          "line": 1,
-          "end_line": 170
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.993Z",
-      "fingerprint": "8854c84be2426cd3b0886b4b59d014db9de27320dc7c6b83fecd569a4e7ff6c0",
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.scan",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.character",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation.stage",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.fsutil",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.classify",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.hotkey",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.actions",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.deps-detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.launch-env",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.user-vars",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation.manual-import",
+          "to": "modecontroller.web.store",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -19325,13 +18874,13 @@
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 14,
+        "dep_out": 3,
         "dep_in": 0
       }
     },
-    "modecontroller.tests.single-instance": {
-      "uid": "b1d1ab02",
-      "id": "modecontroller.tests.single-instance",
+    "modecontroller.tests.tools": {
+      "uid": "a5ed2e06",
+      "id": "modecontroller.tests.tools",
       "parent": "modecontroller.tests",
       "tree": "modecontroller",
       "depth": 3,
@@ -19339,27 +18888,43 @@
         "tests"
       ],
       "name": {
-        "zh": "单实例锁测试",
-        "en": "Single Instance Tests"
+        "zh": "构建与发布脚本",
+        "en": "Build & Release Scripts"
       },
       "description": {
-        "zh": "防多开的单实例锁回归（反馈：「关掉管理器，显示要管理员权限，然后就没反应」）：PID 被系统复用 / 陈旧锁 / 坏内容都必须**接管**而不是静默退出；真的还有实例（指纹对得上或屏幕上有窗口）仍然拒绝；释放时只删自己的锁。\n",
-        "en": "Regression for the single-instance lock: a recycled PID (or a stale lock, or a broken lock file) must be taken over instead of causing a silent exit; a genuinely live instance (fingerprint match, or a window on screen) must still be refused; releasing only removes our own lock.\n"
+        "zh": "构建与发布链路、版本号推进、附件上传、结构树同步、addon 编译外壳（编译器不在就 skip）。发布闸的判据在这里被钉住。\n",
+        "en": "Build and release pipeline, version bumping, asset upload, structure sync, addon build shell (skipped when no compiler).\n"
       },
       "source": [
         {
-          "path": "tests/test_single_instance.py",
-          "line": 1,
-          "end_line": 116
+          "path": "tests/tools/test_addon_hook.py"
+        },
+        {
+          "path": "tests/tools/test_build_release_editions.py"
+        },
+        {
+          "path": "tests/tools/test_exe_trim.py"
+        },
+        {
+          "path": "tests/tools/test_official_candidates.py"
+        },
+        {
+          "path": "tests/tools/test_release_artifact_version.py"
+        },
+        {
+          "path": "tests/tools/test_sync_structure.py"
+        },
+        {
+          "path": "tests/tools/test_upload_release_assets.py"
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.994Z",
-      "fingerprint": "5bc1804876b0c020416c380154032766eb9cf80ac45ef5f9abd6de97fe2ed6e8",
+      "revision": "f798435c814ec419ff7b12f549ad96436cc3d5ce",
+      "updated_at": "2026-12-06T10:52:44.445Z",
+      "fingerprint": "7e6879e221a51d700f6e97734d310a8c53537290f5f6933869d410b6d097663b",
       "deps": [
         {
-          "kind": "call",
-          "to": "modecontroller.backend.shell.main",
+          "kind": "reference",
+          "to": "modecontroller.scripts",
           "label": {
             "zh": "测试覆盖",
             "en": "Covered by tests"
@@ -19372,379 +18937,6 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.ui-automation": {
-      "uid": "b1d0e504",
-      "id": "modecontroller.tests.ui-automation",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "tests"
-      ],
-      "name": {
-        "zh": "自动化通道测试",
-        "en": "Automation Channel Tests"
-      },
-      "description": {
-        "zh": "钉住无障碍通道的判据：只绑本机、token 校验、命令往返、前端不响应必须报超时、退出时删掉状态文件，以及前端那一半真的挂在 index 上。\n",
-        "en": "Pins the channel's invariants: localhost-only, token check, command round-trip, honest timeout when the frontend is silent, state file removed on shutdown, and the frontend half really being wired in.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_ui_automation.py",
-          "line": 1,
-          "end_line": 215
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.994Z",
-      "fingerprint": "b050a91a0b71ec0ff4ce407a7660d313692f86951945443746f13632b0bef63b",
-      "deps": [
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.shell.ui-automation",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 0,
-        "inherited_api_count": 0,
-        "dep_out": 4,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.tests.upkeep": {
-      "uid": "b1d15007",
-      "id": "modecontroller.tests.upkeep",
-      "parent": "modecontroller.tests",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "tests"
-      ],
-      "name": {
-        "zh": "运维与数据测试",
-        "en": "Upkeep & Data Tests"
-      },
-      "description": {
-        "zh": "运维与数据的测试：Mod 移出库（含「修复功能已移除」的回归钉）、库备份、Poser 插件、角色表同步、乳摇参数同步、公告版本过滤，以及完整性检查链。\n",
-        "en": "Tests for upkeep and data: mod removal into trash (plus a regression pin that the repair feature is gone), library backup, the Poser plugin, character-table sync, jiggle-parameter sync, alert version gating, and the integrity check chain.\n"
-      },
-      "source": [
-        {
-          "path": "tests/test_modlib.py",
-          "line": 1,
-          "end_line": 71
-        },
-        {
-          "path": "tests/test_mod_backup.py",
-          "line": 1,
-          "end_line": 282
-        },
-        {
-          "path": "tests/test_poser.py",
-          "line": 1,
-          "end_line": 490
-        },
-        {
-          "path": "tests/test_alerts.py",
-          "line": 1,
-          "end_line": 309
-        },
-        {
-          "path": "tests/test_integrity.py",
-          "line": 1,
-          "end_line": 227
-        }
-      ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.995Z",
-      "fingerprint": "cf8f1518ea6df850b4dbe8e1f55540a97d743d5447920e0cfdf392e35172ea74",
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.store",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.upkeep.alerts",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.deps",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.update",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.settings",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.mods",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.risk",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.launch",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.inject-guard",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.plugins",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.archive-import",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.state",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.logs",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.maintenance",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.api.download",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.poser",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.integrity",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.jiggle",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.dlss5-targets",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.upkeep.modlib",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.upkeep.modbackup",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.clean-restore",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.clean-audit",
-          "label": {
-            "zh": "测试覆盖",
-            "en": "Covered by tests"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.selfcheck.mods",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 0,
-        "inherited_api_count": 0,
-        "dep_out": 27,
         "dep_in": 0
       }
     },
@@ -19900,7 +19092,7 @@
         "own_api_count": 0,
         "inherited_api_count": 47,
         "dep_out": 13,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.web.boot": {
@@ -21313,7 +20505,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 1
+        "dep_in": 2
       }
     },
     "modecontroller.web.theme": {
@@ -21539,7 +20731,6 @@
     "rpc:activation.import_manual_mods": "modecontroller.backend.activation.manual-import",
     "rpc:ActivationReport": "modecontroller.backend.activation.resolve",
     "rpc:addon_exit_kind": "modecontroller.backend.observe.crash-addon-log",
-    "rpc:AddonHookTests.test_key_injection_link": "modecontroller.tests.addon-hook",
     "rpc:alert_action": "modecontroller.backend.api.risk",
     "rpc:alerts.mark_seen": "modecontroller.backend.upkeep.alerts",
     "rpc:alerts.overview": "modecontroller.backend.upkeep.alerts",
@@ -21934,7 +21125,6 @@
     "rpc:summarise": "modecontroller.backend.observe.sample",
     "rpc:summary": "modecontroller.backend.observe.startup-trace",
     "rpc:targets": "modecontroller.backend.upkeep.antivirus",
-    "rpc:tests.test_config_data_root_relocation": "modecontroller.tests.config",
     "rpc:ui_ctl.py": "modecontroller.scripts.ui-ctl",
     "rpc:ui_ready": "modecontroller.backend.api.state",
     "rpc:update_all": "modecontroller.backend.components.install",
@@ -28023,58 +27213,18 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.activation.plan-deps",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.activation.resolve",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.activation.stage",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.archive-import",
+      "from": "modecontroller.tests",
+      "to": "modecontroller.backend",
       "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
+        "zh": "离线单测",
+        "en": "Offline unit tests"
       }
     },
     {
       "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.deps",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.download",
+      "to": "modecontroller.backend.activation",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28093,8 +27243,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.launch",
+      "from": "modecontroller.tests.architecture",
+      "to": "modecontroller.backend",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28103,8 +27253,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.logs",
+      "from": "modecontroller.tests.architecture",
+      "to": "modecontroller.web",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28113,8 +27263,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.maintenance",
+      "from": "modecontroller.tests.components",
+      "to": "modecontroller.backend.api.deps",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28123,8 +27273,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.mods",
+      "from": "modecontroller.tests.components",
+      "to": "modecontroller.backend.components",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28133,8 +27283,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.plugins",
+      "from": "modecontroller.tests.components",
+      "to": "modecontroller.backend.selfcheck",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28143,17 +27293,7 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.risk",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
+      "from": "modecontroller.tests.config",
       "to": "modecontroller.backend.api.settings",
       "kind": "reference",
       "cross_tree": false,
@@ -28163,8 +27303,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.state",
+      "from": "modecontroller.tests.config",
+      "to": "modecontroller.backend.config",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28173,8 +27313,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.api.store",
+      "from": "modecontroller.tests.crash",
+      "to": "modecontroller.backend.api.risk",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28183,7 +27323,187 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
+      "from": "modecontroller.tests.crash",
+      "to": "modecontroller.backend.observe",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.diagnostics",
+      "to": "modecontroller.backend.api.logs",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.diagnostics",
+      "to": "modecontroller.backend.observe",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.downloads",
+      "to": "modecontroller.backend.api.download",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.downloads",
+      "to": "modecontroller.backend.components",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.frontend",
+      "to": "modecontroller.web",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.game",
+      "to": "modecontroller.backend.game",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.game",
+      "to": "modecontroller.backend.selfcheck",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.game",
+      "to": "modecontroller.backend.upkeep",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.launch",
+      "to": "modecontroller.backend.api.launch",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.launch",
+      "to": "modecontroller.backend.launch",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.library",
+      "to": "modecontroller.backend.api.mods",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.library",
+      "to": "modecontroller.backend.library",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.misc",
+      "to": "modecontroller.backend.observe",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.misc",
+      "to": "modecontroller.backend.shell",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.reshade-dlss",
+      "to": "modecontroller.backend.components",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.reshade-dlss",
+      "to": "modecontroller.backend.game",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.reshade-dlss",
+      "to": "modecontroller.backend.launch.dlss5-targets",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "测试覆盖",
+        "en": "Covered by tests"
+      }
+    },
+    {
+      "from": "modecontroller.tests.selfupdate",
       "to": "modecontroller.backend.api.update",
       "kind": "reference",
       "cross_tree": false,
@@ -28193,238 +27513,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.config.model",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.library.deps-detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.library.ini-sanitize",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.library.scan",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.library.util",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.observe.conflict-state",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.observe.memory",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.selfcheck.core",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.selfcheck.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.activation",
-      "to": "modecontroller.backend.selfcheck.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.tests.addon-hook",
-      "to": "modecontroller.scripts.test-addon-hook",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "跑离线自测",
-        "en": "Runs the offline self-test"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.components.assets-ensure",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.components.builtin",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.components.download",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.components.install",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.components.manifest",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
-      "to": "modecontroller.backend.config.version",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.components",
+      "from": "modecontroller.tests.selfupdate",
       "to": "modecontroller.backend.upkeep.self-update",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.archive-import",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28433,117 +27523,7 @@
       }
     },
     {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.deps",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.download",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.inject-guard",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.launch",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.logs",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.maintenance",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.plugins",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.risk",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.settings",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.state",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
+      "from": "modecontroller.tests.store",
       "to": "modecontroller.backend.api.store",
       "kind": "reference",
       "cross_tree": false,
@@ -28553,8 +27533,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.api.update",
+      "from": "modecontroller.tests.store",
+      "to": "modecontroller.backend.store",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28563,8 +27543,8 @@
       }
     },
     {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.config.data-root",
+      "from": "modecontroller.tests.store",
+      "to": "modecontroller.web.store",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -28573,1209 +27553,9 @@
       }
     },
     {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.config.detect",
+      "from": "modecontroller.tests.tools",
+      "to": "modecontroller.scripts",
       "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.config",
-      "to": "modecontroller.backend.config.model",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.bundle",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.classify",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.conflict-state",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.device",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.diag-bundle",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.evidence",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.file-watch",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.crash",
-      "to": "modecontroller.backend.observe.memory",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.game.clean-audit",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.game.clean-restore",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.game.injection-audit",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.game.reshade-deploy",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.game.safe-mode",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.launch.importers",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.launch.safe-mode",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.observe.memory",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.selfcheck.core",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.selfcheck.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.selfcheck.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.tests.dlss5",
-      "to": "modecontroller.backend.selfcheck.runtime",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.download-mirror",
-      "to": "modecontroller.backend.components.fastnet",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.download-mirror",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.download-mirror",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.download-mirror",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.frontend-components",
-      "to": "modecontroller.web",
-      "kind": "dataflow",
-      "cross_tree": false,
-      "label": {
-        "zh": "静态读前端源码",
-        "en": "Reads front-end sources"
-      }
-    },
-    {
-      "from": "modecontroller.tests.frontend-menu",
-      "to": "modecontroller.web",
-      "kind": "dataflow",
-      "cross_tree": false,
-      "label": {
-        "zh": "静态读前端源码",
-        "en": "Reads front-end sources"
-      }
-    },
-    {
-      "from": "modecontroller.tests.frontend-tour",
-      "to": "modecontroller.web",
-      "kind": "dataflow",
-      "cross_tree": false,
-      "label": {
-        "zh": "静态读前端源码",
-        "en": "Reads front-end sources"
-      }
-    },
-    {
-      "from": "modecontroller.tests.injection-switches",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.injection-switches",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.injection-switches",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.injection-switches",
-      "to": "modecontroller.backend.selfcheck.core",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.injection-switches",
-      "to": "modecontroller.backend.selfcheck.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.injection-switches",
-      "to": "modecontroller.backend.selfcheck.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.archive-import",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.deps",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.download",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.inject-guard",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.launch",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.logs",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.maintenance",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.mods",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.plugins",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.risk",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.settings",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.state",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.store",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.api.update",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.data.hotkey-hints",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.data.ini-lint",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.game.panel",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.launch.dlss5-targets",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.launch.fs",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.launch.importers",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.launch.sequence",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.library.actions",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.library.controller",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.library.scan",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.library.user-vars",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.observe.startup-trace",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.selfcheck.core",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.selfcheck.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.selfcheck.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.tests.launch",
-      "to": "modecontroller.backend.selfcheck.runtime",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.activation.manual-import",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.activation.stage",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.config.fsutil",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.config.model",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.actions",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.character",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.classify",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.deps-detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.hotkey",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.launch-env",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.scan",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.library",
-      "to": "modecontroller.backend.library.user-vars",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.single-instance",
-      "to": "modecontroller.backend.shell.main",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.ui-automation",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.ui-automation",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.ui-automation",
-      "to": "modecontroller.backend.config.model",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.ui-automation",
-      "to": "modecontroller.backend.shell.ui-automation",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.archive-import",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.deps",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.download",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.inject-guard",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.launch",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.logs",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.maintenance",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.plugins",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.risk",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.settings",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.state",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.store",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.api.update",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.config.model",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.game.clean-audit",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.game.clean-restore",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.game.jiggle",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.game.poser",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.launch.dlss5-targets",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.selfcheck.integrity",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.selfcheck.mods",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.upkeep.alerts",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.upkeep.modbackup",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "测试覆盖",
-        "en": "Covered by tests"
-      }
-    },
-    {
-      "from": "modecontroller.tests.upkeep",
-      "to": "modecontroller.backend.upkeep.modlib",
-      "kind": "call",
       "cross_tree": false,
       "label": {
         "zh": "测试覆盖",
@@ -30882,29 +28662,110 @@
     "modecontroller.tests": {
       "schema_version": 1,
       "id": "modecontroller.tests",
-      "updated_at": "2026-11-17T16:18:11.334Z",
-      "mode": "layers",
+      "updated_at": "2026-12-06T10:53:01.671Z",
+      "mode": "groups",
       "reading": {
-        "zh": "测试文件按「钉住哪件事」分组，顺序与程序实际运行一致：库 → 激活 → 配置（数据根自愈） → 启动 → DLSS5 → 崩溃 → 组件 → 运维，接着是前端的静态回归（菜单动作 / 组件导入 / 新手引导落点），最后是注入开关、单实例与面板注入链路（后者要编译器，没有就 skip）。全部离线：路径都打到临时目录，不碰你真实的游戏目录与 runtime。",
-        "en": "Test files grouped by the subject they pin down, in the order the program runs: library → activation → config (data-root self-healing) → launch → DLSS5 → crash → components → upkeep, then the static front-end regressions (menu actions / component imports / tour anchors), and finally injection switches, single-instance, and the panel's injection link. Everything is offline: paths are patched into tmp dirs, nothing touches the real game folder or runtime."
+        "zh": "测试按被测对象分 16 组：先看 architecture（结构守护，唯一断言源码形态的地方），再按后端域逐个看 —— 每组对应落点见 docs/dev/测试分组.md。",
+        "en": "228 tests grouped by subject under test. Start with architecture (the only group asserting on source shape), then read the backend domains one by one; the landing map is docs/dev/测试分组.md."
       },
       "order": [
-        "modecontroller.tests.library",
-        "modecontroller.tests.activation",
-        "modecontroller.tests.config",
+        "modecontroller.tests.architecture",
         "modecontroller.tests.launch",
-        "modecontroller.tests.dlss5",
         "modecontroller.tests.crash",
+        "modecontroller.tests.diagnostics",
+        "modecontroller.tests.activation",
+        "modecontroller.tests.library",
         "modecontroller.tests.components",
-        "modecontroller.tests.upkeep",
-        "modecontroller.tests.frontend-menu",
-        "modecontroller.tests.frontend-components",
-        "modecontroller.tests.frontend-tour",
-        "modecontroller.tests.injection-switches",
-        "modecontroller.tests.single-instance",
-        "modecontroller.tests.addon-hook",
-        "modecontroller.tests.ui-automation",
-        "modecontroller.tests.download-mirror"
+        "modecontroller.tests.downloads",
+        "modecontroller.tests.reshade-dlss",
+        "modecontroller.tests.store",
+        "modecontroller.tests.config",
+        "modecontroller.tests.game",
+        "modecontroller.tests.selfupdate",
+        "modecontroller.tests.frontend",
+        "modecontroller.tests.misc",
+        "modecontroller.tests.tools"
+      ],
+      "groups": [
+        {
+          "id": "guards",
+          "title": {
+            "zh": "结构守护",
+            "en": "Guards"
+          },
+          "children": [
+            "modecontroller.tests.architecture"
+          ]
+        },
+        {
+          "id": "startup",
+          "title": {
+            "zh": "启动与崩溃",
+            "en": "Launch & Crash"
+          },
+          "children": [
+            "modecontroller.tests.launch",
+            "modecontroller.tests.crash",
+            "modecontroller.tests.diagnostics",
+            "modecontroller.tests.activation"
+          ]
+        },
+        {
+          "id": "data",
+          "title": {
+            "zh": "库、组件与下载",
+            "en": "Library, Components, Downloads"
+          },
+          "children": [
+            "modecontroller.tests.library",
+            "modecontroller.tests.components",
+            "modecontroller.tests.downloads"
+          ]
+        },
+        {
+          "id": "graphics",
+          "title": {
+            "zh": "图形栈与商城",
+            "en": "Graphics & Store"
+          },
+          "children": [
+            "modecontroller.tests.reshade-dlss",
+            "modecontroller.tests.store"
+          ]
+        },
+        {
+          "id": "ops",
+          "title": {
+            "zh": "配置、目录与更新",
+            "en": "Config, Game Dir, Update"
+          },
+          "children": [
+            "modecontroller.tests.config",
+            "modecontroller.tests.game",
+            "modecontroller.tests.selfupdate"
+          ]
+        },
+        {
+          "id": "surface",
+          "title": {
+            "zh": "前端与外壳",
+            "en": "Frontend & Shell"
+          },
+          "children": [
+            "modecontroller.tests.frontend",
+            "modecontroller.tests.misc"
+          ]
+        },
+        {
+          "id": "tooling",
+          "title": {
+            "zh": "脚本",
+            "en": "Scripting"
+          },
+          "children": [
+            "modecontroller.tests.tools"
+          ]
+        }
       ]
     },
     "modecontroller.web": {

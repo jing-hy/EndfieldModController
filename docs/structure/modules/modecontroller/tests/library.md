@@ -1,74 +1,51 @@
 ---
-uid: b1d15001
+uid: fe35bc6f
 id: modecontroller.tests.library
 parent: modecontroller.tests
 tags: [tests]
-name: {zh: "库与解析测试", en: "Library & Parsing Tests"}
+name: {zh: "Mod 库", en: "Mod Library"}
 description:
   zh: >
-      库层的测试：目录布局扫描、ini 解析、角色匹配与别名、辅助 Mod 识别、“名字像依赖”那条判据、把文件已消失的条目剔掉，以及“绝不碰库本身”的护栏。
+      库扫描与布局、角色识别、导入（zip / 长路径 / 去重 / 自动收编）、备份与库保护护栏、辅助 Mod 与服装分类、选中同步。库只读这条硬边界靠这里守着。
       
   en: >
-      Tests for the library layer: folder layout scanning, ini parsing, character matching and aliases, assist-mod detection, the "looks like a dependency" rule, pruning entries whose files vanished, and the guard that refuses to touch the library itself.
+      Library scan and layout, character recognition, import (zip / long paths / dedupe / auto-adopt), backups and library-safety guards, assist-Mod and garment classification, selection sync.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.993Z"
-fingerprint: 8854c84be2426cd3b0886b4b59d014db9de27320dc7c6b83fecd569a4e7ff6c0
+revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
+updated_at: "2026-12-06T10:52:44.417Z"
+fingerprint: f4d90886378e2136ab4ca4fc0f868f32077a080d1c7bd9b077d23e1a92c3adff
 source:
-  - path: "tests/test_core.py"
-    line: 1
-    end_line: 139
-  - path: "tests/test_scan_library_layout.py"
-    line: 1
-    end_line: 120
-  - path: "tests/test_character_match.py"
-    line: 1
-    end_line: 157
-  - path: "tests/test_library_safeguard.py"
-    line: 1
-    end_line: 170
+  - path: "tests/library/test_archive_check.py"
+  - path: "tests/library/test_assist_mods.py"
+  - path: "tests/library/test_auto_adopt_manual_mods.py"
+  - path: "tests/library/test_character_avatars_download.py"
+  - path: "tests/library/test_character_match.py"
+  - path: "tests/library/test_character_sync.py"
+  - path: "tests/library/test_characters_admin.py"
+  - path: "tests/library/test_core.py"
+  - path: "tests/library/test_extract_failure_hints.py"
+  - path: "tests/library/test_import_archive.py"
+  - path: "tests/library/test_import_dedup.py"
+  - path: "tests/library/test_import_manual_mods.py"
+  - path: "tests/library/test_library_prewarm.py"
+  - path: "tests/library/test_library_safeguard.py"
+  - path: "tests/library/test_long_path_import.py"
+  - path: "tests/library/test_manual_extract_keeps_file.py"
+  - path: "tests/library/test_missing_library_prune.py"
+  - path: "tests/library/test_mod_backup.py"
+  - path: "tests/library/test_mod_classification_ui_and_garment.py"
+  - path: "tests/library/test_mod_manage_menu.py"
+  - path: "tests/library/test_modlib.py"
+  - path: "tests/library/test_mods_master_switch.py"
+  - path: "tests/library/test_scan_library_layout.py"
+  - path: "tests/library/test_selection_sync_and_reveal.py"
+  - path: "tests/library/test_texture_only_group.py"
 apis: []
 deps:
-  - kind: call
-    to: modecontroller.backend.config.model
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.scan
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.character
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.activation.stage
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.config.fsutil
+  - kind: reference
+    to: modecontroller.backend.library
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.config.data-root
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.classify
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.config.detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.hotkey
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.actions
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.deps-detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.launch-env
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.user-vars
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.activation.manual-import
+    to: modecontroller.backend.api.mods
     label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

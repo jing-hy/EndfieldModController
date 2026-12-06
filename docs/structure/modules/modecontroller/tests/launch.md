@@ -1,134 +1,54 @@
 ---
-uid: b1d15003
+uid: a15ee1cc
 id: modecontroller.tests.launch
 parent: modecontroller.tests
 tags: [tests]
-name: {zh: "启动与面板测试", en: "Launch & Panel Tests"}
+name: {zh: "启动链路与面板", en: "Launch & Panel"}
 description:
   zh: >
-      启动路径的测试：界面调用的那层 api、生成出来的 controller.ini 体检、统一热键面板协议、一次离线端到端跑，以及「首屏绝不发网络请求」（首屏只读更新缓存、联网交给后台预热 —— 2026-11-05 用户报「启动慢、加载页很久」的那条）。启动期的回归在用户之前就被它拦住。
+      一键启动的顺序与端口注入、热键与统一面板协议、overlay 宿主、第一人称与注入开关、首屏零网络、离线端到端。启动期回归在用户之前就被这里拦住；顺序类改动必须回到这一组。
       
   en: >
-      Tests for the launch path: the api surface the UI calls, linting the generated controller ini, the unified hotkey panel protocol, one offline end-to-end run, and 'the first screen never hits the network' (it reads the update cache and lets background warm-up fetch — the 2026-11-05 slow-start fix). The suite that would catch a launch-time regression before a user does.
+      Launch ordering and port injection, hotkey/unified panel protocol, overlay host, first-person and injection switches, first-screen no-network, offline end-to-end. Launch regressions are caught here before a user sees them.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.993Z"
-fingerprint: f80a71c89966e79f60e1de67ebcd70d0cb969462cf27d3273062590be035deda
+revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
+updated_at: "2026-12-06T10:52:44.410Z"
+fingerprint: 9550f8539b776a4a5dca1985db7590e9514e7cc0f35ea8c16f08214d38f78e54
 source:
-  - path: "tests/test_launcher_api.py"
-    line: 1
-    end_line: 328
-  - path: "tests/test_hotkey_panel.py"
-    line: 1
-    end_line: 854
-  - path: "tests/test_controller_ini_lint.py"
-    line: 1
-    end_line: 90
-  - path: "tests/test_e2e_offline.py"
-    line: 1
-    end_line: 132
-  - path: "tests/test_startup_no_network.py"
-    line: 1
-    end_line: 114
+  - path: "tests/launch/test_component_position_alignment.py"
+  - path: "tests/launch/test_controller_ini_lint.py"
+  - path: "tests/launch/test_e2e_offline.py"
+  - path: "tests/launch/test_firstperson_defaults.py"
+  - path: "tests/launch/test_firstperson_sync.py"
+  - path: "tests/launch/test_game_dir_subdir_injections.py"
+  - path: "tests/launch/test_hot_reload.py"
+  - path: "tests/launch/test_hot_reload_semantics.py"
+  - path: "tests/launch/test_hotkey_lock_guard.py"
+  - path: "tests/launch/test_hotkey_panel.py"
+  - path: "tests/launch/test_injection_switches.py"
+  - path: "tests/launch/test_injector_backup_externalized.py"
+  - path: "tests/launch/test_injecttrace.py"
+  - path: "tests/launch/test_launch_dedup.py"
+  - path: "tests/launch/test_launch_missing_modules.py"
+  - path: "tests/launch/test_launch_pure_helpers.py"
+  - path: "tests/launch/test_launch_stability_guards.py"
+  - path: "tests/launch/test_launch_stage_progress.py"
+  - path: "tests/launch/test_launcher_api.py"
+  - path: "tests/launch/test_locked_hotkey.py"
+  - path: "tests/launch/test_minimal_injection.py"
+  - path: "tests/launch/test_overlay_api.py"
+  - path: "tests/launch/test_overlay_gate.py"
+  - path: "tests/launch/test_overlay_host.py"
+  - path: "tests/launch/test_overlay_html_path.py"
+  - path: "tests/launch/test_overlay_window_move.py"
+  - path: "tests/launch/test_panel_model.py"
+  - path: "tests/launch/test_startup_no_network.py"
 apis: []
 deps:
   - kind: reference
-    to: modecontroller.backend.config.model
+    to: modecontroller.backend.launch
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.api.store
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.deps
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.update
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.api.mods
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.settings
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
     to: modecontroller.backend.api.launch
     label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.risk
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.inject-guard
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.plugins
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.archive-import
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.data.hotkey-hints
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.api.logs
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.state
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.config.detect
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.api.maintenance
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.api.download
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.controller
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.game.panel
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.actions
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.selfcheck.runtime
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.launch.fs
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.selfcheck.core
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.selfcheck.dlss5
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.launch.sequence
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.launch.importers
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.data.ini-lint
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.user-vars
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.library.scan
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.launch.dlss5-targets
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: call
-    to: modecontroller.backend.observe.startup-trace
-    label: {zh: "测试覆盖", en: "Covered by tests"}
-  - kind: reference
-    to: modecontroller.backend.selfcheck.mods
-    label: {zh: "导入并使用", en: "Imports and uses"}
 ---
