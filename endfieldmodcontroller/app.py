@@ -805,6 +805,10 @@ def main(argv: list[str] | None = None) -> int:
 
         running_since = 0.0
         gate_reason = ""            # 上一次的门禁理由（只在变化时写日志，避免每 2 秒刷一条）
+        # ★ 2026-12-06：门禁的两条证据都改成「**本次启动期间见过就算**」——
+        #   XXMI 拉起游戏后会自己退出；注入也在游戏早期的才能顺利采到模块。
+        xxmi_seen = False
+        injected_seen = False
         last_gate_check = 0.0       # 门禁节流：枚举模块 + tasklist 不该每 2 秒都做一次
         gate_interval = 5.0
         while not overlay_stop.is_set():
@@ -823,22 +827,36 @@ def main(argv: list[str] | None = None) -> int:
             elif not running:
                 running_since = 0.0
                 gate_reason = ""
+                xxmi_seen = False
+                injected_seen = False
+                try:
+                    from . import watchsample as _watchsample
+
+                    _watchsample.forget_process()   # pid 会复用，游戏退出就清证据
+                except Exception:  # noqa: BLE001
+                    pass
             ready = running and _ovh.overlay_ready(running_since, now)
             if ready and overlay_state["window"] is None and not overlay_state["failed"]:
                 if (now - last_gate_check) >= gate_interval:
                     last_gate_check = now
-                    injected = any(_ovh.injected_in_process(pid) for pid in pids)
-                    try:
-                        xxmi_running = bool(_gate_launcher.xxmi_process_running(api.config))
-                    except Exception:  # noqa: BLE001
-                        xxmi_running = False
+                    if any(_ovh.injected_in_process(pid) for pid in pids):
+                        injected_seen = True
+                    if not xxmi_seen:
+                        # 先看「这一趟拉起过 XXMI」的记录；再兜底轮询进程（XXMI 可能还没退出）。
+                        if float(getattr(api, "_xxmi_launched_at", 0.0) or 0.0) > 0.0:
+                            xxmi_seen = True
+                        else:
+                            try:
+                                xxmi_seen = bool(_gate_launcher.xxmi_process_running(api.config))
+                            except Exception:  # noqa: BLE001
+                                xxmi_seen = False
                     decision = _ovh.evaluate_overlay_gate(
                         running=running,
                         running_since=running_since,
                         now=now,
                         launch_intent_at=float(getattr(api, "_launch_intent_at", 0.0) or 0.0),
-                        xxmi_running=xxmi_running,
-                        injected=injected,
+                        xxmi_seen=xxmi_seen,
+                        injected=injected_seen,
                     )
                     reason = str(decision.get("reason") or "")
                     if decision.get("show"):

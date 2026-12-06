@@ -11,13 +11,13 @@ description:
   en: >
       Build the single-file exe with PyInstaller: the exact flag set (one-file, windowed, bundled web assets, admin manifest, bundled webview/clr/cryptography) that the shipped binary has to be built with.
       
-revision: 11ead98bc82c57a035d6048d8af846558b769746
-updated_at: "2026-12-05T10:42:29.935Z"
-fingerprint: ab9958e67718b1fd030f56df48f232be692ee4832f926d68f259c82dbe85773e
+revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
+updated_at: "2026-12-06T02:04:58.177Z"
+fingerprint: c5030c5b36001661dc1990abbdae934439a60905ee2b19aef186a122365bd951
 source:
   - path: "scripts/build_exe.py"
     line: 2
-    end_line: 1570
+    end_line: 1580
 apis:
   - protocol: rpc
     path: "scripts.build_exe"

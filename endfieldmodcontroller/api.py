@@ -172,6 +172,9 @@ class EndfieldModControllerApi:
         #   这里记「最后一次从管理器下发启动」的 monotonic 时刻；面板监督线程用它判
         #   「这次游戏是不是我们拉起来的」。0 = 本次会话还没启动过。
         self._launch_intent_at: float = 0.0
+        # 这一趟启动**真的拉起过 XXMI** 的时刻（2026-12-06 用户指出：「xxmi 会在启动后关掉」，
+        # 所以统一面板不能用"当前 XXMI 进程还在不在"判断 —— 那是启动完成后必然为假的判据）。
+        self._xxmi_launched_at: float = 0.0
         # ★ 预热线程与首屏 `get_state()` 会**同时**想要这份扫描结果（2026-10-07）⇒ 加一把锁：
         #   没有它，两边各扫一遍（首屏那遍等于白等），有它则后来者等先来的那次结果。
         self._mods_lock = threading.RLock()
@@ -3256,7 +3259,10 @@ class EndfieldModControllerApi:
         try:
             # 面板门禁的起点：**真正下发**才记（preview/dry_run 不算「启动过」）。
             self._launch_intent_at = time.monotonic()
-            return launcher.launch(self.config, dry_run=False, start_game=start_game)
+            result = launcher.launch(self.config, dry_run=False, start_game=start_game)
+            # XXMI 拉起游戏后会自己退出 —— 这里把「这一趟拉过它」记下来，供面板门禁使用。
+            self._xxmi_launched_at = time.monotonic()
+            return result
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"launch failed: {exc}")
             raise
@@ -3273,7 +3279,9 @@ class EndfieldModControllerApi:
                     "message": "启动流程正在进行中（已忽略这次重复请求）"}
         try:
             self._launch_intent_at = time.monotonic()
-            return launcher.launch(self.config, dry_run=False, start_game=True)
+            result = launcher.launch(self.config, dry_run=False, start_game=True)
+            self._xxmi_launched_at = time.monotonic()
+            return result
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"launch_game failed: {exc}")
             raise

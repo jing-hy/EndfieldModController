@@ -11,8 +11,8 @@ description:
   en: >
       The pytest shell for the injection link: runs `scripts.test-addon-hook` and asserts the output says "0 failures"; it **skips when no compiler is present** (a machine without MSVC must not turn the whole suite red). If this link breaks — e.g. a Windows version changes the import-table shape, or `press` starts setting the low bit every frame — this test goes red.
       
-revision: 11ead98bc82c57a035d6048d8af846558b769746
-updated_at: "2026-12-05T10:42:29.943Z"
+revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
+updated_at: "2026-12-06T02:04:58.183Z"
 fingerprint: 2960266cb74ae4e94505324f8a19eca5379748645cafd8636da532d7ae1a3b76
 source:
   - path: "tests/test_addon_hook.py"

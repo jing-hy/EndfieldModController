@@ -499,12 +499,15 @@ class AppConfig:
     # 启动前自动补齐 Poser 的注入（d3dcompiler_47 proxy + plugin\poser.dll）。
     # 默认 True —— 与 DLSS5 / EFMI / 乳摇三个组件一致：装不上就报可读原因，不静默。
     poser_injection: bool = True
-    # Poser 的 loader 是否**也**铺 `vulkan-1.dll` proxy（2026-12-03 用户拍板：「做成开关，默认不铺」）。
+    # 控制器**自己补 loader** 时是否也铺 `vulkan-1.dll` proxy（2026-12-03 用户拍板：「做成开关，默认不铺」）。
     # 为什么默认关：2026-12-03 重装实测（1671 文件 / 67.91 GB）游戏目录里**根本没有**
     #   `vulkan-1.dll`（旧版启动器/更新包才放它）——铺进去等于凭空给游戏目录添加一个系统模块，
     #   而且 `game_original` 基线里没有它的原版可还原（想撤只能直接删）。
-    # 什么时候要开：游戏走 **Vulkan** 后端时不会加载 `d3dcompiler_47.dll`，只有 vulkan-1 的
-    #   proxy 才能让 Poser / 乳摇生效 —— 那种场景由用户自己打开这个开关。
+    # ⚠️ 2026-12-06 更正（用户指出）：**这个开关只管 `poser.ensure_loader` 那一步**。
+    #   Poser 自己的安装向导 `tools/deploy.ps1` 把 `$loaderNames` 写死成
+    #   `d3dcompiler_47.dll` + `vulkan-1.dll`，每次 Install 都会铺 vulkan-1.dll（现场：
+    #   开关为 False、游戏目录里仍有 35,328 B 的 vulkan-1.dll，`plugin/poser-install.json`
+    #   也把它记成 owned file）—— 想真正不铺，只能在向导跑完后还原/移走。
     poser_loader_vulkan: bool = False
     # EndfieldJiggle（触摸形变 Mod）组件目录：默认 <主路径>/runtime/jiggle_efmi，
     # 里面放上游安装包原文（_pack）、本地载荷（_payload）、停用副本（_parked）与 version.txt。

@@ -697,6 +697,41 @@ def check_component_version_table(args: list[str]) -> None:
     return True
 
 
+def check_official_candidate_list(args: list[str]) -> bool:
+    """发版前核对「官方候选文件清单」是否仍与官方 CDN 一致（用户 2026-12-06 要求）。
+
+    用户原话：「这个清单要像版本表一样在发布前联网校验一次」。
+
+    为什么要查：endfieldmodcontroller/game_original.py 的 CANDIDATE_FILES 决定
+    净化 / 官方文件修复**认哪些位置是原版**（例如 CefView/d3dcompiler_47.dll）。
+    运行时只读随包快照 endfieldmodcontroller/official_candidates.json（不联网），
+    **发版是它唯一的刷新时机**；清单过期会让一键启动"移走官方原版 → 从官方补回 →
+    再移走"死循环（2026-12-06 实测），或者该补的文件永远补不回来。
+
+    **联网**（几秒）。有差异就**中止构建**；断网/限流查不到时不算过期、不阻断
+    （脚本本身不误报）。
+    """
+    if "--skip-official-candidates-check" in args:
+        print("[官方候选清单] 已按 --skip-official-candidates-check 跳过核对", flush=True)
+        return True
+    print("[官方候选清单] 核对随包快照 vs 官方 CDN（联网）…", flush=True)
+    try:
+        result = subprocess.run(
+            [sys.executable, "scripts/check_official_candidates.py", "--strict"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[官方候选清单] 检查没跑起来（忽略，不阻断构建）: {exc}", flush=True)
+        return True
+    for line in (result.stdout or "").strip().splitlines():
+        print("  " + line, flush=True)
+    if result.returncode != 0:
+        print("[官方候选清单] ⚠ 清单与官方对不上 —— 跑 python scripts/check_official_candidates.py --update"
+              " 更新快照后重跑本脚本；**本轮构建已中止**。", flush=True)
+        return False
+    return True
+
+
 def main() -> int:
     _fix_console()
     args = sys.argv[1:]
@@ -721,6 +756,9 @@ def main() -> int:
     # 随包组件版本表核对（用户 2026-10-04：「每次 release 要检查内置的依赖版本表是否最新」）：
     # 联网比一遍上游最新版，**对不上就中止构建**（--skip-version-table-check 显式跳过）。
     if not check_component_version_table(args):
+        return 1
+    # 官方候选文件清单（用户 2026-12-06：「这个清单要像版本表一样在发布前联网校验一次」）。
+    if not check_official_candidate_list(args):
         return 1
 
     # [0] 先编译统一控制面板（ReShade addon）：它要随进 exe，构建晚于它就等于带了旧面板。

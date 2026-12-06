@@ -291,6 +291,12 @@
 | 700 ★★★ | 发 beta 之前核对两个构建记录 | `dist\build-info.json` 与 `dist\build-info-lite.json` 的 `version` **都是本次版本**；`python scripts\upload_release_assets.py --dry-run` 列出的附件里有两版 exe。若 Lite 还是旧版本，会打 `!! EndfieldModController-Lite.exe 是 <旧版本> 的旧产物 —— 不上传` |
 | 701 ★★ | 用打包版 exe、且**不是**管理员身份启动，点「一键启动」触发 740 | 提示写「请关闭本控制器，**右键 EndfieldModController.exe 选「以管理员身份运行」**后重试」，不再提 `run.vbs` / `run.bat`（源码运行才那样说） |
 
+| 702 ★★★ | 承接 699：已有可信基线、游戏目录里 `CefView\d3dcompiler_47.dll` 与 `CefView\vulkan-1.dll` 都是官方文件（官方 CDN 大小 4,916,728 / 972,776 B），点「一键启动」 | 净化**不再移走**这两份（按随包官方候选快照比对大小），日志不再出现「官方核查：需要补 2 个」→「已从官方补回」→「BLOCK 缺少系统模块」的循环；根目录 `vulkan-1.dll` 若本来就是第三方 proxy，仍会被移走，但**不报**「缺系统模块」、不中止启动 |
+| 703 ★★ | 改过 `game_original.CANDIDATE_FILES` 之后跑 `python scripts\check_official_candidates.py --strict` | 与 `endfieldmodcontroller\official_candidates.json` 不一致时列出差异并退出码 1（提示 `--update` 刷新）；发版流程 `build_release.py` 也会跑这道闸，被拦就更新快照后重跑 |
+| 704 ★★★ | 从管理器点「一键启动」，XXMI 拉起游戏后**自己退出**（任务管理器里没有 XXMI Launcher 了），等游戏进主界面 | 统一面板仍会出现（日志：`管理器启动 + XXMI 已注入`）；不再出现「XXMI 没在运行，注入不可能生效」，也不再出现「进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）」这种误报（注入证据只要本次启动期间见过一次就算） |
+| 705 ★★★ | 乳摇开关开着、`secondary_motion_dll` 走注入库，一键启动进游戏 | 乳摇生效；`plugin\sbm_log.txt` 里是 `[PLUGIN] startup` 而不是 `FAIL: initial config invalid -> DISABLED_SAFE`；`sbm.dll` 在**游戏目录** `plugin\sbm.dll`（上游 `runtime_paths.h` 要求它在 `<游戏目录>\plugin\`，否则插件按"上溯两级"读错数据根）；配置在 `<游戏目录>\SecondaryMotion\runtime\config.json` 且 `enabled=true` |
+| 706 ★★ | 勾了壁纸类 Mod（Female Images）但画面没变 | 先看 `d3dx_user.ini` 里 `$femaleimages\female_images_enabled`：是 `0` 就是**游戏内开关关着**（F23 切换壁纸；按一下即可，不是管理器 bug） |
+| 707 ★★★ | 启动页点「启动插件界面（乳摇管理器）」 | 管理器**直接打开**（标题 `ShakingBreast Manager`），不再弹 `Select the game folder (...)`；即使刚做完启动前净化（游戏目录 `SecondaryMotion\` 被搬走）也一样——打开前会先把 `data/`、`presets/`、`runtime/config.json` 补齐（上游判据：`game_data_dir` 下要有 `data` 子目录） |
 **已知限制（如实说明，不是 bug）**：
 - 独占全屏下外部窗口不可见；
 - 每次切换都伴随一次配置重载（0.5~2 秒停顿），做不到 addon 那种"微秒级"；

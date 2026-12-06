@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "official_version": "1.7.2",
+  "game_files_md5": "accfe4e3b6af7344fc43b799fe2640bf",
+  "generated_at": 1796519315,
+  "source": "official_api",
+  "note": "由 scripts/check_official_candidates.py --update 生成；发版前 --strict 会重新联网核对。",
+  "files": [
+    {
+      "relative": "d3dcompiler_47.dll",
+      "exists": true,
+      "size": 4524496
+    },
+    {
+      "relative": "nvngx_deepdvc.dll",
+      "exists": true,
+      "size": 3144304
+    },
+    {
+      "relative": "nvngx_dlss.dll",
+      "exists": true,
+      "size": 54779504
+    },
+    {
+      "relative": "nvngx_dlssd.dll",
+      "exists": true,
+      "size": 28596848
+    },
+    {
+      "relative": "nvngx_dlssg.dll",
+      "exists": true,
+      "size": 7518320
+    },
+    {
+      "relative": "sl.common.dll",
+      "exists": true,
+      "size": 674432
+    },
+    {
+      "relative": "sl.deepdvc.dll",
+      "exists": true,
+      "size": 190592
+    },
+    {
+      "relative": "sl.dlss.dll",
+      "exists": true,
+      "size": 240256
+    },
+    {
+      "relative": "sl.dlss_d.dll",
+      "exists": true,
+      "size": 254080
+    },
+    {
+      "relative": "sl.dlss_g.dll",
+      "exists": true,
+      "size": 459392
+    },
+    {
+      "relative": "sl.interposer.dll",
+      "exists": true,
+      "size": 569472
+    },
+    {
+      "relative": "sl.pcl.dll",
+      "exists": true,
+      "size": 176256
+    },
+    {
+      "relative": "sl.reflex.dll",
+      "exists": true,
+      "size": 198784
+    },
+    {
+      "relative": "vulkan-1.dll",
+      "exists": false,
+      "size": 0
+    },
+    {
+      "relative": "CefView/d3dcompiler_47.dll",
+      "exists": true,
+      "size": 4916728
+    },
+    {
+      "relative": "CefView/vulkan-1.dll",
+      "exists": true,
+      "size": 972776
+    }
+  ]
+}

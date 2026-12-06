@@ -11,19 +11,19 @@ description:
   en: >
       The dependency page's backend: status report, batch install/update with progress polling, per-component versions, and the specialised installers for the DLSS5 runtime and the feeder add-on.
       
-revision: 11ead98bc82c57a035d6048d8af846558b769746
-updated_at: "2026-12-05T10:42:29.895Z"
-fingerprint: a26a8ed26f84664a454deeeab9b91d86ed0905c5e7690a40a694aeaf5e416dc9
+revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
+updated_at: "2026-12-06T02:04:58.106Z"
+fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3706
-    end_line: 11275
+    line: 3714
+    end_line: 11291
   - path: "endfieldmodcontroller/api.py"
-    line: 3890
-    end_line: 15145
+    line: 3898
+    end_line: 15161
   - path: "endfieldmodcontroller/api.py"
-    line: 11355
-    end_line: 20138
+    line: 11363
+    end_line: 20154
 apis:
   - protocol: rpc
     path: "dependency_status"

@@ -37,6 +37,11 @@ def test_packaged_data_drops_avatars_and_dlss5() -> None:
     # 角色**名表**仍要随包：离线也得认得出角色
     assert "endfieldmodcontroller/characters.json" in full
     assert "endfieldmodcontroller/characters.json" in lite
+    # ★ 2026-12-06：官方候选清单快照必须随包 —— 净化据它判断「CefView 下那份是不是
+    #   官方原版」。少一个 .json 就打回"只按本地基线"的判定，一键启动会反复补文件。
+    assert "endfieldmodcontroller/official_candidates.json" in full
+    assert "endfieldmodcontroller/official_candidates.json" in lite
+    assert (ROOT / "endfieldmodcontroller" / "official_candidates.json").is_file()
     # 自研面板只有完整版带
     assert "assets/addon/endfieldmodcontroller.addon64" in full
     assert "assets/addon/endfieldmodcontroller.addon64" not in lite

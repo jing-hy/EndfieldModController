@@ -210,14 +210,16 @@ def status(config: AppConfig) -> dict[str, Any]:
     plugin = game / "plugin" / PLUGIN_NAME
     result["plugin_exists"] = plugin.is_file()
 
-    data_dir = game / "SecondaryMotion"
-    # 插件是在**游戏目录**里读自己的配置的。少了 data\characters.default.json 它会直接
+    # ★ 2026-12-06：注入库模式下插件读的是 sbm.dll 上一级那个数据根（见 _plugin_data_root），
+    #   判据必须跟着它走，否则"数据未就绪/未注入"永远报错。
+    data_dir = _plugin_data_root(config, game) / "SecondaryMotion"
+    # 插件是在**数据根**里读自己的配置的。少了 data\characters.default.json 它会直接
     # `FAIL: initial config invalid -> DISABLED_SAFE` 自我禁用 —— 表现就是"管理器显示
     # 游戏未启动、游戏里也没效果"，而 proxy 与 plugin\sbm.dll 其实都装好了
     # （2026-09-27 实测踩到：只装那两个文件是不够的）。
     result["data_ready"] = (data_dir / "data" / "characters.default.json").is_file()
 
-    data_dir = game / "SecondaryMotion"
+    data_dir = _plugin_data_root(config, game) / "SecondaryMotion"
     status_file = data_dir / "runtime" / "runtime_status.json"
     if status_file.is_file():
         try:
@@ -352,19 +354,94 @@ def _extra_library_target(config: AppConfig) -> Path | None:
 
     这是"切割"的唯一开关（见 `config.secondary_motion_dll`）：只回答"往哪放"，
     不判断文件在不在 —— 文件由 :func:`ensure_extra_library_dll` 负责部署。
+
+    ★ 2026-12-06（上游源码核对）：目标是**固定**在 `<游戏目录>/plugin/sbm.dll`。
+    上游 `src/runtime/runtime_paths.h` 的 `RuntimePathsInit()` 把数据根写死成
+    "sbm.dll 自身路径**上溯两级** + `SecondaryMotion`"（注释原文：
+    `<game root>/plugin/sbm.dll -> <game root>/SecondaryMotion/`）。
+    所以 DLL 一旦被铺到游戏目录之外（例如 `<数据根>/sbm/sbm.dll`），插件就会去读
+    `<数据根>/SecondaryMotion`，而管理器（settings.json）仍指向游戏目录 —— 两边
+    分叉，插件随即 `DISABLED_SAFE`。这里把旧路径统一迁回游戏目录；留空仍是 proxy 模式。
     """
     value = str(getattr(config, "secondary_motion_dll", "") or "").strip()
     if not value:
         return None
     try:
-        return config.resolve_path(value)
+        target = config.resolve_path(value)
     except Exception:  # noqa: BLE001
         return None
+    game = game_dir(config)
+    if game is None:
+        return target
+    required = game / "plugin" / PLUGIN_NAME
+    try:
+        if target.resolve() == required.resolve():
+            return target
+    except OSError:
+        pass
+    return required
 
+
+def _plugin_data_root(config: AppConfig, game: Path) -> Path:
+    """插件（`sbm.dll`）**自己去读**的那个数据根（`<root>/SecondaryMotion` 的 `<root>`）。
+
+    ★ 2026-12-06 现场（`plugin/sbm_log.txt`）：注入库模式下 sbm 用**自身 DLL 路径的上一级**
+    当数据根 —— `D:/zmdmod/modtest/sbm/sbm.dll` ⇒ 它去找
+    `D:/zmdmod/modtest/SecondaryMotion/runtime/config.json`；而本模块一直把数据写到
+    **游戏目录**的 `SecondaryMotion/` ⇒ sbm 读不到配置，一启动就
+    `FAIL: initial config invalid -> DISABLED_SAFE`（用户看到的就是「乳摇没生效」）。
+
+    proxy 模式（`secondary_motion_dll` 留空）下 sbm 在 `<game>/plugin/sbm.dll`，
+    上一级正好是游戏目录 ⇒ 数据根不变。
+    """
+    target = _extra_library_target(config)
+    if target is not None:
+        return target.parent.parent
+    return game
+
+
+def _sync_manager_data(config: AppConfig, game: Path, data_root: Path,
+                       log: Callable[[str], None] | None = None) -> list[str]:
+    """把**管理器那份**（游戏目录 `SecondaryMotion/`）里更重要的用户数据同步到插件数据根。
+
+    为什么需要：注入库模式下插件读的是 `data_root`，而用户在「乳摇管理器」里调参改的是
+    游戏目录那份（管理器的 `game_data_dir` 指向游戏目录）。不同步 = 用户怎么调都不生效。
+    只复制**目标缺失或源更新**的文件，绝不反向覆盖（插件运行时会写 runtime_status.json，
+    那是它自己的状态，不该倒灌回管理器）。
+    """
+    from_game = game / "SecondaryMotion"
+    to_root = data_root / "SecondaryMotion"
+    if from_game.resolve() == to_root.resolve() or not from_game.is_dir():
+        return []
+    preset = "Default"
+    cfg_file = from_game / "runtime" / "config.json"
+    if cfg_file.is_file():
+        try:
+            payload = json.loads(cfg_file.read_text(encoding="utf-8-sig"))
+            preset = str((payload or {}).get("active_preset") or preset)
+        except (OSError, ValueError):
+            pass
+    relatives = ["data/characters.default.json", "runtime/config.json",
+                 f"presets/{preset}.json"]
+    synced: list[str] = []
+    for relative in relatives:
+        src = from_game / relative.replace("/", os.sep)
+        dst = to_root / relative.replace("/", os.sep)
+        try:
+            if not src.is_file():
+                continue
+            if dst.is_file() and dst.stat().st_mtime >= src.stat().st_mtime:
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            synced.append(relative)
+        except OSError as exc:
+            _log(log, f"WARN 同步乳摇数据 {relative} 失败: {exc}")
+    return synced
 
 def ensure_extra_library_dll(config: AppConfig,
                              log: Callable[[str], None] | None = None) -> dict[str, Any]:
-    """把 `sbm.dll` 部署到注入库那条路径（**不碰游戏目录**）。
+    """把 `sbm.dll` 部署到注入库那条路径（`<游戏目录>/plugin/sbm.dll`，见 `_extra_library_target`）。
 
     为什么必须单独一步：XXMI 的 `extra_libraries` 是按**绝对路径**列 DLL 的，而
     `launcher.ensure_injections` 写这份列表**早于** `initialize.ensure_all` ——
@@ -390,7 +467,7 @@ def ensure_extra_library_dll(config: AppConfig,
         message = f"部署 sbm.dll 到 {target} 失败: {exc}"
         _log(log, "WARN " + message)
         return {"ok": False, "changed": False, "path": str(target), "message": message}
-    message = f"乳摇改为经注入库加载：{target}"
+    message = f"乳摇改为经注入库加载：{target}（上游要求 sbm.dll 位于游戏目录 plugin/，数据根随之为游戏目录）"
     _log(log, message)
     return {"ok": True, "changed": True, "path": str(target), "message": message}
 
@@ -525,7 +602,13 @@ def ensure_injection(config: AppConfig, log: Callable[[str], None] | None = None
 
     # 插件的数据目录也必须保证在位，否则插件启动即自我禁用（见 status() 的注释）。
     # 只补"缺失的关键文件"，不覆盖用户已有的 presets / 调参结果。
-    data_dir = game / "SecondaryMotion"
+    # ★ 2026-12-06：注入库模式下插件读的是 sbm.dll 上一级的数据根，不是游戏目录 ——
+    #   先把管理器（游戏目录）那份更新的用户数据同步过去，再把插件要的文件补齐。
+    data_root = _plugin_data_root(config, game)
+    if extra_target is not None:
+        for relative in _sync_manager_data(config, game, data_root, log=log):
+            actions.append(f"同步乳摇用户数据 → 插件数据根: {relative}")
+    data_dir = data_root / "SecondaryMotion"
     default_chars = data_dir / "data" / "characters.default.json"
     if not default_chars.is_file():
         source_default = _pick(candidates, "data", "characters.default.json")
@@ -778,10 +861,21 @@ def ensure_manager_settings(config: AppConfig) -> dict[str, Any]:
 
 
 def launch_manager(config: AppConfig) -> dict[str, Any]:
-    """启动它原生的 Manager.exe（保持工具自身界面不变）。"""
+    """启动它原生的 Manager.exe（保持工具自身界面不变）。
+
+    ★ 2026-12-06（上游源码核对）：管理器只有在 `settings.game_data_dir` **下面存在 `data`
+    子目录**时才不弹「选择游戏目录」——`Manager/App.xaml.cs` 的首次运行判据是
+    `Directory.Exists(Path.Combine(GameDataDir, "data"))`。而启动前净化会把游戏目录的
+    `SecondaryMotion/` 整个搬走（`PLUGIN_DATA_DIRS`），用户在启动页点「启动插件界面」
+    就会被要求重新选目录。所以打开管理器前先把插件数据补齐（幂等、不联网）。
+    """
     exe = config.secondary_motion_exe
     if exe is None or not exe.is_file():
         return {"ok": False, "message": "未找到 SecondaryMotion.Manager.exe —— 去依赖页装一下乳摇工具（默认装到 <主路径>/runtime/secondary_motion）"}
+    try:
+        ensure_injection(config)
+    except Exception:  # noqa: BLE001 —— 补不齐也照样让用户打开管理器
+        pass
     creationflags = 0
     if os.name == "nt":
         creationflags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)

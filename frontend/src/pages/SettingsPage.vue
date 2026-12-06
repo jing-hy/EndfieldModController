@@ -1278,14 +1278,17 @@ useLogAutoScroll(probeBox, () => probeText);
         </div>
         <div class="text-xs mt-1" style="color: var(--text-muted)">{{ gameOriginalLine }}</div>
         <!-- 2026-12-03 用户拍板：Poser 的 vulkan-1 loader 做开关、默认不铺（放设置页，不放启动页）。
-             新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线没有它的原版。 -->
+             新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线没有它的原版。
+             ⚠️ 2026-12-06 更正（用户指出）：这个开关只管**控制器自己补 loader** 那一步；
+             Poser 自己的安装向导 tools/deploy.ps1 把 loaderNames 写死成
+             d3dcompiler_47.dll + vulkan-1.dll，每次 Install 都铺 —— 开关拦不住，文案必须如实说。 -->
         <label class="flex items-center gap-2 mt-3 text-sm cursor-pointer">
           <input type="checkbox" :checked="!!settings.poser_loader_vulkan"
                  @change="saveSetting('poser_loader_vulkan', $event.target.checked)" />
-          <span>{{ t("Poser 也铺 Vulkan loader（vulkan-1.dll）") }}</span>
+          <span>{{ t("控制器补齐 loader 时也铺 vulkan-1.dll") }}</span>
         </label>
         <div class="text-xs mt-1" style="color: var(--text-muted)">
-          {{ t("默认关：新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块、且基线里没有它的原版；只有游戏走 Vulkan 后端、又需要 Poser / 乳摇生效时才打开。") }}
+          {{ t("默认关：新装游戏目录本来没有 vulkan-1.dll，铺它等于凭空添加系统模块。它只影响控制器自己补 loader 的那一步 —— Poser 自己的安装向导每次安装都会铺 d3dcompiler_47.dll 与 vulkan-1.dll（上游 tools/deploy.ps1 写死），这个开关拦不住；要彻底不铺只能在向导跑完后把 vulkan-1.dll 还原或移走。") }}
         </div>
         <div class="text-xs mt-2" style="color: var(--text-muted)">
           {{ t("「还原游戏本体」先移走非原版文件，再与官方比大小，不一致的去下载页补回；不动你的 Mod 库；") }}

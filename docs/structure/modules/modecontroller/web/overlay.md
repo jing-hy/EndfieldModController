@@ -11,9 +11,9 @@ description:
   en: >
       The in-game overlay frontend: its own single-file build plus dedicated styles. The page background lives in the non-scoped base.css (tokens.css paints an opaque body that would square off the corners); the whole panel drags except the .ov-body scroller and buttons. Mod groups with one row per action; unsupported actions grey out with a reason; failures stay inside the panel.
       
-revision: 11ead98bc82c57a035d6048d8af846558b769746
-updated_at: "2026-12-05T10:42:29.959Z"
-fingerprint: 6bf26c0e1bd6246690b120f44199bb19f65ed9db906612d40dc0e03f22287f00
+revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
+updated_at: "2026-12-06T02:04:58.204Z"
+fingerprint: ef0756390964b90ed07f130fad090b46b83b8124fcc183d7c2263402f1825377
 source:
   - path: "frontend/overlay.html"
     line: 1
@@ -32,7 +32,7 @@ source:
     end_line: 40
   - path: "frontend/src/overlay/OverlayApp.vue"
     line: 1
-    end_line: 366
+    end_line: 384
   - path: "frontend/src/overlay/overlay.css"
     line: 1
     end_line: 566

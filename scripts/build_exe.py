@@ -108,6 +108,11 @@ ADD_DATA = [
     # ⚠️ **随包组件版本表**（2026-10-03 用户要求）：给"一键启动前的更新检查"用，
     # 读它是纯本地操作（微秒级），不像以前那样同步联网查 GitHub（实测 6.1 秒）。
     ("endfieldmodcontroller/component_versions.json", "endfieldmodcontroller"),
+    # ★ 2026-12-06：**随包官方候选清单快照**。净化据此判断「CefView 下那份是不是官方
+    #   原版」（官方说存在且大小一致就不动），少了它净化就退回"只按本地基线"的判定，
+    #   一键启动又会出现「移走官方原版 → 补回 → 再移走」的循环。
+    #   刷新与发版前校验见 scripts/check_official_candidates.py。
+    ("endfieldmodcontroller/official_candidates.json", "endfieldmodcontroller"),
     ("assets/addon/endfieldmodcontroller.addon64", "assets/addon"),
 ]
 

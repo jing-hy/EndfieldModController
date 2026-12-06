@@ -401,7 +401,7 @@ def evaluate_overlay_gate(
     running_since: float,
     now: float,
     launch_intent_at: float,
-    xxmi_running: bool,
+    xxmi_seen: bool,
     injected: bool,
     delay: float = OVERLAY_READY_DELAY,
 ) -> dict[str, Any]:
@@ -409,7 +409,9 @@ def evaluate_overlay_gate(
     「现在 emc 只要启动后看到有终末地，也不管有没有注入 xxmi、是不是 emc 启动的，就直接开统一管理器」）。
 
     三个条件必须同时成立才建窗：
-      * 这一趟是**从管理器启动的**：点过一键启动、游戏在它之后才出现、XXMI 还在跑；
+      * 这一趟是**从管理器启动的**：点过一键启动、游戏在它之后才出现、
+        **启动时确实拉起过 XXMI**（2026-12-06：XXMI 拉起游戏后会自己退出，所以判据是
+        "本次启动期间见过它"，不是"此刻它还在跑" —— 后者会让面板永远不出现）；
       * XXMI/EFMI **真的注进了进程**（有非系统目录的 d3d11.dll）—— 没注入时面板切档、发 F10 都是空转；
       * 游戏已经稳定运行够久（沿用 OVERLAY_READY_DELAY，上轮「出现太早」的结论）。
     返回 {"show": bool, "reason": str}；reason 是人话，调用方按变化去重后写日志。
@@ -424,8 +426,8 @@ def evaluate_overlay_gate(
         return {"show": False, "reason": "这次不是从管理器启动的游戏（没有一键启动记录）"}
     if running_since < launch_intent_at - 1.0:
         return {"show": False, "reason": "游戏在点「一键启动」之前就已经在跑了"}
-    if not xxmi_running:
-        return {"show": False, "reason": "XXMI 没在运行，注入不可能生效"}
+    if not xxmi_seen:
+        return {"show": False, "reason": "本次启动没有拉起过 XXMI（不是从管理器启动的）"}
     if not injected:
         return {"show": False, "reason": "进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）"}
     return {"show": True, "reason": "管理器启动 + XXMI 已注入"}
@@ -442,6 +444,11 @@ def injected_in_process(pid: int) -> bool:
     try:
         from . import watchsample
 
+        # ★ 2026-12-06：**先看「以前成功看到过」的证据**。现场（09:18:21 注入时间线成功、
+        #   09:18:33 门禁采样却拿到空列表）：游戏加载反作弊之后 OpenProcess 拿不到模块，
+        #   单次采样失败不代表没注入 —— 而模块一旦加载就不会卸载，见过一次就够。
+        if watchsample.loader_seen(int(pid)):
+            return True
         entry = watchsample.sample(int(pid))
     except Exception:  # noqa: BLE001
         return False
@@ -589,6 +596,7 @@ class OverlayHost:
         hotkey: str = DEFAULT_HOTKEY,
         log: Callable[[str], None] | None = None,
         on_moved: Callable[[int, int], None] | None = None,
+        on_shown: Callable[[], Any] | None = None,
         alpha: float | None = None,
         scale: float = 1.0,
     ) -> None:
@@ -606,6 +614,9 @@ class OverlayHost:
         self._fixed: tuple[int, int] | None = None
         self._dragging = False
         self._on_moved = on_moved
+        # ★ 2026-12-06 用户要求：「每次开面板的时候就记录一次」—— 每次 show() 都回调
+        #   一次（补记动作当前档位 + 推进 open_seq 让前端重读），不是只在建窗时记。
+        self._on_shown = on_shown
         # 整窗透明度：深色主题用默认档，浅色主题由调用方传更实的一档（见 _PANEL_ALPHA_LIGHT）
         self._alpha = _PANEL_ALPHA if alpha is None else max(0.5, min(1.0, float(alpha)))
         # 用户可调的面板缩放（config.panel_scale）；实际显示还要再乘显示器的 DPI 比例
@@ -725,6 +736,12 @@ class OverlayHost:
         apply_round_region(self._hwnd)
         lib.ShowWindow(self._hwnd, SW_SHOWNOACTIVATE)
         self._visible = True
+        # 每次呼出都回调一次（记录当前档位 + 让前端重读），失败不能挡显示。
+        if self._on_shown is not None:
+            try:
+                self._on_shown()
+            except Exception as exc:  # noqa: BLE001
+                self._log(f"面板打开回调失败（忽略）：{exc}")
         # 首次显示兜底：pywebview 的 Form.Show 会把窗口激活成前台，这里立刻还回去。
         if not self._restored_once:
             self._restored_once = True

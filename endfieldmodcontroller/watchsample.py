@@ -198,6 +198,35 @@ def _thread_count(pid: int) -> int:
         _kernel32.CloseHandle(snapshot)
 
 
+#: 已经**亲眼见过**注入 loader 的进程（pid → 首次看到的时间）。
+#: 为什么要它（2026-12-06 现场）：游戏刚起来时能枚举到模块（09:18:21 的注入时间线里
+#: `expect_missing` 为空），几十秒后同一次采样却只拿到空列表 —— 单次采样失败被当成
+#: 「没注入」，统一面板因此没弹。模块一旦加载就不会被卸载，所以**见过一次就够**。
+_LOADER_SEEN: dict[int, float] = {}
+
+
+def remember_loader(pid: int, modules: list[str]) -> bool:
+    """这批模块里有非系统的 `d3d11.dll`（EFMI/3DMigoto loader）就记住这个 pid。"""
+    if not pid:
+        return False
+    seen = any(os.path.basename(str(path)).lower() == "d3d11.dll" for path in modules)
+    if seen:
+        _LOADER_SEEN[int(pid)] = time.time()
+    return seen
+
+
+def loader_seen(pid: int) -> bool:
+    """之前有没有**成功**看过这个进程里加载了 loader（与本次采样是否成功无关）。"""
+    return bool(pid) and int(pid) in _LOADER_SEEN
+
+
+def forget_process(pid: int | None = None) -> None:
+    """游戏退出后清掉证据（pid 会被复用，不能留着）。不传 pid 就全清。"""
+    if pid is None:
+        _LOADER_SEEN.clear()
+    else:
+        _LOADER_SEEN.pop(int(pid), None)
+
 def sample(pid: int, *, known_modules: set[str] | None = None,
            feed_log: Path | None = None, reshade_log: Path | None = None) -> dict[str, Any] | None:
     """采一次样。进程已退出/打不开时返回 None。"""
@@ -208,6 +237,8 @@ def sample(pid: int, *, known_modules: set[str] | None = None,
         # Toolhelp32 优先（实测在这台机器上比 psapi 稳），psapi 兜底
         all_paths = _module_paths_toolhelp(pid) or _module_paths(handle)
         third_party = sorted(p for p in all_paths if not _is_system_module(p.lower()))
+        # 记住「这个进程里确实加载过 loader」—— 后续采样失败不该推翻它。
+        remember_loader(int(pid), third_party)
         known = known_modules if known_modules is not None else set()
         new = [p for p in third_party if os.path.basename(p).lower() not in known]
 

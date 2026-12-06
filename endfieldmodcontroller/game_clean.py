@@ -149,7 +149,44 @@ def _looks_like_reshade_payload(path: Path) -> bool:
     return False
 
 
-def _matches_baseline(config: AppConfig, path: Path) -> bool:
+def _normalize_relative(relative: str) -> str:
+    """基线清单 / 备份清单里的相对路径统一成 / 分隔的小写形式（Windows 下比较用）。"""
+    return str(relative or "").replace("\\", "/").strip("/").lower()
+
+
+def _candidate_snapshot_entry(relative: str) -> dict[str, Any] | None:
+    """随包快照里这个位置在**官方 CDN 上**的结论（exists / size）；没有快照返回 None。
+
+    快照由 scripts/check_official_candidates.py 在发版前联网刷新，运行时只读、不联网。
+    """
+    try:
+        from . import game_original
+
+        return game_original.candidate_snapshot_entry(relative)
+    except Exception:  # noqa: BLE001 —— 快照坏了退回"只按基线"的判定
+        return None
+
+def _baseline_entry(config: AppConfig, relative: str) -> dict[str, Any] | None:
+    """基线里**这个相对路径**的条目（没有 = 基线没记录过它）。
+
+    ⚠️ 必须按**完整相对路径**比（2026-12-06 实测）：原来的 _matches_baseline 只比文件名，
+    于是 CefView/d3dcompiler_47.dll 永远匹配不到基线条目 ⇒ 官方原版每轮都被当第三方
+    移走，前端又自动从官方 CDN 补回 —— 一键启动陷入"移走 → 补回 → 再移走"的死循环。
+    """
+    try:
+        from . import game_original
+
+        manifest = game_original.read_manifest(config)
+        if not manifest:
+            return None
+        target = _normalize_relative(relative)
+        return next((item for item in manifest.get("files") or []
+                     if _normalize_relative(str(item.get("relative") or "")) == target), None)
+    except Exception:  # noqa: BLE001 —— 读不到基线就按"没记录"处理
+        return None
+
+
+def _matches_baseline(config: AppConfig, path: Path, relative: str) -> bool:
     """这个文件的内容是不是**基线里记的那份原版**？（sha256 一致才算）
 
     为什么需要它（2026-12-04 实测）：`is_third_party_proxy()` 里有一条判据是
@@ -159,19 +196,9 @@ def _matches_baseline(config: AppConfig, path: Path) -> bool:
     mtime、多出一份无意义备份，日志还写着"移走第三方注入"，把人往错方向带。
     基线是原版的单一真源：与它逐字节一致就不是第三方。
     """
-    try:
-        from . import game_original
-
-        manifest = game_original.read_manifest(config)
-        if not manifest:
-            return False
-        name = path.name.lower()
-        entry = next((item for item in manifest.get("files") or []
-                      if str(item.get("relative") or "").lower() == name), None)
-        recorded = str((entry or {}).get("sha256") or "")
-        return bool(recorded) and _sha256(path) == recorded
-    except Exception:  # noqa: BLE001 —— 读不到基线就按原逻辑走
-        return False
+    entry = _baseline_entry(config, relative)
+    recorded = str((entry or {}).get("sha256") or "")
+    return bool(recorded) and _sha256(path) == recorded
 
 
 #: 这几种「位置 + 名字」在**游戏原版本体**里本来就有（Unity 运行时 / CefView 自带）。
@@ -189,15 +216,6 @@ GAME_BUNDLED_SYSTEM_MODULES = (
 )
 _GAME_BUNDLED_LOWER = frozenset(item.lower() for item in GAME_BUNDLED_SYSTEM_MODULES)
 
-
-def _has_trusted_baseline(config: AppConfig) -> bool:
-    """有没有**可信的游戏原版基线**（逐文件 sha256 的本地 manifest）。"""
-    try:
-        from . import game_original
-
-        return bool(game_original.read_manifest(config))
-    except Exception:  # noqa: BLE001 —— 读不到就当没有
-        return False
 
 
 def _may_be_game_bundled(relative: str) -> bool:
@@ -266,18 +284,36 @@ def audit(config: AppConfig, *, log: Log = None) -> dict[str, Any]:
                 continue
             # ★ 2026-12-04：与基线逐字节一致 ⇒ 它就是游戏原版，**不是**第三方 proxy。
             #   （见 `_matches_baseline` 的说明：原来游戏原版会被"与 System32 不同"误判）
-            if _matches_baseline(config, path):
-                continue
             relative = _relative_label(game_dir, path)
-            # ★ 2026-12-05：没有可信基线时，游戏原版自带的位置**不许**仅凭"与 System32
-            #   不同"就移走（见 `GAME_BUNDLED_SYSTEM_MODULES` 的注释：实测把 4.5 MB
-            #   原版 d3dcompiler_47.dll 当第三方移走，之后每次启动都缺系统模块）。
-            #   带 sbm / poser / OptiScaler 标记的 origin 不是 "third-party"，照旧移走。
-            if (origin == "third-party" and _may_be_game_bundled(relative)
-                    and not _has_trusted_baseline(config)):
-                _log(log, f"{relative}: 与 System32 不同，但这是游戏原版自带的位置、又没有可信基线"
-                           " —— 不判定为第三方注入，保留")
-                continue
+            # ★ 2026-12-06：先看**随包官方快照**（不联网）：官方说有、且大小与官方一致
+            #   ⇒ 就是官方原版，别动。官方明确说没有 ⇒ 本地有就是第三方。
+            #   快照里没记录的位置才退回旧判定（本地基线 → 内容标记）。
+            snap = _candidate_snapshot_entry(relative)
+            if snap is not None and not snap.get("exists"):
+                pass  # 官方清单明确没有这个位置（根目录 vulkan-1.dll 就是这种）→ 往下移走
+            elif (snap is not None and origin == "third-party"
+                  and int(snap.get("size") or 0)):
+                try:
+                    same_size = path.stat().st_size == int(snap.get("size") or 0)
+                except OSError:
+                    same_size = False
+                if same_size:
+                    continue  # 与官方大小一致 ⇒ 官方原版（日志里不必刷一条"保留"）
+            else:
+                entry = _baseline_entry(config, relative)
+                if entry is not None:
+                    if _matches_baseline(config, path, relative):
+                        continue
+                    # 基线里记过这个位置、但内容对不上 ⇒ 真被顶替了，往下移走。
+                elif origin == "third-party" and _may_be_game_bundled(relative):
+                    # ★ 2026-12-06：**基线里没有这个位置**（不是"有基线"就够了）⇒ 无从证明
+                    #   它被顶替。用户拍板的口径是「与官方基线比较后不一致才动」：比不了就不动。
+                    #   现场：CefView 下两个官方原版文件从不在本地基线里，却每轮被判成第三方
+                    #   移走 → 前端自动从官方 CDN 补回 → 再移走，一键启动死循环。
+                    #   带 sbm / poser / OptiScaler / loader 标记的 origin 不是 "third-party"，照旧移走。
+                    _log(log, f"{relative}: 与 System32 不同，但基线里没有这个位置 —— "
+                               "无从证明它被顶替，按「不一致才动」保留")
+                    continue
             backup = path.with_name(name + ".bak")
             origin_label = {
                 "sbm": "乳摇 loader",
@@ -544,7 +580,7 @@ def _move_finding(finding: Finding, files_dir: Path, log: Log,
     return True
 
 
-def _restore_system_module(config: AppConfig, game_dir: Path, name: str,
+def _restore_system_module(config: AppConfig, game_dir: Path, relative: str,
                            log: Log) -> dict[str, Any] | None:
     """proxy 移走后，把**游戏原版**放回游戏目录（只认可信基线）。
     ★ 2026-12-02 改：旧实现是「有 `.bak` 就用 `.bak`，没有就从 System32 复制」。
@@ -555,13 +591,15 @@ def _restore_system_module(config: AppConfig, game_dir: Path, name: str,
     """
     try:
         from . import game_original
-        restored = game_original.restore_module(config, name, log=log)
+        # ★ 2026-12-06：传**完整相对路径**（CefView/x.dll 之类）。原来只传文件名，
+        #   restore_module 会按名字匹配到根目录那条、把文件放到错的位置。
+        restored = game_original.restore_module(config, relative, log=log)
     except Exception as exc:  # noqa: BLE001
         restored = {"ok": False, "message": f"读原版基线失败: {exc}"}
     if restored.get("ok"):
-        return {"name": name, "source": "baseline",
+        return {"name": relative, "source": "baseline",
                 "sha256": restored.get("sha256") or ""}
-    _log(log, f"⚠ {name}: 没有可信的游戏原版基线 —— **不补任何文件**"
+    _log(log, f"⚠ {relative}: 没有可信的游戏原版基线 —— **不补任何文件**"
               f"（System32 版不是游戏原版）。{restored.get("message") or ""}")
     return None
 
@@ -648,7 +686,7 @@ def quarantine_injector(
         _log(log, f"已备份并移走第三方 NGX 注入器文件: {relative}（{size:,} B）")
         # proxy 被移走后要把系统原版补回，否则游戏可能找不到这个模块
         if path.name.lower() in proxy_names and not dry_run:
-            module = _restore_system_module(config, game_dir, path.name, log)
+            module = _restore_system_module(config, game_dir, relative, log)
             if module:
                 restored.append(module)
 
@@ -781,30 +819,40 @@ def backup_and_clean(
             continue
         if finding.relative not in moved_relatives:
             continue
-        name = Path(finding.relative).name
-        if name.lower() in restored_names:
+        # ★ 2026-12-06：按**完整相对路径**还原。原来只传文件名 ⇒ CefView 下的文件会被
+        #   放回游戏根目录（位置错），而按名字找不到基线时又把它报成"缺系统模块"，
+        #   启动链据此中止 → 前端补回 → 又移走，一键启动卡死在循环里。
+        relative = finding.relative
+        if relative.lower() in restored_names:
             continue
-        restored_names.add(name.lower())
-        module = _restore_system_module(config, game_dir, name, log)
+        restored_names.add(relative.lower())
+        module = _restore_system_module(config, game_dir, relative, log)
         if module:
             restored_modules.append(module)
             if module.get("source") == "system32":
                 system_module_notes.append(
-                    f"{name}: 补回的是 System32 版本，不是游戏原版 —— 游戏目录里原本那份已经没有备份了。"
+                    f"{relative}: 补回的是 System32 版本，不是游戏原版 —— 游戏目录里原本那份已经没有备份了。"
                     f"请用官方启动器的「校验 / 修复游戏文件」把它换回来，否则游戏仍会在启动约 30 秒后"
                     f"以 STATUS_DLL_NOT_FOUND 退出。"
                 )
-        elif not dry_run:
+        elif not dry_run and (_baseline_entry(config, relative) is not None
+                              or _may_be_game_bundled(relative)):
             # 2026-10-01 修（⑤c）：proxy 已移走却补不回系统模块 → 游戏目录会缺
             # d3dcompiler_47/vulkan-1（游戏可能起不来），不能只写一行日志还报 ok=True。
             # 2026-12-02：没有可信基线 ⇒ **不补任何文件**（System32 版不是游戏原版）。
             # ⚠️ 这**不算净化失败**（ok 的语义是"这次搬移完成"），但必须让用户看见 ——
             #    记进 `errors` 会让「依赖清空 / 强力修复」整条流程中止，那是过度严格。
-            system_module_missing.append(name)
+            system_module_missing.append(relative)
             system_module_notes.append(
-                f"{name}: 已移走，但本地没有可信的原版副本可补 —— 游戏目录现在缺这个模块。"
+                f"{relative}: 已移走，但本地没有可信的原版副本可补 —— 游戏目录现在缺这个模块。"
                 f"打开设置页 →「获取官方基线」→ 点「还原游戏本体」，会把它从官方 CDN 补回来；"
                 f"也可以直接用官方启动器的「校验 / 修复游戏文件」。")
+        elif not dry_run:
+            # ★ 2026-12-06：这个位置原版本来就没有（基线没记录过、也不在游戏自带位置），
+            #   移走它不算"缺系统模块"——官方清单里也没有它（例如根目录的 vulkan-1.dll）。
+            #   原来一律记 missing，于是重启后启动链当场中止，前端又去官方补，补不回来 → 死循环。
+            system_module_notes.append(
+                f"{relative}: 原版本来就没有这个文件，已备份移走；不需要从官方补回。")
 
     # ③ **最后**把游戏目录里遗留的备份文件也搬进外部备份区（用户 2026-10-09：
     #    「在终末地本体清空之后，不要留备份在终末地的文件夹，全部处理到外面」）。
@@ -867,7 +915,6 @@ def injection_snapshot(config: AppConfig) -> set[str]:
     if game_dir is None:
         return set()
     found: set[str] = set()
-    has_baseline = _has_trusted_baseline(config)
     for name in reshade_integration.LOADER_PROXY_MODULES:
         path = game_dir / name
         try:
@@ -878,9 +925,13 @@ def injection_snapshot(config: AppConfig) -> set[str]:
             continue
         if not origin:
             continue
-        # 与 audit() 同一条保守规则：没有基线时不把「游戏原版自带的位置」算成注入
-        if origin == "third-party" and _may_be_game_bundled(name) and not has_baseline:
-            continue
+        # 与 audit() 同一条规则（2026-12-06）：只有「基线里记过这个位置且内容对不上」
+        # 才算注入；基线没记录就按「不一致才动」保留。
+        if origin == "third-party" and _may_be_game_bundled(name):
+            if _matches_baseline(config, path, name):
+                continue
+            if _baseline_entry(config, name) is None:
+                continue
         found.add(name)
     for name in getattr(reshade_integration, "INJECTOR_DATA_NAMES", ()):
         try:

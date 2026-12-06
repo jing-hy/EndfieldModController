@@ -240,3 +240,23 @@ def test_first_click_is_sent_without_waiting_for_the_debounce() -> None:
 
     assert sent, "第一次点击必须在去抖窗口（0.5s）之前就发出 F10"
     assert sent[0] - started < 0.30
+
+def test_note_panel_shown_bumps_seq_and_records(tmp_path: Path, no_f10) -> None:
+    """★ 2026-12-06：「每次开面板的时候就记录一次」。
+
+    每次呼出推进 `open_seq`（前端据此重读），并把没落盘的动作档位补记一次；
+    第二次呼出没有可补的项（幂等）。
+    """
+    config, controller, user_ini = _config(tmp_path)
+    _write_manifest(controller, _action())
+    api = overlay_api.OverlayApi(FakeGameApi(config))
+
+    first = api.note_panel_shown()
+    assert first["seq"] == 1, first
+    assert first["recorded"] == 1, first
+    assert "=" in user_ini.read_text(encoding="utf-8")
+    assert api.status()["open_seq"] == 1
+
+    second = api.note_panel_shown()
+    assert second["seq"] == 2
+    assert second["recorded"] == 0, "已有记录不该被反复写"

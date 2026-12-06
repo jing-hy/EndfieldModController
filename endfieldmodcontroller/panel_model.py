@@ -259,6 +259,31 @@ def apply_action(view: ActionView, user_ini_path: Path) -> dict[str, Any]:
     }
 
 
+def record_missing(view: ActionView, user_ini_path: Path,
+                   current: dict[str, str] | None = None) -> int:
+    """把「当前档位」写进 d3dx_user.ini —— 只补**没记录过**的键，返回写入的键数。
+
+    用户 2026-12-06：「同一面板开始的时候不要未记录，每次开面板的时候就记录一次」。
+    3DMigoto 的 `persist` 变量没记录时，实际生效的是 mod ini 里的初值（即第一档），
+    面板读不到就只能显示「未记录」。落成一条记录**不改变行为**（值等于初值），
+    只是让面板能显示档位，下一次点击也按「第一档 → 第二档」走。
+    """
+    if not view.switchable or not view.option_values:
+        return 0
+    current = current if current is not None else read_current(user_ini_path, view.targets)
+    written = 0
+    for position, key in enumerate(view.targets):
+        if current.get(key) is not None:
+            continue
+        options = (view.option_values[position]
+                   if position < len(view.option_values) else view.option_values[0])
+        try:
+            core.set_user_var_full(user_ini_path, key, options[0])
+        except OSError:
+            continue
+        written += 1
+    return written
+
 def group_views(views: Iterable[ActionView]) -> list[dict[str, Any]]:
     """按"角色 → Mod"分组，给面板做两栏渲染。
 

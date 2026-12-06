@@ -603,11 +603,15 @@ def preflight(config: AppConfig, *, log: Log = None) -> dict[str, Any]:
             "files": [], "anchors": current, "official_version": version}
 
 
-def restore_module(config: AppConfig, name: str, *, log: Log = None) -> dict[str, Any]:
+def restore_module(config: AppConfig, relative: str, *, log: Log = None) -> dict[str, Any]:
     """用**可信基线**把某个受管文件放回游戏目录。
 
-    可信 = 基线里确实有这一项 **且** `files\\<name>` 的 sha256 与清单一致。
+    可信 = 基线里确实有这一项 **且** `files\\<relative>` 的 sha256 与清单一致。
     不可信时**什么都不做**（绝不拿 System32 版或 proxy 冒充原版）。
+
+    ★ 2026-12-06：参数是**相对游戏目录的完整路径**（`CefView/vulkan-1.dll`），不是文件名。
+      只按文件名匹配会把子目录里的原版放回根目录（位置错），也会把"基线里根本没有
+      子目录条目"误报成"没有可信原版"，启动链据此中止 —— 一键启动卡在补文件循环里。
     """
     game = game_dir(config)
     if game is None:
@@ -615,22 +619,25 @@ def restore_module(config: AppConfig, name: str, *, log: Log = None) -> dict[str
     manifest = read_manifest(config)
     if not manifest:
         return {"ok": False, "message": "没有原版基线 —— 先用官方启动器「校验 / 修复游戏文件」，再备份基线"}
+    wanted = str(relative or "").replace("\\", "/").strip("/").lower()
     entry = next((item for item in manifest.get("files") or []
-                  if str(item.get("relative") or "").lower() == name.lower()), None)
+                  if str(item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted), None)
     if entry is None:
-        return {"ok": False, "message": f"基线里没有 {name}（它可能是用户没备份过的模块）"}
+        return {"ok": False, "message": f"基线里没有 {relative}（它可能是用户没备份过的模块）"}
     source = _file_entry(config, entry)
     if not source.is_file():
-        return {"ok": False, "message": f"基线里的 {name} 副本不见了（删过？）"}
+        return {"ok": False, "message": f"基线里的 {relative} 副本不见了（删过？）"}
     digest = _sha256(source)
     if not digest or digest != entry.get("sha256"):
-        return {"ok": False, "message": f"基线里的 {name} 与其清单指纹对不上，拒绝还原（基线可能被改过）"}
-    target = game / name
+        return {"ok": False, "message": f"基线里的 {relative} 与其清单指纹对不上，拒绝还原（基线可能被改过）"}
+    target = game / str(entry.get("relative") or relative)
     try:
+        # 子目录还原（CefView/x.dll）要先把目录建回来：净化搬走后目录可能已空/被删。
+        target.parent.mkdir(parents=True, exist_ok=True)
         fsutil.write_bytes_atomic(target, source.read_bytes())
     except OSError as exc:
-        return {"ok": False, "message": f"还原 {name} 失败（文件被占用？）: {exc}"}
-    _log(log, f"已用基线还原 {name}（{target.stat().st_size:,} B）")
+        return {"ok": False, "message": f"还原 {relative} 失败（文件被占用？）: {exc}"}
+    _log(log, f"已用基线还原 {relative}（{target.stat().st_size:,} B）")
     # ★ 2026-12-04（用户指出「EMC 改完之后你也没保存 md5」）：写回之后**把清单里这条的
     #   实际 mtime 同步过去**。内容没变（上面已核过 sha256），变的只是文件时间；
     #   不同步的话，清单还停在"采集那一刻"，`status` / 诊断里"与游戏目录一致"这句话
@@ -641,7 +648,7 @@ def restore_module(config: AppConfig, name: str, *, log: Log = None) -> dict[str
         fsutil.write_json(manifest_path(config), manifest)
     except OSError as exc:
         _log(log, f"WARN 同步基线清单的 mtime 失败（不影响本次还原）: {exc}")
-    return {"ok": True, "message": f"已还原 {name}", "path": str(target),
+    return {"ok": True, "message": f"已还原 {relative}", "path": str(target),
             "sha256": digest, "size": target.stat().st_size,
             "mtime": int(target.stat().st_mtime)}
 
@@ -792,6 +799,47 @@ def fetch_official(config: AppConfig, *, timeout: int = OFFICIAL_TIMEOUT,
             "game_files_md5": game_md5, "total_size": record["total_size"],
             "message": "已获取官方基线（版本 %s）" % official_version}
 
+
+# ---------------------------------------------------------------------------
+# 随包官方候选快照（official_candidates.json，2026-12-06）
+# ---------------------------------------------------------------------------
+#: 每个候选路径在**官方 CDN 上是否存在、多大**的随包快照。
+#: 与 `component_versions.json` 同一套打法：运行时只读它、绝不联网；发版前由
+#: `scripts/check_official_candidates.py` 联网核对一遍，不一致就中止发版。
+#: 它解决两件事：
+#:   ① 净化能判定「CefView/d3dcompiler_47.dll 就是官方原版」（大小对得上），不再误移；
+#:   ② 官方新增/删除候选文件时，清单不会悄悄过期（过期清单会让补文件补错/补不回来）。
+OFFICIAL_CANDIDATES_NAME = "official_candidates.json"
+
+
+def candidate_snapshot_path() -> Path:
+    return Path(__file__).with_name(OFFICIAL_CANDIDATES_NAME)
+
+
+def read_candidate_snapshot() -> dict[str, Any] | None:
+    """读随包快照；没有/读不出返回 None（调用方退回"只按基线"的判定）。"""
+    path = candidate_snapshot_path()
+    if not path.is_file():
+        return None
+    try:
+        data = fsutil.read_json(path)
+    except Exception:  # noqa: BLE001 —— 快照坏了就当没有，不阻断启动
+        return None
+    if not isinstance(data, dict) or not data.get("files"):
+        return None
+    return data
+
+
+def candidate_snapshot_entry(relative: str) -> dict[str, Any] | None:
+    """快照里这个**相对路径**的官方结论（exists / size）；没有记录返回 None。"""
+    snap = read_candidate_snapshot()
+    if not snap:
+        return None
+    wanted = str(relative or "").replace("\\", "/").strip("/").lower()
+    for item in snap.get("files") or []:
+        if str(item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted:
+            return item
+    return None
 
 def official_file_url(official: dict[str, Any] | None, relpath: str) -> str:
     """单文件下载地址 = file_path + / + 游戏内相对路径（实测免鉴权、免 auth_key）。"""

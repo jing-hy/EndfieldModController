@@ -131,6 +131,9 @@ const toastKind = ref("info");
 const busyWire = ref(0);
 
 let toastTimer = 0;
+// 后端「面板呼出次数」：每次呼出 +1（并补记动作当前档位）；看到变化就重读一次，
+// 这样面板不会停在上次的旧值、也不会一直显示「未记录」（2026-12-06 用户要求）。
+let lastOpenSeq = null;
 let statusTimer = 0;
 
 const allMods = computed(() =>
@@ -242,6 +245,11 @@ async function refreshStatus() {
       const last = next.reload_last || {};
       if (last && last.ok === false) showToast(last.message || "重载失败", "error");
     }
+    const seq = Number((next && next.open_seq) || 0);
+    if (lastOpenSeq !== null && seq !== lastOpenSeq) {
+      bootstrap();                 // 重新呼出 ⇒ 重读档位（后端这时已经补记过一遍）
+    }
+    lastOpenSeq = seq;
   } catch (err) {
     /* 状态轮询失败不打扰用户，下一轮再试 */
   }
@@ -331,6 +339,7 @@ function onKeydown(event) {
 
 onMounted(async () => {
   await bootstrap();
+  lastOpenSeq = Number((status.value && status.value.open_seq) || 0);
   statusTimer = window.setInterval(refreshStatus, 1500);
   window.addEventListener("keydown", onKeydown);
 });

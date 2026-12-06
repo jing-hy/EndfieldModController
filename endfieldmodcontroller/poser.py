@@ -488,8 +488,10 @@ def ensure_loader(config: AppConfig, log: Log = None) -> dict[str, Any]:
         target = game / name
         # 2026-12-03 用户拍板：「做成开关，默认不铺」。
         # `vulkan-1.dll` 在新装里**本来就没有**（1671 文件 / 67.91 GB 实测），铺它等于
-        # 凭空给游戏目录加一个系统模块、且没有基线原版可还原 ⇒ 默认跳过；
-        # 只有用户在设置里打开 `poser_loader_vulkan`（Vulkan 后端要让 Poser 生效）才铺。
+        # 凭空给游戏目录加一个系统模块、且没有基线原版可还原 ⇒ 默认跳过。
+        # ⚠️ 2026-12-06（用户指出）：这只管**本函数**这一步。上游 Poser 安装向导
+        # `tools/deploy.ps1` 把 loaderNames 写死成 d3dcompiler_47.dll + vulkan-1.dll，
+        # 它每次 Install 都会铺 vulkan-1.dll —— 开关拦不住，别再把它写成"要不要 Poser 铺"。
         if name == LOADER_PROXY_NAMES[1] and not bool(
                 getattr(config, "poser_loader_vulkan", False)):
             continue

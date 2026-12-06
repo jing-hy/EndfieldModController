@@ -203,7 +203,9 @@ def test_secondary_motion_switches_to_extra_library(tmp_path: Path, monkeypatch)
     # 游戏目录里的系统模块一个都没动，也没有生成 .bak
     assert (game / "d3dcompiler_47.dll").read_bytes() == BIG
     assert not (game / "d3dcompiler_47.dll.bak").exists()
-    assert (tmp_path / "sbm" / "sbm.dll").is_file()
+    # ★ 2026-12-06：sbm.dll 必须铺在 <游戏目录>/plugin/（上游 runtime_paths.h 按自身
+    #   路径上溯两级找数据根；铺到游戏目录之外插件会读错数据目录）。
+    assert (game / "plugin" / "sbm.dll").is_file()
     assert secondary_motion.status(cfg)["mode"] == "extra_library"
 
 
@@ -224,3 +226,39 @@ def test_policy_migration_keeps_user_value(tmp_path: Path):
     cfg.secondary_motion_dll = "D:/mine/sbm.dll"
     assert config_mod._apply_secondary_motion_policy(cfg) is True
     assert cfg.secondary_motion_dll == "D:/mine/sbm.dll"
+
+
+def test_restore_module_restores_to_subdirectory(env):
+    """★ 2026-12-06：按**完整相对路径**还原 —— 子目录里的模块要放回子目录。
+
+    现场：净化移走 CefView/vulkan-1.dll 后，还原只传文件名，基线里找不到（基线只记
+    根目录那两条）⇒ 记成「缺系统模块」→ 启动链中止 → 前端从官方 CDN 补回 → 又移走，
+    一键启动死循环。位置错时还会把子目录的原版放到游戏根目录、顶掉别的文件。
+    """
+    import hashlib
+
+    from endfieldmodcontroller import fsutil
+
+    cfg, game = env
+    root_vulkan = (game / "vulkan-1.dll").read_bytes()
+    original = b"CEF-ORIGINAL" + b"\x00" * 64
+    cef = game / "CefView"
+    cef.mkdir()
+    (cef / "vulkan-1.dll").write_bytes(original)
+    digest = hashlib.sha256(original).hexdigest()
+    backup = game_original.files_dir(cfg) / "CefView" / "vulkan-1.dll"
+    backup.parent.mkdir(parents=True, exist_ok=True)
+    backup.write_bytes(original)
+    fsutil.write_json(game_original.manifest_path(cfg), {
+        "schema": 1,
+        "files": [{"relative": "CefView/vulkan-1.dll", "size": len(original),
+                   "sha256": digest, "mtime": 0, "source": "game_dir"}],
+    })
+    (cef / "vulkan-1.dll").unlink()
+
+    result = game_original.restore_module(cfg, "CefView/vulkan-1.dll")
+
+    assert result["ok"] is True, result
+    assert (cef / "vulkan-1.dll").read_bytes() == original
+    assert (game / "vulkan-1.dll").read_bytes() == root_vulkan, "不许把子目录的模块放到游戏根目录"
+

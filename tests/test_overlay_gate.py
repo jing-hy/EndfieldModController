@@ -18,7 +18,7 @@ BASE = dict(
     running_since=1000.0,
     now=1020.0,          # 已经跑了 20 秒（> OVERLAY_READY_DELAY）
     launch_intent_at=990.0,
-    xxmi_running=True,
+    xxmi_seen=True,
     injected=True,
 )
 
@@ -58,8 +58,10 @@ def test_rejects_when_game_was_already_running_before_launch() -> None:
     assert "之前" in decision["reason"]
 
 
-def test_rejects_when_xxmi_is_not_running() -> None:
-    decision = gate(xxmi_running=False)
+def test_rejects_when_xxmi_never_started() -> None:
+    """2026-12-06 用户纠正：XXMI 拉起游戏后会**自己退出** —— 判据是「本次启动期间见过它」，
+    不是「此刻它还在跑」。从没拉起过它才该拒绝。"""
+    decision = gate(xxmi_seen=False)
     assert decision["show"] is False
     assert "XXMI" in decision["reason"]
 
@@ -116,6 +118,22 @@ def test_injected_false_when_sampling_raises(monkeypatch) -> None:
 def test_injected_false_without_pid() -> None:
     assert overlay_host.injected_in_process(0) is False
 
+
+def test_injected_remembers_earlier_success_when_later_sampling_fails(monkeypatch) -> None:
+    """★ 2026-12-06 现场：09:18:21 注入时间线采样成功、09:18:33 门禁采样却拿到空列表。
+
+    模块一旦加载就不会卸载 ⇒ 成功见过一次就够，单次采样失败不该推翻它（否则面板永远
+    等不到「注入成功」这一条）。
+    """
+    from endfieldmodcontroller import watchsample
+
+    watchsample.forget_process()
+    assert watchsample.remember_loader(4242, [r"D:\zmdmod\modtest\runtime\builtin\XXMI\EFMI\d3d11.dll"])
+    monkeypatch.setattr("endfieldmodcontroller.watchsample.sample", lambda pid, **kwargs: None)
+    try:
+        assert overlay_host.injected_in_process(4242) is True
+    finally:
+        watchsample.forget_process()
 
 # ---------------------------------------------------------------------------
 # 窗口观感相关的常量 / 无句柄时的安全性

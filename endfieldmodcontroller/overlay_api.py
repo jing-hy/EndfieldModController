@@ -122,6 +122,9 @@ class OverlayApi:
         self._lock = threading.Lock()
         self._views_cache: list[panel_model.ActionView] = []
         self._reload = ReloadScheduler(self._send_f10, debounce=reload_debounce)
+        #: 面板「呼出」次数。每次 show 递增，前端据此重读档位（2026-12-06 用户要求：
+        #  「每次开面板的时候就记录一次」）。
+        self._open_seq = 0
 
     # -- 内部 ----------------------------------------------------------------
 
@@ -169,10 +172,50 @@ class OverlayApi:
         self._log(f"面板重载：{message or result}")
         return result
 
+    def _record_missing(self) -> int:
+        """把所有动作里**还没记录**的当前档位补写进 d3dx_user.ini。返回写入的键数。
+
+        为什么要有它（2026-12-06 用户）：「同一面板开始的时候不要未记录，每次开面板的
+        时候就记录一次」。面板读的是 `persist` 变量，没记录过就只能显示「未记录」；
+        补一条等于把 mod ini 的初值落盘，行为不变、面板有档位可显示。
+        """
+        views = self._load_views()
+        user_ini = Path(self._config.user_ini_path)
+        targets = [key for view in views for key in view.targets]
+        current = panel_model.read_current(user_ini, targets)
+        written = 0
+        for view in views:
+            written += panel_model.record_missing(view, user_ini, current)
+        with self._lock:
+            self._views_cache = list(self._views_cache or views)
+        return written
+
+    def note_panel_shown(self) -> dict[str, Any]:
+        """面板**每次呼出**都记一次：补记没落盘的动作当前档位，并推进 `open_seq`。
+
+        由 `overlay_host.OverlayHost.show()` 的 `on_shown` 回调触发（app.py 接线）。
+        前端轮询 `status().open_seq`，一旦变化就重新 bootstrap ⇒ 面板不会停在旧值/未记录。
+        """
+        with self._lock:
+            self._open_seq += 1
+            seq = self._open_seq
+        written = 0
+        try:
+            written = self._record_missing()
+        except Exception as exc:  # noqa: BLE001 - 记录失败不能挡面板
+            self._log(f"面板打开：记录当前档位失败（忽略）：{exc}")
+        self._log(f"面板打开（第 {seq} 次）：补记录 {written} 项动作的当前档位")
+        return {"ok": True, "seq": seq, "recorded": written}
+
     # -- js_api --------------------------------------------------------------
 
     def bootstrap(self) -> dict[str, Any]:
         """面板首屏数据：分组动作 + 当前档位 + 环境状态。"""
+        # 首开页面也补记一次（呼出回调与页面加载可能同时发生，这里幂等）。
+        try:
+            self._record_missing()
+        except Exception:  # noqa: BLE001
+            pass
         try:
             actions = self._views_with_state()
         except panel_model.PanelDataError as exc:
@@ -260,6 +303,8 @@ class OverlayApi:
             "scale": self._scale,
             "reload_busy": self._reload.busy,
             "reload_last": self._reload.last_result,
+            # 面板每次呼出 +1；前端看到变化就重新读档位（见 note_panel_shown）。
+            "open_seq": self._open_seq,
         }
 
     def panel_drag(self) -> dict[str, Any]:

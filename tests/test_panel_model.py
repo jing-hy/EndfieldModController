@@ -200,3 +200,18 @@ def test_apply_action_unset_starts_from_first_option(tmp_path: Path) -> None:
     assert result["ok"] is True
     assert result["to"] == "1"
     assert user_ini.read_text(encoding="utf-8").count(view.targets[0] + " = 1") == 1
+
+def test_record_missing_writes_initial_value_once(tmp_path: Path) -> None:
+    """★ 2026-12-06 用户要求：「同一面板开始的时候不要未记录，每次开面板的时候就记录一次」。
+
+    没记录过的动作补一条（值 = 第一档，即 mod ini 的初值，行为不变）；已有记录不覆盖。
+    """
+    user_ini = tmp_path / "d3dx_user.ini"
+    user_ini.write_text("[Constants]" + "\n", encoding="utf-8")
+    view = panel_model.build_views(_manifest(_action()))[0]
+
+    assert panel_model.record_missing(view, user_ini) == 1
+    text = user_ini.read_text(encoding="utf-8")
+    assert view.targets[0] in text, text
+    # 第二次：已经有记录了 ⇒ 一个都不写（幂等，不反复改文件）
+    assert panel_model.record_missing(view, user_ini) == 0

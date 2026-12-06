@@ -46,6 +46,11 @@ def env(tmp_path: Path, monkeypatch):
     config = _config(tmp_path, game)
     monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda *a, **k: game)
     monkeypatch.setattr(game_clean, "_game_running", lambda *a, **k: False)
+    # 2026-12-06：这些用例钉的是「本地基线 / 内容标记」口径，与随包官方候选快照无关；
+    # 不隔离的话，仓库里那份真实快照会让「大小与官方不符」的文件被判第三方（另一个用例集
+    # tests/test_official_candidates.py 专门覆盖快照口径）。
+    from endfieldmodcontroller import game_original
+    monkeypatch.setattr(game_original, "read_candidate_snapshot", lambda: None)
     # 假 System32：放两份"系统原版"（大小与游戏目录里那份不同 ⇒ 判为第三方 proxy）
     sysroot = tmp_path / "windows"
     (sysroot / "System32").mkdir(parents=True)
