@@ -27,6 +27,7 @@ from typing import Any, Callable
 
 from endfieldmodcontroller.usecases import ports as launch_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
+from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
 
 
 def _default_for(annotation: Any) -> Any:
@@ -132,4 +133,9 @@ def fake_launch_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> An
     return _make_ports(launch_ports.Ports, "Launch", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_crash_ports", "fake_launch_ports"]
+def fake_dlss5_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """DLSS5 组件的一整组假端口（7 个端口，见 `usecases/dlss5/ports.py`）。"""
+    return _make_ports(dlss5_ports.Ports, "Dlss5", _Recorder(), **overrides_by_group)
+
+
+__all__ = ["fake_crash_ports", "fake_dlss5_ports", "fake_launch_ports"]
