@@ -11,9 +11,9 @@ description:
   en: >
       Selection resolution and same-character exclusivity, on-demand dependency activation, staging generation and cleanup, conflict resolution.
       
-revision: f798435c814ec419ff7b12f549ad96436cc3d5ce
-updated_at: "2026-12-06T10:52:44.418Z"
-fingerprint: a5c449bbc773492d2edf0ea055356ac33defd1ffde810b58e2d512edd6d3c1ab
+revision: 2cf0e1e58c0b475ee84e918df1f6ad954347c9b7
+updated_at: "2026-12-06T11:22:02.461Z"
+fingerprint: efe2d8bc621146ad6efb9131a2dcb824a788ac1d6aa7282941ca38bb33dcb99c
 source:
   - path: "tests/activation/test_activation.py"
   - path: "tests/activation/test_conflict_resolve.py"
