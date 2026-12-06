@@ -75,8 +75,12 @@ def test_product_code_really_guards_on_the_switch():
     import ast as _ast
     import inspect
 
-    # ⚠️ 收编动作在 `launch_official_gui()` 里（XXMI 那条启动路径），**不在** `ensure_injections`
-    src = inspect.getsource(launcher.launch_official_gui)
+    from endfieldmodcontroller.usecases import bootstrap as bootstrap_uc
+
+    # ⚠️ 收编动作在 `launch_official_gui()` 里（XXMI 那条启动路径），**不在** `ensure_injections`；
+    #    守护对象是**真正写顺序的那一份实现**（`usecases/bootstrap.launch_official_gui`），
+    #    `launcher.launch_official_gui` 已经缩成组合根。
+    src = inspect.getsource(bootstrap_uc.launch_official_gui)
     tree = _ast.parse(src)
     guards = [n for n in _ast.walk(tree)
               if isinstance(n, _ast.Constant) and n.value == "auto_adopt_manual_mods"]

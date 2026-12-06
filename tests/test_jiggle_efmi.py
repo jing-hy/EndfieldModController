@@ -304,15 +304,19 @@ class JiggleLibraryTests(unittest.TestCase):
         self.assertNotIn("jiggle_efmi", result.get("installed") or {})
 
     def test_launcher_install_before_stage(self):
-        """一键启动必须在 stage **之前**保证它在库里（否则还是会"必须手动移进 Mods"）。"""
+        """一键启动必须在 stage **之前**保证它在库里（否则还是会"必须手动移进 Mods"）。
+
+        ⚠️ 守护对象是**真正写顺序的那一份实现**（`usecases/bootstrap.launch`）：
+        `launcher.launch` 已经缩成组合根（只注入端口并转调），扫它等于什么都没钉住。
+        """
         import inspect
 
-        from endfieldmodcontroller import launcher
+        from endfieldmodcontroller.usecases import bootstrap as bootstrap_uc
 
-        source = inspect.getsource(launcher.launch)
-        self.assertIn("ensure_in_library", source)
-        stage_call = source.index("activation.stage_and_prepare(")
-        self.assertLess(source.index("ensure_in_library"), stage_call)
+        source = inspect.getsource(bootstrap_uc.launch)
+        install = source.index("ensure_jiggle_in_library")
+        stage_call = source.index("stage_and_prepare(")
+        self.assertLess(install, stage_call, "Jiggle 必须在建 staging 之前进库")
 
 
 class JigglePackageParseTests(unittest.TestCase):

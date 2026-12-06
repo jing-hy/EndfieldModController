@@ -6,6 +6,12 @@ from typing import Any
 
 from .. import diagnostics
 from ..config import AppConfig
+# 「净化后缺系统模块」的判定是**纯逻辑**，已经搬到用例层（启动编排那边要用同一份判据）；
+# 这里只重导出，保持 `launcher.missing_modules_block` / `launch.state.missing_modules_block` 可用。
+from ..usecases.bootstrap import (  # noqa: F401  —— 重导出
+    elevated_start_hint as _elevated_start_hint_text,
+    missing_modules_block,
+)
 
 def _append_log(config: AppConfig, message: str) -> None:
     diagnostics.log_event(config, message, category="launch")
@@ -56,28 +62,6 @@ def elevated_start_hint() -> str:
         frozen = selfupdate.is_frozen()
     except Exception:  # noqa: BLE001 —— 判不出来就按源码版说
         frozen = False
-    if frozen:
-        return "右键 EndfieldModController.exe 选「以管理员身份运行」"
-    return "右键 run.bat（或 run.vbs）选「以管理员身份运行」"
+    # 文案本体在用例层（启动编排也要用同一句），这里只提供"冻没冻结"这个事实。
+    return _elevated_start_hint_text(frozen=frozen)
 
-
-def missing_modules_block(missing_modules: list[str]) -> dict[str, Any] | None:
-    """净化后缺系统模块 ⇒ 返回「停止启动 + 交给下载页补回」的结果（**不是异常**）。
-
-    2026-12-05 用户要求：这里以前 `raise LaunchError(...)`，界面上就是一句
-    「launch failed: 游戏目录缺系统模块（…）—— 修复方式：设置页 →「获取官方基线」→
-    「还原游戏本体」」的死路红框。现在只如实说**缺哪些 dll**，由前端自动跳到
-    「下载」页从官方 CDN 补回，补完回启动页继续启动。
-
-    返回 None 表示不缺（照常往下走）。
-    """
-    modules = [str(name) for name in missing_modules if str(name or "").strip()]
-    if not modules:
-        return None
-    return {
-        "ok": False,
-        "code": "system_module_missing",
-        "missing_modules": modules,
-        "message": ("缺少系统模块：" + "、".join(modules)
-                    + "（游戏目录里已被净化移走，需要从官方 CDN 补回）"),
-    }

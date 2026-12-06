@@ -31,14 +31,20 @@ def _api_source() -> str:
 
 
 def test_spawn_is_guarded_by_running_check():
-    """★ 拉起 XXMI 之前必须检查已有实例，且顺序不能反。"""
-    src = inspect.getsource(launcher.launch)
+    """★ 拉起 XXMI 之前必须检查已有实例，且顺序不能反。
+
+    ⚠️ 守护对象是**真正写顺序的那一份实现**（`usecases/bootstrap.launch`）：
+    `launcher.launch` 已经缩成组合根，扫它等于什么都没钉住。
+    """
+    from endfieldmodcontroller.usecases import bootstrap as bootstrap_uc
+
+    src = inspect.getsource(bootstrap_uc.launch)
     # ⚠️ 判据要**精确到那一句 `if`** —— 只查"函数名有没有出现"会假绿
-    #    （反向验证 S 第一次就是这么没红的）。
-    match = re.search(r"if\s+\w*\.?xxmi_process_running\(config\):", src)
+    #    （反向验证 S 第一次就是这么没红的）。经端口调用，所以允许 `ports.processes.` 前缀。
+    match = re.search(r"if\s+[\w.]*xxmi_process_running\(config\):", src)
     assert match, "没有检查已有实例 ⇒ 会多开"
     guard = match.start()
-    spawn = src.index("_spawn_command(config, command")
+    spawn = src.index("spawn(config, command")
     assert guard < spawn, "检查必须排在真正拉起之前（顺序反了等于没防）"
     assert "xxmi_already_running" in src, "命中时要留下可辨认的结果标记"
     assert "已在运行" in src, "命中时要写一条能读懂的日志"

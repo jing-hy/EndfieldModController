@@ -32,12 +32,14 @@ def _api_source() -> str:
     root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
     return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
 
-#: 拆包后「launcher 模块」= `launch/` 包（门面只剩导出，源码在那里）。
+#: 「启动链」= `launch/` 包 + `usecases/` 包（门面只剩导出；编排已搬到用例层）。
 LAUNCH_PKG = Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "launch"
+USECASES_PKG = Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "usecases"
 
 
 def _launch_source() -> str:
-    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(LAUNCH_PKG.glob("*.py")))
+    files = sorted(LAUNCH_PKG.glob("*.py")) + sorted(USECASES_PKG.glob("*.py"))
+    return "\n".join(p.read_text(encoding="utf-8") for p in files)
 
 
 # --------------------------------------------------------------------------- 并发保护
@@ -174,8 +176,10 @@ def test_five_phases_are_wired_in_source():
     launcher_src = _launch_source()
     crashwatch_src = inspect.getsource(crashwatch)
     diagnostics_src = inspect.getsource(diagnostics)
-    assert 'phase="launch-begin"' in launcher_src
-    assert 'phase="xxmi-started"' in launcher_src
+    # ⚠️ 启动链的编排在 `usecases/bootstrap.py`（经端口记时间线），所以这里认**阶段字面量**
+    #    而不是某种调用写法 —— 判据是"这五张真的都接了"，不是"写成什么样"。
+    assert '"launch-begin"' in launcher_src
+    assert '"xxmi-started"' in launcher_src
     assert 'phase="game-started"' in crashwatch_src, "共用入口里要有启动后那一张"
     assert 'phase="game-exited"' in crashwatch_src
     assert 'phase="crash"' in crashwatch_src

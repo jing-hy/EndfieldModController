@@ -56,12 +56,18 @@ def test_get_state_exposes_launch_stage():
 
 
 def test_launch_writes_stages_at_key_points():
-    """★ 静态判据：启动链上的几个关键节点都要写阶段（少了哪个，界面就会停在上一句）。"""
+    """★ 静态判据：启动链上的几个关键节点都要写阶段（少了哪个，界面就会停在上一句）。
+
+    ⚠️ 守护对象是**真正写顺序的那一份实现**（`usecases/bootstrap.launch`）：
+    `launcher.launch` 已经缩成组合根（只注入端口并转调），扫它等于什么都没钉住。
+    """
     import inspect
     import re
 
-    src = inspect.getsource(launcher.launch)
-    texts = re.findall(r'set_launch_stage\("([^"]+)"\)', src)
+    from endfieldmodcontroller.usecases import bootstrap as bootstrap_uc
+
+    src = inspect.getsource(bootstrap_uc.launch)
+    texts = re.findall(r'set_stage\("([^"]+)"\)', src)
     assert len(texts) >= 4, f"阶段点太少（{len(texts)} 个）：{texts}"
     joined = " ".join(texts)
     # 用户点名的那一步必须在（"扫除 mod" = 重建 Mod 目录）
