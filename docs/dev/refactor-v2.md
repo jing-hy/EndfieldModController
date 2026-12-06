@@ -83,10 +83,25 @@
 | --- | --- | --- |
 | 编排唯一化（launch 已完成：顺序只在 `usecases/bootstrap.py`；剩 `initialize.ensure_all` / `integrity.repair` 两份） | `todo` | 余下部分归 `initialize.py` 卡 |
 | 接口层 adapters（领域声明端口、接口实现）—— `launch` 已落地，其它对象按卡推进 | `todo` | 分散在各卡「目标形态」 |
+| 测试套件 / `tests/`（按被测对象分组 + 测试自身分层） | `done` | 卡：`test: 测试套件` |
 | 合回 main + 清理临时设施 | `todo` | #54 |
 
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### 测试套件 / `tests/`（2026-12-06）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | 228 个测试文件按被测对象进 16 组（`tests/architecture|launch|crash|diagnostics|library|activation|components|downloads|reshade-dlss|store|frontend|config|game|selfupdate|tools|misc`）+ `tests/support/`（辅助，不收集）。`tests/architecture/test_tests_layering.py` 四条绿：只有 architecture 允许断言源码形态（30 个历史文件白名单，只许缩小）、非守护组不 import `adapters/`、无 unittest 风格残留、测试文件名全局唯一 |
+| ② 编排唯一 | `scripts/run_tests.py` 是唯一入口：全量 / `--group <组>` / `--changed`（组映射 + 内容引用 + 后端改动带守护）/ 偶发重试。`pytest.ini` 固定 rootdir 与 `--strict-markers`。`--changed` 防假绿：改动落在源码路径却挑出 0 个测试 ⇒ 返回 1 |
+| ③ 领域不摸 OS（测试侧对应） | 领域测试注入假端口：`tests/support/fakes.py` 的 `fake_crash_ports` / `fake_launch_ports` 按 `usecases/ports.py`、`usecases/crash/ports.py` 的 Protocol 生成整组桩（默认值按返回注解推导、记录调用、可关键字覆盖）。示范：`tests/crash/test_gpu_driver_crash.py` 不再 monkeypatch `_crash_verdict`/`_crash_advice`，直调 `usecases.crash.advice.crash_advice(ports, ...)` |
+| ④ 端口由领域定 | 假的端口集**从领域声明的 Protocol 生成**（`typing.get_type_hints` 解析 `ports.py` 的字符串注解），不是手抄方法名；未登记的方法名直接报错。收口后接口层测试仍 monkeypatch（那是它的职责），领域层测试一律注入 |
+| ⑤ 边界有测试 | `test_tests_layering.py` 4 条；**反向验证 4/4**：在 `tests/misc/test_alerts.py` 里依次注入"读 `config.py` 断言源码"、"import `adapters`"、"`import unittest`"，并复制出 `tests/frontend/test_alerts.py` 造重名 —— 每条各变红一次，还原后 4 passed |
+| 风格统一 | 41 个 `unittest.TestCase` 文件改成 pytest 函数式（`setUp/tearDown/helper/类属性` 收进 `_Env_X` + fixture；assert 全量映射；`subTest` 内联；`skipUnless` → fixture 内 `pytest.skip`）；删掉 51 个 `__main__` 自跑块（46 个 `unittest.main` + 5 个 `pytest.main`） |
+| 回归 | `python scripts/run_tests.py tests --serial` → **1880 passed**（1876 + 新增 4 条守护；subTest 内联后 subtests 归零）；`pyflakes` 对新增/改动文件 0 报错；结构树 `validate` **0 error**（227 模块，含新增 `tests.support`） |
+| 审计 | `docs/dev/测试审计.md`：断言源码形态 35 文件（5 在 architecture + 30 白名单）、弱断言 3 处**复核全部有效**、`assert True` 与同义反复 0 —— **没有必须删除的假测试** |
+| 提交 | `aff33cb3` 规范与配置 + `f798435c` 目录化（含 .gitignore 两处误伤）+ `142f9028` 结构树 tests 子树重建 + `ad0c00e9` 风格统一 + `839076c1` 假端口与守护 + `2cf0e1e5` 审计 |
 
 ### 崩溃判定与证据 / `crashwatch.py`（2026-12-06）
 
