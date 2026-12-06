@@ -105,7 +105,7 @@
 | 测试组映射 | `scripts/run_tests.py` 的 `reshade-dlss` 组补 `dlss5/`、`usecases/dlss5/`、`adapters/dlss5_ports.py`（否则 `--changed` 会因挑出 0 个测试而返回 1） |
 | 结构树 | `components.dlss5`（叶子）→ `backend.dlss5`（容器，保 uid `b1d11007`，级联改写 4 处入边：`api / api.deps / selfcheck / selfcheck.mods`）→ **18 个节点 = 门面 1 + 适配器 1 + 接口层容器 1 + 接口层 6 + 用例层容器 1 + 用例层 7 + 根容器 1**，一文件一节点、每个叶子带真实 source 与 deps；三个容器写了布局与阅读导语；`validate` **0 error**（271 模块 / 246 叶子 / 502 API / 765 依赖 / 深度 5）；`sync_structure.py` 同步 298 文件 |
 | 构建（≠ 发版） | `python scripts\\build_release.py --no-push` → **2.0.0-beta.8**，完整版 24,449,631 B / Lite 24,261,079 B，两版 dist 与 modtest 的 exe sha256 核对一致，`EXIT=0` |
-| 提交 | `dc0cb61d` 版本号推进（构建产物，单独提交）+ `417a38cb` 分层（接口/用例/端口/组合根，含组映射）+ `a224b816` 守护与行为测试 + 本文件与结构树同批提交。**拆包与分层在同一提交**：旧文件被门面整体替换（`dlss5_fetcher.py` 730 → 163），没有"只挪不改"的中间态可提交 |
+| 提交 | `dc0cb61d` 版本号推进（构建产物，单独提交）+ `417a38cb` 分层（接口/用例/端口/组合根，含组映射）+ `a224b816` 守护与行为测试 + `568e83c7` 本文件与结构树 + `612106d3` 结构树指纹修正（version.py 随构建推进、适配器 source 行区间）。**拆包与分层在同一提交**：旧文件被门面整体替换（`dlss5_fetcher.py` 730 → 163），没有"只挪不改"的中间态可提交 |
 | 残留 | 4 条 `api/leaf-empty` warning（constants / ports / versions / batch）：它们的入口键被门面或既有节点占用（结构树要求 API 键全项目唯一），入口已在门面记录，属如实表达 |
 
 ### 测试套件 / `tests/`（2026-12-06）
