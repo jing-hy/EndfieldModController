@@ -2,7 +2,7 @@
   "schema_version": 1,
   "ok": true,
   "project": "normify-modecontroller",
-  "compiled_at": "2026-12-06T12:28:42.875Z",
+  "compiled_at": "2026-12-06T12:39:07.547Z",
   "stats": {
     "tree_count": 1,
     "module_count": 228,
@@ -29,7 +29,7 @@
   },
   "artifacts": {
     "tree.json": {
-      "sha256": "76806bfb020fd10e6457291a1b5de4bfc7fe67597afa1b7d004da05746afdc4c",
+      "sha256": "43ace225791fe7815b61e20432542b0a752c79ccb6014301462b591594dcff45",
       "bytes": 954563
     },
     "outline.md": {
@@ -41,7 +41,7 @@
       "bytes": 32923
     },
     "receipt.json": {
-      "sha256": "7d7f27296b100946438400ff7e9dff297b175aeaeaacf5a76ceb14f13628a85d",
+      "sha256": "faf5ecb267682112c7df553231b3dced140c28982a8e9d8d62dd1539a65dc90a",
       "bytes": 1122
     }
   }

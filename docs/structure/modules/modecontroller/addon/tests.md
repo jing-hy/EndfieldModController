@@ -11,9 +11,9 @@ description:
   en: >
       Offline verification of the injection link: a "fake EFMI" (**polling `GetAsyncKeyState` through its import table**, the way the real one reads keys) plus a host exe asserting 21 points: module found, import table patched, injection observed, held across frames, "just pressed" only once, modifier+key combo, automatic release, only the target module affected, untouched keys passed through, table restored on unload.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.952Z"
-fingerprint: f6f8d9f16107b70d3bae4d76b9ea6b1409c6257c67334e635ab6b182c9c32010
+revision: 1f7ac8d36a7f9507d59069d8705e4fb783af36db
+updated_at: "2026-12-06T12:36:34.364Z"
+fingerprint: 5c45dde92e53e713bb932efbce1b761a71d439b5737a0ec91a4db2e2e494f79e
 source:
   - path: "reshade_addon/tests/hook_host.cpp"
     line: 1
