@@ -142,7 +142,7 @@ def main(argv: list[str] | None = None) -> int:
     # 版本号规则核对（用户 2026-10-02）：**推 main ≠ 发 Release** —— 只推源码时版本号不用改，
     # 保持在「最新 Release + 1」；只有发过 Release 之后才轮到下一个号。
     report_version_rule()
-    print("      推 main ≠ 发 Release：本次只更新源码，下载页 / Latest 不变 —— 版本号保持不动", flush=True)
+    print(f"      推分支 ≠ 发 Release：本次只更新 {args.branch} 源码，下载页 / Latest 不变 —— 版本号保持不动", flush=True)
 
     # ① 快照（**失败就不推**）
     if args.skip_snapshot:
