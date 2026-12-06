@@ -11,8 +11,8 @@ description:
   en: >
       Put ReShade in and take it out safely: keep a manifest of every file installed so removal is exact, copy files atomically, disable add-ons that conflict and restore them later, adopt a ReShade dll the user already had, and download the official installer when asked.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.965Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.233Z"
 fingerprint: 1493f5377c4906547314a72d677e5e7edadd6a6be330b032b695a0a9ade89543
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"

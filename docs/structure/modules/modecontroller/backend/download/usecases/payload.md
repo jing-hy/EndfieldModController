@@ -1,0 +1,26 @@
+---
+uid: c01a0004
+id: modecontroller.backend.download.usecases.payload
+parent: modecontroller.backend.download.usecases
+tags: [download]
+name: {zh: "假包判定", en: "Payload Guard"}
+description:
+  zh: >
+      这条线路给回来的到底是不是安装包：看 Content-Type 与首字节签名，在探测那一步就判死，别等整包下完再让哈希发现。
+      
+  en: >
+      Decides whether the returned bytes are really an installer: Content-Type plus magic bytes, judged at probe time instead of after a full download.
+      
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.230Z"
+fingerprint: 0a3a64585a1c10e3e3969361c666feda67778d7aea2d532ffb3585e0ff80349d
+source:
+  - path: "endfieldmodcontroller/usecases/net/payload.py"
+    line: 1
+    end_line: 41
+apis: []
+deps:
+  - kind: call
+    to: modecontroller.backend.download.net.constants
+    label: {zh: "魔数表", en: "Magic table"}
+---

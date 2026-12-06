@@ -11,8 +11,8 @@ description:
   en: >
       Mirror the mod library into a backup folder: decide what still needs backing up, zip each mod, keep an index, and refuse to point the backup at the library itself (overlap guard).
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.983Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.255Z"
 fingerprint: 1f1047fece7d9e31fbd9488032a3cb31fde66687185b73dc82760f1f8728b46d
 source:
   - path: "endfieldmodcontroller/modbackup.py"

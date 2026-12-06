@@ -11,8 +11,8 @@ description:
   en: >
       Before each launch, compare the game's PSO cache against the GPU driver install time: a cache older than the driver is renamed (never deleted, reversible) so the game rebuilds it; log only, no dialog, never blocks the launch.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.964Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.233Z"
 fingerprint: 1f01cdc4b5b7a72c4dc79fdeca132cf5445835e48470a1432d230beeabdc6138
 source:
   - path: "endfieldmodcontroller/pso_cache.py"

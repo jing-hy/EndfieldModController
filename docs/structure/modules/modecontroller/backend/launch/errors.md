@@ -11,8 +11,8 @@ description:
   en: >
       Exception type for the launch pipeline.
       
-revision: 41b38ed4ae630e730023b28cf96bb2d423758521
-updated_at: "2026-12-06T06:41:13.891Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.235Z"
 fingerprint: af5f4a80433230ff7bebb94a3ed674fde2f9ecec610cb7fa991d84c14b7433b9
 source:
   - path: "endfieldmodcontroller/launch/errors.py"

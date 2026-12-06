@@ -11,8 +11,8 @@ description:
   en: >
       Build the diagnostic bundle the feedback flow depends on: runtime inventory with hashes, DLSS5 fingerprint, NGX consumer summary, XXMI injection-chain summary (including its importer folder and whether both sides would inject the same loader), shader list, plus a Windows event-log slice.
       
-revision: 496ff1da3a57195e4635f3377d6dc5115b4e2789
-updated_at: "2026-12-06T09:31:05.556Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.247Z"
 fingerprint: f56ea0e95ae2cb607cdc31ca4ac4b9d45f077f0c51f11a74c610cad2091d3bc9
 source:
   - path: "endfieldmodcontroller/diagnostics.py"

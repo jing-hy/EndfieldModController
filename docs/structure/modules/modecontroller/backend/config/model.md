@@ -11,8 +11,8 @@ description:
   en: >
       Configuration model and path derivation: the AppConfig dataclass, atomic save with corruption quarantine, old-config migration. Includes update_channel (stable / preview, default stable) added 2026-12-05.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.960Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.225Z"
 fingerprint: d887bf9f3602f9688aa34a2e9c322260b7e3c7ae7ce0b352328e0868eef8e394
 source:
   - path: "endfieldmodcontroller/config.py"

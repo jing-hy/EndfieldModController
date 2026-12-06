@@ -11,8 +11,8 @@ description:
   en: >
       Self-update: check the release, download, and swap the exe via a VBS script after exit (rollback on failure). The update channel decides the source: stable follows releases/latest and never sees test builds; preview takes the newest pre-release (beta) and falls back to stable.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.984Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.256Z"
 fingerprint: 3bd0958b833c06dbe5c50e844d34b4fc19c469dc61a3d70465891f01440256c5
 source:
   - path: "endfieldmodcontroller/selfupdate.py"
@@ -72,6 +72,6 @@ deps:
     to: modecontroller.backend.config.version
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.components.fastnet
+    to: modecontroller.backend.download
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

@@ -11,8 +11,8 @@ description:
   en: >
       Decide which character a mod belongs to: load the alias table and its pinyin shortcuts, normalise text, guess the most likely character when unsure, and return candidates with a confidence level so the UI knows when to ask.
       
-revision: 28a807994124ae5134bb0c9154f8f10b8084e2ab
-updated_at: "2026-12-06T07:08:22.829Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.239Z"
 fingerprint: 21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df
 source:
   - path: "endfieldmodcontroller/core.py"

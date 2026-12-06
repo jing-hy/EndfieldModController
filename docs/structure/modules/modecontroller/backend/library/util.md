@@ -11,8 +11,8 @@ description:
   en: >
       Tiny shared helpers used across the library layer: tolerant text read, sha256 of a string, folder-name sanitising, TSV cell escaping and stable ids derived from a path.
       
-revision: 28a807994124ae5134bb0c9154f8f10b8084e2ab
-updated_at: "2026-12-06T07:08:22.833Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.242Z"
 fingerprint: 21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df
 source:
   - path: "endfieldmodcontroller/core.py"

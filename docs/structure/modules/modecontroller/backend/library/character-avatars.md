@@ -10,8 +10,8 @@ description:
   en: >
       Fetches official character icons on demand into runtime/cache/characters for offline display; build hashes are not hard-coded and external filenames are validated before use.
       
-revision: 28a807994124ae5134bb0c9154f8f10b8084e2ab
-updated_at: "2026-12-06T07:08:22.829Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.238Z"
 fingerprint: ae6f1b8d32198a34735f1cc4552932b4c2b56bb58b48595591bd5816f54cf2fb
 source:
   - path: "endfieldmodcontroller/character_avatars.py"

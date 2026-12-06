@@ -11,8 +11,8 @@ description:
   en: >
       Crash verdict and evidence assembly, forensics (crt dialogs / NR / Streamline), risk memory, kernel instability, GPU-driver crashes and device evidence. The did-we-cause-it chain is pinned here.
       
-revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
-updated_at: "2026-12-06T12:22:17.538Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.267Z"
 fingerprint: d6227dd47565fc1ca94d63786a1e20f09f33a1d391d469cc83d3dd1504697fdb
 source:
   - path: "tests/crash/test_crash_cause.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Collects exactly the files a diagnosis needs; crash bundle and manual bundle share this one entry.
       
-revision: 0996f0840d682bc1599012b5c30045c26b60db87
-updated_at: "2026-12-06T09:08:27.684Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.244Z"
 fingerprint: 474f95e12a98d2c17cfb177892f4c3f4de4a8fa1a584e2193d6185d98422282f
 source:
   - path: "endfieldmodcontroller/crash/diag_files.py"

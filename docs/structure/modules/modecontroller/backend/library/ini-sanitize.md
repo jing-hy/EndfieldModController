@@ -11,8 +11,8 @@ description:
   en: >
       Clean up ini control flow without breaking shader assembly: drop control-flow keywords that have no matching if, never touch [ShaderRegex*.Pattern*] text, and detect files already damaged by older versions (if_nz without endif).
       
-revision: 28a807994124ae5134bb0c9154f8f10b8084e2ab
-updated_at: "2026-12-06T07:08:22.831Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.240Z"
 fingerprint: 21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df
 source:
   - path: "endfieldmodcontroller/core.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Walk the library and turn folders into mod entries: support flat / grouped / _deps layouts, peek through a single wrapper folder, mark duplicate copies by content fingerprint, and emit ModInfo objects with group, kind and confidence.
       
-revision: 28a807994124ae5134bb0c9154f8f10b8084e2ab
-updated_at: "2026-12-06T07:08:22.832Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.241Z"
 fingerprint: 21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df
 source:
   - path: "endfieldmodcontroller/core.py"

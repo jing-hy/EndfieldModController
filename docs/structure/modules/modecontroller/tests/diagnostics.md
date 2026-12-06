@@ -11,8 +11,8 @@ description:
   en: >
       Diagnostic bundle scope and zip entries, non-misleading log wording, stale temp cleanup, graphics-stack facts. Whether we can see the user scene at all depends on this group.
       
-revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
-updated_at: "2026-12-06T12:22:17.539Z"
+revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
+updated_at: "2026-12-06T14:01:51.268Z"
 fingerprint: e2fc4ec9c3ea0d268020ccd59e0ce4fa9297fec160534845421804a0482198f3
 source:
   - path: "tests/diagnostics/test_diagnosis_collects_logs.py"
