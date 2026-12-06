@@ -83,7 +83,7 @@
 | --- | --- | --- |
 | 编排唯一化（launch 已完成：顺序只在 `usecases/bootstrap.py`；剩 `initialize.ensure_all` / `integrity.repair` 两份） | `todo` | 余下部分归 `initialize.py` 卡 |
 | 接口层 adapters（领域声明端口、接口实现）—— `launch` 已落地，其它对象按卡推进 | `todo` | 分散在各卡「目标形态」 |
-| 测试套件 / `tests/`（按被测对象分组 + 测试自身分层） | `done` | #55（**保持 open**：30 个源码形态断言迁完再关） |
+| 测试套件 / `tests/`（按被测对象分组 + 测试自身分层） | `done` | #55 **已关闭**（2026-12-06：白名单 30→0、前端 vitest 164 例、8 个提交已推） |
 | 合回 main + 清理临时设施 | `todo` | #54 |
 
 
@@ -101,7 +101,7 @@
 | 风格统一 | 41 个 `unittest.TestCase` 文件改成 pytest 函数式（`setUp/tearDown/helper/类属性` 收进 `_Env_X` + fixture；assert 全量映射；`subTest` 内联；`skipUnless` → fixture 内 `pytest.skip`）；删掉 51 个 `__main__` 自跑块（46 个 `unittest.main` + 5 个 `pytest.main`） |
 | 回归 | `python scripts/run_tests.py tests --serial` → **1880 passed**（1876 + 新增 4 条守护；subTest 内联后 subtests 归零）；`pyflakes` 对新增/改动文件 0 报错；结构树 `validate` **0 error**（227 模块，含新增 `tests.support`） |
 | 审计 | `docs/dev/测试审计.md`：断言源码形态 35 文件（5 在 architecture + 30 白名单）、弱断言 3 处**复核全部有效**、`assert True` 与同义反复 0 —— **没有必须删除的假测试** |
-| 看板 | #55 `test: 测试套件`（证据已留言）**保持 open**：`SOURCE_ASSERT_LEGACY` 30 个文件迁进 `tests/architecture/`、其余 crash/launch 用例换成注入假端口之后再关 |
+| 看板 | #55 `test: 测试套件` **已关闭**（证据在卡上留言）：`SOURCE_ASSERT_LEGACY` 30→0；余下"crash/launch 用例换成注入假端口"作为新工作面另起，不阻塞本对象 |
 | 提交 | `aff33cb3` 规范与配置 + `f798435c` 目录化（含 .gitignore 两处误伤）+ `142f9028` 结构树 tests 子树重建 + `ad0c00e9` 风格统一 + `839076c1` 假端口与守护 + `2cf0e1e5` 审计 |
 
 ### 崩溃判定与证据 / `crashwatch.py`（2026-12-06）
