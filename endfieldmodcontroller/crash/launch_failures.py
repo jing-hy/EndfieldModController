@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""连续启动失败计数 → 界面「强力修复」提示。
+"""连续启动失败台账的**读写原语**（「算不算失败」的判定在 usecases/crash/launch_failures.py）。
 
 从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
 """

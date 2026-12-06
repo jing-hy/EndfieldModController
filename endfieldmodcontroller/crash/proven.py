@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""已跑通组合台账：这套组合进得去，就不再报它的静态冲突。
+"""已跑通组合台账的**读写原语**（是否同一套、记不记，判定在 usecases/crash/memory.py）。
 
 从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
 """

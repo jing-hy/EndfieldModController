@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""崩溃后的下一步建议与故障模块：只在崩在图形/注入链那层时才给。
+"""崩溃现场的驱动层证据：从 Player.log 里认驱动侧的 Vulkan 初始化失败。
 
 从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
 """

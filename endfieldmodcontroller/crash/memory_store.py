@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""崩溃记忆：记住「这套组合崩过」，一键启动前预警。
+"""崩溃记忆的**读写原语**（记什么、留几条、怎么比对，判定在 usecases/crash/memory.py）。
 
 从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
 """
