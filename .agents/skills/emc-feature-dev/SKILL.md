@@ -58,21 +58,26 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 
 三条硬边界：`library/` 只读；不动第三方本体；启动流程不偷偷下载。
 
-## 6. 收尾
+## 6. 加测试（新增用例按这个写）
 
-```bash
-python scripts/run_tests.py --changed          # 日常
-python scripts/run_tests.py --group architecture  # 只跑守护（几秒）
-python scripts/run_tests.py tests --serial     # 交付前
-```
+原则见 `CONTRIBUTING.md` §二「测试规范」；这里只说动手时怎么落。
 
-- 测试按被测对象分在 `tests/<组>/`，规范见 `CONTRIBUTING.md` §二「测试规范」；新用例放进对应组，别加回顶层。
+1. **放组**：`tests/<组>/test_<行为>.py`，组 = 被测对象在 `CONTRIBUTING.md` §五 的那一行（组清单 `docs/dev/测试分组.md`）。跨对象的结构契约只放 `tests/architecture/`；辅助代码放 `tests/support/`（不叫 `test_*` 就不会被收集）。
+2. **文件名全局唯一**：重名会被 pytest 静默覆盖（少跑还报绿），`--group architecture` 会拦。
+3. **断言行为与产物**：返回值、生成的文件（ini / zip / json / 日志）、调用序。**不许断言源码文本**（`.py` / `.vue` 里的字符串、注释、函数名）—— 只能进 `tests/architecture/` 并写清是哪条契约。
+4. **不许同义反复**：测试里复算实现、把 `assert x is not None` 当唯一断言、拿 mock 调用次数当结论 —— 都不算测试。写前先问"它失败能说明什么"。
+5. **领域层注入假端口**（`tests/support/fakes.py`）：`fake_crash_ports(evidence={"gpu_driver_vulkan_crash": lambda cfg: "..."})` 传进 `usecases/` 的函数；只有接口层的薄转发才 monkeypatch（参照 `tests/crash/test_gpu_driver_crash.py`）。
+6. **隔离**：路径一律 `tmp_path`、不联网、不碰真实游戏目录与 `runtime`；本机现场（Player.log / WER / 注册表 / 已装驱动）必须打桩，否则全量偶发红。
+7. **修 bug 的回归测试要反向验证**：退回修复 ⇒ 测试变红，再恢复 —— 贴两次输出，别只说"已加测试"。
+
+跑法：`python scripts/run_tests.py --changed`（日常）/ `--group <组>` / `tests --serial`（交付前）。
+
+## 7. 收尾
 
 - 改过 `frontend/` ⇒ `python scripts/build_frontend.py`（程序加载的是产物）。
 - 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`。
 - 开关类改动：开 / 关 / 启动时重放三条路径都实测，读回真实状态。
 - 改完一个模块就构建一次（构建 ≠ 发版）：`python scripts\build_release.py --no-push`，见 `emc-refactor`。
-- 修过的 bug 补测试并做反向验证（退回修复 ⇒ 测试变红）。
 
 ## 验收
 
