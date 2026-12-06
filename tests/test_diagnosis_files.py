@@ -108,7 +108,8 @@ def test_missing_files_are_skipped_silently(env, monkeypatch, tmp_path):
 
 def test_both_channels_use_the_same_collector():
     """★ 崩溃包与手动诊断包**共用这一个入口**（判据只有一处）。"""
-    assert "collect_diagnosis_files" in inspect.getsource(crashwatch.make_bundle)
+    from endfieldmodcontroller.usecases.crash import bundle as crash_bundle
+    assert "collect_diagnosis_files" in inspect.getsource(crash_bundle.make_bundle)
     assert "collect_diagnosis_files" in inspect.getsource(diagnostics)
 
 

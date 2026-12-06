@@ -1,14 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""崩没崩：只认 uploadCrash / WER / Player.log 崩溃标记，正常退出统计优先。
+"""崩没崩、这套组合算不算跑通（纯判断，无 IO）。
 
-从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
+顺序与判断都在用例层：只经 ports 与外部打交道（不 import crash/ 的实现模块）。
 """
 from __future__ import annotations
 
 from typing import Any, Callable
+from ...crash import constants as _constants
 
-from . import constants as _constants
-
+from .ports import Logger, Ports
 
 
 def is_crash(evidence: dict[str, Any]) -> bool:
@@ -44,8 +44,6 @@ def is_crash(evidence: dict[str, Any]) -> bool:
     return bool(evidence.get("player_log_crash"))
 
 
-
-
 def combo_succeeded(evidence: dict[str, Any]) -> bool:
     """这次这套 Mod 到底有没有跑通（见上面两条判据）。"""
     if is_crash(evidence):
@@ -57,3 +55,20 @@ def combo_succeeded(evidence: dict[str, Any]) -> bool:
     except (TypeError, ValueError):
         return False
     return alive >= _constants.COMBO_SUCCESS_ALIVE_SECONDS
+
+
+def _same_combo(history: list[str], now: list[str]) -> bool:
+    """历史那套 Mod 与现在这套算不算"同一套"：互为子集，且两边都至少 2 个。
+
+    用子集而不是完全相等：用户常常只是多勾/少勾一个 —— 少一个照样会崩、
+    多一个也逃不掉那对冲突，所以两个方向都算命中；单 Mod 的组合不参与
+    （一个 Mod 自己崩通常是别的原因，提示了反而是噪音）。
+    """
+    a, b = {str(x) for x in history}, {str(x) for x in now}
+    if len(a) < 2 or len(b) < 2:
+        return False
+    return a <= b or b <= a
+
+
+# 公开别名：initialize / 崩溃记忆比对都按这个名字取（与拆分前一致）。
+same_combo = _same_combo

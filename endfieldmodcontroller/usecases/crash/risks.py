@@ -1,20 +1,26 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""一键启动前的风险检查：静态冲突结论 + 崩溃记忆，都必须对着**现在这批** Mod。
+"""一键启动前的风险检查：结论必须对着现在这批 Mod。
 
-从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
+顺序与判断都在用例层：只经 ports 与外部打交道（不 import crash/ 的实现模块）。
 """
 from __future__ import annotations
 
+import json
+
 from typing import Any, Callable
-from ..config import AppConfig
+from ...config import AppConfig
 
-from . import combo as _combo
-from . import memory_store as _memory_store
-from . import staging as _staging
+from .ports import Logger, Ports
+
+from . import verdict as _verdict
+from . import memory as _memory
+from . import memory as _memory
+from . import memory as _memory
+from . import memory as _memory
+from . import verdict as _verdict
 
 
-
-def prelaunch_risks(config: AppConfig) -> dict[str, Any]:
+def prelaunch_risks(ports: Ports, config: AppConfig) -> dict[str, Any]:
     """一键启动前的风险检查：这套 Mod 会不会崩（静态冲突 + 崩溃记忆）。
 
     两个数据来源都是**已经算好的事实**，不是猜：
@@ -27,9 +33,8 @@ def prelaunch_risks(config: AppConfig) -> dict[str, Any]:
       ① 当前 staging 里一个 Mod 都没有 → 直接没有风险（没有任何东西会被加载）；
       ② 落盘结论**不是对着现在这批 staged Mod 算的** → 视为过期，不报。
     """
-    from .. import diagnostics
 
-    mods = _staging.staging_mods(config)
+    mods = ports.memory.staging_mods(config)
     if not mods:
         return {
             "blocking": False,
@@ -41,7 +46,7 @@ def prelaunch_risks(config: AppConfig) -> dict[str, Any]:
             "note": "当前没有生效的 Mod（staging 为空），跳过冲突检查",
         }
 
-    state = diagnostics.mod_conflict_state(config)
+    state = ports.diagnostics.mod_conflict_state(config)
     fresh = state.get("ok") is False
     recorded_mods = state.get("mods")
     if fresh and isinstance(recorded_mods, list) and recorded_mods:
@@ -52,8 +57,8 @@ def prelaunch_risks(config: AppConfig) -> dict[str, Any]:
     # 结构化冲突组（2026-10-01）：前端「选择要保留的 Mod」弹窗按"每组一个下拉框"渲染，
     # 选完调 `api.resolve_mod_conflicts()` 自动取消勾选其余的那些。
     groups = [g for g in (state.get("groups") or []) if isinstance(g, dict)] if fresh else []
-    memories = [e for e in _memory_store.read_crash_memory(config)
-                if _combo._same_combo(list(e.get("mods") or []), mods)]
+    memories = [e for e in ports.memory.read_crash_memory(config)
+                if _verdict._same_combo(list(e.get("mods") or []), mods)]
     return {
         "blocking": bool(conflicts or memories),
         # ⚠️ 别名（2026-10-04 修前后端不匹配）：前端 `LaunchPage.riskGate()` 读的是

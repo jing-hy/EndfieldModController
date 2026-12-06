@@ -31,40 +31,14 @@ def proven_combos(config: AppConfig) -> list[list[str]]:
     return out
 
 
-
-
-def record_proven_combo(config: AppConfig, mods: list[str] | None = None) -> list[str]:
-    """这套组合跑通了 ⇒ 记进"已证实无害"台账（返回记下的那套名字）。"""
+def write_proven_combos(config: AppConfig, combos: list[list[str]]) -> None:
+    """把整份台账写回去（写失败只当没写成）。"""
     import json
 
-    current = sorted({str(m) for m in (_staging.staging_mods(config) if mods is None else mods)})
-    if len(current) < 2:          # 单 Mod 不成"组合"（与 `_same_combo` 同一口径）
-        return []
-    combos = [c for c in proven_combos(config) if c != current]
-    combos.insert(0, current)
-    combos = combos[:_constants.PROVEN_COMBOS_LIMIT]
     path = _paths.proven_combos_path(config)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps({"combos": combos}, ensure_ascii=False, indent=2),
                         encoding="utf-8", newline="\n")
     except OSError:
-        return []
-    return current
-
-
-
-
-def conflict_pair_proven(config: AppConfig, a: str, b: str) -> bool:
-    """`a` 与 `b` 是否**同处某个已跑通过的组合**里。
-
-    是 ⇒ 它们之间那条"独享标识相交"的静态推测已经被实测否掉，不该再报（用户原话：
-    「报了独享标识可能冲突的，**只要能进，都记忆不再报**」）。
-    """
-    a, b = str(a or ""), str(b or "")
-    if not a or not b:
-        return False
-    for combo in proven_combos(config):
-        if a in combo and b in combo:
-            return True
-    return False
+        pass

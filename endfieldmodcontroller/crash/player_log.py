@@ -57,3 +57,14 @@ def _player_log_crash_section(crash_dir: Path, context: int = 28) -> dict[str, A
             seen.append(line)
     result["modules"] = seen
     return result
+
+
+def read_text() -> str:
+    """LocalLow 下游戏自己那份 Player.log 的全文（读不到返回空串）。"""
+    path = _paths._endfield_local_low() / "Player.log"
+    if not path.is_file():
+        return ""
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""

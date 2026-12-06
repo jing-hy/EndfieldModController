@@ -10,13 +10,10 @@ import time
 from typing import Any, Callable
 
 
-
 # ---------------------------------------------------------------------------
 # 后台监控
 # ---------------------------------------------------------------------------
 _WATCH: dict[str, Any] = {"thread": None, "running": False, "pid": None, "started_at": None, "bundle": None}
-
-
 
 
 def watch_state() -> dict[str, Any]:
@@ -27,8 +24,6 @@ def watch_state() -> dict[str, Any]:
         if _WATCH.get("started_at") else None,
         "bundle": _WATCH.get("bundle"),
     }
-
-
 
 
 def take_bundle() -> dict[str, Any] | None:

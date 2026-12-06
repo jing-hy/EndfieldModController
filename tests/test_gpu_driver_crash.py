@@ -17,7 +17,7 @@ from pathlib import Path
 from endfieldmodcontroller import crashwatch
 from endfieldmodcontroller.crash import advice as _crash_advice
 from endfieldmodcontroller.crash import paths as _crash_paths
-from endfieldmodcontroller.crash import verdict as _crash_verdict
+from endfieldmodcontroller.usecases.crash import verdict as _crash_verdict
 from endfieldmodcontroller.config import AppConfig
 
 

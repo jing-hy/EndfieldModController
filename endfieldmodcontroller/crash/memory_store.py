@@ -54,31 +54,10 @@ def _current_nrstyle(config: AppConfig) -> str:
     return found.group(1).strip() if found else ""
 
 
-
-
-def remember_crash(config: AppConfig, *, kind: str, detail: str = "",
-                   mods: list[str] | None = None, at: float | None = None) -> dict[str, Any]:
-    """把"这次崩溃时跑的是哪套 Mod"记下来（只记崩溃，正常退出不记）。
-
-    同一套组合只留最近一次 —— 否则反复崩会把列表刷满、把别的组合挤掉。
-    另外记下**崩溃那一刻的 `NRStyle`**（用户 2026-10-02 要求：那种崩溃要能"记一下"，
-    之后只在同一套 Mod 被勾选时才自动改回 0）。
-    """
+def write_crash_memory(config: AppConfig, entries: list[dict[str, Any]]) -> None:
+    """把整份记忆写回去（写失败只当没写成，绝不影响崩溃包）。"""
     import json
 
-    stamp = float(at or time.time())
-    entry = {
-        "at": int(stamp),
-        "at_text": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(stamp)),
-        "kind": str(kind or "crash"),
-        "detail": str(detail or "")[:400],
-        "mods": sorted({str(m) for m in (_staging.staging_mods(config) if mods is None else mods)}),
-        "nrstyle": _current_nrstyle(config),
-    }
-    entries = [e for e in read_crash_memory(config)
-               if sorted(str(x) for x in (e.get("mods") or [])) != entry["mods"]]
-    entries.insert(0, entry)
-    entries = entries[:_constants.CRASH_MEMORY_LIMIT]
     path = _paths.crash_memory_path(config)
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -86,4 +65,3 @@ def remember_crash(config: AppConfig, *, kind: str, detail: str = "",
                         encoding="utf-8", newline="\n")
     except OSError:
         pass
-    return entry

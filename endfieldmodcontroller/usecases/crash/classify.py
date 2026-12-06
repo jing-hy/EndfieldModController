@@ -1,19 +1,22 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""归因：硬证据（DLSS5 插件记录）优先，其次自检冲突，再其次普通崩溃。
+"""归因：硬证据优先，其次自检冲突，再其次普通崩溃。
 
-从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
+顺序与判断都在用例层：只经 ports 与外部打交道（不 import crash/ 的实现模块）。
 """
 from __future__ import annotations
 
-from typing import Any, Callable
-from ..config import AppConfig
+import json
 
-from . import dlss5_record as _dlss5_record
+from typing import Any, Callable
+from ...config import AppConfig
+
+from .ports import Logger, Ports
+
+from . import verdict as _verdict
 from . import verdict as _verdict
 
 
-
-def classify_cause(config: AppConfig, evidence: dict[str, Any], *,
+def classify_cause(ports: Ports, config: AppConfig, evidence: dict[str, Any], *,
                    started_at: float | None = None) -> dict[str, Any]:
     """给这次退出定性：``mod_conflict`` / ``crash`` / ``exit``。
 
@@ -22,10 +25,9 @@ def classify_cause(config: AppConfig, evidence: dict[str, Any], *,
     而且这次确实崩了 —— 结论来自自检，不是我们猜的；只有"这次游戏启动前后不久"的
     那份记录才算数（默认 6 小时窗口，够覆盖一轮玩）。
     """
-    from .. import diagnostics
 
     crashed = _verdict.is_crash(evidence)
-    state = diagnostics.mod_conflict_state(config)
+    state = ports.diagnostics.mod_conflict_state(config)
     conflicts = [str(item) for item in (state.get("conflicts") or [])] if state else []
     has_conflict = bool(state) and state.get("ok") is False
     fresh = True
@@ -40,7 +42,7 @@ def classify_cause(config: AppConfig, evidence: dict[str, Any], *,
     #    覆盖同一批资源"只是**静态推测**。那天用 NRStyle=2 崩的那次被归成了"Mod 资源冲突"，
     #    弹窗还催用户去清理 Mod —— 白折腾。所以：**有硬证据时，硬证据说了算**；
     #    静态冲突照旧列出来（可能同时成立），只是不再自动当结论。
-    record = _dlss5_record.dlss5_crash_record(config, started_at)
+    record = ports.evidence.dlss5_crash_record(config, started_at)
     if crashed and record and record.get("gpu_compiler"):
         detail = f"DLSS5 插件记录的崩溃：{record.get('line') or ''}"
         if conflicts:

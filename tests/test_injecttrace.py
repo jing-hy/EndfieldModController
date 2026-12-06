@@ -24,7 +24,7 @@ import threading
 from pathlib import Path
 
 from endfieldmodcontroller import crashwatch, diagnostics, injecttrace, launcher, runtime_assets
-from endfieldmodcontroller.crash import watch as crash_watch
+from endfieldmodcontroller.usecases.crash import watch as crash_watch
 
 
 def _api_source() -> str:
@@ -193,7 +193,7 @@ def test_five_phases_are_wired_in_source():
 
 def test_on_game_exit_is_shared_by_both_watchers():
     """两个监视器共用同一个退出取证入口（判据只有一处）。"""
-    assert "on_game_exit" in inspect.getsource(crashwatch.start_watch)
+    assert "on_game_exit" in inspect.getsource(crash_watch.start_watch)
     assert "_after_game_exit" in inspect.getsource(diagnostics)
     src = inspect.getsource(diagnostics._after_game_exit)
     assert "crashwatch.on_game_exit" in src
@@ -316,11 +316,11 @@ def test_injection_notice_is_wired_into_the_shared_watch_entry():
 
     少接一处，就会退回到"只有日志、界面上一句话都没有"的老现场。
     """
-    arm_src = inspect.getsource(crashwatch.arm_runtime_watch)
-    assert "injecttrace.arm_game_start(" in arm_src
+    arm_src = inspect.getsource(crash_watch.arm_runtime_watch)
+    assert "ports.samples.arm_game_start(" in arm_src, "共用入口没接「注入时间线·启动后」那张"
     assert "command_line=command_line" in arm_src
-    poll_src = inspect.getsource(crashwatch.poll_runtime_watch)
-    assert "injecttrace.poll_game_start(" in poll_src
+    poll_src = inspect.getsource(crash_watch.poll_runtime_watch)
+    assert "ports.samples.poll_game_start(" in poll_src
     # 主路径必须把命令行传进去（否则分不出"官方启动器拉起的"）
     monitor_src = inspect.getsource(diagnostics._monitor_process)
     assert "command_line=command_line" in monitor_src

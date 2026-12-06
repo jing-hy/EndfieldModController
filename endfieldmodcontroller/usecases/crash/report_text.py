@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """崩溃/退出报告的正文渲染（纯字符串拼装）。
 
-从 crashwatch.py 原样搬出（阶段 1：纯移动，行为不变）。
+顺序与判断都在用例层：只经 ports 与外部打交道（不 import crash/ 的实现模块）。
 """
 from __future__ import annotations
 
@@ -9,11 +9,13 @@ import json
 
 from typing import Any, Callable
 
+from .ports import Logger, Ports
+
+from . import verdict as _verdict
 from . import verdict as _verdict
 
 
-
-def _render_report(evidence: dict[str, Any]) -> str:
+def _render_report(ports: Ports, evidence: dict[str, Any]) -> str:
     """把 evidence 渲染成文本（write_report 与崩溃包共用）。"""
     e = evidence
     p = e.get("process", {})
@@ -37,11 +39,10 @@ def _render_report(evidence: dict[str, Any]) -> str:
     _samples = e.get("watch_samples") or []
     if _samples:
         try:
-            from .. import watchsample
 
             out.append("")
             out.append("── 运行时采样时间线（每 5 秒一次）──")
-            out.append(watchsample.summarise(_samples))
+            out.append(ports.samples.summarise_samples(_samples))
         except Exception:  # noqa: BLE001
             pass
     cause = e.get("cause") or {}
