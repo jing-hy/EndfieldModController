@@ -19,6 +19,7 @@
 | [emc-diagnostics-triage](.agents/skills/emc-diagnostics-triage/SKILL.md) | 用户拿诊断包/日志报故障时的排查路线 |
 | [emc-structure-closeout](.agents/skills/emc-structure-closeout/SKILL.md) | 改完源码的收尾：测试 / 前端产物 / 结构树 / 构建进 modtest |
 | [emc-publish-alert](.agents/skills/emc-publish-alert/SKILL.md) | 在 `alerts.json` 加公告/异常预警（含 `edition` 按形态分发）、判断某条还会不会弹、发完复核线上生效 |
+| [emc-release-notes](.agents/skills/emc-release-notes/SKILL.md) | 写/改发布说明（`RELEASE_NOTES.md` 新段、Release 正文）：两节编号、每条一句话 ≤30 字、只写用户可感知、禁写机制词；写前先 `git log 上版 tag..HEAD` |
 
 > ⚠️ 这里**故意不做符号链接**（`deepseek-harness` 那类是 `CLAUDE.md → AGENTS.md`）。
 > 本项目在 Windows 上开发与发布，git 符号链接要 `core.symlinks` + 管理员权限才能正常 checkout，
