@@ -1,0 +1,6 @@
+# v2 重构期间暂停发布（2026-12-06 设置）
+# 存在本文件 ⇒ 下面三个入口直接退出，不会建/改/传任何 Release：
+#   scripts/build_release.py --release / scripts/prepare_release.py / scripts/upload_release_assets.py
+# 构建（不带 --release）与 push.py 不受影响。
+# 恢复：v2 合回 main、准备发版时删掉本文件。
+v2 重构期：发布链路暂停，main 仍是 1.7.5 稳定基线

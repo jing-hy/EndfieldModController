@@ -152,6 +152,9 @@ def _report_hard_failure(edition: str) -> None:
 
 
 def main() -> int:
+    from release_gate import ensure_release_allowed  # 局部 import，理由见 build_release.py
+
+    ensure_release_allowed("prepare_release.py")
     _fix_console()
     args = sys.argv[1:]
     version = read_version()

@@ -239,6 +239,9 @@ def upload(path: Path, rid: int, ip: str, secret: str) -> bool:
 
 
 def main() -> int:
+    from release_gate import ensure_release_allowed  # 局部 import，理由见 build_release.py
+
+    ensure_release_allowed("upload_release_assets.py")
     _fix_console()
     args = sys.argv[1:]
     tag = ""

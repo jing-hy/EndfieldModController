@@ -739,6 +739,10 @@ def main() -> int:
     # 版本号口径（2026-12-05 用户）：日常测试构建自动写 `<最新 Release + 1>-beta.<N>`；
     # 发版构建（--release）必须已经是正式号 —— 带 beta 的 exe 会让用户自更新无限提示。
     if "--release" in args:
+        # 局部 import：本文件会被测试用 importlib 直接加载，顶层依赖 scripts/ 会 ImportError
+        from release_gate import ensure_release_allowed
+
+        ensure_release_allowed("build_release.py --release")
         version = require_release_version(version)
     else:
         version = apply_test_version(version)
@@ -886,7 +890,10 @@ def main() -> int:
         print("\n[9/9] 已按要求跳过推 main（--no-push）", flush=True)
     else:
         print("\n[9/9] 推 main（构建完成自动推送，另一台机器据此拿到同一份源码）", flush=True)
-        pushed = subprocess.run([sys.executable, "scripts/push.py"], cwd=str(ROOT))
+        branch = (subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=str(ROOT),
+                                 capture_output=True, text=True).stdout or "").strip() or "main"
+        print(f"      推的是当前分支：{branch}", flush=True)
+        pushed = subprocess.run([sys.executable, "scripts/push.py", "--branch", branch], cwd=str(ROOT))
         if pushed.returncode != 0:
             print("!! 推 main 失败 —— 本地已构建但远端可能落后，请检查后手动重跑 "
                   "`python scripts/push.py`", flush=True)
