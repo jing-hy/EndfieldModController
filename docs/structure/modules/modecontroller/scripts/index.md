@@ -11,9 +11,9 @@ description:
   en: >
       Engineering scripts under scripts/: build the single-file exe and the ReShade addon, pack bundled assets, take state snapshots, push to GitHub, prepare and upload release assets, check the version-number rule, fetch official character tables, generate pinyin aliases and hotkey hints, lint inis. Dev-machine only; not shipped in the exe.
       
-revision: 05dcc77fc819c877a96bd14b3bb10d4ad7278771
-updated_at: "2026-12-06T05:27:48.537Z"
-fingerprint: ed3ad1e6dc8150148492facda32e9a9a304714cd6b7a2d92e2bd097c1a622ea1
+revision: b9cbcd4d52418c4f1310bef0f5d21e85ea94d82f
+updated_at: "2026-12-06T05:27:59.553Z"
+fingerprint: 29590409c674d47547bbac1edba334d11b459f813ab4cec9c708356d44f833bb
 source:
   - path: "scripts/build_release.py"
     line: 1
