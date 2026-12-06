@@ -67,18 +67,22 @@ int main(int argc, char **argv)
     check(vkey::status().installed, "hook 状态 = 已安装");
     check(vkey::status().import_found, "在目标模块导入表里找到 GetAsyncKeyState");
 
-    // 基线
-    check(frame_read(VK_RIGHT) == 0, "未注入时读到『没按下』");
+    // ⚠️ 测试键用 VK_F21（键盘上不存在）：原来用 VK_RIGHT，用户只要在跑测试时按着方向键，
+    //    真实状态就是"正按住"，基线断言必然红 —— 这不是注入逻辑的问题，是测试自己挑了个会用到的键。
+    // 基线：只看"正按住"位（FakeFrameRead 的 bit0 = 原始 0x8000）。
+    // ⚠️ 2026-12-06 修：原先要求返回值整体 == 0，但 bit1 是"自上次查询以来按过"（GetAsyncKeyState 的低位），
+    // 只要这台机器此前有任何人按过一次右方向键，第一次查询就会带这个位 ⇒ 自测偶发红（不是注入逻辑坏了）。
+    check((frame_read(VK_F21) & 1) == 0, "未注入时读到『没按下』");
 
     const long long calls_before = vkey::stat_calls().load();
 
     // ② 注入 → 第一帧 / 后续帧
-    vkey::press(VK_RIGHT, 400);
-    const int first = frame_read(VK_RIGHT);
+    vkey::press(VK_F21, 400);
+    const int first = frame_read(VK_F21);
     check((first & 1) != 0, "注入后第一帧读到『正按住』");
     check((first & 2) != 0, "注入后第一帧读到『刚按下』");
 
-    const int second = frame_read(VK_RIGHT);
+    const int second = frame_read(VK_F21);
     check((second & 1) != 0, "后续帧持续读到『正按住』（跨帧有效）");
     check((second & 2) == 0, "『刚按下』只出现一次（窗口内不会反复触发）");
 
@@ -86,7 +90,7 @@ int main(int argc, char **argv)
     check(vkey::stat_hits().load() == 2, "命中计数按每次读取累加（两次读取 = 2 次命中）");
 
     // ⑤ 只影响目标模块：宿主自己的 GetAsyncKeyState 不受影响
-    check((::GetAsyncKeyState(VK_RIGHT) & 0x8000) == 0,
+    check((::GetAsyncKeyState(VK_F21) & 0x8000) == 0,
           "宿主自己的 GetAsyncKeyState 不受影响（注入只作用于目标模块）");
 
     // ④ 修饰键 + 主键一起伪造
@@ -97,19 +101,23 @@ int main(int argc, char **argv)
 
     // ⑥ 没注入的键原样透传
     const SHORT real_f24 = ::GetAsyncKeyState(VK_F24);
-    check((frame_read(VK_F24) & 3) == (real_f24 & 3), "未注入的键原样透传真实状态");
+    // 只比"正按住"位：低位（刚按下过）会因两次查询之间被清掉而不等，那不是透传错了。
+    check(((frame_read(VK_F24) & 1) != 0) == ((real_f24 & 0x8000) != 0),
+          "未注入的键原样透传真实状态");
 
     // ③ 自动释放
     Sleep(600);
-    check(frame_read(VK_RIGHT) == 0, "窗口结束后自动释放（不需要收尾）");
-    check(frame_read(VK_MENU) == 0, "组合键窗口结束后自动释放");
+    // 同样只看"正按住"位（低位是历史而非当前状态）
+    check((frame_read(VK_F21) & 1) == 0, "窗口结束后自动释放（不需要收尾）");
+    check((frame_read(VK_MENU) & 1) == 0, "组合键窗口结束后自动释放");
     check(!vkey::any_active(), "没有任何按键还处于注入状态");
 
     // ⑦ 卸载：导入表必须改回原样（否则 addon 被卸载后 EFMI 会跳进已卸载的代码）
     check(vkey::uninstall(), "卸载时能恢复导入表");
     check(!vkey::status().installed, "卸载后状态 = 未安装");
-    const SHORT real_after = ::GetAsyncKeyState(VK_RIGHT);
-    check((frame_read(VK_RIGHT) & 3) == (real_after & 3), "卸载后目标模块读到的又是真实状态（走回真实 API）");
+    const SHORT real_after = ::GetAsyncKeyState(VK_F21);
+    check(((frame_read(VK_F21) & 1) != 0) == ((real_after & 0x8000) != 0),
+          "卸载后目标模块读到的又是真实状态（走回真实 API）");
 
     std::printf("\n%d 项断言，%d 项失败\n", g_checks, g_failures);
     return g_failures == 0 ? 0 : 1;
