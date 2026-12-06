@@ -25,7 +25,14 @@ import re
 
 from endfieldmodcontroller import api as api_module
 
-SOURCE = pathlib.Path(api_module.__file__).read_text(encoding="utf-8")
+
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
+SOURCE = _api_source()
 
 
 def _code_lines(text: str) -> list[str]:

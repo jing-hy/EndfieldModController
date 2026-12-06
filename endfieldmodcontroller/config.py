@@ -745,7 +745,7 @@ class AppConfig:
             # （GBK）改 config.json 是常见操作，而 `read_text(encoding="utf-8")` 抛的是
             # `UnicodeDecodeError` —— **既不是 OSError 也不是 JSONDecodeError**，于是下面
             # 那条"隔离 + 重建默认配置"的自愈分支**完全走不到**，异常直接冒到
-            # `AppConfig.load()` 外面（`api.py` 构造 API 时没有 try）⇒ **程序起不来**。
+            # `AppConfig.load()` 外面（`api/__init__.py` 构造 API 时没有 try）⇒ **程序起不来**。
             # 编码容错的唯一实现在 `fsutil.read_text_tolerant`（core.read_text 也转调它）。
             from . import fsutil
 

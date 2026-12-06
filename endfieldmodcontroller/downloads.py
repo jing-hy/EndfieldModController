@@ -24,7 +24,7 @@ from typing import Any, Iterable
 
 #: "还在跑"的状态集合。
 #:
-#: ⚠️ **这份集合以前在 `api.py` 里硬编码了两遍**（`active_download_count` 与
+#: ⚠️ **这份集合以前在 `api/mixins/download.py`（原 `api.py`）里硬编码了两遍**（`active_download_count` 与
 #: `clear_mod_downloads` 各写一份），加一种状态就要改两处、漏一处就出 bug
 #: （"清记录把正在下的也抹掉"那类）。现在收敛到这里，api 两处都引用它。
 ACTIVE_STATUSES: tuple[str, ...] = ("等待中", "读取香蕉网信息", "下载中", "解压中")

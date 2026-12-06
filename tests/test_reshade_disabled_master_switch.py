@@ -38,6 +38,13 @@ from endfieldmodcontroller import api as api_mod
 from endfieldmodcontroller import game_clean, reshade_integration
 from endfieldmodcontroller.config import AppConfig
 
+
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
 ROOT = Path(__file__).resolve().parents[1]
 LAUNCH_PAGE = ROOT / "frontend" / "src" / "pages" / "LaunchPage.vue"
 
@@ -379,7 +386,7 @@ def test_get_state_runs_the_consistency_sweep():
     没有 `_ui_ready` 这些运行期成员，真调会直接炸在第一步（实测过）。
     收敛**本身**的行为已由上面两条用例覆盖。
     """
-    source = Path(api_mod.__file__).read_text(encoding="utf-8")
+    source = _api_source()
     body = source.split("def get_state(self)", 1)[1].split("\n    def ", 1)[0]
 
     assert "_enforce_master_switch_consistency()" in body, "get_state 里必须调用一致性收敛"

@@ -698,7 +698,7 @@ def reshade_log_candidates(config: Any, game_dir: Path | None) -> list[tuple[str
     """ReShade 日志的候选位置（带来源标签，全部返回、由采集层逐个记结果）。
 
     ⚠️ 为什么不能只看游戏目录（**issue #13 缺陷三**，2026-10-04 实测再次复现）：
-    `launcher.py` 会给游戏进程设 `RESHADE_BASE_PATH_OVERRIDE` = `runtime\\reshade`，
+    `launch/reshade_runtime.py` 会给游戏进程设 `RESHADE_BASE_PATH_OVERRIDE` = `runtime\\reshade`，
     **ReShade 就以此为基准目录** —— `ReShade.log` 落在 `runtime\\reshade\\`，
     游戏目录里一个 ReShade 产物都没有。原代码只抓 `game_dir / "ReShade.log"`，
     于是那份真实日志整条没进包（`_capture_tail` 又是静默 return，包里连占位都没有）。

@@ -29,6 +29,13 @@ from endfieldmodcontroller import api as apimod
 from endfieldmodcontroller import hot_reload
 from endfieldmodcontroller.config import AppConfig
 
+
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 
 
@@ -71,8 +78,7 @@ def _instance(tmp_path, monkeypatch):
     monkeypatch.setattr(AppConfig, "staging_mods_path",
                         property(lambda self: staging))
 
-    cls = next(o for _n, o in vars(apimod).items()
-               if inspect.isclass(o) and hasattr(o, "get_state"))
+    cls = apimod.EndfieldModControllerApi
     inst = cls.__new__(cls)
     cfg = AppConfig()
     cfg.library_dir = str(library)
@@ -140,8 +146,7 @@ def test_hot_reload_does_not_expand_runtime_assets():
     """
     import ast as _ast
 
-    cls = next(o for _n, o in vars(apimod).items()
-               if inspect.isclass(o) and hasattr(o, "get_state"))
+    cls = apimod.EndfieldModControllerApi
     src = inspect.getsource(cls.hot_reload)
     tree = _ast.parse(textwrap.dedent(src))
 

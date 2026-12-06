@@ -15,6 +15,7 @@ from __future__ import annotations
 import time
 
 from endfieldmodcontroller import launcher
+from endfieldmodcontroller.launch import state as launch_state
 
 
 def test_stage_roundtrip():
@@ -31,7 +32,7 @@ def test_stage_expires(monkeypatch):
     assert launcher.current_launch_stage(), "刚开始应当是有效的"
 
     # 把 TTL 临时改小，再把时刻往前挪
-    monkeypatch.setattr(launcher, "_LAUNCH_STAGE_TTL", 0.01, raising=False)
+    monkeypatch.setattr(launch_state, "_LAUNCH_STAGE_TTL", 0.01, raising=False)
     time.sleep(0.05)
     assert launcher.current_launch_stage() == {}, "过期后应当返回空"
 

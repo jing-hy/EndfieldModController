@@ -26,6 +26,20 @@ from pathlib import Path
 from endfieldmodcontroller import crashwatch, diagnostics, injecttrace, launcher, runtime_assets
 
 
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
+#: 拆包后「launcher 模块」= `launch/` 包（门面只剩导出，源码在那里）。
+LAUNCH_PKG = Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "launch"
+
+
+def _launch_source() -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(LAUNCH_PKG.glob("*.py")))
+
+
 # --------------------------------------------------------------------------- 并发保护
 def test_tmp_path_is_unique_and_same_dir(tmp_path):
     """★ 临时文件必须**每个线程都不同**、且与目标同目录。"""
@@ -157,7 +171,7 @@ def test_render_empty_is_explicit():
 # --------------------------------------------------------------------------- 五个时机
 def test_five_phases_are_wired_in_source():
     """★ 五个时机**在源码里真的都接了** —— 少一个，那条时间线就断一节。"""
-    launcher_src = inspect.getsource(launcher)
+    launcher_src = _launch_source()
     crashwatch_src = inspect.getsource(crashwatch)
     diagnostics_src = inspect.getsource(diagnostics)
     assert 'phase="launch-begin"' in launcher_src
@@ -305,6 +319,6 @@ def test_injection_notice_is_wired_into_the_shared_watch_entry():
     monitor_src = inspect.getsource(diagnostics._monitor_process)
     assert "command_line=command_line" in monitor_src
     # 界面轮询的那条路上要能读到它，且弹完能清
-    api_src = (Path(injecttrace.__file__).parent / "api.py").read_text(encoding="utf-8")
+    api_src = _api_source()
     assert "injection_notice" in api_src
     assert "dismiss_injection_notice" in api_src

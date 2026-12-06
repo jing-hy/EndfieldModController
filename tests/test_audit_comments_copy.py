@@ -26,6 +26,20 @@ from endfieldmodcontroller import api as api_module
 from endfieldmodcontroller import initialize, launcher
 
 
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
+#: 拆包后「launcher 模块」= `launch/` 包；扫源码时要扫整个包，不是那个只剩导出的门面。
+LAUNCH_PKG = pathlib.Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "launch"
+
+
+def _launch_source() -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(LAUNCH_PKG.glob("*.py")))
+
+
 def _code_only(text: str) -> str:
     """只留可执行语句；剥掉注释与 docstring。"""
     tree = ast.parse(textwrap.dedent(text))
@@ -58,7 +72,7 @@ def test_injection_action_copy_not_blamed_on_dlss5():
     ⚠️ 这句**不在 `configure_dlss5_injection` 里**（我第一版就断错了函数 ⇒ 反向验证抓不住）——
     它在 `ensure_injections()`（2026-10-07 审计时实测确认），所以按**整个模块的代码行**扫。
     """
-    src = pathlib.Path(launcher.__file__).read_text(encoding="utf-8")
+    src = _launch_source()
     code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
     assert "DLSS5 注入关闭" not in code, "用户可见的 action 文案又自称『DLSS5 注入关闭』了"
     assert "注入库已清空" in code, "应当写成『注入库已清空』"
@@ -66,7 +80,7 @@ def test_injection_action_copy_not_blamed_on_dlss5():
 
 def test_that_target_function_still_exists():
     """钉住上面那条测试的前提：「XXMI 注入库已清空」确实在 `ensure_injections` 里。"""
-    src = pathlib.Path(launcher.__file__).read_text(encoding="utf-8")
+    src = (LAUNCH_PKG / "importers.py").read_text(encoding="utf-8")
     tree = ast.parse(src)
     lines = src.splitlines()
     target = next(i for i, l in enumerate(lines, 1) if "XXMI 注入库已清空" in l)
@@ -80,7 +94,7 @@ def test_that_target_function_still_exists():
 
 def test_api_error_log_not_blamed_on_dlss5():
     """`api.py` 里注入库开关失败时的日志也不能自称 DLSS5。"""
-    src = pathlib.Path(api_module.__file__).read_text(encoding="utf-8")
+    src = _api_source()
     code = "\n".join(l for l in src.splitlines() if not l.lstrip().startswith("#"))
     assert "DLSS5 注入开关失败" not in code, "日志又把共用底座说成『DLSS5 注入』了"
     assert "注入库开关失败" in code

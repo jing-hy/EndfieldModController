@@ -15,6 +15,8 @@ from pathlib import Path
 
 from endfieldmodcontroller import launcher, runtime_deps
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.launch import sequence as launch_sequence
+from endfieldmodcontroller.launch import reshade_runtime as launch_reshade
 
 
 def test_missing_modules_block_shape() -> None:
@@ -63,11 +65,11 @@ def test_launch_returns_result_instead_of_raising(tmp_path: Path, monkeypatch) -
     # 启动流程里那些重活全部跳过，只留净化那一步 —— 要验的就是它之后返回什么
     monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda *a, **k: game)
     monkeypatch.setattr(runtime_deps, "ensure_all", lambda *a, **k: [])
-    monkeypatch.setattr(launcher, "install_missing_dependencies", lambda *a, **k: [])
+    monkeypatch.setattr(launch_sequence, "install_missing_dependencies", lambda *a, **k: [])
     monkeypatch.setattr(efmi_jiggle, "ensure_in_library", lambda *a, **k: {})
     monkeypatch.setattr(activation, "stage_and_prepare", lambda *a, **k: None)
     monkeypatch.setattr(
-        launcher, "prepare_reshade_runtime",
+        launch_reshade, "prepare_reshade_runtime",
         lambda *a, **k: {"reshade_dir": "", "panel_dir": "", "addon": "", "actions_tsv": "",
                          "user_ini_path": "", "deploy": {}},
     )

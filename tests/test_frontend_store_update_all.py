@@ -9,6 +9,13 @@ from __future__ import annotations
 
 from pathlib import Path
 
+
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
 ROOT = Path(__file__).resolve().parents[1]
 PAGE = ROOT / "frontend" / "src" / "pages" / "StorePage.vue"
 
@@ -56,5 +63,5 @@ def test_detail_request_cannot_pull_the_page_back() -> None:
 
 
 def test_backend_still_reports_a_readable_reason() -> None:
-    text = (ROOT / "endfieldmodcontroller" / "api.py").read_text(encoding="utf-8")
+    text = _api_source()
     assert "还没有可用的扫描结果 —— 先点「扫描更新」" in text

@@ -18,6 +18,7 @@ import pytest
 
 from endfieldmodcontroller import activation, core, initialize, launcher
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.launch import addons as launch_addons
 
 # 一份"要塞进 shader 的汇编"（行尾是**字面** \n）——`if_nz` 与 `endif` 配平
 GOOD_ASM = (
@@ -100,7 +101,7 @@ def _stub_stage(monkeypatch):
         return {"patch_count": 1}
 
     monkeypatch.setattr(activation, "stage_and_prepare", fake)
-    monkeypatch.setattr(launcher, "resolve_hotkey_takeover", lambda *a, **k: False)
+    monkeypatch.setattr(launch_addons, "resolve_hotkey_takeover", lambda *a, **k: False)
     return calls
 
 

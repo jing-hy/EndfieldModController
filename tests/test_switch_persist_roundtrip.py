@@ -20,8 +20,14 @@ import pytest
 
 from endfieldmodcontroller import api as apimod
 
-CLS = next(o for _n, o in vars(apimod).items()
-           if inspect.isclass(o) and hasattr(o, "get_state"))
+
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
+
+CLS = apimod.EndfieldModControllerApi
 
 SWITCH_KEYS = {"dlss5_addon_enabled", "firstperson_addon_enabled"}
 

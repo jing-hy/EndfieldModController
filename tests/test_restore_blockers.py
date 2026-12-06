@@ -24,6 +24,7 @@ from unittest import mock
 from endfieldmodcontroller import core, game_clean, launcher, reshade_integration
 from endfieldmodcontroller.api import EndfieldModControllerApi
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.launch import procs as launch_procs
 
 
 class StopFileBlockersTests(unittest.TestCase):
@@ -48,8 +49,8 @@ class StopFileBlockersTests(unittest.TestCase):
             # 第一次：两个都在；复核那次：都没了
             return ["Games.exe", "GameSDK.exe"] if calls["n"] == 1 else []
 
-        with mock.patch.object(launcher, "_running_process_names", side_effect=fake_running), \
-             mock.patch.object(launcher, "_taskkill_image", side_effect=lambda n: killed.append(n)), \
+        with mock.patch.object(launch_procs, "_running_process_names", side_effect=fake_running), \
+             mock.patch.object(launch_procs, "_taskkill_image", side_effect=lambda n: killed.append(n)), \
              mock.patch.object(launcher, "_append_log", lambda *a, **k: None), \
              mock.patch.object(launcher.time, "sleep", lambda *_: None):
             stopped = launcher._stop_file_blockers_for_restore(self.config)
@@ -58,8 +59,8 @@ class StopFileBlockersTests(unittest.TestCase):
         self.assertEqual(killed, ["Games.exe", "GameSDK.exe"])
 
     def test_returns_empty_when_nothing_is_running(self) -> None:
-        with mock.patch.object(launcher, "_running_process_names", return_value=[]), \
-             mock.patch.object(launcher, "_taskkill_image") as kill:
+        with mock.patch.object(launch_procs, "_running_process_names", return_value=[]), \
+             mock.patch.object(launch_procs, "_taskkill_image") as kill:
             stopped = launcher._stop_file_blockers_for_restore(self.config)
         self.assertEqual(stopped, [])
         kill.assert_not_called()

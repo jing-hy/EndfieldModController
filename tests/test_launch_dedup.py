@@ -18,8 +18,16 @@
 from __future__ import annotations
 
 import inspect
+import re
 
 from endfieldmodcontroller import api, launcher
+
+
+def _api_source() -> str:
+    """拆包后「api 模块」= `api/mixins` 包；扫源码时把各 mixin 拼起来。"""
+    from pathlib import Path as _Path
+    root = _Path(__file__).resolve().parents[1] / "endfieldmodcontroller" / "api" / "mixins"
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(root.glob("*.py")))
 
 
 def test_spawn_is_guarded_by_running_check():
@@ -27,8 +35,9 @@ def test_spawn_is_guarded_by_running_check():
     src = inspect.getsource(launcher.launch)
     # ⚠️ 判据要**精确到那一句 `if`** —— 只查"函数名有没有出现"会假绿
     #    （反向验证 S 第一次就是这么没红的）。
-    assert "if xxmi_process_running(config):" in src, "没有检查已有实例 ⇒ 会多开"
-    guard = src.index("if xxmi_process_running(config):")
+    match = re.search(r"if\s+\w*\.?xxmi_process_running\(config\):", src)
+    assert match, "没有检查已有实例 ⇒ 会多开"
+    guard = match.start()
     spawn = src.index("_spawn_command(config, command")
     assert guard < spawn, "检查必须排在真正拉起之前（顺序反了等于没防）"
     assert "xxmi_already_running" in src, "命中时要留下可辨认的结果标记"
@@ -37,7 +46,7 @@ def test_spawn_is_guarded_by_running_check():
 
 def test_launch_gate_is_non_blocking_and_shared():
     """★ 入口锁必须**非阻塞**、且 launch 与 launch_game 共用同一把。"""
-    src = inspect.getsource(api)
+    src = _api_source()
     assert "def _launch_gate" in src
     # ⚠️ 同样精确化 + **数出现次数**：`api.py` 里别处也可能有非阻塞锁，
     #    只查"关键字在不在"会假绿（反向验证 T 第一次就是这么没红的）。
@@ -51,14 +60,14 @@ def test_launch_gate_is_non_blocking_and_shared():
 
 def test_gate_lock_is_per_class_singleton():
     """锁必须是**进程内单例**：每次新建锁等于没有锁。"""
-    src = inspect.getsource(api)
+    src = _api_source()
     assert "_launch_lock" in src
     assert "type(self)._launch_lock" in src, "锁要挂在类上（每次新建就等于没锁）"
 
 
 def test_empty_stdout_from_powershell_not_a_failure_marker():
     """（邻接判据）启动结果里 `duplicate` 只能是布尔，别混进会误导前端的字段。"""
-    src = inspect.getsource(api)
+    src = _api_source()
     i = src.index("def _launch_gate")
     block = src[i:i + 4000]
     assert '{"started": False, "duplicate": True' in block

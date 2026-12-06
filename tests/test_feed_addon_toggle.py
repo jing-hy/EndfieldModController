@@ -14,6 +14,7 @@ from tempfile import TemporaryDirectory
 
 from endfieldmodcontroller import launcher
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.launch import addons as launch_addons
 
 
 class FeedAddonToggleTests(unittest.TestCase):
@@ -28,7 +29,7 @@ class FeedAddonToggleTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _status(self) -> dict:
-        return launcher.feed_addon_status(self.config)
+        return launch_addons.feed_addon_status(self.config)
 
     def test_disable_removes_the_duplicate_copy(self) -> None:
         """两处各有一份时，停用必须**真的把根目录那份清掉**（而不是"无需停用"）。"""
@@ -37,7 +38,7 @@ class FeedAddonToggleTests(unittest.TestCase):
         (self.disabled / "dlss5-feed.addon64").write_bytes(b"x")
         self.assertTrue(self._status()["on"], "前提：根目录那份在位 ⇒ 状态判据认为启用中")
 
-        result = launcher.set_feed_addon_enabled(self.config, False)
+        result = launch_addons.set_feed_addon_enabled(self.config, False)
 
         self.assertTrue(result["ok"], result)
         self.assertIn("dlss5-feed.addon64", result.get("removed") or [])
@@ -48,10 +49,10 @@ class FeedAddonToggleTests(unittest.TestCase):
     def test_disable_then_enable_round_trip(self) -> None:
         """正常的一次搬运（只有一份）仍旧要能来回。"""
         (self.base / "dlss5-feed.addon64").write_bytes(b"x")
-        off = launcher.set_feed_addon_enabled(self.config, False)
+        off = launch_addons.set_feed_addon_enabled(self.config, False)
         self.assertTrue(off["ok"] and off.get("moved"), off)
         self.assertFalse((self.base / "dlss5-feed.addon64").exists())
-        on = launcher.set_feed_addon_enabled(self.config, True)
+        on = launch_addons.set_feed_addon_enabled(self.config, True)
         self.assertTrue(on["ok"] and on.get("moved"), on)
         self.assertTrue((self.base / "dlss5-feed.addon64").is_file())
         self.assertTrue(self._status()["on"])

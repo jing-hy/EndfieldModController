@@ -9,6 +9,7 @@ from pathlib import Path
 from endfieldmodcontroller import core, launcher, reshade_integration
 from endfieldmodcontroller.api import EndfieldModControllerApi
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.launch import procs as launch_procs
 
 
 class LauncherApiTests(unittest.TestCase):
@@ -263,13 +264,13 @@ $cape = 0,1
         process Games.exe` 并弹「EFMI 加载失败」。它停不掉、我们（提权进程）能停 ——
         所以提前收掉；真收不掉就在这里明确报错，别让用户对着 XXMI 的报错框干等。
         """
-        original_names = launcher._running_process_names
-        original_kill = launcher._taskkill_image
+        original_names = launch_procs._running_process_names
+        original_kill = launch_procs._taskkill_image
         killed: list = []
-        launcher._taskkill_image = lambda name, **kwargs: killed.append(name)
+        launch_procs._taskkill_image = lambda name, **kwargs: killed.append(name)
         try:
             # ① 不在运行 ⇒ 一个 taskkill 都不发
-            launcher._running_process_names = lambda names: []
+            launch_procs._running_process_names = lambda names: []
             launcher._stop_gryphlink_launcher(self.config)
             self.assertEqual(killed, [])
 
@@ -280,19 +281,19 @@ $cape = 0,1
                 state["n"] += 1
                 return ["Games.exe"] if state["n"] == 1 else []
 
-            launcher._running_process_names = running_once
+            launch_procs._running_process_names = running_once
             killed.clear()
             launcher._stop_gryphlink_launcher(self.config)
             self.assertEqual(killed, ["Games.exe"])
 
             # ③ 一直停不掉 ⇒ 明确报错（而不是让 XXMI 去撞那个失败）
-            launcher._running_process_names = lambda names: ["Games.exe"]
+            launch_procs._running_process_names = lambda names: ["Games.exe"]
             with self.assertRaises(launcher.LaunchError) as ctx:
                 launcher._stop_gryphlink_launcher(self.config)
             self.assertIn("Games.exe", str(ctx.exception))
         finally:
-            launcher._running_process_names = original_names
-            launcher._taskkill_image = original_kill
+            launch_procs._running_process_names = original_names
+            launch_procs._taskkill_image = original_kill
 
     def test_xxmi_shortcut_marked_deployed(self) -> None:
         """XXMI 的桌面快捷方式状态位要固定成"已部署"（2026-11-28 用户：老是在桌面创建）。
