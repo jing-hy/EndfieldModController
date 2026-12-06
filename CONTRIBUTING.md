@@ -24,7 +24,7 @@
 1. **测试**：日常跑 `scripts/run_tests.py --changed`；交付 / 发版前跑一次全量（串行）。CI 已停用，全部本机跑。修 bug 必须配回归测试并做反向验证（退回修复 ⇒ 测试变红）。
 2. **版本号**：本地 = 最新 Release + 1；测试构建由 `build_release.py` 自动取 `-beta.N`，不要手写。两份 README 只写已经发出去的号（未发版时停在最新 Release）。发版构建必须 `--release` 且版本号是正式号。
 3. **结构树**：改过后端源码就跑四步（刷新 fingerprint → validate 0 error → build → render），再 `scripts/sync_structure.py` 把镜像刷进 `docs/structure/`。只改文档 / 测试可跳过。
-4. **开发日志**：要留「为什么这么改 / 踩过什么坑」时，手写进 `docs/dev/`。重构期的进度与判据在 `docs/dev/refactor-v2.md`（开工改 `doing`、收工改 `done` 并填证据）。
+4. **开发日志**：要留「为什么这么改 / 踩过什么坑」时，手写进 `docs/dev/`。重构期的进度与判据在 `docs/dev/refactor-v2.md` 与 issue 看板（一张卡 = 一个对象）：开工改 `doing`、收工改 `done` 并填证据。
 5. **面向用户的改动**：写 `RELEASE_NOTES.md`（格式见下）；需要真机验的，在 `TESTING.md` 末尾追加编号条目（新编号接末尾，老编号不动）。公告（`alerts.json`）只发大事：版本更新、功能上新默认不发。
 6. **离线依赖包**：发版前重打两个包（`scripts/build_deps_bundle.py --all-editions`）。表里的组件版本更新了却不重打包 = 包里是旧货；被发版闸拦就更新表，不许用 `--skip-version-table-check` 绕过。
 7. **版本形态**：Universal / Lite 同一份源码、由构建参数决定；Lite 运行期不含 ReShade 链路，两版共用数据根、自更新各取各的附件。
