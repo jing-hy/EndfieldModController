@@ -1,24 +1,35 @@
 ---
 name: emc-feature-dev
-description: 给 EndfieldModController 写/改功能时用：分层规则（编排 → 领域子模块 → 接口层）、模块边界与门面约定、拆包重构顺序、测试与收尾、新增受管组件的落点。仅在处理 D:\zmdmod\modecontroller 时使用。
+description: 给 EndfieldModController 写/改功能时用：整洁架构分层（编排 → 领域 → 接口；领域声明端口、接口实现、组合根注入）、模块边界与门面约定、拆包重构顺序、测试与收尾、新增受管组件的落点。仅在处理 D:\zmdmod\modecontroller 时使用。
 ---
 
 # EMC 功能编写
 
-## 1. 分层（新代码按这个写）
+## 1. 分层（整洁架构，新代码按这个写）
 
 ```
-编排层   少量入口，只负责"按顺序调谁"，不直接碰文件 / 进程
+编排层   只负责"按顺序调谁"：不 open、不 subprocess、不读注册表
    ↓
-领域层   一个领域一个模块（reshade / xxmi / sbm / dlss5 / poser / game-clean）
+领域层   一个领域一个模块，只负责"这次要不要做、做什么" → 产出清单（纯判断，可单测）
    ↓
-接口层   真正与外部交互（文件、进程、注册表、subprocess），领域模块只调它
+接口层   只负责"怎么动手"：文件 / 进程 / 注册表 / 子进程 / 第三方布局
 ```
 
-- 一个模块只做一件事；**上层调下层，下层不 import 上层**，依赖图无环是底线。
+**依赖倒置**（这条才算整洁架构）：领域层**自己声明端口**（`Protocol`：Files / Processes / Registry /
+Network / Packages / ThirdParty / Observe），接口层去**实现**它，编排层在组合根注入 —— 领域不认识具体实现。
+
+三条红线（写成一条 AST 测试，红着不许合）：
+
+1. `core/` 与 `usecases/` 里不出现 `import os / subprocess / winreg / urllib`；
+2. `usecases/` 里不出现 `from ..adapters`；
+3. `adapters/` 里不出现 `from ..usecases`（不许反向驱动用例）。
+
+- 一个模块只做一件事；依赖图无环是底线。
 - 跨模块用**模块属性调用**（`_state._append_log(...)`），不要 `from .state import _append_log`——后者会让单测 patch 失效。
 - 改公开接口必须留门面 re-export，并钉一条导出快照测试。
 - 用延迟 import / 反射"绕开"环 = 没分层；正确做法是调整归属或合模块。
+
+**判断该放哪层**（一句话）：是"顺序"→编排；是"决定做什么"→领域；是"怎么动手"→接口。
 
 ## 2. 通用纪律（不限于本场景）
 

@@ -1,6 +1,6 @@
 ---
 name: emc-refactor
-description: 开始或结束一个模块重构时用（v2 重构期临时技能）：更新重构表与 GitHub 看板、守四条完成判据、按纯移动与行为改动分开提交。v2 合回 main 后删掉本技能。仅在处理 D:\zmdmod\modecontroller 时使用。
+description: 开始或结束一个模块重构时用（v2 重构期临时技能）：更新重构表与 GitHub 看板、守重构完成判据、按纯移动与行为改动分开提交。v2 合回 main 后删掉本技能。仅在处理 D:\zmdmod\modecontroller 时使用。
 ---
 
 # EMC 模块重构（v2 期临时）
@@ -11,12 +11,17 @@ description: 开始或结束一个模块重构时用（v2 重构期临时技能�
 2. 把该行改 `doing`，对应 issue 的 label 从 `status/todo` 换成 `status/doing`。
 3. 先统计引用面（`grep` 调用方）、结构树缺口、成环点，再动手。
 
-## 收工（四条判据缺一不可）
+## 收工（按「重构完成判据」判，缺一不可）
 
-1. 结构树 `source` 指向独立文件；2. 有守护测试；3. 门面导出快照绿；4. 有 `refactor:` 提交。
+1. **分层单向**：编排只调领域，领域只调端口，接口不反向调领域；
+2. **编排唯一**：这个流程的顺序只写在一处（不再有第二份编排）；
+3. **领域不摸 OS**：领域模块里没有 `open / subprocess / winreg`；
+4. **端口由领域定**：接口层实现领域声明的 `Protocol`，组合根注入；
+5. **边界有测试**：AST 测试钉住三条红线（见 `emc-feature-dev` §1）。
 
-- 四条全过 ⇒ 表里填 `done` + 证据，issue label 换 `status/done` 并留言证据。
+- 五条全过 ⇒ 表里填 `done` + 证据，issue label 换 `status/done` 并留言。
 - 只过一部分 ⇒ 保持 `doing`（**不许虚报 done**）；把差哪条写进 issue。
+- **拆包完成不算完成**：结构搬迁 + 守护测试只说明骨架搬出去了。
 
 ## 边界
 
