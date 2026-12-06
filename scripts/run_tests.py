@@ -100,7 +100,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
     ),
     "reshade-dlss": (
         "endfieldmodcontroller/reshade.py", "endfieldmodcontroller/reshade_integration.py",
-        "endfieldmodcontroller/dlss5_fetcher.py", "endfieldmodcontroller/secondary_motion.py",
+        "endfieldmodcontroller/dlss5_fetcher.py", "endfieldmodcontroller/dlss5/",
+        "endfieldmodcontroller/usecases/dlss5/", "endfieldmodcontroller/adapters/dlss5_ports.py",
+        "endfieldmodcontroller/secondary_motion.py",
         "endfieldmodcontroller/sbm_data_sync.py", "endfieldmodcontroller/poser.py",
         "endfieldmodcontroller/efmi_jiggle.py",
     ),
