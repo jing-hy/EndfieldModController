@@ -26,7 +26,7 @@
 
 | 对象 | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `todo` |
+| `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
 | `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `todo` |
 | `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `todo` |
 | `crashwatch.py` | 3461 | 监视器 / 证据 / 判定分开（待盘） | `todo` |
@@ -81,9 +81,24 @@
 
 | 主题 | 状态 | 看板 |
 | --- | --- | --- |
-| 编排唯一化（收掉 launch / ensure_all / integrity 三份编排） | `todo` | #22 `launch/` 卡 |
-| 接口层 adapters（领域声明端口、接口实现） | `todo` | 分散在各卡「目标形态」 |
+| 编排唯一化（launch 已完成：顺序只在 `usecases/bootstrap.py`；剩 `initialize.ensure_all` / `integrity.repair` 两份） | `todo` | 余下部分归 `initialize.py` 卡 |
+| 接口层 adapters（领域声明端口、接口实现）—— `launch` 已落地，其它对象按卡推进 | `todo` | 分散在各卡「目标形态」 |
 | 合回 main + 清理临时设施 | `todo` | #54 |
+
+
+## 五、完成证据（按对象记，`done` 必须能复现）
+
+### `launch/`（2026-12-06）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/test_arch_layering.py` 前三用例绿：`usecases/` 不 import `launch/adapters/api`、`adapters/` 不 import `usecases`、`sequence.py` 不碰 `procs/spawn/fs` 与 `os` |
+| ② 编排唯一 | `launch/sequence.py` 616 → 46 行（组合根，只注入端口）；启动顺序只存在于 `usecases/bootstrap.py` 的 `launch()` / `launch_official_gui()` |
+| ③ 领域不摸 OS | `grep -rn "import os\|subprocess\|winreg\|urllib" endfieldmodcontroller/usecases` 无输出 |
+| ④ 端口由领域定 | `usecases/ports.py` 声明 5 个 Protocol（Processes / Environment / Files / ThirdParty / Observe）；`adapters/launch_ports.py` 实现 + `build_ports()`；组合根注入，测试第 4/5 条按 AST 比对方法集 |
+| ⑤ 边界有测试 | `tests/test_arch_layering.py` 6 个用例；反向验证：往 `usecases/bootstrap.py` 塞 `import os`、往适配器塞 `from ..usecases import ports`，对应用例各变红一次（已还原） |
+| 回归 | `python scripts/run_tests.py tests --serial` → **1861 passed, 49 subtests**；结构树 `validate` **0 error**（210 模块） |
+| 提交 | `dce82713` 重构（行为不变）+ `41b38ed4` 守护测试 + 结构树/文档 |
 
 ## 看板（Issues 即看板）
 

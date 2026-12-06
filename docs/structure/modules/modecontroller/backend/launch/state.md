@@ -11,12 +11,12 @@ description:
   en: >
       Launch stage status for the UI and the log outlet.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.969Z"
-fingerprint: 981abb5218571f347cf2bab01c2a2ed4a6691826766fe30fe9cea44806ac560c
+revision: 41b38ed4ae630e730023b28cf96bb2d423758521
+updated_at: "2026-12-06T06:41:13.892Z"
+fingerprint: ca428dd220c2403cbfabd2b22459fdc987949f9929893093a3206e2782d981a3
 source:
   - path: "endfieldmodcontroller/launch/state.py"
     line: 1
-    end_line: 84
+    end_line: 50
 apis: []
 ---

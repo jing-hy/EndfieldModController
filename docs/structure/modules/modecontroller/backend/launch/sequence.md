@@ -11,13 +11,13 @@ description:
   en: >
       The launch sequence itself.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.968Z"
-fingerprint: 5b8c84f4ed4f4c6e2774bb88a684ed30eb910b00cef53540c1b155a6ab0e936b
+revision: 41b38ed4ae630e730023b28cf96bb2d423758521
+updated_at: "2026-12-06T06:41:13.891Z"
+fingerprint: 97a3fe012832a626ae773b6a6b48e09cf370f8e4f25e970cdd80812ff6ea687a
 source:
   - path: "endfieldmodcontroller/launch/sequence.py"
     line: 1
-    end_line: 617
+    end_line: 46
 apis: []
 deps:
   - kind: call
