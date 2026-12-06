@@ -8,7 +8,7 @@ description: 开始或结束一个模块重构时用（v2 重构期临时技能�
 ## 看板与表（双轨，必须一致）
 
 - 表：`docs/dev/refactor-v2.md`（一行一个对象）；看板：GitHub Issues，**一张卡 = 表里一个对象**。
-- 卡标题带前缀：`backend: 文件名` / `frontend: 页面名` / `doc: 文档名` / `meta: 收尾项`。
+- 卡标题 = 前缀 + **中文模块名**（如 `backend: 一键启动`），**不要用文件名**。
 - **不建、也不用 GitHub label**：仓库里没有 `refactor` / `status:*` 这类标签，进度只写在表里。
 - 找卡：Issues 里按标题前缀认，不加任何 label 过滤 —— `https://github.com/jing-hy/EndfieldModController/issues?q=is%3Aissue`
 - **全局只允许一个 `doing`**；状态只写在表里，卡上只留证据。

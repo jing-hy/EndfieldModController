@@ -24,58 +24,58 @@
 
 ## 一、后端模块（阈值：单文件 > 700 行才拆）
 
-| 对象 | 现状 | 目标形态 | 状态 |
+| 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
-| `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `todo` |
-| `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `todo` |
-| `crashwatch.py` | 3461 | 监视器 / 证据 / 判定分开（待盘） | `todo` |
-| `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
-| `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
-| `fastnet.py` | 2256 | 探测 / 调度 / 分片分开（待盘） | `todo` |
-| `reshade_integration.py` | 1987 | 检测 / 部署 / ini 分开（待盘） | `todo` |
-| `runtime_assets.py` | 1761 | 资产展开 / 基线 / 校验分开（待盘） | `todo` |
-| `config.py` | 1618 | 模型 / 路径推导 / 迁移 / 原子写分开（待盘） | `todo` |
-| `modstore.py` | 1356 | 目录 / 搜索 / 详情分开（待盘） | `todo` |
-| `game_clean.py` | 1297 | 审计 / 净化 / 还原分开（待盘） | `todo` |
-| `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（待盘） | `todo` |
-| `game_original.py` | 1097 | 基线 / 校验 / 修复分开（待盘） | `todo` |
-| `activation.py` | 1052 | 解析 / 规划 / staging 分开（待盘） | `todo` |
-| `secondary_motion.py` | 991 | 状态 / 注入 / 数据同步分开（待盘） | `todo` |
-| `app.py` | 930 | 窗口 / 绑定 / 事件分开（待盘） | `todo` |
-| `overlay_host.py` | 923 | 窗口 / 定位 / 输入分开（待盘） | `todo` |
-| `efmi_jiggle.py` | 885 | 库收编 / 开关 / 校验分开（待盘） | `todo` |
-| `selfupdate.py` | 833 | 查询 / 下载 / 替换分开（待盘） | `todo` |
-| `updates.py` | 771 | 版本比对 / 组件更新分开（待盘） | `todo` |
-| `dependencies.py` | 768 | 清单 / 下载 / 解压分开（待盘） | `todo` |
-| `dlss5_fetcher.py` | 730 | 资产 / 版本 / 落位分开（待盘） | `todo` |
-| `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
-| `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
-| 其余 ≤600 行（filewatch 532 / hot_reload 492 / alerts 479 / …） | — | 单一职责，暂不拆 | `不拆` |
+| 一键启动 / `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
+| 前端接口层 / `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `todo` |
+| 崩溃监控与诊断 / `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `todo` |
+| 崩溃判定与证据 / `crashwatch.py` | 3461 | 监视器 / 证据 / 判定分开（待盘） | `todo` |
+| 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
+| Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
+| 多线下载器 / `fastnet.py` | 2256 | 探测 / 调度 / 分片分开（待盘） | `todo` |
+| ReShade 部署与探测 / `reshade_integration.py` | 1987 | 检测 / 部署 / ini 分开（待盘） | `todo` |
+| 组件与资产 / `runtime_assets.py` | 1761 | 资产展开 / 基线 / 校验分开（待盘） | `todo` |
+| 配置与路径 / `config.py` | 1618 | 模型 / 路径推导 / 迁移 / 原子写分开（待盘） | `todo` |
+| Mod 商城与下载队列 / `modstore.py` | 1356 | 目录 / 搜索 / 详情分开（待盘） | `todo` |
+| 游戏目录审计与还原 / `game_clean.py` | 1297 | 审计 / 净化 / 还原分开（待盘） | `todo` |
+| 内置组件 / `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（待盘） | `todo` |
+| 游戏原版基线 / `game_original.py` | 1097 | 基线 / 校验 / 修复分开（待盘） | `todo` |
+| 激活与中转 / `activation.py` | 1052 | 解析 / 规划 / staging 分开（待盘） | `todo` |
+| 乳摇物理插件 / `secondary_motion.py` | 991 | 状态 / 注入 / 数据同步分开（待盘） | `todo` |
+| 外壳与入口 / `app.py` | 930 | 窗口 / 绑定 / 事件分开（待盘） | `todo` |
+| 游戏内覆盖层面板 / `overlay_host.py` | 923 | 窗口 / 定位 / 输入分开（待盘） | `todo` |
+| Jiggle 触摸形变 / `efmi_jiggle.py` | 885 | 库收编 / 开关 / 校验分开（待盘） | `todo` |
+| 程序自更新 / `selfupdate.py` | 833 | 查询 / 下载 / 替换分开（待盘） | `todo` |
+| 组件更新与修复备份 / `updates.py` | 771 | 版本比对 / 组件更新分开（待盘） | `todo` |
+| 依赖清单与下载 / `dependencies.py` | 768 | 清单 / 下载 / 解压分开（待盘） | `todo` |
+| DLSS5 组件 / `dlss5_fetcher.py` | 730 | 资产 / 版本 / 落位分开（待盘） | `todo` |
+| Mod 下载任务 / `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
+| 摆姿插件 / `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
+| 其余小模块（filewatch / hot_reload / alerts …） | — | 单一职责，暂不拆 | `不拆` |
 
 ## 二、前端页面（阈值：单文件 > 800 行才拆）
 
-| 对象 | 现状 | 目标形态 | 状态 |
+| 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| `SettingsPage.vue` | 1428 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试） | `todo` |
-| `StorePage.vue` | 1033 | 分类栏 / 卡片网格 / 工具条分开 | `todo` |
-| `LaunchPage.vue` | 911 | 启动按钮 / 开关区 / 日志区分开 | `todo` |
-| `App.vue` | 881 | 布局 / 页签 / 宿主分开 | `todo` |
-| `ModLibraryPage.vue` | 856 | 分区 / 卡片 / 选择逻辑分开 | `todo` |
-| 其余 ≤800 行（DepsPage 689 / DownloadsPage 524 / …） | — | 暂不拆 | `不拆` |
+| 设置页 / `SettingsPage.vue` | 1428 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试） | `todo` |
+| 商城页 / `StorePage.vue` | 1033 | 分类栏 / 卡片网格 / 工具条分开 | `todo` |
+| 启动页 / `LaunchPage.vue` | 911 | 启动按钮 / 开关区 / 日志区分开 | `todo` |
+| 主界面骨架 / `App.vue` | 881 | 布局 / 页签 / 宿主分开 | `todo` |
+| Mod 库页 / `ModLibraryPage.vue` | 856 | 分区 / 卡片 / 选择逻辑分开 | `todo` |
+| 其余页面（DepsPage / DownloadsPage …） | — | 暂不拆 | `不拆` |
 
 ## 三、文档
 
-| 对象 | 规模 | 目标形态 | 状态 |
+| 对象（中文名 / 文件） | 规模 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| `AGENTS.md` | 73 | 只留原则 + 路由，逗号 | `done` |
-| `CLAUDE.md` | 26 | 入口 + skill 表 | `done` |
-| `CONTRIBUTING.md` | 106 | 只留要求与判据，无代码块 | `done` |
-| `.agents/skills/`（4 个） | 31 / 51 / 57 / 64 | 一个任务一张卡，极短 | `done` |
-| `docs/dev/架构.md` | 61 | 随 launch/api 下一轮改造再更新 | `todo` |
-| `TESTING.md` | 304 | 按功能分节、清过期条目 | `todo` |
-| `docs/README.detailed.md` | 516 | 与 README 去重、对齐现状 | `todo` |
-| `README.md` | 94 | 只留入口与下载，暂不动 | `不拆` |
+| 助手说明 / `AGENTS.md` | 73 | 只留原则 + 路由，逗号 | `done` |
+| 助手入口 / `CLAUDE.md` | 26 | 入口 + skill 表 | `done` |
+| 维护者清单 / `CONTRIBUTING.md` | 106 | 只留要求与判据，无代码块 | `done` |
+| 技能包 / `.agents/skills/`（4 个） | 31 / 51 / 57 / 64 | 一个任务一张卡，极短 | `done` |
+| 架构文档 / `docs/dev/架构.md` | 61 | 随 launch/api 下一轮改造再更新 | `todo` |
+| 手测清单 / `TESTING.md` | 304 | 按功能分节、清过期条目 | `todo` |
+| 详细使用说明 / `docs/README.detailed.md` | 516 | 与 README 去重、对齐现状 | `todo` |
+| 使用说明 / `README.md` | 94 | 只留入口与下载，暂不动 | `不拆` |
 
 ## 四、跨模块改造（不属于单个文件，挂在 issue 上）
 
@@ -88,7 +88,7 @@
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
 
-### `launch/`（2026-12-06）
+### 一键启动 / `launch/`（2026-12-06）
 
 | 判据 | 证据 |
 | --- | --- |
@@ -103,7 +103,7 @@
 
 ## 看板（Issues 即看板）
 
-- 一张卡 = 本表一个对象，共 33 张（#22 ~ #54）。标题前缀区分：`backend:` / `frontend:` / `doc:` / `meta:`。
+- 一张卡 = 本表一个对象，共 33 张（#22 ~ #54）。标题 = 前缀 + **中文模块名**（如 `backend: 一键启动`），不要用文件名。
 - **没有 label**：仓库里不存在 `refactor` / `status:*` 这类标签，进度不要按 label 看。
 - 找卡：Issues 里按标题前缀认，不加 label 过滤 —— `https://github.com/jing-hy/EndfieldModController/issues?q=is%3Aissue`
 - 卡与表分工：状态只在表里改；卡上写证据与讨论。两者不一致时，**以表为准**。
