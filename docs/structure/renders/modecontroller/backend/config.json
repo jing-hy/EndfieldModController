@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.config",
+  "updated_at": "2026-11-28T04:58:06.843Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "先看模型（其他模块都读它），紧接着是数据根自愈（路径怎么跟着程序目录走、写配置前怎么归一化），再看磁盘原语与“每次写都要过”的库护栏，然后是那些“用户根本不用手填”的自动探测，最后是版本号与版本形态（Universal / Lite）。",
+    "en": "The model first (everything else reads it), then data-root self-healing (how configured paths follow the program directory and get normalized before saving), the disk primitives and the library guard every write goes through, the detection that fills in what the user never had to type, and finally the version constant plus the edition profile."
+  },
+  "order": [
+    "modecontroller.backend.config.model",
+    "modecontroller.backend.config.data-root",
+    "modecontroller.backend.config.fsutil",
+    "modecontroller.backend.config.detect",
+    "modecontroller.backend.config.version",
+    "modecontroller.backend.config.edition"
+  ]
+}

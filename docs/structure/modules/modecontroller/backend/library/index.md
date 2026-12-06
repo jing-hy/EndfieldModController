@@ -1,0 +1,55 @@
+---
+uid: b1c0b003
+id: modecontroller.backend.library
+parent: modecontroller.backend
+tags: [mods, parsing]
+name: {zh: "Mod 库", en: "Mod Library"}
+description:
+  zh: >
+      Mod 库本体：扫描扁平/分组/_deps 布局，解析 Mod 的 ini（命名空间、常量、动作、热键），从目录名与拼音别名匹配角色，归类 kind（角色/辅助/依赖/工具），指纹重复副本，接管热键，生成 controller.ini 与 actions.tsv，读写 d3dx_user.ini 变量，以及在不碰 shader 汇编的前提下清理 ini 控制流。
+      
+  en: >
+      The mod library itself: scan flat/grouped/_deps layouts, parse mod inis (namespaces, constants, actions, hotkeys), match characters from folder names and pinyin aliases, classify kind (character/assist/dependency/tool), fingerprint duplicates, patch hotkeys, generate the controller ini/actions.tsv, read/write d3dx_user.ini variables, and sanitize ini control flow without touching shader assembly.
+      
+revision: 28a807994124ae5134bb0c9154f8f10b8084e2ab
+updated_at: "2026-12-06T07:08:22.830Z"
+fingerprint: 21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df
+source:
+  - path: "endfieldmodcontroller/core.py"
+    line: 1
+    end_line: 2861
+deps:
+  - kind: reference
+    to: modecontroller.backend.config
+    label: {zh: "使用配置路径", en: "Uses config paths"}
+  - kind: call
+    to: modecontroller.backend.library.character
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.util
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.data.hotkey-hints
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.classify
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.user-vars
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.prepare
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.actions
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.controller
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.ini-parse
+    label: {zh: "调用其函数", en: "Calls its functions"}
+---

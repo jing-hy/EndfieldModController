@@ -20,6 +20,17 @@ _tmp/
 # 结构树整份同步的中转/备份目录（中断时可能残留，见 scripts/sync_structure.py）
 docs/structure.new/
 docs/structure.old/
+# ⚠️ 例外：**结构树镜像里的 `backend/library/` 分区**（17 个模块 + index.md）。
+#   上面那条 `library/` 本意是「忽略用户的数据根」，但它同时吃掉了
+#   `docs/structure/modules/modecontroller/backend/library/`：sync_structure.py 一直在同步，
+#   git 里却一个都没有（2026-12-06 刷结构树时发现 —— 别人 clone 后结构树缺这 17 个模块）。
+#   目录被排除后必须连内容一起重新包含，只写目录那条不够。
+!docs/structure/modules/modecontroller/backend/library/
+!docs/structure/modules/modecontroller/backend/library/**
+# ⚠️ 同一类坑：`config.json` 那条规则也吃掉了
+#   `docs/structure/renders/**/*.json`（容器模块的渲染数据：分组 / 顺序 / 阅读导语）。
+#   渲染数据是结构树的一份源，丢一个 = 别人 clone 后那一层图退回自动布局。
+!docs/structure/renders/**
 dist/
 build/
 *.spec
