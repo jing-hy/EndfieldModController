@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarders implementing every declared port method onto existing modules; no business decisions.
       
-revision: 41b38ed4ae630e730023b28cf96bb2d423758521
-updated_at: "2026-12-06T06:41:13.891Z"
+revision: 73f3ec3ee9005275642e2392db5b14c0a7985610
+updated_at: "2026-12-06T07:32:40.531Z"
 fingerprint: 6c9f3427103fccf0cf74ef6722c8ef3b59a5603c01ce3c13eb95623cabf02988
 source:
   - path: "endfieldmodcontroller/adapters/launch_ports.py"
@@ -80,6 +80,12 @@ deps:
   - kind: reference
     to: modecontroller.backend.config.edition
     label: {zh: "版本形态", en: "Edition"}
+  - kind: call
+    to: modecontroller.backend.library.scan
+    label: {zh: "扫库与依赖收集", en: "Library scan"}
+  - kind: call
+    to: modecontroller.backend.library.launch-env
+    label: {zh: "拼 XXMI 命令行", en: "Builds XXMI argv"}
 ---
 
 薄包装层：每个方法只做转发与形状适配，任何「要不要做」的判断都在用例层。

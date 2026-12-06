@@ -164,13 +164,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T07:09:29.317Z",
+    "compiled_at": "2026-12-06T07:33:14.314Z",
     "stats": {
       "tree_count": 1,
       "module_count": 210,
       "leaf_count": 191,
       "api_count": 450,
-      "dep_count": 822,
+      "dep_count": 824,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
       "layout_count": 19,
@@ -4375,7 +4375,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 8
+        "dep_in": 9
       }
     },
     "modecontroller.backend.components.dlss5": {
@@ -4890,7 +4890,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.components.offline-deps": {
@@ -5311,7 +5311,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 33
+        "dep_in": 32
       }
     },
     "modecontroller.backend.config.detect": {
@@ -5396,7 +5396,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 32
+        "dep_in": 31
       }
     },
     "modecontroller.backend.config.edition": {
@@ -5458,7 +5458,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 6
       }
     },
     "modecontroller.backend.config.fsutil": {
@@ -5622,7 +5622,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 38
+        "dep_in": 39
       }
     },
     "modecontroller.backend.config.version": {
@@ -6482,7 +6482,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 18
+        "dep_in": 17
       }
     },
     "modecontroller.backend.game.dll-injector": {
@@ -7436,7 +7436,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.launch": {
@@ -7463,169 +7463,241 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 267
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.967Z",
+      "revision": "73f3ec3ee9005275642e2392db5b14c0a7985610",
+      "updated_at": "2026-12-06T07:32:40.531Z",
       "fingerprint": "b45a04c6ca9823df0520ef2001870ccadd02d4e00b835ad0f0b130dd5ec415a1",
       "deps": [
         {
-          "kind": "call",
-          "to": "modecontroller.backend.activation",
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.errors",
           "label": {
-            "zh": "启动前先做中转",
-            "en": "Stages before launching"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
+          "to": "modecontroller.backend.launch.state",
           "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
+          "kind": "reference",
           "to": "modecontroller.backend.launch.fs",
           "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
+          "to": "modecontroller.backend.launch.procs",
           "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.spawn",
           "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
-          "to": "modecontroller.backend.shell.overlay-host",
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.signing",
           "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
-          "to": "modecontroller.backend.game.safe-mode",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.manifest",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.launch-env",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.scan",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.deps-detect",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.logs",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.inject-trace",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
+          "kind": "reference",
           "to": "modecontroller.backend.launch.addons",
           "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.reshade-runtime",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.dlss5-targets",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.efmi-layout",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.efmi-globals",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.importers",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.xxmi-config",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.safe-mode",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.launch.sequence",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.activation",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.library.scan",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.library.launch-env",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
           "to": "modecontroller.backend.components.install",
           "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
+          "kind": "reference",
+          "to": "modecontroller.backend.components.builtin",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.logs",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.config.edition",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.config.model",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.selfcheck.integrity",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.game.reshade-deploy",
+          "label": {
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
           "to": "modecontroller.backend.game.dll-injector",
           "label": {
-            "zh": "回退走 DLL 注入",
-            "en": "Uses the DLL injector"
+            "zh": "门面重导出",
+            "en": "Re-export by facade"
           },
           "cross_tree": false
         }
@@ -7634,7 +7706,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 21,
         "own_api_count": 0,
         "inherited_api_count": 11,
-        "dep_out": 18,
+        "dep_out": 26,
         "dep_in": 2
       }
     },
@@ -7663,8 +7735,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 217
         }
       ],
-      "revision": "41b38ed4ae630e730023b28cf96bb2d423758521",
-      "updated_at": "2026-12-06T06:41:13.891Z",
+      "revision": "73f3ec3ee9005275642e2392db5b14c0a7985610",
+      "updated_at": "2026-12-06T07:32:40.531Z",
       "fingerprint": "6c9f3427103fccf0cf74ef6722c8ef3b59a5603c01ce3c13eb95623cabf02988",
       "deps": [
         {
@@ -7846,14 +7918,32 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
             "en": "Edition"
           },
           "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.library.scan",
+          "label": {
+            "zh": "扫库与依赖收集",
+            "en": "Library scan"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.library.launch-env",
+          "label": {
+            "zh": "拼 XXMI 命令行",
+            "en": "Builds XXMI argv"
+          },
+          "cross_tree": false
         }
       ],
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 20,
-        "dep_in": 0
+        "dep_out": 22,
+        "dep_in": 1
       }
     },
     "modecontroller.backend.launch.addons": {
@@ -7908,7 +7998,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 8
+        "dep_in": 7
       }
     },
     "modecontroller.backend.launch.bootstrap": {
@@ -7964,7 +8054,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.backend.launch.dlss5-targets": {
@@ -8759,7 +8849,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 3
+        "dep_in": 4
       }
     },
     "modecontroller.backend.launch.sequence": {
@@ -8786,106 +8876,34 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "end_line": 46
         }
       ],
-      "revision": "41b38ed4ae630e730023b28cf96bb2d423758521",
-      "updated_at": "2026-12-06T06:41:13.891Z",
+      "revision": "73f3ec3ee9005275642e2392db5b14c0a7985610",
+      "updated_at": "2026-12-06T07:32:40.531Z",
       "fingerprint": "97a3fe012832a626ae773b6a6b48e09cf370f8e4f25e970cdd80812ff6ea687a",
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.launch.errors",
+          "to": "modecontroller.backend.launch.adapters",
           "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
+            "zh": "组合根注入端口实现",
+            "en": "Injects port adapters"
           },
           "cross_tree": false
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.launch.state",
+          "to": "modecontroller.backend.launch.bootstrap",
           "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
+            "zh": "转调用例层",
+            "en": "Calls the use case"
           },
           "cross_tree": false
         },
         {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.procs",
+          "kind": "reference",
+          "to": "modecontroller.backend.config.model",
           "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.spawn",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.addons",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.reshade-runtime",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.dlss5-targets",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.efmi-layout",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.efmi-globals",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.importers",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.xxmi-config",
-          "label": {
-            "zh": "导入并使用",
-            "en": "imports and uses"
+            "zh": "启动参数类型",
+            "en": "Launch argument types"
           },
           "cross_tree": false
         }
@@ -8894,8 +8912,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
-        "dep_out": 11,
-        "dep_in": 3
+        "dep_out": 3,
+        "dep_in": 4
       }
     },
     "modecontroller.backend.launch.signing": {
@@ -8941,7 +8959,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.spawn": {
@@ -9907,7 +9925,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 11
+        "dep_in": 10
       }
     },
     "modecontroller.backend.library.hotkey": {
@@ -10233,7 +10251,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 4
+        "dep_in": 5
       }
     },
     "modecontroller.backend.library.longpath": {
@@ -10582,7 +10600,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 13
+        "dep_in": 14
       }
     },
     "modecontroller.backend.library.user-vars": {
@@ -11779,7 +11797,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.observe.kernel-instability": {
@@ -13026,7 +13044,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 3
+        "dep_in": 4
       }
     },
     "modecontroller.backend.selfcheck.mods": {
@@ -14133,7 +14151,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.shell.ui-automation": {
@@ -23740,181 +23758,261 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.activation",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "启动前先做中转",
-        "en": "Stages before launching"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.components.builtin",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.components.install",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.components.manifest",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.config.data-root",
       "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.config.detect",
+      "to": "modecontroller.backend.config.edition",
       "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.config.model",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.game.dll-injector",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "回退走 DLL 注入",
-        "en": "Uses the DLL injector"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.game.reshade-deploy",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.game.safe-mode",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.launch.addons",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.dlss5-targets",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.efmi-globals",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.efmi-layout",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.errors",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.launch.fs",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.library.deps-detect",
-      "kind": "call",
+      "to": "modecontroller.backend.launch.importers",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.procs",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.reshade-runtime",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.safe-mode",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.sequence",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.signing",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.spawn",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.state",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.launch.xxmi-config",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.library.launch-env",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.library.scan",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.observe.inject-trace",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.observe.logs",
-      "kind": "call",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
       "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.shell.overlay-host",
-      "kind": "call",
+      "to": "modecontroller.backend.selfcheck.integrity",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
       }
     },
     {
@@ -24095,6 +24193,26 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "XXMI 配置补写",
         "en": "XXMI config fixes"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch.adapters",
+      "to": "modecontroller.backend.library.launch-env",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "拼 XXMI 命令行",
+        "en": "Builds XXMI argv"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch.adapters",
+      "to": "modecontroller.backend.library.scan",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "扫库与依赖收集",
+        "en": "Library scan"
       }
     },
     {
@@ -24459,112 +24577,32 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.addons",
-      "kind": "call",
+      "to": "modecontroller.backend.config.model",
+      "kind": "reference",
       "cross_tree": false,
       "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
+        "zh": "启动参数类型",
+        "en": "Launch argument types"
       }
     },
     {
       "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.dlss5-targets",
+      "to": "modecontroller.backend.launch.adapters",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
+        "zh": "组合根注入端口实现",
+        "en": "Injects port adapters"
       }
     },
     {
       "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.efmi-globals",
+      "to": "modecontroller.backend.launch.bootstrap",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.efmi-layout",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.errors",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.importers",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.procs",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.reshade-runtime",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.spawn",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.state",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.sequence",
-      "to": "modecontroller.backend.launch.xxmi-config",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "imports and uses"
+        "zh": "转调用例层",
+        "en": "Calls the use case"
       }
     },
     {
@@ -29554,19 +29592,26 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "modecontroller.backend.launch": {
       "schema_version": 1,
       "id": "modecontroller.backend.launch",
-      "updated_at": "2026-12-06T04:38:00.474Z",
-      "mode": "layers",
+      "updated_at": "2026-12-06T07:33:11.985Z",
+      "mode": "groups",
+      "max_columns": 2,
       "reading": {
-        "zh": "自下而上：先原语（异常/文件/状态），再进程与拉起、功能（addon/ReShade/DLSS5/EFMI/配置/安全），最后注入库总装与启动序列。",
-        "en": "Bottom-up: primitives, then process/spawn, then features, then injection assembly and the launch sequence."
+        "zh": "从上往下读：组合根只把端口注入用例；用例里只写「先做什么、什么条件下跳过」，一行 IO 都没有；端口是它声明要的能力；再下一层才是把端口接到既有模块的适配器，以及真正动手的原语与功能模块。依赖只朝下，永远不朝上。",
+        "en": "Top-down: the composition root injects ports into the use case; the use case only decides order, the ports declare capabilities, the adapters wire them to existing modules, and primitives/features do the work. Dependencies point down only."
       },
       "order": [
-        "modecontroller.backend.launch.errors",
-        "modecontroller.backend.launch.fs",
-        "modecontroller.backend.launch.state",
+        "modecontroller.backend.launch.sequence",
+        "modecontroller.backend.launch.bootstrap",
+        "modecontroller.backend.launch.ports",
+        "modecontroller.backend.launch.adapters",
         "modecontroller.backend.launch.procs",
         "modecontroller.backend.launch.spawn",
+        "modecontroller.backend.launch.fs",
+        "modecontroller.backend.launch.state",
+        "modecontroller.backend.launch.errors",
         "modecontroller.backend.launch.signing",
+        "modecontroller.backend.launch.xxmi-signing",
+        "modecontroller.backend.launch.importers",
         "modecontroller.backend.launch.addons",
         "modecontroller.backend.launch.reshade-runtime",
         "modecontroller.backend.launch.dlss5-targets",
@@ -29574,10 +29619,85 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "modecontroller.backend.launch.efmi-globals",
         "modecontroller.backend.launch.xxmi-config",
         "modecontroller.backend.launch.safe-mode",
-        "modecontroller.backend.launch.importers",
-        "modecontroller.backend.launch.sequence",
         "modecontroller.backend.launch.hot-reload",
         "modecontroller.backend.launch.nr-autostart"
+      ],
+      "groups": [
+        {
+          "id": "facade",
+          "title": {
+            "zh": "① 组合根（只有注入）",
+            "en": "① Composition root"
+          },
+          "children": [
+            "modecontroller.backend.launch.sequence"
+          ]
+        },
+        {
+          "id": "usecase",
+          "title": {
+            "zh": "② 用例：顺序与判断（不摸 OS）",
+            "en": "② Use case: order & decisions"
+          },
+          "children": [
+            "modecontroller.backend.launch.bootstrap",
+            "modecontroller.backend.launch.ports"
+          ]
+        },
+        {
+          "id": "adapter",
+          "title": {
+            "zh": "③ 接口：把端口接到既有模块",
+            "en": "③ Interface: ports → implementations"
+          },
+          "children": [
+            "modecontroller.backend.launch.adapters"
+          ]
+        },
+        {
+          "id": "primitive",
+          "title": {
+            "zh": "④ 原语：进程 / 磁盘 / 状态 / 异常",
+            "en": "④ Primitives"
+          },
+          "children": [
+            "modecontroller.backend.launch.procs",
+            "modecontroller.backend.launch.spawn",
+            "modecontroller.backend.launch.fs",
+            "modecontroller.backend.launch.state",
+            "modecontroller.backend.launch.errors",
+            "modecontroller.backend.launch.signing",
+            "modecontroller.backend.launch.xxmi-signing"
+          ]
+        },
+        {
+          "id": "feature",
+          "title": {
+            "zh": "⑤ 功能：注入库 / 插件 / ReShade / EFMI / XXMI",
+            "en": "⑤ Features"
+          },
+          "children": [
+            "modecontroller.backend.launch.importers",
+            "modecontroller.backend.launch.addons",
+            "modecontroller.backend.launch.reshade-runtime",
+            "modecontroller.backend.launch.dlss5-targets",
+            "modecontroller.backend.launch.efmi-layout",
+            "modecontroller.backend.launch.efmi-globals",
+            "modecontroller.backend.launch.xxmi-config",
+            "modecontroller.backend.launch.safe-mode"
+          ]
+        },
+        {
+          "id": "elsewhere",
+          "title": {
+            "zh": "⑥ 别处文件（热重载 / NR）",
+            "en": "⑥ Elsewhere"
+          },
+          "children": [
+            "modecontroller.backend.launch.hot-reload",
+            "modecontroller.backend.launch.nr-autostart"
+          ]
+        }
       ]
     },
     "modecontroller.backend.library": {

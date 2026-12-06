@@ -11,66 +11,90 @@ description:
   en: >
       One-click launch: adopt manual mods, re-stage, maintain the XXMI injection library, rewrite XXMI Launcher Config.json, make sure the XXMI signing key exists, install missing dependencies, kill leftovers, start XXMI Launcher (window by default, with an opt-in --nogui mode), and track the game process afterwards.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.967Z"
+revision: 73f3ec3ee9005275642e2392db5b14c0a7985610
+updated_at: "2026-12-06T07:32:40.531Z"
 fingerprint: b45a04c6ca9823df0520ef2001870ccadd02d4e00b835ad0f0b130dd5ec415a1
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 1
     end_line: 267
 deps:
-  - kind: call
-    to: modecontroller.backend.activation
-    label: {zh: "启动前先做中转", en: "Stages before launching"}
-  - kind: call
-    to: modecontroller.backend.config.model
-    label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.config.data-root
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: call
+    to: modecontroller.backend.launch.errors
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.state
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
     to: modecontroller.backend.launch.fs
-    label: {zh: "调用其函数", en: "Calls its functions"}
+    label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
-    to: modecontroller.backend.config.detect
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: call
-    to: modecontroller.backend.game.detect
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.shell.overlay-host
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.game.safe-mode
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.game.reshade-deploy
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.components.manifest
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.library.launch-env
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.library.scan
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.library.deps-detect
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.observe.logs
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.observe.inject-trace
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
+    to: modecontroller.backend.launch.procs
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.spawn
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.signing
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
     to: modecontroller.backend.launch.addons
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.reshade-runtime
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.efmi-layout
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.efmi-globals
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.importers
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.xxmi-config
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.safe-mode
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.launch.sequence
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.activation
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.library.scan
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.library.launch-env
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
     to: modecontroller.backend.components.install
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.components.builtin
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.observe.logs
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.config.edition
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.config.model
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.selfcheck.integrity
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
+    to: modecontroller.backend.game.reshade-deploy
+    label: {zh: "门面重导出", en: "Re-export by facade"}
+  - kind: reference
     to: modecontroller.backend.game.dll-injector
-    label: {zh: "回退走 DLL 注入", en: "Uses the DLL injector"}
+    label: {zh: "门面重导出", en: "Re-export by facade"}
 ---

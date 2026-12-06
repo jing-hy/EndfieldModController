@@ -1,19 +1,26 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.launch",
-  "updated_at": "2026-12-06T04:38:00.474Z",
-  "mode": "layers",
+  "updated_at": "2026-12-06T07:33:11.985Z",
+  "mode": "groups",
+  "max_columns": 2,
   "reading": {
-    "zh": "自下而上：先原语（异常/文件/状态），再进程与拉起、功能（addon/ReShade/DLSS5/EFMI/配置/安全），最后注入库总装与启动序列。",
-    "en": "Bottom-up: primitives, then process/spawn, then features, then injection assembly and the launch sequence."
+    "zh": "从上往下读：组合根只把端口注入用例；用例里只写「先做什么、什么条件下跳过」，一行 IO 都没有；端口是它声明要的能力；再下一层才是把端口接到既有模块的适配器，以及真正动手的原语与功能模块。依赖只朝下，永远不朝上。",
+    "en": "Top-down: the composition root injects ports into the use case; the use case only decides order, the ports declare capabilities, the adapters wire them to existing modules, and primitives/features do the work. Dependencies point down only."
   },
   "order": [
-    "modecontroller.backend.launch.errors",
-    "modecontroller.backend.launch.fs",
-    "modecontroller.backend.launch.state",
+    "modecontroller.backend.launch.sequence",
+    "modecontroller.backend.launch.bootstrap",
+    "modecontroller.backend.launch.ports",
+    "modecontroller.backend.launch.adapters",
     "modecontroller.backend.launch.procs",
     "modecontroller.backend.launch.spawn",
+    "modecontroller.backend.launch.fs",
+    "modecontroller.backend.launch.state",
+    "modecontroller.backend.launch.errors",
     "modecontroller.backend.launch.signing",
+    "modecontroller.backend.launch.xxmi-signing",
+    "modecontroller.backend.launch.importers",
     "modecontroller.backend.launch.addons",
     "modecontroller.backend.launch.reshade-runtime",
     "modecontroller.backend.launch.dlss5-targets",
@@ -21,9 +28,84 @@
     "modecontroller.backend.launch.efmi-globals",
     "modecontroller.backend.launch.xxmi-config",
     "modecontroller.backend.launch.safe-mode",
-    "modecontroller.backend.launch.importers",
-    "modecontroller.backend.launch.sequence",
     "modecontroller.backend.launch.hot-reload",
     "modecontroller.backend.launch.nr-autostart"
+  ],
+  "groups": [
+    {
+      "id": "facade",
+      "title": {
+        "zh": "① 组合根（只有注入）",
+        "en": "① Composition root"
+      },
+      "children": [
+        "modecontroller.backend.launch.sequence"
+      ]
+    },
+    {
+      "id": "usecase",
+      "title": {
+        "zh": "② 用例：顺序与判断（不摸 OS）",
+        "en": "② Use case: order & decisions"
+      },
+      "children": [
+        "modecontroller.backend.launch.bootstrap",
+        "modecontroller.backend.launch.ports"
+      ]
+    },
+    {
+      "id": "adapter",
+      "title": {
+        "zh": "③ 接口：把端口接到既有模块",
+        "en": "③ Interface: ports → implementations"
+      },
+      "children": [
+        "modecontroller.backend.launch.adapters"
+      ]
+    },
+    {
+      "id": "primitive",
+      "title": {
+        "zh": "④ 原语：进程 / 磁盘 / 状态 / 异常",
+        "en": "④ Primitives"
+      },
+      "children": [
+        "modecontroller.backend.launch.procs",
+        "modecontroller.backend.launch.spawn",
+        "modecontroller.backend.launch.fs",
+        "modecontroller.backend.launch.state",
+        "modecontroller.backend.launch.errors",
+        "modecontroller.backend.launch.signing",
+        "modecontroller.backend.launch.xxmi-signing"
+      ]
+    },
+    {
+      "id": "feature",
+      "title": {
+        "zh": "⑤ 功能：注入库 / 插件 / ReShade / EFMI / XXMI",
+        "en": "⑤ Features"
+      },
+      "children": [
+        "modecontroller.backend.launch.importers",
+        "modecontroller.backend.launch.addons",
+        "modecontroller.backend.launch.reshade-runtime",
+        "modecontroller.backend.launch.dlss5-targets",
+        "modecontroller.backend.launch.efmi-layout",
+        "modecontroller.backend.launch.efmi-globals",
+        "modecontroller.backend.launch.xxmi-config",
+        "modecontroller.backend.launch.safe-mode"
+      ]
+    },
+    {
+      "id": "elsewhere",
+      "title": {
+        "zh": "⑥ 别处文件（热重载 / NR）",
+        "en": "⑥ Elsewhere"
+      },
+      "children": [
+        "modecontroller.backend.launch.hot-reload",
+        "modecontroller.backend.launch.nr-autostart"
+      ]
+    }
   ]
 }
