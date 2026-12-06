@@ -11,9 +11,9 @@ description:
   en: >
       Seeing what actually happened: watch the game process and sample it every few seconds, collect crash evidence (CrashSight markers, Player.log, module list, event log), classify the cause, build crash/diagnostic bundles, keep a crash memory of mod combinations, and report device/GPU facts.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.847Z"
-fingerprint: b37e7ec05787c78a8f3f443b0b1a9ca8513b65a67023c57d29593807d61cfc0c
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.964Z"
+fingerprint: c673b35fd558809dfb4b28208914d5a5273fa1257d5c1b223364f48f721aec0c
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 1

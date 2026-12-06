@@ -11,28 +11,13 @@ description:
   en: >
       The whole path that brings the game up: staging, pre-launch preview, and the entry points for the official UI / migoto loader / game itself, plus forced shutdown and running-state probes. A real launch records a monotonic timestamp (api._launch_intent_at) so the overlay gate can tell whether this game run was started by us.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.826Z"
-fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.939Z"
+fingerprint: 442f36fac7dfe7da6a29c296761a8d4abc762de4f050b4b1f84a05052a61db96
 source:
-  - path: "endfieldmodcontroller/api.py"
-    line: 2307
-    end_line: 2395
-  - path: "endfieldmodcontroller/api.py"
-    line: 3408
-    end_line: 3430
-  - path: "endfieldmodcontroller/api.py"
-    line: 3432
-    end_line: 3439
-  - path: "endfieldmodcontroller/api.py"
-    line: 3441
-    end_line: 3448
-  - path: "endfieldmodcontroller/api.py"
-    line: 3980
-    end_line: 3994
-  - path: "endfieldmodcontroller/api.py"
-    line: 3996
-    end_line: 4021
+  - path: "endfieldmodcontroller/api/mixins/launch.py"
+    line: 1
+    end_line: 443
 apis:
   - protocol: rpc
     path: "prepare"
@@ -93,7 +78,7 @@ deps:
     to: modecontroller.backend.launch
     label: {zh: "先中转再启动", en: "Stages then launches"}
   - kind: call
-    to: modecontroller.backend.launch.core
+    to: modecontroller.backend.launch.sequence
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.activation.plan-deps
@@ -102,10 +87,10 @@ deps:
     to: modecontroller.backend.launch.dlss5-targets
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.api.import
+    to: modecontroller.backend.api.archive-import
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.launch.injection-lib
+    to: modecontroller.backend.launch.importers
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.game.jiggle-efmi

@@ -11,22 +11,13 @@ description:
   en: >
       Paste URLs on the library page to fetch mods. Up to 4 jobs run in parallel (each through fastnet); files land in `runtime\downloads\`, extractable ones are imported like drag-and-drop, the rest are reported as "manual extraction needed". GameBanana page URLs are resolved via apiv11 into the real file URL plus cover, author and version; unreachable pops a VPN hint. Downloads parallel, importing serial.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.825Z"
-fingerprint: 81da434e5d10538068836ce85a76449a5c9823b7c29c8cdcb9192adb571e4909
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.938Z"
+fingerprint: e4ea94d98bf4ec07864ca2e35d437a93aaeabcce13c47c900ae62b3d2b0980e2
 source:
-  - path: "endfieldmodcontroller/api.py"
-    line: 4314
-    end_line: 4385
-  - path: "endfieldmodcontroller/api.py"
-    line: 4900
-    end_line: 4969
-  - path: "endfieldmodcontroller/api.py"
-    line: 5948
-    end_line: 5955
-  - path: "endfieldmodcontroller/moddl.py"
+  - path: "endfieldmodcontroller/api/mixins/download.py"
     line: 1
-    end_line: 711
+    end_line: 856
 apis:
   - protocol: rpc
     path: "start_mod_download"
@@ -57,7 +48,7 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.api.import
+    to: modecontroller.backend.api.archive-import
     label: {zh: "复用导入链路解压入库", en: "Reuses the import pipeline"}
   - kind: call
     to: modecontroller.backend.api.settings

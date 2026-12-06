@@ -11,9 +11,9 @@ description:
   en: >
       Tests for staging: same-character exclusivity, dependency planning and the internal/external priority rules, archive and manual import, the mods master switch, staging integrity repair, and the conflict-resolve action.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.861Z"
-fingerprint: f02cf1dab7ddc412fd373b2c15056699519b24c7fe98b612c6a78ff145a14a56
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.978Z"
+fingerprint: c4c2c48d90bc5fb488012b48cab45bdc5a937ca090d1e5d107190bfd9a80fa75
 source:
   - path: "tests/test_activation.py"
     line: 2
@@ -81,7 +81,7 @@ deps:
     to: modecontroller.backend.api.plugins
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.api.import
+    to: modecontroller.backend.api.archive-import
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
     to: modecontroller.backend.library.ini-sanitize

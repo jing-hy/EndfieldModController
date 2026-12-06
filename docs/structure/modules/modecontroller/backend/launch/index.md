@@ -11,13 +11,13 @@ description:
   en: >
       One-click launch: adopt manual mods, re-stage, maintain the XXMI injection library, rewrite XXMI Launcher Config.json, make sure the XXMI signing key exists, install missing dependencies, kill leftovers, start XXMI Launcher (window by default, with an opt-in --nogui mode), and track the game process afterwards.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.839Z"
-fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.953Z"
+fingerprint: b45a04c6ca9823df0520ef2001870ccadd02d4e00b835ad0f0b130dd5ec415a1
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 1
-    end_line: 4553
+    end_line: 267
 deps:
   - kind: call
     to: modecontroller.backend.activation
@@ -29,7 +29,7 @@ deps:
     to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.launch.fs-util
+    to: modecontroller.backend.launch.fs
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
     to: modecontroller.backend.config.detect

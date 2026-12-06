@@ -11,13 +11,13 @@ description:
   en: >
       The only door the UI has into the backend: one class carrying dozens of js_api methods — mod-library read/import, dependency manifest and install progress, one-click launch and preview, settings and theme, self-check and repair, crash/diagnostic bundles, announcements and alerts. Construction must stay fast; heavy work goes to background threads with progress polling.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.824Z"
-fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.939Z"
+fingerprint: fa3f5792d2f47fae45d14ed334792ca0f6b8a8822515be416ed0e8cf32ec77b7
 source:
-  - path: "endfieldmodcontroller/api.py"
+  - path: "endfieldmodcontroller/api/__init__.py"
     line: 1
-    end_line: 7862
+    end_line: 76
 deps:
   - kind: reference
     to: modecontroller.backend.config.model
@@ -128,7 +128,7 @@ deps:
     to: modecontroller.backend.upkeep.alerts
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.launch.core
+    to: modecontroller.backend.launch.sequence
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.launch.addons
@@ -218,13 +218,13 @@ deps:
     to: modecontroller.backend.components.assets-ensure
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.api.import
+    to: modecontroller.backend.api.archive-import
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.fastnet
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.launch.guard
+    to: modecontroller.backend.launch.safe-mode
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.upkeep.self-update
@@ -238,4 +238,31 @@ deps:
   - kind: reference
     to: modecontroller.backend.selfcheck.mods
     label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.api.state
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.mods
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.inject-guard
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.logs
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.maintenance
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.plugins
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.risk
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.core
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.api.ui-automation
+    label: {zh: "组合此 mixin", en: "composes this mixin"}
 ---

@@ -1,18 +1,28 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.launch",
-  "updated_at": "2026-12-06T02:39:15.150Z",
+  "updated_at": "2026-12-06T04:38:00.474Z",
   "mode": "layers",
+  "reading": {
+    "zh": "自下而上：先原语（异常/文件/状态），再进程与拉起、功能（addon/ReShade/DLSS5/EFMI/配置/安全），最后注入库总装与启动序列。",
+    "en": "Bottom-up: primitives, then process/spawn, then features, then injection assembly and the launch sequence."
+  },
   "order": [
-    "modecontroller.backend.launch.guard",
-    "modecontroller.backend.launch.fs-util",
-    "modecontroller.backend.launch.xxmi-signing",
-    "modecontroller.backend.launch.injection-lib",
-    "modecontroller.backend.launch.migoto-runtime",
-    "modecontroller.backend.launch.dlss5-targets",
+    "modecontroller.backend.launch.errors",
+    "modecontroller.backend.launch.fs",
+    "modecontroller.backend.launch.state",
+    "modecontroller.backend.launch.procs",
+    "modecontroller.backend.launch.spawn",
+    "modecontroller.backend.launch.signing",
     "modecontroller.backend.launch.addons",
+    "modecontroller.backend.launch.reshade-runtime",
+    "modecontroller.backend.launch.dlss5-targets",
+    "modecontroller.backend.launch.efmi-layout",
     "modecontroller.backend.launch.efmi-globals",
-    "modecontroller.backend.launch.core",
+    "modecontroller.backend.launch.xxmi-config",
+    "modecontroller.backend.launch.safe-mode",
+    "modecontroller.backend.launch.importers",
+    "modecontroller.backend.launch.sequence",
     "modecontroller.backend.launch.hot-reload",
     "modecontroller.backend.launch.nr-autostart"
   ]

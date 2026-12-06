@@ -1,22 +1,28 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.api",
-  "updated_at": "2026-12-06T02:39:14.724Z",
-  "mode": "groups",
+  "updated_at": "2026-12-06T04:38:00.577Z",
+  "mode": "grid",
+  "reading": {
+    "zh": "组合类在 api/__init__.py；每个 mixin 一个文件（api/mixins/），方法通过 self 互调。",
+    "en": "The composed class lives in api/__init__.py; each mixin is one file under api/mixins/."
+  },
   "order": [
+    "modecontroller.backend.api.core",
     "modecontroller.backend.api.state",
-    "modecontroller.backend.api.mods",
-    "modecontroller.backend.api.import",
-    "modecontroller.backend.api.launch",
-    "modecontroller.backend.api.risk",
-    "modecontroller.backend.api.inject-guard",
-    "modecontroller.backend.api.deps",
     "modecontroller.backend.api.settings",
-    "modecontroller.backend.api.update",
-    "modecontroller.backend.api.maintenance",
-    "modecontroller.backend.api.plugins",
-    "modecontroller.backend.api.logs",
+    "modecontroller.backend.api.mods",
+    "modecontroller.backend.api.archive-import",
+    "modecontroller.backend.api.deps",
     "modecontroller.backend.api.download",
-    "modecontroller.backend.api.store"
+    "modecontroller.backend.api.store",
+    "modecontroller.backend.api.plugins",
+    "modecontroller.backend.api.update",
+    "modecontroller.backend.api.launch",
+    "modecontroller.backend.api.inject-guard",
+    "modecontroller.backend.api.risk",
+    "modecontroller.backend.api.logs",
+    "modecontroller.backend.api.maintenance",
+    "modecontroller.backend.api.ui-automation"
   ]
 }

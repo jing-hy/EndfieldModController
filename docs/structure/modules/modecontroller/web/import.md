@@ -11,8 +11,8 @@ description:
   en: >
       Drag-and-drop import (Vue): 1 MB chunked upload, hint layer disappears on release, ownership hint after import.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:31.118Z"
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.986Z"
 fingerprint: 8f2d373805429f1474b0c574f5b28c471583b76c1f17f223c95817e1a02c423a
 source:
   - path: "frontend/src/lib/importMod.js"
@@ -39,7 +39,7 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.api.import
+    to: modecontroller.backend.api.archive-import
     label: {zh: "把压缩包送上去", en: "Sends archive up"}
   - kind: reference
     to: modecontroller.web.bridge

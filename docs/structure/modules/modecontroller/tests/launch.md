@@ -11,9 +11,9 @@ description:
   en: >
       Tests for the launch path: the api surface the UI calls, linting the generated controller ini, the unified hotkey panel protocol, one offline end-to-end run, and 'the first screen never hits the network' (it reads the update cache and lets background warm-up fetch — the 2026-11-05 slow-start fix). The suite that would catch a launch-time regression before a user does.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.867Z"
-fingerprint: c3892f6a4354e8ee568f8086adf0b19c691e699e33664c58b4811b9223918c4b
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.982Z"
+fingerprint: f80a71c89966e79f60e1de67ebcd70d0cb969462cf27d3273062590be035deda
 source:
   - path: "tests/test_launcher_api.py"
     line: 1
@@ -63,7 +63,7 @@ deps:
     to: modecontroller.backend.api.plugins
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
-    to: modecontroller.backend.api.import
+    to: modecontroller.backend.api.archive-import
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
     to: modecontroller.backend.config.data-root
@@ -99,7 +99,7 @@ deps:
     to: modecontroller.backend.selfcheck.runtime
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
-    to: modecontroller.backend.launch.fs-util
+    to: modecontroller.backend.launch.fs
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
     to: modecontroller.backend.selfcheck.core
@@ -108,10 +108,10 @@ deps:
     to: modecontroller.backend.selfcheck.dlss5
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
-    to: modecontroller.backend.launch.core
+    to: modecontroller.backend.launch.sequence
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
-    to: modecontroller.backend.launch.injection-lib
+    to: modecontroller.backend.launch.importers
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
     to: modecontroller.backend.data.ini-lint

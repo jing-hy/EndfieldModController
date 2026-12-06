@@ -11,31 +11,13 @@ description:
   en: >
       Browse and edit the library from the UI: rescan, fetch a mod's cover image, show its detail sheet, reassign its character or kind, remove it from the library, and list the characters the program knows plus those still waiting for confirmation.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.827Z"
-fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.940Z"
+fingerprint: 9136a45f677a6e7f8ee4fbdbd4fd1bf60497c365054b114b9a94457c78125e9c
 source:
-  - path: "endfieldmodcontroller/api.py"
-    line: 2251
-    end_line: 2266
-  - path: "endfieldmodcontroller/api.py"
-    line: 2268
-    end_line: 2305
-  - path: "endfieldmodcontroller/api.py"
-    line: 2397
-    end_line: 2457
-  - path: "endfieldmodcontroller/api.py"
-    line: 3705
-    end_line: 3737
-  - path: "endfieldmodcontroller/api.py"
-    line: 6289
-    end_line: 6325
-  - path: "endfieldmodcontroller/api.py"
-    line: 6372
-    end_line: 6424
-  - path: "endfieldmodcontroller/api.py"
-    line: 6426
-    end_line: 6461
+  - path: "endfieldmodcontroller/api/mixins/mods.py"
+    line: 1
+    end_line: 621
 apis:
   - protocol: rpc
     path: "scan"

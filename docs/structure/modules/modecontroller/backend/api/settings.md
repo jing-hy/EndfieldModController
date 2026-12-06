@@ -11,31 +11,13 @@ description:
   en: >
       Every toggle and path the settings page touches: hotkey takeover, DLSS5 / component add-on / Poser switches, mod-backup switch and directory picker, download acceleration settings, path choosers and the open-in-explorer entries.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.828Z"
-fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.941Z"
+fingerprint: ada5ab08187d64d3859ec988a6368b5a8ddd544e1cb5d97024132e42bac93072
 source:
-  - path: "endfieldmodcontroller/api.py"
-    line: 451
-    end_line: 472
-  - path: "endfieldmodcontroller/api.py"
-    line: 808
-    end_line: 899
-  - path: "endfieldmodcontroller/api.py"
-    line: 2149
-    end_line: 2220
-  - path: "endfieldmodcontroller/api.py"
-    line: 3343
-    end_line: 3390
-  - path: "endfieldmodcontroller/api.py"
-    line: 6692
-    end_line: 6704
-  - path: "endfieldmodcontroller/api.py"
-    line: 6735
-    end_line: 6737
-  - path: "endfieldmodcontroller/api.py"
-    line: 7812
-    end_line: 7850
+  - path: "endfieldmodcontroller/api/mixins/settings.py"
+    line: 1
+    end_line: 657
 apis:
   - protocol: rpc
     path: "set_hotkey_takeover"

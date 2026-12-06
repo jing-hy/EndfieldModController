@@ -1,6 +1,6 @@
 ---
 uid: b1d0c003
-id: modecontroller.backend.api.import
+id: modecontroller.backend.api.archive-import
 parent: modecontroller.backend.api
 tags: [api, import]
 name: {zh: "压缩包导入", en: "Archive Import"}
@@ -11,25 +11,13 @@ description:
   en: >
       Getting a dropped archive into the library: chunked receive for big files (so WebView2 does not choke on a huge base64 payload), one-shot receive for small ones, extract, adopt and identify, then report which character it landed on and whether the user must confirm.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.825Z"
-fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.938Z"
+fingerprint: 9e107fe6b26bb4cedc6451ae6b1a32c7515089238eea56d2fb7fd1910c973bd4
 source:
-  - path: "endfieldmodcontroller/api.py"
-    line: 6023
-    end_line: 6063
-  - path: "endfieldmodcontroller/api.py"
-    line: 6065
-    end_line: 6107
-  - path: "endfieldmodcontroller/api.py"
-    line: 6126
-    end_line: 6153
-  - path: "endfieldmodcontroller/api.py"
-    line: 6155
-    end_line: 6214
-  - path: "endfieldmodcontroller/api.py"
-    line: 6216
-    end_line: 6246
+  - path: "endfieldmodcontroller/api/mixins/archive_import.py"
+    line: 1
+    end_line: 618
 apis:
   - protocol: rpc
     path: "import_mod_begin"

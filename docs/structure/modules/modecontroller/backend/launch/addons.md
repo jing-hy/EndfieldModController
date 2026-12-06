@@ -2,58 +2,28 @@
 uid: b1d0d005
 id: modecontroller.backend.launch.addons
 parent: modecontroller.backend.launch
-tags: [addon]
-name: {zh: "面板与喂帧 add-on", en: "Panel & Feed Add-ons"}
+tags: [launch]
+name: {zh: "add-on 开关与面板", en: "Add-on Switches & Panel"}
 description:
   zh: >
-      随 ReShade 载荷走的 addon：我们的统一热键面板与 DLSS5 喂帧组件 —— 装、开关、报状态；其中喂帧那个在游戏自带 DLSS 时必须自动停用。
+      ReShade add-on 的停放/启用位置、统一面板与喂帧开关；面板热键解析。
       
   en: >
-      The add-ons that ride along with the ReShade payload: our unified hotkey panel and the DLSS5 feed add-on — install, enable/disable, and report status; the feed one must switch itself off when the game already does DLSS natively.
+      Add-on parking/enabling, panel and feed switches, panel hotkey parsing.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.839Z"
-fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.951Z"
+fingerprint: d7bf00ef4ab9defd128da829eaf7744a3fb9ce54d648535385b56380f6f8bda7
 source:
-  - path: "endfieldmodcontroller/launcher.py"
-    line: 1354
-    end_line: 1374
-  - path: "endfieldmodcontroller/launcher.py"
-    line: 1504
-    end_line: 1574
-  - path: "endfieldmodcontroller/launcher.py"
-    line: 1598
-    end_line: 1617
-apis:
-  - protocol: rpc
-    path: "set_component_addons"
-    description:
-      zh: >
-          在 ReShade 底座 dll 旁边装/启停面板与喂帧两个 add-on。
-          
-      en: >
-          Install / enable / disable the panel and feed add-ons beside the ReShade base dll.
-          
-  - protocol: rpc
-    path: "set_feed_addon_enabled"
-    description:
-      zh: >
-          游戏自带 DLSS 时把喂帧组件自动停用。
-          
-      en: >
-          Switch the DLSS5 feed add-on off when the game already does DLSS natively.
-          
-  - protocol: rpc
-    path: "component_addon_status"
-    description:
-      zh: >
-          报告哪些 add-on 在位、哪些是启用状态。
-          
-      en: >
-          Report which add-ons are present and enabled.
-          
+  - path: "endfieldmodcontroller/launch/addons.py"
+    line: 1
+    end_line: 430
+apis: []
 deps:
   - kind: call
-    to: modecontroller.backend.launch.dlss5-targets
-    label: {zh: "拷进 dll 同目录", en: "Copies into dll dir"}
+    to: modecontroller.backend.launch.fs
+    label: {zh: "导入并使用", en: "imports and uses"}
+  - kind: call
+    to: modecontroller.backend.launch.state
+    label: {zh: "导入并使用", en: "imports and uses"}
 ---

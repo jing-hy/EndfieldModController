@@ -10,8 +10,8 @@ description:
   en: >
       Imports deps-bundle.zip on machines without GitHub access: verifies manifest sha256, extracts components on demand and writes the index back.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:06.421Z"
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.944Z"
 fingerprint: 25518a79232f35201ed4766962b63e0db3ef5394527f9bacec8e2f2d978c80e9
 source:
   - path: "endfieldmodcontroller/offline_deps.py"

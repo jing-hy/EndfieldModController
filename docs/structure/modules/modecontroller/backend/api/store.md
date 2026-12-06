@@ -11,52 +11,13 @@ description:
   en: >
       js_api surface for the store flow and the download centre: listing, categories, detail, images, full and incremental index refresh, batch scan and update-all, plus download task control. List and category counts share the local index; index refresh is a background task with an honest status line; the top of the index is refreshed incrementally while the store page is open.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.829Z"
-fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.941Z"
+fingerprint: 6303213befa5b876bef867496cd4f53ab662267f1f4898a8bb477d67a1423091
 source:
-  - path: "endfieldmodcontroller/api.py"
-    line: 5080
-    end_line: 5105
-  - path: "endfieldmodcontroller/api.py"
-    line: 5129
-    end_line: 5137
-  - path: "endfieldmodcontroller/api.py"
-    line: 5139
-    end_line: 5142
-  - path: "endfieldmodcontroller/api.py"
-    line: 5144
-    end_line: 5147
-  - path: "endfieldmodcontroller/api.py"
-    line: 5149
-    end_line: 5152
-  - path: "endfieldmodcontroller/api.py"
-    line: 5261
-    end_line: 5297
-  - path: "endfieldmodcontroller/api.py"
-    line: 5299
-    end_line: 5328
-  - path: "endfieldmodcontroller/api.py"
-    line: 5330
-    end_line: 5381
-  - path: "endfieldmodcontroller/api.py"
-    line: 5527
-    end_line: 5578
-  - path: "endfieldmodcontroller/api.py"
-    line: 5580
-    end_line: 5612
-  - path: "endfieldmodcontroller/api.py"
-    line: 5614
-    end_line: 5636
-  - path: "endfieldmodcontroller/api.py"
-    line: 5638
-    end_line: 5659
-  - path: "endfieldmodcontroller/api.py"
-    line: 5869
-    end_line: 5913
-  - path: "endfieldmodcontroller/api.py"
-    line: 5915
-    end_line: 5946
+  - path: "endfieldmodcontroller/api/mixins/store.py"
+    line: 1
+    end_line: 809
 apis:
   - protocol: rpc
     path: "mod_store_list"

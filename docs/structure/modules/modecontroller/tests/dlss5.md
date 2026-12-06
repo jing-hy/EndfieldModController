@@ -11,9 +11,9 @@ description:
   en: >
       Tests for the DLSS5 / ReShade side: the NRStyle report-only rule, preset generation without clobbering ReShade's own flags, feed auto-disable on native DLSS, game-dir and render-api detection, GPU generation defaults, and OptiScaler handling.
       
-revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
-updated_at: "2026-12-06T02:38:45.864Z"
-fingerprint: b4c9c1af82e7344de461ccfb34cd6ea11d710225aac71af1c9ab27310d4609a2
+revision: 6877f370e110c021365292a8e35090e6a02b7894
+updated_at: "2026-12-06T04:42:08.980Z"
+fingerprint: 7567c9fb03027a2a7f4a8fe8ad98037ec10729d55c11d4fc265a0926b7a99581
 source:
   - path: "tests/test_dlss5_preset_and_game_dir.py"
     line: 1
@@ -54,7 +54,7 @@ deps:
     to: modecontroller.backend.game.clean-restore
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
-    to: modecontroller.backend.launch.injection-lib
+    to: modecontroller.backend.launch.importers
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
     to: modecontroller.backend.game.reshade-deploy
@@ -69,7 +69,7 @@ deps:
     to: modecontroller.backend.selfcheck.dlss5
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
-    to: modecontroller.backend.launch.guard
+    to: modecontroller.backend.launch.safe-mode
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: call
     to: modecontroller.backend.game.safe-mode
