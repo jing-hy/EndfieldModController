@@ -24,6 +24,7 @@ from endfieldmodcontroller.crash import bundle_game as _crash_bundle_game
 from endfieldmodcontroller.crash import crashsight as _crash_crashsight
 from endfieldmodcontroller.crash import game_errors as _crash_game_errors
 from endfieldmodcontroller.crash import paths as _crash_paths
+from endfieldmodcontroller.crash import player_log as _crash_player_log
 from endfieldmodcontroller.crash import snapshot as _crash_snapshot
 from endfieldmodcontroller.config import AppConfig
 
@@ -198,6 +199,15 @@ def _mem_setup(env, monkeypatch) -> None:
     monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: [])
     monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: [])
     monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
+    # ⚠️ **这两条也必须打桩**（2026-12-06 修偶发失败）：
+    #   * `_normal_exit_marker` 读的是**本机真实** Player.log —— 刚玩过游戏（有卸载统计）
+    #     与刚崩过一次（没有）会让 `is_crash` 得出相反结论；
+    #   * `diagnostics.wer_report_paths` 读的是**本机真实** WER 目录 —— 机器上只要有历史
+    #     `AppCrash_Endfield.exe` 报告，`wer_crash` 就为真、当场判成崩溃。
+    #   两者都是"这台机器的现场"，不是本组判据要测的东西；不打桩就会全量偶发红
+    #   （现象：同一用例单独跑绿、全量跑红）。
+    monkeypatch.setattr(_crash_player_log, "_normal_exit_marker", lambda: True)
+    monkeypatch.setattr(diagnostics, "wer_report_paths", lambda *a, **k: [])
 
 
 def test_combo_succeeded_judgement(env):
