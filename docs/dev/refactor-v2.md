@@ -98,6 +98,7 @@
 | ④ 端口由领域定 | `usecases/ports.py` 声明 5 个 Protocol（Processes / Environment / Files / ThirdParty / Observe）；`adapters/launch_ports.py` 实现 + `build_ports()`；组合根注入，测试第 4/5 条按 AST 比对方法集 |
 | ⑤ 边界有测试 | `tests/test_arch_layering.py` 6 个用例；反向验证：往 `usecases/bootstrap.py` 塞 `import os`、往适配器塞 `from ..usecases import ports`，对应用例各变红一次（已还原） |
 | 回归 | `python scripts/run_tests.py tests --serial` → **1861 passed, 49 subtests**；结构树 `validate` **0 error**（210 模块） |
+| 真机验证 | 2026-12-06 维护者用 `2.0.0-beta.2`（modtest 里的完整版 + Lite）实测一键启动：**没问题** |
 | 提交 | `dce82713` 重构（行为不变）+ `41b38ed4` 守护测试 + 结构树/文档 |
 
 ## 看板（Issues 即看板）
