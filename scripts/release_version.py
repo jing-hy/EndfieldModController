@@ -83,6 +83,14 @@ def next_version(version: str) -> str:
     return f"{major}.{minor}.{patch + 1}"
 
 
+def _version_key(value: str) -> tuple[int, ...]:
+    """`2.0.0` → (2, 0, 0)；取不出三段数字时返回空元组（调用方据此跳过比较）。"""
+    parts = str(value or "").strip().split(".")
+    if len(parts) != 3 or not all(part.isdigit() for part in parts):
+        return ()
+    return tuple(int(part) for part in parts)
+
+
 def beta_index(value: str) -> int:
     """`1.7.4-beta.3` → 3；没有序号（`1.7.4-beta`）返回 0。"""
     match = re.search(r"beta[._-]?(\d+)", str(value or ""), re.IGNORECASE)
@@ -101,6 +109,15 @@ def test_version(latest: str, current: str) -> str:
     base = next_version(latest) if latest else ""
     if not base:
         base = current_base if beta_index(current) else next_version(current_base)
+    else:
+        # ★ 本地 base **已经领先最新 Release 超过一个号**（2026-12-06：线上 latest 是 1.7.5，
+        #   而 v2 重构要给 2.0.0 的测试包）⇒ 这是有意的大版本跃迁，不能被 latest+1 拉回去。
+        #   反例（修之前）：本地 2.0.0-beta.1 跑测试构建 —— latest=1.7.5 ⇒ base=1.7.6 ⇒
+        #   版本被"降级"成 1.7.6-beta.1，用户要的 2.0.0 直接丢了。
+        local_key = _version_key(current_base)
+        latest_key = _version_key(base)
+        if local_key and latest_key and local_key > latest_key:
+            base = current_base
     if not re.fullmatch(r"\d+\.\d+\.\d+", str(base or "")):
         return ""
     index = 1

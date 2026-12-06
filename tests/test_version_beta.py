@@ -79,6 +79,20 @@ class TestTestVersion:
     def test_garbage_returns_empty(self) -> None:
         assert RV.test_version("", "abc") == ""
 
+    def test_local_base_ahead_is_not_pulled_back(self) -> None:
+        """★ 本地 base 已领先最新 Release 一个号以上时**保留本地 base**（2026-12-06 修）。
+
+        现场：v2 重构要给 2.0.0 的测试包，而线上最新 Release 还是 1.7.5。
+        修之前 `test_version("1.7.5", "2.0.0-beta.1")` 会算出 **1.7.6-beta.1** ——
+        版本被"降级"，用户要的 2.0.0 直接丢掉（大版本跃迁被 latest+1 拉回）。
+        """
+        assert RV.test_version("1.7.5", "2.0.0-beta.1") == "2.0.0-beta.2"
+        assert RV.test_version("1.7.5", "2.0.0") == "2.0.0-beta.1"
+
+    def test_normal_ahead_one_still_follows_latest(self) -> None:
+        """只领先一个号（正常发版节奏）时仍按 latest+1 算，不因为上面那条而改变口径。"""
+        assert RV.test_version("1.7.5", "1.7.6-beta.2") == "1.7.6-beta.3"
+
 
 class TestReleaseReady:
     def test_beta_is_rejected_for_release_build(self) -> None:
