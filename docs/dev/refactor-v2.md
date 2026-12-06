@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 # v2 重构清单（按对象排）
 
-> 一行 = **一个要重构的对象**（模块 / 文档 / 页面），不是任务。真源：本文件 + GitHub 看板（label `refactor`）。
+> 一行 = **一个要重构的对象**（模块 / 文档 / 页面），不是任务。**状态只认本文件的「状态」列**：仓库没有建 GitHub label；Issues 里的卡只承载讨论与证据。
 > 基线：改动只进 `v2`，`main` 冻结在 `6877f37`。流程见 skill `emc-refactor`。
 
 ## 状态与判据
@@ -103,12 +103,12 @@
 ## 看板（Issues 即看板）
 
 - 一张卡 = 本表一个对象，共 33 张（#22 ~ #54）。标题前缀区分：`backend:` / `frontend:` / `doc:` / `meta:`。
-- 三列用 label：`status:todo` / `status:doing` / `status:done`，**全局只允许一个 `doing`**。
-- 列表：`https://github.com/jing-hy/EndfieldModController/issues?q=label%3Arefactor`
-- 卡与表必须一致：动表就动 label，动 label 就动表。
+- **没有 label**：仓库里不存在 `refactor` / `status:*` 这类标签，进度不要按 label 看。
+- 找卡：Issues 里按标题前缀认，不加 label 过滤 —— `https://github.com/jing-hy/EndfieldModController/issues?q=is%3Aissue`
+- 卡与表分工：状态只在表里改；卡上写证据与讨论。两者不一致时，**以表为准**。
 
 ## 维护规则
 
-- 开工：把一行改 `doing`，对应 issue 换 `status:doing`；收工反过来。**同一时间只允许一个 doing。**
+- 开工：把一行改 `doing`；收工改 `done` 并把证据写进「五、完成证据」。**同一时间只允许一个 doing。**
 - 只改**状态**与**证据**；填不出证据不许写 `done`（宁可留 `doing`）。
 - 新增对象（新文件长大到阈值、新文档）就加一行；删除文件就删行。

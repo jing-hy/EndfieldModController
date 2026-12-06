@@ -8,14 +8,15 @@ description: 开始或结束一个模块重构时用（v2 重构期临时技能�
 ## 看板与表（双轨，必须一致）
 
 - 表：`docs/dev/refactor-v2.md`（一行一个对象）；看板：GitHub Issues，**一张卡 = 表里一个对象**。
-- 卡标题带前缀：`backend: 文件名` / `frontend: 页面名` / `doc: 文档名` / `meta: 收尾项`；label：`refactor` + `status:todo|doing|done`。
-- 列表：`https://github.com/jing-hy/EndfieldModController/issues?q=label%3Arefactor`
-- **全局只允许一个 `doing`**；动表就动 label，动 label 就动表。
+- 卡标题带前缀：`backend: 文件名` / `frontend: 页面名` / `doc: 文档名` / `meta: 收尾项`。
+- **不建、也不用 GitHub label**：仓库里没有 `refactor` / `status:*` 这类标签，进度只写在表里。
+- 找卡：Issues 里按标题前缀认，不加任何 label 过滤 —— `https://github.com/jing-hy/EndfieldModController/issues?q=is%3Aissue`
+- **全局只允许一个 `doing`**；状态只写在表里，卡上只留证据。
 
 ## 开工
 
 1. 读表确认目标是 `todo`，再在卡上确认同一对象；**同一时间只允许一个 `doing`**。
-2. 表里该行改 `doing`；卡 label 由 `status:todo` 换成 `status:doing`。
+2. 表里该行改 `doing`。
 3. 先统计引用面（`grep` 调用方）、结构树缺口、成环点，再动手。
 
 ## 收工（按「重构完成判据」判，缺一不可）
@@ -26,10 +27,10 @@ description: 开始或结束一个模块重构时用（v2 重构期临时技能�
 4. **端口由领域定**：接口层实现领域声明的 `Protocol`，组合根注入；
 5. **边界有测试**：AST 测试钉住三条红线（见 `emc-feature-dev` §1）。
 
-- 五条全过 ⇒ 表里填 `done` + 证据；卡 label 换 `status:done` 并留言证据；关掉卡。
+- 五条全过 ⇒ 表里填 `done` + 证据；卡上留言同一份证据并关掉卡。
 - 只过一部分 ⇒ 保持 `doing`（**不许虚报 done**）；把差哪条写进卡。
 - **拆包完成不算完成**：结构搬迁 + 守护测试只说明骨架搬出去了。
-- 表与卡状态不一致时，先停下来对齐，别接着做下一个。
+- 表是唯一状态源：卡上的标题/留言都不算数，别按它判断进度（也别假设有 label 可看）。
 
 ## 边界
 
