@@ -11,8 +11,8 @@ description:
   en: >
       Build a rollback point: copy the config, the runtime state, the whole mod library inventory and a hash listing of the game folder into a timestamped folder, so a bad change can be traced back to what the machine looked like before.
       
-revision: 6877f370e110c021365292a8e35090e6a02b7894
-updated_at: "2026-12-06T04:42:08.977Z"
+revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
+updated_at: "2026-12-06T05:26:52.987Z"
 fingerprint: bd4a8aed00d388e805d8bf0bc2c1fdb509c6fee8f9abbcc9ef75abd2c46c0ed4
 source:
   - path: "scripts/snapshot.py"

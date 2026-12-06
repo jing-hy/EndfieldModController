@@ -11,8 +11,8 @@ description:
   en: >
       Local HTTP channel that queues UI commands (click / toggle / set value / scroll), has the frontend run them on the real DOM, and returns the result. Binds 127.0.0.1 only, guarded by a per-launch token; port and token live in runtime/_state/ui_api.json for the CLI client.
       
-revision: 6877f370e110c021365292a8e35090e6a02b7894
-updated_at: "2026-12-06T04:42:08.970Z"
+revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
+updated_at: "2026-12-06T05:26:52.981Z"
 fingerprint: 9f6706b26ebfbc553622ac8a91ec63695b379c7453091581b05c644e641818ba
 source:
   - path: "endfieldmodcontroller/ui_automation.py"

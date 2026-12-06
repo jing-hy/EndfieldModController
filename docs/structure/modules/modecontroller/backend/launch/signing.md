@@ -11,8 +11,8 @@ description:
   en: >
       Keeps the XXMI settings signature key present.
       
-revision: 6877f370e110c021365292a8e35090e6a02b7894
-updated_at: "2026-12-06T04:42:08.955Z"
+revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
+updated_at: "2026-12-06T05:26:52.968Z"
 fingerprint: 4ca54e3b51a292ad59324db974bb1588b53a27efef62fea14d26f8f0d7a7b325
 source:
   - path: "endfieldmodcontroller/launch/signing.py"

@@ -11,13 +11,13 @@ description:
   en: >
       One command for the whole build: test builds first advance the version to <latest release + 1>-beta.N (index counted here and written back to version.py), then check version rules, bundled component table and deps bundle, rebuild the exe, optionally build a fake-old, archive and sync to modtest. Release builds must pass --release and a plain version.
       
-revision: 6877f370e110c021365292a8e35090e6a02b7894
-updated_at: "2026-12-06T04:42:08.974Z"
-fingerprint: 00d44dc44733cf156fc6cdfe05a11bcf412fba30afaf5d90bc3cf4806670c065
+revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
+updated_at: "2026-12-06T05:26:52.984Z"
+fingerprint: f111da2622d6323a0b85a43d5dd21e7408d0301c10939b009e469899dbc4adbf
 source:
   - path: "scripts/build_release.py"
     line: 1
-    end_line: 903
+    end_line: 909
 apis:
   - protocol: rpc
     path: "scripts.build_release"

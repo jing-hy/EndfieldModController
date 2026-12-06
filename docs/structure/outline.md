@@ -4,7 +4,7 @@
 
 ## modecontroller（https://github.com/jing-hy/EndfieldModController）
 
-- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 206 · API 450]
+- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 207 · API 450]
   - modecontroller.addon — 游戏内面板（C++ add-on） / In-game Panel (C++ add-on) — 自研 ReShade add-on：把 `actions.tsv` 渲染成"**每一项就是一个按钮**"的 Mod 控制面板，并把按钮点击变成该 Mod 原键的… — [模块 4 · API 8]
     - modecontroller.addon.panel — 面板本体与清单渲染 / Panel UI & Action List — 面板本体：加载 `actions.tsv`、按角色到 Mod 分栏、每一项画成一个按钮（点一下 = 按一次该 Mod 自己的原键，由 Mod 自己的逻辑切档），… — [模块 1 · API 3]
     - modecontroller.addon.tests — 面板注入离线自测 / Offline Injection Self-test — 离线验证注入链路：造一个“假 EFMI”（**只通过导入表轮询 `GetAsyncKeyState`**，与真 EFMI 同一种读法）+ 一个宿主 exe，逐条… — [模块 1 · API 2]
@@ -152,7 +152,7 @@
       - modecontroller.backend.upkeep.modbackup — Mod 库备份 / Mod Library Backup — 把 Mod 库镜像到备份目录：算出还有什么需要备份、逐个 Mod 打 zip、维护索引，并拒绝把备份目录设在库内部（重叠护栏）。 — [模块 1 · API 4]
       - modecontroller.backend.upkeep.modlib — Mod 移出库 / Mod Trash / Remove — 把用户主动移出的 Mod 从库里搬到 runtime\backups\mod-trash（删除 ≠ 真删，可手动找回）。2026-11-27 起不再包含任何「修… — [模块 1 · API 1]
       - modecontroller.backend.upkeep.self-update — 程序自更新 / Program Self-Update — 程序自更新：查 GitHub release → 下载 → 退出后用 VBS 换 exe 并重启（失败回滚）。按设置里的「更新通道」取包：正式版走 releas… — [模块 1 · API 4]
-  - modecontroller.scripts — 开发与发布脚本 / Dev & Release Scripts — scripts/ 下的工程脚本：构建单文件 exe 与 ReShade 面板、打包随包资产、状态快照、推送 GitHub、准备与上传 Release 附件、版本… — [模块 21 · API 22]
+  - modecontroller.scripts — 开发与发布脚本 / Dev & Release Scripts — scripts/ 下的工程脚本：构建单文件 exe 与 ReShade 面板、打包随包资产、状态快照、推送 GitHub、准备与上传 Release 附件、版本… — [模块 22 · API 22]
     - modecontroller.scripts.assets-bundle — 打包资产包 / Pack Assets Bundle — 把必须与 exe 并排的资产打成一个可上传的压缩包（shader、DLL、喂帧 addon、字体），这样新机器不必逐个下载就能恢复一整套运行时。 — [模块 1 · API 1]
     - modecontroller.scripts.build-addon — 构建面板 addon / Build the Panel Add-on — 从源码编译 ReShade add-on 并放到面板部署步骤预期的位置 —— 面板是原生代码，没法以 Python 脚本形式发布。 — [模块 1 · API 1]
     - modecontroller.scripts.build-exe — 构建 exe / Build the EXE — 用 PyInstaller 构建单文件 exe：一整套写死的参数（one-file、无控制台、内嵌 web 资源、管理员清单、内嵌 webview/clr/cr… — [模块 1 · API 1]
@@ -165,6 +165,7 @@
     - modecontroller.scripts.pack-ngx — 打包 NGX 资产 / Pack NGX Assets — 把 NVIDIA NGX 运行时件按程序预期的目录结构摆好并记录逐文件哈希 —— 这些文件用户下不到（授权原因），只能随身带。 — [模块 1 · API 1]
     - modecontroller.scripts.prepare-release — 准备 Release / Prepare Release — 把一次 Release 需要的东西备齐：校验构建产物、重新生成资产包、列清“只上传哪两个文件”并打印 gh 命令 —— 故意到此为止，不替你上传。 — [模块 1 · API 1]
     - modecontroller.scripts.push — 快照与推送 / Snapshot & Push — 推送 main 的唯一出口：先做状态快照（失败就不推）→ 同步并单独提交 docs/structure → 带 GH_TOKEN 推 main（token 在输… — [模块 1 · API 1]
+    - modecontroller.scripts.release-gate — 发版闸 / Release Gate — v2 重构期禁用发布链路的统一闸：读仓库根的 RELEASE_DISABLED，存在即让 --release 构建、备附件、上传附件三个入口直接退出；测试构建不… — [模块 1 · API 0]
     - modecontroller.scripts.release-version — 版本号规则核对 / Version Rule Check — 盯住版本号规则：本地版本必须等于「最新 GitHub Release + 1」，只推源码不发 Release 时不能改号 —— 三个入口各校验一遍，它就不可能走… — [模块 1 · API 1]
     - modecontroller.scripts.self-check — 导入自检 / Import Self-Check — 给开发检出一个快速体检：依次 import 包内每个模块，让导入期错误在变成“打包后才发作的怪事”之前就被抓住。 — [模块 1 · API 1]
     - modecontroller.scripts.setup-reshade — 开发用 ReShade 安装 / Setup ReShade (dev) — 在开发检出里把 ReShade 装好，方便本地调试 —— 让开发机与“用户机器被控制器部署完”的状态长得一样。 — [模块 1 · API 1]

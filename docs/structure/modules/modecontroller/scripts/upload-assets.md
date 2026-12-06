@@ -11,13 +11,13 @@ description:
   en: >
       Upload the two release assets, working around this network: resolve the real GitHub IP over DoH, then send with curl --resolve so the upload does not die on a hijacked DNS answer; reports per-file HTTP status and timing.
       
-revision: 6877f370e110c021365292a8e35090e6a02b7894
-updated_at: "2026-12-06T04:42:08.977Z"
-fingerprint: aa3758311f14f56ed6f3b151fad3454a85b31c0adf10f57a5c712667ebb0af81
+revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
+updated_at: "2026-12-06T05:26:52.988Z"
+fingerprint: 89dd7b5039ec0482d1683679a061c761538a9875ea7f45394cb79be1fa4759e1
 source:
   - path: "scripts/upload_release_assets.py"
     line: 1
-    end_line: 296
+    end_line: 298
 apis:
   - protocol: rpc
     path: "scripts.upload_release_assets"
