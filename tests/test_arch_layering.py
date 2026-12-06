@@ -97,6 +97,31 @@ def test_adapters_do_not_import_usecases():
     assert not offenders, (
         "适配器反向依赖了用例层：\n  " + "\n  ".join(offenders))
 
+# ───────────────────────── ②-b 崩溃取证的依赖方向 ─────────────────────────
+
+PKG_CRASH_UC = PKG / "usecases" / "crash"
+
+
+def test_crash_usecases_only_touch_crash_constants():
+    """`usecases/crash/` 只许 import `crash.constants`（纯数据），其余一律走端口。
+
+    与 `tests/test_crash_module_layout.py` 的分工：那边钉文件布局与端口实现，
+    这里把「依赖方向」并进统一的 arch 测试，三条红线仍集中在一处看。
+    """
+    offenders: list[str] = []
+    for path in _py_files(PKG_CRASH_UC):
+        for node in ast.walk(_tree(path)):
+            if not isinstance(node, ast.ImportFrom) or node.level < 1:
+                continue
+            module = node.module or ""
+            names = {alias.name for alias in node.names}
+            if module == "crash" and names <= {"constants"}:
+                continue
+            if module.startswith("crash"):
+                offenders.append("%s -> %s" % (path.relative_to(PKG).as_posix(), module))
+    assert not offenders, (
+        "用例层 import 了接口层实现：\n  " + "\n  ".join(offenders))
+
 
 # ───────────────────────── ③ 编排唯一 / 组合根够薄 ─────────────────────────
 
