@@ -113,6 +113,7 @@ export default {
   "查询失败：": "Query failed: ",
   "操作失败": "Operation failed",
   "诊断包已导出": "Diagnostics bundle exported",
+  "正在收集诊断包…": "Collecting the diagnostics bundle…",
   "已生成：": "Created: ",
   "怎么用：": "How to use it:",
   "· 去 GitHub 提 issue 时把它拖进附件（仓库 jing-hy/EndfieldModController）": "· Drag it into the attachment when filing a GitHub issue (repo jing-hy/EndfieldModController)",

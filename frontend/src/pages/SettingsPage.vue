@@ -452,8 +452,19 @@ async function run(method, ...args) {
 
 // 「导出诊断包」—— **必须告诉用户包在哪**（用户 2026-10-03：「导出诊断包的弹窗也没了」）。
 // 后端 `export_diagnostics()` 返回 `{ok, path}`；这里拿到路径后弹窗 + 一键打开所在文件夹。
+//
+// ⚠️ **点击后必须立刻有"正在收集"的动态**（2026-12-06 用户：「按了按钮要立刻弹一个开始收集的动态」）：
+// 收集要读日志、算 addon 身份哈希、打 zip，实测 2~4 秒；这段没有任何反馈时，用户会
+// 以为按钮没反应 —— 现场他就会连点好几次（日志里同一个包被导出 5 次）。
 async function exportDiagnostics() {
-  const result = await run("export_diagnostics");
+  const progressKey = "export-diagnostics";
+  showProgressToast(progressKey, t("正在收集诊断包…"));
+  let result;
+  try {
+    result = await run("export_diagnostics");
+  } finally {
+    hideProgressToast(progressKey);
+  }
   if (!result || result.ok === false || !result.path) {
     return;   // 失败的 toast 已由 run() 给过
   }
