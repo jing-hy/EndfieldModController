@@ -11,9 +11,9 @@ description:
   en: >
       Watch a launched process so a quiet failure is not lost: poll it, capture its output tail, and on exit record the code and a post-mortem line — the reason a crashed helper does not just vanish.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.977Z"
-fingerprint: 707646782c7bdae63276db4afc217bc7893d9ef60facce4324b7ac93354a578e
+revision: 496ff1da3a57195e4635f3377d6dc5115b4e2789
+updated_at: "2026-12-06T09:31:05.558Z"
+fingerprint: f56ea0e95ae2cb607cdc31ca4ac4b9d45f077f0c51f11a74c610cad2091d3bc9
 source:
   - path: "endfieldmodcontroller/diagnostics.py"
     line: 1972

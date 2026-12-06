@@ -11,9 +11,9 @@ description:
   en: >
       Tests for the crash side: the verdict rules (only an uploaded dump counts), crash memory including the forget-on-success behaviour, the key-file watchdog, and device reporting.
       
-revision: 0996f0840d682bc1599012b5c30045c26b60db87
-updated_at: "2026-12-06T09:08:40.953Z"
-fingerprint: acb77182efa0dcad25845b8c7502a63d0370e813fac73a33aa9f2ba433da67fa
+revision: 496ff1da3a57195e4635f3377d6dc5115b4e2789
+updated_at: "2026-12-06T09:31:05.558Z"
+fingerprint: f68d565591aebb09e20719cfeff492d008d142eb2ecdcfd1a22eb7caef9c96d5
 source:
   - path: "tests/test_crash_cause.py"
     line: 2
