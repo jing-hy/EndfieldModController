@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -237,6 +238,33 @@ def changed_test_targets() -> tuple[list[str], str]:
     return targets, f"改动 {len(changed)} 个文件；命中的组：{detail}"
 
 
+#: 前端用例（vitest）：跑法 `cd frontend && npm install` 之后 `npm test`。
+#: 这些用例测的是"渲染出来是什么"，与 pytest 各管一半；全量时自动带上。
+FRONTEND_DIR = ROOT / "frontend"
+
+
+def run_frontend() -> int | None:
+    """跑前端用例。**没装 node_modules 就跳过**（返回 None），不把"没装依赖"当成失败。"""
+    node_modules = FRONTEND_DIR / "node_modules"
+    if not node_modules.is_dir():
+        print("      前端：跳过（frontend/node_modules 不存在 —— 先 cd frontend && npm install）", flush=True)
+        return None
+    npm = shutil.which("npm.cmd") or shutil.which("npm")
+    if not npm:
+        print("      前端：跳过（找不到 npm）", flush=True)
+        return None
+    print("== 跑前端用例：npm test（vitest，jsdom）==", flush=True)
+    result = subprocess.run([npm, "test", "--silent"], cwd=str(FRONTEND_DIR), capture_output=True,
+                            text=True, encoding="utf-8", errors="replace")
+    output = (result.stdout or "") + (result.stderr or "")
+    summary = [ln.strip() for ln in output.splitlines() if "Tests" in ln or "Test Files" in ln]
+    if result.returncode == 0:
+        print("      " + ("；".join(summary[-2:]) or "vitest ok"), flush=True)
+        return 0
+    print(output[-4000:], flush=True)
+    return 1
+
+
 def _fix_console() -> None:
     """中文 Windows 控制台默认 GBK —— 直接 print 项目里的中文/特殊字符会崩。"""
     for stream in (sys.stdout, sys.stderr):
@@ -290,6 +318,8 @@ def main(argv: list[str] | None = None) -> int:
                         help="只跑某组（可重复；组名见 docs/dev/测试分组.md）")
     parser.add_argument("--changed", action="store_true",
                         help="只跑与 git 改动相关的测试（日常用；发版请跑全量）")
+    parser.add_argument("--skip-frontend", action="store_true",
+                        help="全量时跳过前端用例（vitest）；默认会跑（缺 node_modules 自动跳过）")
     args, extra = parser.parse_known_args(argv)
 
     if args.group:
@@ -324,7 +354,17 @@ def main(argv: list[str] | None = None) -> int:
     else:
         print("      并发：串行（用户 2026-10-12：「以后构建测试都用串行」）", flush=True)
     print(f"== 跑测试：{' '.join([*targets, *extra])} ==", flush=True)
-    return run(targets, attempts=max(1, int(args.attempts)), extra=extra)
+    code = run(targets, attempts=max(1, int(args.attempts)), extra=extra)
+    if code != 0:
+        return code
+    # 全量（没给 targets，或就是默认的 tests/）时顺手跑前端用例；
+    # --changed / --group / 指定单个文件都不跑（那几类是为了快）
+    full_run = (not args.targets) or list(args.targets) == list(DEFAULT_TARGETS)
+    if full_run and not args.changed and not args.group and not args.skip_frontend:
+        frontend_code = run_frontend()
+        if frontend_code:
+            return frontend_code
+    return 0
 
 
 if __name__ == "__main__":

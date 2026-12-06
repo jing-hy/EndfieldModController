@@ -32,11 +32,12 @@
 ### 测试规范（2026-12-06 定）
 
 1. **一个对象一个目录**：`tests/<组>/`，组 = 被测对象在 §五 的那一行；跨对象的结构契约只放 `tests/architecture/`，前端放 `frontend/`，`scripts/` 的放 `tools/`。配套代码放 `tests/support/`（不收集）。
-2. **断言行为与产物**：断言程序输出、生成的文件、AST 结构。断言源码文本（`.py`/`.vue` 里的字符串、注释、函数签名）**只允许**在 `tests/architecture/`，且要写清是哪条结构契约。
-3. **不许同义反复**：测试里复算实现、断言常量 == 常量、只 `assert x is not None`、把 mock 调用次数当结论 —— 都不算测试，写下一个用例时先问"它失败能说明什么"。
+2. **断言行为与产物**：断言程序输出、生成的文件、后端调用、状态迁移、AST 结构。断言源码文本（`.py`/`.vue` 里的字符串、注释、函数签名）**只允许**在 `tests/architecture/`，且要写清是哪条结构契约。
+3. **不许断言"字面"**：测试里复算实现、断言常量 == 常量、只 `assert x is not None`、把 mock 调用次数当结论、**mount 后逐字断言界面文案**（改个措辞就红）—— 都不算测试。先问"它失败能说明什么"；答不出就不写，别为覆盖率凑数量（一个对象 3~8 条）。
 4. **隔离**：路径一律 `tmp_path`；不联网；不碰真实游戏目录与 `runtime`；本机现场（Player.log / WER / 注册表 / 已装驱动）必须打桩，否则全量偶发红。
 5. **领域测试注入 fake 端口**（`tests/support/fakes.py`），不 monkeypatch 真实接口实现；守护测试放 `tests/architecture/`，只看 AST 与文件形态。
-6. **反向验证**：新增守护、新修 bug 的回归测试，退回修复 / 注入违规必须变红一次。跑法：`run_tests.py --changed`（日常）、`--group <组>`（单组）、`tests --serial`（交付前全量）。
+6. **反向验证**：新增守护、新修 bug 的回归测试，退回修复 / 注入违规必须变红一次。跑法：`run_tests.py --changed`（日常）、`--group <组>`（单组）、`tests --serial`（交付前全量，**自动带上前端用例**）。
+7. **前端用例**：`frontend/tests/*.test.js`（vitest + jsdom）。测**调用了什么、状态怎么变**（`bridge.call` 的方法与参数、开关后 store 的字段），不逐字断言文案、不读源码。首次 `cd frontend && npm install`；`npm test` 单跑。
 
 ---
 

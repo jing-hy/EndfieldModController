@@ -58,19 +58,31 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 
 三条硬边界：`library/` 只读；不动第三方本体；启动流程不偷偷下载。
 
-## 6. 加测试（新增用例按这个写）
+## 6. 加测试（先判断值不值得测）
 
-原则见 `CONTRIBUTING.md` §二「测试规范」；这里只说动手时怎么落。
+原则见 `CONTRIBUTING.md` §二。一句话：**只测稳定的契约，不测"字面"** —— 用例红了要能指向一处代码，不能只指向一句文案。
 
-1. **放组**：`tests/<组>/test_<行为>.py`，组 = 被测对象在 `CONTRIBUTING.md` §五 的那一行（组清单 `docs/dev/测试分组.md`）。跨对象的结构契约只放 `tests/architecture/`；辅助代码放 `tests/support/`（不叫 `test_*` 就不会被收集）。
-2. **文件名全局唯一**：重名会被 pytest 静默覆盖（少跑还报绿），`--group architecture` 会拦。
-3. **断言行为与产物**：返回值、生成的文件（ini / zip / json / 日志）、调用序。**不许断言源码文本**（`.py` / `.vue` 里的字符串、注释、函数名）—— 只能进 `tests/architecture/` 并写清是哪条契约。
-4. **不许同义反复**：测试里复算实现、把 `assert x is not None` 当唯一断言、拿 mock 调用次数当结论 —— 都不算测试。写前先问"它失败能说明什么"。
-5. **领域层注入假端口**（`tests/support/fakes.py`）：`fake_crash_ports(evidence={"gpu_driver_vulkan_crash": lambda cfg: "..."})` 传进 `usecases/` 的函数；只有接口层的薄转发才 monkeypatch（参照 `tests/crash/test_gpu_driver_crash.py`）。
-6. **隔离**：路径一律 `tmp_path`、不联网、不碰真实游戏目录与 `runtime`；本机现场（Player.log / WER / 注册表 / 已装驱动）必须打桩，否则全量偶发红。
-7. **修 bug 的回归测试要反向验证**：退回修复 ⇒ 测试变红，再恢复 —— 贴两次输出，别只说"已加测试"。
+**值得测（失败 = 产品坏了）**
 
-跑法：`python scripts/run_tests.py --changed`（日常）/ `--group <组>` / `tests --serial`（交付前）。
+1. **后端调用**：点一个动作 ⇒ `bridge.call` 收到的方法与参数（"点了没反应"就是这条）。
+2. **状态迁移**：打开/关闭、切分组、切走再回来状态还在。
+3. **纯函数**：格式化、解析、判定、边界（0 / 空 / 超长 / 异常）。
+4. **落盘与回读**：配置往返、生成的文件内容。
+5. **结构契约**：只能用源码形态确认的（层级、导出、调用点必须存在）→ 放 `tests/architecture/`，一条一句话。
+
+**不写（红了也不说明产品坏了）**
+
+- 读 `.py` / `.vue` / `.js` 源码断言"里面有这行字"。
+- mount 组件后**逐字断言界面文案**（`正在读取 Mod 库…`）：改个措辞就红。要测加载态就断言**状态**（加载层在、空态不在），别断言那句具体的话。
+- 只 `assert x is not None`、拿 mock 调用次数当结论、测试里复算实现。
+- 为覆盖率凑数量：一个对象 **3~8 条**，先问"它失败能说明什么"，答不出就不写。
+
+**放哪**：`tests/<组>/test_*.py`（组见 `docs/dev/测试分组.md`）或 `frontend/tests/*.test.js`；辅助代码 `tests/support/`。文件名全局唯一（重名会被 pytest 静默覆盖）。
+**隔离**：`tmp_path`、不联网、不碰真实游戏目录与 `runtime`；本机现场（Player.log / WER / 注册表 / 已装驱动）必须打桩。
+**领域层**：注入假端口 `tests/support/fakes.py`，只有接口层薄转发才 monkeypatch。
+**反向验证**：守护与新修 bug 的回归，退回修复要变红 —— 贴两次输出。
+
+跑法：`python scripts/run_tests.py --changed`（日常）/ `--group <组>` / `tests --serial`（交付前，自动带前端）。
 
 ## 7. 收尾
 
