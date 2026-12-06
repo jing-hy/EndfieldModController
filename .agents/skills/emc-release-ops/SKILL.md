@@ -30,6 +30,7 @@ python scripts/push.py             # 默认推当前基线（v2 期即 v2）
 ## 2. 发布（默认禁止）
 
 - 开闸 = 删仓库根 `RELEASE_DISABLED`；关闸 = 建回并在文件里写原因。**未经用户明确同意不发 Release**。
+- 三条命令（顺序不能反）：`gh release create <tag> --draft --notes-file RELEASE_NOTES.md` → `python scripts/upload_release_assets.py --tag <tag>` → `gh release edit <tag> --draft=false`（beta 加 `--prerelease`，且**不加** `--latest`）。
 - 版本号由 `build_release.py` 自动写 `<最新 Release+1>-beta.N`，不手改。无 beta 推 latest，beta 必须 `--prerelease`。
 - 发布说明只写用户能感知的：两节编号（bug修复 / 功能调整与新增）、每条 ≤30 字、禁写开发侧机制词。动笔前 `git log <上个 tag>..HEAD --oneline` 盘全量。
 
