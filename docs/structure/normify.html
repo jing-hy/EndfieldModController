@@ -164,16 +164,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T14:02:35.317Z",
+    "compiled_at": "2026-12-06T16:01:09.907Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 254,
-      "leaf_count": 232,
-      "api_count": 474,
-      "dep_count": 735,
+      "module_count": 271,
+      "leaf_count": 246,
+      "api_count": 502,
+      "dep_count": 765,
       "cross_tree_dep_count": 0,
       "max_depth": 5,
-      "layout_count": 18,
+      "layout_count": 21,
       "planned_count": 0,
       "deprecated_count": 0,
       "policy_rule_count": 2,
@@ -202,9 +202,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 253,
+        "descendant_count": 270,
         "own_api_count": 0,
-        "inherited_api_count": 474,
+        "inherited_api_count": 502,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -533,9 +533,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "updated_at": "2026-12-06T14:01:51.234Z",
       "fingerprint": "eb44ebc3f80fc0f50b1316dcd70a4c80e5261d8a4a4b32e9499b9d0f83760f9f",
       "aggregate": {
-        "descendant_count": 187,
+        "descendant_count": 204,
         "own_api_count": 0,
-        "inherited_api_count": 397,
+        "inherited_api_count": 425,
         "dep_out": 0,
         "dep_in": 4
       }
@@ -1466,7 +1466,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.components.dlss5",
+          "to": "modecontroller.backend.dlss5",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -2094,7 +2094,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.components.dlss5",
+          "to": "modecontroller.backend.dlss5",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -4125,9 +4125,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         }
       ],
       "aggregate": {
-        "descendant_count": 11,
+        "descendant_count": 10,
         "own_api_count": 0,
-        "inherited_api_count": 37,
+        "inherited_api_count": 34,
         "dep_out": 16,
         "dep_in": 4
       }
@@ -4315,7 +4315,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 4,
-        "dep_in": 6
+        "dep_in": 7
       }
     },
     "modecontroller.backend.components.builtin": {
@@ -4376,109 +4376,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "inherited_api_count": 0,
         "dep_out": 0,
         "dep_in": 8
-      }
-    },
-    "modecontroller.backend.components.dlss5": {
-      "uid": "b1d11007",
-      "id": "modecontroller.backend.components.dlss5",
-      "parent": "modecontroller.backend.components",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "dlss5"
-      ],
-      "name": {
-        "zh": "DLSS5 组件",
-        "en": "DLSS5 Components"
-      },
-      "description": {
-        "zh": "DLSS5 的几个子件（ReShade 底座、喂帧 addon、iMMERSE）：逐组件标记、与上游比版本、从 release 里挑资产，以及在游戏旁边原子写入的安装器。\n",
-        "en": "The DLSS5 sub-components (ReShade base, the feed add-on, iMMERSE): per-component markers, version comparison against upstream, asset picking from the release, and the installers that write files atomically beside the game.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/dlss5_fetcher.py",
-          "line": 199,
-          "end_line": 208
-        },
-        {
-          "path": "endfieldmodcontroller/dlss5_fetcher.py",
-          "line": 211,
-          "end_line": 259
-        },
-        {
-          "path": "endfieldmodcontroller/dlss5_fetcher.py",
-          "line": 666,
-          "end_line": 684
-        }
-      ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.221Z",
-      "fingerprint": "3b1c1d35581af4754ca3dae5406b46a90f17d7f7f7561cd284b8d34068ee7681",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "component_report",
-          "description": {
-            "zh": "DLSS5 子组件的逐项状态（ReShade 底座 / 喂帧 addon / iMMERSE）。\n",
-            "en": "Per-component state for the DLSS5 sub-components (ReShade base / feed add-on / iMMERSE).\n"
-          },
-          "key": "rpc:component_report"
-        },
-        {
-          "protocol": "rpc",
-          "path": "check_updates",
-          "description": {
-            "zh": "把已装版本与上游比，说出哪些能更新。\n",
-            "en": "Compare installed versions against upstream and say what can update.\n"
-          },
-          "key": "rpc:check_updates"
-        },
-        {
-          "protocol": "rpc",
-          "path": "install",
-          "description": {
-            "zh": "安装指定的单个 DLSS5 子组件。\n",
-            "en": "Install one named DLSS5 sub-component.\n"
-          },
-          "key": "rpc:install"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.download",
-          "label": {
-            "zh": "用下载器",
-            "en": "Uses downloader"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.upkeep.component-updates",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.github",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 3,
-        "inherited_api_count": 0,
-        "dep_out": 3,
-        "dep_in": 4
       }
     },
     "modecontroller.backend.components.download": {
@@ -4572,7 +4469,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 5
+        "dep_in": 6
       }
     },
     "modecontroller.backend.components.github": {
@@ -4933,7 +4830,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 6,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 3
+        "dep_in": 4
       }
     },
     "modecontroller.backend.components.rabbitfx": {
@@ -5384,7 +5281,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 6
+        "dep_in": 7
       }
     },
     "modecontroller.backend.config.fsutil": {
@@ -5987,6 +5884,1240 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "dep_in": 1
       }
     },
+    "modecontroller.backend.dlss5": {
+      "uid": "b1d11007",
+      "id": "modecontroller.backend.dlss5",
+      "parent": "modecontroller.backend",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "DLSS5 组件",
+        "en": "DLSS5 Components"
+      },
+      "description": {
+        "zh": "DLSS5 的几个子件（ReShade 底座、喂帧 addon、iMMERSE、可选运行库变体）的在线安装：清单与判断在用例层，HTTP / 解包 / marker / 落位在接口层，端口由领域声明、适配器实现、门面注入。本节点是三个子容器的入口。\n",
+        "en": "Online installation of the DLSS5 sub-components (ReShade base, feed add-on, iMMERSE, optional runtime variant): catalog and decisions in the use cases, HTTP / unpacking / markers / placement in the interface layer, ports declared by the domain and injected by the facade. This node groups the three children.\n"
+      },
+      "source": [],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:17.849Z",
+      "fingerprint": "pending",
+      "aggregate": {
+        "descendant_count": 17,
+        "own_api_count": 0,
+        "inherited_api_count": 31,
+        "dep_out": 0,
+        "dep_in": 4
+      }
+    },
+    "modecontroller.backend.dlss5.adapters": {
+      "uid": "d1a5010e",
+      "id": "modecontroller.backend.dlss5.adapters",
+      "parent": "modecontroller.backend.dlss5",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "组件端口实现",
+        "en": "Component Port Adapters"
+      },
+      "description": {
+        "zh": "七个端口的薄转发：每个方法一行、零判断，转发走模块属性（测试按接口层模块打桩才生效）。\n",
+        "en": "Thin forwarding for the seven ports: one line per method, no decisions, via module attributes so interface-layer patches keep working.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/adapters/dlss5_ports.py",
+          "line": 1,
+          "end_line": 165
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "065bfdaa6d2591a5ae00f50f6638d5cb19c175aa05b04545da6938863dc38df2",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "build_ports",
+          "description": {
+            "zh": "造一组端口实现（组合根用）。\n",
+            "en": "Builds the port set used by the composition root.\n"
+          },
+          "key": "rpc:build_ports"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface",
+          "label": {
+            "zh": "接口层原语",
+            "en": "Interface primitives"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.download",
+          "label": {
+            "zh": "批量重试",
+            "en": "Batch retry"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.config.edition",
+          "label": {
+            "zh": "版本形态",
+            "en": "Edition"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 1,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.dlss5.facade": {
+      "uid": "d1a5010f",
+      "id": "modecontroller.backend.dlss5.facade",
+      "parent": "modecontroller.backend.dlss5",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "组件门面与组合根",
+        "en": "Components Facade"
+      },
+      "description": {
+        "zh": "对外就这一个入口：装好七个端口交给用例层，并保留合并前的旧名字，让五个调用方与五个测试文件的写法不用改。\n",
+        "en": "The single public entry: builds the seven ports, hands work to the use cases, and keeps pre-merge names so five callers and five test files keep working.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5_fetcher.py",
+          "line": 1,
+          "end_line": 163
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:56.497Z",
+      "fingerprint": "aca88766a2f418d813e6074342e1bf23ae375466464e905255df0a34a277c1d8",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "component_report",
+          "description": {
+            "zh": "依赖页用：逐组件在位状态。\n",
+            "en": "Deps page: per-component state.\n"
+          },
+          "key": "rpc:component_report"
+        },
+        {
+          "protocol": "rpc",
+          "path": "check_updates",
+          "description": {
+            "zh": "更新页用：与上游比版本。\n",
+            "en": "Update page: compare versions with upstream.\n"
+          },
+          "key": "rpc:check_updates"
+        },
+        {
+          "protocol": "rpc",
+          "path": "install",
+          "description": {
+            "zh": "安装单个组件。\n",
+            "en": "Installs one component.\n"
+          },
+          "key": "rpc:install"
+        },
+        {
+          "protocol": "rpc",
+          "path": "downloadable_file_names",
+          "description": {
+            "zh": "能联网补的文件名（给自检引导用）。\n",
+            "en": "Fetchable file names, used by self-check guidance.\n"
+          },
+          "key": "rpc:downloadable_file_names"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases",
+          "label": {
+            "zh": "编排",
+            "en": "Use cases"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.adapters",
+          "label": {
+            "zh": "注入端口",
+            "en": "Injects ports"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface",
+          "label": {
+            "zh": "原语再导出",
+            "en": "Re-exports primitives"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 4,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.interface": {
+      "uid": "d1a50001",
+      "id": "modecontroller.backend.dlss5.interface",
+      "parent": "modecontroller.backend.dlss5",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "DLSS5 接口层",
+        "en": "DLSS5 Interface Layer"
+      },
+      "description": {
+        "zh": "「怎么动手」：marker 与原子写、压缩包解包、上游版本查询、离线优先与两条下载通道、运行库按架构落位。零判断。\n",
+        "en": "Mechanics: marker and atomic writes, archive extraction, upstream version lookups, offline-first downloads, runtime placement by GPU architecture. No decisions.\n"
+      },
+      "source": [],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T15:59:36.581Z",
+      "fingerprint": "pending",
+      "aggregate": {
+        "descendant_count": 6,
+        "own_api_count": 0,
+        "inherited_api_count": 16,
+        "dep_out": 0,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.dlss5.interface.archives": {
+      "uid": "d1a50103",
+      "id": "modecontroller.backend.dlss5.interface.archives",
+      "parent": "modecontroller.backend.dlss5.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "压缩包解包",
+        "en": "Archive Extraction"
+      },
+      "description": {
+        "zh": "按文件名（不是固定路径）找成员、读成员、分块解出；上游包结构随版本变，名称匹配是刻意的。\n",
+        "en": "Finds members by file name rather than fixed paths, reads them, and streams large ones out. Upstream layouts drift, so name matching is deliberate.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5/archives.py",
+          "line": 1,
+          "end_line": 52
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "957c2081a361b392a9157c4d2f52aed0e8a84b264382e8c3c1d05718b70b6b8d",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "members_by_basename",
+          "description": {
+            "zh": "按文件名在压缩包里找成员。\n",
+            "en": "Finds archive members by file name.\n"
+          },
+          "key": "rpc:members_by_basename"
+        },
+        {
+          "protocol": "rpc",
+          "path": "read_member",
+          "description": {
+            "zh": "读出成员内容。\n",
+            "en": "Reads one member's bytes.\n"
+          },
+          "key": "rpc:read_member"
+        },
+        {
+          "protocol": "rpc",
+          "path": "extract_member",
+          "description": {
+            "zh": "分块把成员解到目标路径。\n",
+            "en": "Streams one member out to a path.\n"
+          },
+          "key": "rpc:extract_member"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface.constants",
+          "label": {
+            "zh": "异常",
+            "en": "Errors"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.interface.constants": {
+      "uid": "d1a50101",
+      "id": "modecontroller.backend.dlss5.interface.constants",
+      "parent": "modecontroller.backend.dlss5.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "常量与压缩包异常",
+        "en": "Constants and Archive Error"
+      },
+      "description": {
+        "zh": "URL 模板、上游仓库、运行库变体 tag 与架构对照、marker 文件名，以及把 zip 解包失败翻译成 OSError 子类的 ArchiveError。零 IO。\n",
+        "en": "URL templates, upstream repos, runtime variant tags and architectures, marker file name, and ArchiveError that lets the domain catch unpack failures as OSError. No IO.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5/constants.py",
+          "line": 1,
+          "end_line": 44
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "aee4272a4fcfc12d3765d08f41253e71b4269e16d165304cc7ac2b18f3f5fed8",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 6
+      }
+    },
+    "modecontroller.backend.dlss5.interface.files": {
+      "uid": "d1a50102",
+      "id": "modecontroller.backend.dlss5.interface.files",
+      "parent": "modecontroller.backend.dlss5.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "文件与安装标记",
+        "en": "Files and Markers"
+      },
+      "description": {
+        "zh": "marker 读写（记各组件装到哪个版本）、原子写与同内容免写、旧文件备份成 .bak-毫秒戳、临时目录、暂存名。\n",
+        "en": "Reads and writes the per-component version marker, atomic writes that skip identical content, millisecond-stamped backups, temp dirs and staging names.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5/files.py",
+          "line": 1,
+          "end_line": 102
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "cf98261f226fcd3004a04352274a64cc639fa0a2030f029e27a3ac2899fb560b",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "read_marker",
+          "description": {
+            "zh": "读各组件的已装版本标记。\n",
+            "en": "Reads the per-component installed-version marker.\n"
+          },
+          "key": "rpc:read_marker"
+        },
+        {
+          "protocol": "rpc",
+          "path": "write_marker",
+          "description": {
+            "zh": "记录某组件装到了哪个版本。\n",
+            "en": "Records which version a component was installed at.\n"
+          },
+          "key": "rpc:write_marker"
+        },
+        {
+          "protocol": "rpc",
+          "path": "write_atomic",
+          "description": {
+            "zh": "原子写入；内容一致就不写也不备份。\n",
+            "en": "Atomic write; identical content is neither rewritten nor backed up.\n"
+          },
+          "key": "rpc:write_atomic"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface.constants",
+          "label": {
+            "zh": "常量",
+            "en": "Constants"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.interface.runtime": {
+      "uid": "d1a50106",
+      "id": "modecontroller.backend.dlss5.interface.runtime",
+      "parent": "modecontroller.backend.dlss5.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "运行库与显卡架构",
+        "en": "Runtime and GPU Architectures"
+      },
+      "description": {
+        "zh": "本机显卡代次、DLL 里含哪些架构、nvngx 资产组根、把选中的那份运行库落到目标名。\n",
+        "en": "Local GPU generation, architectures inside a DLL, the nvngx asset group root, and placing the chosen runtime under its fixed target name.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5/runtime.py",
+          "line": 1,
+          "end_line": 36
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "4b94aae7fb90c96c9aff83860d8dab7cce75ba509e6c1a7a97951f1f2c62f688",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "best_sm",
+          "description": {
+            "zh": "本机显卡代次。\n",
+            "en": "Local GPU generation.\n"
+          },
+          "key": "rpc:best_sm"
+        },
+        {
+          "protocol": "rpc",
+          "path": "dll_architectures",
+          "description": {
+            "zh": "DLL 里含哪些架构。\n",
+            "en": "Which architectures a DLL carries.\n"
+          },
+          "key": "rpc:dll_architectures"
+        },
+        {
+          "protocol": "rpc",
+          "path": "ensure_dlssnr",
+          "description": {
+            "zh": "把选中那份运行库落到固定目标名。\n",
+            "en": "Places the chosen runtime under its fixed target name.\n"
+          },
+          "key": "rpc:ensure_dlssnr"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.assets-ensure",
+          "label": {
+            "zh": "资产选择与落位",
+            "en": "Asset selection"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.device",
+          "label": {
+            "zh": "设备事实",
+            "en": "Device facts"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.interface.sources": {
+      "uid": "d1a50105",
+      "id": "modecontroller.backend.dlss5.interface.sources",
+      "parent": "modecontroller.backend.dlss5.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "离线优先与下载通道",
+        "en": "Offline-first Sources"
+      },
+      "description": {
+        "zh": "先看离线依赖包有没有该组件，再决定走哪条下载通道（带缓存的 / 带下载报告的）；两条语义不同，不能合并。\n",
+        "en": "Checks the offline bundle first, then picks one of two download channels (cached vs report-returning). The two are not interchangeable.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5/sources.py",
+          "line": 1,
+          "end_line": 29
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:50.070Z",
+      "fingerprint": "ba71dcb5d2899d2109912e4d92862c46e9e000a0556252d2a9f1721641a44d91",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "fetch_to",
+          "description": {
+            "zh": "带缓存的下载通道（失败抛 OSError）。\n",
+            "en": "Cached download channel; raises OSError on failure.\n"
+          },
+          "key": "rpc:fetch_to"
+        },
+        {
+          "protocol": "rpc",
+          "path": "download_with_report",
+          "description": {
+            "zh": "返回下载报告的通道（大文件）。\n",
+            "en": "Download channel that returns a report, for large files.\n"
+          },
+          "key": "rpc:download_with_report"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.download",
+          "label": {
+            "zh": "下载器",
+            "en": "Downloader"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.offline-deps",
+          "label": {
+            "zh": "离线包索引",
+            "en": "Offline index"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.upkeep.component-updates",
+          "label": {
+            "zh": "下载与缓存",
+            "en": "Download and cache"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.interface.upstream": {
+      "uid": "d1a50104",
+      "id": "modecontroller.backend.dlss5.interface.upstream",
+      "parent": "modecontroller.backend.dlss5.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "上游版本查询",
+        "en": "Upstream Version Lookups"
+      },
+      "description": {
+        "zh": "ReShade 首页版本号（容忍 500、取不到退内置基线）、GitHub release 与提交、已装 exe 版本。\n",
+        "en": "ReShade homepage version (tolerates 500 and falls back to a built-in baseline), GitHub releases and commits, installed exe version.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/dlss5/upstream.py",
+          "line": 1,
+          "end_line": 70
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "fbbeb91c26b8450d996685809e1792e194c500e193a3eec9f10e62f51c2a9495",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_latest_version",
+          "description": {
+            "zh": "ReShade 安装器版本号（容忍 500、退内置基线）。\n",
+            "en": "ReShade installer version, tolerating 500 and falling back to the built-in baseline.\n"
+          },
+          "key": "rpc:reshade_latest_version"
+        },
+        {
+          "protocol": "rpc",
+          "path": "latest_release",
+          "description": {
+            "zh": "GitHub 最新 release。\n",
+            "en": "Latest GitHub release.\n"
+          },
+          "key": "rpc:latest_release"
+        },
+        {
+          "protocol": "rpc",
+          "path": "latest_commit",
+          "description": {
+            "zh": "GitHub 默认分支最新提交。\n",
+            "en": "Latest commit on the repo's default branch.\n"
+          },
+          "key": "rpc:latest_commit"
+        },
+        {
+          "protocol": "rpc",
+          "path": "release_by_tag",
+          "description": {
+            "zh": "按 tag 精确取 release。\n",
+            "en": "Gets a release by exact tag.\n"
+          },
+          "key": "rpc:release_by_tag"
+        },
+        {
+          "protocol": "rpc",
+          "path": "file_version",
+          "description": {
+            "zh": "读已装文件的版本资源。\n",
+            "en": "Reads the version resource of an installed file.\n"
+          },
+          "key": "rpc:file_version"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.download",
+          "label": {
+            "zh": "HTTP 抓取",
+            "en": "HTTP fetch"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.github",
+          "label": {
+            "zh": "release 与提交",
+            "en": "Releases and commits"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.upkeep.component-updates",
+          "label": {
+            "zh": "读文件版本",
+            "en": "File version"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface.constants",
+          "label": {
+            "zh": "常量",
+            "en": "Constants"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 5,
+        "inherited_api_count": 0,
+        "dep_out": 4,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.usecases": {
+      "uid": "d1a50002",
+      "id": "modecontroller.backend.dlss5.usecases",
+      "parent": "modecontroller.backend.dlss5",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "DLSS5 用例层",
+        "en": "DLSS5 Use Cases"
+      },
+      "description": {
+        "zh": "「要不要装、装哪个、按什么顺序」：组件清单与状态判断、资产挑选与版本比较、检查更新、四个安装器的顺序、一键装全部的失败重试。只经端口动手。\n",
+        "en": "Whether and how to install: component catalog and state, asset picking and version comparison, update check, installer sequencing, batch retry. Touches the world only through ports.\n"
+      },
+      "source": [],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T15:59:36.581Z",
+      "fingerprint": "pending",
+      "aggregate": {
+        "descendant_count": 7,
+        "own_api_count": 0,
+        "inherited_api_count": 10,
+        "dep_out": 0,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.batch": {
+      "uid": "d1a5010d",
+      "id": "modecontroller.backend.dlss5.usecases.batch",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "一键装全部",
+        "en": "Install Everything"
+      },
+      "description": {
+        "zh": "保序跑完所有组件，单项失败不中断，最后对失败项集中重试，结果归成已安装/已是最新/失败/跳过。\n",
+        "en": "Runs every component in order, keeps going on failure, retries the failures at the end, and labels results as installed/current/failed/skipped.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/batch.py",
+          "line": 1,
+          "end_line": 59
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:50.070Z",
+      "fingerprint": "80d3b621260cb96a94580ec1d85f548c50b6750745cc63127c131514c1e22e28",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.catalog",
+          "label": {
+            "zh": "清单",
+            "en": "Catalog"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.install",
+          "label": {
+            "zh": "逐项安装",
+            "en": "Installer"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.ports",
+          "label": {
+            "zh": "端口",
+            "en": "Ports"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.state",
+          "label": {
+            "zh": "在位判断",
+            "en": "Presence"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 4,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.catalog": {
+      "uid": "d1a50108",
+      "id": "modecontroller.backend.dlss5.usecases.catalog",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "组件清单与路径",
+        "en": "Component Catalog"
+      },
+      "description": {
+        "zh": "三个在线组件的清单是依赖页、自检、一键更新的同一份；另有可选运行库变体与目标路径计算。\n",
+        "en": "The single catalog of the three online components shared by the deps page, self-check and one-click update, plus the optional runtime variant and target path arithmetic.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/catalog.py",
+          "line": 1,
+          "end_line": 95
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "bdd5eb4fc405c538b7e4e705e38cf67652a949b7d554cb69bbdb2b6979bf09d2",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "dlssnr_variant_component",
+          "description": {
+            "zh": "按本机显卡给出可选运行库组件。\n",
+            "en": "Returns the optional runtime component for this GPU, if any.\n"
+          },
+          "key": "rpc:dlssnr_variant_component"
+        },
+        {
+          "protocol": "rpc",
+          "path": "variant_target",
+          "description": {
+            "zh": "变体的落点路径。\n",
+            "en": "Target path for a runtime variant.\n"
+          },
+          "key": "rpc:variant_target"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.ports",
+          "label": {
+            "zh": "端口",
+            "en": "Ports"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface.constants",
+          "label": {
+            "zh": "仓库与变体表",
+            "en": "Repos and variants"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 3
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.install": {
+      "uid": "d1a5010c",
+      "id": "modecontroller.backend.dlss5.usecases.install",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "四个安装器",
+        "en": "Installers"
+      },
+      "description": {
+        "zh": "ReShade 底座 / DLSS5-Feeder / iMMERSE / 运行库变体的安装顺序：查离线或上游 → 已最新就退出 → 下载解包挑成员 → 校验 → 原子替换 → 记 marker。\n",
+        "en": "Install sequencing for the ReShade base, the feeder, iMMERSE and the runtime variant: offline or upstream check, early exit when current, download and unpack, verify, atomic replace, marker write.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/install.py",
+          "line": 1,
+          "end_line": 306
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:50.070Z",
+      "fingerprint": "e12c8e881cae221a3b644932de2ccb5d6d91c1c4368f9bd8d05fdfbca77bee2b",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "install_reshade_base",
+          "description": {
+            "zh": "安装 ReShade 底座（d3d12.dll）。\n",
+            "en": "Installs the ReShade base (d3d12.dll).\n"
+          },
+          "key": "rpc:install_reshade_base"
+        },
+        {
+          "protocol": "rpc",
+          "path": "install_dlss5_feed",
+          "description": {
+            "zh": "安装 DLSS5-Feeder（喂帧 addon 与 shader）。\n",
+            "en": "Installs DLSS5-Feeder (feed add-on and shader).\n"
+          },
+          "key": "rpc:install_dlss5_feed"
+        },
+        {
+          "protocol": "rpc",
+          "path": "install_immersse",
+          "description": {
+            "zh": "安装 iMMERSE shader 与贴图。\n",
+            "en": "Installs iMMERSE shaders and textures.\n"
+          },
+          "key": "rpc:install_immersse"
+        },
+        {
+          "protocol": "rpc",
+          "path": "install_dlssnr_variant",
+          "description": {
+            "zh": "安装按架构重定向的运行库变体。\n",
+            "en": "Installs an architecture-redirected runtime variant.\n"
+          },
+          "key": "rpc:install_dlssnr_variant"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.catalog",
+          "label": {
+            "zh": "清单与路径",
+            "en": "Catalog"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.plan",
+          "label": {
+            "zh": "判定",
+            "en": "Decisions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.ports",
+          "label": {
+            "zh": "端口",
+            "en": "Ports"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.state",
+          "label": {
+            "zh": "在位判断",
+            "en": "Presence"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface.constants",
+          "label": {
+            "zh": "常量",
+            "en": "Constants"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 4,
+        "inherited_api_count": 0,
+        "dep_out": 5,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.plan": {
+      "uid": "d1a50109",
+      "id": "modecontroller.backend.dlss5.usecases.plan",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "资产挑选与版本比较",
+        "en": "Asset Picking and Version Compare"
+      },
+      "description": {
+        "zh": "纯函数：从 release 里挑最新稳定资产、版本谁新、包里是否含本机架构；版本口径全项目一套。\n",
+        "en": "Pure functions: pick the newest stable asset from a release, compare versions, decide whether a DLL carries the local architecture. One version policy project-wide.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/plan.py",
+          "line": 1,
+          "end_line": 53
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "320556d6a03f3a58f34ac91b00b2ba3ef4c741ed6cff399ded17f478b6844f14",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "pick_asset",
+          "description": {
+            "zh": "从 release 里挑最新稳定资产。\n",
+            "en": "Picks the newest stable asset from a release.\n"
+          },
+          "key": "rpc:pick_asset"
+        },
+        {
+          "protocol": "rpc",
+          "path": "up_to_date",
+          "description": {
+            "zh": "已装版本是否不低于最新。\n",
+            "en": "Whether the installed version is at least the latest.\n"
+          },
+          "key": "rpc:up_to_date"
+        },
+        {
+          "protocol": "rpc",
+          "path": "has_architecture",
+          "description": {
+            "zh": "包里是否含本机架构。\n",
+            "en": "Whether the file carries the local architecture.\n"
+          },
+          "key": "rpc:has_architecture"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.ports": {
+      "uid": "d1a50107",
+      "id": "modecontroller.backend.dlss5.usecases.ports",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "组件端口",
+        "en": "Component Ports"
+      },
+      "description": {
+        "zh": "领域声明、接口实现、组合根注入的七个端口：文件、压缩包、上游、取源、运行库、版本形态、批量重试。\n",
+        "en": "Seven ports declared by the domain, implemented by the interface layer, injected at the composition root: files, archives, upstream, sources, runtime, edition, batches.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/ports.py",
+          "line": 1,
+          "end_line": 120
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:39.679Z",
+      "fingerprint": "42250d8f883bfdbc25378f757a30bb76365a587fdf77ce8e8849e98be8980b7a",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 5
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.state": {
+      "uid": "d1a5010a",
+      "id": "modecontroller.backend.dlss5.usecases.state",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "组件在位状态",
+        "en": "Component State"
+      },
+      "description": {
+        "zh": "逐组件在位状态、依赖页报告、可下载文件名集合；可选运行库缺失不算必须补，Lite 下全为空。\n",
+        "en": "Per-component state, the deps-page report and the downloadable-name set. A missing optional runtime is never needed; Lite reports nothing.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/state.py",
+          "line": 1,
+          "end_line": 73
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:50.070Z",
+      "fingerprint": "d78d5615de733f62fdc63213ebc60a713af9c8ddc9a998b2d075ecd6c4e58cd7",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "component_state",
+          "description": {
+            "zh": "单个组件的在位状态。\n",
+            "en": "Presence state of one component.\n"
+          },
+          "key": "rpc:component_state"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.catalog",
+          "label": {
+            "zh": "清单",
+            "en": "Catalog"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.ports",
+          "label": {
+            "zh": "端口",
+            "en": "Ports"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 1,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.dlss5.usecases.versions": {
+      "uid": "d1a5010b",
+      "id": "modecontroller.backend.dlss5.usecases.versions",
+      "parent": "modecontroller.backend.dlss5.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "dlss5"
+      ],
+      "name": {
+        "zh": "检查更新",
+        "en": "Update Check"
+      },
+      "description": {
+        "zh": "取上游 → 与已装比 → 出报告；报告字段是更新页契约，不许顺手改。\n",
+        "en": "Fetch upstream, compare with what is installed, emit the report whose fields are the update page contract.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/dlss5/versions.py",
+          "line": 1,
+          "end_line": 66
+        }
+      ],
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:50.070Z",
+      "fingerprint": "7d9693d0d336c95b5ffaef7b0da0b728e7c955ddf25aeb01b09fce0cdbda83ae",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.plan",
+          "label": {
+            "zh": "比版本",
+            "en": "Version compare"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.ports",
+          "label": {
+            "zh": "端口",
+            "en": "Ports"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.interface.constants",
+          "label": {
+            "zh": "常量",
+            "en": "Constants"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 0
+      }
+    },
     "modecontroller.backend.download": {
       "uid": "b1d11009",
       "id": "modecontroller.backend.download",
@@ -6013,7 +7144,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 6
+        "dep_in": 7
       }
     },
     "modecontroller.backend.download.adapters": {
@@ -13756,7 +14887,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 3
+        "dep_in": 4
       }
     },
     "modecontroller.backend.observe.diag-bundle": {
@@ -14779,7 +15910,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.components.dlss5",
+          "to": "modecontroller.backend.dlss5",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -15417,7 +16548,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.components.dlss5",
+          "to": "modecontroller.backend.dlss5",
           "label": {
             "zh": "导入并使用",
             "en": "Imports and uses"
@@ -17201,7 +18332,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 6
+        "dep_in": 7
       }
     },
     "modecontroller.backend.upkeep.modbackup": {
@@ -20416,9 +21547,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/support/fakes.py"
         }
       ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.292Z",
-      "fingerprint": "dcdb3baaf3dc76678e1f16d95e9bca7bfa0ecefbec461f80840e764358cbfb3e",
+      "revision": "193cf88231ac4ae15456380727a9760696d86823",
+      "updated_at": "2026-12-06T16:00:50.797Z",
+      "fingerprint": "ea42276a35ffc169c35eb13b551102bf7da47e63c46e4baeba50325042074bd6",
       "deps": [
         {
           "kind": "reference",
@@ -22313,6 +23444,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:audit_game_injections": "modecontroller.backend.api.inject-guard",
     "rpc:avatar_path": "modecontroller.backend.library.character-avatars",
     "rpc:baseline_mismatches": "modecontroller.backend.components.assets-baseline",
+    "rpc:best_sm": "modecontroller.backend.dlss5.interface.runtime",
+    "rpc:build_ports": "modecontroller.backend.dlss5.adapters",
     "rpc:build_reshade_launch_env": "modecontroller.backend.library.launch-env",
     "rpc:build_xxmi_launch_command": "modecontroller.backend.library.launch-env",
     "rpc:bundled_assets": "modecontroller.backend.selfcheck.runtime",
@@ -22326,7 +23459,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:check_integrity": "modecontroller.backend.api.maintenance",
     "rpc:check_lengths": "modecontroller.backend.library.longpath",
     "rpc:check_paths": "modecontroller.backend.selfcheck.pe-deps",
-    "rpc:check_updates": "modecontroller.backend.components.dlss5",
+    "rpc:check_updates": "modecontroller.backend.dlss5.facade",
     "rpc:choose_path": "modecontroller.backend.api.settings",
     "rpc:classify_cause": "modecontroller.backend.observe.classify",
     "rpc:clean_game_injections": "modecontroller.backend.api.inject-guard",
@@ -22343,7 +23476,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:collect_virtual_keys": "modecontroller.addon.panel",
     "rpc:combo_succeeded": "modecontroller.backend.observe.classify",
     "rpc:compact_text": "modecontroller.backend.library.character",
-    "rpc:component_report": "modecontroller.backend.components.dlss5",
+    "rpc:component_report": "modecontroller.backend.dlss5.facade",
+    "rpc:component_state": "modecontroller.backend.dlss5.usecases.state",
     "rpc:component_versions": "modecontroller.backend.api.deps",
     "rpc:config._relocate_stale_paths": "modecontroller.backend.config.data-root",
     "rpc:config.AppConfig": "modecontroller.backend.config.model",
@@ -22377,6 +23511,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:desktop_root.report": "modecontroller.backend.observe.desktop-root",
     "rpc:desktop_root.target_dir": "modecontroller.backend.observe.desktop-root",
     "rpc:desktop_root.wipe_generated": "modecontroller.backend.observe.desktop-root",
+    "rpc:dll_architectures": "modecontroller.backend.dlss5.interface.runtime",
     "rpc:dlss5_crash_record": "modecontroller.backend.observe.crash-dlss5",
     "rpc:dlss5_dir": "modecontroller.backend.selfcheck.dlss5",
     "rpc:dlss5_gpu_support": "modecontroller.backend.selfcheck.dlss5",
@@ -22384,8 +23519,11 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:dlss5_shaders": "modecontroller.backend.selfcheck.dlss5",
     "rpc:dlss5_status": "modecontroller.backend.api.plugins",
     "rpc:dlss5_supported": "modecontroller.backend.observe.device",
+    "rpc:dlssnr_variant_component": "modecontroller.backend.dlss5.usecases.catalog",
     "rpc:download_app_update": "modecontroller.backend.api.update",
     "rpc:download_avatars": "modecontroller.backend.library.character-avatars",
+    "rpc:download_with_report": "modecontroller.backend.dlss5.interface.sources",
+    "rpc:downloadable_file_names": "modecontroller.backend.dlss5.facade",
     "rpc:downloads_cancel": "modecontroller.backend.api.store",
     "rpc:downloads_clear": "modecontroller.backend.api.store",
     "rpc:downloads_pause": "modecontroller.backend.api.store",
@@ -22403,15 +23541,19 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:ensure_all": "modecontroller.backend.components.assets-ensure",
     "rpc:ensure_avatars": "modecontroller.backend.library.character-avatars",
     "rpc:ensure_bundled": "modecontroller.backend.components.rabbitfx",
+    "rpc:ensure_dlssnr": "modecontroller.backend.dlss5.interface.runtime",
     "rpc:ensure_file": "modecontroller.backend.components.assets-ensure",
     "rpc:ensure_xxmi_signing_key": "modecontroller.backend.launch.xxmi-signing",
     "rpc:explain": "modecontroller.backend.library.longpath",
     "rpc:export_diagnostics": "modecontroller.backend.api.logs",
     "rpc:extended": "modecontroller.backend.library.longpath",
     "rpc:extract_archive": "modecontroller.backend.components.download",
+    "rpc:extract_member": "modecontroller.backend.dlss5.interface.archives",
     "rpc:FakeFrameRead": "modecontroller.addon.tests",
     "rpc:fault_modules": "modecontroller.backend.observe.crash-advice",
     "rpc:fetch_bundle": "modecontroller.backend.components.assets-ensure",
+    "rpc:fetch_to": "modecontroller.backend.dlss5.interface.sources",
+    "rpc:file_version": "modecontroller.backend.dlss5.interface.upstream",
     "rpc:filewatch.ack": "modecontroller.backend.observe.file-watch",
     "rpc:filewatch.pending": "modecontroller.backend.observe.file-watch",
     "rpc:filewatch.scan": "modecontroller.backend.observe.file-watch",
@@ -22450,6 +23592,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:group_views": "modecontroller.backend.library.panel-model",
     "rpc:guess_character": "modecontroller.backend.library.character",
     "rpc:has_any_ini": "modecontroller.backend.library.scan",
+    "rpc:has_architecture": "modecontroller.backend.dlss5.usecases.plan",
     "rpc:has_mod_resources": "modecontroller.backend.library.classify",
     "rpc:hook_get_async_key_state": "modecontroller.addon.vkey-inject",
     "rpc:hook_host.exe": "modecontroller.addon.tests",
@@ -22470,9 +23613,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:injector.inject_dll": "modecontroller.backend.game.dll-injector",
     "rpc:injector.wait_and_inject": "modecontroller.backend.game.dll-injector",
     "rpc:inspect_deps_bundle": "modecontroller.backend.components.offline-deps",
-    "rpc:install": "modecontroller.backend.components.dlss5",
+    "rpc:install": "modecontroller.backend.dlss5.facade",
     "rpc:install_dir": "modecontroller.backend.components.rabbitfx",
+    "rpc:install_dlss5_feed": "modecontroller.backend.dlss5.usecases.install",
+    "rpc:install_dlssnr_variant": "modecontroller.backend.dlss5.usecases.install",
     "rpc:install_from_archive": "modecontroller.backend.components.install",
+    "rpc:install_immersse": "modecontroller.backend.dlss5.usecases.install",
+    "rpc:install_reshade_base": "modecontroller.backend.dlss5.usecases.install",
     "rpc:integrity.repair_integrity": "modecontroller.backend.selfcheck.integrity",
     "rpc:is_crash": "modecontroller.backend.observe.classify",
     "rpc:is_dependency_package": "modecontroller.backend.library.classify",
@@ -22481,6 +23628,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:is_too_long": "modecontroller.backend.library.longpath",
     "rpc:iter_ini_files": "modecontroller.backend.library.scan",
     "rpc:latest_bundle": "modecontroller.backend.observe.bundle",
+    "rpc:latest_commit": "modecontroller.backend.dlss5.interface.upstream",
+    "rpc:latest_release": "modecontroller.backend.dlss5.interface.upstream",
     "rpc:latest_upstream": "modecontroller.backend.components.rabbitfx",
     "rpc:launch_migoto_loader": "modecontroller.backend.api.launch",
     "rpc:launch_official_gui": "modecontroller.backend.api.launch",
@@ -22505,6 +23654,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:mark": "modecontroller.backend.observe.startup-trace",
     "rpc:mark_once": "modecontroller.backend.observe.startup-trace",
     "rpc:match_character_detail": "modecontroller.backend.library.character",
+    "rpc:members_by_basename": "modecontroller.backend.dlss5.interface.archives",
     "rpc:missing_avatars": "modecontroller.backend.library.character-avatars",
     "rpc:mod_conflict_state": "modecontroller.backend.observe.conflict-state",
     "rpc:mod_conflicts": "modecontroller.backend.selfcheck.mods",
@@ -22547,6 +23697,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:pe_imports": "modecontroller.backend.selfcheck.pe-deps",
     "rpc:pe_machine": "modecontroller.backend.selfcheck.pe-deps",
     "rpc:pending_update": "modecontroller.backend.api.update",
+    "rpc:pick_asset": "modecontroller.backend.dlss5.usecases.plan",
     "rpc:pick_game_window": "modecontroller.backend.launch.hot-reload",
     "rpc:plan_dependencies": "modecontroller.backend.activation.plan-deps",
     "rpc:player_log_text": "modecontroller.backend.observe.crash-player-log",
@@ -22570,12 +23721,15 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:read_crash_memory": "modecontroller.backend.observe.crash-store",
     "rpc:read_launch_failures": "modecontroller.backend.observe.crash-store",
     "rpc:read_launch_log": "modecontroller.backend.api.logs",
+    "rpc:read_marker": "modecontroller.backend.dlss5.interface.files",
+    "rpc:read_member": "modecontroller.backend.dlss5.interface.archives",
     "rpc:read_text": "modecontroller.backend.library.util",
     "rpc:read_user_var": "modecontroller.backend.library.user-vars",
     "rpc:recent_detections": "modecontroller.backend.upkeep.antivirus",
     "rpc:record": "modecontroller.backend.observe.inject-trace",
     "rpc:record_mod_conflicts": "modecontroller.backend.observe.conflict-state",
     "rpc:record_phase": "modecontroller.backend.observe.crash-samples",
+    "rpc:release_by_tag": "modecontroller.backend.dlss5.interface.upstream",
     "rpc:releases_latest": "modecontroller.backend.components.github",
     "rpc:releases_list": "modecontroller.backend.components.github",
     "rpc:render": "modecontroller.backend.observe.inject-trace",
@@ -22602,6 +23756,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:reshade_integration.remove_existing_reshade": "modecontroller.backend.game.reshade-deploy",
     "rpc:reshade_integration.safe_mode_active": "modecontroller.backend.game.safe-mode",
     "rpc:reshade_integration.swap_dxgi_to_d3d12": "modecontroller.backend.game.safe-mode",
+    "rpc:reshade_latest_version": "modecontroller.backend.dlss5.interface.upstream",
     "rpc:reshade_log_verdict": "modecontroller.backend.observe.crash-addon-log",
     "rpc:reshade.download_reshade": "modecontroller.backend.game.reshade-deploy",
     "rpc:resolve_active_set": "modecontroller.backend.activation.resolve",
@@ -22684,12 +23839,14 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:targets": "modecontroller.backend.upkeep.antivirus",
     "rpc:ui_ctl.py": "modecontroller.scripts.ui-ctl",
     "rpc:ui_ready": "modecontroller.backend.api.state",
+    "rpc:up_to_date": "modecontroller.backend.dlss5.usecases.plan",
     "rpc:update_all": "modecontroller.backend.components.install",
     "rpc:update_component": "modecontroller.backend.api.deps",
     "rpc:update_dependency": "modecontroller.backend.components.install",
     "rpc:updates.check_updates": "modecontroller.backend.upkeep.component-updates",
     "rpc:updates.file_version": "modecontroller.backend.upkeep.component-updates",
     "rpc:updates.update_secondary_motion": "modecontroller.backend.upkeep.component-updates",
+    "rpc:variant_target": "modecontroller.backend.dlss5.usecases.catalog",
     "rpc:verify_archive": "modecontroller.backend.library.archive-check",
     "rpc:version.__version__": "modecontroller.backend.config.version",
     "rpc:vkey::install": "modecontroller.addon.vkey-inject",
@@ -22746,6 +23903,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:window.__mcUi.snapshot": "modecontroller.web.ui-automation",
     "rpc:window.pywebview.api": "modecontroller.web.overlay",
     "rpc:write_action_queue": "modecontroller.backend.library.actions",
+    "rpc:write_atomic": "modecontroller.backend.dlss5.interface.files",
+    "rpc:write_marker": "modecontroller.backend.dlss5.interface.files",
     "rpc:write_report": "modecontroller.backend.observe.report"
   },
   "edges": [
@@ -23211,16 +24370,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api",
-      "to": "modecontroller.backend.components.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.components.download",
       "kind": "call",
       "cross_tree": false,
@@ -23342,6 +24491,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.data.sbm",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api",
+      "to": "modecontroller.backend.dlss5",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -23881,16 +25040,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.deps",
-      "to": "modecontroller.backend.components.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api.deps",
       "to": "modecontroller.backend.components.install",
       "kind": "call",
       "cross_tree": false,
@@ -23902,6 +25051,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.api.deps",
       "to": "modecontroller.backend.components.manifest",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api.deps",
+      "to": "modecontroller.backend.dlss5",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -24860,36 +26019,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       }
     },
     {
-      "from": "modecontroller.backend.components.dlss5",
-      "to": "modecontroller.backend.components.download",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "用下载器",
-        "en": "Uses downloader"
-      }
-    },
-    {
-      "from": "modecontroller.backend.components.dlss5",
-      "to": "modecontroller.backend.components.github",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.components.dlss5",
-      "to": "modecontroller.backend.upkeep.component-updates",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
       "from": "modecontroller.backend.components.download",
       "to": "modecontroller.backend.components.manifest",
       "kind": "call",
@@ -25107,6 +26236,336 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "合并角色表",
         "en": "Merges char table"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.adapters",
+      "to": "modecontroller.backend.components.download",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "批量重试",
+        "en": "Batch retry"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.adapters",
+      "to": "modecontroller.backend.config.edition",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "版本形态",
+        "en": "Edition"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.adapters",
+      "to": "modecontroller.backend.dlss5.interface",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "接口层原语",
+        "en": "Interface primitives"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.facade",
+      "to": "modecontroller.backend.dlss5.adapters",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "注入端口",
+        "en": "Injects ports"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.facade",
+      "to": "modecontroller.backend.dlss5.interface",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "原语再导出",
+        "en": "Re-exports primitives"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.facade",
+      "to": "modecontroller.backend.dlss5.usecases",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "编排",
+        "en": "Use cases"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.archives",
+      "to": "modecontroller.backend.dlss5.interface.constants",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "异常",
+        "en": "Errors"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.files",
+      "to": "modecontroller.backend.dlss5.interface.constants",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "常量",
+        "en": "Constants"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.runtime",
+      "to": "modecontroller.backend.components.assets-ensure",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "资产选择与落位",
+        "en": "Asset selection"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.runtime",
+      "to": "modecontroller.backend.observe.device",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "设备事实",
+        "en": "Device facts"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.sources",
+      "to": "modecontroller.backend.components.offline-deps",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "离线包索引",
+        "en": "Offline index"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.sources",
+      "to": "modecontroller.backend.download",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "下载器",
+        "en": "Downloader"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.sources",
+      "to": "modecontroller.backend.upkeep.component-updates",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "下载与缓存",
+        "en": "Download and cache"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.upstream",
+      "to": "modecontroller.backend.components.download",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "HTTP 抓取",
+        "en": "HTTP fetch"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.upstream",
+      "to": "modecontroller.backend.components.github",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "release 与提交",
+        "en": "Releases and commits"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.upstream",
+      "to": "modecontroller.backend.dlss5.interface.constants",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "常量",
+        "en": "Constants"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.interface.upstream",
+      "to": "modecontroller.backend.upkeep.component-updates",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "读文件版本",
+        "en": "File version"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.batch",
+      "to": "modecontroller.backend.dlss5.usecases.catalog",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "清单",
+        "en": "Catalog"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.batch",
+      "to": "modecontroller.backend.dlss5.usecases.install",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "逐项安装",
+        "en": "Installer"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.batch",
+      "to": "modecontroller.backend.dlss5.usecases.ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "端口",
+        "en": "Ports"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.batch",
+      "to": "modecontroller.backend.dlss5.usecases.state",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "在位判断",
+        "en": "Presence"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.catalog",
+      "to": "modecontroller.backend.dlss5.interface.constants",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "仓库与变体表",
+        "en": "Repos and variants"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.catalog",
+      "to": "modecontroller.backend.dlss5.usecases.ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "端口",
+        "en": "Ports"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.install",
+      "to": "modecontroller.backend.dlss5.interface.constants",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "常量",
+        "en": "Constants"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.install",
+      "to": "modecontroller.backend.dlss5.usecases.catalog",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "清单与路径",
+        "en": "Catalog"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.install",
+      "to": "modecontroller.backend.dlss5.usecases.plan",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "判定",
+        "en": "Decisions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.install",
+      "to": "modecontroller.backend.dlss5.usecases.ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "端口",
+        "en": "Ports"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.install",
+      "to": "modecontroller.backend.dlss5.usecases.state",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "在位判断",
+        "en": "Presence"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.state",
+      "to": "modecontroller.backend.dlss5.usecases.catalog",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "清单",
+        "en": "Catalog"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.state",
+      "to": "modecontroller.backend.dlss5.usecases.ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "端口",
+        "en": "Ports"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.versions",
+      "to": "modecontroller.backend.dlss5.interface.constants",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "常量",
+        "en": "Constants"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.versions",
+      "to": "modecontroller.backend.dlss5.usecases.plan",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "比版本",
+        "en": "Version compare"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.usecases.versions",
+      "to": "modecontroller.backend.dlss5.usecases.ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "端口",
+        "en": "Ports"
       }
     },
     {
@@ -27581,16 +29040,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck",
-      "to": "modecontroller.backend.components.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck",
       "to": "modecontroller.backend.components.rabbitfx",
       "kind": "call",
       "cross_tree": false,
@@ -27622,6 +29071,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.selfcheck",
       "to": "modecontroller.backend.config.model",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.selfcheck",
+      "to": "modecontroller.backend.dlss5",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -28021,16 +29480,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck.mods",
-      "to": "modecontroller.backend.components.dlss5",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck.mods",
       "to": "modecontroller.backend.components.rabbitfx",
       "kind": "call",
       "cross_tree": false,
@@ -28062,6 +29511,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.selfcheck.mods",
       "to": "modecontroller.backend.config.model",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.selfcheck.mods",
+      "to": "modecontroller.backend.dlss5",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -30183,7 +31642,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "modecontroller.backend.components": {
       "schema_version": 1,
       "id": "modecontroller.backend.components",
-      "updated_at": "2026-12-06T14:01:06.353Z",
+      "updated_at": "2026-12-06T15:59:18.701Z",
       "order": [
         "modecontroller.backend.components.manifest",
         "modecontroller.backend.components.download",
@@ -30192,7 +31651,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "modecontroller.backend.components.assets-baseline",
         "modecontroller.backend.components.assets-ensure",
         "modecontroller.backend.components.github",
-        "modecontroller.backend.components.dlss5",
         "modecontroller.backend.components.offline-deps",
         "modecontroller.backend.components.rabbitfx",
         "modecontroller.backend.components.versions"
@@ -30230,6 +31688,95 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "modecontroller.backend.data.sbm",
         "modecontroller.backend.data.hotkey-hints",
         "modecontroller.backend.data.ini-lint"
+      ]
+    },
+    "modecontroller.backend.dlss5": {
+      "schema_version": 1,
+      "id": "modecontroller.backend.dlss5",
+      "updated_at": "2026-12-06T16:01:07.652Z",
+      "mode": "groups",
+      "max_columns": 3,
+      "reading": {
+        "zh": "从上往下读：门面装好端口交给用例层，「要不要装、按什么顺序」的答案在用例层，「怎么动手」在接口层。想知道某个组件为什么显示缺文件，先看用例层的在位状态，再看接口层怎么读 marker 与文件。",
+        "en": "Read top-down: the facade injects ports into the use cases, the use cases decide whether and in what order to install, and the interface layer does the file/network work. To understand why a component reports missing files, read the state use case first, then how the interface layer reads markers and files."
+      },
+      "order": [
+        "modecontroller.backend.dlss5.facade",
+        "modecontroller.backend.dlss5.adapters",
+        "modecontroller.backend.dlss5.usecases",
+        "modecontroller.backend.dlss5.interface"
+      ],
+      "groups": [
+        {
+          "id": "entry",
+          "title": {
+            "zh": "入口与注入",
+            "en": "Entry and injection"
+          },
+          "children": [
+            "modecontroller.backend.dlss5.facade",
+            "modecontroller.backend.dlss5.adapters"
+          ]
+        },
+        {
+          "id": "decide",
+          "title": {
+            "zh": "判断与顺序",
+            "en": "Decisions and sequencing"
+          },
+          "children": [
+            "modecontroller.backend.dlss5.usecases"
+          ]
+        },
+        {
+          "id": "act",
+          "title": {
+            "zh": "动手",
+            "en": "Mechanics"
+          },
+          "children": [
+            "modecontroller.backend.dlss5.interface"
+          ]
+        }
+      ]
+    },
+    "modecontroller.backend.dlss5.interface": {
+      "schema_version": 1,
+      "id": "modecontroller.backend.dlss5.interface",
+      "updated_at": "2026-12-06T16:01:07.762Z",
+      "mode": "grid",
+      "max_columns": 3,
+      "reading": {
+        "zh": "起点是常量（仓库与变体表）。其余五个各管一类动作：文件与 marker、压缩包、上游查询、取源、运行库落位。用例层只经端口调它们。",
+        "en": "Start at constants (repos and variant tables). The other five each own one kind of work: files and markers, archives, upstream lookups, sources, runtime placement. The use cases reach them only through ports."
+      },
+      "order": [
+        "modecontroller.backend.dlss5.interface.constants",
+        "modecontroller.backend.dlss5.interface.files",
+        "modecontroller.backend.dlss5.interface.archives",
+        "modecontroller.backend.dlss5.interface.upstream",
+        "modecontroller.backend.dlss5.interface.sources",
+        "modecontroller.backend.dlss5.interface.runtime"
+      ]
+    },
+    "modecontroller.backend.dlss5.usecases": {
+      "schema_version": 1,
+      "id": "modecontroller.backend.dlss5.usecases",
+      "updated_at": "2026-12-06T16:01:07.871Z",
+      "mode": "grid",
+      "max_columns": 3,
+      "reading": {
+        "zh": "先看端口（这一层认识的外部能力），再看清单与判定，然后是状态、检查更新，最后由四个安装器与一键装全部把顺序串起来。",
+        "en": "Start at ports (the external capabilities this layer knows), then catalog and decisions, then state and update check, and finally the installers and the install-everything batch that string the order together."
+      },
+      "order": [
+        "modecontroller.backend.dlss5.usecases.ports",
+        "modecontroller.backend.dlss5.usecases.catalog",
+        "modecontroller.backend.dlss5.usecases.plan",
+        "modecontroller.backend.dlss5.usecases.state",
+        "modecontroller.backend.dlss5.usecases.versions",
+        "modecontroller.backend.dlss5.usecases.install",
+        "modecontroller.backend.dlss5.usecases.batch"
       ]
     },
     "modecontroller.backend.game": {

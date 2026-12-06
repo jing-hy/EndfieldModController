@@ -69,6 +69,6 @@ deps:
     to: modecontroller.backend.components.assets-ensure
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.components.dlss5
+    to: modecontroller.backend.dlss5
     label: {zh: "导入并使用", en: "Imports and uses"}
 ---

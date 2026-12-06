@@ -1,0 +1,32 @@
+---
+uid: d1a5010b
+id: modecontroller.backend.dlss5.usecases.versions
+parent: modecontroller.backend.dlss5.usecases
+tags: [dlss5]
+name: {zh: "检查更新", en: "Update Check"}
+description:
+  zh: >
+      取上游 → 与已装比 → 出报告；报告字段是更新页契约，不许顺手改。
+      
+  en: >
+      Fetch upstream, compare with what is installed, emit the report whose fields are the update page contract.
+      
+revision: 193cf88231ac4ae15456380727a9760696d86823
+updated_at: "2026-12-06T16:00:50.070Z"
+fingerprint: 7d9693d0d336c95b5ffaef7b0da0b728e7c955ddf25aeb01b09fce0cdbda83ae
+source:
+  - path: "endfieldmodcontroller/usecases/dlss5/versions.py"
+    line: 1
+    end_line: 66
+apis: []
+deps:
+  - kind: call
+    to: modecontroller.backend.dlss5.usecases.plan
+    label: {zh: "比版本", en: "Version compare"}
+  - kind: call
+    to: modecontroller.backend.dlss5.usecases.ports
+    label: {zh: "端口", en: "Ports"}
+  - kind: call
+    to: modecontroller.backend.dlss5.interface.constants
+    label: {zh: "常量", en: "Constants"}
+---

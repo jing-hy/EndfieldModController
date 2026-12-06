@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.components",
-  "updated_at": "2026-12-06T14:01:06.353Z",
+  "updated_at": "2026-12-06T15:59:18.701Z",
   "order": [
     "modecontroller.backend.components.manifest",
     "modecontroller.backend.components.download",
@@ -10,7 +10,6 @@
     "modecontroller.backend.components.assets-baseline",
     "modecontroller.backend.components.assets-ensure",
     "modecontroller.backend.components.github",
-    "modecontroller.backend.components.dlss5",
     "modecontroller.backend.components.offline-deps",
     "modecontroller.backend.components.rabbitfx",
     "modecontroller.backend.components.versions"

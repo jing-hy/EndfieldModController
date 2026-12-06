@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.dlss5.usecases",
+  "updated_at": "2026-12-06T16:01:07.871Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "先看端口（这一层认识的外部能力），再看清单与判定，然后是状态、检查更新，最后由四个安装器与一键装全部把顺序串起来。",
+    "en": "Start at ports (the external capabilities this layer knows), then catalog and decisions, then state and update check, and finally the installers and the install-everything batch that string the order together."
+  },
+  "order": [
+    "modecontroller.backend.dlss5.usecases.ports",
+    "modecontroller.backend.dlss5.usecases.catalog",
+    "modecontroller.backend.dlss5.usecases.plan",
+    "modecontroller.backend.dlss5.usecases.state",
+    "modecontroller.backend.dlss5.usecases.versions",
+    "modecontroller.backend.dlss5.usecases.install",
+    "modecontroller.backend.dlss5.usecases.batch"
+  ]
+}

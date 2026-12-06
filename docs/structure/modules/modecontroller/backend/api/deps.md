@@ -75,7 +75,7 @@ deps:
     to: modecontroller.backend.components.manifest
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.dlss5
+    to: modecontroller.backend.dlss5
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.library.deps-detect

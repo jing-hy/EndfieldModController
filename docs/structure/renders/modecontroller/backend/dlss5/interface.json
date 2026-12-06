@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.dlss5.interface",
+  "updated_at": "2026-12-06T16:01:07.762Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "起点是常量（仓库与变体表）。其余五个各管一类动作：文件与 marker、压缩包、上游查询、取源、运行库落位。用例层只经端口调它们。",
+    "en": "Start at constants (repos and variant tables). The other five each own one kind of work: files and markers, archives, upstream lookups, sources, runtime placement. The use cases reach them only through ports."
+  },
+  "order": [
+    "modecontroller.backend.dlss5.interface.constants",
+    "modecontroller.backend.dlss5.interface.files",
+    "modecontroller.backend.dlss5.interface.archives",
+    "modecontroller.backend.dlss5.interface.upstream",
+    "modecontroller.backend.dlss5.interface.sources",
+    "modecontroller.backend.dlss5.interface.runtime"
+  ]
+}

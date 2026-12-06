@@ -48,7 +48,7 @@
 | 程序自更新 / `selfupdate.py` | 833 | 查询 / 下载 / 替换分开（待盘） | `todo` |
 | 组件更新与修复备份 / `updates.py` | 771 | 版本比对 / 组件更新分开（待盘） | `todo` |
 | 依赖清单与下载 / `dependencies.py` | 768 | 清单 / 下载 / 解压分开（待盘） | `todo` |
-| DLSS5 组件 / `dlss5_fetcher.py` | 730 | 资产 / 版本 / 落位分开（待盘） | `todo` |
+| DLSS5 组件 / `dlss5_fetcher.py` | 730 → `dlss5/` 6 + `usecases/dlss5/` 7 + `adapters/dlss5_ports.py` + 门面 163 | 资产 / 版本 / 落位分开：清单与判定进领域、HTTP 与磁盘原语进接口层、端口由领域声明 | `done` |
 | Mod 下载任务 / `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
 | 摆姿插件 / `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
 | 其余小模块（filewatch / hot_reload / alerts …） | — | 单一职责，暂不拆 | `不拆` |
@@ -88,6 +88,25 @@
 
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### DLSS5 组件 / `dlss5_fetcher.py`（2026-12-06，卡 #44）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_dlss5_module_layout.py` 11 条绿：`dlss5/`（接口）不 import `usecases`/`adapters`/门面、包内无环；`usecases/dlss5/` 只允许 import 纯数据 `dlss5.constants`、纯解析 `version`、数据模型 `config` 与同层兄弟 |
+| ② 编排唯一 | 顺序只写在 `usecases/dlss5/`：`install.py`（四个安装器各自的"查离线/上游 → 已最新退出 → 下载解包挑成员 → 校验 → 原子替换 → 记 marker"）、`versions.py`（检查更新）、`batch.py`（一键装全部的重试）；`dlss5_fetcher.py` 730 → **163 行**，只剩常量/清单 re-export + 11 个注入端口的 wrapper |
+| ③ 领域不摸 OS | `grep -rn "^import os\|subprocess\|winreg\|urllib" endfieldmodcontroller/usecases/dlss5` 无输出；`tempfile`/`os.replace`/`os.getpid` 下沉到 `dlss5/files.py` 与 `dlss5/archives.py`，`zipfile.BadZipFile` 在接口层翻译成 `ArchiveError(OSError)`，用例层一律 `except OSError`（`URLError ⊂ OSError`，判据与原代码等价） |
+| ④ 端口由领域定 | `usecases/dlss5/ports.py` 声明 7 个 Protocol（Files / Archives / Upstream / Sources / Runtime / Environment / Batches，共 29 个方法）；`adapters/dlss5_ports.py`（166 行）逐个薄转发；门面 `_build_ports()` 注入。`test_every_port_method_is_implemented` / `test_composition_root_injects_a_full_port_set` 按 AST 比对 |
+| ⑤ 边界有测试 | 新增 `tests/architecture/test_dlss5_module_layout.py`（11 条）+ `tests/reshade-dlss/test_dlss5_usecases.py`（6 条行为：缺文件判据、可选运行库不补、Lite 全空、挑资产、已最新不下载、失败项重试后如实报失败）；`tests/support/fakes.py` 增加 `fake_dlss5_ports`（从 Protocol 生成） |
+| 反向验证 | **3/3 各变红一次并还原**：往 `usecases/dlss5/install.py` 塞 `import os` → 2 failed（本守护 + `test_arch_layering`）；往 `dlss5/files.py` 塞 `from ..usecases.dlss5 import catalog` → 1 failed（`files.py -> ['usecases.dlss5']`）；删 `FilesAdapter.read_marker` → 2 failed（端口未实现 / 注入缺方法）。还原后 11 passed |
+| 回归 | `python scripts/run_tests.py tests --serial` → **1839 passed**（重构前 1822 + 新增 17；串行）；前端 vitest **164 passed**；`reshade-dlss` 组 292 passed、`architecture` 组 76 passed 单独各跑一遍 |
+| 打桩点复核 | 5 个测试文件的旧打桩全部仍生效，无需迁移：`dependencies._http_get`（接口层按模块属性调用）、门面 `COMPONENTS / check_updates / component_report / reshade_latest_version`（调用方读的也是门面属性） |
+| 规模 | `dlss5_fetcher.py` 730 行 / 34 定义 → `dlss5/` 6 模块（constants 44 / files 102 / archives 52 / upstream 70 / sources 29 / runtime 36 = 333 行）+ `usecases/dlss5/` 7 模块（ports 120 / catalog 95 / plan 53 / state 73 / versions 66 / install 306 / batch 59 = 772 行）+ `adapters/dlss5_ports.py` 166 行 + 门面 163 行 |
+| 测试组映射 | `scripts/run_tests.py` 的 `reshade-dlss` 组补 `dlss5/`、`usecases/dlss5/`、`adapters/dlss5_ports.py`（否则 `--changed` 会因挑出 0 个测试而返回 1） |
+| 结构树 | `components.dlss5`（叶子）→ `backend.dlss5`（容器，保 uid `b1d11007`，级联改写 4 处入边：`api / api.deps / selfcheck / selfcheck.mods`）→ **18 个节点 = 门面 1 + 适配器 1 + 接口层容器 1 + 接口层 6 + 用例层容器 1 + 用例层 7 + 根容器 1**，一文件一节点、每个叶子带真实 source 与 deps；三个容器写了布局与阅读导语；`validate` **0 error**（271 模块 / 246 叶子 / 502 API / 765 依赖 / 深度 5）；`sync_structure.py` 同步 298 文件 |
+| 构建（≠ 发版） | `python scripts\\build_release.py --no-push` → **2.0.0-beta.8**，完整版 24,449,631 B / Lite 24,261,079 B，两版 dist 与 modtest 的 exe sha256 核对一致，`EXIT=0` |
+| 提交 | `dc0cb61d` 版本号推进（构建产物，单独提交）+ `417a38cb` 分层（接口/用例/端口/组合根，含组映射）+ `a224b816` 守护与行为测试 + 本文件与结构树同批提交。**拆包与分层在同一提交**：旧文件被门面整体替换（`dlss5_fetcher.py` 730 → 163），没有"只挪不改"的中间态可提交 |
+| 残留 | 4 条 `api/leaf-empty` warning（constants / ports / versions / batch）：它们的入口键被门面或既有节点占用（结构树要求 API 键全项目唯一），入口已在门面记录，属如实表达 |
 
 ### 测试套件 / `tests/`（2026-12-06）
 

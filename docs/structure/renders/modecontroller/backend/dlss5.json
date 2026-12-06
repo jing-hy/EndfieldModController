@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.dlss5",
+  "updated_at": "2026-12-06T16:01:07.652Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "从上往下读：门面装好端口交给用例层，「要不要装、按什么顺序」的答案在用例层，「怎么动手」在接口层。想知道某个组件为什么显示缺文件，先看用例层的在位状态，再看接口层怎么读 marker 与文件。",
+    "en": "Read top-down: the facade injects ports into the use cases, the use cases decide whether and in what order to install, and the interface layer does the file/network work. To understand why a component reports missing files, read the state use case first, then how the interface layer reads markers and files."
+  },
+  "order": [
+    "modecontroller.backend.dlss5.facade",
+    "modecontroller.backend.dlss5.adapters",
+    "modecontroller.backend.dlss5.usecases",
+    "modecontroller.backend.dlss5.interface"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与注入",
+        "en": "Entry and injection"
+      },
+      "children": [
+        "modecontroller.backend.dlss5.facade",
+        "modecontroller.backend.dlss5.adapters"
+      ]
+    },
+    {
+      "id": "decide",
+      "title": {
+        "zh": "判断与顺序",
+        "en": "Decisions and sequencing"
+      },
+      "children": [
+        "modecontroller.backend.dlss5.usecases"
+      ]
+    },
+    {
+      "id": "act",
+      "title": {
+        "zh": "动手",
+        "en": "Mechanics"
+      },
+      "children": [
+        "modecontroller.backend.dlss5.interface"
+      ]
+    }
+  ]
+}
