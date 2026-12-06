@@ -15,9 +15,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from endfieldmodcontroller import crashwatch
-from endfieldmodcontroller.crash import advice as _crash_advice
 from endfieldmodcontroller.crash import paths as _crash_paths
-from endfieldmodcontroller.usecases.crash import verdict as _crash_verdict
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -55,12 +53,19 @@ def test_normal_player_log_is_not_driver_crash(tmp_path: Path, monkeypatch) -> N
     assert crashwatch.gpu_driver_vulkan_crash(AppConfig()) == ""
 
 
-def test_crash_advice_does_not_suggest_reinstall_for_driver_crash(monkeypatch) -> None:
-    """驱动层崩溃**不许**给"清空依赖并重新下载"那种动作 —— 重装治不了驱动。"""
-    monkeypatch.setattr(_crash_verdict, "is_crash", lambda evidence: True)
-    monkeypatch.setattr(_crash_advice, "gpu_driver_vulkan_crash",
-                        lambda config: "崩溃栈命中 nvoglv64 / NVP_Init_Vulkan")
-    advice = crashwatch.crash_advice(AppConfig(), {})
+def test_crash_advice_does_not_suggest_reinstall_for_driver_crash() -> None:
+    """驱动层崩溃**不许**给"清空依赖并重新下载"那种动作 —— 重装治不了驱动。
+
+    这是**用例层**的判据：直接注入假端口调 `usecases.crash.advice.crash_advice`，
+    不再 monkeypatch 真实现（`tests/support/fakes.py` 的用法示范 —— 见测试规范第 5 条）。
+    """
+    from support.fakes import fake_crash_ports
+    from endfieldmodcontroller.usecases.crash import advice as uc_advice
+
+    ports = fake_crash_ports(
+        evidence={"gpu_driver_vulkan_crash":
+                  lambda config: "崩溃栈命中 nvoglv64 / NVP_Init_Vulkan"})
+    advice = uc_advice.crash_advice(ports, AppConfig(), {"crash_upload": True})
     assert advice.get("kind") == "gpu_driver_vulkan"
     assert advice.get("action") == ""
     text = str(advice.get("message") or "")
