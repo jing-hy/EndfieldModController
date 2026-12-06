@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """跑单元测试 —— 与构建脚本拆开的独立入口（**一律串行**）。
 
-    python scripts/run_tests.py                    # 全量（tests/）
-    python scripts/run_tests.py tests/test_x.py    # 只跑指定文件/目录
+    python scripts/run_tests.py                    # 全量（tests/，含所有分组）
+    python scripts/run_tests.py tests/launch       # 只跑一组/一个目录
+    python scripts/run_tests.py --group launch     # 同上（组名见 docs/dev/测试分组.md）
     python scripts/run_tests.py -k 关键字          # 其余参数原样透传给 pytest
     python scripts/run_tests.py --attempts 1       # 不重试
     python scripts/run_tests.py --changed          # 只跑与本次改动相关的测试（日常用）
@@ -11,7 +12,7 @@
 **为什么单独一个脚本**（2026-10-09 用户要求：「本机不做并行构建和测试，你要拆两个脚本出来」）：
 
 * 构建（`build_release.py`）与测试不再挤在同一次调用里 —— 谁都不替谁做主：
-  构建不会顺手跑全量测试，本脚本也绝不会去动 `dist\\`。
+  构建不会顺手跑全量测试，本脚本也绝不会去动 `dist` 目录。
 
 **并发规则（2026-10-12 用户拍板：「以后构建测试都用串行」）**：
 
@@ -23,8 +24,20 @@
   多个 worker 交叉读写，表现为"随机翻、每次挂的方法还不一样"）。
 * 真想强行并发（不推荐）：自己传 `-n N`（脚本原样透传给 pytest，不做拦截）。
 
-**只跑与改动相关的测试**：`python scripts/run_tests.py --changed` —— 按 `git diff` 找出改过的
-模块，挑出对应/引用它的测试文件来跑（日常改动用它，几秒到几十秒；全量只在发版时跑）。
+**测试按被测对象分组**（2026-12-06 测试规范化）：`tests/<组>/test_*.py`，
+组与归属规则见 `docs/dev/测试分组.md` 与 `CONTRIBUTING.md` §二「测试规范」。
+
+**只跑与改动相关的测试**：`python scripts/run_tests.py --changed` —— 三条判据的并集：
+
+  ① **改动的测试文件本身**；
+  ② **组映射**：改了 `endfieldmodcontroller/launch/` ⇒ 跑 `tests/launch/` 整组
+     （映射表在下方 `GROUPS`，与 `docs/dev/测试分组.md` 的「后端落点」列一一对应）；
+  ③ **内容引用**：测试文件里出现过被改模块的名字（`\blauncher\b`）—— 抓那些名字对不上、
+     但确实依赖它的测试。
+
+后端的任何改动都会额外带上 `tests/architecture/`（守护测试几秒跑完）。
+**防假绿**：改动落在源码路径（`endfieldmodcontroller/` / `frontend/` / `web/` / `scripts/`）
+却一个测试都没挑出来 ⇒ 直接返回 1，而不是报"没有需要跑的测试"就通过。
 
 **偶发失败自动重试**（沿用项目已定约定：批量不 fail-fast、失败项自动重试、上限 3 次）：
 `test_sbm_data_sync` 会真的调 `robocopy`，在临时目录下有概率失败。重试完仍失败才判失败
@@ -33,12 +46,195 @@
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+TESTS = ROOT / "tests"
 DEFAULT_TARGETS = ("tests",)
+
+#: 组 → 后端/前端落点（`--changed` 用）。改到这些路径 ⇒ 跑该组全部测试。
+#: 与 `docs/dev/测试分组.md` 的「后端落点」列一一对应；新增组时两处一起改。
+GROUPS: dict[str, tuple[str, ...]] = {
+    "launch": (
+        "endfieldmodcontroller/launch/", "endfieldmodcontroller/usecases/bootstrap.py",
+        "endfieldmodcontroller/adapters/launch_ports.py", "endfieldmodcontroller/launcher.py",
+        "endfieldmodcontroller/hot_reload.py", "endfieldmodcontroller/overlay_api.py",
+        "endfieldmodcontroller/overlay_host.py", "endfieldmodcontroller/panel_model.py",
+        "endfieldmodcontroller/injector.py", "endfieldmodcontroller/injecttrace.py",
+        "endfieldmodcontroller/ini_lint.py", "endfieldmodcontroller/hotkey_hints.py",
+        "endfieldmodcontroller/usecases/errors.py", "endfieldmodcontroller/usecases/ports.py",
+        "endfieldmodcontroller/usecases/__init__.py",
+    ),
+    "crash": (
+        "endfieldmodcontroller/crash/", "endfieldmodcontroller/usecases/crash/",
+        "endfieldmodcontroller/adapters/crash_ports.py", "endfieldmodcontroller/crashwatch.py",
+        "endfieldmodcontroller/kernel_instability.py", "endfieldmodcontroller/deviceinfo.py",
+        "endfieldmodcontroller/usecases/errors.py", "endfieldmodcontroller/usecases/ports.py",
+        "endfieldmodcontroller/usecases/__init__.py",
+    ),
+    "diagnostics": (
+        "endfieldmodcontroller/diagnostics.py", "endfieldmodcontroller/startup_trace.py",
+    ),
+    "library": (
+        "endfieldmodcontroller/core.py", "endfieldmodcontroller/modlib.py",
+        "endfieldmodcontroller/archive_check.py", "endfieldmodcontroller/longpath.py",
+        "endfieldmodcontroller/modbackup.py", "endfieldmodcontroller/character_sync.py",
+        "endfieldmodcontroller/character_avatars.py",
+    ),
+    "activation": ("endfieldmodcontroller/activation.py",),
+    "components": (
+        "endfieldmodcontroller/dependencies.py", "endfieldmodcontroller/runtime_deps.py",
+        "endfieldmodcontroller/runtime_assets.py", "endfieldmodcontroller/component_versions.py",
+        "endfieldmodcontroller/offline_deps.py", "endfieldmodcontroller/pedeps.py",
+        "endfieldmodcontroller/rabbitfx.py",
+    ),
+    "downloads": (
+        "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",
+        "endfieldmodcontroller/moddl.py", "endfieldmodcontroller/github.py",
+    ),
+    "reshade-dlss": (
+        "endfieldmodcontroller/reshade.py", "endfieldmodcontroller/reshade_integration.py",
+        "endfieldmodcontroller/dlss5_fetcher.py", "endfieldmodcontroller/secondary_motion.py",
+        "endfieldmodcontroller/sbm_data_sync.py", "endfieldmodcontroller/poser.py",
+        "endfieldmodcontroller/efmi_jiggle.py",
+    ),
+    "store": ("endfieldmodcontroller/modstore.py",),
+    "frontend": ("frontend/", "web/dist/", "endfieldmodcontroller/web/"),
+    "config": (
+        "endfieldmodcontroller/config.py", "endfieldmodcontroller/edition.py",
+        "endfieldmodcontroller/desktop_root.py", "endfieldmodcontroller/fsutil.py",
+    ),
+    "game": (
+        "endfieldmodcontroller/game_clean.py", "endfieldmodcontroller/game_original.py",
+        "endfieldmodcontroller/integrity.py", "endfieldmodcontroller/initialize.py",
+        "endfieldmodcontroller/pso_cache.py",
+    ),
+    "selfupdate": (
+        "endfieldmodcontroller/selfupdate.py", "endfieldmodcontroller/updates.py",
+        "endfieldmodcontroller/alerts.py", "endfieldmodcontroller/version.py",
+    ),
+    "tools": ("scripts/",),
+    "misc": (
+        "endfieldmodcontroller/app.py", "endfieldmodcontroller/winlocks.py",
+        "endfieldmodcontroller/filewatch.py", "endfieldmodcontroller/antivirus.py",
+        "endfieldmodcontroller/ui_automation.py", "endfieldmodcontroller/cli.py",
+        "endfieldmodcontroller/__main__.py", "endfieldmodcontroller/watchsample.py",
+        "endfieldmodcontroller/services/",
+    ),
+}
+
+#: 接口层 mixin → 组。改哪个 mixin 就跑对应域的测试；组合根 `api/__init__.py` 或
+#: 没登记的 mixin 一律按"全部组"处理（宁可多跑，不漏跑）。
+API_MIXIN_GROUPS: dict[str, str] = {
+    "launch": "launch", "inject_guard": "launch",
+    "store": "store",
+    "mods": "library", "archive_import": "library", "core": "library",
+    "deps": "components",
+    "download": "downloads",
+    "logs": "diagnostics",
+    "maintenance": "config", "settings": "config", "state": "config",
+    "plugins": "reshade-dlss",
+    "risk": "crash",
+    "update": "selfupdate",
+    "ui_automation": "misc",
+}
+
+#: 落入这些前缀的改动 = "动了会被测试覆盖的东西"，挑不出测试就是映射漏了（防假绿）。
+SOURCE_PREFIXES = ("endfieldmodcontroller/", "frontend/", "web/", "scripts/")
+#: 纯文档/结构/配置类改动不需要强制命中测试。
+DOC_PREFIXES = ("docs/", "tests/", ".agents/")
+#: 任何后端改动都顺手跑一遍的组（守护只有 AST，几秒）。
+ALWAYS_WITH_SOURCE = "architecture"
+
+
+def _git(*args: str) -> str:
+    try:
+        done = subprocess.run(["git", *args], cwd=str(ROOT), capture_output=True, text=True,
+                              encoding="utf-8", errors="replace")
+        return done.stdout if done.returncode == 0 else ""
+    except OSError:
+        return ""
+
+
+def test_files() -> list[Path]:
+    """`tests/` 下所有测试文件（递归；`support/` 里的不是用例）。"""
+    return sorted(p for p in TESTS.rglob("test_*.py") if "__pycache__" not in p.parts)
+
+
+def groups_of(rel: str) -> set[str]:
+    """改动的仓库相对路径（POSIX）落在哪些组。"""
+    if rel == "endfieldmodcontroller/api/__init__.py":
+        return set(GROUPS)                     # 组合根：所有接口都可能受影响
+    if rel.startswith("endfieldmodcontroller/api/mixins/"):
+        name = Path(rel).stem
+        return {API_MIXIN_GROUPS[name]} if name in API_MIXIN_GROUPS else set(GROUPS)
+    hit: set[str] = set()
+    for group, prefixes in GROUPS.items():
+        for prefix in prefixes:
+            if prefix.endswith("/"):
+                if rel.startswith(prefix):
+                    hit.add(group)
+            elif rel == prefix:
+                hit.add(group)
+    return hit
+
+
+def changed_paths() -> list[str]:
+    """相对 HEAD 的改动（含已暂存）与未跟踪的新文件，统一 POSIX 形式。"""
+    seen: list[str] = []
+    for line in _git("diff", "--name-only", "HEAD").splitlines():
+        item = line.strip().replace("\\", "/")
+        if item and item not in seen:
+            seen.append(item)
+    for line in _git("ls-files", "--others", "--exclude-standard").splitlines():
+        item = line.strip().replace("\\", "/")
+        if item and item not in seen:
+            seen.append(item)
+    return seen
+
+
+def changed_test_targets() -> tuple[list[str], str]:
+    """按三条判据挑出要跑的测试；返回（文件列表, 给用户看的说明）。
+
+    挑不出来时由 `main` 决定是"没改动"还是"映射漏了"（后者直接失败）。
+    """
+    changed = changed_paths()
+    if not changed:
+        return [], "工作区相对 HEAD 没有改动"
+
+    picked: set[str] = set()
+    by_group: dict[str, int] = {}
+    for rel in changed:
+        if rel.startswith("tests/") and Path(rel).name.startswith("test_"):
+            if (ROOT / rel).is_file():
+                picked.add(rel)                      # ① 测试自己改了
+        for group in groups_of(rel):
+            by_group[group] = by_group.get(group, 0) + 1
+            for path in (TESTS / group).rglob("test_*.py"):   # ② 组映射
+                picked.add(str(path.relative_to(ROOT)).replace("\\", "/"))
+    if any(rel.startswith("endfieldmodcontroller/") for rel in changed):
+        for path in (TESTS / ALWAYS_WITH_SOURCE).rglob("test_*.py"):   # ④ 守护
+            picked.add(str(path.relative_to(ROOT)).replace("\\", "/"))
+
+    all_tests = test_files()
+    for rel in changed:
+        stem = Path(rel).stem
+        if not stem or stem.startswith("test_"):
+            continue
+        needle = re.compile(rf"\b{re.escape(stem)}\b")
+        for path in all_tests:                                     # ③ 内容引用
+            try:
+                if needle.search(path.read_text(encoding="utf-8", errors="replace")):
+                    picked.add(str(path.relative_to(ROOT)).replace("\\", "/"))
+            except OSError:
+                continue
+
+    targets = sorted(rel for rel in picked if (ROOT / rel).is_file())
+    detail = "、".join(f"{g}×{n}" for g, n in sorted(by_group.items())) or "（没有落到任何组）"
+    return targets, f"改动 {len(changed)} 个文件；命中的组：{detail}"
 
 
 def _fix_console() -> None:
@@ -57,59 +253,6 @@ def wants_parallel(extra: list[str]) -> bool:
         if text == "-n" or text.startswith("--numprocesses"):
             return True
     return False
-
-
-def changed_test_targets() -> list[str]:
-    """按 `git diff` 找出改动涉及的模块，挑出**相关**测试文件（日常改动用，省掉全量）。
-
-    两条判据并集：
-      ① **文件名对应**：`endfieldmodcontroller/launcher.py` ⇒ `tests/test_launcher*.py`；
-      ② **内容引用**：测试文件里出现过该模块名（`\\blauncher\\b`）—— 抓那些名字对不上、
-         但确实依赖它的测试（比如 `test_crash_forensics` 会 import `launcher`）。
-    前端改动（`frontend/`、`web/dist/`）一律带上 `test_frontend*.py`。
-    """
-    import re as _re
-    import subprocess as _sp
-
-    def git(*args: str) -> str:
-        try:
-            done = _sp.run(["git", *args], cwd=str(ROOT), capture_output=True, text=True,
-                           encoding="utf-8", errors="replace")
-            return done.stdout if done.returncode == 0 else ""
-        except OSError:
-            return ""
-
-    changed = [ln.strip() for ln in git("diff", "--name-only", "HEAD").splitlines() if ln.strip()]
-    if not changed:
-        print("      --changed：工作区相对 HEAD 没有改动", flush=True)
-        return []
-
-    tests_dir = ROOT / "tests"
-    picked: set[str] = set()
-    for rel in changed:
-        name = Path(rel).name
-        if rel.startswith("tests/") and name.startswith("test_"):
-            # ⚠️ 已删除的测试文件不能塞给 pytest（`file or directory not found` ⇒ 整个 --changed 失败）
-            if (ROOT / rel).is_file():
-                picked.add(rel)                   # 测试自己改了，直接跑它
-        if rel.startswith(("frontend/", "web/dist/")):
-            picked.update(str(t.relative_to(ROOT)) for t in tests_dir.glob("test_frontend*.py"))
-        stem = Path(rel).stem
-        if stem and not stem.startswith("test_"):
-            picked.update(str(t.relative_to(ROOT)) for t in tests_dir.glob(f"test_{stem}*.py"))
-    for rel in changed:
-        stem = Path(rel).stem
-        if not stem or stem.startswith("test_"):
-            continue
-        needle = _re.compile(rf"\b{_re.escape(stem)}\b")
-        for tf in tests_dir.glob("test_*.py"):
-            try:
-                if needle.search(tf.read_text(encoding="utf-8", errors="replace")):
-                    picked.add(str(tf.relative_to(ROOT)))
-            except OSError:
-                continue
-    # 同理兜一层：只把**真实存在**的文件交给 pytest
-    return sorted(rel for rel in picked if (ROOT / rel).is_file())
 
 
 def run(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None) -> int:
@@ -143,16 +286,33 @@ def main(argv: list[str] | None = None) -> int:
                         help="偶发失败的重试上限（默认 3；给 1 表示不重试）")
     parser.add_argument("--serial", action="store_true",
                         help="（现在默认就是串行；此开关为兼容旧命令保留）")
+    parser.add_argument("--group", action="append", default=[], metavar="组",
+                        help="只跑某组（可重复；组名见 docs/dev/测试分组.md）")
     parser.add_argument("--changed", action="store_true",
                         help="只跑与 git 改动相关的测试（日常用；发版请跑全量）")
     args, extra = parser.parse_known_args(argv)
 
-    if args.changed:
-        targets = changed_test_targets()
+    if args.group:
+        unknown = [g for g in args.group if not (TESTS / g).is_dir()]
+        if unknown:
+            print(f"!! 没有这些组：{unknown}；可用组：{sorted(GROUPS) + [ALWAYS_WITH_SOURCE]}",
+                  flush=True)
+            return 2
+        targets = [f"tests/{g}" for g in args.group]
+        print(f"== 跑测试组：{' '.join(args.group)} ==", flush=True)
+
+    elif args.changed:
+        targets, detail = changed_test_targets()
+        enforced = [rel for rel in changed_paths() if rel.startswith(SOURCE_PREFIXES)]
         if not targets:
-            print("== --changed：没有需要跑的测试 ==", flush=True)
+            print(f"== --changed：{detail} ==", flush=True)
+            if enforced:
+                print("!! 改了源码路径却没有挑出任何测试 —— 是组映射漏了（不是「没测试」）："
+                      + "\n     " + "\n     ".join(enforced[:10]), flush=True)
+                return 1
             return 0
-        print(f"== --changed：挑出 {len(targets)} 个测试文件 ==", flush=True)
+        print(f"== --changed：{detail} ==", flush=True)
+        print(f"      挑出 {len(targets)} 个测试文件", flush=True)
         for item in targets:
             print(f"      {item}", flush=True)
     else:

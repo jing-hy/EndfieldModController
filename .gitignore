@@ -5,7 +5,10 @@
 # ============================================================
 
 # ── 用户数据 / 个人内容 —— 绝不提交 ──────────────────────────
-library/
+# ⚠️ 必须锚定仓库根（`/library/`）：未锚定的 `library/` 会吃掉**任意层级**的同名目录。
+#   已经踩过两次 —— `docs/structure/.../backend/library/`（2026-12-06 刷结构树）、
+#   `tests/library/`（同日测试分组化，25 个测试文件差点没入库）。
+/library/
 runtime/
 # <数据根>\game_original\ —— 官方基线（2026-12-04 起唯一真源，运行时获取/刷新，
 # 源码方式运行时落在仓库根：2026-12-05 首次跑一键启动后这里冒出未跟踪的 official.json）
@@ -20,13 +23,6 @@ _tmp/
 # 结构树整份同步的中转/备份目录（中断时可能残留，见 scripts/sync_structure.py）
 docs/structure.new/
 docs/structure.old/
-# ⚠️ 例外：**结构树镜像里的 `backend/library/` 分区**（17 个模块 + index.md）。
-#   上面那条 `library/` 本意是「忽略用户的数据根」，但它同时吃掉了
-#   `docs/structure/modules/modecontroller/backend/library/`：sync_structure.py 一直在同步，
-#   git 里却一个都没有（2026-12-06 刷结构树时发现 —— 别人 clone 后结构树缺这 17 个模块）。
-#   目录被排除后必须连内容一起重新包含，只写目录那条不够。
-!docs/structure/modules/modecontroller/backend/library/
-!docs/structure/modules/modecontroller/backend/library/**
 # ⚠️ 同一类坑：`config.json` 那条规则也吃掉了
 #   `docs/structure/renders/**/*.json`（容器模块的渲染数据：分组 / 顺序 / 阅读导语）。
 #   渲染数据是结构树的一份源，丢一个 = 别人 clone 后那一层图退回自动布局。
@@ -133,6 +129,9 @@ _*.md
 # 否则 clone 下来跑 pytest 会直接 ModuleNotFoundError（2026-10-04 加：
 # `tests/_frontend_freevars.py` 就被上面那条 `_*.py` 吃掉过一次）。
 !tests/_*.py
+# 分组化后辅助模块在组目录里（`tests/architecture/_frontend_freevars.py` 等），
+# 上面那条 `_*.py` 也要按层级重新包含，否则 clone 下来跑 pytest 直接 ModuleNotFoundError。
+!tests/**/_*.py
 
 # 排查素材（诊断包解压、对照日志）—— 不进仓库
 _diag/
