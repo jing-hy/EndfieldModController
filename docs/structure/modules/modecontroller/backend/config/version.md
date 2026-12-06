@@ -11,9 +11,9 @@ description:
   en: >
       Single source for the app version and repo coordinates shared by self-update, release scripts and the UI. All comparisons go through parse_version: numeric parts + release flag + beta index, so 1.7.4-beta.2 > 1.7.4-beta.1 > 1.7.3 and 1.7.4 > 1.7.4-beta.9.
       
-revision: 46349e08115581e55aa8992a9927ba3e8f9aec04
-updated_at: "2026-12-06T08:05:14.866Z"
-fingerprint: e8818b560908b2ffe1b104d5a2c21adb2498e40557b12f7aef9108a4b8848c4d
+revision: e3799668e7c70c2dbadcbe51073d4b91758d5f62
+updated_at: "2026-12-06T09:13:13.898Z"
+fingerprint: ada0c0474da0f9f85c0e8c963a7f87a636def0641ccb828e65bb04b6552a9d41
 source:
   - path: "endfieldmodcontroller/version.py"
     line: 2

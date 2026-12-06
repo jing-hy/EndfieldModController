@@ -11,9 +11,9 @@ description:
   en: >
       Configuration model and path derivation: the AppConfig dataclass (library/runtime/staging/game paths, dozens of switches), atomic save with corruption quarantine, old-config migration, plus disk helpers (atomic writes, library-overlap guard) and the single source of version/repo constants.
       
-revision: 46349e08115581e55aa8992a9927ba3e8f9aec04
-updated_at: "2026-12-06T08:05:14.866Z"
-fingerprint: 55833976672558f34a546522379c377888008eb508b5b10fb428beb9e741e371
+revision: e3799668e7c70c2dbadcbe51073d4b91758d5f62
+updated_at: "2026-12-06T09:13:13.898Z"
+fingerprint: 8616adfab9e2c5d2ffe12d29580541d74280ab2a23001aee732650d3fc59d2db
 source:
   - path: "endfieldmodcontroller/config.py"
     line: 1
