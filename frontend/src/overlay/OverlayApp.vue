@@ -29,7 +29,9 @@
       <button class="ov-intro-ok" @click="dismissIntro">我知道了，开始使用</button>
     </div>
 
-    <header class="ov-head" @mousedown="startDrag">
+    <!-- 拖动只绑在根节点 .ov 上：标题栏的 mousedown 会冒泡过去。
+         2026-12-06 修：这里原来也绑了一次 startDrag ⇒ 点标题栏会发两次 panel_drag（后端各当一次"开始拖动"）。 -->
+    <header class="ov-head">
       <div class="ov-title">
         统一面板
         <span class="ov-count" v-if="switchableCount">{{ switchableCount }} 项可切换</span>

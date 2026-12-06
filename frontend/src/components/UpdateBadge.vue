@@ -24,6 +24,10 @@ const note = ref("");
 // 后端的自更新任务就记在依赖任务里（`get_dependency_progress`），这里轮询它。
 const dlPercent = ref(0);
 const dlSpeed = ref(0);
+// 2026-12-06 修：进度条原来只要"有任何下载任务在跑"就显示，而它读的 percent 是**整个依赖任务**的，
+// 于是一次 Mod 下载也会让徽标显示"下载中 37%"——那是别人的进度，看起来像更新包在下。
+// 现在只有后端明确说"这次跑的是自更新任务"（p.app_update）才显示数字与进度条。
+const dlIsAppUpdate = ref(false);
 // ⚠️ 必须是 ref：模板里 `v-if="dlTimer"` 要响应式更新（普通变量不触发重渲染）
 const dlTimer = ref(null);
 // 防重入：轮询可能连着几轮都看到"已下载"，别弹出多个确认框
@@ -51,6 +55,7 @@ async function pollDownload() {
     //    ⇒ 用户看到"更新包已下载，等待你选择何时安装"，实际什么都没下、
     //    程序还是旧版、还提示有新版。现在：不是自更新任务就不再往下判定。
     const isAppUpdate = !!(p && p.app_update);
+    dlIsAppUpdate.value = isAppUpdate;
     if (running) {
       note.value = isAppUpdate
         ? t("正在下载") + ` v${latest.value || ""}：${dlPercent.value}%`
@@ -252,7 +257,7 @@ function onClick() {
     <span class="min-w-0 truncate">
       <!-- ⚠️ **下载中要看到百分比**（2026-10-03 用户：「安装日志不动、没速度、条在走」）——
            原来下载期间这里还是显示 "v当前 → v新版"，看不出正在下多少。 -->
-      <template v-if="dlTimer">{{ t("下载中") }} {{ dlPercent }}%<template v-if="dlSpeed > 0"> · {{ humanSize(dlSpeed) }}/s</template></template>
+      <template v-if="dlTimer && dlIsAppUpdate">{{ t("下载中") }} {{ dlPercent }}%<template v-if="dlSpeed > 0"> · {{ humanSize(dlSpeed) }}/s</template></template>
       <template v-else-if="pending">{{ t("重启以完成更新") }}</template>
       <template v-else-if="latest">v{{ current }} → v{{ latest }}</template>
       <!-- 拿不到版本号时说人话（评审：「版本 未知」像内部状态，不像可点的入口） -->
@@ -260,7 +265,7 @@ function onClick() {
     </span>
   </button>
   <!-- 下载中的细进度条（压在徽章底部）：让"还在动"这件事一眼可见 -->
-  <div v-if="dlTimer" class="h-0.5 rounded-full overflow-hidden mx-1"
+  <div v-if="dlTimer && dlIsAppUpdate" class="h-0.5 rounded-full overflow-hidden mx-1"
        style="background: var(--surface-2)">
     <div class="h-full transition-all" :style="{ width: dlPercent + '%', background: 'var(--accent)' }"></div>
   </div>

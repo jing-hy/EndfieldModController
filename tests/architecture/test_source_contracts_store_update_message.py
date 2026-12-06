@@ -5,7 +5,7 @@
 不是可观察的行为（要断言行为得真调接口，那是另一件事）。按测试分层规范（CONTRIBUTING §二），
 断言源码形态只允许住在 architecture/。前端行为的五条在 frontend/tests/store-update-all.test.js。
 
-⚠️ 文案里的「扫描更新」是旧按钮名（现在是「索引更新」）—— 属产品文案不一致，已记进报告，未在本轮修。
+⚠️ 按钮名以界面为准（2026-12-06：「扫描更新」已改叫「索引更新」，文案同步修正）。
    本契约只锁「失败时有一句可读的原因」这一层。
 """
 from __future__ import annotations
@@ -18,6 +18,6 @@ MIXINS = Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" /
 def test_update_all_without_a_scan_result_tells_the_user_what_to_do() -> None:
     """「一键更新」在没扫过时不许静默失败 —— 后端要返回一句可读的原因。"""
     text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MIXINS.glob("*.py")))
-    assert "还没有可用的扫描结果 —— 先点「扫描更新」" in text, (
+    assert "还没有可用的扫描结果 —— 先点「索引更新」" in text, (
         "没有扫描结果时前端只能弹「未知原因」—— 用户不知道下一步该点什么"
     )

@@ -796,7 +796,7 @@ class StoreMixin:
                 except (TypeError, ValueError):
                     continue
             if not wanted:
-                return {"ok": False, "message": "还没有可用的扫描结果 —— 先点「扫描更新」"}
+                return {"ok": False, "message": "还没有可用的扫描结果 —— 先点「索引更新」"}
         wanted = [mod_id for mod_id in wanted if mod_id > 0]
         if not wanted:
             return {"ok": False, "message": "没有要更新的东西"}

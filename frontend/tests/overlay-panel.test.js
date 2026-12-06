@@ -102,12 +102,12 @@ describe("整块面板都能拖（2026-11-29「统一管理器还是不能移动
     expect(dragCalls()).toBe(1);
   });
 
-  it("标题栏同样能拖（用户抓的就是那条横栏）", async () => {
+  it("标题栏同样能拖，而且一次按下只发一次 panel_drag", async () => {
     await mountPanel();
     await wrapper.find(".ov-head").trigger("mousedown");
-    // 标题栏自己也挂了 startDrag，加上冒泡到整块面板，一次按下会发两次 panel_drag ——
-    // 后端拿到的都是一次"开始拖动"，无副作用；这里只钉"必须触发"。
-    expect(dragCalls()).toBeGreaterThanOrEqual(1);
+    // 2026-12-06 修：标题栏原先自己也绑了 startDrag，加上冒泡到整块面板 ⇒ 一次按下发两次
+    // panel_drag（后端各当一次"开始拖动"）。现在只绑根节点，这里钉"恰好一次"。
+    expect(dragCalls()).toBe(1);
   });
 
   it("按钮和滚动区不触发拖动：按钮照常点、列表照常滚", async () => {

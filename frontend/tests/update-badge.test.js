@@ -135,6 +135,19 @@ describe("徽标的状态跟着更新状态走", () => {
     expect(store.tab).toBe("downloads");
     expect(methodsCalled()).toContain("get_dependency_progress");
   });
+
+  it("跑的是**别的**下载任务时不显示进度数字与进度条（那是别人的进度）", async () => {
+    // 2026-12-06 修：徽标原来只要"有任务在跑"就渲染百分比，而 percent 是整个依赖任务的 ——
+    // 一次 Mod 下载也会让徽标显示"下载中 37%"，看起来像更新包在下。
+    h.replies.check_app_update = { update_available: true, latest: "2.0.0" };
+    await mountBadge();
+    await startDownload({ running: true, app_update: false, percent: 37, speed_bps: 1024 });
+
+    expect(progressBar().exists()).toBe(false);
+    expect(wrapper.text()).not.toContain("37%");
+    // 但"有更新"这件事仍要高亮，点击仍能开始更新
+    expect(isHighlighted()).toBe(true);
+  });
 });
 
 describe("收尾只认 pending_apply（2026-10-16「更新不了」那次的根因）", () => {
