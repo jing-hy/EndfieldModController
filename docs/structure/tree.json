@@ -9,7 +9,7 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T07:37:26.481Z",
+    "compiled_at": "2026-12-06T08:05:17.755Z",
     "stats": {
       "tree_count": 1,
       "module_count": 210,
@@ -18,7 +18,7 @@
       "dep_count": 824,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
-      "layout_count": 19,
+      "layout_count": 18,
       "planned_count": 0,
       "deprecated_count": 0,
       "policy_rule_count": 2,
@@ -5058,9 +5058,9 @@
           "end_line": 101
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.960Z",
-      "fingerprint": "606a18297be3bef2506a8ba1beeb2729f2c8c638fc5d5bc8de53cf0658c3e0f5",
+      "revision": "46349e08115581e55aa8992a9927ba3e8f9aec04",
+      "updated_at": "2026-12-06T08:05:14.866Z",
+      "fingerprint": "55833976672558f34a546522379c377888008eb508b5b10fb428beb9e741e371",
       "aggregate": {
         "descendant_count": 6,
         "own_api_count": 0,
@@ -5494,9 +5494,9 @@
           "end_line": 101
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.960Z",
-      "fingerprint": "dfded594644a052b1da120121f0f4b4eac5821fbddf23a43327aad616092e822",
+      "revision": "46349e08115581e55aa8992a9927ba3e8f9aec04",
+      "updated_at": "2026-12-06T08:05:14.866Z",
+      "fingerprint": "e8818b560908b2ffe1b104d5a2c21adb2498e40557b12f7aef9108a4b8848c4d",
       "apis": [
         {
           "protocol": "rpc",
@@ -15108,9 +15108,9 @@
           "end_line": 219
         }
       ],
-      "revision": "b9cbcd4d52418c4f1310bef0f5d21e85ea94d82f",
-      "updated_at": "2026-12-06T05:27:59.553Z",
-      "fingerprint": "29590409c674d47547bbac1edba334d11b459f813ab4cec9c708356d44f833bb",
+      "revision": "46349e08115581e55aa8992a9927ba3e8f9aec04",
+      "updated_at": "2026-12-06T08:05:14.867Z",
+      "fingerprint": "599ce9557dab2f6cb2a4bc70618c4420ca3a76f9ddec5c8f05f8cbfafbcee8c1",
       "aggregate": {
         "descendant_count": 21,
         "own_api_count": 0,
@@ -15918,9 +15918,9 @@
           "end_line": 192
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.986Z",
-      "fingerprint": "e2007e613cb6841b843eb0a395bed52e829bf8bd242232c338d4c01f44c34ab1",
+      "revision": "46349e08115581e55aa8992a9927ba3e8f9aec04",
+      "updated_at": "2026-12-06T08:05:14.867Z",
+      "fingerprint": "51a57cdee6486f1925f07294f88dc91e1628b2e1ea4b79ce3e6f7b11e7d3b64e",
       "apis": [
         {
           "protocol": "rpc",
@@ -29236,27 +29236,6 @@
         "modecontroller.addon.tests"
       ]
     },
-    "modecontroller.backend": {
-      "schema_version": 1,
-      "id": "modecontroller.backend",
-      "updated_at": "2026-12-06T02:39:14.508Z",
-      "mode": "groups",
-      "order": [
-        "modecontroller.backend.config",
-        "modecontroller.backend.library",
-        "modecontroller.backend.data",
-        "modecontroller.backend.activation",
-        "modecontroller.backend.launch",
-        "modecontroller.backend.selfcheck",
-        "modecontroller.backend.components",
-        "modecontroller.backend.game",
-        "modecontroller.backend.api",
-        "modecontroller.backend.shell",
-        "modecontroller.backend.observe",
-        "modecontroller.backend.upkeep",
-        "modecontroller.backend.store"
-      ]
-    },
     "modecontroller.backend.activation": {
       "schema_version": 1,
       "id": "modecontroller.backend.activation",
@@ -29437,7 +29416,7 @@
     "modecontroller.backend.launch": {
       "schema_version": 1,
       "id": "modecontroller.backend.launch",
-      "updated_at": "2026-12-06T07:37:26.271Z",
+      "updated_at": "2026-12-06T07:57:38.708Z",
       "mode": "groups",
       "max_columns": 2,
       "reading": {
