@@ -22,10 +22,10 @@ def main() -> int:
     except Exception:  # noqa: BLE001
         pass
     print("== EndfieldModController self-check ==")
-    # ⚠️ 用 **pytest** 而不是 `unittest discover`（2026-10-04 修）：本项目 658 个用例里
-    # 绝大多数是 pytest 风格的**模块级 `def test_*`**（还带 49 个 subTest），
-    # `unittest discover` **只收集 TestCase 子类** ⇒ 这个自检给出的"通过"是偏乐观的
-    # （和构建入口 build_release 跑的不是一套）。两个入口必须跑同一套测试。
+    # ⚠️ 用 **pytest** 而不是 `unittest discover`（2026-10-04 修）：本项目测试里
+    # 绝大多数是 pytest 风格的**模块级 `def test_*`**，`unittest discover` **只收集
+    # TestCase 子类** ⇒ 这个自检给出的"通过"是偏乐观的（和构建入口 build_release
+    # 跑的不是一套）。两个入口必须跑同一套测试，用例数一律不看（会变，写死就过时）。
     tests = run([sys.executable, "-m", "pytest", "tests", "-q"])
     print(tests.stderr.strip() or tests.stdout.strip())
     if tests.returncode != 0:

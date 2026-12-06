@@ -29,6 +29,15 @@
 6. **离线依赖包**：发版前重打两个包（`scripts/build_deps_bundle.py --all-editions`）。表里的组件版本更新了却不重打包 = 包里是旧货；被发版闸拦就更新表，不许用 `--skip-version-table-check` 绕过。
 7. **版本形态**：Universal / Lite 同一份源码、由构建参数决定；Lite 运行期不含 ReShade 链路，两版共用数据根、自更新各取各的附件。
 
+### 测试规范（2026-12-06 定）
+
+1. **一个对象一个目录**：`tests/<组>/`，组 = 被测对象在 §五 的那一行；跨对象的结构契约只放 `tests/architecture/`，前端放 `frontend/`，`scripts/` 的放 `tools/`。配套代码放 `tests/support/`（不收集）。
+2. **断言行为与产物**：断言程序输出、生成的文件、AST 结构。断言源码文本（`.py`/`.vue` 里的字符串、注释、函数签名）**只允许**在 `tests/architecture/`，且要写清是哪条结构契约。
+3. **不许同义反复**：测试里复算实现、断言常量 == 常量、只 `assert x is not None`、把 mock 调用次数当结论 —— 都不算测试，写下一个用例时先问"它失败能说明什么"。
+4. **隔离**：路径一律 `tmp_path`；不联网；不碰真实游戏目录与 `runtime`；本机现场（Player.log / WER / 注册表 / 已装驱动）必须打桩，否则全量偶发红。
+5. **领域测试注入 fake 端口**（`tests/support/fakes.py`），不 monkeypatch 真实接口实现；守护测试放 `tests/architecture/`，只看 AST 与文件形态。
+6. **反向验证**：新增守护、新修 bug 的回归测试，退回修复 / 注入违规必须变红一次。跑法：`run_tests.py --changed`（日常）、`--group <组>`（单组）、`tests --serial`（交付前全量）。
+
 ---
 
 ## 三、提交与发布

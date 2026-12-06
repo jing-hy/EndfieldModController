@@ -61,9 +61,12 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 ## 6. 收尾
 
 ```bash
-python scripts/run_tests.py --changed        # 日常
-python scripts/run_tests.py tests --serial   # 交付前
+python scripts/run_tests.py --changed          # 日常
+python scripts/run_tests.py --group architecture  # 只跑守护（几秒）
+python scripts/run_tests.py tests --serial     # 交付前
 ```
+
+- 测试按被测对象分在 `tests/<组>/`，规范见 `CONTRIBUTING.md` §二「测试规范」；新用例放进对应组，别加回顶层。
 
 - 改过 `frontend/` ⇒ `python scripts/build_frontend.py`（程序加载的是产物）。
 - 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`。
