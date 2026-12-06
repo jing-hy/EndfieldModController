@@ -10,10 +10,10 @@
 真要安装前再核 sha256（`apply_update`），同大小不同内容也拦得住。
 """
 from __future__ import annotations
+import pytest
 
 import json
 import tempfile
-import unittest
 from pathlib import Path
 from unittest import mock
 
@@ -41,8 +41,9 @@ def _newer_than_current() -> str:
     return ".".join(str(p) for p in parts)
 
 
-class SelfUpdateStaleTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_SelfUpdateStaleTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-upd-")
         self.root = Path(self.tmp.name)
         self.config = AppConfig(
@@ -57,7 +58,9 @@ class SelfUpdateStaleTests(unittest.TestCase):
         self.payload.write_bytes(b"MZ" + b"x" * 4094)          # 4096 字节的假"exe"
         self._write_check(latest=_newer_than_current(), size=123456, digest="sha256:" + "a" * 64)
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self.tmp.cleanup()
 
     def _write_check(self, *, latest: str, size: int, digest: str) -> None:
@@ -65,52 +68,57 @@ class SelfUpdateStaleTests(unittest.TestCase):
             "current": "0.6.1", "latest": latest, "asset_size": size, "digest": digest,
         }), encoding="utf-8")
 
-    # ---------------------------------------------------------------- 大小不符
-    def test_size_mismatch_is_stale(self) -> None:
-        info = selfupdate.pending_payload(self.config)
-        self.assertFalse(info["pending"])
-        self.assertTrue(info["stale"])
-        self.assertIn("更早版本留下的旧包", info["reason"])
 
-    def test_cleanup_removes_stale_payload(self) -> None:
-        with mock.patch.object(selfupdate, "is_frozen", return_value=False):
-            removed = selfupdate.cleanup_stale(self.config)
-        self.assertIn("EndfieldModController.exe", removed)
-        self.assertFalse(self.payload.is_file())          # 立刻清掉，不等 7 天
-
-    # ---------------------------------------------------------------- 大小对、内容不对
-    def test_size_match_but_hash_mismatch_blocks_apply(self) -> None:
-        data = b"MZ" + b"y" * (123456 - 2)
-        self.payload.write_bytes(data)
-        self._write_check(latest=_newer_than_current(), size=len(data), digest="sha256:" + "b" * 64)
-        info = selfupdate.pending_payload(self.config)
-        self.assertTrue(info["pending"])                   # 只看大小会放行（设计如此）
-        current = self.update_dir / "current.exe"
-        current.write_bytes(b"MZ")
-        with mock.patch.object(selfupdate, "is_frozen", return_value=True), \
-                mock.patch.object(selfupdate, "executable_path", return_value=current):
-            result = selfupdate.apply_update(self.config, archive=str(self.payload))
-        self.assertFalse(result["ok"])
-        self.assertTrue(result["stale"])
-        self.assertIn("sha256", result["message"])
-
-    # ---------------------------------------------------------------- 正例
-    def test_matching_payload_is_pending(self) -> None:
-        data = b"MZ" + b"z" * (123456 - 2)
-        self.payload.write_bytes(data)
-        self._write_check(latest=_newer_than_current(), size=len(data),
-                          digest="sha256:" + selfupdate._sha256(self.payload))
-        info = selfupdate.pending_payload(self.config)
-        self.assertTrue(info["pending"])
-        self.assertFalse(info.get("stale"))
-
-    def test_already_latest_is_not_pending(self) -> None:
-        """本地已经是（或高于）latest 时，包也不该再提示 —— 老行为保持不变。"""
-        self._write_check(latest="0.0.1", size=4096, digest="sha256:" + "c" * 64)
-        info = selfupdate.pending_payload(self.config)
-        self.assertFalse(info["pending"])
-        self.assertTrue(info["stale"])
+@pytest.fixture()
+def env_self_update_stale():
+    env = _Env_SelfUpdateStaleTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_size_mismatch_is_stale(env_self_update_stale) -> None:
+    info = selfupdate.pending_payload(env_self_update_stale.config)
+    assert (not info["pending"])
+    assert (info["stale"])
+    assert ("更早版本留下的旧包" in info["reason"])
+
+
+def test_cleanup_removes_stale_payload(env_self_update_stale) -> None:
+    with mock.patch.object(selfupdate, "is_frozen", return_value=False):
+        removed = selfupdate.cleanup_stale(env_self_update_stale.config)
+    assert ("EndfieldModController.exe" in removed)
+    assert (not env_self_update_stale.payload.is_file())          # 立刻清掉，不等 7 天
+
+
+def test_size_match_but_hash_mismatch_blocks_apply(env_self_update_stale) -> None:
+    data = b"MZ" + b"y" * (123456 - 2)
+    env_self_update_stale.payload.write_bytes(data)
+    env_self_update_stale._write_check(latest=_newer_than_current(), size=len(data), digest="sha256:" + "b" * 64)
+    info = selfupdate.pending_payload(env_self_update_stale.config)
+    assert (info["pending"])                   # 只看大小会放行（设计如此）
+    current = env_self_update_stale.update_dir / "current.exe"
+    current.write_bytes(b"MZ")
+    with mock.patch.object(selfupdate, "is_frozen", return_value=True), \
+            mock.patch.object(selfupdate, "executable_path", return_value=current):
+        result = selfupdate.apply_update(env_self_update_stale.config, archive=str(env_self_update_stale.payload))
+    assert (not result["ok"])
+    assert (result["stale"])
+    assert ("sha256" in result["message"])
+
+
+def test_matching_payload_is_pending(env_self_update_stale) -> None:
+    data = b"MZ" + b"z" * (123456 - 2)
+    env_self_update_stale.payload.write_bytes(data)
+    env_self_update_stale._write_check(latest=_newer_than_current(), size=len(data),
+                      digest="sha256:" + selfupdate._sha256(env_self_update_stale.payload))
+    info = selfupdate.pending_payload(env_self_update_stale.config)
+    assert (info["pending"])
+    assert (not info.get("stale"))
+
+
+def test_already_latest_is_not_pending(env_self_update_stale) -> None:
+    """本地已经是（或高于）latest 时，包也不该再提示 —— 老行为保持不变。"""
+    env_self_update_stale._write_check(latest="0.0.1", size=4096, digest="sha256:" + "c" * 64)
+    info = selfupdate.pending_payload(env_self_update_stale.config)
+    assert (not info["pending"])
+    assert (info["stale"])

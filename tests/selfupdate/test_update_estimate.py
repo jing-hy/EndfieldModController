@@ -22,8 +22,8 @@
 绕过 `__init__` 后拿到的是函数对象。这里用真实实例 + mock 模块级读函数。
 """
 from __future__ import annotations
+import pytest
 
-import unittest
 from pathlib import Path
 from unittest import mock
 
@@ -45,8 +45,9 @@ def _builtin_on(inst) -> None:
         pass
 
 
-class EstimateUpdateTotalTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_EstimateUpdateTotalTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         import json
         import tempfile
 
@@ -60,68 +61,79 @@ class EstimateUpdateTotalTests(unittest.TestCase):
                        encoding="utf-8")
         self.inst = api_mod.EndfieldModControllerApi(str(cfg))
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self._tmp.cleanup()
 
-    def test_empty_inputs_do_not_inflate(self):
-        """⭐ 核心回归：清单/资产为空时公式不许虚增（原来 `0 or 1` 会各加 1）。"""
-        _builtin_on(self.inst)
-        with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
-             mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}):
-            got = self.inst._estimate_update_total()
-        builtin = 4 if getattr(self.inst.config, "use_builtin_runtime", True) else 0
-        expect = builtin + len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS
-        self.assertEqual(got, expect, f"空输入被虚增：{got} != {expect}")
 
-    def test_counts_match_each_part(self):
-        """各项齐全时，公式 = 资产 + 内置 + dlss5 组件 + 依赖 + 第三方组件。"""
-        _builtin_on(self.inst)
-        with mock.patch.object(api_mod.runtime_assets, "manifest_entries",
-                               return_value=[1, 2, 3, 4, 5]), \
-             mock.patch.object(api_mod.dependencies, "load_manifest",
-                               return_value={"a": {}, "b": {}}):
-            got = self.inst._estimate_update_total()
-        builtin = 4 if getattr(self.inst.config, "use_builtin_runtime", True) else 0
-        expect = 5 + builtin + len(dlss5_fetcher.COMPONENTS) + 2 + EXTERNAL_COMPONENTS
-        self.assertEqual(got, expect)
-
-    def test_reader_exceptions_count_as_zero(self):
-        """读清单/资产抛异常时按 0 处理 —— 宁可少算，也不要凭空虚报一项。"""
-        _builtin_on(self.inst)
-        with mock.patch.object(api_mod.runtime_assets, "manifest_entries",
-                               side_effect=OSError("boom")), \
-             mock.patch.object(api_mod.dependencies, "load_manifest",
-                               side_effect=OSError("boom")):
-            got = self.inst._estimate_update_total()
-        builtin = 4 if getattr(self.inst.config, "use_builtin_runtime", True) else 0
-        self.assertEqual(got, builtin + len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS)
-
-    def test_no_builtin_runtime_drops_the_four(self):
-        """不用内置运行时时，那 4 项不该算进去。"""
-        with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
-             mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}), \
-             mock.patch.object(type(self.inst.config), "use_builtin_runtime",
-                               new_callable=mock.PropertyMock, return_value=False):
-            got = self.inst._estimate_update_total()
-        self.assertEqual(got, len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS)
-
-    def test_never_below_one(self):
-        """极端情况下分母至少是 1（进度条不能除以 0）。"""
-        with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
-             mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}), \
-             mock.patch.object(dlss5_fetcher, "COMPONENTS", ()):
-            self.assertGreaterEqual(self.inst._estimate_update_total(), 1)
-
-    def test_matches_real_dry_run_shape(self):
-        """与真实数据的对照：公式 = 各部分实际条数之和（用真实 config 读到的值）。"""
-        real_assets = len(api_mod.runtime_assets.manifest_entries(self.inst.config))
-        real_deps = len(api_mod.dependencies.load_manifest(
-            self.inst.config.dependency_manifest_path))
-        builtin = 4 if getattr(self.inst.config, "use_builtin_runtime", True) else 0
-        expect = (real_assets + builtin + len(dlss5_fetcher.COMPONENTS) + real_deps
-                  + EXTERNAL_COMPONENTS)
-        self.assertEqual(self.inst._estimate_update_total(), expect)
+@pytest.fixture()
+def env_estimate_update_total():
+    env = _Env_EstimateUpdateTotalTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_empty_inputs_do_not_inflate(env_estimate_update_total) -> None:
+    """⭐ 核心回归：清单/资产为空时公式不许虚增（原来 `0 or 1` 会各加 1）。"""
+    _builtin_on(env_estimate_update_total.inst)
+    with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
+         mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}):
+        got = env_estimate_update_total.inst._estimate_update_total()
+    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    expect = builtin + len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS
+    assert (got == expect), f"空输入被虚增：{got} != {expect}"
+
+
+def test_counts_match_each_part(env_estimate_update_total) -> None:
+    """各项齐全时，公式 = 资产 + 内置 + dlss5 组件 + 依赖 + 第三方组件。"""
+    _builtin_on(env_estimate_update_total.inst)
+    with mock.patch.object(api_mod.runtime_assets, "manifest_entries",
+                           return_value=[1, 2, 3, 4, 5]), \
+         mock.patch.object(api_mod.dependencies, "load_manifest",
+                           return_value={"a": {}, "b": {}}):
+        got = env_estimate_update_total.inst._estimate_update_total()
+    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    expect = 5 + builtin + len(dlss5_fetcher.COMPONENTS) + 2 + EXTERNAL_COMPONENTS
+    assert (got == expect)
+
+
+def test_reader_exceptions_count_as_zero(env_estimate_update_total) -> None:
+    """读清单/资产抛异常时按 0 处理 —— 宁可少算，也不要凭空虚报一项。"""
+    _builtin_on(env_estimate_update_total.inst)
+    with mock.patch.object(api_mod.runtime_assets, "manifest_entries",
+                           side_effect=OSError("boom")), \
+         mock.patch.object(api_mod.dependencies, "load_manifest",
+                           side_effect=OSError("boom")):
+        got = env_estimate_update_total.inst._estimate_update_total()
+    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    assert (got == builtin + len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS)
+
+
+def test_no_builtin_runtime_drops_the_four(env_estimate_update_total) -> None:
+    """不用内置运行时时，那 4 项不该算进去。"""
+    with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
+         mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}), \
+         mock.patch.object(type(env_estimate_update_total.inst.config), "use_builtin_runtime",
+                           new_callable=mock.PropertyMock, return_value=False):
+        got = env_estimate_update_total.inst._estimate_update_total()
+    assert (got == len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS)
+
+
+def test_never_below_one(env_estimate_update_total) -> None:
+    """极端情况下分母至少是 1（进度条不能除以 0）。"""
+    with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
+         mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}), \
+         mock.patch.object(dlss5_fetcher, "COMPONENTS", ()):
+        assert (env_estimate_update_total.inst._estimate_update_total() >= 1)
+
+
+def test_matches_real_dry_run_shape(env_estimate_update_total) -> None:
+    """与真实数据的对照：公式 = 各部分实际条数之和（用真实 config 读到的值）。"""
+    real_assets = len(api_mod.runtime_assets.manifest_entries(env_estimate_update_total.inst.config))
+    real_deps = len(api_mod.dependencies.load_manifest(
+        env_estimate_update_total.inst.config.dependency_manifest_path))
+    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    expect = (real_assets + builtin + len(dlss5_fetcher.COMPONENTS) + real_deps
+              + EXTERNAL_COMPONENTS)
+    assert (env_estimate_update_total.inst._estimate_update_total() == expect)

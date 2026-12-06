@@ -111,7 +111,3 @@ def test_backup_names_are_unique_across_replacements(tmp_path):
     backups = sorted(p.read_bytes() for p in (game / "plugin").glob(f"{secondary_motion.PLUGIN_NAME}.bak*"))
     assert b"V1" in backups and b"V2" in backups, f"备份被覆盖了: {backups}"
     assert (game / "plugin" / secondary_motion.PLUGIN_NAME).read_bytes() == b"V3"
-
-
-if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(pytest.main([__file__, "-q"]))

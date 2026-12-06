@@ -9,26 +9,29 @@
 结束它并接管锁。刚启动几秒内还没建窗的实例不受影响（锁还很新）。
 """
 from __future__ import annotations
+import pytest
 
 import json
 import os
 import tempfile
 import time
-import unittest
 from pathlib import Path
 from unittest import mock
 
 from endfieldmodcontroller import app as app_mod
 
 
-class ZombieReclaimTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_ZombieReclaimTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-zombie-")
         self.root = Path(self.tmp.name)
         self.lock = self.root / "runtime" / ".mc.lock"
         self.lock.parent.mkdir(parents=True)
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self.tmp.cleanup()
 
     def _write_lock(self, pid: int, age_seconds: float) -> None:
@@ -44,27 +47,32 @@ class ZombieReclaimTests(unittest.TestCase):
              mock.patch.object(app_mod, "_log_reclaim", lambda *a, **k: None):
             return app_mod._already_running()
 
-    def test_old_lock_without_window_is_reclaimed(self) -> None:
-        pid = os.getppid()                      # 活着，但不是本进程
-        self._write_lock(pid, age_seconds=120)
-        killer = mock.MagicMock()
 
-        running = self._run(killer)
-
-        self.assertFalse(running, "窗口早关了 + 锁很老 ⇒ 该接管，不该挡住启动")
-        killer.assert_called_once_with(pid)
-
-    def test_young_lock_without_window_is_left_alone(self) -> None:
-        """刚启动几秒、窗口还没建的实例必须放行（那是"正在启动"，不是残骸）。"""
-        pid = os.getppid()
-        self._write_lock(pid, age_seconds=5)
-        killer = mock.MagicMock()
-
-        running = self._run(killer)
-
-        self.assertTrue(running)
-        killer.assert_not_called()
+@pytest.fixture()
+def env_zombie_reclaim():
+    env = _Env_ZombieReclaimTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_old_lock_without_window_is_reclaimed(env_zombie_reclaim) -> None:
+    pid = os.getppid()                      # 活着，但不是本进程
+    env_zombie_reclaim._write_lock(pid, age_seconds=120)
+    killer = mock.MagicMock()
+
+    running = env_zombie_reclaim._run(killer)
+
+    assert (not running), "窗口早关了 + 锁很老 ⇒ 该接管，不该挡住启动"
+    killer.assert_called_once_with(pid)
+
+
+def test_young_lock_without_window_is_left_alone(env_zombie_reclaim) -> None:
+    """刚启动几秒、窗口还没建的实例必须放行（那是"正在启动"，不是残骸）。"""
+    pid = os.getppid()
+    env_zombie_reclaim._write_lock(pid, age_seconds=5)
+    killer = mock.MagicMock()
+
+    running = env_zombie_reclaim._run(killer)
+
+    assert (running)
+    killer.assert_not_called()

@@ -10,34 +10,48 @@
 这里是它的 pytest 外壳；**编译器不在就 skip**（不能因为一台机器没装 MSVC 就把套件弄红）。
 """
 from __future__ import annotations
+import pytest
 
 import subprocess
 import sys
-import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "test_addon_hook.py"
 
 
-class AddonHookTests(unittest.TestCase):
-    def test_key_injection_link(self) -> None:
-        if not SCRIPT.is_file():
-            self.skipTest("自测脚本不存在")
-        result = subprocess.run(
-            [sys.executable, str(SCRIPT)],
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            cwd=str(ROOT),
-        )
-        output = (result.stdout or "") + (result.stderr or "")
-        if result.returncode == 2:
-            self.skipTest(f"编译环境不可用（跳过）：{output[-300:]}")
-        self.assertEqual(result.returncode, 0, output)
-        self.assertIn("0 项失败", output)
+class _Env_AddonHookTests:
+    def __init__(self) -> None:
+        self._cleanups = []
+        pass
+
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
+        pass
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.fixture()
+def env_addon_hook():
+    env = _Env_AddonHookTests()
+    yield env
+    env._teardown()
+
+
+def test_key_injection_link(env_addon_hook) -> None:
+    if not SCRIPT.is_file():
+        pytest.skip("自测脚本不存在")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        cwd=str(ROOT),
+    )
+    output = (result.stdout or "") + (result.stderr or "")
+    if result.returncode == 2:
+        pytest.skip(f"编译环境不可用（跳过）：{output[-300:]}")
+    assert (result.returncode == 0), output
+    assert ("0 项失败" in output)
+

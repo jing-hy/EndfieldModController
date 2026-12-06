@@ -12,9 +12,9 @@
    （launch_nogui，默认关 = 开窗口让你自己点 Start）。
 """
 from __future__ import annotations
+import pytest
 
 import tempfile
-import unittest
 from pathlib import Path
 from unittest import mock
 
@@ -29,8 +29,9 @@ def _item(key: str) -> filewatch.WatchedFile:
     return next(item for item in filewatch.WATCHED if item.key == key)
 
 
-class FilewatchSwitchAwareTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_FilewatchSwitchAwareTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-fw-switch-")
         self.root = Path(self.tmp.name)
         self.game = self.root / "game"
@@ -49,7 +50,9 @@ class FilewatchSwitchAwareTests(unittest.TestCase):
         )
         self._patch.start()
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self._patch.stop()
         self.tmp.cleanup()
 
@@ -57,60 +60,69 @@ class FilewatchSwitchAwareTests(unittest.TestCase):
         with mock.patch.object(filewatch, "_SESSION", name):
             return filewatch.scan(self.config)
 
-    def test_switch_off_item_is_skipped(self) -> None:
-        """Poser 开关关着 ⇒ 这一项不监听、不算缺失。"""
-        self.config.poser_injection = False
-        item = _item(POSER)
-        self.assertTrue(filewatch._skipped(self.config, item))
-        self.assertIsNone(filewatch._path_for(self.config, item))
 
-    def test_switch_off_does_not_alert(self) -> None:
-        """关掉 Poser 后连着几次"文件不在"，也不能报「被杀毒删了」。"""
-        self.config.poser_injection = False
-        for session in ("s1", "s2", "s3", "s4"):
-            self._boot(session)
-        state = filewatch.load_state(self.config)
-        self.assertNotIn(POSER, state["files"])
-        self.assertIsNone(filewatch.pending(self.config))
-
-    def test_switch_off_clears_history(self) -> None:
-        """先装好并被盯上，再关开关 + 文件消失 ⇒ 历史计数被清掉（不留后患）。"""
-        poser = self.game / "plugin" / "poser.dll"
-        poser.write_bytes(b"x")
-        self._boot("s1")
-        self.config.poser_injection = False
-        poser.unlink()
-        self._boot("s2")
-        state = filewatch.load_state(self.config)
-        self.assertNotIn(POSER, state["files"])
-
-    def test_switch_on_still_alerts(self) -> None:
-        """开关还开着时照常盯（别把真缺失也放过）。"""
-        poser = self.game / "plugin" / "poser.dll"
-        poser.write_bytes(b"x")
-        self._boot("s1")
-        poser.unlink()
-        self._boot("s2")
-        self._boot("s3")
-        state = filewatch.load_state(self.config)
-        entry = state["files"].get(POSER) or {}
-        self.assertGreaterEqual(int(entry.get("missing") or 0), 2)
-
-    def test_sbm_follows_its_own_switch(self) -> None:
-        """乳摇开关关着 ⇒ 游戏里的 sbm.dll 也不盯。"""
-        self.config.secondary_motion_injection = False
-        self.assertTrue(filewatch._skipped(self.config, _item(SBM)))
-        self.config.secondary_motion_injection = True
-        self.assertFalse(filewatch._skipped(self.config, _item(SBM)))
+@pytest.fixture()
+def env_filewatch_switch_aware():
+    env = _Env_FilewatchSwitchAwareTests()
+    yield env
+    env._teardown()
 
 
-class LaunchNoguiSwitchTests(unittest.TestCase):
-    """launch_nogui 开关（2026-12-03 用户拍板**默认开** = 无窗口直启）。
+def test_switch_off_item_is_skipped(env_filewatch_switch_aware) -> None:
+    """Poser 开关关着 ⇒ 这一项不监听、不算缺失。"""
+    env_filewatch_switch_aware.config.poser_injection = False
+    item = _item(POSER)
+    assert (filewatch._skipped(env_filewatch_switch_aware.config, item))
+    assert (filewatch._path_for(env_filewatch_switch_aware.config, item) is None)
 
-    关掉时退回"只开 XXMI 窗口、由用户点 Start"—— 那条路能看见 XXMI 自己弹的确认框。
-    """
 
-    def setUp(self) -> None:
+def test_switch_off_does_not_alert(env_filewatch_switch_aware) -> None:
+    """关掉 Poser 后连着几次"文件不在"，也不能报「被杀毒删了」。"""
+    env_filewatch_switch_aware.config.poser_injection = False
+    for session in ("s1", "s2", "s3", "s4"):
+        env_filewatch_switch_aware._boot(session)
+    state = filewatch.load_state(env_filewatch_switch_aware.config)
+    assert (POSER not in state["files"])
+    assert (filewatch.pending(env_filewatch_switch_aware.config) is None)
+
+
+def test_switch_off_clears_history(env_filewatch_switch_aware) -> None:
+    """先装好并被盯上，再关开关 + 文件消失 ⇒ 历史计数被清掉（不留后患）。"""
+    poser = env_filewatch_switch_aware.game / "plugin" / "poser.dll"
+    poser.write_bytes(b"x")
+    env_filewatch_switch_aware._boot("s1")
+    env_filewatch_switch_aware.config.poser_injection = False
+    poser.unlink()
+    env_filewatch_switch_aware._boot("s2")
+    state = filewatch.load_state(env_filewatch_switch_aware.config)
+    assert (POSER not in state["files"])
+
+
+def test_switch_on_still_alerts(env_filewatch_switch_aware) -> None:
+    """开关还开着时照常盯（别把真缺失也放过）。"""
+    poser = env_filewatch_switch_aware.game / "plugin" / "poser.dll"
+    poser.write_bytes(b"x")
+    env_filewatch_switch_aware._boot("s1")
+    poser.unlink()
+    env_filewatch_switch_aware._boot("s2")
+    env_filewatch_switch_aware._boot("s3")
+    state = filewatch.load_state(env_filewatch_switch_aware.config)
+    entry = state["files"].get(POSER) or {}
+    assert (int(entry.get("missing") or 0) >= 2)
+
+
+def test_sbm_follows_its_own_switch(env_filewatch_switch_aware) -> None:
+    """乳摇开关关着 ⇒ 游戏里的 sbm.dll 也不盯。"""
+    env_filewatch_switch_aware.config.secondary_motion_injection = False
+    assert (filewatch._skipped(env_filewatch_switch_aware.config, _item(SBM)))
+    env_filewatch_switch_aware.config.secondary_motion_injection = True
+    assert (not filewatch._skipped(env_filewatch_switch_aware.config, _item(SBM)))
+
+
+class _Env_LaunchNoguiSwitchTests:
+    """launch_nogui 开关（2026-12-03 用户拍板**默认开** = 无窗口直启）。"""
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-nogui-")
         self.root = Path(self.tmp.name)
         bin_dir = self.root / "XXMI" / "Resources" / "Bin"
@@ -127,37 +139,46 @@ class LaunchNoguiSwitchTests(unittest.TestCase):
         )
         self.config._config_path = str(self.root / "config.json")
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self.tmp.cleanup()
 
-    def test_default_uses_nogui(self) -> None:
-        """默认（2026-12-03 起）：`--nogui` 直启，少点一次 Start。"""
-        self.assertTrue(self.config.launch_nogui)
-        cmd = launcher.build_launch_command(self.config)
-        self.assertIn("--nogui", cmd)
-        self.assertIn("--xxmi", cmd)
 
-    def test_switch_off_opens_window_only(self) -> None:
-        """关掉开关：只开窗口 —— 看得见界面，也看得见 XXMI 的确认框。"""
-        self.config.launch_nogui = False
-        cmd = launcher.build_launch_command(self.config)
-        # 短路径（ADMINI~1）与长路径指的是同一个文件 —— 按 resolve 比较
-        self.assertEqual([Path(p).resolve() for p in cmd], [self.xxmi.resolve()])
-
-    def test_switch_on_uses_nogui(self) -> None:
-        self.config.launch_nogui = True
-        cmd = launcher.build_launch_command(self.config)
-        self.assertIn("--nogui", cmd)
-        self.assertIn("--xxmi", cmd)
-        self.assertIn("EFMI", cmd)
-
-    def test_start_game_never_nogui_when_switch_off(self) -> None:
-        """start_game=True 且开关关：带窗口 + --xxmi（不是 --nogui）。"""
-        self.config.launch_nogui = False
-        cmd = launcher.build_launch_command(self.config, start_game=True)
-        self.assertIn("--xxmi", cmd)
-        self.assertNotIn("--nogui", cmd)
+@pytest.fixture()
+def env_launch_nogui_switch():
+    env = _Env_LaunchNoguiSwitchTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_default_uses_nogui(env_launch_nogui_switch) -> None:
+    """默认（2026-12-03 起）：`--nogui` 直启，少点一次 Start。"""
+    assert (env_launch_nogui_switch.config.launch_nogui)
+    cmd = launcher.build_launch_command(env_launch_nogui_switch.config)
+    assert ("--nogui" in cmd)
+    assert ("--xxmi" in cmd)
+
+
+def test_switch_off_opens_window_only(env_launch_nogui_switch) -> None:
+    """关掉开关：只开窗口 —— 看得见界面，也看得见 XXMI 的确认框。"""
+    env_launch_nogui_switch.config.launch_nogui = False
+    cmd = launcher.build_launch_command(env_launch_nogui_switch.config)
+    # 短路径（ADMINI~1）与长路径指的是同一个文件 —— 按 resolve 比较
+    assert ([Path(p).resolve() for p in cmd] == [env_launch_nogui_switch.xxmi.resolve()])
+
+
+def test_switch_on_uses_nogui(env_launch_nogui_switch) -> None:
+    env_launch_nogui_switch.config.launch_nogui = True
+    cmd = launcher.build_launch_command(env_launch_nogui_switch.config)
+    assert ("--nogui" in cmd)
+    assert ("--xxmi" in cmd)
+    assert ("EFMI" in cmd)
+
+
+def test_start_game_never_nogui_when_switch_off(env_launch_nogui_switch) -> None:
+    """start_game=True 且开关关：带窗口 + --xxmi（不是 --nogui）。"""
+    env_launch_nogui_switch.config.launch_nogui = False
+    cmd = launcher.build_launch_command(env_launch_nogui_switch.config, start_game=True)
+    assert ("--xxmi" in cmd)
+    assert ("--nogui" not in cmd)

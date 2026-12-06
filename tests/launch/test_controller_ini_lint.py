@@ -13,9 +13,9 @@
 所以这里把它做成**生成即体检**的硬卡点。
 """
 from __future__ import annotations
+import pytest
 
 import tempfile
-import unittest
 from pathlib import Path
 
 from endfieldmodcontroller import ini_lint
@@ -33,47 +33,63 @@ $cape = 0,1,
 """
 
 
-class ControllerIniLintTests(unittest.TestCase):
-    def test_generated_ini_has_no_silently_dropped_lines(self) -> None:
-        from endfieldmodcontroller import core as mc_core
+class _Env_ControllerIniLintTests:
+    def __init__(self) -> None:
+        self._cleanups = []
+        pass
 
-        with tempfile.TemporaryDirectory(prefix="mc-ini-lint-") as tmp:
-            root = Path(tmp)
-            mod_dir = root / "DemoMod"
-            mod_dir.mkdir(parents=True)
-            (mod_dir / "mod.ini").write_text(MOD_INI, encoding="utf-8")
-            controller = root / "MC_Controller"
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
+        pass
 
-            staged = mc_core._make_mod_info(mod_dir, mod_dir, "演示", "character", {}, root)
-            mc_core.generate_controller_mod([staged], controller)
 
-            ini = controller / "controller.ini"
-            self.assertTrue(ini.is_file())
-            found = ini_lint.lint_file(ini)
-            self.assertEqual(
-                found, [],
-                "生成的 controller.ini 里有会被 3DMigoto 静默丢弃 / 破坏段落的行：\n  "
-                + "\n  ".join(found),
-            )
+@pytest.fixture()
+def env_controller_ini_lint():
+    env = _Env_ControllerIniLintTests()
+    yield env
+    env._teardown()
 
-    def test_linter_actually_catches_the_regression(self) -> None:
-        """反向验证：体检器必须能抓住"赋值给未声明变量"（否则它是摆设）。"""
-        bad = """[Constants]
+
+def test_generated_ini_has_no_silently_dropped_lines(env_controller_ini_lint) -> None:
+    from endfieldmodcontroller import core as mc_core
+
+    with tempfile.TemporaryDirectory(prefix="mc-ini-lint-") as tmp:
+        root = Path(tmp)
+        mod_dir = root / "DemoMod"
+        mod_dir.mkdir(parents=True)
+        (mod_dir / "mod.ini").write_text(MOD_INI, encoding="utf-8")
+        controller = root / "MC_Controller"
+
+        staged = mc_core._make_mod_info(mod_dir, mod_dir, "演示", "character", {}, root)
+        mc_core.generate_controller_mod([staged], controller)
+
+        ini = controller / "controller.ini"
+        assert (ini.is_file())
+        found = ini_lint.lint_file(ini)
+        assert (found == []), ("生成的 controller.ini 里有会被 3DMigoto 静默丢弃 / 破坏段落的行：\n  "
+                        + "\n  ".join(found))
+
+
+def test_linter_actually_catches_the_regression(env_controller_ini_lint) -> None:
+    """反向验证：体检器必须能抓住"赋值给未声明变量"（否则它是摆设）。"""
+    bad = """[Constants]
 global persist $known = 0
 
 [CommandListMC_Commit]
 $undefined_var = $known
 """
-        found = ini_lint.lint_text(bad)
-        self.assertTrue(any("undefined_var" in item for item in found), found)
+    found = ini_lint.lint_text(bad)
+    assert (any("undefined_var" in item for item in found)), found
 
-    def test_linter_allows_expressions_and_namespaced_targets(self) -> None:
-        """不许误报：右值表达式、跨命名空间左值都是合法的（初版误报了 25 处）。
+
+def test_linter_allows_expressions_and_namespaced_targets(env_controller_ini_lint) -> None:
+    """不许误报：右值表达式、跨命名空间左值都是合法的（初版误报了 25 处）。
 
         大小写**按原样**（`SomeMod` 不是笔误）—— ini 层变量名大小写敏感，3DMigoto 的
         `d3dx_user.ini` 里那些小写只是**持久化层**的写法，不能反推成"引用要写小写"。
         """
-        ok = """[Constants]
+    ok = """[Constants]
 global persist $mc_input = 0
 global persist $mc_last_wire = 0
 
@@ -86,4 +102,4 @@ $mc_last_wire = $mc_input
 [Present]
 $\\mods\\SomeMod\\0.ini\\coat = 0
 """
-        self.assertEqual(ini_lint.lint_text(ok), [])
+    assert (ini_lint.lint_text(ok) == [])

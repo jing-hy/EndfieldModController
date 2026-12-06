@@ -235,7 +235,3 @@ def test_reveal_rejects_non_windows(tmp_path, monkeypatch):
     monkeypatch.setattr(diagnostics.sys, "platform", "linux")
     ok, note = diagnostics._reveal_target(target, 0)
     assert ok is False and note
-
-
-if __name__ == "__main__":
-    pytest.main([__file__])

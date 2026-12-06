@@ -225,4 +225,3 @@ def test_manual_mods_are_never_marked_installed(api):
     })
     api._invalidate_mods()
     assert api.mod_store_installed_list() == []
-

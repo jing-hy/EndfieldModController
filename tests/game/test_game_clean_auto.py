@@ -269,7 +269,3 @@ def test_audit_lists_no_duplicates_for_same_path(env):
     report = game_clean.audit(config)
     relatives = [item["relative"] for item in report["findings"]]
     assert len(relatives) == len(set(relatives)), relatives
-
-
-if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(pytest.main([__file__, "-q"]))

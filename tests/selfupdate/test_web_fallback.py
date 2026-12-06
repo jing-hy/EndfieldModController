@@ -8,10 +8,10 @@
 这里逐条钉住"API 挂了也要能拿到"。
 """
 from __future__ import annotations
+import pytest
 
 import json
 import tempfile
-import unittest
 from pathlib import Path
 from unittest import mock
 
@@ -26,8 +26,9 @@ ATOM = """<?xml version="1.0" encoding="UTF-8"?>
 ASSETS = ('<a href="/o/r/releases/download/v0.4.92/Endfield-Poser-v0.4.92-win64.zip">x</a>')
 
 
-class WebFallbackTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_WebFallbackTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-fallback-")
         self.root = Path(self.tmp.name)
         self.config = AppConfig(
@@ -37,85 +38,91 @@ class WebFallbackTests(unittest.TestCase):
         )
         self.config._config_path = str(self.root / "config.json")
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self.tmp.cleanup()
 
-    # ---------------------------------------------------------------- ① 公告/预警
-    def test_alerts_falls_back_to_raw_web(self) -> None:
-        document = {"schema": 1, "alerts": [{"id": "from-web", "level": "critical"}]}
 
-        def fake_fetch(url, headers=None, timeout=None):
-            self.assertIn("/raw/main/alerts.json", url)
-            return url, json.dumps(document).encode("utf-8")
-
-        with mock.patch("endfieldmodcontroller.github.api_get",
-                        side_effect=RuntimeError("API 额度用尽")), \
-                mock.patch("endfieldmodcontroller.fastnet.fetch", side_effect=fake_fetch):
-            got = alerts.fetch_document()
-        self.assertEqual([a["id"] for a in alerts.normalize(got)], ["from-web"])
-
-    def test_alerts_reports_both_routes_when_both_fail(self) -> None:
-        with mock.patch("endfieldmodcontroller.github.api_get",
-                        side_effect=RuntimeError("API 额度用尽")), \
-                mock.patch("endfieldmodcontroller.fastnet.fetch",
-                           side_effect=RuntimeError("网页也不通")):
-            with self.assertRaises(RuntimeError) as ctx:
-                alerts.fetch_document()
-        message = str(ctx.exception)
-        self.assertIn("API 路线", message)
-        self.assertIn("网页路线", message)
-
-    # ---------------------------------------------------------------- ② releases_list
-    def test_releases_list_falls_back_to_atom(self) -> None:
-        def fake_fetch(url, headers=None, timeout=None):
-            if url.endswith("releases.atom"):
-                return url, ATOM.encode("utf-8")
-            return url, ASSETS.encode("utf-8")
-
-        with mock.patch.object(github, "api_get", side_effect=RuntimeError("API 额度用尽")), \
-                mock.patch("endfieldmodcontroller.fastnet.fetch", side_effect=fake_fetch):
-            release = github.releases_list("o/r", include_prerelease=True)
-        self.assertEqual(release["tag_name"], "v0.4.92")
-        self.assertEqual([a["name"] for a in release["assets"]],
-                         ["Endfield-Poser-v0.4.92-win64.zip"])
-        self.assertEqual(release["assets"][0]["browser_download_url"],
-                         "https://github.com/o/r/releases/download/v0.4.92/"
-                         "Endfield-Poser-v0.4.92-win64.zip")
-
-    def test_releases_list_raises_when_web_has_nothing(self) -> None:
-        with mock.patch.object(github, "api_get", side_effect=RuntimeError("API 额度用尽")), \
-                mock.patch("endfieldmodcontroller.fastnet.fetch",
-                           side_effect=RuntimeError("网页也不通")):
-            with self.assertRaises(RuntimeError):
-                github.releases_list("o/r")
-
-    # ---------------------------------------------------------------- ③ 自更新检查
-    def test_selfupdate_check_uses_web_release(self) -> None:
-        web_release = {
-            "tag_name": "v9.9.9", "name": "v9.9.9", "source": "web",
-            "assets": [{
-                "name": "EndfieldModController.exe", "size": 0, "digest": "",
-                "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/EndfieldModController.exe",
-            }],
-        }
-        with mock.patch("endfieldmodcontroller.github.releases_latest", return_value=web_release), \
-                mock.patch.object(selfupdate, "_fetch_json",
-                                  side_effect=RuntimeError("API 额度用尽")):
-            result = selfupdate.check_update(self.config, use_cache=False)
-        self.assertEqual(result["latest"], "9.9.9")
-        self.assertTrue(result["update_available"])          # 本机版本必然低于 9.9.9
-        self.assertTrue(result["download_url"].endswith("EndfieldModController.exe"))
-        self.assertFalse(result.get("error"))
-
-    def test_selfupdate_reports_error_when_both_fail(self) -> None:
-        with mock.patch("endfieldmodcontroller.github.releases_latest",
-                        side_effect=RuntimeError("网页不通")), \
-                mock.patch.object(selfupdate, "_fetch_json",
-                                  side_effect=RuntimeError("API 额度用尽")):
-            result = selfupdate.check_update(self.config, use_cache=False)
-        self.assertIn("error", result)
-        self.assertFalse(result["update_available"])
+@pytest.fixture()
+def env_web_fallback():
+    env = _Env_WebFallbackTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_alerts_falls_back_to_raw_web(env_web_fallback) -> None:
+    document = {"schema": 1, "alerts": [{"id": "from-web", "level": "critical"}]}
+
+    def fake_fetch(url, headers=None, timeout=None):
+        assert ("/raw/main/alerts.json" in url)
+        return url, json.dumps(document).encode("utf-8")
+
+    with mock.patch("endfieldmodcontroller.github.api_get",
+                    side_effect=RuntimeError("API 额度用尽")), \
+            mock.patch("endfieldmodcontroller.fastnet.fetch", side_effect=fake_fetch):
+        got = alerts.fetch_document()
+    assert ([a["id"] for a in alerts.normalize(got)] == ["from-web"])
+
+
+def test_alerts_reports_both_routes_when_both_fail(env_web_fallback) -> None:
+    with mock.patch("endfieldmodcontroller.github.api_get",
+                    side_effect=RuntimeError("API 额度用尽")), \
+            mock.patch("endfieldmodcontroller.fastnet.fetch",
+                       side_effect=RuntimeError("网页也不通")):
+        with pytest.raises(RuntimeError) as ctx:
+            alerts.fetch_document()
+    message = str(ctx.value)
+    assert ("API 路线" in message)
+    assert ("网页路线" in message)
+
+
+def test_releases_list_falls_back_to_atom(env_web_fallback) -> None:
+    def fake_fetch(url, headers=None, timeout=None):
+        if url.endswith("releases.atom"):
+            return url, ATOM.encode("utf-8")
+        return url, ASSETS.encode("utf-8")
+
+    with mock.patch.object(github, "api_get", side_effect=RuntimeError("API 额度用尽")), \
+            mock.patch("endfieldmodcontroller.fastnet.fetch", side_effect=fake_fetch):
+        release = github.releases_list("o/r", include_prerelease=True)
+    assert (release["tag_name"] == "v0.4.92")
+    assert ([a["name"] for a in release["assets"]] == ["Endfield-Poser-v0.4.92-win64.zip"])
+    assert (release["assets"][0]["browser_download_url"] == "https://github.com/o/r/releases/download/v0.4.92/"
+                                 "Endfield-Poser-v0.4.92-win64.zip")
+
+
+def test_releases_list_raises_when_web_has_nothing(env_web_fallback) -> None:
+    with mock.patch.object(github, "api_get", side_effect=RuntimeError("API 额度用尽")), \
+            mock.patch("endfieldmodcontroller.fastnet.fetch",
+                       side_effect=RuntimeError("网页也不通")):
+        with pytest.raises(RuntimeError):
+            github.releases_list("o/r")
+
+
+def test_selfupdate_check_uses_web_release(env_web_fallback) -> None:
+    web_release = {
+        "tag_name": "v9.9.9", "name": "v9.9.9", "source": "web",
+        "assets": [{
+            "name": "EndfieldModController.exe", "size": 0, "digest": "",
+            "browser_download_url": "https://github.com/o/r/releases/download/v9.9.9/EndfieldModController.exe",
+        }],
+    }
+    with mock.patch("endfieldmodcontroller.github.releases_latest", return_value=web_release), \
+            mock.patch.object(selfupdate, "_fetch_json",
+                              side_effect=RuntimeError("API 额度用尽")):
+        result = selfupdate.check_update(env_web_fallback.config, use_cache=False)
+    assert (result["latest"] == "9.9.9")
+    assert (result["update_available"])          # 本机版本必然低于 9.9.9
+    assert (result["download_url"].endswith("EndfieldModController.exe"))
+    assert (not result.get("error"))
+
+
+def test_selfupdate_reports_error_when_both_fail(env_web_fallback) -> None:
+    with mock.patch("endfieldmodcontroller.github.releases_latest",
+                    side_effect=RuntimeError("网页不通")), \
+            mock.patch.object(selfupdate, "_fetch_json",
+                              side_effect=RuntimeError("API 额度用尽")):
+        result = selfupdate.check_update(env_web_fallback.config, use_cache=False)
+    assert ("error" in result)
+    assert (not result["update_available"])

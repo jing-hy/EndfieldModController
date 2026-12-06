@@ -14,9 +14,9 @@
   3) 净化失败 ⇒ 明确报"没完成"和失败项，且**不关开关**（还原没做成就不该动用户选择）。
 """
 from __future__ import annotations
+import pytest
 
 import tempfile
-import unittest
 from pathlib import Path
 from unittest import mock
 
@@ -25,8 +25,9 @@ from endfieldmodcontroller.api import EndfieldModControllerApi
 from endfieldmodcontroller.config import AppConfig
 
 
-class RestoreVanillaSwitchTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_RestoreVanillaSwitchTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-restore-vanilla-")
         self.root = Path(self.tmp.name)
         self.config_path = self.root / "config.json"
@@ -49,57 +50,65 @@ class RestoreVanillaSwitchTests(unittest.TestCase):
         self.running_patcher.start()
         self.api = EndfieldModControllerApi(self.config_path)
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self.running_patcher.stop()
         self.tmp.cleanup()
 
     def _patch_backup(self, result: dict) -> mock.MagicMock:
         return mock.patch.object(game_clean, "backup_and_clean", return_value=result)
 
-    def test_clean_disables_all_injection_switches_and_persists(self) -> None:
-        payload = {"ok": True, "moved": [{"label": "d3dcompiler_47.dll"}],
-                   "backup_dir": str(self.root / "backup"), "message": "已备份并移走 1 项"}
-        with self._patch_backup(payload):
-            result = self.api.game_clean_backup_and_clean(True)
 
-        self.assertTrue(result["ok"])
-        for key in ("poser_injection", "secondary_motion_injection", "dlss5_addon_enabled",
-                    "firstperson_addon_enabled", "minimal_injection"):
-            self.assertFalse(bool(getattr(self.api.config, key)), key)
-        self.assertTrue(bool(self.api.config.reshade_disabled))
-        self.assertIn("poser_injection", result["switches_disabled"])
-        self.assertIn("下次启动不会再铺回来", result["message"])
-        # 必须真的落盘：重启后仍然关着
-        reloaded = AppConfig.load(self.config_path)
-        self.assertFalse(bool(reloaded.poser_injection))
-        self.assertTrue(bool(reloaded.reshade_disabled))
-
-    def test_clean_refuses_while_game_is_running(self) -> None:
-        self.running_patcher.stop()
-        self.running_patcher = mock.patch.object(
-            EndfieldModControllerApi, "game_running", return_value={"running": True}
-        )
-        self.running_patcher.start()
-        with self._patch_backup({"ok": True, "moved": []}) as patched:
-            result = self.api.game_clean_backup_and_clean(True)
-
-        self.assertFalse(result["ok"])
-        self.assertIn("正在运行", result["message"])
-        patched.assert_not_called()          # 一个文件都不许动
-        self.assertTrue(bool(self.api.config.poser_injection))   # 也不许偷偷关开关
-
-    def test_partial_failure_is_reported_and_keeps_switches(self) -> None:
-        payload = {"ok": False, "moved": [], "backup_dir": "",
-                   "errors": ["plugin/poser.dll: 另一个程序正在使用此文件"],
-                   "message": "已备份并移走 0 项"}
-        with self._patch_backup(payload):
-            result = self.api.game_clean_backup_and_clean(True)
-
-        self.assertFalse(result["ok"])
-        self.assertIn("没有完成", result["message"])
-        self.assertIn("poser.dll", result["message"])
-        self.assertTrue(bool(self.api.config.poser_injection))   # 还原没做成 ⇒ 不动用户开关
+@pytest.fixture()
+def env_restore_vanilla_switch():
+    env = _Env_RestoreVanillaSwitchTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_clean_disables_all_injection_switches_and_persists(env_restore_vanilla_switch) -> None:
+    payload = {"ok": True, "moved": [{"label": "d3dcompiler_47.dll"}],
+               "backup_dir": str(env_restore_vanilla_switch.root / "backup"), "message": "已备份并移走 1 项"}
+    with env_restore_vanilla_switch._patch_backup(payload):
+        result = env_restore_vanilla_switch.api.game_clean_backup_and_clean(True)
+
+    assert (result["ok"])
+    for key in ("poser_injection", "secondary_motion_injection", "dlss5_addon_enabled",
+                "firstperson_addon_enabled", "minimal_injection"):
+        assert (not bool(getattr(env_restore_vanilla_switch.api.config, key))), key
+    assert (bool(env_restore_vanilla_switch.api.config.reshade_disabled))
+    assert ("poser_injection" in result["switches_disabled"])
+    assert ("下次启动不会再铺回来" in result["message"])
+    # 必须真的落盘：重启后仍然关着
+    reloaded = AppConfig.load(env_restore_vanilla_switch.config_path)
+    assert (not bool(reloaded.poser_injection))
+    assert (bool(reloaded.reshade_disabled))
+
+
+def test_clean_refuses_while_game_is_running(env_restore_vanilla_switch) -> None:
+    env_restore_vanilla_switch.running_patcher.stop()
+    env_restore_vanilla_switch.running_patcher = mock.patch.object(
+        EndfieldModControllerApi, "game_running", return_value={"running": True}
+    )
+    env_restore_vanilla_switch.running_patcher.start()
+    with env_restore_vanilla_switch._patch_backup({"ok": True, "moved": []}) as patched:
+        result = env_restore_vanilla_switch.api.game_clean_backup_and_clean(True)
+
+    assert (not result["ok"])
+    assert ("正在运行" in result["message"])
+    patched.assert_not_called()          # 一个文件都不许动
+    assert (bool(env_restore_vanilla_switch.api.config.poser_injection))   # 也不许偷偷关开关
+
+
+def test_partial_failure_is_reported_and_keeps_switches(env_restore_vanilla_switch) -> None:
+    payload = {"ok": False, "moved": [], "backup_dir": "",
+               "errors": ["plugin/poser.dll: 另一个程序正在使用此文件"],
+               "message": "已备份并移走 0 项"}
+    with env_restore_vanilla_switch._patch_backup(payload):
+        result = env_restore_vanilla_switch.api.game_clean_backup_and_clean(True)
+
+    assert (not result["ok"])
+    assert ("没有完成" in result["message"])
+    assert ("poser.dll" in result["message"])
+    assert (bool(env_restore_vanilla_switch.api.config.poser_injection))   # 还原没做成 ⇒ 不动用户开关

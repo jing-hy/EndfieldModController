@@ -17,18 +17,19 @@
 ② 文件里**绝不出现 `\\r\\r\\n`**（那个组合就是膨胀的火种）。
 """
 from __future__ import annotations
+import pytest
 
 import shutil
 import tempfile
-import unittest
 from pathlib import Path
 
 from endfieldmodcontroller import launcher
 from endfieldmodcontroller.config import AppConfig
 
 
-class ReshadeIniStabilityTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_ReshadeIniStabilityTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self._tmp = tempfile.TemporaryDirectory(prefix="mc-ini-test-")
         root = Path(self._tmp.name)
         (root / "runtime" / "reshade").mkdir(parents=True)
@@ -39,49 +40,55 @@ class ReshadeIniStabilityTests(unittest.TestCase):
         # 源 ini（dlss5 那份，供 [STYLE]/[endfield-enhancer] 同步用）
         (self.cfg.dlss5_path / "ReShade.ini").write_text(
             "[ADDON]\nAddonPath=.\n\n[GENERAL]\nEffectSearchPaths=.\\x\n\n"
-            "[STYLE]\nFont=C:\\WINDOWS\\Fonts\\msyh.ttc\n\n"
-            "[endfield-enhancer]\nCameraEFMICompatibility=1\n",
+                    "[STYLE]\nFont=C:\\WINDOWS\\Fonts\\msyh.ttc\n\n"
+                    "[endfield-enhancer]\nCameraEFMICompatibility=1\n",
             encoding="utf-8",
         )
         self.ini = self.cfg.reshade_runtime_path / "ReShade.ini"
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self._tmp.cleanup()
 
     def _call(self) -> None:
         launcher.prepare_reshade_runtime(self.cfg, self.cfg.dlss5_path)
 
-    def test_repeated_calls_do_not_grow(self) -> None:
-        """⭐ 核心回归：反复调用 12 次，行数与字节数都必须稳定。"""
-        self.ini.write_text("[ADDON]\nAddonPath=old\n\n[GENERAL]\nEffectSearchPaths=old\n",
-                            encoding="utf-8", newline="")
-        self._call()
-        first_lines = len(self.ini.read_bytes().splitlines())
-        first_size = self.ini.stat().st_size
-        for _ in range(12):
-            self._call()
-        self.assertEqual(len(self.ini.read_bytes().splitlines()), first_lines,
-                         "ReShade.ini 的行数又变了（曾经会指数级翻倍到 3 GB）")
-        self.assertEqual(self.ini.stat().st_size, first_size, "ReShade.ini 的大小又变了")
 
-    def test_never_writes_double_cr(self) -> None:
-        """文件里绝不能出现 `\\r\\r\\n` —— 那个组合是膨胀的火种。"""
-        self.ini.write_bytes(b"[ADDON]\r\r\nAddonPath=old\r\r\n\r\r\n[GENERAL]\r\r\nEffectSearchPaths=old\r\r\n")
-        for _ in range(5):
-            self._call()
-            self.assertNotIn(b"\r\r\n", self.ini.read_bytes(),
-                             "写出的 ini 里出现了 \\r\\r\\n（会引发空行指数膨胀）")
-
-    def test_recovers_from_already_broken_ini(self) -> None:
-        """已经坏掉的（带 `\\r\\r\\n`）文件也要能收敛，而不是继续翻倍。"""
-        self.ini.write_bytes(b"[ADDON]\r\r\nAddonPath=old\r\r\n\r\r\n[GENERAL]\r\r\nEffectSearchPaths=old\r\r\n")
-        self._call()
-        n1 = len(self.ini.read_bytes().splitlines())
-        for _ in range(8):
-            self._call()
-        n2 = len(self.ini.read_bytes().splitlines())
-        self.assertEqual(n1, n2, f"坏文件没能收敛：{n1} → {n2}")
+@pytest.fixture()
+def env_reshade_ini_stability():
+    env = _Env_ReshadeIniStabilityTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_repeated_calls_do_not_grow(env_reshade_ini_stability) -> None:
+    """⭐ 核心回归：反复调用 12 次，行数与字节数都必须稳定。"""
+    env_reshade_ini_stability.ini.write_text("[ADDON]\nAddonPath=old\n\n[GENERAL]\nEffectSearchPaths=old\n",
+                        encoding="utf-8", newline="")
+    env_reshade_ini_stability._call()
+    first_lines = len(env_reshade_ini_stability.ini.read_bytes().splitlines())
+    first_size = env_reshade_ini_stability.ini.stat().st_size
+    for _ in range(12):
+        env_reshade_ini_stability._call()
+    assert (len(env_reshade_ini_stability.ini.read_bytes().splitlines()) == first_lines), "ReShade.ini 的行数又变了（曾经会指数级翻倍到 3 GB）"
+    assert (env_reshade_ini_stability.ini.stat().st_size == first_size), "ReShade.ini 的大小又变了"
+
+
+def test_never_writes_double_cr(env_reshade_ini_stability) -> None:
+    """文件里绝不能出现 `\\r\\r\\n` —— 那个组合是膨胀的火种。"""
+    env_reshade_ini_stability.ini.write_bytes(b"[ADDON]\r\r\nAddonPath=old\r\r\n\r\r\n[GENERAL]\r\r\nEffectSearchPaths=old\r\r\n")
+    for _ in range(5):
+        env_reshade_ini_stability._call()
+        assert (b"\r\r\n" not in env_reshade_ini_stability.ini.read_bytes()), "写出的 ini 里出现了 \\r\\r\\n（会引发空行指数膨胀）"
+
+
+def test_recovers_from_already_broken_ini(env_reshade_ini_stability) -> None:
+    """已经坏掉的（带 `\\r\\r\\n`）文件也要能收敛，而不是继续翻倍。"""
+    env_reshade_ini_stability.ini.write_bytes(b"[ADDON]\r\r\nAddonPath=old\r\r\n\r\r\n[GENERAL]\r\r\nEffectSearchPaths=old\r\r\n")
+    env_reshade_ini_stability._call()
+    n1 = len(env_reshade_ini_stability.ini.read_bytes().splitlines())
+    for _ in range(8):
+        env_reshade_ini_stability._call()
+    n2 = len(env_reshade_ini_stability.ini.read_bytes().splitlines())
+    assert (n1 == n2), f"坏文件没能收敛：{n1} → {n2}"

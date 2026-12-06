@@ -120,7 +120,3 @@ def test_pending_updates_dedup_within_seconds(tmp_path, monkeypatch):
     assert first["outdated"] == second["outdated"]
     assert len([m for m in logged if "版本表比对" in m]) == 1, (
         f"同一轮里同一条提示被写了两遍（用户看到的就是两个一样的动态）: {logged}")
-
-
-if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(pytest.main([__file__, "-q"]))

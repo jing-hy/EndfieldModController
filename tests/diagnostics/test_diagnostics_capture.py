@@ -456,8 +456,6 @@ def test_game_dir_inventory_flags_files_not_written_this_run(tmp_path: Path, mon
     assert "✔ 本次写过" in text2 and "本次运行写过 1 个" in text2
 
 
-if __name__ == "__main__":  # pragma: no cover
-    raise SystemExit(pytest.main([__file__, "-q"]))
 
 # ---------------------------------------------------------------------------
 # ⑥ 注入现场时间线：**退出那一刻的两张照片必须落下来**（2026-10-07 回归）

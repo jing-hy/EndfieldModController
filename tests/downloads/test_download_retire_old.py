@@ -10,11 +10,11 @@
 动作是移进 `runtime\backups\mod-trash`（**可找回**，不是删除）。
 """
 from __future__ import annotations
+import pytest
 
 import json
 import shutil
 import tempfile
-import unittest
 from pathlib import Path
 
 from endfieldmodcontroller import api as api_mod
@@ -24,8 +24,9 @@ SAME = "https://gamebanana.com/mods/690864"
 OTHER = "https://gamebanana.com/mods/999999"
 
 
-class RetireSameSourceTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_RetireSameSourceTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self._tmp = tempfile.TemporaryDirectory(prefix="mc-retire-")
         root = Path(self._tmp.name)
         (root / "library").mkdir(parents=True)
@@ -38,7 +39,9 @@ class RetireSameSourceTests(unittest.TestCase):
         self.root = root
         self.api = api_mod.EndfieldModControllerApi(str(root / "config.json"))
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self._tmp.cleanup()
 
     def _make(self, name: str, source: str, file_url: str = "") -> Path:
@@ -50,41 +53,48 @@ class RetireSameSourceTests(unittest.TestCase):
         (d / "mod.ini").write_text("[Constants]\n", encoding="utf-8")
         return d
 
-    def test_moves_only_same_source(self) -> None:
-        """⭐ 核心：同来源的旧版移走；不同来源、以及刚入库的自己，都不动。"""
-        self._make("old_same", SAME)
-        new_dir = self._make("new_same", SAME)
-        self._make("other", OTHER)
-        retired = self.api._retire_same_source(new_dir, source_url=SAME, file_url="")
-        self.assertEqual(retired, ["old_same"])
-        left = sorted(p.name for p in (self.root / "library").iterdir())
-        self.assertEqual(left, ["new_same", "other"])
-        # 移出 = 进 mod-trash（可找回），不是删除
-        self.assertTrue((self.root / "runtime" / "backups" / "mod-trash" / "old_same").is_dir())
 
-    def test_unknown_source_is_never_touched(self) -> None:
-        """没记来源的 Mod **绝不动**（不猜）。"""
-        self._make("unknown", "")
-        new_dir = self._make("new_same", SAME)
-        retired = self.api._retire_same_source(new_dir, source_url=SAME, file_url="")
-        self.assertEqual(retired, [])
-        self.assertTrue((self.root / "library" / "unknown").is_dir())
-
-    def test_matches_by_file_url_too(self) -> None:
-        """`文件网址` 一致也算同来源（香蕉网页面地址会变、直链更稳）。"""
-        self._make("old_by_file", "https://gamebanana.com/mods/111", "https://gamebanana.com/dl/1809776")
-        new_dir = self._make("new_by_file", SAME, "https://gamebanana.com/dl/1809776")
-        retired = self.api._retire_same_source(
-            new_dir, source_url=SAME, file_url="https://gamebanana.com/dl/1809776")
-        self.assertEqual(retired, ["old_by_file"])
-
-    def test_no_criteria_returns_empty(self) -> None:
-        """两个 URL 都空时直接返回空 —— 不能"没有判据就当全都一样"。"""
-        self._make("a", SAME)
-        new_dir = self._make("b", SAME)
-        self.assertEqual(self.api._retire_same_source(new_dir, source_url="", file_url=""), [])
-        self.assertTrue((self.root / "library" / "a").is_dir())
+@pytest.fixture()
+def env_retire_same_source():
+    env = _Env_RetireSameSourceTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_moves_only_same_source(env_retire_same_source) -> None:
+    """⭐ 核心：同来源的旧版移走；不同来源、以及刚入库的自己，都不动。"""
+    env_retire_same_source._make("old_same", SAME)
+    new_dir = env_retire_same_source._make("new_same", SAME)
+    env_retire_same_source._make("other", OTHER)
+    retired = env_retire_same_source.api._retire_same_source(new_dir, source_url=SAME, file_url="")
+    assert (retired == ["old_same"])
+    left = sorted(p.name for p in (env_retire_same_source.root / "library").iterdir())
+    assert (left == ["new_same", "other"])
+    # 移出 = 进 mod-trash（可找回），不是删除
+    assert ((env_retire_same_source.root / "runtime" / "backups" / "mod-trash" / "old_same").is_dir())
+
+
+def test_unknown_source_is_never_touched(env_retire_same_source) -> None:
+    """没记来源的 Mod **绝不动**（不猜）。"""
+    env_retire_same_source._make("unknown", "")
+    new_dir = env_retire_same_source._make("new_same", SAME)
+    retired = env_retire_same_source.api._retire_same_source(new_dir, source_url=SAME, file_url="")
+    assert (retired == [])
+    assert ((env_retire_same_source.root / "library" / "unknown").is_dir())
+
+
+def test_matches_by_file_url_too(env_retire_same_source) -> None:
+    """`文件网址` 一致也算同来源（香蕉网页面地址会变、直链更稳）。"""
+    env_retire_same_source._make("old_by_file", "https://gamebanana.com/mods/111", "https://gamebanana.com/dl/1809776")
+    new_dir = env_retire_same_source._make("new_by_file", SAME, "https://gamebanana.com/dl/1809776")
+    retired = env_retire_same_source.api._retire_same_source(
+        new_dir, source_url=SAME, file_url="https://gamebanana.com/dl/1809776")
+    assert (retired == ["old_by_file"])
+
+
+def test_no_criteria_returns_empty(env_retire_same_source) -> None:
+    """两个 URL 都空时直接返回空 —— 不能"没有判据就当全都一样"。"""
+    env_retire_same_source._make("a", SAME)
+    new_dir = env_retire_same_source._make("b", SAME)
+    assert (env_retire_same_source.api._retire_same_source(new_dir, source_url="", file_url="") == [])
+    assert ((env_retire_same_source.root / "library" / "a").is_dir())

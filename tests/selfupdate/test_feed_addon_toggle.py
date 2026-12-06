@@ -7,59 +7,14 @@ ReShade 一直加载着 feed，与 `renodx-dlss5` 抢同一条 NGX 链路 ⇒ �
 """
 
 from __future__ import annotations
+import pytest
 
-import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from endfieldmodcontroller import launcher
 from endfieldmodcontroller.config import AppConfig
 from endfieldmodcontroller.launch import addons as launch_addons
-
-
-class FeedAddonToggleTests(unittest.TestCase):
-    def setUp(self) -> None:
-        self.tmp = TemporaryDirectory()
-        self.base = Path(self.tmp.name) / "dlss5"
-        self.base.mkdir(parents=True)
-        self.disabled = self.base / launcher.ADDON_DISABLED_DIR
-        self.config = AppConfig(dlss5_dir=str(self.base))
-
-    def tearDown(self) -> None:
-        self.tmp.cleanup()
-
-    def _status(self) -> dict:
-        return launch_addons.feed_addon_status(self.config)
-
-    def test_disable_removes_the_duplicate_copy(self) -> None:
-        """两处各有一份时，停用必须**真的把根目录那份清掉**（而不是"无需停用"）。"""
-        (self.base / "dlss5-feed.addon64").write_bytes(b"x")
-        self.disabled.mkdir(parents=True, exist_ok=True)
-        (self.disabled / "dlss5-feed.addon64").write_bytes(b"x")
-        self.assertTrue(self._status()["on"], "前提：根目录那份在位 ⇒ 状态判据认为启用中")
-
-        result = launch_addons.set_feed_addon_enabled(self.config, False)
-
-        self.assertTrue(result["ok"], result)
-        self.assertIn("dlss5-feed.addon64", result.get("removed") or [])
-        self.assertFalse((self.base / "dlss5-feed.addon64").exists(), "根目录那份要被清掉")
-        self.assertTrue((self.disabled / "dlss5-feed.addon64").is_file(), "_disabled 那份留着，可还原")
-        self.assertFalse(self._status()["on"], "清完之后状态判据必须一致地说：已停用")
-
-    def test_disable_then_enable_round_trip(self) -> None:
-        """正常的一次搬运（只有一份）仍旧要能来回。"""
-        (self.base / "dlss5-feed.addon64").write_bytes(b"x")
-        off = launch_addons.set_feed_addon_enabled(self.config, False)
-        self.assertTrue(off["ok"] and off.get("moved"), off)
-        self.assertFalse((self.base / "dlss5-feed.addon64").exists())
-        on = launch_addons.set_feed_addon_enabled(self.config, True)
-        self.assertTrue(on["ok"] and on.get("moved"), on)
-        self.assertTrue((self.base / "dlss5-feed.addon64").is_file())
-        self.assertTrue(self._status()["on"])
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 # ---------------------------------------------------------------------------
@@ -117,3 +72,56 @@ def test_feed_restored_when_misdisabled_on_d3d11(monkeypatch, tmp_path):
     entry, calls = _feed_check(monkeypatch, tmp_path, present=True, enabled=False, render_api="d3d11")
     assert calls == [True], "d3d11 下被停用的 feeder 必须自动放回"
     assert entry is not None and "放回" in entry["message"]
+
+
+class _Env_FeedAddonToggleTests:
+    def __init__(self) -> None:
+        self._cleanups = []
+        self.tmp = TemporaryDirectory()
+        self.base = Path(self.tmp.name) / "dlss5"
+        self.base.mkdir(parents=True)
+        self.disabled = self.base / launcher.ADDON_DISABLED_DIR
+        self.config = AppConfig(dlss5_dir=str(self.base))
+
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
+        self.tmp.cleanup()
+
+    def _status(self) -> dict:
+        return launch_addons.feed_addon_status(self.config)
+
+
+@pytest.fixture()
+def env_feed_addon_toggle():
+    env = _Env_FeedAddonToggleTests()
+    yield env
+    env._teardown()
+
+
+def test_disable_removes_the_duplicate_copy(env_feed_addon_toggle) -> None:
+    """两处各有一份时，停用必须**真的把根目录那份清掉**（而不是"无需停用"）。"""
+    (env_feed_addon_toggle.base / "dlss5-feed.addon64").write_bytes(b"x")
+    env_feed_addon_toggle.disabled.mkdir(parents=True, exist_ok=True)
+    (env_feed_addon_toggle.disabled / "dlss5-feed.addon64").write_bytes(b"x")
+    assert (env_feed_addon_toggle._status()["on"]), "前提：根目录那份在位 ⇒ 状态判据认为启用中"
+
+    result = launch_addons.set_feed_addon_enabled(env_feed_addon_toggle.config, False)
+
+    assert (result["ok"]), result
+    assert ("dlss5-feed.addon64" in result.get("removed") or [])
+    assert (not (env_feed_addon_toggle.base / "dlss5-feed.addon64").exists()), "根目录那份要被清掉"
+    assert ((env_feed_addon_toggle.disabled / "dlss5-feed.addon64").is_file()), "_disabled 那份留着，可还原"
+    assert (not env_feed_addon_toggle._status()["on"]), "清完之后状态判据必须一致地说：已停用"
+
+
+def test_disable_then_enable_round_trip(env_feed_addon_toggle) -> None:
+    """正常的一次搬运（只有一份）仍旧要能来回。"""
+    (env_feed_addon_toggle.base / "dlss5-feed.addon64").write_bytes(b"x")
+    off = launch_addons.set_feed_addon_enabled(env_feed_addon_toggle.config, False)
+    assert (off["ok"] and off.get("moved")), off
+    assert (not (env_feed_addon_toggle.base / "dlss5-feed.addon64").exists())
+    on = launch_addons.set_feed_addon_enabled(env_feed_addon_toggle.config, True)
+    assert (on["ok"] and on.get("moved")), on
+    assert ((env_feed_addon_toggle.base / "dlss5-feed.addon64").is_file())
+    assert (env_feed_addon_toggle._status()["on"])

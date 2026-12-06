@@ -16,10 +16,10 @@
 ③「完整性检查」按钮要报得出来，而且**不许**因此拦死启动。
 """
 from __future__ import annotations
+import pytest
 
 import json
 import tempfile
-import unittest
 from pathlib import Path
 
 from endfieldmodcontroller import api as api_mod
@@ -41,8 +41,9 @@ TEXTURE_FILES = {
 }
 
 
-class Dlss5ShaderAssetTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_Dlss5ShaderAssetTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self._tmp = tempfile.TemporaryDirectory(prefix="mc-shader-assets-")
         root = Path(self._tmp.name)
         (root / "runtime").mkdir(parents=True, exist_ok=True)
@@ -66,10 +67,11 @@ class Dlss5ShaderAssetTests(unittest.TestCase):
         self.config = self.api.config
         self.shader_root = Path(self.config.dlss5_path) / "reshade-shaders"
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self._tmp.cleanup()
 
-    # ---------------------------------------------------------------- 工具
     def _repair(self):
         report = initialize.Report()
         initialize._check_dlss5_shaders(self.config, report, None)      # noqa: SLF001
@@ -82,88 +84,97 @@ class Dlss5ShaderAssetTests(unittest.TestCase):
     def _integrity_row(self) -> dict:
         report = integrity.check_integrity(self.config)
         rows = [c for c in report["checks"] if c["key"] == "dlss5_shader_assets"]
-        self.assertTrue(rows, "完整性检查里必须有 dlss5_shader_assets 这一项")
+        assert (rows), "完整性检查里必须有 dlss5_shader_assets 这一项"
         return rows[0]
 
-    # ---------------------------------------------------------------- 缺失
-    def test_seed_makes_everything_present(self):
-        self._seed()
-        for name in SHADER_FILES:
-            self.assertTrue((self.shader_root / "Shaders" / name).is_file(), name)
-        for name in TEXTURE_FILES:
-            self.assertTrue((self.shader_root / "Textures" / name).is_file(), name)
 
-    def test_missing_texture_is_restored(self):
-        """⭐ 用户现场：`AreaLUT.png` 缺失（目录里还有别的贴图）—— 必须补回来。"""
-        self._seed()
-        (self.shader_root / "Textures" / "AreaLUT.png").unlink()
-        _, row = self._repair()
-        self.assertTrue((self.shader_root / "Textures" / "AreaLUT.png").is_file())
-        self.assertTrue(row["ok"], row)
-
-    def test_missing_include_header_is_restored(self):
-        """ReShade 标准头缺失 ⇒ DLSS5_Feed.fx 编译失败（日志里那条）。"""
-        self._seed()
-        (self.shader_root / "Shaders" / "ReShade.fxh").unlink()
-        _, row = self._repair()
-        self.assertTrue((self.shader_root / "Shaders" / "ReShade.fxh").is_file())
-        self.assertTrue(row["ok"], row)
-
-    # ---------------------------------------------------------------- 内容不符
-    def test_texture_with_wrong_content_is_replaced_and_backed_up(self):
-        """★ **存在 ≠ 正确**：被截断/换过的贴图要备份后重铺。"""
-        self._seed()
-        bad = self.shader_root / "Textures" / "Stage.png"
-        bad.write_bytes(b"broken")
-        _, row = self._repair()
-        self.assertEqual(bad.stat().st_size, len(TEXTURE_FILES["Stage.png"]))
-        self.assertTrue(list(bad.parent.glob("Stage.png.mc.bak-*")), "重铺前必须留备份")
-        self.assertTrue(row["ok"], row)
-
-    def test_shader_with_wrong_size_is_replaced_and_backed_up(self):
-        """⭐ 本机现场：生效目录里的 `DLSS5_Feed.fx` 是 5,342 B 旧版，随包是 52,600 B。"""
-        self._seed()
-        fx = self.shader_root / "Shaders" / "DLSS5_Feed.fx"
-        fx.write_text("// old\n", encoding="utf-8")
-        _, row = self._repair()
-        # ⚠️ 比的是**基准文件的大小**，不是字符串长度：Windows 文本写入会把 `\n` 折成 `\r\n`，
-        #    用 `len(text.encode())` 当期望值会差出若干个字节（这里踩过一次）。
-        base = Path(self.config.base_dir) / "assets" / "dlss5" / "shaders" / "DLSS5_Feed.fx"
-        self.assertEqual(fx.stat().st_size, base.stat().st_size)
-        self.assertTrue(list(fx.parent.glob("DLSS5_Feed.fx.mc.bak-*")))
-        self.assertTrue(row["ok"], row)
-
-    # ---------------------------------------------------------------- 完整性检查
-    def test_integrity_reports_missing_asset(self):
-        self._seed()
-        (self.shader_root / "Textures" / "AreaLUT.png").unlink()
-        row = self._integrity_row()
-        self.assertFalse(row["ok"])
-        self.assertIn("AreaLUT.png", row["message"])
-        self.assertFalse(row["critical"], "缺贴图不该拦死启动")
-        report = integrity.check_integrity(self.config)
-        self.assertNotIn("dlss5_shader_assets", [item["key"] for item in report["failures"]])
-
-    def test_integrity_reports_mismatched_content(self):
-        self._seed()
-        (self.shader_root / "Shaders" / "ReShade.fxh").unlink()
-        row = self._integrity_row()
-        self.assertFalse(row["ok"])
-        self.assertIn("ReShade.fxh", row["message"])
-
-    def test_integrity_is_green_after_repair(self):
-        self._seed()
-        (self.shader_root / "Textures" / "Stage.png").unlink()
-        self._repair()
-        row = self._integrity_row()
-        self.assertTrue(row["ok"], row)
-
-    def test_switch_off_skips_the_check(self):
-        """DLSS5 关着 ⇒ 这项不该出现在完整性检查里（与其它 dlss5 项同一套规矩）。"""
-        self.config.dlss5_injection = False
-        report = integrity.check_integrity(self.config)
-        self.assertFalse([c for c in report["checks"] if c["key"] == "dlss5_shader_assets"])
+@pytest.fixture()
+def env_dlss5_shader_asset():
+    env = _Env_Dlss5ShaderAssetTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_seed_makes_everything_present(env_dlss5_shader_asset) -> None:
+    env_dlss5_shader_asset._seed()
+    for name in SHADER_FILES:
+        assert ((env_dlss5_shader_asset.shader_root / "Shaders" / name).is_file()), name
+    for name in TEXTURE_FILES:
+        assert ((env_dlss5_shader_asset.shader_root / "Textures" / name).is_file()), name
+
+
+def test_missing_texture_is_restored(env_dlss5_shader_asset) -> None:
+    """⭐ 用户现场：`AreaLUT.png` 缺失（目录里还有别的贴图）—— 必须补回来。"""
+    env_dlss5_shader_asset._seed()
+    (env_dlss5_shader_asset.shader_root / "Textures" / "AreaLUT.png").unlink()
+    _, row = env_dlss5_shader_asset._repair()
+    assert ((env_dlss5_shader_asset.shader_root / "Textures" / "AreaLUT.png").is_file())
+    assert (row["ok"]), row
+
+
+def test_missing_include_header_is_restored(env_dlss5_shader_asset) -> None:
+    """ReShade 标准头缺失 ⇒ DLSS5_Feed.fx 编译失败（日志里那条）。"""
+    env_dlss5_shader_asset._seed()
+    (env_dlss5_shader_asset.shader_root / "Shaders" / "ReShade.fxh").unlink()
+    _, row = env_dlss5_shader_asset._repair()
+    assert ((env_dlss5_shader_asset.shader_root / "Shaders" / "ReShade.fxh").is_file())
+    assert (row["ok"]), row
+
+
+def test_texture_with_wrong_content_is_replaced_and_backed_up(env_dlss5_shader_asset) -> None:
+    """★ **存在 ≠ 正确**：被截断/换过的贴图要备份后重铺。"""
+    env_dlss5_shader_asset._seed()
+    bad = env_dlss5_shader_asset.shader_root / "Textures" / "Stage.png"
+    bad.write_bytes(b"broken")
+    _, row = env_dlss5_shader_asset._repair()
+    assert (bad.stat().st_size == len(TEXTURE_FILES["Stage.png"]))
+    assert (list(bad.parent.glob("Stage.png.mc.bak-*"))), "重铺前必须留备份"
+    assert (row["ok"]), row
+
+
+def test_shader_with_wrong_size_is_replaced_and_backed_up(env_dlss5_shader_asset) -> None:
+    """⭐ 本机现场：生效目录里的 `DLSS5_Feed.fx` 是 5,342 B 旧版，随包是 52,600 B。"""
+    env_dlss5_shader_asset._seed()
+    fx = env_dlss5_shader_asset.shader_root / "Shaders" / "DLSS5_Feed.fx"
+    fx.write_text("// old\n", encoding="utf-8")
+    _, row = env_dlss5_shader_asset._repair()
+    # ⚠️ 比的是**基准文件的大小**，不是字符串长度：Windows 文本写入会把 `\n` 折成 `\r\n`，
+    #    用 `len(text.encode())` 当期望值会差出若干个字节（这里踩过一次）。
+    base = Path(env_dlss5_shader_asset.config.base_dir) / "assets" / "dlss5" / "shaders" / "DLSS5_Feed.fx"
+    assert (fx.stat().st_size == base.stat().st_size)
+    assert (list(fx.parent.glob("DLSS5_Feed.fx.mc.bak-*")))
+    assert (row["ok"]), row
+
+
+def test_integrity_reports_missing_asset(env_dlss5_shader_asset) -> None:
+    env_dlss5_shader_asset._seed()
+    (env_dlss5_shader_asset.shader_root / "Textures" / "AreaLUT.png").unlink()
+    row = env_dlss5_shader_asset._integrity_row()
+    assert (not row["ok"])
+    assert ("AreaLUT.png" in row["message"])
+    assert (not row["critical"]), "缺贴图不该拦死启动"
+    report = integrity.check_integrity(env_dlss5_shader_asset.config)
+    assert ("dlss5_shader_assets" not in [item["key"] for item in report["failures"]])
+
+
+def test_integrity_reports_mismatched_content(env_dlss5_shader_asset) -> None:
+    env_dlss5_shader_asset._seed()
+    (env_dlss5_shader_asset.shader_root / "Shaders" / "ReShade.fxh").unlink()
+    row = env_dlss5_shader_asset._integrity_row()
+    assert (not row["ok"])
+    assert ("ReShade.fxh" in row["message"])
+
+
+def test_integrity_is_green_after_repair(env_dlss5_shader_asset) -> None:
+    env_dlss5_shader_asset._seed()
+    (env_dlss5_shader_asset.shader_root / "Textures" / "Stage.png").unlink()
+    env_dlss5_shader_asset._repair()
+    row = env_dlss5_shader_asset._integrity_row()
+    assert (row["ok"]), row
+
+
+def test_switch_off_skips_the_check(env_dlss5_shader_asset) -> None:
+    """DLSS5 关着 ⇒ 这项不该出现在完整性检查里（与其它 dlss5 项同一套规矩）。"""
+    env_dlss5_shader_asset.config.dlss5_injection = False
+    report = integrity.check_integrity(env_dlss5_shader_asset.config)
+    assert (not [c for c in report["checks"] if c["key"] == "dlss5_shader_assets"])

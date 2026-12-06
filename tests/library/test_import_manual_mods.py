@@ -5,9 +5,9 @@
 库里没有就把它放到库里，然后显示开启」。
 """
 from __future__ import annotations
+import pytest
 
 import tempfile
-import unittest
 from pathlib import Path
 
 from endfieldmodcontroller import activation
@@ -24,8 +24,9 @@ def _write_mod(root: Path, rel: str, namespace: str) -> Path:
     return path
 
 
-class ImportManualModsTests(unittest.TestCase):
-    def setUp(self) -> None:
+class _Env_ImportManualModsTests:
+    def __init__(self) -> None:
+        self._cleanups = []
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-import-")
         self.root = Path(self.tmp.name)
         self.library = self.root / "library"
@@ -42,64 +43,75 @@ class ImportManualModsTests(unittest.TestCase):
         # （防止误写真实配置），而 import_manual_mods 需要把"已勾选"写回配置。
         self.cfg.save(self.root / "config.json")
 
-    def tearDown(self) -> None:
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
         self.tmp.cleanup()
 
-    def test_find_manual_mods_skips_controller_artifacts(self) -> None:
-        """控制器自己的产物不能被当成"用户手动放的 Mod"。"""
-        for name in ("MC_Controller", "MC_Probe.ini", "EndfieldModControllerManaged",
-                     "_endfieldmodcontroller_managed", "DISABLED", "MC_埃特拉_埃特拉变肥美"):
-            (self.staging / name).mkdir(exist_ok=True)
-        (self.staging / "手动放的Mod").mkdir()
-        found = [p.name for p in activation.find_manual_mods(self.staging)]
-        self.assertEqual(found, ["手动放的Mod"])
 
-    def test_import_not_in_library(self) -> None:
-        """库里没有 → 复制进库 + 标记选中 + 从 Mods 移除。"""
-        _write_mod(self.staging, "手动放的Mod", "ManualOne")
-        result = activation.import_manual_mods(self.cfg, None)
-
-        self.assertIn("手动放的Mod", result["imported"])
-        self.assertTrue((self.library / "手动放的Mod" / "mod.ini").is_file())
-        self.assertFalse((self.staging / "手动放的Mod").exists())   # 已移走，避免同角色成对
-        self.assertEqual(result["selected_added"], ["手动放的Mod"])
-        self.assertTrue(self.cfg.selected_mods)
-        self.assertTrue(result["ok"])
-
-    def test_import_already_in_library(self) -> None:
-        """库里已有（同名）→ 不重复复制，只标记选中。"""
-        _write_mod(self.library, "已有Mod", "Existing")
-        _write_mod(self.staging, "已有Mod", "Existing")
-        result = activation.import_manual_mods(self.cfg, None)
-
-        self.assertEqual(result["imported"], [])
-        self.assertEqual(result["matched"], ["已有Mod"])
-        self.assertEqual(result["selected_added"], ["已有Mod"])
-        self.assertFalse((self.staging / "已有Mod").exists())
-
-    def test_import_renamed_mod_matched_by_namespace(self) -> None:
-        """目录名不同但 namespace 相同 → 认作同一个 Mod，不重复入库。"""
-        _write_mod(self.library, "原名", "SameNamespace")
-        _write_mod(self.staging, "改过名的", "SameNamespace")
-        result = activation.import_manual_mods(self.cfg, None)
-
-        self.assertEqual(result["imported"], [])
-        self.assertEqual(result["matched"], ["原名"])
-        self.assertEqual(len(list(self.library.iterdir())), 1)   # 没有多出一份
-
-    def test_idempotent(self) -> None:
-        """重复调用不应重复入库或重复勾选。"""
-        _write_mod(self.staging, "一次性", "Once")
-        activation.import_manual_mods(self.cfg, None)
-        second = activation.import_manual_mods(self.cfg, None)
-        self.assertEqual(second["found"], 0)
-        self.assertEqual(second["selected_added"], [])
-
-    def test_no_manual_mods_is_noop(self) -> None:
-        result = activation.import_manual_mods(self.cfg, None)
-        self.assertEqual(result["found"], 0)
-        self.assertEqual(result["actions"], [])
+@pytest.fixture()
+def env_import_manual_mods():
+    env = _Env_ImportManualModsTests()
+    yield env
+    env._teardown()
 
 
-if __name__ == "__main__":
-    unittest.main()
+def test_find_manual_mods_skips_controller_artifacts(env_import_manual_mods) -> None:
+    """控制器自己的产物不能被当成"用户手动放的 Mod"。"""
+    for name in ("MC_Controller", "MC_Probe.ini", "EndfieldModControllerManaged",
+                 "_endfieldmodcontroller_managed", "DISABLED", "MC_埃特拉_埃特拉变肥美"):
+        (env_import_manual_mods.staging / name).mkdir(exist_ok=True)
+    (env_import_manual_mods.staging / "手动放的Mod").mkdir()
+    found = [p.name for p in activation.find_manual_mods(env_import_manual_mods.staging)]
+    assert (found == ["手动放的Mod"])
+
+
+def test_import_not_in_library(env_import_manual_mods) -> None:
+    """库里没有 → 复制进库 + 标记选中 + 从 Mods 移除。"""
+    _write_mod(env_import_manual_mods.staging, "手动放的Mod", "ManualOne")
+    result = activation.import_manual_mods(env_import_manual_mods.cfg, None)
+
+    assert ("手动放的Mod" in result["imported"])
+    assert ((env_import_manual_mods.library / "手动放的Mod" / "mod.ini").is_file())
+    assert (not (env_import_manual_mods.staging / "手动放的Mod").exists())   # 已移走，避免同角色成对
+    assert (result["selected_added"] == ["手动放的Mod"])
+    assert (env_import_manual_mods.cfg.selected_mods)
+    assert (result["ok"])
+
+
+def test_import_already_in_library(env_import_manual_mods) -> None:
+    """库里已有（同名）→ 不重复复制，只标记选中。"""
+    _write_mod(env_import_manual_mods.library, "已有Mod", "Existing")
+    _write_mod(env_import_manual_mods.staging, "已有Mod", "Existing")
+    result = activation.import_manual_mods(env_import_manual_mods.cfg, None)
+
+    assert (result["imported"] == [])
+    assert (result["matched"] == ["已有Mod"])
+    assert (result["selected_added"] == ["已有Mod"])
+    assert (not (env_import_manual_mods.staging / "已有Mod").exists())
+
+
+def test_import_renamed_mod_matched_by_namespace(env_import_manual_mods) -> None:
+    """目录名不同但 namespace 相同 → 认作同一个 Mod，不重复入库。"""
+    _write_mod(env_import_manual_mods.library, "原名", "SameNamespace")
+    _write_mod(env_import_manual_mods.staging, "改过名的", "SameNamespace")
+    result = activation.import_manual_mods(env_import_manual_mods.cfg, None)
+
+    assert (result["imported"] == [])
+    assert (result["matched"] == ["原名"])
+    assert (len(list(env_import_manual_mods.library.iterdir())) == 1)   # 没有多出一份
+
+
+def test_idempotent(env_import_manual_mods) -> None:
+    """重复调用不应重复入库或重复勾选。"""
+    _write_mod(env_import_manual_mods.staging, "一次性", "Once")
+    activation.import_manual_mods(env_import_manual_mods.cfg, None)
+    second = activation.import_manual_mods(env_import_manual_mods.cfg, None)
+    assert (second["found"] == 0)
+    assert (second["selected_added"] == [])
+
+
+def test_no_manual_mods_is_noop(env_import_manual_mods) -> None:
+    result = activation.import_manual_mods(env_import_manual_mods.cfg, None)
+    assert (result["found"] == 0)
+    assert (result["actions"] == [])

@@ -53,10 +53,10 @@ def test_broken_zip_import_reports_paths(tmp_path: Path) -> None:
     这走的是完整链路（`_import_archive_file`），不是在测 helper。
     """
     # 同目录（tests/library/）；pytest 的 prepend 模式已把该目录放进 sys.path。
-    from test_import_archive import ImportArchiveTests
+    # 环境类已随 unittest → pytest 的改造改成 `_Env_ImportArchiveTests`（不再有 TestCase 子类）。
+    from test_import_archive import _Env_ImportArchiveTests
 
-    case = ImportArchiveTests("test_zip_slip_is_rejected")   # 只为拿到 setUp 建好的环境
-    case.setUp()
+    env = _Env_ImportArchiveTests()
     try:
         src = tmp_path / "broken.zip"
         with zipfile.ZipFile(src, "w", zipfile.ZIP_STORED) as zf:
@@ -66,7 +66,7 @@ def test_broken_zip_import_reports_paths(tmp_path: Path) -> None:
         broken = tmp_path / "broken2.zip"
         broken.write_bytes(bytes(raw))
 
-        result = case.api._import_archive_file(broken, "broken2.zip")
+        result = env.api._import_archive_file(broken, "broken2.zip")
 
         assert result.get("ok") is False, result
         assert result.get("source_path"), "必须给出源文件地址"
@@ -79,4 +79,4 @@ def test_broken_zip_import_reports_paths(tmp_path: Path) -> None:
         assert str(source) in result["message"]
         assert result["target_dir"] in result["message"]
     finally:
-        case.tearDown()
+        env._teardown()

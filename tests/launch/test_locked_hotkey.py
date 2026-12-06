@@ -19,9 +19,9 @@
 这个测试会立刻报出来。
 """
 from __future__ import annotations
+import pytest
 
 import re
-import unittest
 from pathlib import Path
 
 from endfieldmodcontroller.core import LOCKED_MOD_HOTKEY, hotkey_for_mod
@@ -53,29 +53,40 @@ def _panel_protocol_keys() -> set[str]:
     return keys
 
 
-class LockedHotkeyTests(unittest.TestCase):
-    def test_locked_key_is_uniform(self) -> None:
-        """所有 Mod 绑**同一个**键（用户明确的设计意图）。"""
-        self.assertEqual({hotkey_for_mod(m) for m in ("陈千语", "壁纸", "洁尔佩塔", "")},
-                         {LOCKED_MOD_HOTKEY},
-                         "锁键应当对所有 Mod 一致 —— 它是'没人按的键'，不用于区分 Mod")
+class _Env_LockedHotkeyTests:
+    def __init__(self) -> None:
+        self._cleanups = []
+        pass
 
-    def test_locked_key_never_collides_with_panel_protocol(self) -> None:
-        """⭐ 核心回归：锁键不能是面板协议用到的任何键（否则一提交就全体切档）。"""
-        protocol = _panel_protocol_keys()
-        self.assertTrue(protocol, "没能从 addon 源码里解析出面板协议键（解析器该更新了）")
-        self.assertNotIn(LOCKED_MOD_HOTKEY, protocol,
-                         f"锁键 {LOCKED_MOD_HOTKEY} 与面板协议键 {sorted(protocol)} 撞了 —— "
-                         f"会让所有 Mod 一起响应面板操作")
-
-    def test_locked_key_is_an_unpressable_function_key(self) -> None:
-        """锁键应当是键盘上**按不到**的 F13..F24 之一。"""
-        m = re.fullmatch(r"VK_F(\d+)", LOCKED_MOD_HOTKEY)
-        self.assertIsNotNone(m, f"锁键应当形如 VK_Fnn，实际是 {LOCKED_MOD_HOTKEY}")
-        assert m is not None
-        self.assertTrue(13 <= int(m.group(1)) <= 24,
-                        "锁键应当在 F13..F24 里（标准键盘上没有这些键，游戏/IME 都不会占用）")
+    def _teardown(self) -> None:
+        for _callback in reversed(self._cleanups):
+            _callback()
+        pass
 
 
-if __name__ == "__main__":
-    unittest.main()
+@pytest.fixture()
+def env_locked_hotkey():
+    env = _Env_LockedHotkeyTests()
+    yield env
+    env._teardown()
+
+
+def test_locked_key_is_uniform(env_locked_hotkey) -> None:
+    """所有 Mod 绑**同一个**键（用户明确的设计意图）。"""
+    assert ({hotkey_for_mod(m) for m in ("陈千语", "壁纸", "洁尔佩塔", "")} == {LOCKED_MOD_HOTKEY}), "锁键应当对所有 Mod 一致 —— 它是'没人按的键'，不用于区分 Mod"
+
+
+def test_locked_key_never_collides_with_panel_protocol(env_locked_hotkey) -> None:
+    """⭐ 核心回归：锁键不能是面板协议用到的任何键（否则一提交就全体切档）。"""
+    protocol = _panel_protocol_keys()
+    assert (protocol), "没能从 addon 源码里解析出面板协议键（解析器该更新了）"
+    assert (LOCKED_MOD_HOTKEY not in protocol), (f"锁键 {LOCKED_MOD_HOTKEY} 与面板协议键 {sorted(protocol)} 撞了 —— "
+                                 f"会让所有 Mod 一起响应面板操作")
+
+
+def test_locked_key_is_an_unpressable_function_key(env_locked_hotkey) -> None:
+    """锁键应当是键盘上**按不到**的 F13..F24 之一。"""
+    m = re.fullmatch(r"VK_F(\d+)", LOCKED_MOD_HOTKEY)
+    assert (m is not None), f"锁键应当形如 VK_Fnn，实际是 {LOCKED_MOD_HOTKEY}"
+    assert m is not None
+    assert (13 <= int(m.group(1)) <= 24), "锁键应当在 F13..F24 里（标准键盘上没有这些键，游戏/IME 都不会占用）"
