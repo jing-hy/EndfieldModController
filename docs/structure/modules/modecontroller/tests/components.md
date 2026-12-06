@@ -11,9 +11,9 @@ description:
   en: >
       Builtin component manifest and install, bundled asset expansion and baselines, version tables, offline dependency bundles, PE deps, XXMI / RabbitFX update following.
       
-revision: e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d
-updated_at: "2026-12-06T12:22:17.548Z"
-fingerprint: 8ebed32dfe5ebb15e766b990cbb48d12a9a201ebbdb088f2b2511e0b0151a12a
+revision: b732a95e4805b350f868e1b6742c4ce84140917e
+updated_at: "2026-12-06T13:49:38.657Z"
+fingerprint: a25cc291a9a17d691ce859a27aaef0d6da7824b1d14b70ba114aa3a7c69c7f14
 source:
   - path: "tests/components/test_asset_expand_idempotent.py"
   - path: "tests/components/test_asset_fetch_fallback.py"

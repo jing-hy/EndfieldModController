@@ -32,7 +32,7 @@
 | 崩溃判定与证据 / `crashwatch.py` | 3461 → `crash/` 26 模块 + `usecases/crash/` 15 模块 + 门面 313 行 | 监视器 / 证据 / 判定分开，一个模块一件事；端口由领域声明、组合根注入 | `done` |
 | 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
 | Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
-| 多线下载器 / `fastnet.py` | 2256 | 探测 / 调度 / 分片分开（待盘） | `todo` |
+| 多线下载器 / `fastnet.py` | 2256 → `net/` 13 模块 + `usecases/net/` 11 模块 + `adapters/net_ports.py` + 门面 238 行 | 探测 / 调度 / 分片分开：线路选择与门禁进领域、HTTP 与分片原语进接口层，端口由领域声明 | `done` |
 | ReShade 部署与探测 / `reshade_integration.py` | 1987 | 检测 / 部署 / ini 分开（待盘） | `todo` |
 | 组件与资产 / `runtime_assets.py` | 1761 | 资产展开 / 基线 / 校验分开（待盘） | `todo` |
 | 配置与路径 / `config.py` | 1618 | 模型 / 路径推导 / 迁移 / 原子写分开（待盘） | `todo` |
@@ -128,6 +128,22 @@
 | 回归 | `python scripts/run_tests.py tests --serial` → **1861 passed, 49 subtests**；结构树 `validate` **0 error**（210 模块） |
 | 真机验证 | 2026-12-06 维护者用 `2.0.0-beta.2`（modtest 里的完整版 + Lite）实测一键启动：**没问题** |
 | 提交 | `dce82713` 重构（行为不变）+ `41b38ed4` 守护测试 + 结构树/文档 |
+
+### 多线下载器 / `fastnet.py`（2026-12-06）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_net_module_layout.py` 11 条绿：`net/` 不 import `usecases`/`adapters`/门面、包内无环；`usecases/net/` 只允许 import 纯数据 `net.constants` 与纯解析 `net.urls`（其余一律端口） |
+| ② 编排唯一 | 顺序只写在三处：`usecases/net/transfer.py`（轮哪条线路 + 慢直连回退）、`attempt.py`（一条线路上：探测 → 假包判死 → 已存在 → 续传/单连接/试用并发 → 统一校验落位）、`fetch.py`（小内容多线路回退）；`fastnet.py` 238 行只剩兼容面 + 8 个注入端口的 wrapper |
+| ③ 领域不摸 OS | `usecases/net/` 无 `os/subprocess/winreg/urllib`（守护 + grep 双证）；原先 `attempt`/`fetch` 里的 `urllib.error.URLError/HTTPError` 已下沉：`net/http.py:read_body` + `net.constants.HttpStatusError`（`URLError ⊂ OSError`，判据不变） |
+| ④ 端口由领域定 | `usecases/net/ports.py` 声明 6 个 Protocol（Http / Pacing / Transfers / Files / Lines / Environment，共 40 个方法）；`adapters/net_ports.py` 逐个薄转发到 `net/*`（零判断，AST 比对实现完整）；`fastnet.py` 的 `_build_ports()` 注入 |
+| ⑤ 边界有测试 | `test_net_module_layout.py` 11 条（文件↔分层表、单文件 ≤700 行、领域无 OS、依赖方向、接口包无环、端口实现完整、组合根注入、适配器无判断、门面 wrapper 注入、门面同对象与导出完整）；**反向验证 3/3**：注入 `import os`、注入 `from ...usecases import state`、删 `EnvironmentAdapter.host_of` 各变红一次（exit 4/4/1），还原后 3 次 `1 passed` |
+| 规模 | `fastnet.py` 2256 行 / 62 定义 → `net/` 13 模块（constants / env / files / http / lines_cache / locks / log / pacing / parallel / parts / sequential / urls + `__init__`）+ `usecases/net/` 11 模块（attempt / fetch / gate / lines / log / payload / ports / settle / state / transfer + `__init__`）+ `adapters/net_ports.py` 221 行 + 门面 238 行 |
+| 测试迁移 | 12 个测试文件、约 40 处打桩点改指新家（`net.http._open` / `net.http.probe` / `net.sequential._download_sequential` / `net.pacing._stall_window` / `net.lines_cache.load` / `net.env.get_proxy` / `usecases.net.lines._line_blocked` / `usecases.net.gate._parallel_gate` / `usecases.net.attempt.attempt_line`）；token 打桩改直写 `_TOKEN_CACHE`（与门面同一 list 对象）+ autouse 恢复；3 处 `inspect.getsource/signature` 改指 `usecases.net.transfer.download_file` / `usecases.net.attempt.attempt_line` |
+| 回归 | `python scripts/run_tests.py tests --serial` → **1822 passed**（串行）+ 前端 vitest **164 passed**；`pyflakes` 对 `net/`、`usecases/net/`、`adapters/net_ports.py`、`fastnet.py` 0 报错；结构树 `validate` **0 error**（231 模块 / 477 API / 701 依赖） |
+| 结构树 | 新增 `backend.components.fastnet-net`（13 个 source）/ `fastnet-usecases`（11 个 source）/ `fastnet-adapters`（deps → fastnet-net）；`backend.components.fastnet` 改写为门面（source 指向新门面 + deps 指向三者，apis 保持 download / probe / resolve_lines）；`scripts/sync_structure.py` 已整份同步（255 文件） |
+| 真机验证 | 【待补】建议下载一个 50 MB 以上文件 + 一次「直连慢 → 换镜像抢块」实测 |
+| 提交 | `3ed0c3a1`（拆包 + 分层 + 端口 + 测试迁移 + 结构守护）+ 结构树与本文档同批提交 |
 
 ## 看板（Issues 即看板）
 

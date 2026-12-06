@@ -164,13 +164,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T12:39:07.547Z",
+    "compiled_at": "2026-12-06T13:49:41.741Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 228,
-      "leaf_count": 209,
+      "module_count": 231,
+      "leaf_count": 212,
       "api_count": 477,
-      "dep_count": 697,
+      "dep_count": 701,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
       "layout_count": 18,
@@ -202,7 +202,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 227,
+        "descendant_count": 230,
         "own_api_count": 0,
         "inherited_api_count": 477,
         "dep_out": 0,
@@ -533,7 +533,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "updated_at": "2026-12-06T05:26:52.965Z",
       "fingerprint": "eb44ebc3f80fc0f50b1316dcd70a4c80e5261d8a4a4b32e9499b9d0f83760f9f",
       "aggregate": {
-        "descendant_count": 161,
+        "descendant_count": 164,
         "own_api_count": 0,
         "inherited_api_count": 400,
         "dep_out": 0,
@@ -4125,7 +4125,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         }
       ],
       "aggregate": {
-        "descendant_count": 12,
+        "descendant_count": 15,
         "own_api_count": 0,
         "inherited_api_count": 40,
         "dep_out": 16,
@@ -4589,29 +4589,19 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "en": "Multi-Line Downloader"
       },
       "description": {
-        "zh": "让大文件下载能扛住烂线路：探测候选镜像、记住哪条快哪条被封、退回慢线、从分片断点续传，并分块并行下载带速度估算。\n",
-        "en": "Make big downloads survive a bad line: probe candidate mirrors, remember which one was fast and which one was blocked, fall back to a slower line, resume from partial parts, and download in parallel chunks with a speed estimate.\n"
+        "zh": "多线下载器门面：调用方与测试按 fastnet.X 取用。顺序与判断在 usecases/net/（轮哪条线路、一条线路上怎么下、并发门禁），「怎么动手」在 net/（HTTP、分片、续传 sidecar、线路缓存、磁盘原语），端口由领域声明、adapters/net_ports.py 实现、本文件组合根注入。\n",
+        "en": "Facade for the multi-line downloader. Sequencing lives in usecases/net/, mechanics in net/, ports are declared by the domain; this module is the composition root.\n"
       },
       "source": [
         {
           "path": "endfieldmodcontroller/fastnet.py",
-          "line": 543,
-          "end_line": 573
-        },
-        {
-          "path": "endfieldmodcontroller/fastnet.py",
-          "line": 1533,
-          "end_line": 1593
-        },
-        {
-          "path": "endfieldmodcontroller/fastnet.py",
-          "line": 1684,
-          "end_line": 1703
+          "line": 1,
+          "end_line": 238
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.957Z",
-      "fingerprint": "c63cde136dd2cd94f7d36b907bb4e98fac91b7bfbe407dd9e1067b93ae244ae3",
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:28.874Z",
+      "fingerprint": "8dc7a1536e397ccf546d6ca9c58d14a8fed077fa63fc6d44de5870735dce2750",
       "apis": [
         {
           "protocol": "rpc",
@@ -4641,12 +4631,267 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "key": "rpc:resolve_lines"
         }
       ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.fastnet-usecases",
+          "label": {
+            "zh": "编排（顺序与判断）",
+            "en": "Use cases (order)"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.fastnet-adapters",
+          "label": {
+            "zh": "组合根注入端口",
+            "en": "Inject ports (root)"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.fastnet-net",
+          "label": {
+            "zh": "接口层原语",
+            "en": "Interface primitives"
+          },
+          "cross_tree": false
+        }
+      ],
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 3,
         "inherited_api_count": 0,
-        "dep_out": 0,
+        "dep_out": 3,
         "dep_in": 6
+      }
+    },
+    "modecontroller.backend.components.fastnet-adapters": {
+      "uid": "5e8c2b90",
+      "id": "modecontroller.backend.components.fastnet-adapters",
+      "parent": "modecontroller.backend.components",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "download"
+      ],
+      "name": {
+        "zh": "多线下载器的端口实现：把 ports.py 的每个方法薄转发到 net/*。",
+        "en": "Download Port Adapters"
+      },
+      "description": {
+        "zh": "把 usecases/net/ports.py 声明的六个端口（Http/Pacing/Transfers/Files/Lines/Environment）薄转发到 net/*，零判断。\n",
+        "en": "Thin forwarders for the six download ports to net/*; zero decisions.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/adapters/net_ports.py",
+          "line": 1,
+          "end_line": 221
+        }
+      ],
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.390Z",
+      "fingerprint": "47b031d918cf6b07268cfaafd35e9d4a2e8e251cc09bcc2eeceabc9d94c93335",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components.fastnet-net",
+          "label": {
+            "zh": "全部转发到接口层",
+            "en": "Forwards into net/*"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.components.fastnet-net": {
+      "uid": "7a1f3c02",
+      "id": "modecontroller.backend.components.fastnet-net",
+      "parent": "modecontroller.backend.components",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "download"
+      ],
+      "name": {
+        "zh": "多线下载器接口层（net/）",
+        "en": "Multi-Line Downloader Interface (net/)"
+      },
+      "description": {
+        "zh": "只负责「怎么动手」：打开连接与探测、分片读写、续传 sidecar、线路成绩缓存、磁盘与锁原语。判断一律不下放 —— 顺序在 usecases/net/。\n",
+        "en": "The how-to layer: opening/probing connections, chunked transfers, resume sidecars, line cache and disk/lock primitives. No decisions.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/net/__init__.py",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "endfieldmodcontroller/net/constants.py",
+          "line": 1,
+          "end_line": 295
+        },
+        {
+          "path": "endfieldmodcontroller/net/env.py",
+          "line": 1,
+          "end_line": 65
+        },
+        {
+          "path": "endfieldmodcontroller/net/files.py",
+          "line": 1,
+          "end_line": 82
+        },
+        {
+          "path": "endfieldmodcontroller/net/http.py",
+          "line": 1,
+          "end_line": 216
+        },
+        {
+          "path": "endfieldmodcontroller/net/lines_cache.py",
+          "line": 1,
+          "end_line": 92
+        },
+        {
+          "path": "endfieldmodcontroller/net/locks.py",
+          "line": 1,
+          "end_line": 25
+        },
+        {
+          "path": "endfieldmodcontroller/net/log.py",
+          "line": 1,
+          "end_line": 12
+        },
+        {
+          "path": "endfieldmodcontroller/net/pacing.py",
+          "line": 1,
+          "end_line": 89
+        },
+        {
+          "path": "endfieldmodcontroller/net/parallel.py",
+          "line": 1,
+          "end_line": 291
+        },
+        {
+          "path": "endfieldmodcontroller/net/parts.py",
+          "line": 1,
+          "end_line": 84
+        },
+        {
+          "path": "endfieldmodcontroller/net/sequential.py",
+          "line": 1,
+          "end_line": 135
+        },
+        {
+          "path": "endfieldmodcontroller/net/urls.py",
+          "line": 1,
+          "end_line": 24
+        }
+      ],
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:37.960Z",
+      "fingerprint": "65ff3f0322735e70411f90db9f67dc619e581c81dc10094715a26f58f429aa37",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.components.fastnet-usecases": {
+      "uid": "b3d9e451",
+      "id": "modecontroller.backend.components.fastnet-usecases",
+      "parent": "modecontroller.backend.components",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "download"
+      ],
+      "name": {
+        "zh": "多线下载器用例层（usecases/net/）",
+        "en": "Multi-Line Downloader Use Cases"
+      },
+      "description": {
+        "zh": "只负责「要不要做、做什么」：轮哪条线路（resolve_lines）、一条线路上怎么下（attempt）、并发门禁（gate）、假包判定（payload）、进程内状态。端口自己声明，组合根注入。\n",
+        "en": "The what-to-do layer: line ordering, per-line attempt sequence, parallel gating, payload validation and in-process state. Declares its own ports.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/net/__init__.py",
+          "line": 1,
+          "end_line": 6
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/attempt.py",
+          "line": 1,
+          "end_line": 367
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/fetch.py",
+          "line": 1,
+          "end_line": 67
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/gate.py",
+          "line": 1,
+          "end_line": 111
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/lines.py",
+          "line": 1,
+          "end_line": 192
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/log.py",
+          "line": 1,
+          "end_line": 14
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/payload.py",
+          "line": 1,
+          "end_line": 41
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/ports.py",
+          "line": 1,
+          "end_line": 152
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/settle.py",
+          "line": 1,
+          "end_line": 29
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/state.py",
+          "line": 1,
+          "end_line": 154
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/net/transfer.py",
+          "line": 1,
+          "end_line": 242
+        }
+      ],
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.180Z",
+      "fingerprint": "c716143b7300cc1584c2cf1921d414759efff9345ae58cb4f6ca56628acbae27",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 1
       }
     },
     "modecontroller.backend.components.github": {
@@ -17568,9 +17813,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "docs/dev/测试分组.md"
         }
       ],
-      "revision": "e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d",
-      "updated_at": "2026-12-06T12:22:17.523Z",
-      "fingerprint": "da356eafbbd52239784ab02d4dcd53fe657758546a5a071f41f98f23558b74a1",
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.655Z",
+      "fingerprint": "ba7fb441930e5920c38437ec3b0af7d2518dc9a60ae00fb4c095d44d67a1f4c6",
       "deps": [
         {
           "kind": "reference",
@@ -17737,8 +17982,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/architecture/test_undefined_names.py"
         }
       ],
-      "revision": "6962bb2b8c920d57ca50f6b2619d879262bef908",
-      "updated_at": "2026-12-06T12:28:42.091Z",
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.667Z",
       "fingerprint": "2849e9e7a88f30d2eeb7cfb9b9eaee2c199521c0c5f030e1d8768bd6c9e162f8",
       "deps": [
         {
@@ -17844,9 +18089,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/components/test_xxmi_update_follows_user.py"
         }
       ],
-      "revision": "e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d",
-      "updated_at": "2026-12-06T12:22:17.548Z",
-      "fingerprint": "8ebed32dfe5ebb15e766b990cbb48d12a9a201ebbdb088f2b2511e0b0151a12a",
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.657Z",
+      "fingerprint": "a25cc291a9a17d691ce859a27aaef0d6da7824b1d14b70ba114aa3a7c69c7f14",
       "deps": [
         {
           "kind": "reference",
@@ -18188,9 +18433,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/downloads/test_slow_line_parallel.py"
         }
       ],
-      "revision": "e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d",
-      "updated_at": "2026-12-06T12:22:17.552Z",
-      "fingerprint": "f17506ae5dd5abe8d506e4453951d5f12918ac216ffa84683935203fb0973d40",
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.660Z",
+      "fingerprint": "95ea93931de5f1fbc8e509dfa6c28d37cb4fae7f285885a5dbb25a6616ebbf4f",
       "deps": [
         {
           "kind": "reference",
@@ -18944,9 +19189,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/reshade-dlss/test_streamline_upgrade.py"
         }
       ],
-      "revision": "e0e2ea9f053060a1e6b6afc773b43a9dc1812e3d",
-      "updated_at": "2026-12-06T12:22:17.559Z",
-      "fingerprint": "81384fd6b5f474ab11087041af16274c2a8616a91ad68c360a25db11f817e66e",
+      "revision": "b732a95e4805b350f868e1b6742c4ce84140917e",
+      "updated_at": "2026-12-06T13:49:38.664Z",
+      "fingerprint": "af9dc2dd7e4129105a88e01fad457c73b8784958aad1f027ba20c6bf8176f929",
       "deps": [
         {
           "kind": "reference",
@@ -23675,6 +23920,46 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "读清单",
         "en": "Reads the manifest"
+      }
+    },
+    {
+      "from": "modecontroller.backend.components.fastnet",
+      "to": "modecontroller.backend.components.fastnet-adapters",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "组合根注入端口",
+        "en": "Inject ports (root)"
+      }
+    },
+    {
+      "from": "modecontroller.backend.components.fastnet",
+      "to": "modecontroller.backend.components.fastnet-net",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "接口层原语",
+        "en": "Interface primitives"
+      }
+    },
+    {
+      "from": "modecontroller.backend.components.fastnet",
+      "to": "modecontroller.backend.components.fastnet-usecases",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "编排（顺序与判断）",
+        "en": "Use cases (order)"
+      }
+    },
+    {
+      "from": "modecontroller.backend.components.fastnet-adapters",
+      "to": "modecontroller.backend.components.fastnet-net",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "全部转发到接口层",
+        "en": "Forwards into net/*"
       }
     },
     {
