@@ -1,51 +1,92 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-# v2 重构进度
+# v2 重构清单（按对象排）
 
-> 真源：**本文件** + GitHub issues（label `refactor`）。开工前读一次，收工更新一次。
-> 基线：改动只进 `v2`；`main` 冻结在 `6877f37`。判据与流程见 skill `emc-refactor`。
+> 一行 = **一个要重构的对象**（模块 / 文档 / 页面），不是任务。真源：本文件 + GitHub 看板（label `refactor`）。
+> 基线：改动只进 `v2`，`main` 冻结在 `6877f37`。流程见 skill `emc-refactor`。
 
-## 怎样算「一个模块重构完成」（四条同时成立）
-
-1. 结构树里它的 `source` 指向**独立文件**（不再是某个大文件里的行号区间）；
-2. 有**守护测试**（行数上限 / 无环 / 分层方向 / 门面导出完整性）；
-3. **门面导出快照测试绿**（外部调用方零改动）；
-4. `git log -- <新路径>` 里有对应的 `refactor:` 提交。
-
-## 状态枚举
+## 状态与判据
 
 | 状态 | 含义 |
 | --- | --- |
+| `done` | 四条判据全过（见下），且填了证据 |
+| `doing` | 在改（同一时间只允许一个） |
 | `todo` | 没动 |
-| `doing` | 在改（**同一时间只允许一个**） |
-| `done` | 四条判据全过 |
-| `dropped` | 决定不做（必须写原因） |
+| `不拆` | 决定不动，写了原因 |
 
-## 任务表
+**四条判据**（缺一不可）：① 结构树 `source` 指向独立文件；② 有守护测试（行数上限 / 无环 / 分层 / 导出完整）；
+③ 门面导出快照绿（调用方零改动）；④ 有 `refactor:` 提交。
 
-| # | 主题 | 范围 | 状态 | 证据 |
-| --- | --- | --- | --- | --- |
-| 1 | launch 拆包 | `launcher.py` 4553 行 → `launch/` 15 模块 + 267 行门面 | `done` | 结构树 18 子模块 / 49 边无环 / `test_launch_module_layout` |
-| 2 | api 拆包 | `api.py` 7861 行 → `api/` 包 + 16 mixin | `done` | 公开方法 246 个一致 / 结构树 16 子模块 |
-| 3 | 环境解耦 | 6 个纯函数 + 薄壳（ini 文本、环境、判定） | `done` | `test_launch_pure_helpers` 11 条 |
-| 4 | 死代码清理 | 445 行无调用方（migoto loader 等） | `done` | 全库 grep 无引用 |
-| 5 | 发布链路封停 | `RELEASE_DISABLED` 闸；`push.py` 默认推当前基线 | `done` | 三入口退出码 1；`--dry-run` 显示 v2 |
-| 6 | 文档体系 | AGENTS 72 行 / CONTRIBUTING 107 行 / skills 三个 | `done` | 行数 + 路由表 |
-| 7 | **B 档：编排唯一化** | 一个 `orchestrator` 按顺序调 reshade / xxmi / sbm / dlss5 / poser / game-clean 领域步骤，收掉 `launch()` / `initialize.ensure_all()` / `integrity` 三份编排 | `todo` | issue #18 |
-| 8 | **C 档：接口层** | `adapters/`（文件 / 进程 / 注册表 / 子进程），领域模块只调接口 | `todo` | issue #19 |
-| 9 | 其余巨型文件 | `initialize.py` 3270 / `diagnostics.py` 3690 / `crashwatch.py` 3461 / `core.py` 2860 | `todo` | issue #20 |
-| 10 | 合回 main | `ff-only` 合并 → 删 v2 → 恢复 `push.py` 默认 → 删闸 | `todo` | issue #21 |
+## 一、后端模块（阈值：单文件 > 700 行才拆）
 
-## 看板（GitHub Issues）
+| 对象 | 现状 | 目标形态 | 状态 |
+| --- | --- | --- | --- |
+| `launch/` | 15 模块 / 3846 行 + 门面 267 | 已拆：sequence 编排 → 领域 → 原语 | `done` |
+| `api/` | 包 18 文件 / 7486 行（16 mixin） | 已拆：`__init__` 组合 mixin | `done` |
+| `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `todo` |
+| `crashwatch.py` | 3461 | 监视器 / 证据 / 判定分开（待盘） | `todo` |
+| `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
+| `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
+| `fastnet.py` | 2256 | 探测 / 调度 / 分片分开（待盘） | `todo` |
+| `reshade_integration.py` | 1987 | 检测 / 部署 / ini 分开（待盘） | `todo` |
+| `runtime_assets.py` | 1761 | 资产展开 / 基线 / 校验分开（待盘） | `todo` |
+| `config.py` | 1618 | 模型 / 路径推导 / 迁移 / 原子写分开（待盘） | `todo` |
+| `modstore.py` | 1356 | 目录 / 搜索 / 详情分开（待盘） | `todo` |
+| `game_clean.py` | 1297 | 审计 / 净化 / 还原分开（待盘） | `todo` |
+| `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（待盘） | `todo` |
+| `game_original.py` | 1097 | 基线 / 校验 / 修复分开（待盘） | `todo` |
+| `activation.py` | 1052 | 解析 / 规划 / staging 分开（待盘） | `todo` |
+| `secondary_motion.py` | 991 | 状态 / 注入 / 数据同步分开（待盘） | `todo` |
+| `app.py` | 930 | 窗口 / 绑定 / 事件分开（待盘） | `todo` |
+| `overlay_host.py` | 923 | 窗口 / 定位 / 输入分开（待盘） | `todo` |
+| `efmi_jiggle.py` | 885 | 库收编 / 开关 / 校验分开（待盘） | `todo` |
+| `selfupdate.py` | 833 | 查询 / 下载 / 替换分开（待盘） | `todo` |
+| `updates.py` | 771 | 版本比对 / 组件更新分开（待盘） | `todo` |
+| `dependencies.py` | 768 | 清单 / 下载 / 解压分开（待盘） | `todo` |
+| `dlss5_fetcher.py` | 730 | 资产 / 版本 / 落位分开（待盘） | `todo` |
+| `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
+| `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
+| 其余 ≤600 行（filewatch 532 / hot_reload 492 / alerts 479 / …） | — | 单一职责，暂不拆 | `不拆` |
 
-- 全部重构项：`label:refactor`；三列用 label 表示：`status:todo` / `status:doing` / `status:done`。
-- 过滤地址：`https://github.com/jing-hy/EndfieldModController/issues?q=label%3Arefactor`
-- 起步 #18 B 档编排唯一化 · #19 C 档接口层 · #20 其余巨型文件 · #21 合回 main。
-- 本机 token 只有 `repo` scope，建不了 Projects v2 板；要真正的拖拽看板，在网页 Projects 里建一个
-  （New project → Board），把这 4 个 issue 拖进去即可 —— 状态仍以 label 为准，两边保持一致。
+## 二、前端页面（阈值：单文件 > 800 行才拆）
+
+| 对象 | 现状 | 目标形态 | 状态 |
+| --- | --- | --- | --- |
+| `SettingsPage.vue` | 1428 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试） | `todo` |
+| `StorePage.vue` | 1033 | 分类栏 / 卡片网格 / 工具条分开 | `todo` |
+| `LaunchPage.vue` | 911 | 启动按钮 / 开关区 / 日志区分开 | `todo` |
+| `App.vue` | 881 | 布局 / 页签 / 宿主分开 | `todo` |
+| `ModLibraryPage.vue` | 856 | 分区 / 卡片 / 选择逻辑分开 | `todo` |
+| 其余 ≤800 行（DepsPage 689 / DownloadsPage 524 / …） | — | 暂不拆 | `不拆` |
+
+## 三、文档
+
+| 对象 | 规模 | 目标形态 | 状态 |
+| --- | --- | --- | --- |
+| `AGENTS.md` | 73 | 只留原则 + 路由，逗号 | `done` |
+| `CLAUDE.md` | 26 | 入口 + skill 表 | `done` |
+| `CONTRIBUTING.md` | 106 | 只留要求与判据，无代码块 | `done` |
+| `.agents/skills/`（4 个） | 31 / 51 / 57 / 64 | 一个任务一张卡，极短 | `done` |
+| `docs/dev/架构.md` | 61 | 与拆包后的模块对上 | `done` |
+| `TESTING.md` | 304 | 按功能分节、清过期条目 | `todo` |
+| `docs/README.detailed.md` | 516 | 与 README 去重、对齐现状 | `todo` |
+| `README.md` | 94 | 只留入口与下载，暂不动 | `不拆` |
+
+## 四、跨模块改造（不属于单个文件，挂在 issue 上）
+
+| 主题 | 状态 | 看板 |
+| --- | --- | --- |
+| B 档：编排唯一化（orchestrator + 领域步骤，收掉三份编排） | `todo` | #18 |
+| C 档：接口层 adapters（领域模块只调接口） | `todo` | #19 |
+| 合回 main + 清理临时设施 | `todo` | #21 |
+
+## 看板
+
+- 全部对象：`label:refactor`；三列用 label：`status:todo` / `status:doing` / `status:done`。
+- 过滤：`https://github.com/jing-hy/EndfieldModController/issues?q=label%3Arefactor`
+- 本机 token 目前只有 `repo` scope，建不了 Projects v2 板；换到带 `project` scope 的 token 后可以建。
 
 ## 维护规则
 
-- 只改**状态**与**证据**两列；证据必须能复现（测试名 / 行数 / commit）。
-- 开工把一行从 `todo` 改 `doing`，同时把对应 issue 的 label 换成 `status/doing`；收工再反过来。
-- 填不出证据就不许写 `done`（宁可留 `doing`）。
-- v2 合回 main 后，本文件归档为「做了什么」，不要删。
+- 开工：把一行改 `doing`，对应 issue 换 `status:doing`；收工反过来。**同一时间只允许一个 doing。**
+- 只改**状态**与**证据**；填不出证据不许写 `done`（宁可留 `doing`）。
+- 新增对象（新文件长大到阈值、新文档）就加一行；删除文件就删行。
