@@ -11,13 +11,16 @@ description:
   en: >
       The single source of truth for the Universal/Lite editions: Lite disables the whole ReShade chain at runtime (no downloads, no injection, no writes, forced game-dir cleaning) and routes every master-switch check through one helper; both editions share a data root, so ReShade config stays read-only in Lite.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.120Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.874Z"
 fingerprint: dd591fefc72f435264c087efcfccc98596e219fdaadd21d69236b31d9c465bb3
 source:
   - path: "endfieldmodcontroller/edition.py"
-    line: 89
-    end_line: 264
+    line: 48
+    end_line: 57
+  - path: "endfieldmodcontroller/edition.py"
+    line: 74
+    end_line: 82
 apis:
   - protocol: rpc
     path: "edition.current"

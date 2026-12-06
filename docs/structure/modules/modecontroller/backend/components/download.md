@@ -11,19 +11,19 @@ description:
   en: >
       Fetch archives: HTTP with retry and legacy fallback, a stable download cache so a slow connection never re-downloads the same file, GameBanana's latest-file lookup, and extraction via 7-Zip or the bundled Windows bsdtar depending on what the machine has.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.117Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.872Z"
 fingerprint: 3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b
 source:
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 125
-    end_line: 492
+    line: 226
+    end_line: 276
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 224
-    end_line: 705
+    line: 433
+    end_line: 445
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 504
-    end_line: 838
+    line: 491
+    end_line: 524
 apis:
   - protocol: rpc
     path: "_download"
@@ -56,4 +56,7 @@ deps:
   - kind: call
     to: modecontroller.backend.components.manifest
     label: {zh: "读清单", en: "Reads the manifest"}
+  - kind: call
+    to: modecontroller.backend.components.fastnet
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

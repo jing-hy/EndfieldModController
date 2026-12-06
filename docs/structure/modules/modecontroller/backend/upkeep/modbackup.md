@@ -11,16 +11,22 @@ description:
   en: >
       Mirror the mod library into a backup folder: decide what still needs backing up, zip each mod, keep an index, and refuse to point the backup at the library itself (overlap guard).
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.168Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.900Z"
 fingerprint: 1f1047fece7d9e31fbd9488032a3cb31fde66687185b73dc82760f1f8728b46d
 source:
   - path: "endfieldmodcontroller/modbackup.py"
-    line: 44
-    end_line: 134
+    line: 178
+    end_line: 233
   - path: "endfieldmodcontroller/modbackup.py"
-    line: 132
-    end_line: 400
+    line: 236
+    end_line: 262
+  - path: "endfieldmodcontroller/modbackup.py"
+    line: 265
+    end_line: 304
+  - path: "endfieldmodcontroller/modbackup.py"
+    line: 307
+    end_line: 341
 apis:
   - protocol: rpc
     path: "modbackup.backup_mod"
@@ -58,4 +64,11 @@ apis:
       en: >
           Point the backup repo elsewhere — refusing any location that overlaps the mod library.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.data-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

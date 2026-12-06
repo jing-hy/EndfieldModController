@@ -11,13 +11,28 @@ description:
   en: >
       The memory that keeps the program from nagging: which mod combinations crashed before, which ones later proved they run fine (so the warning is withdrawn), and which conflicts were disproved by a successful run — plus the current staged mod list and the pre-launch risk payload.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.152Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.893Z"
 fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 1181
-    end_line: 5290
+    line: 1165
+    end_line: 1173
+  - path: "endfieldmodcontroller/crashwatch.py"
+    line: 1198
+    end_line: 1228
+  - path: "endfieldmodcontroller/crashwatch.py"
+    line: 1260
+    end_line: 1270
+  - path: "endfieldmodcontroller/crashwatch.py"
+    line: 1397
+    end_line: 1432
+  - path: "endfieldmodcontroller/crashwatch.py"
+    line: 1485
+    end_line: 1497
+  - path: "endfieldmodcontroller/crashwatch.py"
+    line: 1642
+    end_line: 1696
 apis:
   - protocol: rpc
     path: "crashwatch.remember_crash"
@@ -77,4 +92,7 @@ deps:
   - kind: call
     to: modecontroller.backend.observe.classify
     label: {zh: "用崩溃判定", en: "Uses verdict"}
+  - kind: call
+    to: modecontroller.backend.observe.conflict-state
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

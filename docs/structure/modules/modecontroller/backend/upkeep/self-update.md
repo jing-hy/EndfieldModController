@@ -11,13 +11,22 @@ description:
   en: >
       Self-update: check the release, download, and swap the exe via a VBS script after exit (rollback on failure). The update channel decides the source: stable follows releases/latest and never sees test builds; preview takes the newest pre-release (beta) and falls back to stable.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.176Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.901Z"
 fingerprint: 3bd0958b833c06dbe5c50e844d34b4fc19c469dc61a3d70465891f01440256c5
 source:
   - path: "endfieldmodcontroller/selfupdate.py"
-    line: 1
-    end_line: 833
+    line: 177
+    end_line: 303
+  - path: "endfieldmodcontroller/selfupdate.py"
+    line: 322
+    end_line: 390
+  - path: "endfieldmodcontroller/selfupdate.py"
+    line: 582
+    end_line: 686
+  - path: "endfieldmodcontroller/selfupdate.py"
+    line: 765
+    end_line: 796
 apis:
   - protocol: rpc
     path: "selfupdate.check_update"
@@ -59,4 +68,10 @@ deps:
   - kind: call
     to: modecontroller.backend.components.github
     label: {zh: "用 GitHub 访问", en: "Uses GitHub access"}
+  - kind: reference
+    to: modecontroller.backend.config.version
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.components.fastnet
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

@@ -11,16 +11,28 @@ description:
   en: >
       The anti-cheat / injection safety surface: enter and leave the elevated-anti-cheat safe mode, switch the d3d12 proxy mode on and off, audit / clean / restore what third-party files sit in the game folder, and report multi-instance status.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.109Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.867Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 4836
-    end_line: 15908
+    line: 3392
+    end_line: 3398
   - path: "endfieldmodcontroller/api.py"
-    line: 11438
-    end_line: 20241
+    line: 3400
+    end_line: 3406
+  - path: "endfieldmodcontroller/api.py"
+    line: 7091
+    end_line: 7097
+  - path: "endfieldmodcontroller/api.py"
+    line: 7120
+    end_line: 7141
+  - path: "endfieldmodcontroller/api.py"
+    line: 7674
+    end_line: 7685
+  - path: "endfieldmodcontroller/api.py"
+    line: 7738
+    end_line: 7752
 apis:
   - protocol: rpc
     path: "enable_anti_cheat_safe_mode"
@@ -80,4 +92,13 @@ deps:
   - kind: call
     to: modecontroller.backend.game
     label: {zh: "操作游戏目录", en: "Touches game folder"}
+  - kind: call
+    to: modecontroller.backend.launch.guard
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.injection-audit
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.clean-audit
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

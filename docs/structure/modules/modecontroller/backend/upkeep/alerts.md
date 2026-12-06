@@ -11,19 +11,25 @@ description:
   en: >
       The remote announcement channel: decode the contents response, normalise entries, drop expired ones, gate each entry by the local version (so an announcement for one version stops bothering everyone else), and run the safe-mode action a critical alert can demand.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.166Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.900Z"
 fingerprint: 61e4200c51fc3ae4d81a51771336215e914c075a1dfca97f280e9d86b226f1d7
 source:
   - path: "endfieldmodcontroller/alerts.py"
-    line: 107
-    end_line: 370
+    line: 260
+    end_line: 288
   - path: "endfieldmodcontroller/alerts.py"
-    line: 293
-    end_line: 478
+    line: 351
+    end_line: 391
   - path: "endfieldmodcontroller/alerts.py"
-    line: 395
-    end_line: 586
+    line: 394
+    end_line: 401
+  - path: "endfieldmodcontroller/alerts.py"
+    line: 412
+    end_line: 454
+  - path: "endfieldmodcontroller/alerts.py"
+    line: 457
+    end_line: 479
 apis:
   - protocol: rpc
     path: "alerts.overview"
@@ -70,4 +76,14 @@ apis:
       en: >
           Does this entry apply to the given local version (empty range = every version).
           
+deps:
+  - kind: reference
+    to: modecontroller.backend.config.version
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.launch.injection-lib
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.clean-restore
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

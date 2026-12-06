@@ -11,16 +11,31 @@ description:
   en: >
       Browse and edit the library from the UI: rescan, fetch a mod's cover image, show its detail sheet, reassign its character or kind, remove it from the library, and list the characters the program knows plus those still waiting for confirmation.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.111Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.869Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3573
-    end_line: 11032
+    line: 2251
+    end_line: 2266
   - path: "endfieldmodcontroller/api.py"
-    line: 5561
-    end_line: 19880
+    line: 2268
+    end_line: 2305
+  - path: "endfieldmodcontroller/api.py"
+    line: 2397
+    end_line: 2457
+  - path: "endfieldmodcontroller/api.py"
+    line: 3705
+    end_line: 3737
+  - path: "endfieldmodcontroller/api.py"
+    line: 6289
+    end_line: 6325
+  - path: "endfieldmodcontroller/api.py"
+    line: 6372
+    end_line: 6424
+  - path: "endfieldmodcontroller/api.py"
+    line: 6426
+    end_line: 6461
 apis:
   - protocol: rpc
     path: "scan"
@@ -76,4 +91,53 @@ apis:
       en: >
           Push the library switches into the EFMI Mods folder right away (reuses prepare; hints hot-reload while the game runs).
           
+deps:
+  - kind: reference
+    to: modecontroller.backend.library.ini-parse
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.classify
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.util
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.character
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.scan
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.user-vars
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.ini-sanitize
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.deps-detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.actions
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.hotkey
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.controller
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.launch-env
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.library.prepare
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.api.launch
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.logs
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.upkeep.modlib
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

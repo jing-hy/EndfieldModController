@@ -11,16 +11,19 @@ description:
   en: >
       Our own in-game panel: where the add-on binary lives, which directories ReShade scans, whether it can work, deploy / cleanup, its CJK font, retiring legacy copies. NOTE 2026-10-02: the panel no longer locks mod hotkeys (it sends the original key; see `modecontroller.addon.vkey-inject`), so `takeover` stays 0. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend="reshade"`.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.128Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.881Z"
 fingerprint: 823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 57
-    end_line: 329
+    line: 195
+    end_line: 210
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 226
-    end_line: 1316
+    line: 293
+    end_line: 316
+  - path: "endfieldmodcontroller/reshade_integration.py"
+    line: 319
+    end_line: 427
 apis:
   - protocol: rpc
     path: "reshade_integration.deploy_panel"

@@ -11,13 +11,13 @@ description:
   en: >
       Set up ReShade in the development checkout for local debugging, so the developer machine mirrors what a user's machine looks like after the controller has deployed it.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.181Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.903Z"
 fingerprint: cb180272d278b4edf7a8bd6bb5730c7de77d945e0583d8cae57267ef0cd83f76
 source:
   - path: "scripts/setup_reshade.py"
-    line: 2
-    end_line: 22
+    line: 1
+    end_line: 26
 apis:
   - protocol: rpc
     path: "scripts.setup_reshade"
@@ -28,4 +28,17 @@ apis:
       en: >
           Set up ReShade in the development checkout so the dev machine mirrors a user's after deployment.
           
+deps:
+  - kind: reference
+    to: modecontroller.backend.config.model
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.game.reshade-deploy
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

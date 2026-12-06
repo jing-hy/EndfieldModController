@@ -11,13 +11,25 @@ description:
   en: >
       EndfieldJiggle (touch-deformation mod) is now a plain assist mod in the library: auto-installed and pre-selected, staged into EFMI\Mods by the normal launch flow. Also carries content-level integrity checks and local re-pack repair.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.127Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.880Z"
 fingerprint: c1a8c8e5faa0b0a8a0f7ca2aa203fa83742783950f0fc6b8ed1ee2a08d2b178a
 source:
   - path: "endfieldmodcontroller/efmi_jiggle.py"
-    line: 1123
-    end_line: 2871
+    line: 433
+    end_line: 466
+  - path: "endfieldmodcontroller/efmi_jiggle.py"
+    line: 483
+    end_line: 497
+  - path: "endfieldmodcontroller/efmi_jiggle.py"
+    line: 531
+    end_line: 570
+  - path: "endfieldmodcontroller/efmi_jiggle.py"
+    line: 597
+    end_line: 696
+  - path: "endfieldmodcontroller/efmi_jiggle.py"
+    line: 734
+    end_line: 798
 apis:
   - protocol: rpc
     path: "efmi_jiggle.status"
@@ -71,6 +83,9 @@ deps:
   - kind: call
     to: modecontroller.backend.upkeep.component-updates
     label: {zh: "版本检查与更新入口", en: "Version check and update"}
+  - kind: call
+    to: modecontroller.backend.components.github
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---
 
 EndfieldJiggle-EFMI（上游 woakato/EndfieldJiggle-EFMI，GPL-3.0-only）是《明日方舟：终末地》的"鼠标拖动角色表面、松手回弹"形变 Mod。

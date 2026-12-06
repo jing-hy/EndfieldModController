@@ -11,12 +11,12 @@ description:
   en: >
       The exe's own entry script: a three-line shim that imports the package's main() and calls it, so freezing works without importing pywebview twice.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.177Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.902Z"
 fingerprint: 0b4effd72537003b0148461f7616e567148f629e4a82460128c233b36f39d210
 source:
   - path: "scripts/exe_entry.py"
-    line: 2
+    line: 1
     end_line: 17
 apis:
   - protocol: rpc
@@ -28,4 +28,8 @@ apis:
       en: >
           The frozen exe's own entry shim: import the package's main() and call it.
           
+deps:
+  - kind: reference
+    to: modecontroller.backend.shell.main
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

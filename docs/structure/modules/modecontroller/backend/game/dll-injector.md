@@ -11,16 +11,16 @@ description:
   en: >
       A minimal Win32 DLL injector: find a process by executable name, open it, allocate and write the dll path, and create a remote thread — plus the wait-and-inject helper used when a process is still starting up.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.125Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.878Z"
 fingerprint: b6cbec448155bcff8bec81042a89a2e3f4b10bcd33d3d3bd295314fed852276c
 source:
   - path: "endfieldmodcontroller/injector.py"
-    line: 31
-    end_line: 96
+    line: 121
+    end_line: 165
   - path: "endfieldmodcontroller/injector.py"
-    line: 95
-    end_line: 192
+    line: 168
+    end_line: 180
 apis:
   - protocol: rpc
     path: "injector.inject_dll"

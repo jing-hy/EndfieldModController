@@ -11,13 +11,16 @@ description:
   en: >
       Configuration model and path derivation: the AppConfig dataclass, atomic save with corruption quarantine, old-config migration. Includes update_channel (stable / preview, default stable) added 2026-12-05.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.121Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.876Z"
 fingerprint: 914ffa96964fff67ff004a767d4dabd56649583a4bf8e6bfce717a6ed2688401
 source:
   - path: "endfieldmodcontroller/config.py"
-    line: 1
-    end_line: 1621
+    line: 356
+    end_line: 1344
+  - path: "endfieldmodcontroller/config.py"
+    line: 1405
+    end_line: 1413
 apis:
   - protocol: rpc
     path: "config.AppConfig"
@@ -46,4 +49,11 @@ apis:
       en: >
           Read a cached detection result — deliberately never triggers a scan (that is what keeps startup instant).
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.data-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

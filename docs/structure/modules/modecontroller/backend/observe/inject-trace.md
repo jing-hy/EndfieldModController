@@ -11,13 +11,19 @@ description:
   en: >
       Snapshots the injection scene at five points along the launch chain: injection-library contents and signature length, key runtime\dlss5 files, game-directory injections, and which modules actually loaded in the game process — including the two judgements that separate "looked injected but never entered the process" from "two same-named loaders colliding".
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.151Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.892Z"
 fingerprint: 37b04a3b1a23176d9734662ba2507316dbbbbaa0a57b4c797321743ed56af4e3
 source:
   - path: "endfieldmodcontroller/injecttrace.py"
-    line: 2
-    end_line: 1310
+    line: 180
+    end_line: 200
+  - path: "endfieldmodcontroller/injecttrace.py"
+    line: 225
+    end_line: 243
+  - path: "endfieldmodcontroller/injecttrace.py"
+    line: 246
+    end_line: 295
 apis:
   - protocol: rpc
     path: "record"

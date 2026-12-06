@@ -11,21 +11,67 @@ description:
   en: >
       Tests for the DLSS5 / ReShade side: the NRStyle report-only rule, preset generation without clobbering ReShade's own flags, feed auto-disable on native DLSS, game-dir and render-api detection, GPU generation defaults, and OptiScaler handling.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.188Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.907Z"
 fingerprint: b4c9c1af82e7344de461ccfb34cd6ea11d710225aac71af1c9ab27310d4609a2
 source:
   - path: "tests/test_dlss5_preset_and_game_dir.py"
     line: 1
-    end_line: 143
+    end_line: 387
   - path: "tests/test_dlss5_nrstyle.py"
-    line: 2
-    end_line: 142
+    line: 1
+    end_line: 166
   - path: "tests/test_reshade_integration.py"
-    line: 2
-    end_line: 217
+    line: 1
+    end_line: 230
   - path: "tests/test_optiscaler_and_clean.py"
-    line: 2
-    end_line: 133
+    line: 1
+    end_line: 175
 apis: []
+deps:
+  - kind: reference
+    to: modecontroller.backend.config.model
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.core
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.runtime
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.injection-audit
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.clean-restore
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.launch.injection-lib
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.reshade-deploy
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.memory
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.clean-audit
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.dlss5
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.launch.guard
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.safe-mode
+    label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

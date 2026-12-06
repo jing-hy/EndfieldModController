@@ -11,11 +11,13 @@ description:
   en: >
       Regression tests for config and data-root self-healing: follow a rename, stay idempotent, never rewrite external paths, never resurrect the old root, refill blanks, normalize stored paths, and record a relative tool dir on first install.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.186Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.906Z"
 fingerprint: a22e76d0d82ab82238f6bae8be5072ffc46540ff4eb45a60f4dac34c81377c73
 source:
   - path: "tests/test_config_data_root_relocation.py"
+    line: 1
+    end_line: 328
 apis:
   - protocol: rpc
     path: "tests.test_config_data_root_relocation"
@@ -26,4 +28,56 @@ apis:
       en: >
           Fourteen config / data-root self-healing cases.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.store
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.deps
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.update
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.settings
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.mods
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.risk
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.launch
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.inject-guard
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.api.state
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.plugins
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.import
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.logs
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.maintenance
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.download
+    label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

@@ -11,19 +11,25 @@ description:
   en: >
       The dependency page's backend: status report, batch install/update with progress polling, per-component versions, and the specialised installers for the DLSS5 runtime and the feeder add-on.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.106Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.865Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3714
-    end_line: 11291
+    line: 2486
+    end_line: 2487
   - path: "endfieldmodcontroller/api.py"
-    line: 3898
-    end_line: 15161
+    line: 2684
+    end_line: 3040
   - path: "endfieldmodcontroller/api.py"
-    line: 11363
-    end_line: 20154
+    line: 3116
+    end_line: 3143
+  - path: "endfieldmodcontroller/api.py"
+    line: 6564
+    end_line: 6567
+  - path: "endfieldmodcontroller/api.py"
+    line: 7058
+    end_line: 7089
 apis:
   - protocol: rpc
     path: "dependency_status"
@@ -74,4 +80,25 @@ deps:
   - kind: call
     to: modecontroller.backend.components
     label: {zh: "安装组件", en: "Installs components"}
+  - kind: call
+    to: modecontroller.backend.upkeep.component-updates
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.manifest
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.dlss5
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.deps-detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.install
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.assets-ensure
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.builtin
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

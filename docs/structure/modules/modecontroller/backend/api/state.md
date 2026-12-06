@@ -11,16 +11,22 @@ description:
   en: >
       What the UI asks for on boot and after every action: the aggregated state payload (config, mods, dependency report, first-run flag, update hint, device text), app info, and the one-shot initialisation entry.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.113Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.870Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 562
-    end_line: 1138
+    line: 267
+    end_line: 276
   - path: "endfieldmodcontroller/api.py"
-    line: 3244
-    end_line: 10659
+    line: 1782
+    end_line: 1783
+  - path: "endfieldmodcontroller/api.py"
+    line: 1863
+    end_line: 1967
+  - path: "endfieldmodcontroller/api.py"
+    line: 2033
+    end_line: 2093
 apis:
   - protocol: rpc
     path: "ui_ready"
@@ -58,4 +64,35 @@ apis:
       en: >
           Persist config changes coming from the settings page.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.startup-trace
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.logs
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.edition
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.update
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.desktop-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.jiggle
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.poser
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.addons
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.launch
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

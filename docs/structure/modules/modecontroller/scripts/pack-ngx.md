@@ -11,13 +11,13 @@ description:
   en: >
       Pack the NVIDIA NGX runtime pieces into the tree the program expects, with the per-file hashes recorded — these files cannot be downloaded by the user, so they have to be carried.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.180Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.903Z"
 fingerprint: 2f80e30a5e518be9950d1d23eb920badb89fcef0a165793880e6dc18350877ed
 source:
   - path: "scripts/pack_nvngx_assets.py"
-    line: 2
-    end_line: 323
+    line: 1
+    end_line: 314
 apis:
   - protocol: rpc
     path: "scripts.pack_nvngx_assets"
@@ -28,4 +28,11 @@ apis:
       en: >
           Lay out the NVIDIA NGX runtime pieces the program expects, with per-file hashes recorded.
           
+deps:
+  - kind: reference
+    to: modecontroller.backend.components.assets-ensure
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.components.assets-baseline
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

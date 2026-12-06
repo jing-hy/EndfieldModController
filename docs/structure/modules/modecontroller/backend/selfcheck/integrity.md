@@ -11,13 +11,13 @@ description:
   en: >
       The repair front door: run the whole check chain, then report what was fixed, what still needs the user and what remains broken — the payload the repair button and the diagnostic summary both read.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.158Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.896Z"
 fingerprint: fd05e88bc89ca0bed3de0589a24608f9a38f54739028111537c85aa0f48af282
 source:
   - path: "endfieldmodcontroller/integrity.py"
-    line: 2
-    end_line: 1186
+    line: 271
+    end_line: 396
 apis:
   - protocol: rpc
     path: "integrity.repair_integrity"
@@ -32,4 +32,22 @@ deps:
   - kind: call
     to: modecontroller.backend.selfcheck.core
     label: {zh: "跑全部检查", en: "Runs every check"}
+  - kind: call
+    to: modecontroller.backend.activation.stage
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.builtin
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.xxmi-signing
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.fs-util
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.panel
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

@@ -11,19 +11,19 @@ description:
   en: >
       Make big downloads survive a bad line: probe candidate mirrors, remember which one was fast and which one was blocked, fall back to a slower line, resume from partial parts, and download in parallel chunks with a speed estimate.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.117Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.872Z"
 fingerprint: c63cde136dd2cd94f7d36b907bb4e98fac91b7bfbe407dd9e1067b93ae244ae3
 source:
   - path: "endfieldmodcontroller/fastnet.py"
-    line: 346
-    end_line: 4638
+    line: 543
+    end_line: 573
   - path: "endfieldmodcontroller/fastnet.py"
-    line: 1011
-    end_line: 5258
+    line: 1533
+    end_line: 1593
   - path: "endfieldmodcontroller/fastnet.py"
-    line: 2644
-    end_line: 5568
+    line: 1684
+    end_line: 1703
 apis:
   - protocol: rpc
     path: "download"

@@ -11,19 +11,19 @@ description:
   en: >
       Processes and the heavy safety switches: list running processes, stop the ones locking our files, enter/restore the elevated anti-cheat safe mode and the d3d12 proxy mode, and enforce the single-instance rule for the game.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.134Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.884Z"
 fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 139
-    end_line: 1629
+    line: 297
+    end_line: 380
   - path: "endfieldmodcontroller/launcher.py"
-    line: 4588
-    end_line: 8889
+    line: 2825
+    end_line: 2891
   - path: "endfieldmodcontroller/launcher.py"
-    line: 5422
-    end_line: 9288
+    line: 3435
+    end_line: 3453
 apis:
   - protocol: rpc
     path: "launcher._stop_locked_files_processes"
@@ -52,4 +52,20 @@ apis:
       en: >
           Refuse a second game instance (two instances fight over the D3D device and the Mods folder).
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.reshade-deploy
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.data-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.injection-lib
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

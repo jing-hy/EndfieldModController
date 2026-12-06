@@ -11,10 +11,14 @@ description:
   en: >
       In-app mod store data layer and download-task model: pulls listings, categories, details and images from GameBanana, and normalises download tasks into one shape for the UI and the queue. Consumes metadata and links only; never mirrors or redistributes files.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.165Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.899Z"
 fingerprint: 583649deb6aca9eb3f6ce0b7c0215c21c2092228aca09f1ed2b83ebb6c2907de
 source:
   - path: "endfieldmodcontroller/modstore.py"
+    line: 1
+    end_line: 1357
   - path: "endfieldmodcontroller/downloads.py"
+    line: 1
+    end_line: 273
 ---

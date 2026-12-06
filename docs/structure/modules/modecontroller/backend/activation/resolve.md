@@ -11,16 +11,16 @@ description:
   en: >
       Decide the final set that will actually load: filter to non-dependency candidates, apply same-character exclusivity (or keep all when the switch is off), activate dependencies only on demand, and produce a report of selected / dropped / missing / blocked.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.106Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.864Z"
 fingerprint: 518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59
 source:
   - path: "endfieldmodcontroller/activation.py"
-    line: 99
-    end_line: 174
+    line: 51
+    end_line: 62
   - path: "endfieldmodcontroller/activation.py"
-    line: 278
-    end_line: 522
+    line: 210
+    end_line: 336
 apis:
   - protocol: rpc
     path: "resolve_active_set"
@@ -44,4 +44,7 @@ deps:
   - kind: call
     to: modecontroller.backend.activation.plan-deps
     label: {zh: "规划依赖", en: "Plans dependencies"}
+  - kind: call
+    to: modecontroller.backend.library.deps-detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

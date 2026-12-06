@@ -11,13 +11,13 @@ description:
   en: >
       A headless entry for scripts and smoke tests: build the config, run the pieces that live behind the UI, and print the result as text instead of opening a window.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.161Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.898Z"
 fingerprint: 465e23ad6dd5883b4049bd377cfa04797da6b6c70a17c7ecd5a672929fc6f74d
 source:
   - path: "endfieldmodcontroller/cli.py"
-    line: 16
-    end_line: 62
+    line: 20
+    end_line: 52
 apis:
   - protocol: rpc
     path: "cli.main"
@@ -28,4 +28,17 @@ apis:
       en: >
           Headless entry for scripts and smoke tests (prints instead of opening a window).
           
+deps:
+  - kind: call
+    to: modecontroller.backend.api.state
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.mods
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.launch
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.maintenance
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

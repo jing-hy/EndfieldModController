@@ -11,19 +11,19 @@ description:
   en: >
       The DLSS5 sub-components (ReShade base, the feed add-on, iMMERSE): per-component markers, version comparison against upstream, asset picking from the release, and the installers that write files atomically beside the game.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.116Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.872Z"
 fingerprint: 3b1c1d35581af4754ca3dae5406b46a90f17d7f7f7561cd284b8d34068ee7681
 source:
   - path: "endfieldmodcontroller/dlss5_fetcher.py"
-    line: 51
-    end_line: 314
+    line: 199
+    end_line: 208
   - path: "endfieldmodcontroller/dlss5_fetcher.py"
-    line: 231
-    end_line: 777
+    line: 211
+    end_line: 259
   - path: "endfieldmodcontroller/dlss5_fetcher.py"
-    line: 420
-    end_line: 1129
+    line: 666
+    end_line: 684
 apis:
   - protocol: rpc
     path: "component_report"
@@ -56,4 +56,10 @@ deps:
   - kind: call
     to: modecontroller.backend.components.download
     label: {zh: "用下载器", en: "Uses downloader"}
+  - kind: call
+    to: modecontroller.backend.upkeep.component-updates
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.github
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

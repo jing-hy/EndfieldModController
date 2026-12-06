@@ -11,19 +11,28 @@ description:
   en: >
       What goes into the injection library (extra_libraries) and who it must agree with: the ReShade base d3d12.dll plus EFMI's d3d11.dll, in that order. The loader listed must be the same file XXMI itself injects (same path, so it dedupes); when importer_folder points elsewhere XXMI injects a second same-named loader, so no second entry is added and that setting is repaired back to this installation's own directory.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.132Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.884Z"
 fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 939
-    end_line: 1780
+    line: 809
+    end_line: 1038
   - path: "endfieldmodcontroller/launcher.py"
-    line: 1790
-    end_line: 7032
+    line: 1620
+    end_line: 1676
   - path: "endfieldmodcontroller/launcher.py"
-    line: 3296
-    end_line: 7920
+    line: 1703
+    end_line: 1724
+  - path: "endfieldmodcontroller/launcher.py"
+    line: 1727
+    end_line: 1827
+  - path: "endfieldmodcontroller/launcher.py"
+    line: 1949
+    end_line: 2037
+  - path: "endfieldmodcontroller/launcher.py"
+    line: 2074
+    end_line: 2147
 apis:
   - protocol: rpc
     path: "dlss5_injection_targets"
@@ -79,4 +88,14 @@ apis:
       en: >
           Stage the ReShade runtime with the right environment and effect search paths.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.panel
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.xxmi-signing
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

@@ -11,21 +11,106 @@ description:
   en: >
       Tests for staging: same-character exclusivity, dependency planning and the internal/external priority rules, archive and manual import, the mods master switch, staging integrity repair, and the conflict-resolve action.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.183Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.905Z"
 fingerprint: f02cf1dab7ddc412fd373b2c15056699519b24c7fe98b612c6a78ff145a14a56
 source:
   - path: "tests/test_activation.py"
     line: 2
-    end_line: 562
+    end_line: 231
   - path: "tests/test_dependency_activation.py"
-    line: 2
-    end_line: 207
+    line: 1
+    end_line: 239
   - path: "tests/test_staging_integrity.py"
-    line: 2
-    end_line: 148
+    line: 1
+    end_line: 192
   - path: "tests/test_conflict_resolve.py"
-    line: 2
-    end_line: 141
+    line: 1
+    end_line: 179
 apis: []
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.store
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.library.scan
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.deps
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.dlss5
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.api.risk
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.update
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.core
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.settings
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.mods
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.activation.stage
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.launch
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.inject-guard
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.activation.resolve
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.plugins
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.import
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.library.ini-sanitize
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.state
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.logs
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.maintenance
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.download
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.conflict-state
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.library.util
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.activation.plan-deps
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.memory
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.library.deps-detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

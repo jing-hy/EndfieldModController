@@ -11,16 +11,19 @@ description:
   en: >
       Make the game folder clean again without losing anything: move third-party files into a stamped backup (never delete), keep the original system module aside so it can be put back, list backups, and restore a backup on demand.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.124Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.878Z"
 fingerprint: 7f4318867ad75ac5fc84f72749809012111f30b5210ab4278204642800478294
 source:
   - path: "endfieldmodcontroller/game_clean.py"
-    line: 762
-    end_line: 2125
+    line: 607
+    end_line: 721
   - path: "endfieldmodcontroller/game_clean.py"
-    line: 808
-    end_line: 3209
+    line: 724
+    end_line: 902
+  - path: "endfieldmodcontroller/game_clean.py"
+    line: 1189
+    end_line: 1297
 apis:
   - protocol: rpc
     path: "game_clean.backup_and_clean"
@@ -53,4 +56,10 @@ deps:
   - kind: call
     to: modecontroller.backend.game.clean-audit
     label: {zh: "先审计", en: "Audits first"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.injection-audit
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

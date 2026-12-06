@@ -11,10 +11,12 @@ description:
   en: >
       Normalises Mod downloads and component downloads into one task shape (status, progress, speed, log tail, cover) consumed by the downloads page and the sidebar badge. Pure shaping; performs no downloading.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.165Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.900Z"
 fingerprint: 173cd3ad7af81b86bb4e9066bda15d537d0871fa55551741212f2b850a9296c1
 source:
   - path: "endfieldmodcontroller/downloads.py"
+    line: 1
+    end_line: 273
 apis: []
 ---

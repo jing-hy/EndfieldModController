@@ -11,19 +11,22 @@ description:
   en: >
       Logs and bundles from the UI: read / clear the launch log, read the controller log, export a diagnostic bundle, and the frontend error sink that keeps UI crashes out of the void.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.110Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.868Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 1016
-    end_line: 5148
+    line: 787
+    end_line: 794
   - path: "endfieldmodcontroller/api.py"
-    line: 4599
-    end_line: 15342
+    line: 3145
+    end_line: 3169
   - path: "endfieldmodcontroller/api.py"
-    line: 11619
-    end_line: 20336
+    line: 3196
+    end_line: 3203
+  - path: "endfieldmodcontroller/api.py"
+    line: 3205
+    end_line: 3207
 apis:
   - protocol: rpc
     path: "read_launch_log"
@@ -65,4 +68,13 @@ deps:
   - kind: call
     to: modecontroller.backend.observe
     label: {zh: "打诊断包", en: "Builds bundles"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.logs
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.diag-bundle
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

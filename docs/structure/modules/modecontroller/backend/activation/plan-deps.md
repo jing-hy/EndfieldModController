@@ -11,16 +11,16 @@ description:
   en: >
       Pick exactly one copy of each needed dependency: internal (_deps) vs external preference, only-one-instance rule from the author's warning, keep the last installed within a side, skip known-bad dependencies, and record both the choices and what was blocked with a reason.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.105Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.864Z"
 fingerprint: 518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59
 source:
   - path: "endfieldmodcontroller/activation.py"
-    line: 117
-    end_line: 195
+    line: 90
+    end_line: 185
   - path: "endfieldmodcontroller/activation.py"
-    line: 138
-    end_line: 403
+    line: 188
+    end_line: 207
 apis:
   - protocol: rpc
     path: "plan_dependencies"
@@ -44,4 +44,7 @@ deps:
   - kind: reference
     to: modecontroller.backend.library.deps-detect
     label: {zh: "用依赖 key 判据", en: "Uses dependency keys"}
+  - kind: call
+    to: modecontroller.backend.library.classify
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

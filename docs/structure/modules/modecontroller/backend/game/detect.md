@@ -11,19 +11,19 @@ description:
   en: >
       Work out the facts before touching anything: find the real game directory (config, XXMI config, XXMI log), detect which render API the game uses, and detect an already-installed ReShade rather than fighting it.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.125Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.878Z"
 fingerprint: 823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 825
-    end_line: 1587
+    line: 584
+    end_line: 705
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 951
-    end_line: 2077
+    line: 746
+    end_line: 801
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 2243
-    end_line: 3341
+    line: 804
+    end_line: 816
 apis:
   - protocol: rpc
     path: "reshade_integration.detect_game_dir"
@@ -52,4 +52,17 @@ apis:
       en: >
           Detect an already-installed ReShade instead of fighting it.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.observe.logs
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

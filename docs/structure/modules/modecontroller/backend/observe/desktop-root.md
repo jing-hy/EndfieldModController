@@ -11,11 +11,25 @@ description:
   en: >
       When the data root is the Desktop folder, relocate the executable at the earliest point of startup: create D:\EndfieldModController (falling back to C:), copy the exe, create a desktop shortcut, restart from the new location and exit the old instance — so config.json / runtime / assets never pile up on the desktop. If the move fails it reports why; library (the user's mod store) is never deleted.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.147Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.890Z"
 fingerprint: e7bb2bcad4582accc6d9ed2caa3b12c4412e9a5b5b65f72ce5c781c9c007cffa
 source:
   - path: "endfieldmodcontroller/desktop_root.py"
+    line: 138
+    end_line: 163
+  - path: "endfieldmodcontroller/desktop_root.py"
+    line: 166
+    end_line: 210
+  - path: "endfieldmodcontroller/desktop_root.py"
+    line: 218
+    end_line: 236
+  - path: "endfieldmodcontroller/desktop_root.py"
+    line: 239
+    end_line: 264
+  - path: "endfieldmodcontroller/desktop_root.py"
+    line: 275
+    end_line: 349
 apis:
   - protocol: rpc
     path: "desktop_root.report"

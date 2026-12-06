@@ -11,16 +11,22 @@ description:
   en: >
       Start the program: refuse a second instance, clean stale _MEI folders in temp, show a static splash before the backend is ready, hand control to pywebview. The single-instance test needs the PID alive AND (process fingerprint matched OR one of our windows on screen); otherwise the lock is stale and is taken over. A real running instance gets its window brought to the front; the lock is released on exit.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.162Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.898Z"
 fingerprint: 3596d27e90e55cb46a2d591e120016132004dce1d3f761d4fac01cb58cd0d1e6
 source:
   - path: "endfieldmodcontroller/app.py"
-    line: 2
-    end_line: 3161
+    line: 246
+    end_line: 261
   - path: "endfieldmodcontroller/app.py"
-    line: 1755
-    end_line: 3279
+    line: 294
+    end_line: 349
+  - path: "endfieldmodcontroller/app.py"
+    line: 383
+    end_line: 429
+  - path: "endfieldmodcontroller/app.py"
+    line: 432
+    end_line: 926
 apis:
   - protocol: rpc
     path: "app.main"
@@ -62,4 +68,28 @@ deps:
   - kind: call
     to: modecontroller.backend.api.state
     label: {zh: "构造 API", en: "Builds the API"}
+  - kind: reference
+    to: modecontroller.backend.config.model
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.shell.overlay-host
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.shell.ui-automation
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.observe.startup-trace
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.desktop-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.launch
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

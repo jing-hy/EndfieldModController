@@ -11,16 +11,19 @@ description:
   en: >
       The baseline of files that must be exactly right: the asset manifest, a baseline mismatch detector (which deployed files drifted from the shipped copy), a summary, a repair action, and a runtime inventory with hashes for diagnostic bundles.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.115Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.871Z"
 fingerprint: 51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75
 source:
   - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 87
-    end_line: 320
+    line: 651
+    end_line: 726
   - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 217
-    end_line: 2024
+    line: 746
+    end_line: 823
+  - path: "endfieldmodcontroller/runtime_assets.py"
+    line: 826
+    end_line: 851
 apis:
   - protocol: rpc
     path: "baseline_mismatches"

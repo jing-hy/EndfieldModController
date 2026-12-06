@@ -11,19 +11,19 @@ description:
   en: >
       The manifest of third-party pieces the runtime needs: the spec dataclass (url, sha256, install dir, kind), loading the editable dependencies.json, and deciding which of them are missing for the currently selected mods.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.119Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.874Z"
 fingerprint: 3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b
 source:
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 54
-    end_line: 102
-  - path: "endfieldmodcontroller/dependencies.py"
     line: 101
-    end_line: 119
+    end_line: 115
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 833
-    end_line: 1082
+    line: 723
+    end_line: 737
+  - path: "endfieldmodcontroller/dependencies.py"
+    line: 740
+    end_line: 768
 apis:
   - protocol: rpc
     path: "load_manifest"
@@ -52,4 +52,8 @@ apis:
       en: >
           The dependency report the dependency page renders.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.library.deps-detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

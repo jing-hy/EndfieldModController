@@ -11,16 +11,16 @@ description:
   en: >
       The spine of the self-check: the Report model (ok / fixed / manual per item plus an action list), the ordered ensure_all entry that every check hangs off, and the rule that repair re-runs exactly the same chain so the two buttons never drift apart.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.156Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.895Z"
 fingerprint: 10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88
 source:
   - path: "endfieldmodcontroller/initialize.py"
-    line: 313
-    end_line: 1387
+    line: 223
+    end_line: 256
   - path: "endfieldmodcontroller/initialize.py"
-    line: 5254
-    end_line: 8747
+    line: 3115
+    end_line: 3270
 apis:
   - protocol: rpc
     path: "initialize.ensure_all"
@@ -40,4 +40,11 @@ apis:
       en: >
           The per-item result model every check writes into (ok / fixed / manual / message + actions).
           
+deps:
+  - kind: call
+    to: modecontroller.backend.selfcheck.dlss5
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.runtime
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

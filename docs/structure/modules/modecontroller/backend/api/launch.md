@@ -11,19 +11,28 @@ description:
   en: >
       The whole path that brings the game up: staging, pre-launch preview, and the entry points for the official UI / migoto loader / game itself, plus forced shutdown and running-state probes. A real launch records a monotonic timestamp (api._launch_intent_at) so the overlay gate can tell whether this game run was started by us.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.109Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.867Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3630
-    end_line: 11244
+    line: 2307
+    end_line: 2395
   - path: "endfieldmodcontroller/api.py"
-    line: 4719
-    end_line: 15932
+    line: 3408
+    end_line: 3430
   - path: "endfieldmodcontroller/api.py"
-    line: 6510
-    end_line: 19627
+    line: 3432
+    end_line: 3439
+  - path: "endfieldmodcontroller/api.py"
+    line: 3441
+    end_line: 3448
+  - path: "endfieldmodcontroller/api.py"
+    line: 3980
+    end_line: 3994
+  - path: "endfieldmodcontroller/api.py"
+    line: 3996
+    end_line: 4021
 apis:
   - protocol: rpc
     path: "prepare"
@@ -83,4 +92,25 @@ deps:
   - kind: call
     to: modecontroller.backend.launch
     label: {zh: "先中转再启动", en: "Stages then launches"}
+  - kind: call
+    to: modecontroller.backend.launch.core
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.activation.plan-deps
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.import
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.injection-lib
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.jiggle-efmi
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.activation.stage
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

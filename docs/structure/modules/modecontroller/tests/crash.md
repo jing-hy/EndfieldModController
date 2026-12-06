@@ -11,8 +11,8 @@ description:
   en: >
       Tests for the crash side: the verdict rules (only an uploaded dump counts), crash memory including the forget-on-success behaviour, the key-file watchdog, and device reporting.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.187Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.906Z"
 fingerprint: 24f3563a07772badf505ed65597ac3ff4f262f8cba188a58a17352de15d96717
 source:
   - path: "tests/test_crash_cause.py"
@@ -22,10 +22,44 @@ source:
     line: 2
     end_line: 263
   - path: "tests/test_filewatch.py"
-    line: 2
-    end_line: 163
+    line: 1
+    end_line: 229
   - path: "tests/test_deviceinfo.py"
-    line: 2
-    end_line: 51
+    line: 1
+    end_line: 65
 apis: []
+deps:
+  - kind: reference
+    to: modecontroller.backend.config.model
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.memory
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.file-watch
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.conflict-state
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.classify
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.evidence
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.bundle
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.device
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.observe.diag-bundle
+    label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

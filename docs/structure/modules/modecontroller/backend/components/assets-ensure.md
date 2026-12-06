@@ -11,16 +11,19 @@ description:
   en: >
       Get a required file into place on demand: decompress multi-part payloads, fetch the assets bundle from the release, extract it, and verify — the path that repairs a runtime whose files were deleted or corrupted.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.115Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.872Z"
 fingerprint: 51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75
 source:
   - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 876
-    end_line: 2333
+    line: 903
+    end_line: 992
   - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 1248
-    end_line: 2790
+    line: 1073
+    end_line: 1098
+  - path: "endfieldmodcontroller/runtime_assets.py"
+    line: 1268
+    end_line: 1395
 apis:
   - protocol: rpc
     path: "ensure_file"
@@ -53,4 +56,13 @@ deps:
   - kind: call
     to: modecontroller.backend.components.assets-baseline
     label: {zh: "对照基线", en: "Checks the baseline"}
+  - kind: reference
+    to: modecontroller.backend.config.version
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.components.github
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.fastnet
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

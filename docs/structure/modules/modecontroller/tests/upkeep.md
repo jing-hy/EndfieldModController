@@ -11,22 +11,103 @@ description:
   en: >
       Tests for upkeep and data: mod removal into trash (plus a regression pin that the repair feature is gone), library backup, the Poser plugin, character-table sync, jiggle-parameter sync, alert version gating, and the integrity check chain.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.197Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.914Z"
 fingerprint: cf8f1518ea6df850b4dbe8e1f55540a97d743d5447920e0cfdf392e35172ea74
 source:
   - path: "tests/test_modlib.py"
+    line: 1
+    end_line: 71
   - path: "tests/test_mod_backup.py"
-    line: 2
-    end_line: 268
+    line: 1
+    end_line: 282
   - path: "tests/test_poser.py"
-    line: 2
-    end_line: 416
+    line: 1
+    end_line: 490
   - path: "tests/test_alerts.py"
-    line: 2
-    end_line: 218
+    line: 1
+    end_line: 309
   - path: "tests/test_integrity.py"
-    line: 2
-    end_line: 214
+    line: 1
+    end_line: 227
 apis: []
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.store
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.upkeep.alerts
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.deps
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.update
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.settings
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.mods
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.risk
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.launch
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.inject-guard
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.plugins
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.import
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.state
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.logs
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.maintenance
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.api.download
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.poser
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.integrity
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.jiggle
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.upkeep.modlib
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.upkeep.modbackup
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.clean-restore
+    label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: call
+    to: modecontroller.backend.game.clean-audit
+    label: {zh: "测试覆盖", en: "Covered by tests"}
 ---

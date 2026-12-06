@@ -11,13 +11,13 @@ description:
   en: >
       Produce a demo library and config so the whole UI can be exercised on a machine with no game installed — used to capture screenshots and to test the empty-state paths.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.179Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.903Z"
 fingerprint: f9eb14726711f9b336760e078e358dbb98b237ca057d693903e0a300dc12b7c8
 source:
   - path: "scripts/make_demo.py"
-    line: 2
-    end_line: 262
+    line: 1
+    end_line: 106
 apis:
   - protocol: rpc
     path: "scripts.make_demo"
@@ -28,4 +28,8 @@ apis:
       en: >
           Produce a demo library and config so the whole UI can be exercised on a machine with no game installed.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

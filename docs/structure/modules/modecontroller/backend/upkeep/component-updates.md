@@ -11,19 +11,19 @@ description:
   en: >
       Version bookkeeping for the third-party pieces: read a file's version resource, compare installed versions against upstream, report which components have updates, and run the per-component updaters (ReShade base, jiggle physics, Poser).
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.167Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.900Z"
 fingerprint: e96957448569ef2c72b87d54fde3298279986c45471b0e272d5de320071316c6
 source:
   - path: "endfieldmodcontroller/updates.py"
-    line: 63
-    end_line: 171
+    line: 53
+    end_line: 92
   - path: "endfieldmodcontroller/updates.py"
-    line: 189
-    end_line: 1300
+    line: 411
+    end_line: 617
   - path: "endfieldmodcontroller/updates.py"
-    line: 556
-    end_line: 1806
+    line: 694
+    end_line: 711
 apis:
   - protocol: rpc
     path: "updates.file_version"

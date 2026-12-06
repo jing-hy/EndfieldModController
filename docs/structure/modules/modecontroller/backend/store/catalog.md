@@ -11,11 +11,13 @@ description:
   en: >
       Anonymous GameBanana apiv11 layer: listings, search, category tree, details, thumbnails and the full index, with field-versioned caches. Three refresh modes: TTL full rebuild with page retries and merge-on-incomplete, incremental top refresh of the newest pages while the store page is open, and forced full rebuild; full and incremental share one read-modify-write lock. Category counts come from the same index as the list.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.164Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.899Z"
 fingerprint: e81535ac701f82b2db64bd032069a58aa32c63813c1ec6c2ae12c10c36688e03
 source:
   - path: "endfieldmodcontroller/modstore.py"
+    line: 1
+    end_line: 1357
 apis:
   - protocol: http
     method: GET
@@ -80,4 +82,7 @@ deps:
   - kind: reference
     to: modecontroller.backend.config.fsutil
     label: {zh: "读写 JSON 缓存与原子落盘", en: "JSON caches, atomic writes"}
+  - kind: reference
+    to: modecontroller.backend.config.version
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

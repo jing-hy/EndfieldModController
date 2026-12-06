@@ -11,19 +11,16 @@ description:
   en: >
       Built-in components (XXMI / XXMI-Libs / EFMI / Endfield Poser): report, ensure, update. ⚠️ When “auto-update dependencies” is off and a local copy exists, **no network request is made at all** — before, only XXMI honoured that switch and the other three silently downloaded tens of MB during startup (measured: 54 s on Poser alone).
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.116Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.872Z"
 fingerprint: 935962854b6181a1a652c3cce8e57f384d9d7782a4afe2a8aadc594a4cfbcde4
 source:
   - path: "endfieldmodcontroller/runtime_deps.py"
-    line: 66
-    end_line: 1360
+    line: 996
+    end_line: 1067
   - path: "endfieldmodcontroller/runtime_deps.py"
-    line: 324
-    end_line: 2633
-  - path: "endfieldmodcontroller/runtime_deps.py"
-    line: 778
-    end_line: 3072
+    line: 1115
+    end_line: 1192
 apis:
   - protocol: rpc
     path: "runtime_deps.ensure_all"

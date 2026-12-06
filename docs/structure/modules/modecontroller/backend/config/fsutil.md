@@ -11,16 +11,19 @@ description:
   en: >
       Disk safety primitives: hash a file the one agreed way, pick a unique sibling name, write bytes/text atomically through a temp file, and the library-overlap conflict test that decides whether an operation is allowed to touch a directory at all.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.120Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.875Z"
 fingerprint: a34bf8d397341b7c6b0db76ef902d7c0599848994427cb4f1a437aad9d2c79d8
 source:
   - path: "endfieldmodcontroller/fsutil.py"
-    line: 49
-    end_line: 862
+    line: 45
+    end_line: 60
   - path: "endfieldmodcontroller/fsutil.py"
-    line: 362
-    end_line: 1160
+    line: 144
+    end_line: 153
+  - path: "endfieldmodcontroller/fsutil.py"
+    line: 159
+    end_line: 187
 apis:
   - protocol: rpc
     path: "fsutil.sha256_file"

@@ -11,16 +11,19 @@ description:
   en: >
       Produce the staged tree the game reads: clear the staging area safely, copy each selected mod under a MC_ prefix, sanitise its inis, optionally take over hotkeys, carry over default option states, write the controller mod, and leave a machine-readable list of what was staged.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.106Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.864Z"
 fingerprint: 518927801cbd3245ddd89278a488a10fa2a7d4b3131547488d0d8c1adac05c59
 source:
   - path: "endfieldmodcontroller/activation.py"
-    line: 564
-    end_line: 1130
+    line: 498
+    end_line: 550
   - path: "endfieldmodcontroller/activation.py"
-    line: 782
-    end_line: 1549
+    line: 553
+    end_line: 583
+  - path: "endfieldmodcontroller/activation.py"
+    line: 722
+    end_line: 1052
 apis:
   - protocol: rpc
     path: "stage_and_prepare"
@@ -56,4 +59,28 @@ deps:
   - kind: call
     to: modecontroller.backend.library.controller
     label: {zh: "写控制器 Mod", en: "Writes controller mod"}
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.scan
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.user-vars
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.util
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.deps-detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.activation.guard
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.ini-sanitize
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.library.hotkey
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

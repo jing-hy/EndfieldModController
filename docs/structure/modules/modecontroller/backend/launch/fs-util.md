@@ -11,22 +11,19 @@ description:
   en: >
       Small but load-bearing helpers: copy only when content changed, atomic file/ini writes with unique backups, image-process probing, hotkey-takeover resolution, and the append-to-log sink used by every launch step.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.132Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.884Z"
 fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 32
-    end_line: 55
+    end_line: 50
   - path: "endfieldmodcontroller/launcher.py"
-    line: 1030
-    end_line: 6972
+    line: 438
+    end_line: 501
   - path: "endfieldmodcontroller/launcher.py"
-    line: 2791
-    end_line: 7513
-  - path: "endfieldmodcontroller/launcher.py"
-    line: 5262
-    end_line: 9178
+    line: 1195
+    end_line: 1213
 apis:
   - protocol: rpc
     path: "_copy_if_changed"
@@ -55,4 +52,11 @@ apis:
       en: >
           Decide whether hotkey takeover is allowed right now (proves the panel is really deployed).
           
+deps:
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.panel
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

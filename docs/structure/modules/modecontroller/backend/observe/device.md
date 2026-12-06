@@ -11,16 +11,19 @@ description:
   en: >
       Read the machine's own facts from the registry: CPU and memory, every display adapter with driver version and VRAM, OS build, and the verdict on whether this GPU generation can run DLSS5 — used both by the UI and by self-checks.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.148Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.890Z"
 fingerprint: 8af80a163504813dd8f1bea7970ee4403e31fce901e48b3fed0dd7366474cd31
 source:
   - path: "endfieldmodcontroller/deviceinfo.py"
     line: 116
-    end_line: 624
+    end_line: 148
   - path: "endfieldmodcontroller/deviceinfo.py"
-    line: 432
-    end_line: 691
+    line: 151
+    end_line: 201
+  - path: "endfieldmodcontroller/deviceinfo.py"
+    line: 415
+    end_line: 417
 apis:
   - protocol: rpc
     path: "collect"

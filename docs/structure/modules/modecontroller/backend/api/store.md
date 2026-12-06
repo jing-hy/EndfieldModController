@@ -11,11 +11,52 @@ description:
   en: >
       js_api surface for the store flow and the download centre: listing, categories, detail, images, full and incremental index refresh, batch scan and update-all, plus download task control. List and category counts share the local index; index refresh is a background task with an honest status line; the top of the index is refreshed incrementally while the store page is open.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.114Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.871Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
+    line: 5080
+    end_line: 5105
+  - path: "endfieldmodcontroller/api.py"
+    line: 5129
+    end_line: 5137
+  - path: "endfieldmodcontroller/api.py"
+    line: 5139
+    end_line: 5142
+  - path: "endfieldmodcontroller/api.py"
+    line: 5144
+    end_line: 5147
+  - path: "endfieldmodcontroller/api.py"
+    line: 5149
+    end_line: 5152
+  - path: "endfieldmodcontroller/api.py"
+    line: 5261
+    end_line: 5297
+  - path: "endfieldmodcontroller/api.py"
+    line: 5299
+    end_line: 5328
+  - path: "endfieldmodcontroller/api.py"
+    line: 5330
+    end_line: 5381
+  - path: "endfieldmodcontroller/api.py"
+    line: 5527
+    end_line: 5578
+  - path: "endfieldmodcontroller/api.py"
+    line: 5580
+    end_line: 5612
+  - path: "endfieldmodcontroller/api.py"
+    line: 5614
+    end_line: 5636
+  - path: "endfieldmodcontroller/api.py"
+    line: 5638
+    end_line: 5659
+  - path: "endfieldmodcontroller/api.py"
+    line: 5869
+    end_line: 5913
+  - path: "endfieldmodcontroller/api.py"
+    line: 5915
+    end_line: 5946
 apis:
   - protocol: rpc
     path: "mod_store_list"
@@ -150,4 +191,7 @@ deps:
   - kind: call
     to: modecontroller.backend.store.tasks
     label: {zh: "归一化任务结构", en: "Normalise task shapes"}
+  - kind: call
+    to: modecontroller.backend.api.download
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

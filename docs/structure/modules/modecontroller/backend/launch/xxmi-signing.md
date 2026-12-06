@@ -11,13 +11,16 @@ description:
   en: >
       XXMI signs its own settings with a user key; if that signature is absent or stale it regenerates the key and quietly wipes the injection list. Generating the key ourselves is what keeps our injections from being reset out from under us.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.136Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.886Z"
 fingerprint: 9d824279c17e964fbb529b56abe133ee75866b9c274a5a39b5d10da5c364bc76
 source:
   - path: "endfieldmodcontroller/launcher.py"
-    line: 2013
-    end_line: 7285
+    line: 1041
+    end_line: 1120
+  - path: "endfieldmodcontroller/launcher.py"
+    line: 1123
+    end_line: 1151
 apis:
   - protocol: rpc
     path: "ensure_xxmi_signing_key"

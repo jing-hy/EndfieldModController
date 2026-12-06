@@ -11,19 +11,16 @@ description:
   en: >
       Gather the evidence a crash verdict rests on: the injection snapshot (which dlls sit where), CrashSight markers split into reportException vs uploadCrash, the Player.log tail, the normal-exit marker, and the game's own error lines.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.148Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.891Z"
 fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
     line: 100
-    end_line: 162
+    end_line: 125
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 2065
-    end_line: 5539
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 2941
-    end_line: 5770
+    line: 1865
+    end_line: 1931
 apis:
   - protocol: rpc
     path: "collect_evidence"
@@ -43,4 +40,17 @@ apis:
       en: >
           Snapshot which dlls sit where (game folder + injection library) at the moment of capture.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.classify
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.jiggle
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.inject-trace
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

@@ -11,13 +11,13 @@ description:
   en: >
       Keeps the version rule honest: local must equal <latest GitHub release + 1> and must not move when only source is pushed. Also computes test versions (test_version counts beta indexes) and validates release versions (release_ready_version rejects any beta).
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.180Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.903Z"
 fingerprint: e2007e613cb6841b843eb0a395bed52e829bf8bd242232c338d4c01f44c34ab1
 source:
   - path: "scripts/release_version.py"
-    line: 1
-    end_line: 218
+    line: 147
+    end_line: 192
 apis:
   - protocol: rpc
     path: "scripts.release_version.check"

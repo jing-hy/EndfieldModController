@@ -11,19 +11,19 @@ description:
   en: >
       The anti-cheat safe mode and proxy switching: record what was on before entering safe mode, disable game ReShade proxies and the global ReShade app entry, swap dxgi for our d3d12 proxy, and put everything back exactly as it was.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.130Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.882Z"
 fingerprint: 823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 1358
-    end_line: 2623
+    line: 1026
+    end_line: 1041
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 1543
-    end_line: 2889
+    line: 1179
+    end_line: 1238
   - path: "endfieldmodcontroller/reshade_integration.py"
-    line: 1767
-    end_line: 3069
+    line: 1307
+    end_line: 1350
 apis:
   - protocol: rpc
     path: "reshade_integration.safe_mode_active"
@@ -52,4 +52,8 @@ apis:
       en: >
           Disable the machine-wide ReShade entry for this game only, reversibly.
           
+deps:
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

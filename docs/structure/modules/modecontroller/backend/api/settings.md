@@ -11,19 +11,31 @@ description:
   en: >
       Every toggle and path the settings page touches: hotkey takeover, DLSS5 / component add-on / Poser switches, mod-backup switch and directory picker, download acceleration settings, path choosers and the open-in-explorer entries.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.113Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.870Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 621
-    end_line: 4459
+    line: 451
+    end_line: 472
   - path: "endfieldmodcontroller/api.py"
-    line: 3471
-    end_line: 10677
+    line: 808
+    end_line: 899
   - path: "endfieldmodcontroller/api.py"
-    line: 4810
-    end_line: 15747
+    line: 2149
+    end_line: 2220
+  - path: "endfieldmodcontroller/api.py"
+    line: 3343
+    end_line: 3390
+  - path: "endfieldmodcontroller/api.py"
+    line: 6692
+    end_line: 6704
+  - path: "endfieldmodcontroller/api.py"
+    line: 6735
+    end_line: 6737
+  - path: "endfieldmodcontroller/api.py"
+    line: 7812
+    end_line: 7850
 apis:
   - protocol: rpc
     path: "set_hotkey_takeover"
@@ -92,4 +104,22 @@ deps:
   - kind: call
     to: modecontroller.backend.config
     label: {zh: "落盘配置", en: "Persists config"}
+  - kind: call
+    to: modecontroller.backend.upkeep.modbackup
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.addons
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.device
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.launch
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

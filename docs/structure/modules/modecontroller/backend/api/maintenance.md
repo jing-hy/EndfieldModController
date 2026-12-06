@@ -11,19 +11,19 @@ description:
   en: >
       Repairing things: the integrity check / repair pair, the whole-config rollback entry, and the jiggle-physics data sync status. Per-mod fix/rollback was removed on 2026-11-27.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.111Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.868Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 4703
-    end_line: 15510
+    line: 3222
+    end_line: 3223
   - path: "endfieldmodcontroller/api.py"
-    line: 5546
-    end_line: 16634
+    line: 3225
+    end_line: 3232
   - path: "endfieldmodcontroller/api.py"
-    line: 11544
-    end_line: 20279
+    line: 7764
+    end_line: 7810
 apis:
   - protocol: rpc
     path: "check_integrity"
@@ -56,4 +56,16 @@ deps:
   - kind: call
     to: modecontroller.backend.game.file-locks
     label: {zh: "还原失败时查出持锁进程并点名", en: "Names the locking process"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.integrity
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.reshade-deploy
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.activation.stage
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

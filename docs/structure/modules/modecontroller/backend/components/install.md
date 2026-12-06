@@ -11,16 +11,19 @@ description:
   en: >
       Put a downloaded archive where it belongs: sanity-check the install directory name, install from the extracted tree, verify the result, and drive the whole thing in batches with retry and a progress callback the UI can poll.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.119Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.873Z"
 fingerprint: 3cb54df6d0131c1afa6c55e062999ee16c1aa39b35e3e404862b89c3675b531b
 source:
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 637
-    end_line: 888
+    line: 567
+    end_line: 574
   - path: "endfieldmodcontroller/dependencies.py"
-    line: 687
-    end_line: 1034
+    line: 577
+    end_line: 622
+  - path: "endfieldmodcontroller/dependencies.py"
+    line: 672
+    end_line: 720
 apis:
   - protocol: rpc
     path: "install_from_archive"

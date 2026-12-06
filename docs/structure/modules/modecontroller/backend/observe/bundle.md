@@ -11,16 +11,19 @@ description:
   en: >
       Package the scene for a human or an issue: copy controller logs, game logs, crash dumps, event-log slice, config excerpts and the mods tree into one zip plus a rendered report — because the user gets one shot at reporting.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.145Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.889Z"
 fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3016
-    end_line: 6145
+    line: 2846
+    end_line: 3037
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3621
-    end_line: 6390
+    line: 3040
+    end_line: 3066
+  - path: "endfieldmodcontroller/crashwatch.py"
+    line: 3176
+    end_line: 3180
 apis:
   - protocol: rpc
     path: "make_bundle"
@@ -53,4 +56,19 @@ deps:
   - kind: call
     to: modecontroller.backend.observe.report
     label: {zh: "写报告正文", en: "Writes the report"}
+  - kind: call
+    to: modecontroller.backend.observe.memory
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.classify
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.inject-trace
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.evidence
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.observe.sample
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

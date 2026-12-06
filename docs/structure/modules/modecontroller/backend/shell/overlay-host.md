@@ -11,16 +11,22 @@ description:
   en: >
       The external carrier for the unified panel: a translucent, rounded, top-most window kept out of the taskbar (LWA_ALPHA sets opacity, SetWindowRgn rounds corners; the whole panel drags), a global hotkey, foreground returned after the first show. Creation is gated: only when launched by the manager and EFMI's d3d11.dll is truly injected. Also exposes a minimal js_api (bootstrap / apply_action / reload / status / close) and coalesces F10 reloads.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.163Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.899Z"
 fingerprint: 7c02e8d233c1448e79cf78bd169b91b1bc42d78976c9f5eba0f11190084a7f7a
 source:
   - path: "endfieldmodcontroller/overlay_host.py"
-    line: 1116
-    end_line: 2650
+    line: 1
+    end_line: 924
   - path: "endfieldmodcontroller/overlay_api.py"
-    line: 362
-    end_line: 1022
+    line: 212
+    end_line: 224
+  - path: "endfieldmodcontroller/overlay_api.py"
+    line: 226
+    end_line: 261
+  - path: "endfieldmodcontroller/overlay_api.py"
+    line: 274
+    end_line: 308
 apis:
   - protocol: rpc
     path: "OverlayApi.bootstrap"
@@ -56,4 +62,7 @@ deps:
   - kind: call
     to: modecontroller.backend.library.actions
     label: {zh: "动作清单来源", en: "Source of the action manifest"}
+  - kind: call
+    to: modecontroller.backend.observe.sample
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

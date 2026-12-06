@@ -11,19 +11,19 @@ description:
   en: >
       Keep the character alias table fresh: parse the official operator list page, fetch it, merge with what is already known (never dropping user edits), and write both a runtime copy and the copy shipped inside the exe.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.122Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.876Z"
 fingerprint: abb343d1fc6f44dd68d9c3132bb06024c8e5c265994679589a14ee542a6886dc
 source:
   - path: "endfieldmodcontroller/character_sync.py"
-    line: 58
-    end_line: 172
+    line: 69
+    end_line: 113
   - path: "endfieldmodcontroller/character_sync.py"
-    line: 143
-    end_line: 410
+    line: 275
+    end_line: 337
   - path: "endfieldmodcontroller/character_sync.py"
-    line: 338
-    end_line: 520
+    line: 409
+    end_line: 452
 apis:
   - protocol: rpc
     path: "character_sync.sync"

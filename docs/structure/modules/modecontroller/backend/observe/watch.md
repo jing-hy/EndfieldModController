@@ -11,16 +11,16 @@ description:
   en: >
       The background watcher: follow the game process from launch to exit, sample it meanwhile, and when it exits collect evidence, write the report, build the bundle and decide whether this run was a success or a crash.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.155Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.895Z"
 fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
 source:
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3827
-    end_line: 6449
+    line: 3166
+    end_line: 3173
   - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3924
-    end_line: 6518
+    line: 3378
+    end_line: 3461
 apis:
   - protocol: rpc
     path: "start_watch"
@@ -47,4 +47,7 @@ deps:
   - kind: call
     to: modecontroller.backend.observe.sample
     label: {zh: "其间做采样", en: "Samples meanwhile"}
+  - kind: call
+    to: modecontroller.backend.observe.inject-trace
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

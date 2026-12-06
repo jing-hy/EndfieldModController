@@ -11,16 +11,25 @@ description:
   en: >
       Self-update from the UI: is there a pending update, check GitHub, download the new exe, then apply it by writing a helper script and restarting (the trickiest part of the whole program).
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.114Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.871Z"
 fingerprint: ded49869cb051ac40881861ea7b7173b562ae98df9394e67465f541a4a83b883
 source:
   - path: "endfieldmodcontroller/api.py"
-    line: 3313
-    end_line: 9694
+    line: 1815
+    end_line: 1820
   - path: "endfieldmodcontroller/api.py"
-    line: 11266
-    end_line: 20060
+    line: 6746
+    end_line: 6768
+  - path: "endfieldmodcontroller/api.py"
+    line: 6770
+    end_line: 6773
+  - path: "endfieldmodcontroller/api.py"
+    line: 6775
+    end_line: 6783
+  - path: "endfieldmodcontroller/api.py"
+    line: 6819
+    end_line: 6931
 apis:
   - protocol: rpc
     path: "check_app_update"
@@ -71,4 +80,10 @@ deps:
   - kind: call
     to: modecontroller.backend.upkeep
     label: {zh: "调自更新实现", en: "Uses updater"}
+  - kind: call
+    to: modecontroller.backend.upkeep.self-update
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.api.deps
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

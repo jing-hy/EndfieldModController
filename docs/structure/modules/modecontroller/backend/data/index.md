@@ -11,12 +11,20 @@ description:
   en: >
       The data tables the rest of the program reads: the character alias table (official site sync + bundled fallback + pinyin aliases), the jiggle-physics per-character parameters, the panel hotkey wording, and the ini linter that checks generated files against 3DMigoto's parsing rules.
       
-revision: 3ea61882e2dd58c08c4a116f03f3bd4f66819eff
-updated_at: "2026-12-06T02:04:58.123Z"
+revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
+updated_at: "2026-12-06T02:34:08.877Z"
 fingerprint: dec860c273531e6490d1e080869610046a0c5b4304c17256e1d3fc54c9458989
 source:
   - path: "endfieldmodcontroller/character_sync.py"
+    line: 1
+    end_line: 453
   - path: "endfieldmodcontroller/sbm_data_sync.py"
+    line: 1
+    end_line: 317
   - path: "endfieldmodcontroller/hotkey_hints.py"
+    line: 1
+    end_line: 469
   - path: "endfieldmodcontroller/ini_lint.py"
+    line: 1
+    end_line: 232
 ---
