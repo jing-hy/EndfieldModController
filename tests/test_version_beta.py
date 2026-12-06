@@ -94,6 +94,22 @@ class TestTestVersion:
         assert RV.test_version("1.7.5", "1.7.6-beta.2") == "1.7.6-beta.3"
 
 
+class TestReleaseRuleCheck:
+    """推送/构建时的「本地版本 vs 最新 Release」核对口径。"""
+
+    def test_major_bump_is_allowed(self, monkeypatch) -> None:
+        """本地 2.0.0-beta.N 对比线上 1.7.5：大版本跃迁，规则通过（不再报 WARN）。"""
+        monkeypatch.setattr(RV, "latest_release_version", lambda: "1.7.5")
+        result = RV.check("2.0.0-beta.2")
+        assert result["ok"] is True
+        assert result["kind"] == "ahead-major"
+
+    def test_off_version_is_still_flagged(self, monkeypatch) -> None:
+        """但不是所有"高出"都放行：1.9.0 相对 1.7.5 既非 +1 也没到 2.0.0，仍要报。"""
+        monkeypatch.setattr(RV, "latest_release_version", lambda: "1.7.5")
+        assert RV.check("1.9.0")["ok"] is False
+
+
 class TestReleaseReady:
     def test_beta_is_rejected_for_release_build(self) -> None:
         assert RV.release_ready_version("1.7.4-beta.2") == ""

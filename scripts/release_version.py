@@ -201,6 +201,19 @@ def check(local: str | None = None) -> dict[str, object]:
                        f"（未发版时应写作 {next_version(latest)}-beta.N；"
                        f"main 上就算又推了源码没发 Release，这个号也不用动）",
         }
+    # ★ 大版本跃迁（2026-12-06）：本地 base **已经高于「最新 Release + 1」**（线上 1.7.5、
+    #   本地 2.0.0-beta.N）—— 这是有意的跃迁，不是"凭空吃掉版本号"。口径与 test_version 一致：
+    #   构建算号时已经允许保留本地 base，这里若还按 +1 判会每推一次都报一句误导性 WARN。
+    local_key = _version_key(local_base)
+    one_key = _version_key(next_version(latest))
+    # 只放行**主版本号更高**（1.x → 2.x）；同一个主版本里跳号（1.7.5 → 1.9.0）仍报错，
+    # 那更像"凭空吃号"而不是有意跃迁。
+    if local_key and one_key and local_key[0] > one_key[0]:
+        return {
+            "ok": True, "kind": "ahead-major", "local": local, "latest": latest,
+            "message": f"本地 {local} 高于「最新 Release v{latest} + 1」（{next_version(latest)}）"
+                       f" —— 视为有意的大版本跃迁，✅ 通过（发版时按正式号 tag）",
+        }
     return {
         "ok": False, "kind": "off", "local": local, "latest": latest,
         "message": f"本地 {local} 不是「最新 Release v{latest} + 1」"
