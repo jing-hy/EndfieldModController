@@ -3159,6 +3159,13 @@ def create_diagnostic_bundle(
         if game_path is not None:
             from . import reshade_integration
 
+            # ⚠️ EFMI 走 loader 注入时，`d3dx.ini` / `d3dx_user.ini` 住在 **loader 目录**、
+            #    游戏目录里本来就没有（2026-12-06 实测：诊断包把这两条标成"本该存在却找不到
+            #    （这条请一并反馈）"，而 loader 那份 `efmi-d3dx.ini` 早就收进包里了 ——
+            #    假警报会把反馈者引去查一个不存在的问题）。loader 目录有 d3dx.ini 就不再要求游戏目录有。
+            _loader = getattr(config, "migoto_loader_path", None)
+            _loader_dir = Path(_loader).parent if _loader else Path(config.runtime_path) / "migoto"
+            _loader_owns_d3dx = (_loader_dir / "d3dx.ini").is_file()
             for name in ("ReShade.ini", "ReShade.log", "actions.tsv", "user_ini_path.txt",
                          "loader_debug.log", "d3d11_log.txt", "endfieldmodcontroller.addon.log",
                          # ⚠️ `modecontroller.addon.log` 才是面板 addon **真实**写的名字；
@@ -3169,7 +3176,8 @@ def create_diagnostic_bundle(
                 if edition.is_lite() and _is_reshade_artifact(game_path / name):
                     continue      # 轻量版不含 ReShade：ReShade.ini / addon 日志 / actions.tsv 等不进包
                 _zip_tracked(archive, game_path / name, f"game/{name}", manifest,
-                             required=name in ("d3dx.ini", "d3dx_user.ini"))
+                             required=(name in ("d3dx.ini", "d3dx_user.ini")
+                                       and not _loader_owns_d3dx))
             # ①a ReShade 日志的其它候选位置（**这就是 issue #13 缺陷三**：
             #     它按 `RESHADE_BASE_PATH_OVERRIDE` 落在 `runtime\reshade\`）
             for label, source in _try_capture(config, "ReShade 候选", reshade_log_candidates,
@@ -3199,7 +3207,12 @@ def create_diagnostic_bundle(
             #   这里不传 required：功能没用过属于正常，清单里写"按当前配置不存在"就够。
             from . import poser as _poser
 
-            _zip_tracked(archive, plugin / _poser.LOG_NAME, f"plugin/{_poser.LOG_NAME}", manifest)
+            # ⚠️ ①b 已经把 plugin 下**存在的** .log/.txt 全收过了 ⇒ 这里只在"没有这个文件"时
+            #    补一条 missing。以前无条件再收一次，zip 里会出现两条同名条目
+            #    （2026-12-06 实测：PowerShell 解压 warning「Duplicate name: plugin/poser_log.txt」）。
+            _poser_log = plugin / _poser.LOG_NAME
+            if not _poser_log.is_file():
+                _zip_tracked(archive, _poser_log, f"plugin/{_poser.LOG_NAME}", manifest)
             # ①c SecondaryMotion 的 json（插件运行状态 / 角色数据 / 预设）
             secondary = game_path / "SecondaryMotion"
             if secondary.is_dir():
@@ -3374,10 +3387,14 @@ def create_diagnostic_bundle(
         # 2026-09-30 有一个 issue 就因为它没被收进包里，导致只能靠猜（那条反馈最终是
         # 靠 dlss5-feed.addon64 的 fileVersion 才对上线索）。
         dlss5_dir = Path(config.dlss5_path)
+        # ⚠️ **Lite 版不装 DLSS5 / ReShade**（2026-12-06 实测：lite 包里没有 `dlss5-feed.log`，
+        #    清单却标"本该存在却找不到（这条请一并反馈）" —— 同样是假警报）。lite 下只收、
+        #    不要求；目录里真有文件照样进包。
+        _dlss5_required = not edition.is_lite()
         for name in ("dlss5-feed.log", "dlss5-feed.cfg", "ReShade.ini", "ReShadePreset.ini", "ReShade.log",
                      "panel_info.txt", "actions.tsv", "user_ini_path.txt"):
             _zip_tracked(archive, dlss5_dir / name, f"dlss5/{name}", manifest,
-                         required=name in ("dlss5-feed.log", "ReShade.ini"))
+                         required=_dlss5_required and name in ("dlss5-feed.log", "ReShade.ini"))
         state = mod_conflict_state(config)
         if state:
             try:
