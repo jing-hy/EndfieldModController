@@ -87,7 +87,7 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 ## 7. 收尾
 
 - 改过 `frontend/` ⇒ `python scripts/build_frontend.py`（程序加载的是产物）。
-- 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`。
+- 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`；一文件一节点、不留悬空边与旧 id（判据见 `emc-refactor` 的「结构树验收」）。
 - 开关类改动：开 / 关 / 启动时重放三条路径都实测，读回真实状态。
 - 改完一个模块就构建一次（构建 ≠ 发版）：`python scripts\build_release.py --no-push`，见 `emc-refactor`。
 
