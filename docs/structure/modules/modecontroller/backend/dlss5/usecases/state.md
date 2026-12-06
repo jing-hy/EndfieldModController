@@ -12,7 +12,7 @@ description:
       Per-component state, the deps-page report and the downloadable-name set. A missing optional runtime is never needed; Lite reports nothing.
       
 revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:50.070Z"
+updated_at: "2026-12-06T16:07:38.881Z"
 fingerprint: d78d5615de733f62fdc63213ebc60a713af9c8ddc9a998b2d075ecd6c4e58cd7
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/state.py"
@@ -26,6 +26,20 @@ apis:
           单个组件的在位状态。
       en: >
           Presence state of one component.
+  - protocol: rpc
+    path: "component_report"
+    description:
+      zh: >
+          依赖页用：逐组件在位状态。
+      en: >
+          Deps page: per-component state.
+  - protocol: rpc
+    path: "downloadable_file_names"
+    description:
+      zh: >
+          能联网补的文件名集合（给自检引导用）。
+      en: >
+          File names that can be fetched online, used by self-check guidance.
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.usecases.catalog

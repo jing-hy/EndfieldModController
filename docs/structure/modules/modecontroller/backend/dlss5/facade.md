@@ -12,7 +12,7 @@ description:
       The single public entry: builds the seven ports, hands work to the use cases, and keeps pre-merge names so five callers and five test files keep working.
       
 revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:56.497Z"
+updated_at: "2026-12-06T16:07:38.881Z"
 fingerprint: aca88766a2f418d813e6074342e1bf23ae375466464e905255df0a34a277c1d8
 source:
   - path: "endfieldmodcontroller/dlss5_fetcher.py"
@@ -20,33 +20,12 @@ source:
     end_line: 163
 apis:
   - protocol: rpc
-    path: "component_report"
-    description:
-      zh: >
-          依赖页用：逐组件在位状态。
-      en: >
-          Deps page: per-component state.
-  - protocol: rpc
-    path: "check_updates"
-    description:
-      zh: >
-          更新页用：与上游比版本。
-      en: >
-          Update page: compare versions with upstream.
-  - protocol: rpc
     path: "install"
     description:
       zh: >
-          安装单个组件。
+          安装单个组件（门面保留的公开入口）。
       en: >
-          Installs one component.
-  - protocol: rpc
-    path: "downloadable_file_names"
-    description:
-      zh: >
-          能联网补的文件名（给自检引导用）。
-      en: >
-          Fetchable file names, used by self-check guidance.
+          Installs one component (the facade's public entry).
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.usecases
@@ -57,4 +36,16 @@ deps:
   - kind: call
     to: modecontroller.backend.dlss5.interface
     label: {zh: "原语再导出", en: "Re-exports primitives"}
+  - kind: call
+    to: modecontroller.backend.dlss5.usecases.state
+    to_api: "rpc:component_report"
+    label: {zh: "逐组件状态", en: "Per-component state"}
+  - kind: call
+    to: modecontroller.backend.dlss5.usecases.state
+    to_api: "rpc:downloadable_file_names"
+    label: {zh: "可下载清单", en: "Fetchable names"}
+  - kind: call
+    to: modecontroller.backend.dlss5.usecases.versions
+    to_api: "rpc:check_updates"
+    label: {zh: "检查更新", en: "Update check"}
 ---

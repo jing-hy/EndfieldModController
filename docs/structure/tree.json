@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T16:03:49.645Z",
+    "compiled_at": "2026-12-06T16:07:44.561Z",
     "stats": {
       "tree_count": 1,
       "module_count": 271,
       "leaf_count": 246,
       "api_count": 502,
-      "dep_count": 765,
+      "dep_count": 768,
       "cross_tree_dep_count": 0,
       "max_depth": 5,
       "layout_count": 21,
@@ -5858,44 +5858,17 @@
         }
       ],
       "revision": "193cf88231ac4ae15456380727a9760696d86823",
-      "updated_at": "2026-12-06T16:00:56.497Z",
+      "updated_at": "2026-12-06T16:07:38.881Z",
       "fingerprint": "aca88766a2f418d813e6074342e1bf23ae375466464e905255df0a34a277c1d8",
       "apis": [
         {
           "protocol": "rpc",
-          "path": "component_report",
-          "description": {
-            "zh": "依赖页用：逐组件在位状态。\n",
-            "en": "Deps page: per-component state.\n"
-          },
-          "key": "rpc:component_report"
-        },
-        {
-          "protocol": "rpc",
-          "path": "check_updates",
-          "description": {
-            "zh": "更新页用：与上游比版本。\n",
-            "en": "Update page: compare versions with upstream.\n"
-          },
-          "key": "rpc:check_updates"
-        },
-        {
-          "protocol": "rpc",
           "path": "install",
           "description": {
-            "zh": "安装单个组件。\n",
-            "en": "Installs one component.\n"
+            "zh": "安装单个组件（门面保留的公开入口）。\n",
+            "en": "Installs one component (the facade's public entry).\n"
           },
           "key": "rpc:install"
-        },
-        {
-          "protocol": "rpc",
-          "path": "downloadable_file_names",
-          "description": {
-            "zh": "能联网补的文件名（给自检引导用）。\n",
-            "en": "Fetchable file names, used by self-check guidance.\n"
-          },
-          "key": "rpc:downloadable_file_names"
         }
       ],
       "deps": [
@@ -5925,13 +5898,43 @@
             "en": "Re-exports primitives"
           },
           "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.state",
+          "to_api": "rpc:component_report",
+          "label": {
+            "zh": "逐组件状态",
+            "en": "Per-component state"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.state",
+          "to_api": "rpc:downloadable_file_names",
+          "label": {
+            "zh": "可下载清单",
+            "en": "Fetchable names"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.dlss5.usecases.versions",
+          "to_api": "rpc:check_updates",
+          "label": {
+            "zh": "检查更新",
+            "en": "Update check"
+          },
+          "cross_tree": false
         }
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 4,
+        "own_api_count": 1,
         "inherited_api_count": 0,
-        "dep_out": 3,
+        "dep_out": 6,
         "dep_in": 0
       }
     },
@@ -6461,7 +6464,7 @@
       "aggregate": {
         "descendant_count": 7,
         "own_api_count": 0,
-        "inherited_api_count": 10,
+        "inherited_api_count": 13,
         "dep_out": 0,
         "dep_in": 1
       }
@@ -6858,7 +6861,7 @@
         }
       ],
       "revision": "193cf88231ac4ae15456380727a9760696d86823",
-      "updated_at": "2026-12-06T16:00:50.070Z",
+      "updated_at": "2026-12-06T16:07:38.881Z",
       "fingerprint": "d78d5615de733f62fdc63213ebc60a713af9c8ddc9a998b2d075ecd6c4e58cd7",
       "apis": [
         {
@@ -6869,6 +6872,24 @@
             "en": "Presence state of one component.\n"
           },
           "key": "rpc:component_state"
+        },
+        {
+          "protocol": "rpc",
+          "path": "component_report",
+          "description": {
+            "zh": "依赖页用：逐组件在位状态。\n",
+            "en": "Deps page: per-component state.\n"
+          },
+          "key": "rpc:component_report"
+        },
+        {
+          "protocol": "rpc",
+          "path": "downloadable_file_names",
+          "description": {
+            "zh": "能联网补的文件名集合（给自检引导用）。\n",
+            "en": "File names that can be fetched online, used by self-check guidance.\n"
+          },
+          "key": "rpc:downloadable_file_names"
         }
       ],
       "deps": [
@@ -6893,10 +6914,10 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 1,
+        "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 2
+        "dep_in": 4
       }
     },
     "modecontroller.backend.dlss5.usecases.versions": {
@@ -6924,8 +6945,19 @@
         }
       ],
       "revision": "193cf88231ac4ae15456380727a9760696d86823",
-      "updated_at": "2026-12-06T16:00:50.070Z",
+      "updated_at": "2026-12-06T16:07:38.881Z",
       "fingerprint": "7d9693d0d336c95b5ffaef7b0da0b728e7c955ddf25aeb01b09fce0cdbda83ae",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "check_updates",
+          "description": {
+            "zh": "把已装版本与上游比，说出哪些能更新。\n",
+            "en": "Compares installed versions against upstream and says what can update.\n"
+          },
+          "key": "rpc:check_updates"
+        }
+      ],
       "deps": [
         {
           "kind": "call",
@@ -6957,10 +6989,10 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 0,
+        "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.backend.download": {
@@ -23304,7 +23336,7 @@
     "rpc:check_integrity": "modecontroller.backend.api.maintenance",
     "rpc:check_lengths": "modecontroller.backend.library.longpath",
     "rpc:check_paths": "modecontroller.backend.selfcheck.pe-deps",
-    "rpc:check_updates": "modecontroller.backend.dlss5.facade",
+    "rpc:check_updates": "modecontroller.backend.dlss5.usecases.versions",
     "rpc:choose_path": "modecontroller.backend.api.settings",
     "rpc:classify_cause": "modecontroller.backend.observe.classify",
     "rpc:clean_game_injections": "modecontroller.backend.api.inject-guard",
@@ -23321,7 +23353,7 @@
     "rpc:collect_virtual_keys": "modecontroller.addon.panel",
     "rpc:combo_succeeded": "modecontroller.backend.observe.classify",
     "rpc:compact_text": "modecontroller.backend.library.character",
-    "rpc:component_report": "modecontroller.backend.dlss5.facade",
+    "rpc:component_report": "modecontroller.backend.dlss5.usecases.state",
     "rpc:component_state": "modecontroller.backend.dlss5.usecases.state",
     "rpc:component_versions": "modecontroller.backend.api.deps",
     "rpc:config._relocate_stale_paths": "modecontroller.backend.config.data-root",
@@ -23368,7 +23400,7 @@
     "rpc:download_app_update": "modecontroller.backend.api.update",
     "rpc:download_avatars": "modecontroller.backend.library.character-avatars",
     "rpc:download_with_report": "modecontroller.backend.dlss5.interface.sources",
-    "rpc:downloadable_file_names": "modecontroller.backend.dlss5.facade",
+    "rpc:downloadable_file_names": "modecontroller.backend.dlss5.usecases.state",
     "rpc:downloads_cancel": "modecontroller.backend.api.store",
     "rpc:downloads_clear": "modecontroller.backend.api.store",
     "rpc:downloads_pause": "modecontroller.backend.api.store",
@@ -26141,6 +26173,39 @@
       "label": {
         "zh": "编排",
         "en": "Use cases"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.facade",
+      "to": "modecontroller.backend.dlss5.usecases.state",
+      "to_api": "rpc:component_report",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "逐组件状态",
+        "en": "Per-component state"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.facade",
+      "to": "modecontroller.backend.dlss5.usecases.state",
+      "to_api": "rpc:downloadable_file_names",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "可下载清单",
+        "en": "Fetchable names"
+      }
+    },
+    {
+      "from": "modecontroller.backend.dlss5.facade",
+      "to": "modecontroller.backend.dlss5.usecases.versions",
+      "to_api": "rpc:check_updates",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "检查更新",
+        "en": "Update check"
       }
     },
     {

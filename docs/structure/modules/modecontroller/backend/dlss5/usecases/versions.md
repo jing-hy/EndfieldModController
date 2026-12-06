@@ -12,13 +12,20 @@ description:
       Fetch upstream, compare with what is installed, emit the report whose fields are the update page contract.
       
 revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:50.070Z"
+updated_at: "2026-12-06T16:07:38.881Z"
 fingerprint: 7d9693d0d336c95b5ffaef7b0da0b728e7c955ddf25aeb01b09fce0cdbda83ae
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/versions.py"
     line: 1
     end_line: 66
-apis: []
+apis:
+  - protocol: rpc
+    path: "check_updates"
+    description:
+      zh: >
+          把已装版本与上游比，说出哪些能更新。
+      en: >
+          Compares installed versions against upstream and says what can update.
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.usecases.plan
