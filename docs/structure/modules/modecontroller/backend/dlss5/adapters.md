@@ -11,21 +11,23 @@ description:
   en: >
       Thin forwarding for the seven ports: one line per method, no decisions, via module attributes so interface-layer patches keep working.
       
-revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:39.679Z"
-fingerprint: 065bfdaa6d2591a5ae00f50f6638d5cb19c175aa05b04545da6938863dc38df2
+revision: 568e83c7d3f2aa032719acbd84f7e677561c25ea
+updated_at: "2026-12-06T16:03:46.518Z"
+fingerprint: 54f8ef788cac6c7094dd7f183d3e990114e6a9de8c8a046355cfe64da9879162
 source:
   - path: "endfieldmodcontroller/adapters/dlss5_ports.py"
     line: 1
-    end_line: 165
+    end_line: 166
 apis:
   - protocol: rpc
     path: "build_ports"
     description:
       zh: >
           造一组端口实现（组合根用）。
+          
       en: >
           Builds the port set used by the composition root.
+          
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.interface
