@@ -11,9 +11,9 @@ description:
   en: >
       Read/write primitives for crash memory, proven combos and launch failures, plus the staging scan.
       
-revision: 0996f0840d682bc1599012b5c30045c26b60db87
-updated_at: "2026-12-06T09:08:27.685Z"
-fingerprint: a3851a027adb605129b3bb2fbc577505da77b358679faf332b199ff9d33773e9
+revision: a1437a2f3b834d8eebc08dd24bf41cb05728bed6
+updated_at: "2026-12-06T09:13:09.534Z"
+fingerprint: 7b765a8dd92f31c1e3aa7343d40750015123e9c677838444df8252b8971a7438
 source:
   - path: "endfieldmodcontroller/crash/memory_store.py"
     line: 1
