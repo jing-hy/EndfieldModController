@@ -17,7 +17,7 @@ def reset(config: AppConfig) -> None:
     watchsample.reset(config)
 
 
-def sample(config: AppConfig, pid: int, *,
+def sample_runtime(config: AppConfig, pid: int, *,
            known_modules: set[str]) -> dict[str, Any] | None:
     """采一张：Lite 不采 feed / ReShade 两路；ReShade 读**生效那份**的路径。"""
     no_reshade = edition.is_lite()

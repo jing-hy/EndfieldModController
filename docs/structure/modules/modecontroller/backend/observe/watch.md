@@ -11,34 +11,52 @@ description:
   en: >
       The background watcher: follow the game process from launch to exit, sample it meanwhile, and when it exits collect evidence, write the report, build the bundle and decide whether this run was a success or a crash.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.978Z"
-fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
+revision: 0996f0840d682bc1599012b5c30045c26b60db87
+updated_at: "2026-12-06T09:08:40.954Z"
+fingerprint: 08c6367b5be0ccb253d50fd1647d54f2093ebaed368ddf77d7b4be9a4741915f
 source:
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3166
-    end_line: 3173
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3378
-    end_line: 3461
+  - path: "endfieldmodcontroller/usecases/crash/watch.py"
+    line: 1
+    end_line: 293
+  - path: "endfieldmodcontroller/usecases/crash/watch_state.py"
+    line: 1
+    end_line: 33
 apis:
   - protocol: rpc
     path: "start_watch"
     description:
       zh: >
-          在后台线程里盯住游戏进程（等它出现、再等它退出，带超时）。
+          start_watch
           
       en: >
-          Start following the game process in a background thread (waits for it to appear, then to exit, with a timeout).
+          start_watch
           
   - protocol: rpc
-    path: "watch_state"
+    path: "on_game_exit"
     description:
       zh: >
-          监视器在跑吗、在等什么。
+          on_game_exit
           
       en: >
-          Is the watcher running, and what is it waiting on.
+          on_game_exit
+          
+  - protocol: rpc
+    path: "arm_runtime_watch"
+    description:
+      zh: >
+          arm_runtime_watch
+          
+      en: >
+          arm_runtime_watch
+          
+  - protocol: rpc
+    path: "poll_runtime_watch"
+    description:
+      zh: >
+          poll_runtime_watch
+          
+      en: >
+          poll_runtime_watch
           
 deps:
   - kind: call

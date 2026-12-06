@@ -11,46 +11,31 @@ description:
   en: >
       Package the scene for a human or an issue: copy controller logs, game logs, crash dumps, event-log slice, config excerpts and the mods tree into one zip plus a rendered report — because the user gets one shot at reporting.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.973Z"
-fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
+revision: 0996f0840d682bc1599012b5c30045c26b60db87
+updated_at: "2026-12-06T09:08:40.954Z"
+fingerprint: bfda4bb0966ea5491f7a67b7413622af0e21fb42a89c987c6c02ca9914ac0972
 source:
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 2846
-    end_line: 3037
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3040
-    end_line: 3066
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 3176
-    end_line: 3180
+  - path: "endfieldmodcontroller/usecases/crash/bundle.py"
+    line: 1
+    end_line: 248
 apis:
   - protocol: rpc
     path: "make_bundle"
     description:
       zh: >
-          打崩溃包：报告、游戏日志、转储、事件日志片段、配置摘录、Mods 目录树与运行时件清单。
+          make_bundle
           
       en: >
-          Build the crash zip: report, game logs, dumps, event-log slice, config excerpts, the mods tree and a runtime inventory.
-          
-  - protocol: rpc
-    path: "take_bundle"
-    description:
-      zh: >
-          把最新的崩溃包交给界面，且**只提示一次**。
-          
-      en: >
-          Hand the newest bundle to the UI exactly once.
+          make_bundle
           
   - protocol: rpc
     path: "latest_bundle"
     description:
       zh: >
-          最近一个崩溃包的路径（给状态查询用）。
+          latest_bundle
           
       en: >
-          Path of the most recent bundle (for the status call).
+          latest_bundle
           
 deps:
   - kind: call

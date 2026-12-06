@@ -29,7 +29,7 @@
 | 一键启动 / `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
 | 前端接口层 / `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `todo` |
 | 崩溃监控与诊断 / `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `todo` |
-| 崩溃判定与证据 / `crashwatch.py` | 3461 | 监视器 / 证据 / 判定分开（待盘） | `todo` |
+| 崩溃判定与证据 / `crashwatch.py` | 3461 → `crash/` 26 模块 + `usecases/crash/` 15 模块 + 门面 313 行 | 监视器 / 证据 / 判定分开，一个模块一件事；端口由领域声明、组合根注入 | `done` |
 | 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
 | Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
 | 多线下载器 / `fastnet.py` | 2256 | 探测 / 调度 / 分片分开（待盘） | `todo` |
@@ -88,6 +88,18 @@
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
 
+### 崩溃判定与证据 / `crashwatch.py`（2026-12-06）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/test_crash_module_layout.py::test_interface_does_not_import_usecases_or_facade` / `test_usecases_only_touch_crash_constants` 绿；`crash/`（接口）不 import `usecases`/`adapters`/门面，`usecases/crash/` 只允许 import 纯数据的 `crash.constants` |
+| ② 编排唯一 | 顺序只写在 `usecases/crash/`：`evidence.py`（现场装配）、`bundle.py`（包）、`watch.py`（监视循环 + 退出后统一取证）、`report.py`（报告落盘）；`crashwatch.py` 313 行只剩组合根 + re-export。顺带消掉一处**重复编排**：`start_watch` 与 `on_game_exit` 原先各记一次 `phase="game-exited"`（同一时刻两张照片），现在只留 `on_game_exit` 一处 |
+| ③ 领域不摸 OS | `tests/test_arch_layering.py::test_usecases_do_not_touch_os` 覆盖到 `usecases/crash/`；`grep -rn "^import os\|subprocess\|winreg\|urllib" endfieldmodcontroller/usecases/crash` 无输出（`os.path.basename` 已换成 `Path(...).name`） |
+| ④ 端口由领域定 | `usecases/crash/ports.py` 声明 9 个 Protocol（Paths / Processes / Evidence / Samples / Memory / Failures / Reports / Diagnostics / Log，共 60 个方法）；`adapters/crash_ports.py` 逐个薄转发到 `crash/*`；`crashwatch.py` 组合根 `build_ports()` 注入。`test_every_port_method_is_implemented` / `test_composition_root_injects_a_full_port_set` / `test_facade_wrappers_inject_ports` 按 AST 比对 |
+| ⑤ 边界有测试 | 新增 `tests/test_crash_module_layout.py`（10 个用例：文件↔分层表、单文件 ≤700 行、接口包无环、依赖方向、端口实现完整、组合根注入、门面同一对象）+ `test_arch_layering.py` 增加用例。反向验证三项各变红一次（已还原）：`usecases/crash/verdict.py` 塞 `import os`、`crash/paths.py` 塞 `from ...usecases.crash import ports`、删掉 `EvidenceAdapter.wer_crash_modules` |
+| 回归 | `python scripts/run_tests.py tests --serial` → **1876 passed, 49 subtests**（拆前 1865 + 新增 11 个守护用例）；结构树 `validate` **0 error**（226 模块 / 479 API / 836 依赖） |
+| 规模 | `crashwatch.py` 3461 行 / 90 个定义 → `crash/` 26 个模块（读/写原语与观测整装）+ `usecases/crash/` 15 个模块（顺序 + 判断）+ `adapters/crash_ports.py` + 门面 313 行（132 个导出名，其中 24 个注入 wrapper） |
+| 提交 | `10d80e31` 拆包（纯移动）+ `2d87ae4f` 分层（用例/端口/组合根）+ `0996f084` 守护测试 + 结构树/文档 |
 ### 一键启动 / `launch/`（2026-12-06）
 
 | 判据 | 证据 |

@@ -143,7 +143,7 @@ from .crash.paths import (  # noqa: F401
 from .crash.player_log import (  # noqa: F401
     _normal_exit_marker,
     _player_log_crash_section,
-    read_text,
+    player_log_text,
 )
 
 from .crash.procs import (  # noqa: F401
@@ -159,7 +159,7 @@ from .crash.samples import (  # noqa: F401
     append,
     read_all,
     reset,
-    sample,
+    sample_runtime,
     summarise,
 )
 
@@ -485,6 +485,7 @@ __all__ = [
     "nr_toggle_flap",
     "nvidia_config_roots",
     "on_game_exit",
+    "player_log_text",
     "poll_game_start",
     "poll_runtime_watch",
     "prelaunch_risks",
@@ -493,7 +494,6 @@ __all__ = [
     "read_all",
     "read_crash_memory",
     "read_launch_failures",
-    "read_text",
     "record_launch_result",
     "record_phase",
     "record_proven_combo",
@@ -504,7 +504,7 @@ __all__ = [
     "reset_launch_failures",
     "reshade_log_verdict",
     "same_combo",
-    "sample",
+    "sample_runtime",
     "staging_mods",
     "start_watch",
     "streamline_manifest_broken",

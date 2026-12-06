@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T08:16:18.282Z",
+    "compiled_at": "2026-12-06T09:08:45.494Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 210,
-      "leaf_count": 191,
-      "api_count": 450,
-      "dep_count": 824,
+      "module_count": 226,
+      "leaf_count": 207,
+      "api_count": 479,
+      "dep_count": 836,
       "cross_tree_dep_count": 0,
       "max_depth": 4,
       "layout_count": 18,
@@ -47,9 +47,9 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 209,
+        "descendant_count": 225,
         "own_api_count": 0,
-        "inherited_api_count": 450,
+        "inherited_api_count": 479,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -378,9 +378,9 @@
       "updated_at": "2026-12-06T05:26:52.965Z",
       "fingerprint": "eb44ebc3f80fc0f50b1316dcd70a4c80e5261d8a4a4b32e9499b9d0f83760f9f",
       "aggregate": {
-        "descendant_count": 145,
+        "descendant_count": 161,
         "own_api_count": 0,
-        "inherited_api_count": 371,
+        "inherited_api_count": 400,
         "dep_out": 0,
         "dep_in": 1
       }
@@ -10645,9 +10645,9 @@
           "end_line": 418
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.976Z",
-      "fingerprint": "c673b35fd558809dfb4b28208914d5a5273fa1257d5c1b223364f48f721aec0c",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.952Z",
+      "fingerprint": "67b0fafd2335a25f94b1b38f4fc8c6c61c2c23e34e7b70320128e91be2901537",
       "deps": [
         {
           "kind": "reference",
@@ -10867,9 +10867,9 @@
         }
       ],
       "aggregate": {
-        "descendant_count": 17,
+        "descendant_count": 33,
         "own_api_count": 0,
-        "inherited_api_count": 46,
+        "inherited_api_count": 75,
         "dep_out": 24,
         "dep_in": 3
       }
@@ -10893,49 +10893,30 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 2846,
-          "end_line": 3037
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 3040,
-          "end_line": 3066
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 3176,
-          "end_line": 3180
+          "path": "endfieldmodcontroller/usecases/crash/bundle.py",
+          "line": 1,
+          "end_line": 248
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.973Z",
-      "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.954Z",
+      "fingerprint": "bfda4bb0966ea5491f7a67b7413622af0e21fb42a89c987c6c02ca9914ac0972",
       "apis": [
         {
           "protocol": "rpc",
           "path": "make_bundle",
           "description": {
-            "zh": "打崩溃包：报告、游戏日志、转储、事件日志片段、配置摘录、Mods 目录树与运行时件清单。\n",
-            "en": "Build the crash zip: report, game logs, dumps, event-log slice, config excerpts, the mods tree and a runtime inventory.\n"
+            "zh": "make_bundle\n",
+            "en": "make_bundle\n"
           },
           "key": "rpc:make_bundle"
         },
         {
           "protocol": "rpc",
-          "path": "take_bundle",
-          "description": {
-            "zh": "把最新的崩溃包交给界面，且**只提示一次**。\n",
-            "en": "Hand the newest bundle to the UI exactly once.\n"
-          },
-          "key": "rpc:take_bundle"
-        },
-        {
-          "protocol": "rpc",
           "path": "latest_bundle",
           "description": {
-            "zh": "最近一个崩溃包的路径（给状态查询用）。\n",
-            "en": "Path of the most recent bundle (for the status call).\n"
+            "zh": "latest_bundle\n",
+            "en": "latest_bundle\n"
           },
           "key": "rpc:latest_bundle"
         }
@@ -10998,7 +10979,7 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 3,
+        "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 6,
         "dep_in": 3
@@ -11023,35 +11004,39 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 144,
-          "end_line": 174
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1033,
-          "end_line": 1099
+          "path": "endfieldmodcontroller/usecases/crash/verdict.py",
+          "line": 1,
+          "end_line": 74
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.973Z",
-      "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.953Z",
+      "fingerprint": "290031a30b1600625d67e61803ac6f8ed9f87bb4c22b2bb35e87255fa9dbe7fd",
       "apis": [
         {
           "protocol": "rpc",
           "path": "is_crash",
           "description": {
-            "zh": "唯一的崩溃判据：**真的上传了崩溃转储**才算崩，被捕获的异常不算。\n",
-            "en": "The only crash predicate: an uploaded crash dump counts, a caught exception does not.\n"
+            "zh": "is_crash\n",
+            "en": "is_crash\n"
           },
           "key": "rpc:is_crash"
         },
         {
           "protocol": "rpc",
+          "path": "combo_succeeded",
+          "description": {
+            "zh": "combo_succeeded\n",
+            "en": "combo_succeeded\n"
+          },
+          "key": "rpc:combo_succeeded"
+        },
+        {
+          "protocol": "rpc",
           "path": "classify_cause",
           "description": {
-            "zh": "判崩溃属于哪类：显卡着色器编译器 / Mod 资源冲突 / 其它 —— 并与 DLSS5 插件自己写的记录交叉核对。\n",
-            "en": "Attribute a crash: GPU shader compiler / mod resource conflict / other — cross-checked against the DLSS5 add-on's own record.\n"
+            "zh": "classify_cause\n",
+            "en": "classify_cause\n"
           },
           "key": "rpc:classify_cause"
         }
@@ -11069,7 +11054,7 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 2,
+        "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
         "dep_in": 6
@@ -11144,6 +11129,1067 @@
         "inherited_api_count": 0,
         "dep_out": 1,
         "dep_in": 7
+      }
+    },
+    "modecontroller.backend.observe.crash-adapters": {
+      "uid": "cdb53842",
+      "id": "modecontroller.backend.observe.crash-adapters",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃取证的端口实现：把 usecases/crash/ports.py 的每个方法**薄转发**到 crash/*。",
+        "en": "Crash Port Adapters"
+      },
+      "description": {
+        "zh": "崩溃取证的端口实现：把 usecases/crash/ports.py 的每个方法**薄转发**到 crash/*。\n",
+        "en": "Thin forwarders from every port method to crash/*; zero decisions.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/adapters/crash_ports.py",
+          "line": 1,
+          "end_line": 349
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.681Z",
+      "fingerprint": "3314d0ac04fef4d4d2de3fe2349b3cfbf23544362eae51dbf484dc7d87837112",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.crash-wer",
+          "label": {
+            "zh": "WER 观测",
+            "en": "WER 观测"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.crash-paths",
+          "label": {
+            "zh": "路径与进程",
+            "en": "路径与进程"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.crash-bundle-files",
+          "label": {
+            "zh": "打包动作",
+            "en": "打包动作"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.observe.crash-addon-log": {
+      "uid": "e3b7237f",
+      "id": "modecontroller.backend.observe.crash-addon-log",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "ReShade addon 日志与生效 ReShade.log：判断 addon 是自己退出还是被强杀。",
+        "en": "Add-on Log & Dialog Observations"
+      },
+      "description": {
+        "zh": "ReShade addon 日志与生效 ReShade.log：判断 addon 是自己退出还是被强杀。；CRT 运行时错误弹窗：进程卡在模态框上时事件日志与 WER 都不会有记录，只能枚举窗口。\n",
+        "en": "Whether the add-on exited by itself or was killed, and whether the process sits on a CRT error dialog.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/addon_log.py",
+          "line": 1,
+          "end_line": 99
+        },
+        {
+          "path": "endfieldmodcontroller/crash/crt_dialog.py",
+          "line": 1,
+          "end_line": 72
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.683Z",
+      "fingerprint": "ea15582e6eac74f20c6376aac6d5d73f44e88de79d1a111c47830d6da6a3d6c0",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "addon_exit_kind",
+          "description": {
+            "zh": "addon_exit_kind\n",
+            "en": "addon_exit_kind\n"
+          },
+          "key": "rpc:addon_exit_kind"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_log_verdict",
+          "description": {
+            "zh": "reshade_log_verdict\n",
+            "en": "reshade_log_verdict\n"
+          },
+          "key": "rpc:reshade_log_verdict"
+        },
+        {
+          "protocol": "rpc",
+          "path": "stuck_on_crt_dialog",
+          "description": {
+            "zh": "stuck_on_crt_dialog\n",
+            "en": "stuck_on_crt_dialog\n"
+          },
+          "key": "rpc:stuck_on_crt_dialog"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-advice": {
+      "uid": "f3d5719b",
+      "id": "modecontroller.backend.observe.crash-advice",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃后的下一步建议：只在崩在图形/注入链那层时才给。",
+        "en": "Crash Advice"
+      },
+      "description": {
+        "zh": "崩溃后的下一步建议：只在崩在图形/注入链那层时才给。；归因取证汇总：把各路判据汇成一组行。\n",
+        "en": "Post-crash advice and fault modules; also gathers every attribution check into one forensics list.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/crash/advice.py",
+          "line": 1,
+          "end_line": 82
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/crash/forensics.py",
+          "line": 1,
+          "end_line": 57
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.681Z",
+      "fingerprint": "a3a801b30d6bf610e66976466f0248abf4a5f8e26f3bd8a89b8ce3252c87d228",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "crash_advice",
+          "description": {
+            "zh": "crash_advice\n",
+            "en": "crash_advice\n"
+          },
+          "key": "rpc:crash_advice"
+        },
+        {
+          "protocol": "rpc",
+          "path": "fault_modules",
+          "description": {
+            "zh": "fault_modules\n",
+            "en": "fault_modules\n"
+          },
+          "key": "rpc:fault_modules"
+        },
+        {
+          "protocol": "rpc",
+          "path": "crash_forensics",
+          "description": {
+            "zh": "crash_forensics\n",
+            "en": "crash_forensics\n"
+          },
+          "key": "rpc:crash_forensics"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.crash-ports",
+          "label": {
+            "zh": "读取观测结论",
+            "en": "读取观测结论"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-bundle-files": {
+      "uid": "ab282fe2",
+      "id": "modecontroller.backend.observe.crash-bundle-files",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃包·环境侧：environment.txt（设备与显卡）与额外证据。",
+        "en": "Crash Bundle Files"
+      },
+      "description": {
+        "zh": "崩溃包·环境侧：environment.txt（设备与显卡）与额外证据。；崩溃包·游戏侧：终末地自己的日志、全量 Player.log、崩溃转储、游戏配置、注入文件。；崩溃包·旁证：Mods 树清单、Windows 事件日志、XXMI 日志与配置。；崩溃包落盘：唯一目录、打 zip、找最近一个包。\n",
+        "en": "Actions that fill a crash bundle: game logs, dumps, configs, mods tree, event log, XXMI logs, environment, zipping.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/bundle_env.py",
+          "line": 1,
+          "end_line": 93
+        },
+        {
+          "path": "endfieldmodcontroller/crash/bundle_game.py",
+          "line": 1,
+          "end_line": 194
+        },
+        {
+          "path": "endfieldmodcontroller/crash/bundle_side.py",
+          "line": 1,
+          "end_line": 130
+        },
+        {
+          "path": "endfieldmodcontroller/crash/bundle_zip.py",
+          "line": 1,
+          "end_line": 52
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.684Z",
+      "fingerprint": "7dd397e9164f0eed40e81cdc685dec7e5d781c2b8b8ba754925e3a16cf21be7e",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "collect_game_logs",
+          "description": {
+            "zh": "collect_game_logs\n",
+            "en": "collect_game_logs\n"
+          },
+          "key": "rpc:collect_game_logs"
+        },
+        {
+          "protocol": "rpc",
+          "path": "make_zip",
+          "description": {
+            "zh": "make_zip\n",
+            "en": "make_zip\n"
+          },
+          "key": "rpc:make_zip"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.crash-paths",
+          "label": {
+            "zh": "用路径推导",
+            "en": "用路径推导"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.observe.crash-crashsight": {
+      "uid": "5243aa41",
+      "id": "modecontroller.backend.observe.crash-crashsight",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "CrashSight 记录：区分 reportException 与 uploadCrash（只有后者是真崩溃）。",
+        "en": "CrashSight Observations"
+      },
+      "description": {
+        "zh": "CrashSight 记录：区分 reportException 与 uploadCrash（只有后者是真崩溃）。\n",
+        "en": "Separates reportException from uploadCrash and only counts records from this run.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/crashsight.py",
+          "line": 1,
+          "end_line": 85
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.683Z",
+      "fingerprint": "e70a7cfb63b9ee57ceb1448473f3d32872a923b5978a8383193b1d4e24192c55",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "crash_sight_lines",
+          "description": {
+            "zh": "crash_sight_lines\n",
+            "en": "crash_sight_lines\n"
+          },
+          "key": "rpc:crash_sight_lines"
+        },
+        {
+          "protocol": "rpc",
+          "path": "crash_sight_upload_lines",
+          "description": {
+            "zh": "crash_sight_upload_lines\n",
+            "en": "crash_sight_upload_lines\n"
+          },
+          "key": "rpc:crash_sight_upload_lines"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-diag-files": {
+      "uid": "ef2e881f",
+      "id": "modecontroller.backend.observe.crash-diag-files",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "排查素材清单：把「你自己怎么查的」那些文件一次收齐进包。",
+        "en": "Diagnosis Material List"
+      },
+      "description": {
+        "zh": "排查素材清单：把「你自己怎么查的」那些文件一次收齐进包。\n",
+        "en": "Collects exactly the files a diagnosis needs; crash bundle and manual bundle share this one entry.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/diag_files.py",
+          "line": 1,
+          "end_line": 541
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.684Z",
+      "fingerprint": "474f95e12a98d2c17cfb177892f4c3f4de4a8fa1a584e2193d6185d98422282f",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "collect_diagnosis_files",
+          "description": {
+            "zh": "collect_diagnosis_files\n",
+            "en": "collect_diagnosis_files\n"
+          },
+          "key": "rpc:collect_diagnosis_files"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.crash-bundle-files",
+          "label": {
+            "zh": "复用注入文件收集",
+            "en": "复用注入文件收集"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 1,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-dlss5": {
+      "uid": "6fb5dff6",
+      "id": "modecontroller.backend.observe.crash-dlss5",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "DLSS5 插件自己写的崩溃记录（它就在进程里，带 faulting module）。",
+        "en": "DLSS5 Record & Injection Snapshot"
+      },
+      "description": {
+        "zh": "DLSS5 插件自己写的崩溃记录（它就在进程里，带 faulting module）。；注入快照：游戏目录 dll、XXMI 注入库、乳摇状态，以及最近的注入记录。\n",
+        "en": "The plug-in's own CRASH RECORDED entries plus the injection snapshot at crash time.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/dlss5_record.py",
+          "line": 1,
+          "end_line": 75
+        },
+        {
+          "path": "endfieldmodcontroller/crash/snapshot.py",
+          "line": 1,
+          "end_line": 59
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.683Z",
+      "fingerprint": "bcdd1c92251bf9d8934fa1826cea5dc9b9a56b675e66298bb8b6e0f573be4a16",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "dlss5_crash_record",
+          "description": {
+            "zh": "dlss5_crash_record\n",
+            "en": "dlss5_crash_record\n"
+          },
+          "key": "rpc:dlss5_crash_record"
+        },
+        {
+          "protocol": "rpc",
+          "path": "snapshot_injections",
+          "description": {
+            "zh": "snapshot_injections\n",
+            "en": "snapshot_injections\n"
+          },
+          "key": "rpc:snapshot_injections"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-facade": {
+      "uid": "0b256974",
+      "id": "modecontroller.backend.observe.crash-facade",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃取证门面：调用方与测试按 crashwatch.X 取用。",
+        "en": "Crash Facade"
+      },
+      "description": {
+        "zh": "崩溃取证门面：调用方与测试按 crashwatch.X 取用。\n",
+        "en": "Compatibility surface plus composition root: orchestration wrappers inject ports, everything else re-exports the same objects.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crashwatch.py",
+          "line": 1,
+          "end_line": 523
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.682Z",
+      "fingerprint": "d6095ed3759cecf956e8c29a1cb9e56772a53cc4848390bb629f7aaa24592cf9",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.crash-adapters",
+          "label": {
+            "zh": "组合根注入端口",
+            "en": "组合根注入端口"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.watch",
+          "label": {
+            "zh": "转发监视入口",
+            "en": "转发监视入口"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-nr": {
+      "uid": "1413e537",
+      "id": "modecontroller.backend.observe.crash-nr",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "NR（神经渲染）链路判据：引擎版本 × 驱动矩阵、provider 冲突、evaluate 崩溃、开关抖动。",
+        "en": "Neural Rendering Observations"
+      },
+      "description": {
+        "zh": "NR（神经渲染）链路判据：引擎版本 × 驱动矩阵、provider 冲突、evaluate 崩溃、开关抖动。\n",
+        "en": "Engine x driver matrix, duplicate providers, evaluate crashes inside the NR runtime, on-off flapping.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/nr.py",
+          "line": 1,
+          "end_line": 269
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.683Z",
+      "fingerprint": "57e88a4f1b75979e7a01861cc9a7911281776e431be89ada2e77d55936da1a21",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "nr_engine_driver_mismatch",
+          "description": {
+            "zh": "nr_engine_driver_mismatch\n",
+            "en": "nr_engine_driver_mismatch\n"
+          },
+          "key": "rpc:nr_engine_driver_mismatch"
+        },
+        {
+          "protocol": "rpc",
+          "path": "nr_provider_conflict",
+          "description": {
+            "zh": "nr_provider_conflict\n",
+            "en": "nr_provider_conflict\n"
+          },
+          "key": "rpc:nr_provider_conflict"
+        },
+        {
+          "protocol": "rpc",
+          "path": "nr_evaluate_crash",
+          "description": {
+            "zh": "nr_evaluate_crash\n",
+            "en": "nr_evaluate_crash\n"
+          },
+          "key": "rpc:nr_evaluate_crash"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-paths": {
+      "uid": "b070c808",
+      "id": "modecontroller.backend.observe.crash-paths",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃取证用到的全部路径推导：LocalLow（两家厂商）、Crashes 根、各类台账文件、NVIDIA 配置根。",
+        "en": "Crash Paths & Basics"
+      },
+      "description": {
+        "zh": "崩溃取证用到的全部路径推导：LocalLow（两家厂商）、Crashes 根、各类台账文件、NVIDIA 配置根。；查游戏进程：tasklist 解析出 Endfield.exe 的 pid。；崩溃类日志：薄转发到 diagnostics.log_event（失败也不打断取证）。；崩溃取证用到的常量与正则：阈值、文件位置、标记集合。写在**一处**，别的模块只引用。\n",
+        "en": "Path derivation for both vendors, game process lookup, crash log sink and the constants table.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/paths.py",
+          "line": 1,
+          "end_line": 132
+        },
+        {
+          "path": "endfieldmodcontroller/crash/procs.py",
+          "line": 1,
+          "end_line": 32
+        },
+        {
+          "path": "endfieldmodcontroller/crash/log.py",
+          "line": 1,
+          "end_line": 21
+        },
+        {
+          "path": "endfieldmodcontroller/crash/constants.py",
+          "line": 1,
+          "end_line": 217
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.682Z",
+      "fingerprint": "e471b673d1731ea7ec3267cd052ca20954a9077af0599ba2dfcc63cf69f597c2",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "local_low",
+          "description": {
+            "zh": "local_low\n",
+            "en": "local_low\n"
+          },
+          "key": "rpc:local_low"
+        },
+        {
+          "protocol": "rpc",
+          "path": "crash_root",
+          "description": {
+            "zh": "crash_root\n",
+            "en": "crash_root\n"
+          },
+          "key": "rpc:crash_root"
+        },
+        {
+          "protocol": "rpc",
+          "path": "game_pids",
+          "description": {
+            "zh": "game_pids\n",
+            "en": "game_pids\n"
+          },
+          "key": "rpc:game_pids"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 6
+      }
+    },
+    "modecontroller.backend.observe.crash-player-log": {
+      "uid": "89d23829",
+      "id": "modecontroller.backend.observe.crash-player-log",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "游戏自己的 Player.log：正常退出统计与崩溃段提取。",
+        "en": "Player.log Observations"
+      },
+      "description": {
+        "zh": "游戏自己的 Player.log：正常退出统计与崩溃段提取。；游戏日志里的错误行：按签名聚合、按最后出现位置排序。\n",
+        "en": "Normal-exit unload markers, crash sections, and error lines aggregated by signature.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/player_log.py",
+          "line": 1,
+          "end_line": 70
+        },
+        {
+          "path": "endfieldmodcontroller/crash/game_errors.py",
+          "line": 1,
+          "end_line": 62
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.683Z",
+      "fingerprint": "29e2385679756da43f0251fcfb4d4d614242c4cc1d0524fdc7b217bf0e0ce104",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "normal_exit_marker",
+          "description": {
+            "zh": "normal_exit_marker\n",
+            "en": "normal_exit_marker\n"
+          },
+          "key": "rpc:normal_exit_marker"
+        },
+        {
+          "protocol": "rpc",
+          "path": "player_log_text",
+          "description": {
+            "zh": "player_log_text\n",
+            "en": "player_log_text\n"
+          },
+          "key": "rpc:player_log_text"
+        },
+        {
+          "protocol": "rpc",
+          "path": "game_errors",
+          "description": {
+            "zh": "game_errors\n",
+            "en": "game_errors\n"
+          },
+          "key": "rpc:game_errors"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.crash-paths",
+          "label": {
+            "zh": "用路径与正则",
+            "en": "用路径与正则"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-ports": {
+      "uid": "93620cfe",
+      "id": "modecontroller.backend.observe.crash-ports",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃取证要用的端口（由领域层声明，接口层实现，组合根注入）。",
+        "en": "Crash Ports"
+      },
+      "description": {
+        "zh": "崩溃取证要用的端口（由领域层声明，接口层实现，组合根注入）。\n",
+        "en": "The nine ports declared by the use-case layer; describes what the outside must provide, not how.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/crash/ports.py",
+          "line": 1,
+          "end_line": 241
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.681Z",
+      "fingerprint": "3ec418536da40ddbccb93c11d7b7a23657277960a2e81db6902db74bc5df3f09",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.observe.crash-samples": {
+      "uid": "9670d28c",
+      "id": "modecontroller.backend.observe.crash-samples",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "运行时采样：把「每 5 秒一张照片」需要的那几个路径组装好，交给 watchsample。",
+        "en": "Sampling & Injection Timeline"
+      },
+      "description": {
+        "zh": "运行时采样：把「每 5 秒一张照片」需要的那几个路径组装好，交给 watchsample。；注入现场时间线（五个时机各一张照片）：薄转发到 injecttrace。\n",
+        "en": "Five injection snapshots across the launch plus a 5-second runtime sample.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/samples.py",
+          "line": 1,
+          "end_line": 41
+        },
+        {
+          "path": "endfieldmodcontroller/crash/timeline.py",
+          "line": 1,
+          "end_line": 30
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.684Z",
+      "fingerprint": "61d0292cadd368094e3eda9ac1dc79635d5be6afc2e6c3f1bc1077d28fdc655a",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "sample_runtime",
+          "description": {
+            "zh": "sample_runtime\n",
+            "en": "sample_runtime\n"
+          },
+          "key": "rpc:sample_runtime"
+        },
+        {
+          "protocol": "rpc",
+          "path": "record_phase",
+          "description": {
+            "zh": "record_phase\n",
+            "en": "record_phase\n"
+          },
+          "key": "rpc:record_phase"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-store": {
+      "uid": "973a4eb0",
+      "id": "modecontroller.backend.observe.crash-store",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "崩溃记忆：记住「这套组合崩过」，一键启动前预警。",
+        "en": "Crash Ledger Storage"
+      },
+      "description": {
+        "zh": "崩溃记忆：记住「这套组合崩过」，一键启动前预警。；已跑通组合台账：这套组合进得去，就不再报它的静态冲突。；staging 里当前会加载哪些 Mod（排掉控制器自己的目录）。；连续启动失败计数 → 界面「强力修复」提示。\n",
+        "en": "Read/write primitives for crash memory, proven combos and launch failures, plus the staging scan.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/memory_store.py",
+          "line": 1,
+          "end_line": 67
+        },
+        {
+          "path": "endfieldmodcontroller/crash/proven.py",
+          "line": 1,
+          "end_line": 44
+        },
+        {
+          "path": "endfieldmodcontroller/crash/staging.py",
+          "line": 1,
+          "end_line": 59
+        },
+        {
+          "path": "endfieldmodcontroller/crash/launch_failures.py",
+          "line": 1,
+          "end_line": 57
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.685Z",
+      "fingerprint": "a3851a027adb605129b3bb2fbc577505da77b358679faf332b199ff9d33773e9",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "read_crash_memory",
+          "description": {
+            "zh": "read_crash_memory\n",
+            "en": "read_crash_memory\n"
+          },
+          "key": "rpc:read_crash_memory"
+        },
+        {
+          "protocol": "rpc",
+          "path": "staging_mods",
+          "description": {
+            "zh": "staging_mods\n",
+            "en": "staging_mods\n"
+          },
+          "key": "rpc:staging_mods"
+        },
+        {
+          "protocol": "rpc",
+          "path": "read_launch_failures",
+          "description": {
+            "zh": "read_launch_failures\n",
+            "en": "read_launch_failures\n"
+          },
+          "key": "rpc:read_launch_failures"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.crash-paths",
+          "label": {
+            "zh": "用台账路径",
+            "en": "用台账路径"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-streamline": {
+      "uid": "d54d211d",
+      "id": "modecontroller.backend.observe.crash-streamline",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "Streamline / NGX server manifest 损坏：判据与自动替换。",
+        "en": "Streamline Manifest Observations"
+      },
+      "description": {
+        "zh": "Streamline / NGX server manifest 损坏：判据与自动替换。\n",
+        "en": "Detects parseServerManifest errors, finds broken NGX manifests and completes the automatic replacement.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/streamline.py",
+          "line": 1,
+          "end_line": 154
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.683Z",
+      "fingerprint": "2ce2e66f68956d93e37e5ab3bfce8424a239629d71d686a1a19287bc32ab2f9a",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "streamline_manifest_broken",
+          "description": {
+            "zh": "streamline_manifest_broken\n",
+            "en": "streamline_manifest_broken\n"
+          },
+          "key": "rpc:streamline_manifest_broken"
+        },
+        {
+          "protocol": "rpc",
+          "path": "repair_streamline_manifest",
+          "description": {
+            "zh": "repair_streamline_manifest\n",
+            "en": "repair_streamline_manifest\n"
+          },
+          "key": "rpc:repair_streamline_manifest"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.crash-paths",
+          "label": {
+            "zh": "用路径推导",
+            "en": "用路径推导"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.observe.crash-wer": {
+      "uid": "15bf3e82",
+      "id": "modecontroller.backend.observe.crash-wer",
+      "parent": "modecontroller.backend.observe",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "crash"
+      ],
+      "name": {
+        "zh": "Windows WER 报告：读出故障模块与异常代码（崩溃最硬的一手材料）。",
+        "en": "WER Observations"
+      },
+      "description": {
+        "zh": "Windows WER 报告：读出故障模块与异常代码（崩溃最硬的一手材料）。\n",
+        "en": "Reads Windows Error Reporting files: faulting module, exception code and data in plain language.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/crash/wer.py",
+          "line": 1,
+          "end_line": 143
+        }
+      ],
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:27.682Z",
+      "fingerprint": "27577fd8088905da0d6c249058b438d1f670211b6a4e71c92245b490b1bd9534",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "wer_crash_modules",
+          "description": {
+            "zh": "wer_crash_modules\n",
+            "en": "wer_crash_modules\n"
+          },
+          "key": "rpc:wer_crash_modules"
+        },
+        {
+          "protocol": "rpc",
+          "path": "wer_exception_detail",
+          "description": {
+            "zh": "wer_exception_detail\n",
+            "en": "wer_exception_detail\n"
+          },
+          "key": "rpc:wer_exception_detail"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.crash-paths",
+          "label": {
+            "zh": "用常量表",
+            "en": "用常量表"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 1
       }
     },
     "modecontroller.backend.observe.desktop-root": {
@@ -11417,37 +12463,23 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 100,
-          "end_line": 125
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1865,
-          "end_line": 1931
+          "path": "endfieldmodcontroller/usecases/crash/evidence.py",
+          "line": 1,
+          "end_line": 83
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.975Z",
-      "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.953Z",
+      "fingerprint": "c7382fca2178bbd032c65a0d2686c9a24542e40604841c8798243d9c00f8fb1b",
       "apis": [
         {
           "protocol": "rpc",
           "path": "collect_evidence",
           "description": {
-            "zh": "收集判定所需的一切：注入快照、CrashSight 标记、Player.log 尾部、正常退出标记、游戏报错行。\n",
-            "en": "Collect everything a verdict rests on: injection snapshot, CrashSight markers, Player.log tail, normal-exit marker, game error lines.\n"
+            "zh": "collect_evidence\n",
+            "en": "collect_evidence\n"
           },
           "key": "rpc:collect_evidence"
-        },
-        {
-          "protocol": "rpc",
-          "path": "injection_snapshot",
-          "description": {
-            "zh": "记录捕获那一刻“哪个 dll 在哪”（游戏目录 + 注入库）。\n",
-            "en": "Snapshot which dlls sit where (game folder + injection library) at the moment of capture.\n"
-          },
-          "key": "rpc:injection_snapshot"
         }
       ],
       "deps": [
@@ -11490,7 +12522,7 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 2,
+        "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 4,
         "dep_in": 5
@@ -11796,93 +12828,51 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1165,
-          "end_line": 1173
+          "path": "endfieldmodcontroller/usecases/crash/memory.py",
+          "line": 1,
+          "end_line": 144
         },
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1198,
-          "end_line": 1228
+          "path": "endfieldmodcontroller/usecases/crash/launch_failures.py",
+          "line": 1,
+          "end_line": 112
         },
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1260,
-          "end_line": 1270
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1397,
-          "end_line": 1432
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1485,
-          "end_line": 1497
-        },
-        {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1642,
-          "end_line": 1696
+          "path": "endfieldmodcontroller/usecases/crash/risks.py",
+          "line": 1,
+          "end_line": 76
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.977Z",
-      "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.954Z",
+      "fingerprint": "c022be4b4047e0c87b82cee6acdd1c7d6092f88560d1d5e347f210896c17f1a9",
       "apis": [
         {
           "protocol": "rpc",
           "path": "crashwatch.remember_crash",
           "description": {
-            "zh": "记住刚才哪套组合崩了（同一组合只留最近一次，有上限）。\n",
-            "en": "Remember which mod combination just crashed (kept last-per-combination, capped).\n"
+            "zh": "crashwatch.remember_crash\n",
+            "en": "crashwatch.remember_crash\n"
           },
           "key": "rpc:crashwatch.remember_crash"
         },
         {
           "protocol": "rpc",
-          "path": "crashwatch.read_crash_memory",
-          "description": {
-            "zh": "读回崩溃记忆。\n",
-            "en": "Read back the crash memory.\n"
-          },
-          "key": "rpc:crashwatch.read_crash_memory"
-        },
-        {
-          "protocol": "rpc",
           "path": "crashwatch.prelaunch_risks",
           "description": {
-            "zh": "启动前风险包：静态冲突 + 这套组合的崩溃记忆。\n",
-            "en": "The pre-launch risk payload: static conflicts + remembered crashes for this combination.\n"
+            "zh": "crashwatch.prelaunch_risks\n",
+            "en": "crashwatch.prelaunch_risks\n"
           },
           "key": "rpc:crashwatch.prelaunch_risks"
         },
         {
           "protocol": "rpc",
-          "path": "crashwatch.combo_succeeded",
+          "path": "crashwatch.record_launch_result",
           "description": {
-            "zh": "这一趟是否**确实跑通**（正常退出，或存活 ≥ 120 秒，且无崩溃转储）。\n",
-            "en": "Did this run actually succeed (normal exit, or alive ≥ 120s, and no crash dump).\n"
+            "zh": "crashwatch.record_launch_result\n",
+            "en": "crashwatch.record_launch_result\n"
           },
-          "key": "rpc:crashwatch.combo_succeeded"
-        },
-        {
-          "protocol": "rpc",
-          "path": "crashwatch.forget_crashes_for_combo",
-          "description": {
-            "zh": "跑通了就把匹配的崩溃记忆**移出** —— 不再唠叨一套明明能用的组合。\n",
-            "en": "A successful run withdraws the matching crash memory — no more nagging about a combination that works.\n"
-          },
-          "key": "rpc:crashwatch.forget_crashes_for_combo"
-        },
-        {
-          "protocol": "rpc",
-          "path": "crashwatch.conflict_pair_proven",
-          "description": {
-            "zh": "这一对是否曾经一起跑通过（是则那条静态冲突推测已经作废、不再报）。\n",
-            "en": "Was this pair ever proven to run together (its static conflict verdict is therefore withdrawn).\n"
-          },
-          "key": "rpc:crashwatch.conflict_pair_proven"
+          "key": "rpc:crashwatch.record_launch_result"
         }
       ],
       "deps": [
@@ -11907,7 +12897,7 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 6,
+        "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
         "dep_in": 7
@@ -11989,21 +12979,26 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 1937,
-          "end_line": 1943
+          "path": "endfieldmodcontroller/usecases/crash/report.py",
+          "line": 1,
+          "end_line": 28
+        },
+        {
+          "path": "endfieldmodcontroller/usecases/crash/report_text.py",
+          "line": 1,
+          "end_line": 105
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.977Z",
-      "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.954Z",
+      "fingerprint": "83446c443726a309b068f546c831c187f35dfdffe94103fdfe554ae496c666e1",
       "apis": [
         {
           "protocol": "rpc",
           "path": "write_report",
           "description": {
-            "zh": "写人读的崩溃/退出报告 —— 每条事实带出处，不写猜测。\n",
-            "en": "Write the human-readable crash/exit report — every fact with its source, no speculation.\n"
+            "zh": "write_report\n",
+            "en": "write_report\n"
           },
           "key": "rpc:write_report"
         }
@@ -12199,37 +13194,55 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 3166,
-          "end_line": 3173
+          "path": "endfieldmodcontroller/usecases/crash/watch.py",
+          "line": 1,
+          "end_line": 293
         },
         {
-          "path": "endfieldmodcontroller/crashwatch.py",
-          "line": 3378,
-          "end_line": 3461
+          "path": "endfieldmodcontroller/usecases/crash/watch_state.py",
+          "line": 1,
+          "end_line": 33
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.978Z",
-      "fingerprint": "77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.954Z",
+      "fingerprint": "08c6367b5be0ccb253d50fd1647d54f2093ebaed368ddf77d7b4be9a4741915f",
       "apis": [
         {
           "protocol": "rpc",
           "path": "start_watch",
           "description": {
-            "zh": "在后台线程里盯住游戏进程（等它出现、再等它退出，带超时）。\n",
-            "en": "Start following the game process in a background thread (waits for it to appear, then to exit, with a timeout).\n"
+            "zh": "start_watch\n",
+            "en": "start_watch\n"
           },
           "key": "rpc:start_watch"
         },
         {
           "protocol": "rpc",
-          "path": "watch_state",
+          "path": "on_game_exit",
           "description": {
-            "zh": "监视器在跑吗、在等什么。\n",
-            "en": "Is the watcher running, and what is it waiting on.\n"
+            "zh": "on_game_exit\n",
+            "en": "on_game_exit\n"
           },
-          "key": "rpc:watch_state"
+          "key": "rpc:on_game_exit"
+        },
+        {
+          "protocol": "rpc",
+          "path": "arm_runtime_watch",
+          "description": {
+            "zh": "arm_runtime_watch\n",
+            "en": "arm_runtime_watch\n"
+          },
+          "key": "rpc:arm_runtime_watch"
+        },
+        {
+          "protocol": "rpc",
+          "path": "poll_runtime_watch",
+          "description": {
+            "zh": "poll_runtime_watch\n",
+            "en": "poll_runtime_watch\n"
+          },
+          "key": "rpc:poll_runtime_watch"
         }
       ],
       "deps": [
@@ -12263,10 +13276,10 @@
       ],
       "aggregate": {
         "descendant_count": 0,
-        "own_api_count": 2,
+        "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 1
+        "dep_in": 2
       }
     },
     "modecontroller.backend.selfcheck": {
@@ -16406,9 +17419,9 @@
           "end_line": 338
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.992Z",
-      "fingerprint": "408326f5eefdee8d5b4b57b0b42087c88371aa10a86b07baf8e15c5fdce39d33",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.953Z",
+      "fingerprint": "9f2edf9f47434ce93b0bbb6ae0b216450ed9196c431fbc1e65a252d922914254",
       "aggregate": {
         "descendant_count": 16,
         "own_api_count": 0,
@@ -17171,9 +18184,9 @@
           "end_line": 65
         }
       ],
-      "revision": "12ec177fe78279cdd8c6e3c25f65e8a926c10714",
-      "updated_at": "2026-12-06T05:26:52.990Z",
-      "fingerprint": "22cbb5db7b2a3c6a6889b4f0d9b05bc1e071e9acf98a9484a6697418201443ba",
+      "revision": "0996f0840d682bc1599012b5c30045c26b60db87",
+      "updated_at": "2026-12-06T09:08:40.953Z",
+      "fingerprint": "acb77182efa0dcad25845b8c7502a63d0370e813fac73a33aa9f2ba433da67fa",
       "deps": [
         {
           "kind": "reference",
@@ -20525,6 +21538,7 @@
     "rpc:activation.find_manual_mods": "modecontroller.backend.activation.manual-import",
     "rpc:activation.import_manual_mods": "modecontroller.backend.activation.manual-import",
     "rpc:ActivationReport": "modecontroller.backend.activation.resolve",
+    "rpc:addon_exit_kind": "modecontroller.backend.observe.crash-addon-log",
     "rpc:AddonHookTests.test_key_injection_link": "modecontroller.tests.addon-hook",
     "rpc:alert_action": "modecontroller.backend.api.risk",
     "rpc:alerts.mark_seen": "modecontroller.backend.upkeep.alerts",
@@ -20543,6 +21557,7 @@
     "rpc:apply_exclusions": "modecontroller.backend.upkeep.antivirus",
     "rpc:apply_selection": "modecontroller.backend.api.mods",
     "rpc:arm": "modecontroller.backend.launch.nr-autostart",
+    "rpc:arm_runtime_watch": "modecontroller.backend.observe.watch",
     "rpc:as_text": "modecontroller.backend.observe.device",
     "rpc:audit_game_injections": "modecontroller.backend.api.inject-guard",
     "rpc:avatar_path": "modecontroller.backend.library.character-avatars",
@@ -20569,10 +21584,13 @@
     "rpc:cli.main": "modecontroller.backend.shell.cli",
     "rpc:collect": "modecontroller.backend.observe.device",
     "rpc:collect_crash_report": "modecontroller.backend.api.risk",
+    "rpc:collect_diagnosis_files": "modecontroller.backend.observe.crash-diag-files",
     "rpc:collect_evidence": "modecontroller.backend.observe.evidence",
+    "rpc:collect_game_logs": "modecontroller.backend.observe.crash-bundle-files",
     "rpc:collect_kernel_events": "modecontroller.backend.observe.kernel-instability",
     "rpc:collect_required_dependency_names": "modecontroller.backend.library.deps-detect",
     "rpc:collect_virtual_keys": "modecontroller.addon.panel",
+    "rpc:combo_succeeded": "modecontroller.backend.observe.classify",
     "rpc:compact_text": "modecontroller.backend.library.character",
     "rpc:component_report": "modecontroller.backend.components.dlss5",
     "rpc:component_versions": "modecontroller.backend.api.deps",
@@ -20589,11 +21607,13 @@
     "rpc:conflict_groups": "modecontroller.backend.api.risk",
     "rpc:controller": "modecontroller.backend.selfcheck.mods",
     "rpc:core.next_step_lines": "modecontroller.backend.library.controller",
-    "rpc:crashwatch.combo_succeeded": "modecontroller.backend.observe.memory",
-    "rpc:crashwatch.conflict_pair_proven": "modecontroller.backend.observe.memory",
-    "rpc:crashwatch.forget_crashes_for_combo": "modecontroller.backend.observe.memory",
+    "rpc:crash_advice": "modecontroller.backend.observe.crash-advice",
+    "rpc:crash_forensics": "modecontroller.backend.observe.crash-advice",
+    "rpc:crash_root": "modecontroller.backend.observe.crash-paths",
+    "rpc:crash_sight_lines": "modecontroller.backend.observe.crash-crashsight",
+    "rpc:crash_sight_upload_lines": "modecontroller.backend.observe.crash-crashsight",
     "rpc:crashwatch.prelaunch_risks": "modecontroller.backend.observe.memory",
-    "rpc:crashwatch.read_crash_memory": "modecontroller.backend.observe.memory",
+    "rpc:crashwatch.record_launch_result": "modecontroller.backend.observe.memory",
     "rpc:crashwatch.remember_crash": "modecontroller.backend.observe.memory",
     "rpc:create_diagnostic_bundle": "modecontroller.backend.observe.diag-bundle",
     "rpc:delete_mod": "modecontroller.backend.api.mods",
@@ -20606,6 +21626,7 @@
     "rpc:desktop_root.report": "modecontroller.backend.observe.desktop-root",
     "rpc:desktop_root.target_dir": "modecontroller.backend.observe.desktop-root",
     "rpc:desktop_root.wipe_generated": "modecontroller.backend.observe.desktop-root",
+    "rpc:dlss5_crash_record": "modecontroller.backend.observe.crash-dlss5",
     "rpc:dlss5_dir": "modecontroller.backend.selfcheck.dlss5",
     "rpc:dlss5_gpu_support": "modecontroller.backend.selfcheck.dlss5",
     "rpc:dlss5_preset": "modecontroller.backend.selfcheck.dlss5",
@@ -20639,6 +21660,7 @@
     "rpc:extended": "modecontroller.backend.library.longpath",
     "rpc:extract_archive": "modecontroller.backend.components.download",
     "rpc:FakeFrameRead": "modecontroller.addon.tests",
+    "rpc:fault_modules": "modecontroller.backend.observe.crash-advice",
     "rpc:fetch_bundle": "modecontroller.backend.components.assets-ensure",
     "rpc:filewatch.ack": "modecontroller.backend.observe.file-watch",
     "rpc:filewatch.pending": "modecontroller.backend.observe.file-watch",
@@ -20658,6 +21680,7 @@
     "rpc:game_clean.Finding": "modecontroller.backend.game.clean-audit",
     "rpc:game_clean.quarantine_injector": "modecontroller.backend.game.clean-restore",
     "rpc:game_clean.restore": "modecontroller.backend.game.clean-restore",
+    "rpc:game_errors": "modecontroller.backend.observe.crash-player-log",
     "rpc:game_libs": "modecontroller.backend.selfcheck.runtime",
     "rpc:game_original.download_official_file": "modecontroller.backend.game.game-original",
     "rpc:game_original.fetch_official": "modecontroller.backend.game.game-original",
@@ -20666,6 +21689,7 @@
     "rpc:game_original.preflight": "modecontroller.backend.game.game-original",
     "rpc:game_original.purge_legacy_backup": "modecontroller.backend.game.game-original",
     "rpc:game_original.status": "modecontroller.backend.game.game-original",
+    "rpc:game_pids": "modecontroller.backend.observe.crash-paths",
     "rpc:game_running": "modecontroller.backend.api.launch",
     "rpc:generate_controller_mod": "modecontroller.backend.library.controller",
     "rpc:get_config": "modecontroller.backend.api.state",
@@ -20693,7 +21717,6 @@
     "rpc:ini_lint.lint_text": "modecontroller.backend.data.ini-lint",
     "rpc:initialize.ensure_all": "modecontroller.backend.selfcheck.core",
     "rpc:initialize.Report": "modecontroller.backend.selfcheck.core",
-    "rpc:injection_snapshot": "modecontroller.backend.observe.evidence",
     "rpc:injector.inject_dll": "modecontroller.backend.game.dll-injector",
     "rpc:injector.wait_and_inject": "modecontroller.backend.game.dll-injector",
     "rpc:inspect_deps_bundle": "modecontroller.backend.components.offline-deps",
@@ -20719,6 +21742,7 @@
     "rpc:load_manifest": "modecontroller.backend.components.manifest",
     "rpc:load_views": "modecontroller.backend.library.panel-model",
     "rpc:local_avatar": "modecontroller.backend.library.character-avatars",
+    "rpc:local_low": "modecontroller.backend.observe.crash-paths",
     "rpc:local_version": "modecontroller.backend.components.rabbitfx",
     "rpc:locate_d3dx_user_ini": "modecontroller.backend.library.user-vars",
     "rpc:log_efmi_state": "modecontroller.backend.observe.logs",
@@ -20727,6 +21751,7 @@
     "rpc:log_system_info": "modecontroller.backend.observe.logs",
     "rpc:looks_like_assist": "modecontroller.backend.library.classify",
     "rpc:make_bundle": "modecontroller.backend.observe.bundle",
+    "rpc:make_zip": "modecontroller.backend.observe.crash-bundle-files",
     "rpc:mark": "modecontroller.backend.observe.startup-trace",
     "rpc:mark_once": "modecontroller.backend.observe.startup-trace",
     "rpc:match_character_detail": "modecontroller.backend.library.character",
@@ -20750,6 +21775,11 @@
     "rpc:modbackup.status": "modecontroller.backend.upkeep.modbackup",
     "rpc:modlib.delete_mod": "modecontroller.backend.upkeep.modlib",
     "rpc:namespaced_section_reference": "modecontroller.backend.library.ini-parse",
+    "rpc:normal_exit_marker": "modecontroller.backend.observe.crash-player-log",
+    "rpc:nr_engine_driver_mismatch": "modecontroller.backend.observe.crash-nr",
+    "rpc:nr_evaluate_crash": "modecontroller.backend.observe.crash-nr",
+    "rpc:nr_provider_conflict": "modecontroller.backend.observe.crash-nr",
+    "rpc:on_game_exit": "modecontroller.backend.observe.watch",
     "rpc:open_download_dir": "modecontroller.backend.api.download",
     "rpc:open_path": "modecontroller.backend.api.settings",
     "rpc:open_poser_web_ui": "modecontroller.backend.api.plugins",
@@ -20769,7 +21799,9 @@
     "rpc:pending_update": "modecontroller.backend.api.update",
     "rpc:pick_game_window": "modecontroller.backend.launch.hot-reload",
     "rpc:plan_dependencies": "modecontroller.backend.activation.plan-deps",
+    "rpc:player_log_text": "modecontroller.backend.observe.crash-player-log",
     "rpc:poll": "modecontroller.backend.launch.nr-autostart",
+    "rpc:poll_runtime_watch": "modecontroller.backend.observe.watch",
     "rpc:poser": "modecontroller.backend.selfcheck.plugins",
     "rpc:poser_install": "modecontroller.backend.api.plugins",
     "rpc:poser_status": "modecontroller.backend.api.plugins",
@@ -20786,18 +21818,22 @@
     "rpc:probe": "modecontroller.backend.components.fastnet",
     "rpc:process_uptime_seconds": "modecontroller.backend.observe.startup-trace",
     "rpc:read_all": "modecontroller.backend.observe.inject-trace",
+    "rpc:read_crash_memory": "modecontroller.backend.observe.crash-store",
+    "rpc:read_launch_failures": "modecontroller.backend.observe.crash-store",
     "rpc:read_launch_log": "modecontroller.backend.api.logs",
     "rpc:read_text": "modecontroller.backend.library.util",
     "rpc:read_user_var": "modecontroller.backend.library.user-vars",
     "rpc:recent_detections": "modecontroller.backend.upkeep.antivirus",
     "rpc:record": "modecontroller.backend.observe.inject-trace",
     "rpc:record_mod_conflicts": "modecontroller.backend.observe.conflict-state",
+    "rpc:record_phase": "modecontroller.backend.observe.crash-samples",
     "rpc:releases_latest": "modecontroller.backend.components.github",
     "rpc:releases_list": "modecontroller.backend.components.github",
     "rpc:render": "modecontroller.backend.observe.inject-trace",
     "rpc:render_kernel_section": "modecontroller.backend.observe.kernel-instability",
     "rpc:repair_integrity": "modecontroller.backend.api.maintenance",
     "rpc:repair_mismatched": "modecontroller.backend.components.assets-baseline",
+    "rpc:repair_streamline_manifest": "modecontroller.backend.observe.crash-streamline",
     "rpc:report_line": "modecontroller.backend.observe.startup-trace",
     "rpc:report_lines": "modecontroller.backend.selfcheck.pe-deps",
     "rpc:reset": "modecontroller.backend.launch.nr-autostart",
@@ -20817,6 +21853,7 @@
     "rpc:reshade_integration.remove_existing_reshade": "modecontroller.backend.game.reshade-deploy",
     "rpc:reshade_integration.safe_mode_active": "modecontroller.backend.game.safe-mode",
     "rpc:reshade_integration.swap_dxgi_to_d3d12": "modecontroller.backend.game.safe-mode",
+    "rpc:reshade_log_verdict": "modecontroller.backend.observe.crash-addon-log",
     "rpc:reshade.download_reshade": "modecontroller.backend.game.reshade-deploy",
     "rpc:resolve_active_set": "modecontroller.backend.activation.resolve",
     "rpc:resolve_dependency": "modecontroller.backend.selfcheck.pe-deps",
@@ -20832,6 +21869,7 @@
     "rpc:runtime_inventory": "modecontroller.backend.components.assets-baseline",
     "rpc:safe_name": "modecontroller.backend.library.util",
     "rpc:sample": "modecontroller.backend.observe.sample",
+    "rpc:sample_runtime": "modecontroller.backend.observe.crash-samples",
     "rpc:sanitize_ini_control_flow": "modecontroller.backend.library.ini-sanitize",
     "rpc:save_config": "modecontroller.backend.api.state",
     "rpc:sbm": "modecontroller.backend.selfcheck.plugins",
@@ -20878,10 +21916,12 @@
     "rpc:set_user_var": "modecontroller.backend.library.user-vars",
     "rpc:sha256_text": "modecontroller.backend.library.util",
     "rpc:sign_xxmi_setting": "modecontroller.backend.launch.xxmi-signing",
+    "rpc:snapshot_injections": "modecontroller.backend.observe.crash-dlss5",
     "rpc:split_ini": "modecontroller.backend.library.ini-parse",
     "rpc:stable_id": "modecontroller.backend.library.util",
     "rpc:stage_and_prepare": "modecontroller.backend.activation.stage",
     "rpc:staging": "modecontroller.backend.selfcheck.mods",
+    "rpc:staging_mods": "modecontroller.backend.observe.crash-store",
     "rpc:start_app_update": "modecontroller.backend.api.update",
     "rpc:start_full_update": "modecontroller.backend.api.deps",
     "rpc:start_mod_download": "modecontroller.backend.api.download",
@@ -20889,9 +21929,10 @@
     "rpc:start_watch": "modecontroller.backend.observe.watch",
     "rpc:state": "modecontroller.backend.launch.nr-autostart",
     "rpc:status": "modecontroller.backend.upkeep.antivirus",
+    "rpc:streamline_manifest_broken": "modecontroller.backend.observe.crash-streamline",
+    "rpc:stuck_on_crt_dialog": "modecontroller.backend.observe.crash-addon-log",
     "rpc:summarise": "modecontroller.backend.observe.sample",
     "rpc:summary": "modecontroller.backend.observe.startup-trace",
-    "rpc:take_bundle": "modecontroller.backend.observe.bundle",
     "rpc:targets": "modecontroller.backend.upkeep.antivirus",
     "rpc:tests.test_config_data_root_relocation": "modecontroller.tests.config",
     "rpc:ui_ctl.py": "modecontroller.scripts.ui-ctl",
@@ -20906,7 +21947,6 @@
     "rpc:version.__version__": "modecontroller.backend.config.version",
     "rpc:vkey::install": "modecontroller.addon.vkey-inject",
     "rpc:vkey::press_all": "modecontroller.addon.vkey-inject",
-    "rpc:watch_state": "modecontroller.backend.observe.watch",
     "rpc:web.$": "modecontroller.web.state",
     "rpc:web.applyTheme": "modecontroller.web.theme",
     "rpc:web.asStoredPath": "modecontroller.web.config-ui",
@@ -20949,6 +21989,8 @@
     "rpc:web.THEMES": "modecontroller.web.theme",
     "rpc:web.TOUR_STEPS": "modecontroller.web.tour",
     "rpc:web.tourShow": "modecontroller.web.tour",
+    "rpc:wer_crash_modules": "modecontroller.backend.observe.crash-wer",
+    "rpc:wer_exception_detail": "modecontroller.backend.observe.crash-wer",
     "rpc:who_is_running.collect": "modecontroller.scripts.who-is-running",
     "rpc:who_is_running.judge": "modecontroller.scripts.who-is-running",
     "rpc:who_is_running.main": "modecontroller.scripts.who-is-running",
@@ -25138,6 +26180,126 @@
       "label": {
         "zh": "调用其函数",
         "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-adapters",
+      "to": "modecontroller.backend.observe.crash-bundle-files",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "打包动作",
+        "en": "打包动作"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-adapters",
+      "to": "modecontroller.backend.observe.crash-paths",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "路径与进程",
+        "en": "路径与进程"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-adapters",
+      "to": "modecontroller.backend.observe.crash-wer",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "WER 观测",
+        "en": "WER 观测"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-advice",
+      "to": "modecontroller.backend.observe.crash-ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "读取观测结论",
+        "en": "读取观测结论"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-bundle-files",
+      "to": "modecontroller.backend.observe.crash-paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "用路径推导",
+        "en": "用路径推导"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-diag-files",
+      "to": "modecontroller.backend.observe.crash-bundle-files",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "复用注入文件收集",
+        "en": "复用注入文件收集"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-facade",
+      "to": "modecontroller.backend.observe.crash-adapters",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "组合根注入端口",
+        "en": "组合根注入端口"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-facade",
+      "to": "modecontroller.backend.observe.watch",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "转发监视入口",
+        "en": "转发监视入口"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-player-log",
+      "to": "modecontroller.backend.observe.crash-paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "用路径与正则",
+        "en": "用路径与正则"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-store",
+      "to": "modecontroller.backend.observe.crash-paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "用台账路径",
+        "en": "用台账路径"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-streamline",
+      "to": "modecontroller.backend.observe.crash-paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "用路径推导",
+        "en": "用路径推导"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.crash-wer",
+      "to": "modecontroller.backend.observe.crash-paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "用常量表",
+        "en": "用常量表"
       }
     },
     {

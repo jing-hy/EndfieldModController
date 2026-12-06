@@ -11,21 +11,24 @@ description:
   en: >
       Render the human-readable crash/exit report: process lifetime, injection snapshot, XXMI injection records, CrashSight summary, the game's crash stack excerpt, and the Player.log tail — every fact with its source, no speculation.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.977Z"
-fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
+revision: 0996f0840d682bc1599012b5c30045c26b60db87
+updated_at: "2026-12-06T09:08:40.954Z"
+fingerprint: 83446c443726a309b068f546c831c187f35dfdffe94103fdfe554ae496c666e1
 source:
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 1937
-    end_line: 1943
+  - path: "endfieldmodcontroller/usecases/crash/report.py"
+    line: 1
+    end_line: 28
+  - path: "endfieldmodcontroller/usecases/crash/report_text.py"
+    line: 1
+    end_line: 105
 apis:
   - protocol: rpc
     path: "write_report"
     description:
       zh: >
-          写人读的崩溃/退出报告 —— 每条事实带出处，不写猜测。
+          write_report
           
       en: >
-          Write the human-readable crash/exit report — every fact with its source, no speculation.
+          write_report
           
 ---

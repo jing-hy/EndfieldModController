@@ -11,34 +11,40 @@ description:
   en: >
       Turn evidence into a verdict: only an uploaded crash dump counts as a crash; then attribute it — GPU shader compiler, mod resource conflict, or something else — and cross-check the DLSS5 add-on's own crash record so one verdict never contradicts another.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.973Z"
-fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
+revision: 0996f0840d682bc1599012b5c30045c26b60db87
+updated_at: "2026-12-06T09:08:40.953Z"
+fingerprint: 290031a30b1600625d67e61803ac6f8ed9f87bb4c22b2bb35e87255fa9dbe7fd
 source:
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 144
-    end_line: 174
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 1033
-    end_line: 1099
+  - path: "endfieldmodcontroller/usecases/crash/verdict.py"
+    line: 1
+    end_line: 74
 apis:
   - protocol: rpc
     path: "is_crash"
     description:
       zh: >
-          唯一的崩溃判据：**真的上传了崩溃转储**才算崩，被捕获的异常不算。
+          is_crash
           
       en: >
-          The only crash predicate: an uploaded crash dump counts, a caught exception does not.
+          is_crash
+          
+  - protocol: rpc
+    path: "combo_succeeded"
+    description:
+      zh: >
+          combo_succeeded
+          
+      en: >
+          combo_succeeded
           
   - protocol: rpc
     path: "classify_cause"
     description:
       zh: >
-          判崩溃属于哪类：显卡着色器编译器 / Mod 资源冲突 / 其它 —— 并与 DLSS5 插件自己写的记录交叉核对。
+          classify_cause
           
       en: >
-          Attribute a crash: GPU shader compiler / mod resource conflict / other — cross-checked against the DLSS5 add-on's own record.
+          classify_cause
           
 deps:
   - kind: call

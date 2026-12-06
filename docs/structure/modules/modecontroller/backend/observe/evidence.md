@@ -11,34 +11,22 @@ description:
   en: >
       Gather the evidence a crash verdict rests on: the injection snapshot (which dlls sit where), CrashSight markers split into reportException vs uploadCrash, the Player.log tail, the normal-exit marker, and the game's own error lines.
       
-revision: 12ec177fe78279cdd8c6e3c25f65e8a926c10714
-updated_at: "2026-12-06T05:26:52.975Z"
-fingerprint: 77c86564595198f227c4784aafb2e4a031beae49476ec040277ad8ce115949bd
+revision: 0996f0840d682bc1599012b5c30045c26b60db87
+updated_at: "2026-12-06T09:08:40.953Z"
+fingerprint: c7382fca2178bbd032c65a0d2686c9a24542e40604841c8798243d9c00f8fb1b
 source:
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 100
-    end_line: 125
-  - path: "endfieldmodcontroller/crashwatch.py"
-    line: 1865
-    end_line: 1931
+  - path: "endfieldmodcontroller/usecases/crash/evidence.py"
+    line: 1
+    end_line: 83
 apis:
   - protocol: rpc
     path: "collect_evidence"
     description:
       zh: >
-          收集判定所需的一切：注入快照、CrashSight 标记、Player.log 尾部、正常退出标记、游戏报错行。
+          collect_evidence
           
       en: >
-          Collect everything a verdict rests on: injection snapshot, CrashSight markers, Player.log tail, normal-exit marker, game error lines.
-          
-  - protocol: rpc
-    path: "injection_snapshot"
-    description:
-      zh: >
-          记录捕获那一刻“哪个 dll 在哪”（游戏目录 + 注入库）。
-          
-      en: >
-          Snapshot which dlls sit where (game folder + injection library) at the moment of capture.
+          collect_evidence
           
 deps:
   - kind: call

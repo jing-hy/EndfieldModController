@@ -136,7 +136,7 @@ class EvidenceAdapter:
         return _player_log._normal_exit_marker()
 
     def player_log_text(self) -> str:
-        return _player_log.read_text()
+        return _player_log.player_log_text()
 
     def crash_player_log_section(self, crash_dir: Path) -> dict[str, Any]:
         return _player_log._player_log_crash_section(crash_dir)
@@ -203,7 +203,7 @@ class SamplesAdapter:
 
     def sample(self, config: AppConfig, pid: int, *,
                known_modules: set[str]) -> dict[str, Any] | None:
-        return _samples.sample(config, pid, known_modules=known_modules)
+        return _samples.sample_runtime(config, pid, known_modules=known_modules)
 
     def append_sample(self, config: AppConfig, entry: dict[str, Any]) -> None:
         _samples.append(config, entry)
