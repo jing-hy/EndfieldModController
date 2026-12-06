@@ -209,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
     after_remote = git("rev-parse", f"origin/{args.branch}").stdout.strip()
     print(f"      完成：远端 {args.branch} = {after_remote[:12]}（本地 {before_local[:12]}）"
           f"{'  ✓ 一致' if after_remote == before_local else '  ⚠ 不一致，请核对'}", flush=True)
-    print("      注意：**只推了 main，没有发 Release** —— 要发版请明确说了再走 "
+    print(f"      注意：**只推了 {args.branch}，没有发 Release** —— 要发版请明确说了再走 "
           "prepare_release.py → upload_release_assets.py。", flush=True)
     print("DONE", flush=True)
     return 0
