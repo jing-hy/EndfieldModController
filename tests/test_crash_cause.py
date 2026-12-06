@@ -21,6 +21,11 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import crashwatch, diagnostics, runtime_assets
+from endfieldmodcontroller.crash import bundle_game as _crash_bundle_game
+from endfieldmodcontroller.crash import crashsight as _crash_crashsight
+from endfieldmodcontroller.crash import game_errors as _crash_game_errors
+from endfieldmodcontroller.crash import paths as _crash_paths
+from endfieldmodcontroller.crash import snapshot as _crash_snapshot
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -113,11 +118,11 @@ def test_stale_conflict_record_is_ignored(env):
 
 
 def test_report_and_bundle_carry_the_cause(env, monkeypatch):
-    monkeypatch.setattr(crashwatch, "collect_game_logs", lambda config, dest: [])
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda config, limit=20: [])
+    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda config, dest: [])
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
     diagnostics.record_mod_conflicts(env.config, ok=False, detail="「MC_A」与「MC_B」冲突", conflicts=["「MC_A」与「MC_B」冲突"])
 
     evidence = crashwatch.collect_evidence(env.config)
@@ -329,12 +334,12 @@ def test_gpu_compiler_crash_is_still_remembered(env, monkeypatch):
     （`crash_memory.json` 里没有新条目），因为白名单还是 `{"crash", "mod_conflict"}`。
     """
     (env.tmp / "runtime" / "EFMI" / "Mods" / "MC_佩丽卡_皮肤").mkdir(parents=True, exist_ok=True)
-    monkeypatch.setattr(crashwatch, "collect_game_logs", lambda config, dest: [])
-    monkeypatch.setattr(crashwatch, "injection_snapshot", lambda config: {})
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda config, limit=20: [])
+    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda config, dest: [])
+    monkeypatch.setattr(_crash_snapshot, "injection_snapshot", lambda config: {})
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
     (env.dlss5 / "dlss5-feed.log").write_text(
         "### CRASH RECORDED ###  exception 0xC0000005 (reading address 20) "
         "at 0x7FF in C:\\x\\nvgpucomp64.dll; this add-on was last doing: D3D11 output blit complete\n",
@@ -356,12 +361,12 @@ def test_reportexception_alone_is_not_a_crash(env, monkeypatch):
     没有 uploadCrash）。外部反馈 #11 的「崩溃判定: CrashSight 记录到异常」就是拿它误判的
     —— 而**同一份日志**里控制器写的是「未检测到崩溃（正常退出）」。
     """
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(crashwatch, "injection_snapshot", lambda config: {})
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda config, limit=20: [])
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines",
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
+    monkeypatch.setattr(_crash_snapshot, "injection_snapshot", lambda config: {})
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines",
                         lambda config, since=None, limit=4: ["reportException", "reportException"])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda config, since=None: [])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: [])
 
     evidence = crashwatch.collect_evidence(env.config)
 

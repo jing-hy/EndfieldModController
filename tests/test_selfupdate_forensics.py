@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 from endfieldmodcontroller import crashwatch, runtime_assets, selfupdate
+from endfieldmodcontroller.crash import bundle_game as _crash_bundle_game
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -30,7 +31,7 @@ def _env(tmp_path, monkeypatch):
                         property(lambda self: runtime / "builtin" / "XXMI" / "EFMI" / "Mods"))
     monkeypatch.setattr(AppConfig, "xxmi_launcher_path", property(lambda self: None))
     monkeypatch.setattr(runtime_assets, "manifest_entries", lambda config: [])
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
     return config, tmp_path, runtime
 
 

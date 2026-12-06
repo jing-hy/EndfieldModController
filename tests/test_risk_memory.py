@@ -20,6 +20,11 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import crashwatch, diagnostics
+from endfieldmodcontroller.crash import bundle_game as _crash_bundle_game
+from endfieldmodcontroller.crash import crashsight as _crash_crashsight
+from endfieldmodcontroller.crash import game_errors as _crash_game_errors
+from endfieldmodcontroller.crash import paths as _crash_paths
+from endfieldmodcontroller.crash import snapshot as _crash_snapshot
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -152,12 +157,12 @@ def test_no_false_alarm_when_only_one_skin_with_a_dependency(env):
 # --------------------------------------------------------------- 崩溃时自动记忆
 def test_make_bundle_records_memory(env, monkeypatch):
     _mk(env, "MC_A", "MC_B")
-    monkeypatch.setattr(crashwatch, "collect_game_logs", lambda config, dest: [])
-    monkeypatch.setattr(crashwatch, "injection_snapshot", lambda config: {})
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda config, limit=20: [])
+    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda config, dest: [])
+    monkeypatch.setattr(_crash_snapshot, "injection_snapshot", lambda config: {})
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: ["uploadCrash"])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: ["uploadCrash"])
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
 
     evidence = crashwatch.collect_evidence(env.config)
     bundle = crashwatch.make_bundle(env.config, evidence)
@@ -170,12 +175,12 @@ def test_make_bundle_records_memory(env, monkeypatch):
 def test_normal_exit_is_not_remembered(env, monkeypatch):
     """正常退出不该进崩溃记忆（否则用户每次正常退出都被下次启动警告）。"""
     _mk(env, "MC_A", "MC_B")
-    monkeypatch.setattr(crashwatch, "collect_game_logs", lambda config, dest: [])
-    monkeypatch.setattr(crashwatch, "injection_snapshot", lambda config: {})
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines", lambda config, since=None, limit=4: [])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda config, since=None: [])
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda config, limit=20: [])
+    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda config, dest: [])
+    monkeypatch.setattr(_crash_snapshot, "injection_snapshot", lambda config: {})
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: [])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: [])
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
 
     evidence = crashwatch.collect_evidence(env.config)
     evidence["normal_exit"] = True
@@ -187,12 +192,12 @@ def test_normal_exit_is_not_remembered(env, monkeypatch):
 # ------------------------------------------------- 成功跑通就移出崩溃记忆（2026-10-02 用户要求）
 def _mem_setup(env, monkeypatch) -> None:
     """打桩掉那些要读真实游戏目录的东西（与上面几个用例同一套）。"""
-    monkeypatch.setattr(crashwatch, "collect_game_logs", lambda config, dest: [])
-    monkeypatch.setattr(crashwatch, "injection_snapshot", lambda config: {})
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: env.tmp / "no-crashes")
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines", lambda config, since=None, limit=4: [])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda config, since=None: [])
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda config, limit=20: [])
+    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda config, dest: [])
+    monkeypatch.setattr(_crash_snapshot, "injection_snapshot", lambda config: {})
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: env.tmp / "no-crashes")
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda config, since=None, limit=4: [])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda config, since=None: [])
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda config, limit=20: [])
 
 
 def test_combo_succeeded_judgement(env):
@@ -244,9 +249,9 @@ def test_failed_run_keeps_memory(env, monkeypatch):
     """这次又崩了 ⇒ 记忆照旧留着（这条路径不能被新逻辑弄坏）。"""
     _mk(env, "MC_A", "MC_B")
     _mem_setup(env, monkeypatch)
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines",
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines",
                         lambda config, since=None, limit=4: ["uploadCrash"])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines",
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines",
                         lambda config, since=None: ["uploadCrash"])
 
     evidence = crashwatch.collect_evidence(env.config)

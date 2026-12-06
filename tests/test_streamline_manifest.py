@@ -26,6 +26,7 @@ import pathlib
 import pytest
 
 from endfieldmodcontroller import crashwatch
+from endfieldmodcontroller.crash import paths as _crash_paths
 from endfieldmodcontroller.config import AppConfig
 
 LOG_LINE = ("[Error] [14-43-40][streamline][error][tid:26744][0s:013ms:840us]"
@@ -38,7 +39,7 @@ def env(tmp_path, monkeypatch):
     runtime.mkdir(parents=True)
     low = tmp_path / "localLow"                  # 游戏真正写日志的地方（本测试里为空）
     low.mkdir(parents=True)
-    monkeypatch.setattr(crashwatch, "_endfield_local_low", lambda: low)
+    monkeypatch.setattr(_crash_paths, "_endfield_local_low", lambda: low)
     monkeypatch.setattr(AppConfig, "runtime_path", property(lambda self: runtime))
     # ⚠️ **必须把两处环境变量也打桩**（2026-10-06 实测教训）：`nvidia_config_roots()` 读的是
     #    `USERPROFILE` 与 `PROGRAMDATA` ⇒ 不打桩时测试会去动**开发机真实的 NVIDIA 配置**

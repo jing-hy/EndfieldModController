@@ -20,6 +20,7 @@ from __future__ import annotations
 import inspect
 
 from endfieldmodcontroller import crashwatch, diagnostics, injecttrace, launcher
+from endfieldmodcontroller.crash import watch as crash_watch
 
 
 def test_injection_status_exposes_signature_lengths():
@@ -73,7 +74,8 @@ def test_trace_summary_renders_entries_and_handles_empty(monkeypatch):
 
 def test_sample_reads_the_effective_reshade_log():
     """★ 采样必须读**生效那份** ReShade.log（否则 ReShade 行数恒为 0）。"""
-    src = inspect.getsource(crashwatch)
+    # ⚠️ 实现在 crash/watch.py（crashwatch 只是 re-export 门面）
+    src = inspect.getsource(crash_watch)
     assert "nr_autostart.reshade_log_path(config)" in src, "没有用生效那份的路径"
     assert 'reshade_log=Path(config.dlss5_path) / "ReShade.log"' not in src, "旧路径还在"
 

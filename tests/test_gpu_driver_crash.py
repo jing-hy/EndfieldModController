@@ -15,6 +15,9 @@ from __future__ import annotations
 from pathlib import Path
 
 from endfieldmodcontroller import crashwatch
+from endfieldmodcontroller.crash import advice as _crash_advice
+from endfieldmodcontroller.crash import paths as _crash_paths
+from endfieldmodcontroller.crash import verdict as _crash_verdict
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -36,7 +39,7 @@ def _fake_crash_root(tmp_path: Path, body: str) -> Path:
 
 def test_gpu_driver_vulkan_crash_detected(tmp_path: Path, monkeypatch) -> None:
     root = _fake_crash_root(tmp_path, CRASH_STACK)
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: root)
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: root)
     monkeypatch.setattr("endfieldmodcontroller.diagnostics.player_log_candidates",
                         lambda limit=4: [])
     cfg = AppConfig()
@@ -46,7 +49,7 @@ def test_gpu_driver_vulkan_crash_detected(tmp_path: Path, monkeypatch) -> None:
 
 def test_normal_player_log_is_not_driver_crash(tmp_path: Path, monkeypatch) -> None:
     root = _fake_crash_root(tmp_path, "Forcing GfxDevice: Direct3D 11\nGfxDevice: creating device client\n")
-    monkeypatch.setattr(crashwatch, "_crash_root", lambda: root)
+    monkeypatch.setattr(_crash_paths, "_crash_root", lambda: root)
     monkeypatch.setattr("endfieldmodcontroller.diagnostics.player_log_candidates",
                         lambda limit=4: [])
     assert crashwatch.gpu_driver_vulkan_crash(AppConfig()) == ""
@@ -54,8 +57,8 @@ def test_normal_player_log_is_not_driver_crash(tmp_path: Path, monkeypatch) -> N
 
 def test_crash_advice_does_not_suggest_reinstall_for_driver_crash(monkeypatch) -> None:
     """驱动层崩溃**不许**给"清空依赖并重新下载"那种动作 —— 重装治不了驱动。"""
-    monkeypatch.setattr(crashwatch, "is_crash", lambda evidence: True)
-    monkeypatch.setattr(crashwatch, "gpu_driver_vulkan_crash",
+    monkeypatch.setattr(_crash_verdict, "is_crash", lambda evidence: True)
+    monkeypatch.setattr(_crash_advice, "gpu_driver_vulkan_crash",
                         lambda config: "崩溃栈命中 nvoglv64 / NVP_Init_Vulkan")
     advice = crashwatch.crash_advice(AppConfig(), {})
     assert advice.get("kind") == "gpu_driver_vulkan"

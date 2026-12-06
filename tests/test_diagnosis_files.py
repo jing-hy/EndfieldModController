@@ -23,6 +23,7 @@ from pathlib import Path
 import pytest
 
 from endfieldmodcontroller import crashwatch, diagnostics, runtime_assets
+from endfieldmodcontroller.crash import bundle_game as _crash_bundle_game
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -53,7 +54,7 @@ def test_collects_the_whole_diagnosis_set(env, monkeypatch, tmp_path):
     addon.write_bytes(b"fake-addon-body")
     monkeypatch.setattr(runtime_assets, "manifest_entries", lambda config: [])
     # 让 proxy 采集那份也不折腾真实游戏目录
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
 
     dest = tmp_path / "out"
     taken = crashwatch.collect_diagnosis_files(config, dest)
@@ -70,7 +71,7 @@ def test_addon_identity_uses_sha256_prefix(env, monkeypatch, tmp_path):
     root, config = env
     (root / "dlss5" / "x.addon64").write_bytes(b"abc")
     monkeypatch.setattr(runtime_assets, "manifest_entries", lambda config: [])
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
 
     dest = tmp_path / "out"
     crashwatch.collect_diagnosis_files(config, dest)
@@ -88,7 +89,7 @@ def test_asset_manifests_are_collected(env, monkeypatch, tmp_path):
     (group / "manifest.json").write_text('{"version":1}', encoding="utf-8")
     monkeypatch.setattr(runtime_assets, "manifest_entries",
                         lambda config: [("nvngx", group, "a.dll", {})])
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
 
     dest = tmp_path / "out"
     taken = crashwatch.collect_diagnosis_files(config, dest)
@@ -100,7 +101,7 @@ def test_missing_files_are_skipped_silently(env, monkeypatch, tmp_path):
     """什么都没造时也不能抛（取证不能反噬打包）。"""
     _root, config = env
     monkeypatch.setattr(runtime_assets, "manifest_entries", lambda config: [])
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
     taken = crashwatch.collect_diagnosis_files(config, tmp_path / "out")
     assert isinstance(taken, list)
 
@@ -125,7 +126,7 @@ def test_staging_inventory_lists_mod_keys(env, monkeypatch, tmp_path):
     (mod / "0.ini").write_text("[KeyCoat]\nkey = no_modifiers vk_f23\n$coat = 0\n",
                                encoding="utf-8")
     (staging / "MC_Probe.ini").write_text("[Constants]\n", encoding="utf-8")
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
     monkeypatch.setattr(runtime_assets, "manifest_entries", lambda config: [])
 
     dest = tmp_path / "out"
@@ -155,7 +156,7 @@ def test_keylines_excerpt_for_big_log(env, monkeypatch, tmp_path):
         "00:22:26 | ERROR | something broke\n",
         encoding="utf-8")
     monkeypatch.setattr(runtime_assets, "manifest_entries", lambda config: [])
-    monkeypatch.setattr(crashwatch, "_collect_injection_files", lambda config, dest: None)
+    monkeypatch.setattr(_crash_bundle_game, "_collect_injection_files", lambda config, dest: None)
 
     dest = tmp_path / "out"
     taken = crashwatch.collect_diagnosis_files(config, dest)

@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 
 from endfieldmodcontroller import crashwatch, launcher, runtime_assets
+from endfieldmodcontroller.crash import nr as _crash_nr
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -114,7 +115,7 @@ def test_mismatch_judgement_stays_silent_when_frames_flow(env, monkeypatch):
     _write_log(dlss5,
                "RenoDX DLSS5 Generic v4.7 (build Sep  2 2026) loaded\n"
                "inline feature 18 evaluation succeeded (count=60)\n")
-    monkeypatch.setattr(crashwatch, "current_driver_branch", lambda: (617, 14))
+    monkeypatch.setattr(_crash_nr, "current_driver_branch", lambda: (617, 14))
     assert crashwatch.nr_engine_driver_mismatch(config) == ""
 
 
@@ -122,7 +123,7 @@ def test_mismatch_judgement_speaks_only_when_no_frames(env, monkeypatch):
     """没出帧 + 版本×驱动在坏格子里 ⇒ 才把这条当线索说出来。"""
     dlss5, config = env
     _write_log(dlss5, "RenoDX DLSS5 Generic v4.7 (build Sep  2 2026) loaded\n")
-    monkeypatch.setattr(crashwatch, "current_driver_branch", lambda: (617, 14))
+    monkeypatch.setattr(_crash_nr, "current_driver_branch", lambda: (617, 14))
     text = crashwatch.nr_engine_driver_mismatch(config)
     assert "known-bad" not in text            # 只断言它确实给出了线索
     assert "4.7" in text and "617.14" in text
@@ -131,5 +132,5 @@ def test_mismatch_judgement_speaks_only_when_no_frames(env, monkeypatch):
 def test_no_engine_version_means_no_claim(env, monkeypatch):
     """读不到引擎版本就不下结论（日志可能还没写过）。"""
     _dlss5, config = env
-    monkeypatch.setattr(crashwatch, "current_driver_branch", lambda: (617, 14))
+    monkeypatch.setattr(_crash_nr, "current_driver_branch", lambda: (617, 14))
     assert crashwatch.nr_engine_driver_mismatch(config) == ""

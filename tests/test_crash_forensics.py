@@ -17,6 +17,7 @@ from __future__ import annotations
 import pytest
 
 from endfieldmodcontroller import crashwatch, diagnostics, nr_autostart
+from endfieldmodcontroller.crash import crt_dialog as _crash_crt_dialog
 from endfieldmodcontroller.config import AppConfig
 
 WER_REAL = """Version=1
@@ -176,7 +177,7 @@ def test_crt_runtime_error_dialog_is_detected(monkeypatch):
 
     这类失败**进程还活着**：事件日志、WER、退出码一条都拿不到，所以只能枚举窗口。
     """
-    monkeypatch.setattr(crashwatch, "_visible_windows",
+    monkeypatch.setattr(_crash_crt_dialog, "_visible_windows",
                         lambda: [(4321, "Microsoft Visual C++ Runtime Library", "#32770"),
                                  (9999, "Endfield", "UnityWndClass")])
     text = crashwatch.stuck_on_crt_dialog()
@@ -187,7 +188,7 @@ def test_crt_runtime_error_dialog_is_detected(monkeypatch):
 
 def test_unrelated_dialogs_are_ignored(monkeypatch):
     """别的对话框、或标题像但**不是对话框类**的窗口，都不算。"""
-    monkeypatch.setattr(crashwatch, "_visible_windows",
+    monkeypatch.setattr(_crash_crt_dialog, "_visible_windows",
                         lambda: [(1, "另存为", "#32770"),
                                  (2, "Runtime Error", "Notepad"),
                                  (3, "Endfield", "UnityWndClass")])
@@ -196,7 +197,7 @@ def test_unrelated_dialogs_are_ignored(monkeypatch):
 
 def test_forensics_includes_stuck_dialog_when_present(env, monkeypatch):
     config, _tmp, _wer = env
-    monkeypatch.setattr(crashwatch, "_visible_windows",
+    monkeypatch.setattr(_crash_crt_dialog, "_visible_windows",
                         lambda: [(777, "Microsoft Visual C++ Runtime Library", "#32770")])
     lines = crashwatch.crash_forensics(config)
     assert any("卡在 CRT 弹窗上" in line for line in lines)

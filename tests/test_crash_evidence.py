@@ -24,6 +24,12 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import crashwatch, diagnostics
+from endfieldmodcontroller.crash import bundle_env as _crash_bundle_env
+from endfieldmodcontroller.crash import bundle_game as _crash_bundle_game
+from endfieldmodcontroller.crash import bundle_side as _crash_bundle_side
+from endfieldmodcontroller.crash import crashsight as _crash_crashsight
+from endfieldmodcontroller.crash import game_errors as _crash_game_errors
+from endfieldmodcontroller.crash import player_log as _crash_player_log
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -153,15 +159,20 @@ def test_make_bundle_puts_advice_into_result_and_report(env, monkeypatch, wer_di
     started = time.time()
     _wer_file(wer_dir, module="dxgi.dll", mtime=started + 1)
     # 打桩掉所有"读这台机器真实环境"的收集步骤（本测试只关心 advice 有没有落地）
-    for name in ("_collect_event_log", "_collect_mods_tree", "_collect_crash_dumps",
-                 "_collect_full_game_logs", "_collect_xxmi_log",
-                 "_collect_extra_evidence", "_collect_game_config"):
-        monkeypatch.setattr(crashwatch, name, lambda *a, **k: None, raising=False)
-    monkeypatch.setattr(crashwatch, "collect_game_logs", lambda *a, **k: [])   # 返回值要参与 len()
-    monkeypatch.setattr(crashwatch, "_crash_sight_lines", lambda *a, **k: [])
-    monkeypatch.setattr(crashwatch, "_crash_sight_upload_lines", lambda *a, **k: [])
-    monkeypatch.setattr(crashwatch, "_normal_exit_marker", lambda: False)
-    monkeypatch.setattr(crashwatch, "_extract_game_errors", lambda *a, **k: [])
+    # ⚠️ 补丁打在**真正被调用的那个模块**上（crashwatch 只是 re-export 门面）
+    for module, names in (
+        (_crash_bundle_game, ("_collect_crash_dumps", "_collect_full_game_logs",
+                              "_collect_game_config")),
+        (_crash_bundle_side, ("_collect_event_log", "_collect_mods_tree", "_collect_xxmi_log")),
+        (_crash_bundle_env, ("_collect_extra_evidence",)),
+    ):
+        for name in names:
+            monkeypatch.setattr(module, name, lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(_crash_bundle_game, "collect_game_logs", lambda *a, **k: [])   # 返回值要参与 len()
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_lines", lambda *a, **k: [])
+    monkeypatch.setattr(_crash_crashsight, "_crash_sight_upload_lines", lambda *a, **k: [])
+    monkeypatch.setattr(_crash_player_log, "_normal_exit_marker", lambda: False)
+    monkeypatch.setattr(_crash_game_errors, "_extract_game_errors", lambda *a, **k: [])
 
     evidence = crashwatch.collect_evidence(env.config, started_at=started,
                                           exit_time=started + 67, alive_seconds=67)

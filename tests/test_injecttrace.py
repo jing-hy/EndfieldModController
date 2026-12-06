@@ -24,6 +24,7 @@ import threading
 from pathlib import Path
 
 from endfieldmodcontroller import crashwatch, diagnostics, injecttrace, launcher, runtime_assets
+from endfieldmodcontroller.crash import watch as crash_watch
 
 
 def _api_source() -> str:
@@ -174,7 +175,8 @@ def test_render_empty_is_explicit():
 def test_five_phases_are_wired_in_source():
     """★ 五个时机**在源码里真的都接了** —— 少一个，那条时间线就断一节。"""
     launcher_src = _launch_source()
-    crashwatch_src = inspect.getsource(crashwatch)
+    # ⚠️ 实现在 crash/watch.py（crashwatch 只是 re-export 门面，源码里不再有这些字面量）
+    crashwatch_src = inspect.getsource(crash_watch)
     diagnostics_src = inspect.getsource(diagnostics)
     # ⚠️ 启动链的编排在 `usecases/bootstrap.py`（经端口记时间线），所以这里认**阶段字面量**
     #    而不是某种调用写法 —— 判据是"这五张真的都接了"，不是"写成什么样"。
