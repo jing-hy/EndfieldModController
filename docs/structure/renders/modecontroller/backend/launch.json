@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.launch",
-  "updated_at": "2026-12-06T07:33:11.985Z",
+  "updated_at": "2026-12-06T07:57:38.708Z",
   "mode": "groups",
   "max_columns": 2,
   "reading": {
