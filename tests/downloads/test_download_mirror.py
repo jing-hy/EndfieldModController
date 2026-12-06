@@ -23,8 +23,8 @@ RELEASE_URL = "https://github.com/jing-hy/EndfieldModController/releases/downloa
 @pytest.fixture(autouse=True)
 def _clean_state(monkeypatch):
     """每条用例都从"自动、没测速记录、没有死域名"开始。"""
-    monkeypatch.setattr(fastnet, "_load_lines_cache", lambda: {})
-    monkeypatch.setattr(fastnet, "_DNS_DEAD", {})
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: {})
+    fastnet._DNS_DEAD.clear()
     fastnet.set_mirror("")
     yield
     fastnet.set_mirror("")
@@ -126,4 +126,3 @@ def app_config_reload(api) -> str:
     if path is None:
         return ""
     return AppConfig.load(path).download_mirror
-

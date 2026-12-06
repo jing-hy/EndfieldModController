@@ -95,6 +95,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "downloads": (
         "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",
         "endfieldmodcontroller/moddl.py", "endfieldmodcontroller/github.py",
+        "endfieldmodcontroller/net/", "endfieldmodcontroller/usecases/net/",
+        "endfieldmodcontroller/adapters/net_ports.py",
     ),
     "reshade-dlss": (
         "endfieldmodcontroller/reshade.py", "endfieldmodcontroller/reshade_integration.py",

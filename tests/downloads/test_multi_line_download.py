@@ -58,7 +58,8 @@ def test_download_parallel_accepts_alt_urls() -> None:
     assert "alt_urls" in sig.parameters
     assert sig.parameters["alt_urls"].default is None
     # `_attempt_line` 也要能收到并转下去
-    assert "alt_urls" in inspect.signature(fastnet._attempt_line).parameters
+    from endfieldmodcontroller.usecases.net import attempt as _uc_attempt
+    assert "alt_urls" in inspect.signature(_uc_attempt.attempt_line).parameters
 
 
 def test_download_enables_multi_only_for_the_first_line() -> None:
@@ -66,7 +67,8 @@ def test_download_enables_multi_only_for_the_first_line() -> None:
     import inspect
     import re
 
-    src = inspect.getsource(fastnet._download_impl)
+    from endfieldmodcontroller.usecases.net import transfer as _uc_transfer
+    src = inspect.getsource(_uc_transfer.download_file)
     assert re.search(r"alt_urls=multi_alt if index == 0", src), \
         "多线路候选只该给第一条线路的尝试"
     assert "multi_alt = [line.apply(url) for line in lines[1:]" in src, \

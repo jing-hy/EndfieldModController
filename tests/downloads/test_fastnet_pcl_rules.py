@@ -6,7 +6,17 @@ PCL 的 `TryBeginThread` 里对 github.com / bmclapi / pcl2-server 这类源**�
 会**直接禁用那个源**。这两条我们照搬，但要保证**镜像域名不受影响** ——
 不然等于把自己最好用的线路也一起降级了。
 """
+import pytest
+
 from endfieldmodcontroller import fastnet
+
+
+@pytest.fixture(autouse=True)
+def _restore_token_cache():
+    """`_TOKEN_CACHE` 是同一个 list 对象：改前存、用完还，免得串到别的用例。"""
+    old = fastnet._TOKEN_CACHE[0]
+    yield
+    fastnet._TOKEN_CACHE[0] = old
 
 
 def test_github_direct_depends_on_token(monkeypatch):
@@ -20,17 +30,17 @@ def test_github_direct_depends_on_token(monkeypatch):
     ⚠️ 这条**取代**了原来"照 PCL 名单一律单线程"的老判据 ——
     那批主机现在改成看 token；其它主机（bmclapi 等）仍一律单线程。
     """
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: False)
+    fastnet._TOKEN_CACHE[0] = False
     assert fastnet._may_parallel("https://github.com/a/b.zip") is False
     assert fastnet._may_parallel("https://objects.githubusercontent.com/x") is False
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: True)
+    fastnet._TOKEN_CACHE[0] = True
     assert fastnet._may_parallel("https://github.com/a/b.zip") is True
     assert fastnet._may_parallel("https://objects.githubusercontent.com/x") is True
 
 
 def test_non_github_blocked_hosts_stay_single(monkeypatch):
     """名单里**非 GitHub** 的那批主机仍然一律单线程（token 与它们无关）。"""
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: True)
+    fastnet._TOKEN_CACHE[0] = True
     for url in ("https://bmclapi2.bangbang93.com/a.zip",
                 "https://meloong.com/a.zip",
                 "https://optifine.net/a.zip"):

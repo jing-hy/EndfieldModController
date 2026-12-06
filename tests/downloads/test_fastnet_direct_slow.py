@@ -24,17 +24,17 @@ def _isolate(monkeypatch, attempts) -> list[tuple[str, str, float]]:
     """打桩成一个"只有直连与镜像两条线路、且不碰真网络"的环境。"""
     calls: list[tuple[str, str, float]] = []
 
-    def fake_attempt(url, dest, *, line, policy="auto", dead_mbps=0.0, **kwargs):
+    def fake_attempt(ports, url, dest, *, line, policy="auto", dead_mbps=0.0, **kwargs):
         calls.append((line.name, policy, float(dead_mbps)))
         return attempts(line, str(dest), policy, float(dead_mbps))
 
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: False)
-    monkeypatch.setattr(fastnet, "_load_lines_cache", lambda: {})
-    monkeypatch.setattr(fastnet, "_line_blocked", lambda name, cache: False)
-    monkeypatch.setattr(fastnet, "_tcp_reachable", lambda url, **kwargs: True)
-    monkeypatch.setattr(fastnet, "_remember_line", lambda *a, **k: None)
-    monkeypatch.setattr(fastnet, "_attempt_line", fake_attempt)
-    monkeypatch.setattr(fastnet, "probe", lambda url, timeout=0: (10_000_000, True, url))
+    fastnet._TOKEN_CACHE[0] = False
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: {})
+    monkeypatch.setattr("endfieldmodcontroller.usecases.net.lines._line_blocked", lambda name, cache: False)
+    monkeypatch.setattr("endfieldmodcontroller.net.http._tcp_reachable", lambda url, **kwargs: True)
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache._remember_line", lambda *a, **k: None)
+    monkeypatch.setattr("endfieldmodcontroller.usecases.net.attempt.attempt_line", fake_attempt)
+    monkeypatch.setattr("endfieldmodcontroller.net.http.probe", lambda url, timeout=0: (10_000_000, True, url))
     return calls
 
 
@@ -47,19 +47,19 @@ def _slow_probe(dest: str, mbps: float, floor: float) -> fastnet.DownloadReport:
 
 def test_parallel_gate_never_lets_direct_go_multi(tmp_path, monkeypatch):
     """★ 无 token 的真实 GitHub 直连：**不论快慢**都不许自己开多连接（抢块不含直连）。"""
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: False)
+    fastnet._TOKEN_CACHE[0] = False
     for mbps in (0.2, 1.0, 5.0, 50.0):
         allowed, note = fastnet._parallel_gate("https://github.com/o/r/x.zip", mbps, "auto")
         assert allowed is False, f"直连在 {mbps} MB/s 时也不该被允许并发：{note}"
         assert "不含直连" in note or "不开并发" in note, note
     # 有 token 时允许直连并发
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: True)
+    fastnet._TOKEN_CACHE[0] = True
     assert fastnet._parallel_gate("https://github.com/o/r/x.zip", 0.5, "auto")[0] is True
 
 
 def test_mirror_lines_may_go_parallel(tmp_path, monkeypatch):
     """镜像线路（抢块池里那些）不受限制 —— 慢直连换过去才有意义。"""
-    monkeypatch.setattr(fastnet, "_has_github_token", lambda: False)
+    fastnet._TOKEN_CACHE[0] = False
     allowed, note = fastnet._parallel_gate("https://ghproxy.net/https://github.com/o/r/x.zip",
                                            0.3, "auto")
     assert allowed is True, note
@@ -122,7 +122,7 @@ def test_direct_slow_peak_does_not_reopen_boost_for_it(tmp_path, monkeypatch):
     _isolate(monkeypatch, attempts)
     with monkeypatch.context() as patch:
         # 兜底那次必须走 policy="never"（`_attempt_line` 内部据此不并发）
-        patch.setattr(fastnet, "_parallel_gate",
+        patch.setattr("endfieldmodcontroller.usecases.net.gate._parallel_gate",
                       lambda url, mbps, policy: (False, "没有 token 的直连不开并发（抢块不含直连）"))
         report = fastnet.download(URL, tmp_path / "f.zip", log=lambda *_: None)
     assert report.ok

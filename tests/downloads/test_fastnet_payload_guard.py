@@ -14,6 +14,8 @@
 """
 from __future__ import annotations
 
+import inspect
+
 import pytest
 
 from endfieldmodcontroller import fastnet
@@ -53,7 +55,7 @@ def test_json_asset_is_not_treated_as_binary() -> None:
 def test_attempt_line_rejects_bad_payload_before_downloading(monkeypatch) -> None:
     """关键：**不能先下再校验**。探测到网页就立刻抛，别去调下载器。"""
     monkeypatch.setattr(
-        fastnet, "probe",
+        "endfieldmodcontroller.net.http.probe",
         lambda url, timeout=30: (12345, True, url, b"<!DOCTYPE html>", "text/html"))
     called = {"download": 0}
 
@@ -61,7 +63,7 @@ def test_attempt_line_rejects_bad_payload_before_downloading(monkeypatch) -> Non
         called["download"] += 1
         raise AssertionError("假包不该走到下载器")
 
-    monkeypatch.setattr(fastnet, "_download_sequential", _boom)
+    monkeypatch.setattr("endfieldmodcontroller.net.sequential._download_sequential", _boom)
     with pytest.raises(OSError) as excinfo:
         fastnet._attempt_line("https://mirror.example/pkg.zip", fastnet.Path("x.zip"),
                               line=fastnet.DIRECT)
@@ -90,8 +92,8 @@ def test_default_lines_exclude_known_dead_or_fake_mirrors() -> None:
 
 # ---------------------------------------------------------------- 日志不再自相矛盾
 def test_pool_log_does_not_claim_direct_is_excluded_from_attempts() -> None:
-    src = (fastnet.__file__ or "")
-    text = open(src, encoding="utf-8").read()
+    from endfieldmodcontroller.usecases.net import transfer as _uc_transfer
+    text = inspect.getsource(_uc_transfer.download_file)
     assert "备用镜像抢块池" in text, "抢块池的措辞要说清「池子里是谁」，别写成「已启用」"
     assert "多线路动态抢块已启用" not in text, (
         "旧措辞会和紧接着的「尝试线路：直连」自相矛盾 —— 用户实测就是被它绕晕的"
@@ -99,8 +101,8 @@ def test_pool_log_does_not_claim_direct_is_excluded_from_attempts() -> None:
 
 
 def test_slow_line_thread_count_is_logged_once() -> None:
-    src = (fastnet.__file__ or "")
-    text = open(src, encoding="utf-8").read()
+    from endfieldmodcontroller.usecases.net import attempt as _uc_attempt
+    text = inspect.getsource(_uc_attempt.attempt_line)
     assert "仍用 {threads} 连接试" not in text, (
         "慢线路那段曾在最终决定前先报一次线程数（12），随后实际用的是 8 —— 只许报最终值"
     )

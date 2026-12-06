@@ -25,7 +25,7 @@ class _Env_LineFailureAccountingTests:
         self.tmp = tempfile.TemporaryDirectory(prefix="mc-lines-")
         self.root = Path(self.tmp.name)
         self.cache_path = self.root / "lines.json"
-        patcher = mock.patch.object(fastnet, "_cache_path", lambda: self.cache_path)
+        patcher = mock.patch("endfieldmodcontroller.net.lines_cache._cache_path", lambda: self.cache_path)
         patcher.start()
         self._cleanups.append(patcher.stop)
         self._cleanups.append(self.tmp.cleanup)
@@ -106,12 +106,12 @@ def test_dns_failure_puts_line_on_short_cooldown(env_line_failure_accounting) ->
     """★ DNS 解析失败 → 临时跳过这条线路（否则死域名会被无限白试）。"""
     fastnet._DNS_DEAD.clear()
     env_line_failure_accounting._cleanups.append(fastnet._DNS_DEAD.clear)
-    with mock.patch.object(fastnet, "_attempt_line") as attempt:
+    with mock.patch("endfieldmodcontroller.usecases.net.attempt.attempt_line") as attempt:
         attempt.return_value = fastnet.DownloadReport(
             ok=False, message="<urlopen error [Errno 11001] getaddrinfo failed>")
-        with mock.patch.object(fastnet, "_load_lines_cache", lambda: {}), \
-             mock.patch.object(fastnet, "_line_blocked", lambda name, cache: False), \
-             mock.patch.object(fastnet, "_log", lambda *a, **k: None):
+        with mock.patch("endfieldmodcontroller.net.lines_cache.load", lambda: {}), \
+             mock.patch("endfieldmodcontroller.usecases.net.lines._line_blocked",
+                        lambda name, cache: False):
             fastnet.download("https://github.com/o/r/releases/download/v1/f.zip",
                              Path("_unused.zip"), line_mode="mirror")
     skipped = [name for name in ("gh.nxnow.top", "ghproxy.net", "gh-proxy.com")
@@ -119,7 +119,7 @@ def test_dns_failure_puts_line_on_short_cooldown(env_line_failure_accounting) ->
     assert (skipped), "DNS 失败的线路必须被记进短冷却"
 
     # 冷却期内它不该再出现在候选里
-    with mock.patch.object(fastnet, "_load_lines_cache", lambda: {}):
+    with mock.patch("endfieldmodcontroller.net.lines_cache.load", lambda: {}):
         lines = [line.name for line in fastnet.resolve_lines(
             "https://github.com/o/r/releases/download/v1/f.zip", "mirror")]
     for name in skipped:

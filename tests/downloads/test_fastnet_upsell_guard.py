@@ -47,13 +47,13 @@ class _FakeSocket:
 
 
 def test_tcp_reachable_true_when_connection_opens(monkeypatch):
-    monkeypatch.setattr(fastnet, "get_proxy", lambda: "")
+    monkeypatch.setattr("endfieldmodcontroller.net.env.get_proxy", lambda: "")
     monkeypatch.setattr(fastnet.socket, "create_connection", lambda *a, **k: _FakeSocket())
     assert fastnet._tcp_reachable("https://github.com/a/b") is True
 
 
 def test_tcp_reachable_false_when_connection_fails(monkeypatch):
-    monkeypatch.setattr(fastnet, "get_proxy", lambda: "")
+    monkeypatch.setattr("endfieldmodcontroller.net.env.get_proxy", lambda: "")
 
     def boom(*args, **kwargs):
         raise OSError("timed out")
@@ -70,7 +70,7 @@ def test_tcp_reachable_checks_proxy_host_when_proxy_configured(monkeypatch):
         seen.append(address)
         return _FakeSocket()
 
-    monkeypatch.setattr(fastnet, "get_proxy", lambda: "http://127.0.0.1:7897")
+    monkeypatch.setattr("endfieldmodcontroller.net.env.get_proxy", lambda: "http://127.0.0.1:7897")
     monkeypatch.setattr(fastnet.socket, "create_connection", record)
 
     assert fastnet._tcp_reachable("https://github.com/a/b") is True
@@ -79,7 +79,7 @@ def test_tcp_reachable_checks_proxy_host_when_proxy_configured(monkeypatch):
 
 def test_tcp_precheck_never_blocks_when_it_cannot_decide(monkeypatch):
     """拿不到主机名时保守返回 True（宁可让原流程去试，也不要误跳一条线路）。"""
-    monkeypatch.setattr(fastnet, "get_proxy", lambda: "")
+    monkeypatch.setattr("endfieldmodcontroller.net.env.get_proxy", lambda: "")
     assert fastnet._tcp_reachable("not-a-url") is True
 
 
@@ -91,21 +91,21 @@ def test_tcp_precheck_never_blocks_when_it_cannot_decide(monkeypatch):
 def test_download_skips_direct_when_tcp_unreachable(monkeypatch, tmp_path: Path):
     tried: list[str] = []
 
-    def fake_attempt(url, dest, *, line, **kwargs):
+    def fake_attempt(ports, url, dest, *, line, **kwargs):
         tried.append(line.name)
         return fastnet.DownloadReport(ok=True, path=str(dest), bytes=123, seconds=0.5,
                                       mbps=1.0, line=line.name, message="ok")
 
-    monkeypatch.setattr(fastnet, "_line_blocked", lambda name, cache: False)
-    monkeypatch.setattr(fastnet, "_tcp_reachable", lambda url, **kwargs: False)
-    monkeypatch.setattr(fastnet, "_attempt_line", fake_attempt)
+    monkeypatch.setattr("endfieldmodcontroller.usecases.net.lines._line_blocked", lambda name, cache: False)
+    monkeypatch.setattr("endfieldmodcontroller.net.http._tcp_reachable", lambda url, **kwargs: False)
+    monkeypatch.setattr("endfieldmodcontroller.usecases.net.attempt.attempt_line", fake_attempt)
     # ⚠️ **线路成绩缓存必须隔离**（2026-10-05 修随机红）：`_load_lines_cache()` 读的是
     #    磁盘上的真实状态 `runtime\_net\lines.json` —— 里面只要记着"直连实测很慢"
     #    （`direct_mbps < DEAD_MBPS`，**这是设计行为**：直连慢就该先试镜像），
     #    `resolve_lines()` 就会**根本不把直连排进去**，于是本测试断言的那条
     #    「直连不可达」日志不会出现 ⇒ 随机失败（实测：跑过一次真实网络探测之后必红）。
     #    这个测试要验的是"TCP 不可达时跳过直连"，与缓存无关 ⇒ 显式给一份空缓存。
-    monkeypatch.setattr(fastnet, "_load_lines_cache", lambda: {})
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: {})
 
     logs: list[str] = []
     report = fastnet.download(
@@ -123,14 +123,14 @@ def test_download_keeps_direct_when_only_one_line(monkeypatch, tmp_path: Path):
     """`line_mode=direct`（只有直连一条）时**不许**替他跳过 —— 那是用户明确的选择。"""
     tried: list[str] = []
 
-    def fake_attempt(url, dest, *, line, **kwargs):
+    def fake_attempt(ports, url, dest, *, line, **kwargs):
         tried.append(line.name)
         return fastnet.DownloadReport(ok=True, path=str(dest), bytes=1, seconds=0.1,
                                       mbps=1.0, line=line.name, message="ok")
 
-    monkeypatch.setattr(fastnet, "_line_blocked", lambda name, cache: False)
-    monkeypatch.setattr(fastnet, "_tcp_reachable", lambda url, **kwargs: False)
-    monkeypatch.setattr(fastnet, "_attempt_line", fake_attempt)
+    monkeypatch.setattr("endfieldmodcontroller.usecases.net.lines._line_blocked", lambda name, cache: False)
+    monkeypatch.setattr("endfieldmodcontroller.net.http._tcp_reachable", lambda url, **kwargs: False)
+    monkeypatch.setattr("endfieldmodcontroller.usecases.net.attempt.attempt_line", fake_attempt)
 
     report = fastnet.download(
         "https://github.com/a/b/releases/download/v1/c.exe", tmp_path / "c.exe",

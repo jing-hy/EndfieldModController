@@ -41,7 +41,7 @@ def test_slow_direct_yields_to_mirrors(monkeypatch) -> None:
         F.DIRECT.name: {"ok": True, "fails": 0, "mbps": 0.009},   # 成功但极慢
         # 刻意**不给镜像任何记录** —— 复刻实测那份缓存
     }
-    monkeypatch.setattr(F, "_load_lines_cache", lambda: fake_cache)
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: fake_cache)
     order = [line.name for line in F.resolve_lines(GH_URL, "auto")]
     assert order, "不该是空顺序"
     assert order[0] != F.DIRECT.name, (
@@ -54,14 +54,14 @@ def test_fast_direct_still_first(monkeypatch) -> None:
         F.DIRECT.name: {"ok": True, "fails": 0, "mbps": 5.0},
         "gh-proxy.com": {"ok": True, "fails": 0, "mbps": 0.6},
     }
-    monkeypatch.setattr(F, "_load_lines_cache", lambda: fake_cache)
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: fake_cache)
     order = [line.name for line in F.resolve_lines(GH_URL, "auto")]
     assert order[0] == F.DIRECT.name, f"直连很快时应当仍是首选：{order}"
 
 
 def test_unknown_direct_is_not_penalised(monkeypatch) -> None:
     """直连**没测过**（首次运行）时不该被降权。"""
-    monkeypatch.setattr(F, "_load_lines_cache", lambda: {})
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: {})
     order = [line.name for line in F.resolve_lines(GH_URL, "auto")]
     assert order[0] == F.DIRECT.name, f"首次运行应当先试直连：{order}"
 
@@ -69,7 +69,7 @@ def test_unknown_direct_is_not_penalised(monkeypatch) -> None:
 def test_direct_mode_still_forces_direct(monkeypatch) -> None:
     """用户显式选「只用直连」时，必须**强制**直连（降权只作用于 auto）。"""
     fake_cache = {F.DIRECT.name: {"ok": True, "fails": 0, "mbps": 0.001}}
-    monkeypatch.setattr(F, "_load_lines_cache", lambda: fake_cache)
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: fake_cache)
     order = [line.name for line in F.resolve_lines(GH_URL, "direct")]
     assert order == [F.DIRECT.name], f"direct 模式应只给直连：{order}"
 
@@ -82,6 +82,6 @@ def test_direct_blocked_state_still_works(monkeypatch) -> None:
         F.DIRECT.name: {"ok": False, "fails": 1, "mbps": 0.0,
                         "fail_at": int(time.time()) - 10},
     }
-    monkeypatch.setattr(F, "_load_lines_cache", lambda: fake_cache)
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache.load", lambda: fake_cache)
     order = [line.name for line in F.resolve_lines(GH_URL, "auto")]
     assert F.DIRECT.name not in order, f"刚失败过的直连不该出现：{order}"

@@ -44,7 +44,7 @@ def env(tmp_path, monkeypatch):
     # 线路成绩缓存**必须打桩**：真实那份 `runtime\\_net\\lines.json` 会让 resolve_lines
     # 因为"直连慢"而改变线路列表 —— 测试不该读磁盘上的真实状态（同族坑见
     # tests/test_fastnet_upsell_guard.py 里那次随机红）。
-    monkeypatch.setattr(fastnet, "_remember_line", lambda *a, **k: None)
+    monkeypatch.setattr("endfieldmodcontroller.net.lines_cache._remember_line", lambda *a, **k: None)
     return SimpleNamespace(tmp=tmp_path, config=config)
 
 
@@ -109,14 +109,14 @@ def _http_error(body: bytes, code: int = 500) -> urllib.error.HTTPError:
 
 
 def test_fetch_returns_body_on_error_status_when_tolerated(monkeypatch):
-    monkeypatch.setattr(fastnet, "_open", lambda url, **kw: (_ for _ in ()).throw(_http_error(b"page-body")))
+    monkeypatch.setattr("endfieldmodcontroller.net.http._open", lambda url, **kw: (_ for _ in ()).throw(_http_error(b"page-body")))
     url, body = fastnet.fetch("https://reshade.me/", line_mode="direct", tolerate_error_status=True)
     assert body == b"page-body"
 
 
 def test_fetch_still_fails_on_error_status_by_default(monkeypatch):
     """默认行为不许变：非 2xx 仍算线路失败（否则别处的下载会把错误页当文件存下来）。"""
-    monkeypatch.setattr(fastnet, "_open", lambda url, **kw: (_ for _ in ()).throw(_http_error(b"page-body")))
+    monkeypatch.setattr("endfieldmodcontroller.net.http._open", lambda url, **kw: (_ for _ in ()).throw(_http_error(b"page-body")))
     with pytest.raises(OSError):
         fastnet.fetch("https://reshade.me/", line_mode="direct")
 

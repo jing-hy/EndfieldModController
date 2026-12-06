@@ -128,7 +128,7 @@ def test_no_timed_out_object_errors(tmp_path: Path, monkeypatch) -> None:
     #   上限），实测这条要等 **20 秒**才走完"线路不通"。—— 这里压到 1 秒：
     #    本测试要证的是"轮询用 select()、不产生 cannot read from timed out object"，
     #    与窗口长短无关。
-    monkeypatch.setattr(fastnet, "_stall_window", lambda piece_bytes, mbps: 1.0)
+    monkeypatch.setattr("endfieldmodcontroller.net.pacing._stall_window", lambda piece_bytes, mbps: 1.0)
     srv = socketserver.ThreadingTCPServer(("127.0.0.1", 0), _StallHandler)
     srv.daemon_threads = True
     port = srv.server_address[1]

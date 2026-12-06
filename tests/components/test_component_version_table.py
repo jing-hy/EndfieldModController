@@ -88,20 +88,19 @@ MIRROR = "https://ghproxy.net/" + GH
 
 def test_direct_denied_without_token(monkeypatch) -> None:
     """★ 没 token ⇒ 直连禁止并发（GitHub 按 IP 限流，开并发更容易被拒）。"""
-    F._TOKEN_CACHE[0] = None
-    monkeypatch.setattr(F, "_has_github_token", lambda: False)
+    F._TOKEN_CACHE[0] = False
     assert F._may_parallel(GH) is False, "没 token 时直连不该允许并发"
 
 
 def test_direct_allowed_with_token(monkeypatch) -> None:
     """有 token ⇒ 直连允许并发（用户实测 6.3 倍）。"""
-    monkeypatch.setattr(F, "_has_github_token", lambda: True)
+    F._TOKEN_CACHE[0] = True
     assert F._may_parallel(GH) is True
 
 
 def test_mirror_never_needs_token(monkeypatch) -> None:
     """★ 镜像走第三方中转、不计 GitHub 的 IP 限流 ⇒ **永远允许并发**。"""
-    monkeypatch.setattr(F, "_has_github_token", lambda: False)
+    F._TOKEN_CACHE[0] = False
     assert F._may_parallel(MIRROR) is True, "镜像不该因为没 token 被禁止并发"
 
 

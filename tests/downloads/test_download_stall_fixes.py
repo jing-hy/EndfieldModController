@@ -91,14 +91,14 @@ def test_probe_lines_drops_lines_that_return_nothing(monkeypatch) -> None:
     def fake_open(url: str, **_kwargs: object) -> _FakeResponse:
         return _FakeResponse(b"" if "direct" in url else b"x")
 
-    monkeypatch.setattr(fastnet, "_open", fake_open)
+    monkeypatch.setattr("endfieldmodcontroller.net.http._open", fake_open)
     alive = fastnet._probe_lines(["https://direct/x", "https://mirror/x"])
     assert alive == ["https://mirror/x"], f"取不到数据的线路该被剔除，实际：{alive}"
 
 
 def test_probe_lines_keeps_everything_when_all_dead(monkeypatch) -> None:
     """★ 全都不通时**原样返回** —— 预检自己不许把下载卡死。"""
-    monkeypatch.setattr(fastnet, "_open", lambda *_a, **_k: _FakeResponse(b""))
+    monkeypatch.setattr("endfieldmodcontroller.net.http._open", lambda *_a, **_k: _FakeResponse(b""))
     urls = ["https://a/x", "https://b/x"]
     assert fastnet._probe_lines(urls) == urls
 
@@ -109,7 +109,7 @@ def test_probe_lines_skips_work_for_single_line(monkeypatch) -> None:
     def boom(*_args: object, **_kwargs: object) -> None:
         raise AssertionError("单线路不该走预检")
 
-    monkeypatch.setattr(fastnet, "_open", boom)
+    monkeypatch.setattr("endfieldmodcontroller.net.http._open", boom)
     assert fastnet._probe_lines(["https://only/x"]) == ["https://only/x"]
 
 
@@ -121,7 +121,7 @@ def test_probe_lines_survives_open_errors(monkeypatch) -> None:
             raise OSError("connection reset")
         return _FakeResponse(b"x")
 
-    monkeypatch.setattr(fastnet, "_open", fake_open)
+    monkeypatch.setattr("endfieldmodcontroller.net.http._open", fake_open)
     alive = fastnet._probe_lines(["https://boom/x", "https://ok/x"])
     assert alive == ["https://ok/x"]
 
