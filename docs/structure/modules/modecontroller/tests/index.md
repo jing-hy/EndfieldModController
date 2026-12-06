@@ -11,8 +11,8 @@ description:
   en: >
       Offline unit tests under tests/ (pytest, 45 files / 418 cases): every path is patched to tmp_path — no network, no touching the real game dir or runtime. Covers library-scan layout, activation and dependencies, library-safety guards, crash attribution and memory, diagnostic bundles, self-update, alert version gating and ini linting. Run: python -m pytest tests -q.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.909Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.861Z"
 fingerprint: 905fa5f868b3948688cf51eeb82d91bd2e1846265e22db123c31d28f2477663a
 source:
   - path: "tests/test_activation.py"

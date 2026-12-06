@@ -11,12 +11,16 @@ description:
   en: >
       Static front-end regression: every tour step's highlight target id must actually exist in the sources (the 0.9.5 dangling-anchor bug), and step 2 must point at the Mod Store while its copy covers all three ways to add a mod. vite build cannot catch this.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.908Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.864Z"
 fingerprint: f502d7b9a79caec3a648bc420632a02bbf4b1b1272c72d24f77701f815ac92f3
 source:
   - path: "tests/test_frontend_tour_targets.py"
     line: 1
     end_line: 100
 apis: []
+deps:
+  - kind: dataflow
+    to: modecontroller.web
+    label: {zh: "静态读前端源码", en: "Reads front-end sources"}
 ---

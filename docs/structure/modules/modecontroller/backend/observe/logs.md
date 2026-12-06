@@ -11,8 +11,8 @@ description:
   en: >
       The program's own log files and how they are written: session / daily / launch logs, structured log_event lines, exception capture, system and runtime snapshots, and the EFMI state dump that says whether the game actually loaded our staged files.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.893Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.850Z"
 fingerprint: 04d9ffa74b836bedc16e14329fb8ef61e1857a7293e395e8fcfaac630dfc2db2
 source:
   - path: "endfieldmodcontroller/diagnostics.py"

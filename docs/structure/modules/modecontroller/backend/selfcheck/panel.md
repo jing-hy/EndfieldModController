@@ -11,13 +11,13 @@ description:
   en: >
       Health check for the panel's key path (rewritten 2026-10-02): (1) parse the PE import table of EFMI's `d3d11.dll` to confirm it imports `GetAsyncKeyState` — the panel presses mod keys by taking over exactly that call site, so without it every button would do nothing; (2) keep the legacy check — report any ReShade/add-on that occupies `F13..F24` (the old synthetic protocol keys).
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.897Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:06.464Z"
 fingerprint: 10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88
 source:
   - path: "endfieldmodcontroller/initialize.py"
-    line: 3888
-    end_line: 7620
+    line: 1
+    end_line: 3271
 apis:
   - protocol: rpc
     path: "panel:hotkey_conflicts"

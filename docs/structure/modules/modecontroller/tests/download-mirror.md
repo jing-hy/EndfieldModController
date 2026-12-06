@@ -11,8 +11,8 @@ description:
   en: >
       Pins the mirror table semantics: auto / direct-only / picked mirror, unknown names fall back to auto, dead domains are not forced first, and switching back to auto always works.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.907Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.864Z"
 fingerprint: 1228365e25a64a1b070eed63b44333fd83e1816cf582cb950741e5e6cdb30c24
 source:
   - path: "tests/test_download_mirror.py"

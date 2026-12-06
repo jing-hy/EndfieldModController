@@ -11,8 +11,8 @@ description:
   en: >
       Process entry points and the pywebview shell: one-instance guard, stale _MEI temp-dir cleanup, window creation with an early static loading screen, bind js_api, run the webview loop; plus the --cli entry for headless smoke tests.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.898Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.854Z"
 fingerprint: 6d15dd6ce001d6c99f70d843e176418bc649b51b21ae66c19360be2f3fb579ab
 source:
   - path: "endfieldmodcontroller/app.py"
@@ -28,4 +28,64 @@ deps:
   - kind: call
     to: modecontroller.backend.api
     label: {zh: "构造 js_api 对象", en: "Builds the js_api object"}
+  - kind: reference
+    to: modecontroller.backend.config.model
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.store
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.deps
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.update
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.settings
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.mods
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.risk
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.launch
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.inject-guard
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.shell.main
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.api.plugins
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.import
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.state
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.logs
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.maintenance
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.api.download
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.version
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.shell.cli
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

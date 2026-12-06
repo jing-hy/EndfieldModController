@@ -11,8 +11,8 @@ description:
   en: >
       The in-game overlay frontend: its own single-file build plus dedicated styles. The page background lives in the non-scoped base.css (tokens.css paints an opaque body that would square off the corners); the whole panel drags except the .ov-body scroller and buttons. Mod groups with one row per action; unsupported actions grey out with a reason; failures stay inside the panel.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.919Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:41.861Z"
 fingerprint: ef0756390964b90ed07f130fad090b46b83b8124fcc183d7c2263402f1825377
 source:
   - path: "frontend/overlay.html"
@@ -20,22 +20,22 @@ source:
     end_line: 25
   - path: "frontend/vite.overlay.config.js"
     line: 1
-    end_line: 30
+    end_line: 29
   - path: "frontend/src/overlay/main.js"
     line: 1
-    end_line: 26
+    end_line: 20
   - path: "frontend/src/overlay/base.css"
-    line: 29
-    end_line: 96
+    line: 1
+    end_line: 29
   - path: "frontend/src/overlay/bridge.js"
     line: 1
-    end_line: 40
+    end_line: 38
   - path: "frontend/src/overlay/OverlayApp.vue"
     line: 1
-    end_line: 384
+    end_line: 355
   - path: "frontend/src/overlay/overlay.css"
     line: 1
-    end_line: 566
+    end_line: 547
 apis:
   - protocol: rpc
     path: "window.pywebview.api"
@@ -59,4 +59,7 @@ deps:
   - kind: call
     to: modecontroller.backend.shell.overlay-host
     label: {zh: "调覆盖层 js_api", en: "Calls the overlay js_api"}
+  - kind: reference
+    to: modecontroller.web.theme
+    label: {zh: "复用同一套样式令牌", en: "Reuses the same style tokens"}
 ---

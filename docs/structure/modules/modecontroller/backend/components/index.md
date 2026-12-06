@@ -11,8 +11,8 @@ description:
   en: >
       Getting and keeping the runtime's third-party pieces: read the editable dependencies.json manifest, download (with retry and line switching), verify sha256, extract zip/7z/rar via 7-Zip or Windows bsdtar, install into _deps, and keep the built-in XXMI / Libraries / EFMI / Poser / DLSS5-feeder components in place.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.873Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.830Z"
 fingerprint: a50333d9d987eaa35d4db5d326fc5a35b97a7e2fe28d37d2b0515c9756dfce7f
 source:
   - path: "endfieldmodcontroller/dependencies.py"
@@ -24,4 +24,53 @@ source:
   - path: "endfieldmodcontroller/runtime_assets.py"
     line: 1
     end_line: 1762
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.data-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.components.offline-deps
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.github
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.download
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.assets-ensure
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.selfcheck.dlss5
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.install
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.assets-baseline
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.fastnet
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.builtin
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.launch.dlss5-targets
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.selfcheck.mods
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

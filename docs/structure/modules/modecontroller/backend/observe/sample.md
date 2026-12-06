@@ -11,8 +11,8 @@ description:
   en: >
       Sample the running game cheaply: working set, thread count, loaded modules outside system paths — appended as a timeline so a later crash bundle shows what changed before it, not just the final state.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.894Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.851Z"
 fingerprint: 2d3d68accfc6c016c9f748b4eef9e6ff3ae899e706c290d481620a13e4f0e1e5
 source:
   - path: "endfieldmodcontroller/watchsample.py"

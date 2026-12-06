@@ -11,13 +11,13 @@ description:
   en: >
       Per-mod overflow menu (Vue): reassign character, move to assist/skin, open folder, rename, change cover, remove from library, permanently delete. The fix/rollback items were removed along with that feature on 2026-11-27. The dispatcher accepts the mod either from the overflow menu or directly from the card's badge, and never swallows a local error silently. The assign dialog must be imported: an unresolved tag renders nothing and hands the code a DOM element.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.918Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
 fingerprint: 6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654
 source:
   - path: "frontend/src/pages/ModLibraryPage.vue"
-    line: 2
-    end_line: 1340
+    line: 1
+    end_line: 857
 apis:
   - protocol: rpc
     path: "web.openModMenu"
@@ -50,4 +50,13 @@ deps:
   - kind: call
     to: modecontroller.backend.api.mods
     label: {zh: "调 Mod 操作", en: "Calls mod actions"}
+  - kind: reference
+    to: modecontroller.web.bridge
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.state
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.dialogs
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

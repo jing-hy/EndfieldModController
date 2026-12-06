@@ -6,10 +6,12 @@ name: {zh: "随包组件版本表", en: "Bundled Component Versions"}
 description:
   zh: >
       读随包版本表并与已装组件比对，给出该更新的清单；纯本地不联网，表不存在就返回空（兼容旧版本）。
+      
   en: >
       Reads the bundled version table, compares it with installed components and lists what is out of date; purely local, and an absent table simply yields an empty list.
-revision: 6d12a1f33a2ebe063dd11bc4e9483d0bd170f04a
-updated_at: "2026-12-06T02:40:00Z"
+      
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:06.422Z"
 fingerprint: da1347b28d8085cd30b7f5908e5a75560e5beed1c3f40621dfef85b9c80b682d
 source:
   - path: "endfieldmodcontroller/component_versions.py"
@@ -21,13 +23,17 @@ apis:
     description:
       zh: >
           读取随包版本表
+          
       en: >
           Load the bundled version table
+          
   - protocol: rpc
     path: "outdated"
     description:
       zh: >
           列出该更新的组件
+          
       en: >
           List outdated components
+          
 ---

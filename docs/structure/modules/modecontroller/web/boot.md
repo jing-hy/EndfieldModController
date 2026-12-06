@@ -11,13 +11,16 @@ description:
   en: >
       Frontend entry: main.js mount plus the inline theme script in index.html (prevents a flash of the default colour).
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.914Z"
-fingerprint: 188f6837c09e8073f36bf40ab7ef7237e82911a58568df89a17b6716c3056f6e
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:41.860Z"
+fingerprint: 4e6044ee00fce55e66fca72e5cdb38d0afedfdda0b726aab42b4fa999ea03b61
 source:
   - path: "frontend/index.html"
     line: 1
-    end_line: 48
+    end_line: 33
+  - path: "frontend/src/main.js"
+    line: 1
+    end_line: 12
 apis:
   - protocol: rpc
     path: "web.boot"
@@ -46,4 +49,20 @@ apis:
       en: >
           Update the splash text / fade it out.
           
+deps:
+  - kind: reference
+    to: modecontroller.web
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.crash-poll
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.tour
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.ui-automation
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.theme
+    label: {zh: "入口加载样式令牌", en: "Loads the style tokens"}
 ---

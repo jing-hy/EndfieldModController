@@ -11,8 +11,8 @@ description:
   en: >
       Tests for the DLSS5 / ReShade side: the NRStyle report-only rule, preset generation without clobbering ReShade's own flags, feed auto-disable on native DLSS, game-dir and render-api detection, GPU generation defaults, and OptiScaler handling.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.907Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.864Z"
 fingerprint: b4c9c1af82e7344de461ccfb34cd6ea11d710225aac71af1c9ab27310d4609a2
 source:
   - path: "tests/test_dlss5_preset_and_game_dir.py"
@@ -74,4 +74,7 @@ deps:
   - kind: call
     to: modecontroller.backend.game.safe-mode
     label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.selfcheck.mods
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

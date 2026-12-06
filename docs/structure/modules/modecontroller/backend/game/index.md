@@ -11,8 +11,8 @@ description:
   en: >
       Everything that touches the game folder itself: cleaning third-party files aside with a reversible backup, installing/removing the Poser posing plugin through its own deploy.ps1, injecting the jiggle-physics dll, and glueing ReShade (base dll + addons + preset) into the launch chain.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.880Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.836Z"
 fingerprint: d89ee4d8e2e47c2709b83f3d6c6d1740f89654d509345b53ff9dfab9493a906b
 source:
   - path: "endfieldmodcontroller/game_clean.py"
@@ -24,4 +24,35 @@ source:
   - path: "endfieldmodcontroller/secondary_motion.py"
     line: 1
     end_line: 992
+deps:
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.data-root
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.components.builtin
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.game.detect
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.fsutil
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.poser
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.config.edition
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.game.clean-restore
+    label: {zh: "调用其函数", en: "Calls its functions"}
+  - kind: call
+    to: modecontroller.backend.components.download
+    label: {zh: "调用其函数", en: "Calls its functions"}
 ---

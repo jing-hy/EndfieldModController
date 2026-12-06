@@ -11,13 +11,13 @@ description:
   en: >
       Drag-and-drop import (Vue): 1 MB chunked upload, hint layer disappears on release, ownership hint after import.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.917Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
 fingerprint: 8f2d373805429f1474b0c574f5b28c471583b76c1f17f223c95817e1a02c423a
 source:
   - path: "frontend/src/lib/importMod.js"
-    line: 2
-    end_line: 204
+    line: 1
+    end_line: 135
 apis:
   - protocol: rpc
     path: "web.importDroppedFile"
@@ -41,4 +41,10 @@ deps:
   - kind: call
     to: modecontroller.backend.api.import
     label: {zh: "把压缩包送上去", en: "Sends archive up"}
+  - kind: reference
+    to: modecontroller.web.bridge
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.dialogs
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

@@ -10,8 +10,8 @@ description:
   en: >
       Decides whether a controller instance is running from four independent signals (visible window, same-name process, .mc.lock PID fingerprint, exe exclusivity) instead of the process name alone.
       
-revision: 6d12a1f33a2ebe063dd11bc4e9483d0bd170f04a
-updated_at: "2026-12-06T02:35:30.003Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:06.471Z"
 fingerprint: 1b070d6704a5e6396f6d737e8aff3ec1fe2c60c92dbcb638b7862d3d7cce2670
 source:
   - path: "scripts/who_is_running.py"
@@ -23,20 +23,26 @@ apis:
     description:
       zh: >
           按四条证据下结论
+          
       en: >
           Decide from the four signals
+          
   - protocol: rpc
     path: "who_is_running.collect"
     description:
       zh: >
           采集四条证据
+          
       en: >
           Collect the evidence
+          
   - protocol: rpc
     path: "who_is_running.main"
     description:
       zh: >
           命令行入口
+          
       en: >
           CLI entry point
+          
 ---

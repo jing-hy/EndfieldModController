@@ -11,8 +11,8 @@ description:
   en: >
       Tests for staging: same-character exclusivity, dependency planning and the internal/external priority rules, archive and manual import, the mods master switch, staging integrity repair, and the conflict-resolve action.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.905Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.861Z"
 fingerprint: f02cf1dab7ddc412fd373b2c15056699519b24c7fe98b612c6a78ff145a14a56
 source:
   - path: "tests/test_activation.py"
@@ -113,4 +113,7 @@ deps:
   - kind: call
     to: modecontroller.backend.library.deps-detect
     label: {zh: "测试覆盖", en: "Covered by tests"}
+  - kind: reference
+    to: modecontroller.backend.selfcheck.mods
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

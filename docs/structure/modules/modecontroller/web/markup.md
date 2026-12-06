@@ -11,16 +11,13 @@ description:
   en: >
       Page skeleton and styling (Vue): the sidebar layout, the header, and the design tokens / theme variables shared by all pages.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.918Z"
-fingerprint: c76e1d3becdc6fab5dbac3a1ecc1461451b2763bd180f2da51158ad9226c151b
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
+fingerprint: 188f6837c09e8073f36bf40ab7ef7237e82911a58568df89a17b6716c3056f6e
 source:
-  - path: "frontend/src/App.vue"
-    line: 2
-    end_line: 2376
-  - path: "frontend/src/styles/tokens.css"
-    line: 200
-    end_line: 588
+  - path: "frontend/index.html"
+    line: 1
+    end_line: 33
 apis:
   - protocol: file
     path: "web/index.html+style.css"
@@ -31,4 +28,11 @@ apis:
       en: >
           No exported functions: this leaf is the page skeleton and shared styling the renderers fill in.
           
+deps:
+  - kind: reference
+    to: modecontroller.web.boot
+    label: {zh: "入口页加载主脚本", en: "Loads the main script"}
+  - kind: reference
+    to: modecontroller.web.state
+    label: {zh: "主题白名单与 store 一致", en: "Mirrors the store theme list"}
 ---

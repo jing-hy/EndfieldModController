@@ -11,13 +11,16 @@ description:
   en: >
       First-run onboarding (Vue): gated on the backend's first_run + onboarding_done so it only ever shows once.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.919Z"
-fingerprint: c7eb7a6aa636de67d2749ebe12a62b37816f5ec681b275f62c6e1372693f39be
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
+fingerprint: d2f733b774393b2d0143abf4732d5785530a9b56455a49640a0bd68aabdf1ccf
 source:
+  - path: "frontend/src/components/OnboardingTour.vue"
+    line: 1
+    end_line: 148
   - path: "frontend/src/App.vue"
-    line: 2
-    end_line: 2376
+    line: 660
+    end_line: 700
 apis:
   - protocol: rpc
     path: "web.TOUR_STEPS"
@@ -46,4 +49,8 @@ apis:
       en: >
           Ask once whether to take the tour; "skip" is remembered too.
           
+deps:
+  - kind: reference
+    to: modecontroller.web.state
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

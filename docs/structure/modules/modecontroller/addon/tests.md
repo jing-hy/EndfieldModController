@@ -11,16 +11,16 @@ description:
   en: >
       Offline verification of the injection link: a "fake EFMI" (**polling `GetAsyncKeyState` through its import table**, the way the real one reads keys) plus a host exe asserting 21 points: module found, import table patched, injection observed, held across frames, "just pressed" only once, modifier+key combo, automatic release, only the target module affected, untouched keys passed through, table restored on unload.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.862Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
 fingerprint: f6f8d9f16107b70d3bae4d76b9ea6b1409c6257c67334e635ab6b182c9c32010
 source:
   - path: "reshade_addon/tests/hook_host.cpp"
-    line: 117
-    end_line: 347
+    line: 1
+    end_line: 117
   - path: "reshade_addon/tests/fake_efmi_d3d11.cpp"
-    line: 25
-    end_line: 71
+    line: 1
+    end_line: 25
 apis:
   - protocol: rpc
     path: "FakeFrameRead"
@@ -40,4 +40,8 @@ apis:
       en: >
           Self-test host: loads the fake EFMI, installs the hook, injects keys, asserts every point and prints `[PASS]/[FAIL]`; exits 0 only if all pass.
           
+deps:
+  - kind: reference
+    to: modecontroller.addon.vkey-inject
+    label: {zh: "include 注入头文件", en: "Includes the vkey header"}
 ---

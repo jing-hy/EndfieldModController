@@ -11,8 +11,8 @@ description:
   en: >
       One command for the whole build: test builds first advance the version to <latest release + 1>-beta.N (index counted here and written back to version.py), then check version rules, bundled component table and deps bundle, rebuild the exe, optionally build a fake-old, archive and sync to modtest. Release builds must pass --release and a plain version.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.902Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.857Z"
 fingerprint: 00d44dc44733cf156fc6cdfe05a11bcf412fba30afaf5d90bc3cf4806670c065
 source:
   - path: "scripts/build_release.py"
@@ -32,4 +32,16 @@ deps:
   - kind: call
     to: modecontroller.scripts.release-version
     label: {zh: "核对版本规则", en: "Checks version rule"}
+  - kind: call
+    to: modecontroller.scripts.build-exe
+    label: {zh: "子进程构建 exe", en: "Builds the exe"}
+  - kind: call
+    to: modecontroller.scripts.snapshot
+    label: {zh: "子进程打状态快照", en: "Takes a snapshot"}
+  - kind: call
+    to: modecontroller.scripts.build-addon
+    label: {zh: "子进程编译面板", en: "Builds the addon"}
+  - kind: call
+    to: modecontroller.scripts.push
+    label: {zh: "发版后调用推送", en: "Pushes after release"}
 ---

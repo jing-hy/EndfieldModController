@@ -11,8 +11,8 @@ description:
   en: >
       A quick health probe for the development checkout: import every package module in turn so an import-time error is caught before it becomes a frozen-exe mystery.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.903Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:45.859Z"
 fingerprint: 03c382191f5be6d77ebdbbd6282ce27d9f9dacbc426a93a227ee9cc5c6fd128d
 source:
   - path: "scripts/self_check.py"
@@ -28,4 +28,8 @@ apis:
       en: >
           Import every package module in turn, so an import-time error surfaces here instead of as a frozen-exe mystery.
           
+deps:
+  - kind: call
+    to: modecontroller.tests
+    label: {zh: "子进程跑全部测试", en: "Runs the whole test suite"}
 ---

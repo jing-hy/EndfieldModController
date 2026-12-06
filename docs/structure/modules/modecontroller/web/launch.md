@@ -11,13 +11,13 @@ description:
   en: >
       Launch page (Vue): one-click start button, six injection toggles sharing settings with the settings page, console log box. The jiggle-physics / Poser toggles apply-and-persist: the backend writes the result back into the config and returns it, so the switch cannot be bounced back by the old value.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.917Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
 fingerprint: c2acb6109b4f769fc347166fef7696ab6d6ab6847581b8fb524d98c5edd48e4b
 source:
   - path: "frontend/src/pages/LaunchPage.vue"
-    line: 2
-    end_line: 2384
+    line: 1
+    end_line: 912
 apis:
   - protocol: rpc
     path: "web.runOneClickLaunch"
@@ -71,4 +71,16 @@ deps:
   - kind: call
     to: modecontroller.backend.api.inject-guard
     label: {zh: "跑安全动作", en: "Runs safety actions"}
+  - kind: reference
+    to: modecontroller.web.bridge
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.dialogs
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.state
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.log
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

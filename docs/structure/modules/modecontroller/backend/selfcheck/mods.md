@@ -11,19 +11,13 @@ description:
   en: >
       The mod-side checks: are the selected mods actually staged, is anything in the staging tree damaged (older versions deleted shader-assembly endif), do staged mods overwrite each other's resources, is the controller mod and its panel data present and consistent.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.897Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
 fingerprint: 10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88
 source:
   - path: "endfieldmodcontroller/initialize.py"
-    line: 4950
-    end_line: 8492
-  - path: "endfieldmodcontroller/initialize.py"
-    line: 5144
-    end_line: 8665
-  - path: "endfieldmodcontroller/initialize.py"
-    line: 5221
-    end_line: 8698
+    line: 1
+    end_line: 3271
 apis:
   - protocol: rpc
     path: "staging"
@@ -59,4 +53,22 @@ deps:
   - kind: call
     to: modecontroller.backend.library.controller
     label: {zh: "用冲突判据", en: "Uses conflict rule"}
+  - kind: call
+    to: modecontroller.backend.config.model
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.data-root
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.backend.config.detect
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.components.rabbitfx
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.components.assets-ensure
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: call
+    to: modecontroller.backend.components.dlss5
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

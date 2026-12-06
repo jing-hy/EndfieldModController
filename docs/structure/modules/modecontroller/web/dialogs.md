@@ -11,13 +11,16 @@ description:
   en: >
       Imperative dialogs and toasts (Vue) keeping the legacy API so business code could move over unchanged.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.916Z"
-fingerprint: 846f79e3a0112d0a568ccffa1fb6ebd49e539f3281cd2fdba06521c56d2f2a97
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
+fingerprint: a27c0dc1f827177d11367da051ffa0ba5830dac0a453e671253cc8afb336b64e
 source:
   - path: "frontend/src/lib/dialog.js"
-    line: 2
-    end_line: 202
+    line: 1
+    end_line: 117
+  - path: "frontend/src/components/DialogHost.vue"
+    line: 1
+    end_line: 199
 apis:
   - protocol: rpc
     path: "web.showModalDialog"
@@ -68,4 +71,7 @@ deps:
   - kind: call
     to: modecontroller.backend.api.risk
     label: {zh: "读风险数据", en: "Reads risk payload"}
+  - kind: reference
+    to: modecontroller.web.bridge
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---

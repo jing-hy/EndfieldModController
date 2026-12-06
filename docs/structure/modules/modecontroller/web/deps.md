@@ -11,13 +11,13 @@ description:
   en: >
       Dependencies page (Vue): component list from dependency_report.manifest with progress polling and one-click update.
       
-revision: de7f4de3c1e9d45e01d735d2c6119a8fffbd8add
-updated_at: "2026-12-06T02:34:08.916Z"
+revision: 5ab3199b627be2911ff87c6a821aa7fe5c883fd6
+updated_at: "2026-12-06T02:38:31.118Z"
 fingerprint: 48ef005c41cb7f2108e0c2d9b3d77446489d3e9b28dcc6d0cd5a1653ae7e58b2
 source:
   - path: "frontend/src/pages/DepsPage.vue"
-    line: 2
-    end_line: 1486
+    line: 1
+    end_line: 690
 apis:
   - protocol: rpc
     path: "web.renderDependencies"
@@ -50,4 +50,13 @@ deps:
   - kind: call
     to: modecontroller.backend.api.deps
     label: {zh: "驱动组件更新", en: "Drives component update"}
+  - kind: reference
+    to: modecontroller.web.bridge
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.state
+    label: {zh: "导入并使用", en: "Imports and uses"}
+  - kind: reference
+    to: modecontroller.web.dialogs
+    label: {zh: "导入并使用", en: "Imports and uses"}
 ---
