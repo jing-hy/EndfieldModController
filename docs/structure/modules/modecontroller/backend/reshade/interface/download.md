@@ -11,9 +11,9 @@ description:
   en: >
       Downloads the official ReShade installer and pulls ReShade64.dll out with the standard-library zipfile; 7z is only a fallback for old builds.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.840Z"
-fingerprint: cbd6d87d943bed15c179380282671140fb786171522e6859e61208baae876bc5
+revision: 543c677090f4b44ea71ce3f21c4fadf98b92af8d
+updated_at: "2026-12-07T14:36:21.436Z"
+fingerprint: 82cda39ef994dbb62697856284e043c03f4689c4605537f2ab932c7cc40e355b
 source:
   - path: "endfieldmodcontroller/reshade/download.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           按需下载官方 ReShade 安装包并铺出 d3d12.dll。
+          
       en: >
           Download the official ReShade installer and lay out d3d12.dll on request.
+          
 deps:
   - kind: call
     to: modecontroller.backend.components
