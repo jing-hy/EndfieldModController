@@ -28,6 +28,7 @@ from typing import Any, Callable
 from endfieldmodcontroller.usecases import ports as launch_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
 from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
+from endfieldmodcontroller.usecases.reshade import ports as reshade_ports
 
 
 def _default_for(annotation: Any) -> Any:
@@ -138,4 +139,13 @@ def fake_dlss5_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any
     return _make_ports(dlss5_ports.Ports, "Dlss5", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_crash_ports", "fake_dlss5_ports", "fake_launch_ports"]
+def fake_reshade_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """ReShade 部署与探测的一整组假端口（4 个端口，见 `usecases/reshade/ports.py`）。
+
+    用法：`fake_reshade_ports(environment={"is_lite": lambda: True})` ——
+    这样"轻量版不注入底座"这类判断可以直接测，不必碰真实磁盘或 edition 全局态。
+    """
+    return _make_ports(reshade_ports.Ports, "Reshade", _Recorder(), **overrides_by_group)
+
+
+__all__ = ["fake_crash_ports", "fake_dlss5_ports", "fake_launch_ports", "fake_reshade_ports"]
