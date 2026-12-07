@@ -16,10 +16,10 @@
 
 | skill | 什么时候用 |
 | --- | --- |
-| [emc-release-ops](.agents/skills/emc-release-ops/SKILL.md) | 对外动作：推送分支、公告/预警、发布说明、发布链路、合回 main |
+| [emc-release-ops](.agents/skills/emc-release-ops/SKILL.md) | 对外动作：推送分支、公告/预警、发布说明、发布链路、合回 main；对外文字一律压缩 |
 | [emc-triage](.agents/skills/emc-triage/SKILL.md) | 用户拿诊断包/日志报故障时的排查路线 |
-| [emc-refactor](.agents/skills/emc-refactor/SKILL.md) | 开始/结束一个模块重构（v2 期临时）：更新重构表与看板、守完成判据 |
-| [emc-feature-dev](.agents/skills/emc-feature-dev/SKILL.md) | 功能编写：分层（编排→领域→接口）、模块边界、拆包重构、测试与收尾、受管组件落点 |
+| [emc-refactor](.agents/skills/emc-refactor/SKILL.md) | 开始/结束一个模块重构（v2 期临时）：强制整洁架构与模块单一职责、更新重构表与看板、守完成判据 |
+| [emc-feature-dev](.agents/skills/emc-feature-dev/SKILL.md) | 功能编写：分层（编排→领域→接口）、模块单一职责、拆包重构、测试与收尾、受管组件落点 |
 
 > ⚠️ 这里**故意不做符号链接**（`deepseek-harness` 那类是 `CLAUDE.md → AGENTS.md`）。
 > 本项目在 Windows 上开发与发布，git 符号链接要 `core.symlinks` + 管理员权限才能正常 checkout，

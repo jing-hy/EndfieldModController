@@ -1,6 +1,6 @@
 ---
 name: emc-feature-dev
-description: 给 EndfieldModController 写/改功能时用：整洁架构分层（编排 → 领域 → 接口；领域声明端口、接口实现、组合根注入）、模块边界与门面约定、拆包重构顺序、测试与收尾、新增受管组件的落点。仅在处理 D:\zmdmod\modecontroller 时使用。
+description: 给 EndfieldModController 写/改功能时用：整洁架构分层（编排 → 领域 → 接口；领域声明端口、接口实现、组合根注入）与模块单一职责、门面约定、拆包重构顺序、测试与收尾、新增受管组件的落点。仅在处理 D:\zmdmod\modecontroller 时使用。
 ---
 
 # EMC 功能编写
@@ -24,6 +24,7 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 2. `usecases/` 里不出现 `from ..adapters`；
 3. `adapters/` 里不出现 `from ..usecases`（不许反向驱动用例）。
 
+- **任何增 / 改 / 删先过分层**：新代码放对层、改动不产出第二份编排、删除不留反向依赖；破坏分层就改归属，不用延迟 import 绕过。
 - 一个模块只做一件事；依赖图无环是底线。
 - 跨模块用**模块属性调用**（`_state._append_log(...)`），不要 `from .state import _append_log`——后者会让单测 patch 失效。
 - 改公开接口必须留门面 re-export，并钉一条导出快照测试。
@@ -87,7 +88,7 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 ## 7. 收尾
 
 - 改过 `frontend/` ⇒ `python scripts/build_frontend.py`（程序加载的是产物）。
-- 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`；一文件一节点、不留悬空边与旧 id（判据见 `emc-refactor` 的「结构树验收」）。
+- 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`；一文件一节点、容器只装同一模块的子模块、不留悬空边与旧 id（判据见 `emc-refactor` 的「结构树验收」）。
 - 开关类改动：开 / 关 / 启动时重放三条路径都实测，读回真实状态。
 - 改完一个模块就构建一次（构建 ≠ 发版）：`python scripts\build_release.py --no-push`，见 `emc-refactor`。
 
