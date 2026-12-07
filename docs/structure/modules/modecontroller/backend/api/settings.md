@@ -93,7 +93,7 @@ deps:
     to: modecontroller.backend.launch.addons
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.detect
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.launch.dlss5-targets

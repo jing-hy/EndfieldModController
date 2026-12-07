@@ -66,6 +66,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.game.reshade-deploy
+    to: modecontroller.backend.reshade.facade
     label: {zh: "靠部署类型", en: "Uses deploy kind"}
 ---

@@ -19,6 +19,6 @@ source:
   - path: "reshade_addon/src/vkey_inject.h"
 deps:
   - kind: reference
-    to: modecontroller.backend.game.panel
+    to: modecontroller.backend.reshade.facade
     label: {zh: "由控制器部署进 ReShade 目录", en: "Deployed by the controller"}
 ---

@@ -8,16 +8,11 @@
     "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then reversible operations (File Lock Holders when restore is blocked; the Game Original Baseline decides whether an original can be restored; the Shader Cache is renamed when older than the GPU driver), then ReShade itself, and finally the optional sub-plugins."
   },
   "order": [
-    "modecontroller.backend.game.detect",
     "modecontroller.backend.game.clean-audit",
-    "modecontroller.backend.game.injection-audit",
     "modecontroller.backend.game.clean-restore",
     "modecontroller.backend.game.game-original",
     "modecontroller.backend.game.pso-cache",
     "modecontroller.backend.game.file-locks",
-    "modecontroller.backend.game.safe-mode",
-    "modecontroller.backend.game.reshade-deploy",
-    "modecontroller.backend.game.panel",
     "modecontroller.backend.game.poser",
     "modecontroller.backend.game.jiggle",
     "modecontroller.backend.game.jiggle-efmi",
@@ -31,9 +26,7 @@
         "en": "Look Before Touching"
       },
       "children": [
-        "modecontroller.backend.game.detect",
-        "modecontroller.backend.game.clean-audit",
-        "modecontroller.backend.game.injection-audit"
+        "modecontroller.backend.game.clean-audit"
       ]
     },
     {
@@ -46,19 +39,7 @@
         "modecontroller.backend.game.clean-restore",
         "modecontroller.backend.game.game-original",
         "modecontroller.backend.game.pso-cache",
-        "modecontroller.backend.game.file-locks",
-        "modecontroller.backend.game.safe-mode"
-      ]
-    },
-    {
-      "id": "reshade",
-      "title": {
-        "zh": "ReShade 本体",
-        "en": "ReShade Itself"
-      },
-      "children": [
-        "modecontroller.backend.game.reshade-deploy",
-        "modecontroller.backend.game.panel"
+        "modecontroller.backend.game.file-locks"
       ]
     },
     {

@@ -164,13 +164,13 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-06T16:07:44.561Z",
+    "compiled_at": "2026-12-07T14:12:18.479Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 271,
-      "leaf_count": 246,
-      "api_count": 502,
-      "dep_count": 768,
+      "module_count": 284,
+      "leaf_count": 256,
+      "api_count": 503,
+      "dep_count": 792,
       "cross_tree_dep_count": 0,
       "max_depth": 5,
       "layout_count": 21,
@@ -202,9 +202,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 270,
+        "descendant_count": 283,
         "own_api_count": 0,
-        "inherited_api_count": 502,
+        "inherited_api_count": 503,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -242,7 +242,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "deps": [
         {
           "kind": "reference",
-          "to": "modecontroller.backend.game.panel",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "由控制器部署进 ReShade 目录",
             "en": "Deployed by the controller"
@@ -533,9 +533,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "updated_at": "2026-12-06T14:01:51.234Z",
       "fingerprint": "eb44ebc3f80fc0f50b1316dcd70a4c80e5261d8a4a4b32e9499b9d0f83760f9f",
       "aggregate": {
-        "descendant_count": 204,
+        "descendant_count": 217,
         "own_api_count": 0,
-        "inherited_api_count": 425,
+        "inherited_api_count": 426,
         "dep_out": 0,
         "dep_in": 4
       }
@@ -1610,7 +1610,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.panel",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -1620,24 +1620,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "kind": "call",
           "to": "modecontroller.backend.observe.conflict-state",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.detect",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -1856,7 +1838,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 16,
         "own_api_count": 0,
         "inherited_api_count": 79,
-        "dep_out": 82,
+        "dep_out": 80,
         "dep_in": 1
       }
     },
@@ -2337,7 +2319,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.injection-audit",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -2606,7 +2588,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -2727,7 +2709,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -3391,7 +3373,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -3502,7 +3484,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -4107,7 +4089,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -4129,7 +4111,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 34,
         "dep_out": 16,
-        "dep_in": 4
+        "dep_in": 5
       }
     },
     "modecontroller.backend.components.assets-baseline": {
@@ -5134,7 +5116,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 21
+        "dep_in": 20
       }
     },
     "modecontroller.backend.config.detect": {
@@ -5219,7 +5201,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 20
+        "dep_in": 19
       }
     },
     "modecontroller.backend.config.edition": {
@@ -5281,7 +5263,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 7
+        "dep_in": 8
       }
     },
     "modecontroller.backend.config.fsutil": {
@@ -5356,7 +5338,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 13
+        "dep_in": 14
       }
     },
     "modecontroller.backend.config.model": {
@@ -5445,7 +5427,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 28
+        "dep_in": 29
       }
     },
     "modecontroller.backend.config.version": {
@@ -6066,16 +6048,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.dlss5.usecases.state",
-          "to_api": "rpc:downloadable_file_names",
-          "label": {
-            "zh": "可下载清单",
-            "en": "Fetchable names"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
           "to": "modecontroller.backend.dlss5.usecases.versions",
           "to_api": "rpc:check_updates",
           "label": {
@@ -6089,7 +6061,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 0,
         "own_api_count": 1,
         "inherited_api_count": 0,
-        "dep_out": 6,
+        "dep_out": 5,
         "dep_in": 0
       }
     },
@@ -7072,7 +7044,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.dlss5.usecases.versions": {
@@ -8536,7 +8508,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -8590,9 +8562,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         }
       ],
       "aggregate": {
-        "descendant_count": 14,
+        "descendant_count": 9,
         "own_api_count": 0,
-        "inherited_api_count": 43,
+        "inherited_api_count": 27,
         "dep_out": 10,
         "dep_in": 5
       }
@@ -8652,7 +8624,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -8746,16 +8718,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.injection-audit",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -8767,120 +8730,8 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 0,
         "own_api_count": 3,
         "inherited_api_count": 0,
-        "dep_out": 3,
+        "dep_out": 2,
         "dep_in": 5
-      }
-    },
-    "modecontroller.backend.game.detect": {
-      "uid": "b1d10006",
-      "id": "modecontroller.backend.game.detect",
-      "parent": "modecontroller.backend.game",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "detect"
-      ],
-      "name": {
-        "zh": "游戏目录与渲染 API 探测",
-        "en": "Game Dir & API Detection"
-      },
-      "description": {
-        "zh": "动手之前先把事实查清：找到真正的游戏目录（配置、XXMI 配置、XXMI 日志三条路），判出游戏用哪个渲染 API，并识别已有的 ReShade 而不是与它硬碰。\n",
-        "en": "Work out the facts before touching anything: find the real game directory (config, XXMI config, XXMI log), detect which render API the game uses, and detect an already-installed ReShade rather than fighting it.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 584,
-          "end_line": 705
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 746,
-          "end_line": 801
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 804,
-          "end_line": 816
-        }
-      ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.231Z",
-      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.detect_game_dir",
-          "description": {
-            "zh": "找出真正的游戏目录：遍历导入器、官方启动器、XXMI 日志与扫盘四条路。\n",
-            "en": "Find the real game directory by walking importers, the official launcher, the XXMI log and a drive scan.\n"
-          },
-          "key": "rpc:reshade_integration.detect_game_dir"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.detect_render_api",
-          "description": {
-            "zh": "判出游戏实际用的渲染 API。\n",
-            "en": "Detect which render API the game is actually using.\n"
-          },
-          "key": "rpc:reshade_integration.detect_render_api"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.detect_existing_reshade",
-          "description": {
-            "zh": "识别已有的 ReShade，而不是与它硬碰。\n",
-            "en": "Detect an already-installed ReShade instead of fighting it.\n"
-          },
-          "key": "rpc:reshade_integration.detect_existing_reshade"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.model",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.data-root",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.observe.logs",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 3,
-        "inherited_api_count": 0,
-        "dep_out": 4,
-        "dep_in": 16
       }
     },
     "modecontroller.backend.game.dll-injector": {
@@ -9140,94 +8991,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "dep_in": 3
       }
     },
-    "modecontroller.backend.game.injection-audit": {
-      "uid": "b1d10009",
-      "id": "modecontroller.backend.game.injection-audit",
-      "parent": "modecontroller.backend.game",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "inject"
-      ],
-      "name": {
-        "zh": "游戏注入审计",
-        "en": "Game Injection Audit"
-      },
-      "description": {
-        "zh": "看清游戏目录里被注入了什么并分类：我们的 loader 代理、OptiScaler、游戏自带的 DLSS 库、还是被替换掉的系统模块 —— 然后**按类选择性停用/恢复**，而不是一删了之。\n",
-        "en": "Look at what is injected into the game folder and classify it: our loader proxy, OptiScaler, the game's own DLSS libraries, or a system module that has been replaced — then disable/restore selectively instead of nuking everything.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1551,
-          "end_line": 1584
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1592,
-          "end_line": 1614
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1738,
-          "end_line": 1802
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1806,
-          "end_line": 1889
-        }
-      ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.232Z",
-      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.audit_game_dir_injections",
-          "description": {
-            "zh": "列清游戏目录里被注入了什么并分类：我们的 / OptiScaler / 游戏自带 / 被替换的系统模块。\n",
-            "en": "List what is injected into the game folder, classified: ours / OptiScaler / game's own / replaced system module.\n"
-          },
-          "key": "rpc:reshade_integration.audit_game_dir_injections"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.disable_game_dir_injections",
-          "description": {
-            "zh": "**按类**选择性停用，而不是一删了之。\n",
-            "en": "Disable one injection class selectively, rather than nuking everything.\n"
-          },
-          "key": "rpc:reshade_integration.disable_game_dir_injections"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.optiscaler_present",
-          "description": {
-            "zh": "装了 OptiScaler 吗（它会截获所有 NGX 调用，能把 DLSS5 饿死）。\n",
-            "en": "Is OptiScaler present (it intercepts every NGX call and can starve DLSS5).\n"
-          },
-          "key": "rpc:reshade_integration.optiscaler_present"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.native_dlss_present",
-          "description": {
-            "zh": "游戏自带原生 DLSS 吗（是的话我们的喂帧组件就该退位）。\n",
-            "en": "Does the game ship its own native DLSS (which means our feed add-on should stand down).\n"
-          },
-          "key": "rpc:reshade_integration.native_dlss_present"
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 4,
-        "inherited_api_count": 0,
-        "dep_out": 0,
-        "dep_in": 4
-      }
-    },
     "modecontroller.backend.game.jiggle": {
       "uid": "b1d10004",
       "id": "modecontroller.backend.game.jiggle",
@@ -9311,7 +9074,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "靠部署类型",
             "en": "Uses deploy kind"
@@ -9469,80 +9232,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "dep_in": 5
       }
     },
-    "modecontroller.backend.game.panel": {
-      "uid": "b1d10005",
-      "id": "modecontroller.backend.game.panel",
-      "parent": "modecontroller.backend.game",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "panel"
-      ],
-      "name": {
-        "zh": "控制器面板部署",
-        "en": "Controller Panel Deploy"
-      },
-      "description": {
-        "zh": "我们自己的游戏内面板：addon 二进制在哪、ReShade 会扫哪几个目录、面板能不能用、部署与清理、中文字体、退役旧版残留。⚠️ 2026-10-02 起面板不再锁 Mod 热键（改为直接发原键，见 `modecontroller.addon.vkey-inject`），`panel_info.txt` 的 `takeover` 恒为 0。 ⚠️ 2026-11-29 起统一面板默认由外部覆盖层承载（`backend.shell.overlay-host`），本 addon 仅在 `panel_backend=\"reshade\"` 回退时部署。\n",
-        "en": "Our own in-game panel: where the add-on binary lives, which directories ReShade scans, whether it can work, deploy / cleanup, its CJK font, retiring legacy copies. NOTE 2026-10-02: the panel no longer locks mod hotkeys (it sends the original key; see `modecontroller.addon.vkey-inject`), so `takeover` stays 0. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend=\"reshade\"`.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 195,
-          "end_line": 210
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 293,
-          "end_line": 316
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 319,
-          "end_line": 427
-        }
-      ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.233Z",
-      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.deploy_panel",
-          "description": {
-            "zh": "把我们自己的游戏内面板 add-on 部署到 **ReShade 真的会扫**的那个目录。\n",
-            "en": "Deploy our in-game panel add-on into the directory ReShade actually scans.\n"
-          },
-          "key": "rpc:reshade_integration.deploy_panel"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.panel_status",
-          "description": {
-            "zh": "面板接管成功与否，它在哪，字体装了没。\n",
-            "en": "Whether the panel took over, plus where it lives and whether its font is installed.\n"
-          },
-          "key": "rpc:reshade_integration.panel_status"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.cleanup_legacy_panels",
-          "description": {
-            "zh": "退役旧版面板残留（否则会被加载两次）。\n",
-            "en": "Retire legacy panel copies that would otherwise load twice.\n"
-          },
-          "key": "rpc:reshade_integration.cleanup_legacy_panels"
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 3,
-        "inherited_api_count": 0,
-        "dep_out": 0,
-        "dep_in": 5
-      }
-    },
     "modecontroller.backend.game.poser": {
       "uid": "b1d10003",
       "id": "modecontroller.backend.game.poser",
@@ -9665,176 +9354,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "inherited_api_count": 0,
         "dep_out": 0,
         "dep_in": 1
-      }
-    },
-    "modecontroller.backend.game.reshade-deploy": {
-      "uid": "b1d10007",
-      "id": "modecontroller.backend.game.reshade-deploy",
-      "parent": "modecontroller.backend.game",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "reshade"
-      ],
-      "name": {
-        "zh": "ReShade 部署与卸载",
-        "en": "ReShade Deploy & Remove"
-      },
-      "description": {
-        "zh": "把 ReShade 安全地装进去 / 拿出来：用清单记录装过的每个文件好精确卸载、原子拷贝、停掉与自己冲突的 add-on 并在之后恢复、收编用户已有的 ReShade dll，并在需要时下载官方安装包。\n",
-        "en": "Put ReShade in and take it out safely: keep a manifest of every file installed so removal is exact, copy files atomically, disable add-ons that conflict and restore them later, adopt a ReShade dll the user already had, and download the official installer when asked.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 904,
-          "end_line": 957
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 960,
-          "end_line": 1001
-        },
-        {
-          "path": "endfieldmodcontroller/reshade.py",
-          "line": 104,
-          "end_line": 140
-        }
-      ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.233Z",
-      "fingerprint": "1493f5377c4906547314a72d677e5e7edadd6a6be330b032b695a0a9ade89543",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.deploy_existing_reshade",
-          "description": {
-            "zh": "按清单安装 ReShade（卸载才能精确），并先备份用户自己那份。\n",
-            "en": "Install ReShade from a manifest so removal is exact, backing up a user's own ReShade first.\n"
-          },
-          "key": "rpc:reshade_integration.deploy_existing_reshade"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.remove_existing_reshade",
-          "description": {
-            "zh": "只删我们装的那些，用户自己的原样不动。\n",
-            "en": "Remove exactly the files we installed, leaving the user's own alone.\n"
-          },
-          "key": "rpc:reshade_integration.remove_existing_reshade"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade.download_reshade",
-          "description": {
-            "zh": "按需下载官方 ReShade 安装包。\n",
-            "en": "Download the official ReShade installer on request.\n"
-          },
-          "key": "rpc:reshade.download_reshade"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.detect",
-          "label": {
-            "zh": "先探测",
-            "en": "Detects first"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 3,
-        "inherited_api_count": 0,
-        "dep_out": 1,
-        "dep_in": 6
-      }
-    },
-    "modecontroller.backend.game.safe-mode": {
-      "uid": "b1d10008",
-      "id": "modecontroller.backend.game.safe-mode",
-      "parent": "modecontroller.backend.game",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "safety"
-      ],
-      "name": {
-        "zh": "安全模式与代理切换",
-        "en": "Safe Mode & Proxy Swap"
-      },
-      "description": {
-        "zh": "反作弊安全模式与代理切换：进入安全模式前先记下原状、停掉游戏目录的 ReShade 代理与全局 ReShade 应用项、把 dxgi 换成我们的 d3d12 代理，并能一字不差地恢复回去。\n",
-        "en": "The anti-cheat safe mode and proxy switching: record what was on before entering safe mode, disable game ReShade proxies and the global ReShade app entry, swap dxgi for our d3d12 proxy, and put everything back exactly as it was.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1026,
-          "end_line": 1041
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1179,
-          "end_line": 1238
-        },
-        {
-          "path": "endfieldmodcontroller/reshade_integration.py",
-          "line": 1307,
-          "end_line": 1350
-        }
-      ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.233Z",
-      "fingerprint": "823334976d9cf1dc7c1df0770b9fe719ed326ebda517e29e28d8d63e92546269",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.safe_mode_active",
-          "description": {
-            "zh": "安全模式现在激活着吗（以及它改了什么）。\n",
-            "en": "Is the anti-cheat safe mode currently active (and what did it change).\n"
-          },
-          "key": "rpc:reshade_integration.safe_mode_active"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.swap_dxgi_to_d3d12",
-          "description": {
-            "zh": "把 `dxgi.dll` 换成我们的 d3d12 代理、并能换回来（原文件有记录）。\n",
-            "en": "Swap dxgi.dll for our d3d12 proxy and back, recording the original.\n"
-          },
-          "key": "rpc:reshade_integration.swap_dxgi_to_d3d12"
-        },
-        {
-          "protocol": "rpc",
-          "path": "reshade_integration.disable_global_reshade_for_game",
-          "description": {
-            "zh": "只针对这个游戏停用全局 ReShade 应用项，可逆。\n",
-            "en": "Disable the machine-wide ReShade entry for this game only, reversibly.\n"
-          },
-          "key": "rpc:reshade_integration.disable_global_reshade_for_game"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.detect",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 3,
-        "inherited_api_count": 0,
-        "dep_out": 1,
-        "dep_in": 0
       }
     },
     "modecontroller.backend.launch": {
@@ -10083,7 +9602,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "reference",
-          "to": "modecontroller.backend.game.reshade-deploy",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "门面重导出",
             "en": "Re-export by facade"
@@ -10301,7 +9820,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "面板部署",
             "en": "Panel deployment"
@@ -11709,7 +11228,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 0,
         "inherited_api_count": 54,
         "dep_out": 11,
-        "dep_in": 2
+        "dep_in": 3
       }
     },
     "modecontroller.backend.library.actions": {
@@ -13249,7 +12768,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -13339,15 +12858,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.injection-audit",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
           "to": "modecontroller.backend.observe.memory",
           "label": {
             "zh": "调用其函数",
@@ -13423,7 +12933,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 33,
         "own_api_count": 0,
         "inherited_api_count": 75,
-        "dep_out": 24,
+        "dep_out": 23,
         "dep_in": 6
       }
     },
@@ -15038,7 +14548,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -15359,7 +14869,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 10
+        "dep_in": 11
       }
     },
     "modecontroller.backend.observe.memory": {
@@ -15835,6 +15345,1155 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "dep_in": 2
       }
     },
+    "modecontroller.backend.reshade": {
+      "uid": "d14f2ca2",
+      "id": "modecontroller.backend.reshade",
+      "parent": "modecontroller.backend",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "ReShade 部署与探测",
+        "en": "ReShade Deploy & Detection"
+      },
+      "description": {
+        "zh": "游戏目录里那份 ReShade 的完整生命周期：能不能用、装到哪、装进去、还回去。一个文件一个节点 —— 门面只转发与注入端口，用例层决定要不要做与按什么顺序，接口层只负责动手。\n",
+        "en": "The whole life cycle of a game-folder ReShade: whether it can run, where it belongs, how to put it in and take it out. One file per node: the facade forwards and injects ports, the use-case layer decides, the interface layer acts.\n"
+      },
+      "source": [],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.838Z",
+      "fingerprint": "pending",
+      "aggregate": {
+        "descendant_count": 17,
+        "own_api_count": 0,
+        "inherited_api_count": 17,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.reshade.adapter": {
+      "uid": "901a8a7e",
+      "id": "modecontroller.backend.reshade.adapter",
+      "parent": "modecontroller.backend.reshade",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "端口实现",
+        "en": "Port Adapters"
+      },
+      "description": {
+        "zh": "把用例层声明的四个端口逐个薄转发到接口层：文件、布局、本机环境、留痕。零判断，参数与异常与拆包前一一对应。\n",
+        "en": "Thinly forwards the four ports declared by the use-case layer: files, layout, machine environment, logging. No decisions; parameters and exceptions match the pre-split code.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/adapters/reshade_ports.py",
+          "line": 1,
+          "end_line": 174
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.839Z",
+      "fingerprint": "8d2608d26dd8b02e6025bc5ddf6b6b21db7b255c738164d44fc6e8a9600de8ee",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.files",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.layout",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.config.edition",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.observe.logs",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.library",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 5,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.reshade.facade": {
+      "uid": "213a9bc9",
+      "id": "modecontroller.backend.reshade.facade",
+      "parent": "modecontroller.backend.reshade",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "ReShade 集成门面",
+        "en": "ReShade Integration Facade"
+      },
+      "description": {
+        "zh": "30 多个调用点与 12 个测试文件按名字取用的旧入口：全部常量与函数名原样导出，真正的实现在两个子包里；唯一注入端口的地方。\n",
+        "en": "The legacy entry point that 30+ call sites and 12 test files use by name: every constant and function is re-exported unchanged; the real work is in the two sub-packages. The only place that injects ports.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/reshade_integration.py",
+          "line": 1,
+          "end_line": 373
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.839Z",
+      "fingerprint": "13876ca653ed1cc543db763dd82229bcef12b283bcc939909c9ed79ea7794354",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.panel",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.detect",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.deploy",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.safe-mode",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.injection",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.reshade-ini",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.adapter",
+          "label": {
+            "zh": "注入端口",
+            "en": "Injects ports"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.layout",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 9,
+        "dep_in": 23
+      }
+    },
+    "modecontroller.backend.reshade.interface": {
+      "uid": "1d3864b4",
+      "id": "modecontroller.backend.reshade.interface",
+      "parent": "modecontroller.backend.reshade",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "接口层：怎么动手",
+        "en": "Interface Layer"
+      },
+      "description": {
+        "zh": "只负责动手：文件与清单原语、外部布局、随包资产定位、官方安装包下载、常量名单。不判断该不该做。\n",
+        "en": "Only acts: file and manifest primitives, external layout, bundled asset lookup, official installer download, constant lists. Never decides whether to act.\n"
+      },
+      "source": [],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.838Z",
+      "fingerprint": "pending",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.facade",
+          "label": {
+            "zh": "被其组合",
+            "en": "Composed by the facade"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 4,
+        "own_api_count": 0,
+        "inherited_api_count": 2,
+        "dep_out": 1,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.reshade.interface.constants": {
+      "uid": "058f5d36",
+      "id": "modecontroller.backend.reshade.interface.constants",
+      "parent": "modecontroller.backend.reshade.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "ReShade 常量与名单",
+        "en": "ReShade Constants"
+      },
+      "description": {
+        "zh": "零 IO 的事实：安装清单与面板 addon 的文件名、要认的 proxy 名单、注入痕迹、内容标记。用例层唯一允许认识的接口层模块。\n",
+        "en": "Zero-IO facts: manifest and add-on names, the proxy allow-list, injection artifacts, content markers. The only interface module the use-case layer may import.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/reshade/constants.py",
+          "line": 1,
+          "end_line": 123
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.839Z",
+      "fingerprint": "00c5d6257b41ed07e2106d8f3cdaa8f4976987eab6399105f2a60d063a8b6d71",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 7
+      }
+    },
+    "modecontroller.backend.reshade.interface.download": {
+      "uid": "7a68e6ba",
+      "id": "modecontroller.backend.reshade.interface.download",
+      "parent": "modecontroller.backend.reshade.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "官方安装包下载与解包",
+        "en": "Official Installer Download"
+      },
+      "description": {
+        "zh": "下载 ReShade 官方安装器，用标准库 zipfile 直接取出 ReShade64.dll；7z 只作老版本兜底。\n",
+        "en": "Downloads the official ReShade installer and pulls ReShade64.dll out with the standard-library zipfile; 7z is only a fallback for old builds.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/reshade/download.py",
+          "line": 1,
+          "end_line": 140
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.840Z",
+      "fingerprint": "cbd6d87d943bed15c179380282671140fb786171522e6859e61208baae876bc5",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade.download_reshade",
+          "description": {
+            "zh": "按需下载官方 ReShade 安装包并铺出 d3d12.dll。\n",
+            "en": "Download the official ReShade installer and lay out d3d12.dll on request.\n"
+          },
+          "key": "rpc:reshade.download_reshade"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.components",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 1,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.reshade.interface.files": {
+      "uid": "05c2f5d0",
+      "id": "modecontroller.backend.reshade.interface.files",
+      "parent": "modecontroller.backend.reshade.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "文件与清单原语",
+        "en": "File & Manifest Primitives"
+      },
+      "description": {
+        "zh": "读、写、复制、改名、删、列目录、算指纹、唯一备份名、清单 JSON 读写。四份清单共用同一套语义。\n",
+        "en": "Read, write, copy, rename, delete, list, hash, unique backup names, manifest JSON. All four manifests share one semantic.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/reshade/files.py",
+          "line": 1,
+          "end_line": 127
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.840Z",
+      "fingerprint": "ae4cfb3eec7d0ed3822260e1827b8609bb183bb0946b7aab4c292093484dbc19",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.config.fsutil",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.reshade.interface.layout": {
+      "uid": "92104ccc",
+      "id": "modecontroller.backend.reshade.interface.layout",
+      "parent": "modecontroller.backend.reshade.interface",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "外部布局与位置",
+        "en": "External Layout"
+      },
+      "description": {
+        "zh": "随包 addon 在哪、系统字体目录、ProgramData、System32 同名模块、XXMI 配置与日志、有限层级的扫盘。只回答东西在哪。\n",
+        "en": "Where the bundled add-on lives, the system font folder, ProgramData, the System32 module, XXMI config and logs, bounded scanning. Answers where, never whether.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/reshade/layout.py",
+          "line": 1,
+          "end_line": 162
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.840Z",
+      "fingerprint": "b3818214fbf66012f37e307a66e1aab39f0fd69a85af6a2164a8cc3e0cec8ba1",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.built_addon_path",
+          "description": {
+            "zh": "随包的自研面板 addon 在哪（发布版也命中）。\n",
+            "en": "Where the bundled panel add-on lives (hits in frozen builds too).\n"
+          },
+          "key": "rpc:reshade_integration.built_addon_path"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.config.model",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 1,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.reshade.usecases": {
+      "uid": "a19acc73",
+      "id": "modecontroller.backend.reshade.usecases",
+      "parent": "modecontroller.backend.reshade",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "用例层：顺序与判断",
+        "en": "Use-Case Layer"
+      },
+      "description": {
+        "zh": "决定这次要不要做、做什么、按什么顺序，并产出清单：探测、部署、ini 规则、安全模式、注入审计。自己的端口自己声明。\n",
+        "en": "Decides what to do this time, in which order, and produces the plan: detection, deploy, ini rules, safe mode, injection audit. Declares its own ports.\n"
+      },
+      "source": [],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.839Z",
+      "fingerprint": "pending",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface",
+          "label": {
+            "zh": "只认识其常量",
+            "en": "Only knows its constants"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 9,
+        "own_api_count": 0,
+        "inherited_api_count": 15,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.reshade.usecases.deploy": {
+      "uid": "f33803c8",
+      "id": "modecontroller.backend.reshade.usecases.deploy",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "集成文件安装与卸载",
+        "en": "Integration Install & Remove"
+      },
+      "description": {
+        "zh": "按清单安装集成文件并按清单精确撤回：备份名带内容指纹，失败时保留清单，清单丢了不把自有文件当原件。\n",
+        "en": "Installs integration files from a manifest and removes exactly those: backups carry a content hash, the manifest survives failures, our files are never taken for originals.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/deploy.py",
+          "line": 1,
+          "end_line": 251
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.842Z",
+      "fingerprint": "121589ee55b8172aaed726c03a021a94e0af42af517010b13e7eedcd22bb24d7",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.deploy_existing_reshade",
+          "description": {
+            "zh": "按清单安装集成文件，卸载才能精确。\n",
+            "en": "Install the integration files from a manifest so removal is exact.\n"
+          },
+          "key": "rpc:reshade_integration.deploy_existing_reshade"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.remove_existing_reshade",
+          "description": {
+            "zh": "只删我们装的那些，用户自己的原样不动。\n",
+            "en": "Remove exactly the files we installed, leaving the user's own alone.\n"
+          },
+          "key": "rpc:reshade_integration.remove_existing_reshade"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.detect",
+          "label": {
+            "zh": "先探测",
+            "en": "Detects first"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.panel",
+          "label": {
+            "zh": "取 addon 位置",
+            "en": "Gets the add-on path"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.usecases.paths",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 4,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.reshade.usecases.detect": {
+      "uid": "e18f8835",
+      "id": "modecontroller.backend.reshade.usecases.detect",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "游戏目录与渲染 API 探测",
+        "en": "Game Dir & API Detection"
+      },
+      "description": {
+        "zh": "找到真正的游戏目录（配置 / XXMI 生效 / 官方启动器 / XXMI 日志 / 兜底扫盘五条路），判出渲染 API，识别已有的 ReShade。\n",
+        "en": "Finds the real game folder (config, XXMI effective, official launcher, XXMI log, last-resort scan), detects the render API, recognises an existing ReShade.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/detect.py",
+          "line": 1,
+          "end_line": 307
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.842Z",
+      "fingerprint": "ed9ce891af8f02c1a7ac7dbf1392c5097314b6136cfe659cb618df694c7c6b8b",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.detect_game_dir",
+          "description": {
+            "zh": "找出真正的游戏目录：配置、XXMI 生效目录、启动器推断、日志与扫盘。\n",
+            "en": "Find the real game folder: config, XXMI effective dir, launcher hint, logs, scan.\n"
+          },
+          "key": "rpc:reshade_integration.detect_game_dir"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.detect_render_api",
+          "description": {
+            "zh": "判出游戏实际用的渲染 API。\n",
+            "en": "Detect which render API the game actually uses.\n"
+          },
+          "key": "rpc:reshade_integration.detect_render_api"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.detect_existing_reshade",
+          "description": {
+            "zh": "识别已有的 ReShade，而不是与它硬碰。\n",
+            "en": "Detect an already-installed ReShade instead of fighting it.\n"
+          },
+          "key": "rpc:reshade_integration.detect_existing_reshade"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.observe.logs",
+          "label": {
+            "zh": "记一条不一致",
+            "en": "Logs a mismatch"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.config.model",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 4
+      }
+    },
+    "modecontroller.backend.reshade.usecases.ini-rules": {
+      "uid": "cbd0e6d2",
+      "id": "modecontroller.backend.reshade.usecases.ini-rules",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "INI 文本规则",
+        "en": "INI Text Rules"
+      },
+      "description": {
+        "zh": "纯函数的 ini 规则：Apps= 行解析与写回、[STYLE] Font= 只在空值时改、第一人称开关、被停用文件名的还原。\n",
+        "en": "Pure ini rules: parse and render Apps=, set [STYLE] Font= only when empty, read the first-person switch, restore disabled names.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/ini_rules.py",
+          "line": 1,
+          "end_line": 110
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.841Z",
+      "fingerprint": "98cf8ebf93a8997d65c86be0ce78d7b3d442e49b5e25883c1a8d6f7d985905c7",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 3
+      }
+    },
+    "modecontroller.backend.reshade.usecases.injection": {
+      "uid": "5528c212",
+      "id": "modecontroller.backend.reshade.usecases.injection",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "游戏注入审计与还原",
+        "en": "Game Injection Audit"
+      },
+      "description": {
+        "zh": "看清游戏目录里被注入了什么并分类（我们的 loader / OptiScaler / 游戏自带 DLSS / 被替换的系统模块），按类停用与还原，一律改名不删。\n",
+        "en": "Classifies what is injected into the game folder (our loader, OptiScaler, the game's own DLSS, a replaced system module) and disables/restores by class, renaming rather than deleting.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/injection.py",
+          "line": 1,
+          "end_line": 464
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.843Z",
+      "fingerprint": "c49d2a8055e2b4d2e8782bf18c36f819fc1da5a0819570356d40b3d54d62caa4",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.audit_game_dir_injections",
+          "description": {
+            "zh": "列清游戏目录里被注入了什么并分类。\n",
+            "en": "List what is injected into the game folder, classified.\n"
+          },
+          "key": "rpc:reshade_integration.audit_game_dir_injections"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.disable_game_dir_injections",
+          "description": {
+            "zh": "按类选择性停用，而不是一删了之。\n",
+            "en": "Disable one injection class selectively rather than nuking everything.\n"
+          },
+          "key": "rpc:reshade_integration.disable_game_dir_injections"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.optiscaler_present",
+          "description": {
+            "zh": "装了 OptiScaler 吗（它会截获所有 NGX 调用）。\n",
+            "en": "Is OptiScaler present (it intercepts every NGX call).\n"
+          },
+          "key": "rpc:reshade_integration.optiscaler_present"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.native_dlss_present",
+          "description": {
+            "zh": "游戏自带原生 DLSS 吗（是的话喂帧组件该退位）。\n",
+            "en": "Does the game ship its own native DLSS (then our feed add-on should stand down).\n"
+          },
+          "key": "rpc:reshade_integration.native_dlss_present"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.detect",
+          "label": {
+            "zh": "先探测",
+            "en": "Detects first"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.ini-rules",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.usecases.paths",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 4,
+        "inherited_api_count": 0,
+        "dep_out": 4,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.reshade.usecases.panel": {
+      "uid": "598c149b",
+      "id": "modecontroller.backend.reshade.usecases.panel",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "面板部署与可用性",
+        "en": "Panel Deploy & Availability"
+      },
+      "description": {
+        "zh": "我们自己的游戏内面板：底座要不要注入、面板能落到哪、现在能不能用、旧位置清理、部署与字体。\n",
+        "en": "Our own in-game panel: whether the base gets injected, where the panel may land, whether it can work, legacy clean-up, deploy.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/panel.py",
+          "line": 1,
+          "end_line": 261
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.842Z",
+      "fingerprint": "ae477e63e1d1550f38fd9bbc67dca246c7af40b961c18e92fcfd30a02aa7017f",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.deploy_panel",
+          "description": {
+            "zh": "把统一面板装进 ReShade 真的会扫的那个目录。\n",
+            "en": "Deploy the unified panel into the directory ReShade actually scans.\n"
+          },
+          "key": "rpc:reshade_integration.deploy_panel"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.panel_status",
+          "description": {
+            "zh": "面板现状：它在哪、字体装了没、这次能不能用。\n",
+            "en": "Panel status: where it lives, whether the font is installed, whether it can work this time.\n"
+          },
+          "key": "rpc:reshade_integration.panel_status"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.cleanup_legacy_panels",
+          "description": {
+            "zh": "退役旧位置的面板（否则会被加载两次）。\n",
+            "en": "Retire panel copies left in old locations (they would load twice).\n"
+          },
+          "key": "rpc:reshade_integration.cleanup_legacy_panels"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.detect",
+          "label": {
+            "zh": "先探测",
+            "en": "Detects first"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 2
+      }
+    },
+    "modecontroller.backend.reshade.usecases.paths": {
+      "uid": "45592cf8",
+      "id": "modecontroller.backend.reshade.usecases.paths",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "清单落点",
+        "en": "Manifest Locations"
+      },
+      "description": {
+        "zh": "五份状态文件放在哪（集成文件 / 安全模式 / dxgi 交换 / 全局应用 / 注入清理）：纯路径推导，零 IO。\n",
+        "en": "Where the five state files live (integration, safe mode, dxgi swap, global apps, injection clean-up): pure path derivation, zero IO.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/paths.py",
+          "line": 1,
+          "end_line": 37
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.841Z",
+      "fingerprint": "5a7bb2303fec235babc1a3ffe789b1232ced5d852352de3b1fad3e92434daa5a",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.interface.constants",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 3
+      }
+    },
+    "modecontroller.backend.reshade.usecases.ports": {
+      "uid": "f610913c",
+      "id": "modecontroller.backend.reshade.usecases.ports",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "端口声明",
+        "en": "Port Declarations"
+      },
+      "description": {
+        "zh": "ReShade 要外部提供哪四种能力：文件、布局、本机环境、留痕。只写形状，不写实现。\n",
+        "en": "The four capabilities ReShade needs from outside: files, layout, machine environment, logging. Shapes only.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/ports.py",
+          "line": 1,
+          "end_line": 123
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.841Z",
+      "fingerprint": "31dc864f384360818af74403f4ed64546abad329ea8f8a66e6c20a9f5bb296e9",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.backend.reshade.usecases.reshade-ini": {
+      "uid": "2666dcef",
+      "id": "modecontroller.backend.reshade.usecases.reshade-ini",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "ReShade 生效 ini",
+        "en": "ReShade Effective INI"
+      },
+      "description": {
+        "zh": "读游戏真正加载的那份 ReShade.ini：面板中文字体（写前备份、不覆盖用户已设）与第一人称开关。\n",
+        "en": "Reads the ReShade.ini the game actually loads: the panel CJK font (backup first, never overwrite a user choice) and the first-person switch.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/reshade_ini.py",
+          "line": 1,
+          "end_line": 86
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.842Z",
+      "fingerprint": "a1a21161bf489cd61677767bddc33063fc1e927efacc071799f7e1401cd8ef28",
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.ini-rules",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.backend.reshade.usecases.safe-mode": {
+      "uid": "881d8309",
+      "id": "modecontroller.backend.reshade.usecases.safe-mode",
+      "parent": "modecontroller.backend.reshade.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "reshade"
+      ],
+      "name": {
+        "zh": "安全模式与代理切换",
+        "en": "Safe Mode & Proxy Swap"
+      },
+      "description": {
+        "zh": "反作弊安全模式：先记原状、停代理、换 d3d12、收编 dll、改全局应用项，再一字不差地还回去。\n",
+        "en": "Anti-cheat safe mode: record the original state, park proxies, swap to d3d12, adopt the dll, edit global apps, then put it back exactly.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/reshade/safe_mode.py",
+          "line": 1,
+          "end_line": 367
+        }
+      ],
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.843Z",
+      "fingerprint": "511d41fa2afd2822174f9296fdb975e86975ca11067dd8d83765dd1061393e53",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.safe_mode_active",
+          "description": {
+            "zh": "安全模式现在激活着吗（以及它改了什么）。\n",
+            "en": "Is safe mode currently active (and what did it change).\n"
+          },
+          "key": "rpc:reshade_integration.safe_mode_active"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.swap_dxgi_to_d3d12",
+          "description": {
+            "zh": "把 dxgi.dll 换成 d3d12 代理并能换回来。\n",
+            "en": "Swap dxgi.dll for the d3d12 proxy and back, recording the original.\n"
+          },
+          "key": "rpc:reshade_integration.swap_dxgi_to_d3d12"
+        },
+        {
+          "protocol": "rpc",
+          "path": "reshade_integration.disable_global_reshade_for_game",
+          "description": {
+            "zh": "只针对这个游戏停用全局 ReShade 应用项，可逆。\n",
+            "en": "Disable the machine-wide ReShade entry for this game only, reversibly.\n"
+          },
+          "key": "rpc:reshade_integration.disable_global_reshade_for_game"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.deploy",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.reshade.usecases.ini-rules",
+          "label": {
+            "zh": "调用其函数",
+            "en": "Calls its functions"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.reshade.usecases.paths",
+          "label": {
+            "zh": "导入并使用",
+            "en": "Imports and uses"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 3,
+        "inherited_api_count": 0,
+        "dep_out": 3,
+        "dep_in": 1
+      }
+    },
     "modecontroller.backend.selfcheck": {
       "uid": "b1c0b006",
       "id": "modecontroller.backend.selfcheck",
@@ -15951,16 +16610,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.panel",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -15981,7 +16631,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 8,
         "own_api_count": 0,
         "inherited_api_count": 23,
-        "dep_out": 12,
+        "dep_out": 11,
         "dep_in": 2
       }
     },
@@ -16160,7 +16810,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -16179,15 +16829,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "kind": "call",
           "to": "modecontroller.backend.library.util",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.panel",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -16334,7 +16975,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 0,
         "own_api_count": 4,
         "inherited_api_count": 0,
-        "dep_out": 21,
+        "dep_out": 20,
         "dep_in": 4
       }
     },
@@ -16424,7 +17065,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.panel",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -16864,7 +17505,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -16874,15 +17515,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         {
           "kind": "call",
           "to": "modecontroller.backend.launch.addons",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.injection-audit",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -16957,7 +17589,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "descendant_count": 0,
         "own_api_count": 4,
         "inherited_api_count": 0,
-        "dep_out": 10,
+        "dep_out": 9,
         "dep_in": 1
       }
     },
@@ -18257,7 +18889,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.detect",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -19631,7 +20263,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.reshade-deploy",
+          "to": "modecontroller.backend.reshade.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -20851,9 +21483,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/game/test_system_module_hijack.py"
         }
       ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.276Z",
-      "fingerprint": "9ca98aeeaff45dd7c8c7640d07ea48b188ddb05736fb4a48038987b21bd02d02",
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.845Z",
+      "fingerprint": "11bbe898978485e4ad068f9d9043348b6b9aa8f3eb80242943c1827a058b02b2",
       "deps": [
         {
           "kind": "reference",
@@ -21342,9 +21974,9 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
           "path": "tests/reshade-dlss/test_streamline_upgrade.py"
         }
       ],
-      "revision": "c8070fcd34ad82a914cda01e2401d5c3e7d47036",
-      "updated_at": "2026-12-06T14:01:51.289Z",
-      "fingerprint": "af9dc2dd7e4129105a88e01fad457c73b8784958aad1f027ba20c6bf8176f929",
+      "revision": "6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70",
+      "updated_at": "2026-12-07T14:07:54.850Z",
+      "fingerprint": "d8ac05997a84229c00e3b47c542190124fdcb2084499247d3a5dd4c0a7bc64c9",
       "deps": [
         {
           "kind": "reference",
@@ -23773,24 +24405,25 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     "rpc:report_lines": "modecontroller.backend.selfcheck.pe-deps",
     "rpc:reset": "modecontroller.backend.launch.nr-autostart",
     "rpc:reshade_ini": "modecontroller.backend.selfcheck.runtime",
-    "rpc:reshade_integration.audit_game_dir_injections": "modecontroller.backend.game.injection-audit",
-    "rpc:reshade_integration.cleanup_legacy_panels": "modecontroller.backend.game.panel",
-    "rpc:reshade_integration.deploy_existing_reshade": "modecontroller.backend.game.reshade-deploy",
-    "rpc:reshade_integration.deploy_panel": "modecontroller.backend.game.panel",
-    "rpc:reshade_integration.detect_existing_reshade": "modecontroller.backend.game.detect",
-    "rpc:reshade_integration.detect_game_dir": "modecontroller.backend.game.detect",
-    "rpc:reshade_integration.detect_render_api": "modecontroller.backend.game.detect",
-    "rpc:reshade_integration.disable_game_dir_injections": "modecontroller.backend.game.injection-audit",
-    "rpc:reshade_integration.disable_global_reshade_for_game": "modecontroller.backend.game.safe-mode",
-    "rpc:reshade_integration.native_dlss_present": "modecontroller.backend.game.injection-audit",
-    "rpc:reshade_integration.optiscaler_present": "modecontroller.backend.game.injection-audit",
-    "rpc:reshade_integration.panel_status": "modecontroller.backend.game.panel",
-    "rpc:reshade_integration.remove_existing_reshade": "modecontroller.backend.game.reshade-deploy",
-    "rpc:reshade_integration.safe_mode_active": "modecontroller.backend.game.safe-mode",
-    "rpc:reshade_integration.swap_dxgi_to_d3d12": "modecontroller.backend.game.safe-mode",
+    "rpc:reshade_integration.audit_game_dir_injections": "modecontroller.backend.reshade.usecases.injection",
+    "rpc:reshade_integration.built_addon_path": "modecontroller.backend.reshade.interface.layout",
+    "rpc:reshade_integration.cleanup_legacy_panels": "modecontroller.backend.reshade.usecases.panel",
+    "rpc:reshade_integration.deploy_existing_reshade": "modecontroller.backend.reshade.usecases.deploy",
+    "rpc:reshade_integration.deploy_panel": "modecontroller.backend.reshade.usecases.panel",
+    "rpc:reshade_integration.detect_existing_reshade": "modecontroller.backend.reshade.usecases.detect",
+    "rpc:reshade_integration.detect_game_dir": "modecontroller.backend.reshade.usecases.detect",
+    "rpc:reshade_integration.detect_render_api": "modecontroller.backend.reshade.usecases.detect",
+    "rpc:reshade_integration.disable_game_dir_injections": "modecontroller.backend.reshade.usecases.injection",
+    "rpc:reshade_integration.disable_global_reshade_for_game": "modecontroller.backend.reshade.usecases.safe-mode",
+    "rpc:reshade_integration.native_dlss_present": "modecontroller.backend.reshade.usecases.injection",
+    "rpc:reshade_integration.optiscaler_present": "modecontroller.backend.reshade.usecases.injection",
+    "rpc:reshade_integration.panel_status": "modecontroller.backend.reshade.usecases.panel",
+    "rpc:reshade_integration.remove_existing_reshade": "modecontroller.backend.reshade.usecases.deploy",
+    "rpc:reshade_integration.safe_mode_active": "modecontroller.backend.reshade.usecases.safe-mode",
+    "rpc:reshade_integration.swap_dxgi_to_d3d12": "modecontroller.backend.reshade.usecases.safe-mode",
     "rpc:reshade_latest_version": "modecontroller.backend.dlss5.interface.upstream",
     "rpc:reshade_log_verdict": "modecontroller.backend.observe.crash-addon-log",
-    "rpc:reshade.download_reshade": "modecontroller.backend.game.reshade-deploy",
+    "rpc:reshade.download_reshade": "modecontroller.backend.reshade.interface.download",
     "rpc:resolve_active_set": "modecontroller.backend.activation.resolve",
     "rpc:resolve_dependency": "modecontroller.backend.selfcheck.pe-deps",
     "rpc:resolve_mod_conflicts": "modecontroller.backend.api.risk",
@@ -23942,7 +24575,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
   "edges": [
     {
       "from": "modecontroller.addon",
-      "to": "modecontroller.backend.game.panel",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -24562,16 +25195,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.game.file-locks",
       "kind": "call",
       "cross_tree": false,
@@ -24612,27 +25235,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api",
-      "to": "modecontroller.backend.game.panel",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.game.poser",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api",
-      "to": "modecontroller.backend.game.reshade-deploy",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -24912,6 +25515,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.selfcheck.core",
       "kind": "call",
       "cross_tree": false,
@@ -25162,7 +25775,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.inject-guard",
-      "to": "modecontroller.backend.game.injection-audit",
+      "to": "modecontroller.backend.launch.safe-mode",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25172,7 +25785,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.inject-guard",
-      "to": "modecontroller.backend.launch.safe-mode",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25262,16 +25875,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.logs",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api.logs",
       "to": "modecontroller.backend.observe",
       "kind": "call",
       "cross_tree": false,
@@ -25301,6 +25904,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       }
     },
     {
+      "from": "modecontroller.backend.api.logs",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
       "from": "modecontroller.backend.api.maintenance",
       "to": "modecontroller.backend.activation.stage",
       "kind": "call",
@@ -25322,7 +25935,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.maintenance",
-      "to": "modecontroller.backend.game.reshade-deploy",
+      "to": "modecontroller.backend.launch.dlss5-targets",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25332,7 +25945,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.maintenance",
-      "to": "modecontroller.backend.launch.dlss5-targets",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25642,16 +26255,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.api.settings",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api.settings",
       "to": "modecontroller.backend.launch.addons",
       "kind": "call",
       "cross_tree": false,
@@ -25673,6 +26276,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.api.settings",
       "to": "modecontroller.backend.observe.device",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api.settings",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25713,16 +26326,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.api.state",
       "to": "modecontroller.backend.config.edition",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api.state",
-      "to": "modecontroller.backend.game.detect",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25783,6 +26386,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.api.state",
       "to": "modecontroller.backend.observe.startup-trace",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api.state",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25972,7 +26585,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.components",
-      "to": "modecontroller.backend.game.detect",
+      "to": "modecontroller.backend.launch.dlss5-targets",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -25982,7 +26595,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.components",
-      "to": "modecontroller.backend.launch.dlss5-targets",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -26339,17 +26952,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "逐组件状态",
         "en": "Per-component state"
-      }
-    },
-    {
-      "from": "modecontroller.backend.dlss5.facade",
-      "to": "modecontroller.backend.dlss5.usecases.state",
-      "to_api": "rpc:downloadable_file_names",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "可下载清单",
-        "en": "Fetchable names"
       }
     },
     {
@@ -27095,16 +27697,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.game",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game",
       "to": "modecontroller.backend.game.poser",
       "kind": "call",
       "cross_tree": false,
@@ -27114,8 +27706,18 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       }
     },
     {
+      "from": "modecontroller.backend.game",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
       "from": "modecontroller.backend.game.clean-audit",
-      "to": "modecontroller.backend.game.detect",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -27135,57 +27737,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.game.clean-restore",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.clean-restore",
-      "to": "modecontroller.backend.game.injection-audit",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.detect",
-      "to": "modecontroller.backend.config.data-root",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.detect",
-      "to": "modecontroller.backend.config.detect",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.detect",
-      "to": "modecontroller.backend.config.model",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.detect",
-      "to": "modecontroller.backend.observe.logs",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -27225,7 +27777,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.game.jiggle",
-      "to": "modecontroller.backend.game.reshade-deploy",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -27271,26 +27823,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "版本检查与更新入口",
         "en": "Version check and update"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.reshade-deploy",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "先探测",
-        "en": "Detects first"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.safe-mode",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
       }
     },
     {
@@ -27346,16 +27878,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.game.dll-injector",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "门面重导出",
-        "en": "Re-export by facade"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch",
-      "to": "modecontroller.backend.game.reshade-deploy",
       "kind": "reference",
       "cross_tree": false,
       "label": {
@@ -27545,6 +28067,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.launch",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "门面重导出",
+        "en": "Re-export by facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.selfcheck.integrity",
       "kind": "reference",
       "cross_tree": false,
@@ -27631,16 +28163,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "着色器缓存清理",
         "en": "Shader cache cleanup"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.game.reshade-deploy",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "面板部署",
-        "en": "Panel deployment"
       }
     },
     {
@@ -27761,6 +28283,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "启动日志与快照",
         "en": "Launch log and snapshots"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch.adapters",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "面板部署",
+        "en": "Panel deployment"
       }
     },
     {
@@ -28565,26 +29097,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.observe",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.observe",
-      "to": "modecontroller.backend.game.injection-audit",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.observe",
       "to": "modecontroller.backend.launch.dlss5-targets",
       "kind": "call",
       "cross_tree": false,
@@ -28716,6 +29228,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.observe",
       "to": "modecontroller.backend.observe.sample",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -28985,16 +29507,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.observe.evidence",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.observe.evidence",
       "to": "modecontroller.backend.game.jiggle",
       "kind": "call",
       "cross_tree": false,
@@ -29016,6 +29528,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.observe.evidence",
       "to": "modecontroller.backend.observe.inject-trace",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.observe.evidence",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -29081,6 +29603,386 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
       "label": {
         "zh": "其间做采样",
         "en": "Samples meanwhile"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.adapter",
+      "to": "modecontroller.backend.config.edition",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.adapter",
+      "to": "modecontroller.backend.library",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.adapter",
+      "to": "modecontroller.backend.observe.logs",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.adapter",
+      "to": "modecontroller.backend.reshade.interface.files",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.adapter",
+      "to": "modecontroller.backend.reshade.interface.layout",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.adapter",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "注入端口",
+        "en": "Injects ports"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.interface.layout",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.usecases.deploy",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.usecases.detect",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.usecases.injection",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.usecases.panel",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.usecases.reshade-ini",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.facade",
+      "to": "modecontroller.backend.reshade.usecases.safe-mode",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.interface",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "被其组合",
+        "en": "Composed by the facade"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.interface.download",
+      "to": "modecontroller.backend.components",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.interface.files",
+      "to": "modecontroller.backend.config.fsutil",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.interface.layout",
+      "to": "modecontroller.backend.config.model",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.interface.layout",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases",
+      "to": "modecontroller.backend.reshade.interface",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "只认识其常量",
+        "en": "Only knows its constants"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.deploy",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.deploy",
+      "to": "modecontroller.backend.reshade.usecases.detect",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "先探测",
+        "en": "Detects first"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.deploy",
+      "to": "modecontroller.backend.reshade.usecases.panel",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "取 addon 位置",
+        "en": "Gets the add-on path"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.deploy",
+      "to": "modecontroller.backend.reshade.usecases.paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.detect",
+      "to": "modecontroller.backend.config.model",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.detect",
+      "to": "modecontroller.backend.observe.logs",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "记一条不一致",
+        "en": "Logs a mismatch"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.detect",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.injection",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.injection",
+      "to": "modecontroller.backend.reshade.usecases.detect",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "先探测",
+        "en": "Detects first"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.injection",
+      "to": "modecontroller.backend.reshade.usecases.ini-rules",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.injection",
+      "to": "modecontroller.backend.reshade.usecases.paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.panel",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.panel",
+      "to": "modecontroller.backend.reshade.usecases.detect",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "先探测",
+        "en": "Detects first"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.paths",
+      "to": "modecontroller.backend.reshade.interface.constants",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.reshade-ini",
+      "to": "modecontroller.backend.reshade.usecases.ini-rules",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.safe-mode",
+      "to": "modecontroller.backend.reshade.usecases.deploy",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.safe-mode",
+      "to": "modecontroller.backend.reshade.usecases.ini-rules",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.reshade.usecases.safe-mode",
+      "to": "modecontroller.backend.reshade.usecases.paths",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "导入并使用",
+        "en": "Imports and uses"
       }
     },
     {
@@ -29155,32 +30057,22 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck",
-      "to": "modecontroller.backend.game.panel",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck",
       "to": "modecontroller.backend.launch",
       "kind": "call",
       "cross_tree": false,
       "label": {
         "zh": "维护注入库",
         "en": "Maintains injections"
+      }
+    },
+    {
+      "from": "modecontroller.backend.selfcheck",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
       }
     },
     {
@@ -29275,16 +30167,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck.dlss5",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck.dlss5",
       "to": "modecontroller.backend.game.game-original",
       "kind": "call",
       "cross_tree": false,
@@ -29306,16 +30188,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.selfcheck.dlss5",
       "to": "modecontroller.backend.game.jiggle-efmi",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck.dlss5",
-      "to": "modecontroller.backend.game.panel",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -29415,6 +30287,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck.dlss5",
+      "to": "modecontroller.backend.reshade.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.selfcheck.dlss5",
       "to": "modecontroller.backend.selfcheck.mods",
       "kind": "call",
       "cross_tree": false,
@@ -29465,16 +30347,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck.integrity",
-      "to": "modecontroller.backend.game.panel",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck.integrity",
       "to": "modecontroller.backend.launch.dlss5-targets",
       "kind": "call",
       "cross_tree": false,
@@ -29496,6 +30368,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.selfcheck.integrity",
       "to": "modecontroller.backend.launch.xxmi-signing",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.selfcheck.integrity",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -29635,26 +30517,6 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.selfcheck.runtime",
-      "to": "modecontroller.backend.game.detect",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck.runtime",
-      "to": "modecontroller.backend.game.injection-audit",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.selfcheck.runtime",
       "to": "modecontroller.backend.launch.addons",
       "kind": "call",
       "cross_tree": false,
@@ -29686,6 +30548,16 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     {
       "from": "modecontroller.backend.selfcheck.runtime",
       "to": "modecontroller.backend.observe.device",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.selfcheck.runtime",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -30315,7 +31187,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.backend.upkeep.antivirus",
-      "to": "modecontroller.backend.game.detect",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -30625,7 +31497,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
     },
     {
       "from": "modecontroller.scripts.setup-reshade",
-      "to": "modecontroller.backend.game.reshade-deploy",
+      "to": "modecontroller.backend.reshade.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -31854,16 +32726,11 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
         "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then reversible operations (File Lock Holders when restore is blocked; the Game Original Baseline decides whether an original can be restored; the Shader Cache is renamed when older than the GPU driver), then ReShade itself, and finally the optional sub-plugins."
       },
       "order": [
-        "modecontroller.backend.game.detect",
         "modecontroller.backend.game.clean-audit",
-        "modecontroller.backend.game.injection-audit",
         "modecontroller.backend.game.clean-restore",
         "modecontroller.backend.game.game-original",
         "modecontroller.backend.game.pso-cache",
         "modecontroller.backend.game.file-locks",
-        "modecontroller.backend.game.safe-mode",
-        "modecontroller.backend.game.reshade-deploy",
-        "modecontroller.backend.game.panel",
         "modecontroller.backend.game.poser",
         "modecontroller.backend.game.jiggle",
         "modecontroller.backend.game.jiggle-efmi",
@@ -31877,9 +32744,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
             "en": "Look Before Touching"
           },
           "children": [
-            "modecontroller.backend.game.detect",
-            "modecontroller.backend.game.clean-audit",
-            "modecontroller.backend.game.injection-audit"
+            "modecontroller.backend.game.clean-audit"
           ]
         },
         {
@@ -31892,19 +32757,7 @@ footer { color: var(--muted); font-size: 12px; text-align: center; padding: 18px
             "modecontroller.backend.game.clean-restore",
             "modecontroller.backend.game.game-original",
             "modecontroller.backend.game.pso-cache",
-            "modecontroller.backend.game.file-locks",
-            "modecontroller.backend.game.safe-mode"
-          ]
-        },
-        {
-          "id": "reshade",
-          "title": {
-            "zh": "ReShade 本体",
-            "en": "ReShade Itself"
-          },
-          "children": [
-            "modecontroller.backend.game.reshade-deploy",
-            "modecontroller.backend.game.panel"
+            "modecontroller.backend.game.file-locks"
           ]
         },
         {

@@ -92,7 +92,7 @@ deps:
     to: modecontroller.backend.selfcheck.integrity
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
-    to: modecontroller.backend.game.reshade-deploy
+    to: modecontroller.backend.reshade.facade
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
     to: modecontroller.backend.game.dll-injector

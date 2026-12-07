@@ -185,16 +185,10 @@ deps:
     to: modecontroller.backend.config.edition
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.panel
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.observe.conflict-state
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.game.detect
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.game.reshade-deploy
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.game.poser

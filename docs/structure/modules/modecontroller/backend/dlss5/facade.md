@@ -41,10 +41,6 @@ deps:
     to_api: "rpc:component_report"
     label: {zh: "逐组件状态", en: "Per-component state"}
   - kind: call
-    to: modecontroller.backend.dlss5.usecases.state
-    to_api: "rpc:downloadable_file_names"
-    label: {zh: "可下载清单", en: "Fetchable names"}
-  - kind: call
     to: modecontroller.backend.dlss5.usecases.versions
     to_api: "rpc:check_updates"
     label: {zh: "检查更新", en: "Update check"}

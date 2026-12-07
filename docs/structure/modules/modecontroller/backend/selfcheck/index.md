@@ -50,10 +50,7 @@ deps:
     to: modecontroller.backend.dlss5
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.detect
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.game.panel
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
     to: modecontroller.backend.selfcheck.mods

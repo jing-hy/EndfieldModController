@@ -60,7 +60,7 @@ deps:
     to: modecontroller.backend.observe
     label: {zh: "打诊断包", en: "Builds bundles"}
   - kind: call
-    to: modecontroller.backend.game.detect
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.observe.logs

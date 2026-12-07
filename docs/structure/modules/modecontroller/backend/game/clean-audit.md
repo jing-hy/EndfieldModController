@@ -42,6 +42,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.game.detect
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

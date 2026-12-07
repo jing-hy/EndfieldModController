@@ -33,7 +33,7 @@
 | 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
 | Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
 | 多线下载器 / `fastnet.py` | 2256 → `net/` 13 模块 + `usecases/net/` 11 模块 + `adapters/net_ports.py` + 门面 238 行 | 探测 / 调度 / 分片分开：线路选择与门禁进领域、HTTP 与分片原语进接口层，端口由领域声明 | `done` |
-| ReShade 部署与探测 / `reshade_integration.py` | 1987 | 检测 / 部署 / ini 分开（待盘） | `todo` |
+| ReShade 部署与探测 / `reshade_integration.py` | 1987 → `reshade/` 4 + `usecases/reshade/` 9 + `adapters/reshade_ports.py` + 门面 373 | 检测 / 部署 / ini 分开：探测、部署、ini 规则各一个用例模块；接口层只做文件与布局原语，端口由用例层声明、组合根注入 | `done` |
 | 组件与资产 / `runtime_assets.py` | 1761 | 资产展开 / 基线 / 校验分开（待盘） | `todo` |
 | 配置与路径 / `config.py` | 1618 | 模型 / 路径推导 / 迁移 / 原子写分开（待盘） | `todo` |
 | Mod 商城与下载队列 / `modstore.py` | 1356 | 目录 / 搜索 / 详情分开（待盘） | `todo` |
@@ -88,6 +88,25 @@
 
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### ReShade 部署与探测 / `reshade_integration.py`（2026-12-07）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_reshade_module_layout.py` 15 条绿：`reshade/`（接口）不 import `usecases`/`adapters`/门面、包内无环；`usecases/reshade/` 只允许 import 纯数据 `reshade.constants`、数据模型 `config` 与同层兄弟 |
+| ② 编排唯一 | 顺序只写在 `usecases/reshade/`：`panel`（底座要不要注入 → 面板能落哪 → 部署 → 写 panel_info）、`detect`（配置 → XXMI 生效目录 → 启动器推断 → 日志 → 扫盘五条路的顺序）、`deploy`（读清单 → 逐文件装/备份 → 写清单）、`safe_mode`（记原状 → 停代理 → 换 d3d12 → 收编 dll → 改全局 → 还回去）、`injection`（分类 → 按类停车 → 清单 → 还原）；门面 1987 → **373 行**，只剩 re-export 与 `_ports()` 注入 |
+| ③ 领域不摸 OS | `grep -rn "import os\|subprocess\|winreg\|urllib" endfieldmodcontroller/usecases/reshade` 无输出；`shutil.copy2`/`Path.rename`/`os.path.normcase`/`os.environ` 全部下沉到 `reshade/files.py`、`reshade/layout.py` 与适配器的 `Environment` |
+| ④ 端口由领域定 | `usecases/reshade/ports.py` 声明 4 个 Protocol（Files 20 / Layout 5 / Environment 9 / Observe 1 = **35 个方法**）；`adapters/reshade_ports.py`（174 行）逐个薄转发；门面 `_ports()` 注入。`test_every_port_method_is_implemented` / `test_composition_root_injects_a_full_port_set` 按 AST 比对 |
+| ⑤ 边界有测试 | 新增 `tests/architecture/test_reshade_module_layout.py`（15 条）+ `tests/reshade-dlss/test_reshade_usecases.py`（17 条行为：Lite/总闸/两开关都关的底座判定、takeover 三条拒绝理由、overlay 承载时**一个文件都不写**、ini 字体三条规则、第一人称只认自己那段、Apps 往返、唯一名后缀还原）；`tests/support/fakes.py` 增加 `fake_reshade_ports`（从 Protocol 生成） |
+| 反向验证 | **3/3 各变红一次并还原**：往 `usecases/reshade/deploy.py` 塞 `import os` → 1 failed；往 `reshade/files.py` 塞 `from ..usecases.reshade import deploy` → 1 failed；删 `FilesAdapter.read_tail` → 2 failed（端口未实现 / 注入缺方法）。还原后 15 passed |
+| 回归 | `python scripts/run_tests.py tests --serial` → **1854 passed**；前端 vitest **164 passed**；`architecture` 102、`reshade-dlss` 315、`game` 106 单独各跑一遍 |
+| 打桩点复核 | 2 处迁移到运行时真正取用的符号：`tests/game/test_optiscaler_and_clean.py` 的 `system_module_differs` 改打 `usecases.reshade.injection`；`tests/reshade-dlss/test_reshade_download.py` 的 `_find_7z` / `_download_setup` / `subprocess` 改打 `endfieldmodcontroller.reshade.download`。**门面 `built_addon_path` 打桩仍然生效**（它是接口层原语、由组合根注入），并有守护用例钉住 |
+| 规模 | `reshade_integration.py` 1987 行 / 64 定义 → `reshade/` 4 模块（constants 123 / download 138 / files 127 / layout 162 = 550 行）+ `usecases/reshade/` 9 模块（ports 123 / paths 37 / ini_rules 110 / reshade_ini 86 / panel 261 / detect 307 / deploy 251 / safe_mode 367 / injection 464 = 2006 行）+ `adapters/reshade_ports.py` 174 行 + 门面 373 行 |
+| 顺带修的真缺陷 | `.gitignore` 的 `_*.py` 把**所有 `__init__.py`** 排除出仓库（既有包靠命名空间包侥幸运行）。`reshade/` 必须在 `__init__.py` 转发 `download` 的公开名（`api/mixins/plugins.py` 的默认参数在**导入时**就要 `reshade.DEFAULT_VERSION`），否则 clone 后一启动就 AttributeError ⇒ 加两条例外并入库 |
+| 测试组映射 | `scripts/run_tests.py` 的 `reshade-dlss` 组补 `reshade/`、`usecases/reshade/`、`adapters/reshade_ports.py`（否则 `--changed` 会因挑出 0 个测试而返回 1） |
+| 结构树 | `backend.game` 下 5 个「职责节点」（panel / detect / reshade-deploy / safe-mode / injection-audit，各自只是同一文件的行区间）**删除**，新建 **`backend.reshade` 域 18 个节点 = 根容器 1 + 接口层容器 1 + 用例层容器 1 + 门面 1 + 适配器 1 + 接口层 4 + 用例层 9**，一文件一节点；31 条外部入边改指新门面，`backend.game` 的渲染布局清掉 5 个悬空 id；`validate` **0 error**（284 模块 / 256 叶子 / 503 API / 792 依赖 / 深度 5） |
+| 构建（≠ 发版） | `python scripts\\build_release.py --no-push --skip-version-table-check --skip-official-candidates-check` → **2.0.0-beta.10**，完整版 24,487,108 B / Lite 24,298,956 B，`EXIT=0`。⚠️ 首个不带跳过参数的构建被**上游版本表**拦住（`XXMI-Libs` 表 v1.4.4 / 上游 v1.4.5），与本次重构无关；重构期用离线参数，发版前仍需先更新表 + 重打离线包 |
+| 提交 | `1e3bb121` 版本号推进（构建产物，单独提交）+ `a0fe66bd` 分层（接口/用例/端口/组合根/打桩迁移/组映射）+ `f961bec0` 守护与行为测试 + 结构树与本文档同批 |
 
 ### DLSS5 组件 / `dlss5_fetcher.py`（2026-12-06，卡 #44）
 

@@ -57,9 +57,6 @@ deps:
     to: modecontroller.backend.game.clean-audit
     label: {zh: "先审计", en: "Audits first"}
   - kind: call
-    to: modecontroller.backend.game.detect
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.game.injection-audit
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

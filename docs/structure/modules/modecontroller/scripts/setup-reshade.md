@@ -39,6 +39,6 @@ deps:
     to: modecontroller.backend.config.detect
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.game.reshade-deploy
+    to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

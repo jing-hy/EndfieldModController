@@ -75,7 +75,7 @@ deps:
     to: modecontroller.backend.game.jiggle-efmi
     label: {zh: "触摸形变 Mod 入库", en: "Jiggle mod into library"}
   - kind: call
-    to: modecontroller.backend.game.reshade-deploy
+    to: modecontroller.backend.reshade.facade
     label: {zh: "面板部署", en: "Panel deployment"}
   - kind: reference
     to: modecontroller.backend.config.edition
