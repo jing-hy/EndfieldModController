@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import dependencies, dlss5_fetcher, fastnet, reshade, updates
+from endfieldmodcontroller.reshade import download as reshade_download
 from endfieldmodcontroller.config import AppConfig
 
 RESHADE_DLL = b"MZ" + b"fake-reshade-64-dll" * 32
@@ -129,9 +130,9 @@ def test_download_reshade_works_without_7z(env, monkeypatch, tmp_path):
     def no_7z():
         raise reshade.ReShadeError("[test] 这台机器没有 7z.exe")
 
-    monkeypatch.setattr(reshade, "_find_7z", no_7z)
+    monkeypatch.setattr(reshade_download, "_find_7z", no_7z)
     payload = _zip_bytes({"ReShade64.dll": RESHADE_DLL, "ReShade64.json": b"{}"})
-    monkeypatch.setattr(reshade, "_download_setup",
+    monkeypatch.setattr(reshade_download, "_download_setup",
                         lambda url, dest, **kw: Path(dest).write_bytes(payload))
 
     result = reshade.download_reshade(tmp_path / "out", "6.8.0")
@@ -142,7 +143,7 @@ def test_download_reshade_works_without_7z(env, monkeypatch, tmp_path):
 
 
 def test_download_reshade_missing_dll_is_reported(env, monkeypatch, tmp_path):
-    monkeypatch.setattr(reshade, "_download_setup",
+    monkeypatch.setattr(reshade_download, "_download_setup",
                         lambda url, dest, **kw: Path(dest).write_bytes(_zip_bytes({"other.txt": b"x"})))
     with pytest.raises(reshade.ReShadeError):
         reshade.download_reshade(tmp_path / "out2", "6.8.0")
@@ -162,9 +163,9 @@ def test_download_reshade_uses_7z_only_as_fallback(env, monkeypatch, tmp_path):
         (out_dir / "ReShade64.dll").write_bytes(RESHADE_DLL)
         return SimpleNamespace(returncode=0, stdout="", stderr="")
 
-    monkeypatch.setattr(reshade, "_find_7z", fake_find_7z)
-    monkeypatch.setattr(reshade.subprocess, "run", fake_run)
-    monkeypatch.setattr(reshade, "_download_setup",
+    monkeypatch.setattr(reshade_download, "_find_7z", fake_find_7z)
+    monkeypatch.setattr(reshade_download.subprocess, "run", fake_run)
+    monkeypatch.setattr(reshade_download, "_download_setup",
                         lambda url, dest, **kw: Path(dest).write_bytes(b"not a zip at all"))
 
     reshade.download_reshade(tmp_path / "out3", "6.8.0")

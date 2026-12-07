@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Download and extract the official ReShade Add-on build.
+"""Download and extract the official ReShade Add-on build（接口层：怎么动手）。
 
 ReShade's website distributes a setup executable whose embedded **standard ZIP**
 contains `ReShade64.dll`.  We download it to a temp directory, read it with the
@@ -14,11 +14,9 @@ reshade.py line 46 ← line 36, in _find_7z`）。官方安装器是标准 ZIP�
 """
 from __future__ import annotations
 
-import json
 import shutil
 import subprocess
 import tempfile
-import urllib.request
 import zipfile
 from pathlib import Path
 
@@ -38,7 +36,7 @@ def _find_7z() -> str:
         shutil.which("7z"),
         shutil.which("7za"),
         shutil.which("7zr"),
-        Path(__file__).resolve().parents[1] / "tools" / "7zip" / "7z.exe",
+        Path(__file__).resolve().parents[2] / "tools" / "7zip" / "7z.exe",
     ]
     for candidate in candidates:
         if candidate and Path(candidate).is_file():
@@ -56,7 +54,7 @@ def _download_setup(url: str, dest: Path, *, log=None) -> None:
     原来这里是裸 `urllib.request.urlopen` —— 慢网或被掐时只甩一个
     `WinError 10060`，既没有重试也没有兜底线路，而其它组件早就统一走 `fastnet` 了。
     """
-    from . import dependencies
+    from ... import dependencies
 
     dependencies._http_get(url, dest=dest, timeout=600, log=log)
 

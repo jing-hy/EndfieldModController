@@ -101,7 +101,11 @@ def test_backup_and_clean_moves_optiscaler_proxy_and_backs_it_up(tmp_path):
 def test_untouched_when_module_matches_system(tmp_path, monkeypatch):
     """与 System32 完全一致的文件**不算**第三方（避免误伤游戏自带/正版模块）。"""
     game = _game(tmp_path, winhttp=PLAIN_FAKE)
-    monkeypatch.setattr(reshade_integration, "system_module_differs", lambda _n, _p: False)
+    # ⚠️ 打桩点必须是**运行时真正取用的那份**：v2 重构后 `is_third_party_proxy` 的判定在
+    #    用例层（injection.system_module_differs），门面只是注入端口的转发层 —— 打在门面属性上
+    #    会静默失效（端口注入的那份不经过门面命名空间）。
+    monkeypatch.setattr("endfieldmodcontroller.usecases.reshade.injection.system_module_differs",
+                        lambda _ports, _n, _p: False)
     assert reshade_integration.is_third_party_proxy(game / "winhttp.dll") == ""
     report = game_clean.audit(_config(tmp_path, game))
     assert not [f for f in report["findings"] if f["category"] == "loader_proxy"]
