@@ -91,6 +91,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/runtime_assets.py", "endfieldmodcontroller/component_versions.py",
         "endfieldmodcontroller/offline_deps.py", "endfieldmodcontroller/pedeps.py",
         "endfieldmodcontroller/rabbitfx.py",
+        "endfieldmodcontroller/assets/", "endfieldmodcontroller/usecases/assets/",
+        "endfieldmodcontroller/adapters/assets_ports.py",
     ),
     "downloads": (
         "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",
@@ -107,16 +109,28 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/sbm_data_sync.py", "endfieldmodcontroller/poser.py",
         "endfieldmodcontroller/efmi_jiggle.py",
     ),
-    "store": ("endfieldmodcontroller/modstore.py",),
+    "store": (
+        "endfieldmodcontroller/modstore.py", "endfieldmodcontroller/store/",
+        "endfieldmodcontroller/usecases/store/",
+        "endfieldmodcontroller/adapters/store_ports.py",
+    ),
     "frontend": ("frontend/", "web/dist/", "endfieldmodcontroller/web/"),
     "config": (
         "endfieldmodcontroller/config.py", "endfieldmodcontroller/edition.py",
         "endfieldmodcontroller/desktop_root.py", "endfieldmodcontroller/fsutil.py",
+        "endfieldmodcontroller/config_defaults.py", "endfieldmodcontroller/config_detect.py",
+        "endfieldmodcontroller/config_files.py", "endfieldmodcontroller/config_paths.py",
+        "endfieldmodcontroller/config_roots.py", "endfieldmodcontroller/sbm_sources.py",
+        "endfieldmodcontroller/usecases/config/",
+        "endfieldmodcontroller/adapters/config_ports.py",
+        "endfieldmodcontroller/secondary_motion.py",
     ),
     "game": (
         "endfieldmodcontroller/game_clean.py", "endfieldmodcontroller/game_original.py",
         "endfieldmodcontroller/integrity.py", "endfieldmodcontroller/initialize.py",
         "endfieldmodcontroller/pso_cache.py",
+        "endfieldmodcontroller/gameclean/", "endfieldmodcontroller/usecases/gameclean/",
+        "endfieldmodcontroller/adapters/gameclean_ports.py",
     ),
     "selfupdate": (
         "endfieldmodcontroller/selfupdate.py", "endfieldmodcontroller/updates.py",

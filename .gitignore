@@ -135,6 +135,11 @@ _*.md
 # 不入库 ⇒ clone 后它变成命名空间包 ⇒ 程序一启动就 AttributeError。
 !endfieldmodcontroller/reshade/__init__.py
 !endfieldmodcontroller/usecases/reshade/__init__.py
+!endfieldmodcontroller/assets/__init__.py
+!endfieldmodcontroller/usecases/assets/__init__.py
+!endfieldmodcontroller/gameclean/__init__.py
+!endfieldmodcontroller/usecases/gameclean/__init__.py
+!endfieldmodcontroller/usecases/config/__init__.py
 # 分组化后辅助模块在组目录里（`tests/architecture/_frontend_freevars.py` 等），
 # 上面那条 `_*.py` 也要按层级重新包含，否则 clone 下来跑 pytest 直接 ModuleNotFoundError。
 !tests/**/_*.py
