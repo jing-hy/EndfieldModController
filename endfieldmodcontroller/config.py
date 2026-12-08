@@ -1,355 +1,120 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""Application configuration for EndfieldModController."""
+"""应用配置（**旧门面**）：`AppConfig` 单一类型 + 旧导出名 + 组合根。
+
+分层（2026-12-08 v2 重构 · 卡「配置与路径」）：
+
+    config.py            本文件：AppConfig（字段与注释原样）+ 旧门面 + 组合根 _ports()
+            ↓ 只依赖
+    usecases/config/     顺序与判断：加载 / 迁移 / 数据根自愈 / 留空补齐 / 校验 / 路径规则
+            ↓ 只依赖
+    usecases/config/ports.py   端口（Protocol，本层声明）
+            ↑ 实现
+    config_roots.py            根路径（frozen / _MEIPASS / 内置 XXMI）
+    config_paths.py            纯路径推导（零 IO）
+    config_defaults.py         纯数据（主题白名单 / 数据根相对字段）
+    config_detect.py           盘符与四个探测 + 进程内缓存
+    config_files.py            容错读 / 原子写 / 损坏隔离 / 空壳扫描
+    adapters/config_ports.py   薄转发，零判断
+
+为什么门面不薄：`AppConfig` 是**同一份类型**（200 多处 `from .config import AppConfig`），字段与它们
+的注释必须待在一起（注释就是字段语义的一部分），所以字段区留在本文件；判断与 IO 全部下沉。
+
+⚠️ 打桩点（改这个文件前先读）：`builtin_xxmi_launcher` / `auto_detect_*` 是**门面模块属性**，
+`_ports()` 注入的闭包读的就是这里的当前值 —— 测试按 `config.builtin_xxmi_launcher` 打桩才会生效
+（否则会读到本仓库真实装好的内置 XXMI，2026-11-28 因此把真实配置写过）。
+"""
 from __future__ import annotations
 
-import json
-import os
-import shutil
-import sys
-import time
 from dataclasses import MISSING, asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any
 
-from . import edition
+from .adapters.config_ports import build_ports as _build_ports
+from .config_defaults import (  # noqa: F401 —— 旧导出名（前端白名单测试按名取用）
+    DATA_ROOT_MARKERS as _DATA_ROOT_MARKERS,
+    DATA_ROOT_RELATIVE_FIELDS as _DATA_ROOT_RELATIVE_FIELDS,
+    LEGACY_THEMES,
+    THEME_ACCENTS,
+    THEME_BASES,
+    THEMES,
+)
+from .config_detect import (  # noqa: F401 —— 旧导出名（api mixins / crash 按名取用）
+    _DETECT_CACHE,
+    _scan_game_dir,
+    _scan_migoto_loader,
+    _scan_official_launcher,
+    _scan_xxmi,
+    auto_detect_game_dir,
+    auto_detect_migoto_loader,
+    auto_detect_official_launcher,
+    auto_detect_secondary_motion,
+    auto_detect_xxmi,
+    available_drives,
+    cached_detect,
+)
+from .config_files import quarantine as _quarantine_broken_config
+from .config_paths import (  # noqa: F401 —— 旧导出名（纯推导，测试按名取用）
+    data_root_of as _data_root_of,
+    data_root_split as _data_root_split,
+    data_root_tail as _data_root_tail,
+    store_relative as _store_relative,
+    within as _within,
+)
+from .config_roots import (  # noqa: F401 —— 旧导出名（app / scripts / api 按名取用）
+    DEFAULT_CONFIG_PATH,
+    DEFAULT_DATA_ROOT,
+    PROJECT_ROOT,
+    _BUILTIN_XXMI_EXE_NAMES,
+    _detect_project_root,
+    builtin_xxmi_launcher,
+    resource_root,
+)
+from .usecases.config import autofill as _autofill
+from .usecases.config import load as _load
+from .usecases.config import migrate as _migrate
+from .usecases.config import paths as _uc_paths
+from .usecases.config import persist as _persist
+from .usecases.config import relocate as _relocate
+from .usecases.config import validate as _validate
 
 
-def _detect_project_root() -> Path:
-    """数据根目录（config.json / runtime / library 的所在地）。
-
-    **打包成 exe 时必须落在 exe 所在目录**：PyInstaller 会把 `__file__` 指向它自己的
-    临时解压目录（`sys._MEIPASS`），若照旧用 `parents[1]`，用户的配置、Mod 库和日志
-    会被写进临时目录，一退出就凭空消失。
-    """
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parents[1]
-
-
-# 内置 XXMI 里 Launcher exe 的已知布局（先精确、后兜底）。
-# 用户 2026-10-01：「xxmi 如果留空应该就找内置正常会放的地方，没有就下载」。
-_BUILTIN_XXMI_EXE_NAMES = ("XXMI Launcher.exe", "XXMI-Launcher.exe")
+def _ports():
+    """组合根：造一组端口。探测与内置布局走**本模块的当前属性**，打桩才生效。"""
+    return _build_ports(
+        builtin_xxmi_launcher=lambda root: builtin_xxmi_launcher(root),
+        auto_detect_xxmi=lambda **kw: auto_detect_xxmi(**kw),
+        auto_detect_migoto_loader=lambda **kw: auto_detect_migoto_loader(**kw),
+        auto_detect_official_launcher=lambda **kw: auto_detect_official_launcher(**kw),
+        auto_detect_secondary_motion=lambda: auto_detect_secondary_motion(),
+        project_root=lambda: PROJECT_ROOT,
+    )
 
 
-def builtin_xxmi_launcher(builtin_runtime_root: Path) -> Path | None:
-    """在内置运行环境里找 XXMI Launcher（找不到返回 None，调用方会去下载）。"""
-    root = Path(builtin_runtime_root) / "XXMI"
-    if not root.is_dir():
-        return None
-    candidates: list[Path] = []
-    for name in _BUILTIN_XXMI_EXE_NAMES:
-        candidates.append(root / "Resources" / "Bin" / name)
-        candidates.append(root / name)
-    for candidate in candidates:
-        if candidate.is_file():
-            return candidate
-    # 兜底：XXMI 换过目录布局（Resources/Bin 之外），浅层扫两层即可，不做全盘扫描
-    for name in _BUILTIN_XXMI_EXE_NAMES:
-        for hit in sorted(root.glob(f"*/{name}")) + sorted(root.glob(f"*/*/{name}")):
-            if hit.is_file():
-                return hit
-    return None
-
-
-PROJECT_ROOT = _detect_project_root()
-DEFAULT_CONFIG_PATH = PROJECT_ROOT / "config.json"
-DEFAULT_DATA_ROOT = PROJECT_ROOT / "runtime"
-
-# 主题：**底色（明暗）与强调色分开选**（2026-11-28 用户要求）。两份白名单都必须与
-# `frontend/src/store.js` 的 `THEME_BASES` / `THEME_ACCENTS` 完全一致（2026-10-04 的教训：
-# 两边不一致 ⇒ 用户选的存不住、下次启动被静默改回 light）。
-THEME_BASES = ("light", "dark")
-THEME_ACCENTS = ("blue", "amber", "cyan", "violet", "emerald")
-# 旧版把强调色当整套主题存（theme=amber/...）⇒ 读老配置时迁移成 dark + 对应强调色。
-LEGACY_THEMES = {"amber": "amber", "cyan": "cyan", "violet": "violet", "emerald": "emerald"}
-THEMES = THEME_BASES
-
-
-def resource_root() -> Path:
-    """**只读资源根**（`web/`、随包 addon 等）—— 与数据根正好相反。
-
-    打包后 `--add-data` 的东西被解压到 PyInstaller 临时目录（`sys._MEIPASS`），
-    所以这里必须走 `_MEIPASS`；源码方式跑就是工作区根。
-    这是全项目**唯一**一份实现，`app._resource_root()` 与 ReShade addon 的定位都
-    复用它 —— 曾经因为两处各写一份，发布版里 addon 路径恒为 None（lesson
-    2026-10-01：onefile 下 `__file__` 派生路径必须单独验）。
-    """
-    if getattr(sys, "frozen", False):
-        return Path(getattr(sys, "_MEIPASS", None) or Path(sys.executable).resolve().parent)
-    return Path(__file__).resolve().parents[1]
-
-
+# ── 旧私有入口（拆包前就在 config 里，测试与诊断脚本按名取用）───────────────
 def _safe_save(cfg: "AppConfig", path: Path) -> bool:
     """保存配置，失败只记不抛 —— 配置目录只读（如装在 Program Files）不该让程序起不来。"""
-    try:
-        cfg.save(path)
-        return True
-    except (OSError, TypeError, ValueError):
-        return False
+    return _persist.safe_save(_ports(), cfg, path)
 
 
 def _apply_gpu_defaults(cfg: "AppConfig") -> bool:
-    """按**显卡支持范围**决定 DLSS5 的默认开关；只在"还没跟过当前这套范围"时执行一次。
-
-    用户 2026-10-01 要求：「开启时检测机器，如果不是 50 系就默认关 dlss5，开启 dlss5 的
-    时候弹窗说明拒绝」。理由：当时 DLSS5 首发只支持 RTX 50 系，40 系及更早在 NGX 层会被
-    `0xBAD00001` 拒掉，默认开着只会让人以为坏了。
-
-    **2026-10-05 范围扩大**（原话：「去掉所有对非 50 系的锁，换成对 a 卡和 10 系及以下和
-    核显」）⇒ 判据变成"有 tensor core 的 RTX（20 系及以上）"。于是**老 40/30/20 系用户
-    那份配置里的 `False` 是旧判据写进去的，必须替他们打开** —— 这就是第二个标记
-    `dlss5_gpu_scope_applied` 的用途。
-
-    ⚠️ **只动"旧判据不支持、新判据支持"那部分机器**（`sm < 120`）：
-    * 50 系：旧判据本来就支持 ⇒ 现在的 `False` 只可能是**用户自己关的**，绝不覆盖；
-    * A 卡 / 核显 / GTX：新判据也不支持 ⇒ 保持关闭；
-    * 探测失败（读不到设备信息）：**一个字都不改、也不置标记**，下次启动再试
-      —— 绝不因为一次读取失败就把用户的功能关掉。
-
-    返回是否改动过配置（调用方据此决定要不要落盘）。读设备信息是毫秒级注册表查询且有
-    进程内缓存，只在迁移那一次真正取值。
-    """
-    if getattr(cfg, "dlss5_gpu_scope_applied", False):
-        return False
-    sm: int | None = None
-    detected = False
-    try:
-        from . import deviceinfo
-
-        info = deviceinfo.collect()
-        adapters = info.get("adapters")
-        detected = adapters is not None
-        # **从 adapters 自己算**，不去读 `collect()` 里的派生字段：判据只有一处
-        # （`rtx_cards`），打桩测试与真实运行才会得出同一个结论。
-        cards = deviceinfo.rtx_cards(adapters or [])
-        sm = cards[-1][1] if cards else None
-    except Exception:  # noqa: BLE001 - 探测失败不改配置（见 docstring）
-        detected = False
-    if not detected:
-        return False
-    cfg.dlss5_gpu_scope_applied = True
-    cfg.dlss5_gpu_default_applied = True     # 旧标记一并置位，免得两条迁移互相打架
-    if sm is None:
-        cfg.dlss5_addon_enabled = False      # 新判据也不支持（A 卡 / 核显 / GTX 10/16）
-    elif sm < 120:
-        cfg.dlss5_addon_enabled = True       # 40/30/20 系：旧判据关掉的，现在替用户打开
-    return True
+    """按显卡支持范围定 DLSS5 默认开关（规则见 usecases/config/migrate.py）。"""
+    return _migrate.apply_gpu_defaults(_ports(), cfg)
 
 
 def _apply_secondary_motion_policy(cfg: "AppConfig") -> bool:
-    r"""把乳摇从「proxy 顶替游戏 DLL」切到「XXMI 注入库注入」（一次性迁移）。
-
-    ★ 2026-12-02 用户拍板（原话：「切割」）：游戏目录里的 `d3dcompiler_47.dll` /
-      `vulkan-1.dll` 被 loader proxy 顶替，是 2026-11-29 那串崩溃的现场条件；改成由
-      XXMI 的 `extra_libraries` 在进程启动时注入 `sbm.dll` 后，游戏目录一个文件都不动。
-
-    只做一次（`secondary_motion_dll_policy_applied`）：
-      * 用户自己填过路径 ⇒ 只置标记、**不动**他的选择；
-      * 注入源里还没有 `plugin\sbm.dll` ⇒ **不填、也不置标记**（下次加载再试；这与
-        `_apply_gpu_defaults`「探测失败一个字都不改」同一口径）；
-      * 迁移之后再清空该字段 ⇒ 标记已 True，值不会被改回来 —— 回退是用户的显式选择。
-    """
-    if getattr(cfg, "secondary_motion_dll_policy_applied", False):
-        return False
-    if str(getattr(cfg, "secondary_motion_dll", "") or "").strip():
-        cfg.secondary_motion_dll_policy_applied = True
-        return True
-    try:
-        from . import secondary_motion
-
-        source = secondary_motion._pick(
-            secondary_motion._source_candidates(cfg),
-            "plugin",
-            secondary_motion.PLUGIN_NAME,
-        )
-    except Exception:  # noqa: BLE001 —— 探测失败不改配置（见 docstring）
-        source = None
-    if source is None:
-        return False
-    cfg.secondary_motion_dll = "sbm/sbm.dll"
-    cfg.secondary_motion_dll_policy_applied = True
-    return True
-
-
-def _quarantine_broken_config(path: Path) -> None:
-    """把解析不了的 config.json 挪成带时间戳的副本，便于事后排查。
-
-    2026-10-01 修：原先损坏分支只是"重新造一份默认配置"、既不落盘也不留证据，
-    于是每次启动都重复解析失败，用户看到的是"配置莫名清空/改了不生效"。
-    """
-    try:
-        if path.is_file():
-            stamp = time.strftime("%Y%m%d-%H%M%S")
-            path.replace(path.with_name(f"{path.name}.broken-{stamp}"))
-    except OSError:
-        pass
-
-
-# ---------------------------------------------------------------
-# 数据根自愈（2026-10-02 群反馈）
-# ---------------------------------------------------------------
-# 这些字段的值**本该是"相对数据根"的相对路径**，但历史上可能被写成绝对路径：
-#   * `secondary_motion.import_pack` 装 sbm 时写的是 `str(tool.parent)`（绝对）；
-#   * `autofill(deep=True)` 的全盘探测（XXMI / migoto / 官方启动器）返回的也是绝对路径；
-#   * 前端在字段留空时会把 `detected_xxmi` 这类绝对路径回写进配置。
-# 一旦用户把程序目录改名或搬走，这些"旧数据根的绝对路径"就全成了指向别处的死路径。
-_DATA_ROOT_RELATIVE_FIELDS = (
-    "library_dir",
-    "runtime_dir",
-    "mod_backup_dir",
-    "builtin_runtime_dir",
-    "staging_mods_dir",
-    "dlss5_dir",
-    "reshade_dll",
-    "poser_dir",
-    "jiggle_efmi_dir",
-    "dlss5_source_dir",
-    "nvngx_assets_dir",
-    "dependency_manifest",
-    "secondary_motion_dir",
-    "secondary_motion_dll",
-    "xxmi_launcher",
-    "migoto_loader",
-    "official_launcher",
-)
-# 数据根内部的固定子目录名：绝对路径里一旦出现这些段，它后面那截就是"数据根内的布局"。
-_DATA_ROOT_MARKERS = ("runtime", "library", "mod-backup", "assets")
-
-
-def _data_root_of(config_path: Path) -> str:
-    return str(Path(config_path).resolve().parent)
-
-
-def _within(root: Path, path: Path) -> bool:
-    """`path` 是否落在 `root` 里面（data_root 搬迁判据、目录创建护栏都要用）。"""
-    try:
-        Path(path).resolve().relative_to(Path(root).resolve())
-        return True
-    except (OSError, ValueError):
-        return False
-
-
-def _data_root_split(value: Path) -> tuple[str, Path | None]:
-    """把"某个数据根里的绝对路径"拆成（相对数据根的尾部, 疑似数据根本身）。
-
-    例：`D:\\应用\\zmd_mod管理\\runtime\\secondary_motion`
-        → (`runtime/secondary_motion`, `D:\\应用\\zmd_mod管理`)
-    认不出布局特征时返回 `("", None)`。
-
-    ⚠️ 取**最左边**那个标志段，不能取最右边的：数据根布局总是从第一个
-    `runtime` / `library` / `mod-backup` / `assets` 段开始。取最右边会把
-    `<数据根>\\library\\mod-backup` 拆成 (`mod-backup`, `<数据根>\\library`)，于是
-    "Mod 备份目录"被误当成"旧数据根残留"改写掉，绕过"备份不许落在库内"的检查
-    （单测 `test_backup_dir_inside_library_is_refused` 抓到过）。
-    """
-    parts = Path(value).parts
-    for index, part in enumerate(parts):
-        if part.lower() in _DATA_ROOT_MARKERS:
-            tail = "/".join(parts[index:])
-            prefix = Path(*parts[:index]) if index else None
-            return tail, prefix
-    return "", None
-
-
-def _data_root_tail(value: Path) -> str:
-    """只要"相对数据根的尾部"（目录创建护栏用）。"""
-    return _data_root_split(value)[0]
-
-
-def _is_empty_shell(prefix: Path, limit: int = 200) -> bool:
-    """`prefix` 是不是"一棵只有空目录、一个文件都没有"的壳。
-
-    用途：判断某个疑似旧数据根是不是**被历史版本重建出来的空目录树** ——
-    那种壳里不可能有用户数据，认定成残留是安全的。里面有任何一个文件就返回 False。
-    """
-    stack = [Path(prefix)]
-    seen = 0
-    while stack:
-        current = stack.pop()
-        try:
-            with os.scandir(current) as entries:
-                for entry in entries:
-                    seen += 1
-                    if seen > limit:
-                        return False        # 条目太多 = 像真目录，别当空壳
-                    try:
-                        if entry.is_file(follow_symlinks=False):
-                            return False
-                        if entry.is_dir(follow_symlinks=False):
-                            stack.append(Path(entry.path))
-                    except OSError:
-                        return False
-        except OSError:
-            return False
-    return True
+    """乳摇改走 XXMI 注入库的一次性迁移（规则见 usecases/config/migrate.py）。"""
+    return _migrate.apply_secondary_motion_policy(_ports(), cfg)
 
 
 def _relocate_stale_paths(cfg: "AppConfig", config_path: Path) -> list[str]:
-    """把配置里"旧数据根的绝对路径"改写回相对路径，返回改动说明（空 = 没改）。
+    """把旧数据根的绝对路径改回相对路径（三条判据见 usecases/config/relocate.py）。"""
+    return _relocate.relocate_stale_paths(_ports(), cfg, config_path)
 
-    三条判据，从可靠到保守：
-    ① **有旧数据根记录**（`cfg.data_root`，上次运行的路径）且与当前不同 → 落在旧根之下
-       的绝对路径一律跟着走。这条与"旧目录是否还在"无关：哪怕用户只是把目录复制了一份，
-       也不会继续用旧那份。
-    ② **没有记录**（老配置第一次升级上来）→ 只对一个**已经不存在的**（或已被历史版本
-       重建成空壳的）、**长得像数据根布局**（含 `runtime` / `library` / `mod-backup` /
-       `assets` 段）、**且那截疑似数据根本身也已经不在用了的**绝对路径动手。
-       在用的目录一律不碰 —— 那可能是用户故意指定的外部 XXMI / 外部 Mod 目录，
-       或者只是"用户配了、还没建出来"的路径。
-    ③ 同上，但"疑似数据根本身"是个**只有空目录的空壳**（被历史版本重建出来的）也算残留。
-       ⚠️ 判据必须保守：把"用户自定义、只是还没建出来"的目录（例如刚填的 Mod 库路径）
-       当成残留改掉，会把配置改坏 —— 单测 `test_backup_dir_inside_library_is_refused`
-       正是这么抓到的。
-    """
-    base = Path(config_path).resolve().parent
-    base_key = os.path.normcase(str(base))
-    recorded = str(getattr(cfg, "data_root", "") or "").strip()
-    old_root: Path | None = None
-    if recorded:
-        try:
-            old_root = Path(recorded).expanduser()
-        except (OSError, ValueError):
-            old_root = None
-    if old_root is not None and os.path.normcase(str(old_root)) == base_key:
-        old_root = None                      # 数据根没变，不需要迁移
 
-    changed: list[str] = []
-    for name in _DATA_ROOT_RELATIVE_FIELDS:
-        raw = str(getattr(cfg, name, "") or "").strip()
-        if not raw:
-            continue
-        value = Path(raw).expanduser()
-        if not value.is_absolute():
-            continue                     # 已经是相对路径 = 天然跟随数据根，不动
-        relocated = ""
-        if old_root is not None:
-            try:
-                relocated = value.resolve().relative_to(old_root.resolve()).as_posix()
-            except (OSError, ValueError):
-                relocated = ""
-        if not relocated:
-            try:
-                exists = value.exists()
-            except OSError:
-                continue
-            tail, prefix = _data_root_split(value)
-            if not tail or prefix is None:
-                continue
-            try:
-                if prefix.exists() and not _is_empty_shell(prefix):
-                    continue         # 疑似数据根还在、而且里面还有东西 → 不是残留，别动
-            except OSError:
-                continue
-            if exists and tail.split("/", 1)[0] not in ("runtime", "assets"):
-                continue             # 已经存在的路径、又不是程序自己管的区域 → 保守不动
-            relocated = tail
-        if not relocated:
-            continue
-        setattr(cfg, name, relocated)
-        changed.append(f"{name}: {raw} -> {relocated}")
-    if changed:
-        cfg.data_root = str(base)
-    return changed
+def _is_empty_shell(prefix: Path, limit: int = 200) -> bool:
+    """这棵树是不是「只有空目录、一个文件都没有」的壳（判据见 usecases/config/relocate.py）。"""
+    return _relocate._is_empty_shell(_ports(), prefix, limit)
+
 
 
 @dataclass
@@ -727,196 +492,17 @@ class AppConfig:
     # ---------------------------------------------------------------
     @classmethod
     def load(cls, path: Path | None = None) -> "AppConfig":
-        # 兼容 str 入参：这里的类型标注是 Path，但传字符串时原先会直接
-        # AttributeError（str 没有 `.is_file()`）—— 单元测试都传 Path 所以一直
-        # 没暴露（2026-10-01 实测：`EndfieldModControllerApi("...config.json")`）。
-        path = Path(path) if path else DEFAULT_CONFIG_PATH
-        if not path.is_file():
-            cfg = cls()
-            cfg._config_path = str(path)
-            cfg.data_root = _data_root_of(path)   # 记下这一版的数据根，下次搬家才对得上
-            cfg.hotkey_default_applied = True   # 新配置天然就是新默认，无需迁移
-            _apply_gpu_defaults(cfg)            # 按显卡支持范围定 DLSS5 默认（读注册表，毫秒级）
-            cfg.autofill(deep=False)   # 只填内嵌路径（毫秒级）；全盘探测交给后台预热
-            _safe_save(cfg, path)
-            return cfg
-        try:
-            # ⚠️ **编码必须容错**（2026-10-04 修）：Windows 用户用记事本「另存为 ANSI」
-            # （GBK）改 config.json 是常见操作，而 `read_text(encoding="utf-8")` 抛的是
-            # `UnicodeDecodeError` —— **既不是 OSError 也不是 JSONDecodeError**，于是下面
-            # 那条"隔离 + 重建默认配置"的自愈分支**完全走不到**，异常直接冒到
-            # `AppConfig.load()` 外面（`api/__init__.py` 构造 API 时没有 try）⇒ **程序起不来**。
-            # 编码容错的唯一实现在 `fsutil.read_text_tolerant`（core.read_text 也转调它）。
-            from . import fsutil
+        """读配置：默认路径在这里解析，顺序与判断在 usecases/config/load.py。
 
-            data = json.loads(fsutil.read_text_tolerant(path))
-        except (OSError, ValueError):
-            _quarantine_broken_config(path)
-            cfg = cls()
-            cfg._config_path = str(path)
-            cfg.data_root = _data_root_of(path)
-            cfg.hotkey_default_applied = True
-            _apply_gpu_defaults(cfg)
-            cfg.autofill(deep=False)   # 只填内嵌路径（毫秒级）；全盘探测交给后台预热
-            _safe_save(cfg, path)
-            return cfg
-        known = {f.name for f in cls.__dataclass_fields__.values() if not f.name.startswith("_")}  # type: ignore[attr-defined]
-        # 合法 JSON 也可能是数组/字符串/数字，`data.items()` 会直接 AttributeError
-        # 把整个启动搞崩（2026-10-01 修：实测 json.loads("[1,2]") 成功但 .items() 抛错）。
-        if not isinstance(data, dict):
-            _quarantine_broken_config(path)
-            data = {}
-        filtered = {k: v for k, v in data.items() if k in known}
-        cfg = cls(**filtered)
-        cfg._config_path = str(path)
-        # ⚠️ 主题白名单**必须与前端一致**（2026-10-04 修）：前端 `store.js` 的 `THEMES`
-        # 有 6 套（light/dark/amber/cyan/violet/emerald），而这里只认 dark/light ⇒
-        # 用户选「琥珀/青蓝/紫罗兰/翡翠」存进 config.json 后，**下次启动被静默改回 light**
-        # （设置页下拉显示「浅色」而界面还是琥珀色，两处还对不上）。
-        # 旧配置（theme=amber/cyan/violet/emerald）迁移成「深色底 + 对应强调色」，
-        # 不迁移的话这些用户的配色会在升级后直接变成浅色。
-        legacy = str(cfg.theme or "").strip().lower()
-        if legacy in LEGACY_THEMES:
-            cfg.theme = "dark"
-            cfg.theme_accent = LEGACY_THEMES[legacy]
-        elif cfg.theme not in THEMES:
-            cfg.theme = "light"
-        accent = str(getattr(cfg, "theme_accent", "") or "").strip().lower()
-        if accent not in THEME_ACCENTS:
-            cfg.theme_accent = "blue"
-        else:
-            cfg.theme_accent = accent
-        nsfw = str(getattr(cfg, "mod_store_nsfw", "") or "").strip().lower()
-        cfg.mod_store_nsfw = nsfw if nsfw in ("show", "blur", "hide") else "blur"
-        lang = str(getattr(cfg, "language", "") or "").strip().lower()
-        cfg.language = lang if lang in ("zh", "en") else "zh"
-        # **一次性默认值迁移**（2026-10-01 用户要求「把快捷键整合设为默认开启」）：
-        # 老配置里躺着显式的 `"hotkey_takeover": false`，光改 dataclass 默认值对它无效 ——
-        # 所以只要这份配置**没跟过新默认**（`hotkey_default_applied` 不为 True），就把它设成
-        # True 并落盘标记。用户之后自己关掉开关，标记已经是 True，下次不会再被改回来。
-        migrated = False
-        if not cfg.hotkey_default_applied:
-            cfg.hotkey_takeover = True
-            cfg.hotkey_default_applied = True
-            migrated = True
-        # 同族的第二次一次性默认值迁移（2026-10-04）：`extra_libraries_include_efmi_dll`
-        # 的策略定案为"**列，但只列当前生效 XXMI 自己那份 loader**"（理由见字段定义处）。
-        # 这条中间被改成过 False（那会让 XXMI 把自带那份补到最前面 ⇒ EFMI 先、ReShade 后
-        # ⇒ **游戏起不来**，用户实测 122 秒 → 25 秒），所以老配置必须迁回 True。
-        if not cfg.efmi_dll_order_applied:
-            cfg.extra_libraries_include_efmi_dll = True
-            cfg.efmi_dll_order_applied = True
-            migrated = True
-        # 乳摇改走「XXMI 注入库」（2026-12-02 用户拍板「切割」；一次性迁移）
-        if _apply_secondary_motion_policy(cfg):
-            migrated = True
-        # 同一次加载里顺手按显卡代次定 DLSS5 的默认（非 50 系 → 关）
-        if _apply_gpu_defaults(cfg):
-            migrated = True
-        # **数据根自愈**（2026-10-02 群反馈）：程序目录被改名/搬走后，配置里残留的
-        # "旧数据根绝对路径"会让设置页一直显示旧目录、还会在旧位置重建空目录树
-        # （见 `_relocate_stale_paths` 的注释）。必须排在 autofill 之前 —— 那些路径
-        # 先变回相对路径，autofill 的"是否内置 staging"判断才会得出正确结论。
-        relocated = _relocate_stale_paths(cfg, path)
-        if relocated:
-            cfg._relocated = relocated
-            migrated = True
-        base_now = _data_root_of(path)
-        if str(cfg.data_root or "").strip() != base_now:
-            cfg.data_root = base_now
-            migrated = True
-        # 「留空 = 自动」的字段被清空过 → 补回默认值（空串会被解析成数据根本身）
-        if cfg.normalize_blank_paths():
-            migrated = True
-        # 关键路径留空时按工作区内的内嵌组件补齐并落盘：
-        # 这样把 config.json 整个删掉，一键启动依然能自建出完整可用配置。
-        # **必须 deep=False**：默认的 deep=True 会扫遍所有盘符找 XXMI/乳摇/官方启动器/
-        # migoto loader —— 实测这一行让"config 已存在"的加载路径多花 6.93 秒，
-        # 而从零分支（上面那两处）反而是快的，正好造成"从零启动慢、之后快"的错觉
-        # （2026-10-01 实测定位：窗口要等到 9.8 秒才可见）。缺的字段交给后台预热补。
-        if cfg.autofill(deep=False) or migrated:
-            try:
-                cfg.save(path)
-            except OSError:
-                pass
-        # ⚠️ **加载完成后必须清掉"有未落盘改动"标记**（2026-10-06 实测暴露）：
-        #    上面这些迁移/补齐都会走 `__setattr__` 把标记置为 True，可那**不是用户的改动**，
-        #    而是"从磁盘读出来再补齐"的结果。若不清掉，`api.config` 的脏保护会**永久生效**
-        #    ⇒「用户在设置页改了配置、运行中的进程能即时读到」这个能力就丢了
-        #    —— 那正是那个 property 存在的理由。
-        #    若上面没有执行 `save()`（无迁移），此刻内存与磁盘本来就一致，清掉同样正确。
-        object.__setattr__(cfg, "_has_unsaved_changes", False)
-        return cfg
+        兼容 str 入参：这里的类型标注是 Path，但传字符串时原先会直接 AttributeError
+        （str 没有 `.is_file()`）—— 单元测试都传 Path 所以一直没暴露
+        （2026-10-01 实测：`EndfieldModControllerApi("...config.json")`）。
+        """
+        return _load.load(cls, Path(path) if path else DEFAULT_CONFIG_PATH, _ports())
 
     def autofill(self, *, deep: bool = True) -> list[str]:
-        """把留空的关键路径按**内嵌组件**补齐（优先相对路径），返回被填的字段名。
-
-        `deep=False` 时**只查内嵌/相对路径**（毫秒级），跳过所有全盘扫描 ——
-        启动时用它，界面才不会被"扫遍所有盘符找 XXMI/migoto"拖住
-        （2026-10-01 改：加载页要尽早出现）。全盘探测由后台预热线程补做。
-        """
-        filled: list[str] = []
-
-        # ① XXMI Launcher：优先工作区内嵌那份（写相对路径）
-        if not self.xxmi_launcher.strip():
-            builtin = self.builtin_runtime_path / "XXMI" / "Resources" / "Bin" / "XXMI Launcher.exe"
-            if builtin.is_file():
-                self.xxmi_launcher = "runtime/builtin/XXMI/Resources/Bin/XXMI Launcher.exe"
-                filled.append("xxmi_launcher")
-            elif deep:
-                guess = auto_detect_xxmi()
-                if guess:
-                    self.xxmi_launcher = guess
-                    filled.append("xxmi_launcher")
-
-        # ①b Staging Mods 跟着「当前用的那份 XXMI」走：用户指定了**外部** XXMI 时，他的
-        #     Mod 全在那份里，再把 Mod stage 到内置 `EFMI\Mods` 等于白装
-        #     （2026-09-30 issue #4：用户问"怎么用我自己之前那份 xxmi"）。
-        #     只在当前值为空、或还是内置默认值(相对路径)时纠正；用户自己填的路径一律不动。
-        if not self.staging_mods_dir.strip() or self._is_builtin_staging():
-            external_mods = self._external_efmi_mods()
-            if external_mods is not None:
-                self.staging_mods_dir = str(external_mods)
-                filled.append("staging_mods_dir")
-
-        # ② 乳摇工具：优先工作区内嵌那份
-        if not self.secondary_motion_dir.strip():
-            builtin_sbm = self.runtime_path / "secondary_motion" / "SecondaryMotion" / "SecondaryMotion.Manager.exe"
-            if builtin_sbm.is_file():
-                self.secondary_motion_dir = "runtime/secondary_motion"
-                filled.append("secondary_motion_dir")
-            elif deep:
-                guess = auto_detect_secondary_motion()
-                if guess:
-                    self.secondary_motion_dir = guess
-                    filled.append("secondary_motion_dir")
-
-        # ③ Endfield Poser 安装包：默认落在 runtime/poser（由依赖页/一键启动下载）
-        if not self.poser_dir.strip():
-            if (self.runtime_path / "poser" / "tools" / "deploy.ps1").is_file():
-                self.poser_dir = "runtime/poser"
-                filled.append("poser_dir")
-
-        # ④ DLSS5 底座 DLL：永远指向内嵌 dlss5
-        # Lite 跳过：这是 ReShade 侧的回填，两版共用同一份 config.json，不替用户写。
-        if not edition.is_lite() and not self.reshade_dll.strip():
-            candidate = self.dlss5_path / "d3d12.dll"
-            if candidate.is_file():
-                self.reshade_dll = "runtime/dlss5/d3d12.dll"
-                filled.append("reshade_dll")
-
-        # ⑤ 官方启动器 / 3DMigoto loader：自动探测（搜不到就留空，由调用方提示手填）
-        if deep and not self.official_launcher.strip():
-            guess = auto_detect_official_launcher()
-            if guess:
-                self.official_launcher = guess
-                filled.append("official_launcher")
-        if deep and not self.migoto_loader.strip():
-            guess = auto_detect_migoto_loader()
-            if guess:
-                self.migoto_loader = guess
-                filled.append("migoto_loader")
-        return filled
+        """把留空的关键路径按内嵌组件补齐（浅/深两条路径见 usecases/config/autofill.py）。"""
+        return _autofill.autofill(_ports(), self, deep=deep)
 
     # ── 「有未落盘的改动」标记（2026-10-06）────────────────────────────────────
     # 为什么需要：`api.EndfieldModControllerAPI.config` 这个 property 会在磁盘 mtime 变化时
@@ -935,31 +521,8 @@ class AppConfig:
         return bool(getattr(self, "_has_unsaved_changes", False))
 
     def save(self, path: Path | None = None) -> None:
-        if path is None:
-            if not self._config_path:
-                raise ValueError(
-                    "AppConfig.save() called without a path and without a loaded config file. "
-                    "Pass an explicit path or use AppConfig.load() first."
-                )
-            path = Path(self._config_path)
-        else:
-            path = Path(path)
-        self._config_path = str(path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        payload = json.dumps(self.to_dict(), ensure_ascii=False, indent=2)
-        # **原子写 + 退避重试**：直接 write_text 覆盖时，写到一半被杀/断电会留下半截 JSON，
-        # 下次启动解析失败 → 配置静默重置（"配置莫名清空"就是这么来的）。
-        #
-        # ⚠️ 这套"临时文件 + 每次换名 + 6 次退避重试"原先只在本方法里实现（2026-10-03 用户
-        # 实测 `[WinError 2] 'config.json.tmp-10116' -> 'config.json'` —— 杀软实时扫描把刚写出的
-        # 临时文件吃掉），而 activation 的清单、MC_Probe.ini、注入库写入等**同样会被杀软吃**。
-        # 2026-10-04 把它下沉成 `fsutil.write_text_atomic`（唯一实现），这里复用它 ——
-        # 一处修好，全项目的原子写都跟着受益。
-        from . import fsutil
-
-        fsutil.write_text_atomic(path, payload, newline="\n")
-        # 落盘成功 ⇒ 磁盘与内存一致，清掉"未落盘"标记（见 `__setattr__`）
-        object.__setattr__(self, "_has_unsaved_changes", False)
+        """保存配置（原子写 + 清脏标记）；失败语义见 usecases/config/persist.py。"""
+        _persist.save(_ports(), self, path)
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -1020,54 +583,25 @@ class AppConfig:
 
     @property
     def xxmi_launcher_path(self) -> Path | None:
-        """XXMI Launcher 的 exe。
-
-        用户 2026-10-01 反馈：「显示 xxmi 找不到卡死，**xxmi 如果留空应该就找内置正常会
-        放的地方，没有就下载**」。所以这里不再"留空就返回 None 把锅丢给界面"，而是：
-
-        ① 填了且文件在 → 用它；
-        ② 填了但文件不在了（被删/被整合包挪走）→ 也走内置回落，而不是直接报"找不到"；
-        ③ 留空 → 在内置运行环境里按已知布局找（`XXMI\\Resources\\Bin\\XXMI Launcher.exe`
-           等）；
-        ④ 都没有 → 返回 None，调用方（`launcher.ensure_xxmi_available`）据此**自动下载**
-           内置 XXMI。
-        """
-        # ★★ 2026-11-28（用户口径「按开关走」）：`use_builtin_runtime` 开着就以**内置**为准。
-        #
-        #   现场（诊断包 225854）：用户界面上「使用内置 XXMI/EFMI」是**开着**的，可
-        #   `xxmi_launcher` 字段里还留着外部路径 `D:\XXMI\...`，而原来的实现只判
-        #   "填了且文件在就用它"、压根没看这个开关 ⇒ 实际一直跑的是**外部 XXMI + 外部 EFMI**
-        #   （日志里的 `launch command` 与 `config_path` 都是 `D:\XXMI\...`）。
-        #   界面写什么就该跑什么：开关开着先找内置，内置不在才回落到字段里的外部路径。
-        if bool(getattr(self, "use_builtin_runtime", True)):
-            builtin = builtin_xxmi_launcher(self.builtin_runtime_path)
-            if builtin is not None:
-                return builtin
-        if self.xxmi_launcher:
-            resolved = self.resolve_path(self.xxmi_launcher)
-            if resolved.is_file():
-                return resolved
-        return builtin_xxmi_launcher(self.builtin_runtime_path)
+        """XXMI Launcher 的 exe（四条回落规则与 2026-11-28 的开关口径见 usecases/config/paths.py）。"""
+        return _uc_paths.xxmi_launcher_path(_ports(), self)
 
     @property
     def migoto_loader_path(self) -> Path | None:
-        return self.resolve_path(self.migoto_loader) if self.migoto_loader else None
+        return _uc_paths.migoto_loader_path(self)
 
     @property
     def official_launcher_path(self) -> Path | None:
-        return self.resolve_path(self.official_launcher) if self.official_launcher else None
+        return _uc_paths.official_launcher_path(self)
 
     @property
     def game_exe_path(self) -> Path | None:
-        return self.resolve_path(self.game_exe) if self.game_exe else None
+        return _uc_paths.game_exe_path(self)
 
     @property
     def reshade_dll_path(self) -> Path | None:
         """DLSS5 的 ReShade 底座（d3d12.dll）。留空时回退到内置 dlss5 目录。"""
-        if self.reshade_dll:
-            return self.resolve_path(self.reshade_dll)
-        candidate = self.dlss5_dll_path
-        return candidate if candidate.is_file() else None
+        return _uc_paths.reshade_dll_path(_ports(), self)
 
     @property
     def dlss5_path(self) -> Path:
@@ -1087,125 +621,36 @@ class AppConfig:
 
     @property
     def efmi_dir(self) -> Path | None:
-        """EFMI 目录：优先从 XXMI Launcher 路径上溯，再回退到内置 runtime。
-
-        ⚠️ **判据是"EFMI 目录在不在"，而不是"`EFMI\\d3d11.dll` 在不在"**（2026-10-02 修，
-        由反馈者截图定位）：以前这里要求 `<XXMI>\\EFMI\\d3d11.dll` 已经存在才算找到 EFMI，
-        于是"刚解压好、还没被 XXMI 部署过"的内置 XXMI（dll 此时只在
-        `Resources\\Packages\\XXMI\\d3d11.dll`）会被判成**根本没有 EFMI** →
-        `efmi_dll_path` 返回 None → 每次启动都弹
-        「发现缺失文件：EFMI d3d11.dll（注入用）是否自动修复?」，而点"继续"也修不好
-        （判据是死结：修复链里没有任何一步能把它变"存在"），EFMI 的 d3d11.dll 也永远
-        不会被写进注入库。放宽之后，`efmi_dll_path` 里那段"回退到包目录"的逻辑才真正
-        生效 —— 那段回退 2026-09-29 就写了，却因为进不来而**永远走不到**。
-        """
-        candidates: list[Path] = []
-        launcher = self.xxmi_launcher_path
-        if launcher is not None:
-            candidates.extend(launcher.parents)
-        if self.use_builtin_runtime:
-            candidates.append(self.builtin_runtime_path / "XXMI")
-        for parent in candidates:
-            efmi = parent / "EFMI"
-            if ((efmi / "d3d11.dll").is_file()
-                    or (efmi / "Core").is_dir()
-                    or (efmi / "Mods").is_dir()):
-                return efmi
-        return None
+        """EFMI 目录（判据是「目录在不在」而不是「d3d11.dll 在不在」，见 usecases/config/paths.py）。"""
+        return _uc_paths.efmi_dir(_ports(), self)
 
     def _is_builtin_staging(self) -> bool:
-        """当前 staging 目录是不是"内置那份"（空值或落在内置 runtime 下都算）。"""
-        value = self.staging_mods_dir.strip()
-        if not value:
-            return True
-        try:
-            self.resolve_path(value).relative_to(self.builtin_runtime_path)
-            return True
-        except (OSError, ValueError):
-            return False
+        """当前 staging 目录是不是「内置那份」（空值或落在内置 runtime 下都算）。"""
+        return _uc_paths.is_builtin_staging(self)
 
     def _external_efmi_mods(self) -> Path | None:
-        """用户**自己那份** XXMI 的 `EFMI\\Mods`；内置那份不算"外部"，找不到返回 None。
-
-        刻意不走 `efmi_dir`：那个属性内置优先兜底，会把"内置 EFMI"也返回回来，
-        而这里要回答的是"用户到底有没有在用一份外部 XXMI"。
-        """
-        launcher = self.xxmi_launcher_path
-        if launcher is None:
-            return None
-        for parent in launcher.parents:
-            try:
-                parent.relative_to(self.builtin_runtime_path)
-                continue                      # 内置那份不算外部
-            except ValueError:
-                pass
-            # ★ **2026-10-06 加**：**工作区里那份内置 XXMI 也不算"外部"**。
-            #   以前只比 `builtin_runtime_path`（= 数据根下的 `runtime\builtin`），
-            #   于是在"数据根不是工作区"的场合（测试用的 tmp 数据根、或用户把 exe 放在
-            #   别处），`PROJECT_ROOT\runtime\builtin\XXMI` 会被**误判成用户自己的外部
-            #   XXMI** ⇒ `staging_mods_dir` 被悄悄改成工作区里那份 ⇒
-            #   ① 界面/清理动的是**真实工作区**的 staging（实测：测试环境里
-            #      `runtime\builtin\XXMI\EFMI\Mods` 被写入又清理）；
-            #   ② 用户的 Mod 被 stage 到不是他数据根的地方。
-            try:
-                parent.relative_to(PROJECT_ROOT)
-                continue                      # 我们自己带的（工作区/打包目录里那份）
-            except ValueError:
-                pass
-            if (parent / "EFMI" / "d3d11.dll").is_file():
-                return parent / "EFMI" / "Mods"
-        return None
+        """用户**自己那份** XXMI 的 `EFMI\\Mods`；内置那份不算「外部」（见 usecases/config/paths.py）。"""
+        return _uc_paths.external_efmi_mods(_ports(), self)
 
     @property
     def efmi_dll_path(self) -> Path | None:
-        """EFMI 注入用的 `d3d11.dll`。
-
-        XXMI 装好后这个 dll 可能在**两处**：已经部署过的 `EFMI/d3d11.dll`，或者
-        包目录 `Resources/Packages/XXMI/d3d11.dll`（还没部署到 EFMI/ 时就只有这里）。
-        实测空环境（2026-09-29）**只有后者**，而这里原先只找前者 → 一键启动报
-        「注入失败」。
-        """
-        efmi = self.efmi_dir
-        if efmi is None:
-            return None
-        direct = efmi / "d3d11.dll"
-        if direct.is_file():
-            return direct
-        # 回退：XXMI 自带的包目录（efmi 是 <XXMI>/EFMI，所以 parent 就是 <XXMI>）
-        for rel in ("Resources/Packages/XXMI/d3d11.dll", "Resources/Packages/EFMI/d3d11.dll"):
-            candidate = efmi.parent / rel
-            if candidate.is_file():
-                return candidate
-        return direct            # 两处都没有 → 返回原路径，供上层给出可读的报错
+        """EFMI 注入用的 `d3d11.dll`（含回退到 XXMI 包目录那段，见 usecases/config/paths.py）。"""
+        return _uc_paths.efmi_dll_path(_ports(), self)
 
     # ---------------------------------------------------------------
     # SecondaryMotion（乳摇管理器）
     # ---------------------------------------------------------------
     @property
     def secondary_motion_root(self) -> Path | None:
-        value = self.secondary_motion_dir or auto_detect_secondary_motion()
-        if not value:
-            return None
-        path = self.resolve_path(value)
-        return path if path.is_dir() else None
+        return _uc_paths.secondary_motion_root(_ports(), self)
 
     @property
     def secondary_motion_exe(self) -> Path | None:
-        root = self.secondary_motion_root
-        if root is None:
-            return None
-        for candidate in (
-            root / "SecondaryMotion" / "SecondaryMotion.Manager.exe",
-            root / "SecondaryMotion.Manager.exe",
-        ):
-            if candidate.is_file():
-                return candidate
-        return None
+        return _uc_paths.secondary_motion_exe(_ports(), self)
 
     @property
     def secondary_motion_tool_dir(self) -> Path | None:
-        exe = self.secondary_motion_exe
-        return exe.parent if exe is not None else None
+        return _uc_paths.secondary_motion_tool_dir(_ports(), self)
 
     # ---------------------------------------------------------------
     # Endfield Poser（摆姿 / MMD 播放插件）
@@ -1251,368 +696,23 @@ class AppConfig:
         return self.staging_mods_path / "MC_Controller"
 
     def store_path(self, value: str | Path) -> str:
-        """把"程序自己算出来的路径"按**配置该有的存法**归一化，然后才写进配置。
+        """把「程序自己算出来的路径」按配置该有的存法归一化（规则见 config_paths.store_relative）。
 
-        * 落在**数据根里**的 → 存**相对路径**：数据根改名/搬家后天然跟随，不会变成指向
-          旧目录的死路径（2026-10-02 群反馈：「我把主路径改了文件名，然后他没识别出来」）；
+        * 落在**数据根里**的 → 存**相对路径**：数据根改名/搬家后天然跟随；
         * 落在数据根外的（你自己那份 XXMI、游戏目录、外部 Mod 库…）→ **原样保留**绝对路径。
 
-        凡是"把程序算出来的路径写进配置"的地方都该过这一道，别再直接写 `str(path)`。
+        凡是「把程序算出来的路径写进配置」的地方都该过这一道，别再直接写 `str(path)`。
         """
-        text = str(value or "").strip()
-        if not text:
-            return ""
-        try:
-            path = Path(text).expanduser()
-            if path.is_absolute():
-                return path.resolve().relative_to(Path(self.base_dir).resolve()).as_posix()
-        except (OSError, ValueError):
-            return text
-        return text
+        return _store_relative(self.base_dir, value)
 
     def normalize_blank_paths(self) -> list[str]:
-        """把「留空 = 自动」的路径字段补回默认值，返回被回填的字段名。
-
-        设置页里这些框**可以自己填、也可以留空**（用户 2026-10-02：「全部放开吧」）。
-        但"留空"不能真的存成空串：`resolve_path("")` 会解析成**数据根本身**
-        （`dlss5_dir` 一空，`dlss5_path` 就变成数据根，DLSS5 直接失效）。所以每次
-        加载/保存都按 dataclass 的默认值回填：
-          * `library_dir` / `runtime_dir` / `dlss5_dir` / `staging_mods_dir` 这类**有默认值**
-            的 → 填回默认（`library` / `runtime` / `runtime/dlss5` …）；
-          * `xxmi_launcher` / `reshade_dll` / `secondary_motion_dir` / `poser_dir` 默认就是空
-            → 保持空，由 `autofill()` 或各组件自己的探测去补（真正的"自动"）。
-        """
-        defaults: dict[str, str] = {}
-        for item in fields(self):
-            if item.name.startswith("_") or item.default is MISSING:
-                continue
-            if isinstance(item.default, str):
-                defaults[item.name] = item.default
-        filled: list[str] = []
-        for name in _DATA_ROOT_RELATIVE_FIELDS:
-            if str(getattr(self, name, "") or "").strip():
-                continue
-            default = defaults.get(name, "")
-            if default:
-                setattr(self, name, default)
-                filled.append(name)
-        return filled
+        """把「留空 = 自动」的路径字段补回默认值（规则见 usecases/config/autofill.py）。"""
+        return _autofill.normalize_blank_paths(self)
 
     def ensure_dirs(self) -> None:
-        """建出本程序要用的目录。
-
-        ⚠️ **绝不在"数据根之外 + 当前不存在 + 长得像数据根布局"的位置建目录**：配置里
-        残留的旧数据根绝对路径，会让这里把**一整条空目录树重建回旧位置** —— 用户看到
-        的是「我没动它，它又给我新建了一个空白文件夹」（2026-10-02 群反馈，本地已复现：
-        `staging_mods_dir` 指向旧根时会重建 `<旧根>\\runtime\\builtin\\XXMI\\EFMI\\Mods`）。
-        数据根内的目录、以及用户真指定的**已存在**的外部目录，行为完全不变。
-        """
-        root = self.base_dir
-        for path in (self.library_path, self.runtime_path, self.builtin_runtime_path, self.staging_mods_path, self.reshade_runtime_path):
-            if not _within(root, path) and not path.is_dir() and _data_root_tail(path):
-                continue
-            path.mkdir(parents=True, exist_ok=True)
+        """建出本程序要用的目录，但绝不在数据根之外的历史残留位置凭空建（见 usecases/config/paths.py）。"""
+        _uc_paths.ensure_dirs(_ports(), self)
 
     def validate(self) -> list[str]:
-        problems: list[str] = []
-        if self.xxmi_launcher and (self.xxmi_launcher_path is None or not self.xxmi_launcher_path.is_file()):
-            problems.append(f"XXMI Launcher not found: {self.xxmi_launcher}")
-        if self.game_exe and (self.game_exe_path is None or not self.game_exe_path.is_file()):
-            problems.append(f"Game executable not found: {self.game_exe}")
-        if self.migoto_loader and (self.migoto_loader_path is None or not self.migoto_loader_path.is_file()):
-            problems.append(f"3DMigoto loader not found: {self.migoto_loader}")
-        if self.official_launcher and (self.official_launcher_path is None or not self.official_launcher_path.is_file()):
-            problems.append(f"Official launcher not found: {self.official_launcher}")
-        # ★★ 2026-11-28（Lite 版实测：`launch failed: ReShade DLL not found: runtime/dlss5/d3d12.dll`）：
-        #   **Lite 版根本不含 ReShade**（`edition.is_lite()` ⇒ 一个底座都不注入），
-        #   可配置里 `reshade_dll` 往往还留着默认值 ⇒ 这条校验必然失败、直接把启动拦掉。
-        #   这不是"文件缺了要补"，是"这一版不要它" ⇒ 跳过。
-        if (not edition.is_lite() and self.reshade_dll
-                and (self.reshade_dll_path is None or not self.reshade_dll_path.is_file())):
-            problems.append(f"ReShade DLL not found: {self.reshade_dll}")
-        # **绝不允许 staging 与 Mod 库重叠**（用户 2026-10-01 硬规则：「任何情况都不要动
-        # 用户的 mod 库」）。清理 staging 是无条件 rmtree，一旦两者相同/互相嵌套，
-        # 就是把用户的 Mod 全删掉 —— 一条外部反馈正是这么丢的库。
-        from . import fsutil      # 局部导入，避免 config ↔ fsutil 的模块级循环引用
-
-        conflict = fsutil.library_conflict(self.library_path, self.staging_mods_path)
-        if conflict:
-            problems.append(
-                f"Staging Mods 目录与 Mod 库重叠：{conflict}；"
-                f"请把 staging 改到 Mod 库之外（默认的内置 XXMI 目录是安全的）"
-            )
-        return problems
-
-
-def auto_detect_secondary_motion() -> str:
-    """找 SecondaryMotion 工具目录（含 Manager exe 的那层）。
-
-    优先用工作区内嵌的那份（runtime\\secondary_motion），再扫外部安装目录。
-    """
-    builtin = DEFAULT_DATA_ROOT / "secondary_motion"
-    for candidate in (
-        builtin / "SecondaryMotion" / "SecondaryMotion.Manager.exe",
-        builtin / "SecondaryMotion.Manager.exe",
-    ):
-        if candidate.is_file():
-            return str(builtin)
-
-    candidates: list[Path] = []
-    for root in [Path(d) for d in available_drives()]:
-        if not root.is_dir():
-            continue
-        try:
-            children = list(root.iterdir())
-        except OSError:
-            continue
-        for child in children:
-            if not child.is_dir():
-                continue
-            low = child.name.lower()
-            if "shakingbreast" in low or low.startswith("secondarymotion") or "secondary-motion" in low:
-                for candidate in (
-                    child / "SecondaryMotion" / "SecondaryMotion.Manager.exe",
-                    child / "SecondaryMotion.Manager.exe",
-                ):
-                    if candidate.is_file():
-                        candidates.append(child)
-                        break
-        if candidates:
-            break
-    return str(candidates[0]) if candidates else ""
-
-
-def available_drives() -> list[str]:
-    """动态列出当前可用盘符（不写死 C:/D:/E:）。"""
-    import string
-
-    drives: list[str] = []
-    for letter in string.ascii_uppercase:
-        root = Path(f"{letter}:/")
-        try:
-            if root.is_dir():
-                drives.append(f"{letter}:/")
-        except OSError:
-            continue
-    return drives
-
-
-# 探测结果缓存：这些函数会被 get_state 每次调用，全盘扫描一次要 5 秒以上，
-# 不缓存会把界面拖死（表现为 Mod 列表迟迟渲染不出来）。需要重新探测时传 refresh=True。
-_DETECT_CACHE: dict[str, str] = {}
-
-
-def cached_detect(key: str) -> str:
-    """**只读**探测缓存，绝不触发全盘扫描。
-
-    界面刷新（`get_state()`）原先会同步跑 `auto_detect_xxmi/migoto_loader/
-    official_launcher`，首次全盘扫一遍能把加载页卡住十几秒。现在改成读这里：
-    值由后台预热线程填（`AppConfig.autofill(deep=True)` 会走同一套探测），
-    还没填好就先返回空串，前端稍后再刷新一次即可（2026-10-01 改）。
-    """
-    return _DETECT_CACHE.get(key, "")
-
-
-def auto_detect_game_dir(refresh: bool = False) -> str:
-    """自动搜索《终末地》本体目录（即含 Endfield.exe 的那层）。
-
-    依次尝试：常见启动器布局（Hypergryph Launcher / GRYPHLINK）→ 各盘符浅层
-    扫描 `\\games\\Endfield Game`。搜不到返回空串，由调用方提示用户手填。
-    """
-    if not refresh and "game_dir" in _DETECT_CACHE:
-        return _DETECT_CACHE["game_dir"]
-    result = _scan_game_dir()
-    # **不要缓存空结果**：搜索失败常常是一时的（程序刚启动、某个盘暂时不可访问等），
-    # 一旦把空串固化下来，之后所有调用都会拿到空 —— 表现为「游戏目录未定位」，并连带
-    # sbm 检查报「注入不完整」（2026-09-29 定位到的两个现象是同一个根因）。
-    if result:
-        _DETECT_CACHE["game_dir"] = result
-    return result
-
-
-def _scan_game_dir() -> str:
-    layouts = (
-        "games/Endfield Game",
-        "games/EndField Game",
-        "Endfield Game",
-        "EndField Game",
-    )
-    # ① 常见启动器目录
-    for drive in available_drives():
-        for parent in ("Hypergryph Launcher", "GRYPHLINK", "Program Files/GRYPHLINK", "Games/Hypergryph Launcher"):
-            base = Path(drive) / parent
-            if not base.is_dir():
-                continue
-            for layout in layouts:
-                candidate = base / layout
-                if (candidate / "Endfield.exe").is_file():
-                    return str(candidate)
-    # ② 盘符下一层扫描（覆盖自定义安装位置）
-    for drive in available_drives():
-        base = Path(drive)
-        try:
-            children = list(base.iterdir())
-        except OSError:
-            continue
-        for child in children:
-            if not child.is_dir():
-                continue
-            for layout in layouts:
-                candidate = child / layout
-                try:
-                    if (candidate / "Endfield.exe").is_file():
-                        return str(candidate)
-                except OSError:
-                    continue
-    return ""
-
-
-def auto_detect_xxmi(refresh: bool = False) -> str:
-    """找 XXMI Launcher：**优先用工作区内嵌的那份**，再退到外部安装。
-
-    带缓存（与 migoto / launcher 的探测保持一致）：它会浅扫所有盘符，
-    界面刷新时同步调用能把加载页卡住十几秒（2026-10-01 改）。
-    """
-    if not refresh and "xxmi" in _DETECT_CACHE:
-        return _DETECT_CACHE["xxmi"]
-    result = _scan_xxmi()
-    if result:
-        _DETECT_CACHE["xxmi"] = result
-    return result
-
-
-def _scan_xxmi() -> str:
-    builtin = DEFAULT_DATA_ROOT / "builtin" / "XXMI"
-    for candidate in (
-        builtin / "Resources" / "Bin" / "XXMI Launcher.exe",
-        builtin / "XXMI Launcher.exe",
-    ):
-        if candidate.is_file():
-            return str(candidate)
-    appdata = Path(os.environ.get("APPDATA", ""))
-    localappdata = Path(os.environ.get("LOCALAPPDATA", ""))
-    home = Path.home()
-    roots = [
-        appdata / "XXMI Launcher",
-        localappdata / "XXMI Launcher",
-        localappdata / "Programs" / "XXMI Launcher",
-        home / "XXMI Launcher",
-        Path("C:/XXMI Launcher"),
-        Path("D:/XXMI Launcher"),
-        Path("C:/Program Files/XXMI Launcher"),
-        Path("D:/Program Files/XXMI Launcher"),
-    ]
-    for root in roots:
-        for candidate in (
-            root / "Resources" / "Bin" / "XXMI Launcher.exe",
-            root / "XXMI Launcher.exe",
-        ):
-            if candidate.is_file():
-                return str(candidate)
-    # Shallow scan of common drive roots for folders whose name contains xxmi.
-    for drive in available_drives():
-        base = Path(drive)
-        if not base.is_dir():
-            continue
-        try:
-            children = list(base.iterdir())
-        except OSError:
-            continue
-        for child in children:
-            if "xxmi" not in child.name.lower() or not child.is_dir():
-                continue
-            for candidate in (
-                child / "Resources" / "Bin" / "XXMI Launcher.exe",
-                child / "XXMI Launcher.exe",
-            ):
-                if candidate.is_file():
-                    return str(candidate)
-    found = shutil.which("XXMI Launcher.exe")
-    return found or ""
-
-
-def auto_detect_migoto_loader(refresh: bool = False) -> str:
-    if not refresh and "migoto" in _DETECT_CACHE:
-        return _DETECT_CACHE["migoto"]
-    result = _scan_migoto_loader()
-    # ⚠️ **空结果不进缓存**（2026-10-04 修，与 game_dir / xxmi 对齐）：
-    # 探测失败常常是**一时**的（刚启动时盘还没就绪、被杀软拖慢、UAC 未提权），
-    # 一旦把空串固化进进程内缓存，之后所有调用都拿空 —— 一键启动时就会"定位不到
-    # 3DMigoto loader"。同一个问题另两处早已按这个写法处理（见 auto_detect_game_dir），
-    # 这里与 launcher 是漏改的同一处。
-    if result:
-        _DETECT_CACHE["migoto"] = result
-    return result
-
-
-def _scan_migoto_loader() -> str:
-    """Find a working 3DMigoto loader directory (loader.exe + d3d11.dll + d3dx.ini)."""
-    # 打包后 `__file__` 指向 PyInstaller 的临时解包目录，这里必须用 PROJECT_ROOT
-    # （= exe 所在目录），否则永远找不到内嵌的 runtime/migoto ——
-    # 与 _detect_project_root() 的约定保持一致（2026-10-01 修）。
-    root = PROJECT_ROOT
-    candidates: list[Path] = []
-    for internal in (root / "runtime" / "migoto" / "loader.exe", root / "runtime" / "builtin" / "XXMI" / "EFMI" / "loader.exe"):
-        if internal.is_file():
-            candidates.append(internal)
-    roots = [Path(d) for d in available_drives()]
-    for root in roots:
-        if not root.is_dir():
-            continue
-        base_depth = len(root.parts)
-        try:
-            for dirpath, dirnames, filenames in os.walk(root):
-                depth = len(Path(dirpath).parts) - base_depth
-                if depth > 4:
-                    dirnames[:] = []
-                    continue
-                if "loader.exe" not in {name.lower() for name in filenames}:
-                    continue
-                directory = Path(dirpath)
-                if (directory / "d3d11.dll").is_file() and (directory / "d3dx.ini").is_file():
-                    candidates.append(directory / "loader.exe")
-                    break
-        except OSError:
-            continue
-        if candidates:
-            break
-    return str(candidates[0]) if candidates else ""
-
-
-def auto_detect_official_launcher(refresh: bool = False) -> str:
-    if not refresh and "launcher" in _DETECT_CACHE:
-        return _DETECT_CACHE["launcher"]
-    result = _scan_official_launcher()
-    # ⚠️ **空结果不进缓存**（2026-10-04 修，理由同 auto_detect_migoto_loader）
-    if result:
-        _DETECT_CACHE["launcher"] = result
-    return result
-
-
-def _scan_official_launcher() -> str:
-    """Find the Hypergryph official launcher near the game directory."""
-    candidates: list[Path] = []
-    # 先由自动搜到的游戏目录反推启动器（游戏目录通常是 <root>\games\Endfield Game）
-    game = auto_detect_game_dir()
-    if game:
-        for parent in list(Path(game).parents)[:3]:
-            for name in ("Launcher.exe", "1.6.0/Launcher.exe"):
-                candidate = parent / name
-                if candidate.is_file():
-                    candidates.append(candidate)
-    if candidates:
-        return str(candidates[0])
-    for drive in available_drives():
-        base = Path(drive)
-        if not base.is_dir():
-            continue
-        try:
-            for child in base.iterdir():
-                if "hypergryph" not in child.name.lower() or not child.is_dir():
-                    continue
-                for candidate in (child / "Launcher.exe", child / "1.6.0" / "Launcher.exe"):
-                    if candidate.is_file():
-                        return str(candidate)
-        except OSError:
-            continue
-    return ""
+        """返回拦住启动的问题清单（四条路径 + staging 与库重叠，见 usecases/config/validate.py）。"""
+        return _validate.validate(_ports(), self)

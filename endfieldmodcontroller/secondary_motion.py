@@ -22,11 +22,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import AppConfig
+# 纯布局原语（随包载荷在哪、部署源候选、挑第一个存在的）—— 与配置侧**共用同一份**，
+# 这样 `config` 不必再在函数内 `from . import secondary_motion`（那是为压环而藏的环）。
+from .sbm_sources import PLUGIN_NAME, assets_root, pick, source_candidates
 
 PROXY_NAMES = ("d3dcompiler_47.dll", "vulkan-1.dll")
 # 正版系统 DLL 都是几 MB，proxy 只有十几~几十 KB
 PROXY_MAX_SIZE = 200_000
-PLUGIN_NAME = "sbm.dll"
 # 插件被"开关"停用时的后缀（Poser 用它把 poser.dll 改名，而不是删除）
 DISABLED_SUFFIXES = (".endfieldmodcontroller.disabled", ".mc_disabled")
 
@@ -282,49 +284,28 @@ def _pack_version(tool_dir: Path | None) -> str:
 def _assets_root(config: AppConfig | None = None) -> Path:
     """随包分发的资产根目录（`<数据根>/assets`）。
 
-    ⚠️ **不能用 `Path(__file__).resolve().parents[1]`** —— 打包成单文件 exe 之后
-    `__file__` 指向 PyInstaller 的临时解压目录（`sys._MEIPASS`），而 `assets` 既没打进
-    exe、也不在那个临时目录里，于是 **exe 版永远报「找不到 sbm 注入源」**，表现为
-    「自动安装不会装 sbm」（用户 2026-09-29 实测反馈）。源码运行时路径恰好是对的，
-    所以这个 bug 一直没暴露。
-
-    `assets` 和 `config.json` / `runtime` / `library` 一样位于**数据根**（exe 所在目录），
-    所以优先用 `config.base_dir`，找不到才回退到源码布局。
+    实现在 `sbm_sources.assets_root`（exe 版为何不能用 `__file__`、为什么"目录还不存在
+    也要返回它"这些机理都写在那里）；本函数只做 config → 数据根的拆解，并保留
+    "拿不到数据根就回退源码布局"这条旧行为。
     """
-    if config is not None:
-        base = getattr(config, "base_dir", None)
-        if base is not None:
-            # ⚠️ **即使 `assets` 还不存在也要返回它**（2026-10-01 修）：早先这里加了
-            # `is_dir()` 判断，于是在"数据根还没有 assets"（恰恰是最需要靠下载补上、
-            # 也最需要往里写数据的那一刻）会退回 `_MEIPASS\assets` —— 调用方（如
-            # `sbm_data_sync`）就会把数据写进 PyInstaller 的**临时解压目录**，退出即丢。
-            # 真实诊断包日志实测：写到 `…\Temp\_MEI00004bdc2\assets\secondary_motion\data`。
-            return Path(base) / "assets"
-    return Path(__file__).resolve().parents[1] / "assets"
+    base = getattr(config, "base_dir", None) if config is not None else None
+    root = assets_root(base)
+    return root if root is not None else Path(__file__).resolve().parents[1] / "assets"
 
 
 def _source_candidates(config: AppConfig) -> list[Path]:
     """sbm 部署源的候选列表（按优先级）：**随包 assets 优先**，其次乳摇工具目录。
 
-    为什么改成"逐文件挑选"（2026-09-29 端到端实测）：一开始写的是"选一个源"，
-    结果测试环境里**工具目录存在但内容不全**（只有插件本体、没有 data/presets）→
-    整个源被判成工具目录、assets 反而没被用上 → `characters.default.json` 补不进去。
-    所以改为：每个文件各自在候选列表里找**第一个存在的**，两个源互补。
+    ⚠️ 这里必须继续经过**本模块**的 `_assets_root`：它是既有的打桩点（测试按
+    `secondary_motion._assets_root` 打桩才不会去读仓库里真实那份 sbm.dll）。过滤与挑选
+    的实现在 `sbm_sources.source_candidates`。
     """
-    candidates: list[Path] = [_assets_root(config) / "secondary_motion"]
-    tool = _tool_dir(config)
-    if tool is not None:
-        candidates.append(tool)
-    return [candidate for candidate in candidates if candidate.is_dir()]
+    return source_candidates(_assets_root(config) / "secondary_motion", _tool_dir(config))
 
 
 def _pick(candidates: list[Path], *relative: str) -> Path | None:
-    """在候选源里找第一个存在的文件，例如 `_pick(cands, "plugin", "sbm.dll")`。"""
-    for base in candidates:
-        path = base.joinpath(*relative)
-        if path.is_file():
-            return path
-    return None
+    """在候选源里找第一个存在的文件（实现见 `sbm_sources.pick`）。"""
+    return pick(candidates, *relative)
 
 
 def _same_file(left: Path, right: Path) -> bool:
