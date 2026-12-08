@@ -17,6 +17,7 @@ from __future__ import annotations
 from typing import Any
 
 from endfieldmodcontroller import modstore
+from endfieldmodcontroller.store import http as store_http
 
 
 def _fake_detail(**extra: Any) -> dict:
@@ -41,7 +42,7 @@ def test_detail_has_files_when_profile_page_omits_flag(monkeypatch) -> None:
     """详情不返回 _bHasFiles 时，必须按 _aFiles 重新判 —— 否则下载键永远是灰的。"""
     payload = _fake_detail()
     payload.pop("_bHasFiles", None)
-    monkeypatch.setattr(modstore, "_get", lambda url, **kw: payload)
+    monkeypatch.setattr(store_http, "_get", lambda url, **kw: payload)
     out = modstore.detail(7)
     assert out["files"], "详情应当解析出可下载文件"
     assert out["has_files"] is True, "有 _aFiles 就必须认为 has_files=True"
@@ -50,12 +51,12 @@ def test_detail_has_files_when_profile_page_omits_flag(monkeypatch) -> None:
 def test_detail_has_files_false_when_no_files(monkeypatch) -> None:
     payload = _fake_detail()
     payload["_aFiles"] = []
-    monkeypatch.setattr(modstore, "_get", lambda url, **kw: payload)
+    monkeypatch.setattr(store_http, "_get", lambda url, **kw: payload)
     assert modstore.detail(7)["has_files"] is False
 
 
 def test_detail_preview_never_uses_the_100px_tier(monkeypatch) -> None:
-    monkeypatch.setattr(modstore, "_get", lambda url, **kw: _fake_detail())
+    monkeypatch.setattr(store_http, "_get", lambda url, **kw: _fake_detail())
     images = modstore.detail(7)["images"]
     assert images[0]["preview"].endswith("530-90_a.jpg"), "有 530 就该用 530"
     # 只有 100px + 原图时：preview 用原图（清晰），thumb 才落到 100px（列表卡片够用）

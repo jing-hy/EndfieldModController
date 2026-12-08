@@ -19,6 +19,11 @@ from types import SimpleNamespace
 from unittest import mock
 
 from endfieldmodcontroller import modstore
+from endfieldmodcontroller.store import http as store_http
+from endfieldmodcontroller.usecases.store import catalog as uc_catalog
+from endfieldmodcontroller.usecases.store import categories as uc_categories
+from endfieldmodcontroller.usecases.store import index as uc_index
+from endfieldmodcontroller.usecases.store import names as uc_names
 
 
 def _body(payload) -> bytes:
@@ -80,7 +85,8 @@ def _install(monkeypatch, routes=None, *, default=None) -> _FakeFetch:
     fake = _FakeFetch(routes, default=default)
     monkeypatch.setattr(fastnet, "fetch", fake)
     # 免掉请求间隔（真实运行时是 200ms/次，测试里没必要等）
-    monkeypatch.setattr(modstore, "_throttle", lambda: None)
+    # 打桩点跟着代码搬到接口层（节流住在 store/http.py，门面只是注入端口的门面）
+    monkeypatch.setattr(store_http, "_throttle", lambda: None)
     return fake
 
 
@@ -328,7 +334,7 @@ def test_categories_fall_back_to_cache_when_unreachable(tmp_path):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(cached, ensure_ascii=False), encoding="utf-8")
 
-    with mock.patch.object(modstore, "categories", side_effect=modstore.StoreUnreachable("断网")):
+    with mock.patch.object(uc_categories, "categories", side_effect=modstore.StoreUnreachable("断网")):
         data = modstore.load_categories(config, force=True)
     assert data["roots"][0]["name"] == "Skins"
 
@@ -345,7 +351,7 @@ def test_categories_cache_with_an_old_schema_is_not_used(tmp_path):
     path.write_text(json.dumps({"roots": [{"id": 1, "name": "Skins", "count": 1}],
                                 "characters": [], "fetched_at": time.time()},
                                ensure_ascii=False), encoding="utf-8")
-    with mock.patch.object(modstore, "categories", side_effect=modstore.StoreUnreachable("断网")):
+    with mock.patch.object(uc_categories, "categories", side_effect=modstore.StoreUnreachable("断网")):
         try:
             modstore.load_categories(config, force=True)
         except modstore.StoreUnreachable:
@@ -356,7 +362,7 @@ def test_categories_cache_with_an_old_schema_is_not_used(tmp_path):
 def test_categories_raise_when_there_is_no_cache_and_no_network(tmp_path):
     """连缓存都没有时**如实抛错**（接口层据此给"检查 VPN"的提示），不要假装成功。"""
     config = SimpleNamespace(runtime_path=tmp_path)
-    with mock.patch.object(modstore, "categories", side_effect=modstore.StoreUnreachable("断网")):
+    with mock.patch.object(uc_categories, "categories", side_effect=modstore.StoreUnreachable("断网")):
         try:
             modstore.load_categories(config, force=True)
         except modstore.StoreUnreachable:
@@ -371,15 +377,15 @@ def test_build_index_does_not_fail_fast_on_a_bad_page(monkeypatch):
     ⚠️ 2026-11-07 起每页会先**重试**（`INDEX_PAGE_ATTEMPTS`）；这里让第 2 页**一直**失败，
     才测得到"记下来继续下一页"这条。顺带钉住 `complete=False`（返回码要能说明残缺）。
     """
-    def flaky(page, per_page=modstore.PAGE_MAX, **kwargs):
+    def flaky(ports, page, per_page=modstore.PAGE_MAX, **kwargs):
         if page == 2:
             raise modstore.StoreUnreachable("这一页超时")
         rows = [_record(_idRow=1000 + page)]
         return {"items": [modstore.normalize(r) for r in rows], "total": 3,
                 "page": page, "per_page": per_page, "source": "index"}
 
-    monkeypatch.setattr(modstore, "list_mods", flaky)
-    monkeypatch.setattr(modstore.time, "sleep", lambda *_: None)   # 重试退避别真等
+    monkeypatch.setattr(uc_catalog, "list_mods", flaky)
+    monkeypatch.setattr(time, "sleep", lambda *_: None)   # 重试退避别真等
     result = modstore.build_index(pages=3)
     assert result["failed_pages"] == [2]
     assert len(result["items"]) == 2          # 第 1、3 页的条目照样留下
@@ -396,7 +402,7 @@ def test_index_cache_is_used_when_refresh_fails(tmp_path):
     path.write_text(json.dumps({"schema": modstore.STORE_SCHEMA,
                                 "items": [{"id": 1, "name": "旧数据"}],
                                 "fetched_at": 0.0}, ensure_ascii=False), encoding="utf-8")
-    with mock.patch.object(modstore, "build_index",
+    with mock.patch.object(uc_index, "build_index",
                            side_effect=modstore.StoreUnreachable("断网")):
         data = modstore.ensure_index(config, force=True)
     assert data["items"][0]["name"] == "旧数据"
@@ -434,8 +440,8 @@ def test_chinese_character_does_not_double_the_gender():
     两处叠出来的：① `core` 的别名表里裸 `endministrator` 男女各一条（建表时
     `setdefault` 取到了男的那条）；② 这里对括号后缀无条件再拼一次性别。
     """
-    saved = modstore._CHARACTER_CACHE
-    modstore._CHARACTER_CACHE = None
+    saved = uc_names._CHARACTER_CACHE
+    uc_names._CHARACTER_CACHE = None
     try:
         assert modstore.chinese_character("Endministrator (F)") == "女管理员"
         assert modstore.chinese_character("Endministrator (M)") == "男管理员"
@@ -444,4 +450,4 @@ def test_chinese_character_does_not_double_the_gender():
         # 认不出来的保持原样，不猜
         assert modstore.chinese_character("Somebody (F)") == "Somebody (F)"
     finally:
-        modstore._CHARACTER_CACHE = saved
+        uc_names._CHARACTER_CACHE = saved

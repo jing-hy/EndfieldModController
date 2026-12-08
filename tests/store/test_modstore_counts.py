@@ -27,6 +27,8 @@ from unittest import mock
 from endfieldmodcontroller import alerts, character_sync, filewatch, sbm_data_sync, selfupdate
 from endfieldmodcontroller import api as api_mod
 from endfieldmodcontroller import moddl, modstore
+from endfieldmodcontroller.usecases.store import catalog as uc_catalog
+from endfieldmodcontroller.usecases.store import index as uc_index
 # 预热线程的全局桩在 tests/conftest.py（对所有测试生效，避免后台线程跨用例污染）
 
 
@@ -153,7 +155,7 @@ def test_build_index_retries_a_transient_page_failure(monkeypatch):
     """线路抖一下（单页失败一次）⇒ 重试后拿全，不算残缺、不丢条目。"""
     state = {"page2": 0}
 
-    def flaky(page, per_page=modstore.PAGE_MAX, **kwargs):
+    def flaky(ports, page, per_page=modstore.PAGE_MAX, **kwargs):
         if page == 2:
             state["page2"] += 1
             if state["page2"] == 1:
@@ -161,8 +163,8 @@ def test_build_index_retries_a_transient_page_failure(monkeypatch):
         return {"items": [{"id": page}], "total": 3, "page": page,
                 "per_page": per_page, "source": "index"}
 
-    monkeypatch.setattr(modstore, "list_mods", flaky)
-    monkeypatch.setattr(modstore.time, "sleep", lambda *_: None)
+    monkeypatch.setattr(uc_catalog, "list_mods", flaky)
+    monkeypatch.setattr(time, "sleep", lambda *_: None)
     result = modstore.build_index()
     assert result["failed_pages"] == []
     assert result["complete"] is True
@@ -173,7 +175,7 @@ def test_incomplete_refresh_keeps_items_that_were_already_cached(tmp_path):
     """⭐ 核心回归：刷新只拿到一部分时，用旧缓存把缺的条目**补回来**（不许让 Mod 消失）。"""
     config = SimpleNamespace(runtime_path=tmp_path)
     _write_index(config, [{"id": 1, "name": "old-1"}, {"id": 2, "name": "old-2"}], total=5)
-    with mock.patch.object(modstore, "build_index",
+    with mock.patch.object(uc_index, "build_index",
                            return_value=_payload([{"id": 3, "name": "new-3"}],
                                                  total=5, failed_pages=[2])):
         data = modstore.ensure_index(config, force=True)
@@ -188,7 +190,7 @@ def test_complete_refresh_drops_items_removed_from_the_site(tmp_path):
     """完整刷新时**不合并**：站点上真下架的条目该跟着消失（否则会越攒越多）。"""
     config = SimpleNamespace(runtime_path=tmp_path)
     _write_index(config, [{"id": 1}, {"id": 2}], total=2)
-    with mock.patch.object(modstore, "build_index",
+    with mock.patch.object(uc_index, "build_index",
                            return_value=_payload([{"id": 2}, {"id": 3}], total=2, complete=True)):
         data = modstore.ensure_index(config, force=True)
     assert sorted(int(item["id"]) for item in data["items"]) == [2, 3]
@@ -202,14 +204,14 @@ def test_incomplete_index_is_retried_before_the_normal_ttl(tmp_path):
     stale_at = time.time() - (modstore.INDEX_INCOMPLETE_RETRY_SECONDS + 60)
     calls = {"n": 0}
 
-    def fake_build(**kwargs):
+    def fake_build(ports=None, **kwargs):
         calls["n"] += 1
         return _payload([{"id": 1}], total=1, complete=True)
 
     def write(complete):
         _write_index(config, [{"id": 1}], total=1, complete=complete, fetched_at=stale_at)
 
-    with mock.patch.object(modstore, "build_index", fake_build):
+    with mock.patch.object(uc_index, "build_index", fake_build):
         write(complete=False)
         modstore.ensure_index(config)          # 残缺 + 11 分钟前 ⇒ 重建
         assert calls["n"] == 1
@@ -241,13 +243,13 @@ def test_head_refresh_merges_only_the_top_pages(tmp_path, monkeypatch):
     _write_index(config, [{"id": 1, "name": "old-1"}, {"id": 2, "name": "old-2"},
                           {"id": 3, "name": "old-3"}], total=3, fetched_at=111.0)
 
-    def fake_list(page, per_page=modstore.PAGE_MAX, **kwargs):
+    def fake_list(ports, page, per_page=modstore.PAGE_MAX, **kwargs):
         rows = {1: [{"id": 2, "name": "updated-2"}, {"id": 4, "name": "new-4"}],
                 2: [{"id": 5, "name": "new-5"}]}[page]
         return {"items": rows, "total": 5, "page": page,
                 "per_page": per_page, "source": "index"}
 
-    monkeypatch.setattr(modstore, "list_mods", fake_list)
+    monkeypatch.setattr(uc_catalog, "list_mods", fake_list)
     result = modstore.head_refresh(config, pages=2)
     assert result["ok"] is True and result["added"] == 2
 
@@ -294,11 +296,11 @@ def test_api_head_refresh_returns_counts(tmp_path, monkeypatch):
     inst = _api(tmp_path)
     _write_index(inst.config, [_item(1, "Skins", "Chen Qianyu")])
 
-    def fake_list(page, per_page=modstore.PAGE_MAX, **kwargs):
+    def fake_list(ports, page, per_page=modstore.PAGE_MAX, **kwargs):
         return {"items": [_item(2, "Skins", "Chen Qianyu", nsfw=True)], "total": 2,
                 "page": page, "per_page": per_page, "source": "index"}
 
-    monkeypatch.setattr(modstore, "list_mods", fake_list)
+    monkeypatch.setattr(uc_catalog, "list_mods", fake_list)
     monkeypatch.setattr(api_mod.launcher, "_append_log", lambda cfg, line: None)
     result = inst.mod_store_head_refresh("hide")
     assert result["ok"] is True and result["added"] == 1

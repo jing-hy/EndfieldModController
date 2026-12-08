@@ -29,6 +29,7 @@ from endfieldmodcontroller.usecases import ports as launch_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
 from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
 from endfieldmodcontroller.usecases.reshade import ports as reshade_ports
+from endfieldmodcontroller.usecases.store import ports as store_ports
 
 
 def _default_for(annotation: Any) -> Any:
@@ -148,4 +149,14 @@ def fake_reshade_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> A
     return _make_ports(reshade_ports.Ports, "Reshade", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_crash_ports", "fake_dlss5_ports", "fake_launch_ports", "fake_reshade_ports"]
+def fake_store_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """Mod 商城的一整组假端口（5 个端口，见 `usecases/store/ports.py`）。
+
+    用法：`fake_store_ports(http={"get": lambda path, params, **kw: {"_aRecords": []}})`
+    —— "翻页重试 / 残缺合并 / 分类缓存回退"这些判断可以直接测，不必真联网或真落盘。
+    """
+    return _make_ports(store_ports.Ports, "Store", _Recorder(), **overrides_by_group)
+
+
+__all__ = ["fake_crash_ports", "fake_dlss5_ports", "fake_launch_ports", "fake_reshade_ports",
+           "fake_store_ports"]
