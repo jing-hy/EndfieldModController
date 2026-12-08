@@ -69,7 +69,7 @@ deps:
     to: modecontroller.backend.selfcheck.dlss5
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.clean-restore
+    to: modecontroller.backend.game.clean.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.config.model

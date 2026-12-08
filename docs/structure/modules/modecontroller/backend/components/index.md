@@ -11,9 +11,9 @@ description:
   en: >
       Getting and keeping the runtime's third-party pieces: read the editable dependencies.json manifest, download (with retry and line switching), verify sha256, extract zip/7z/rar via 7-Zip or Windows bsdtar, install into _deps, and keep the built-in XXMI / Libraries / EFMI / Poser / DLSS5-feeder components in place.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.223Z"
-fingerprint: a50333d9d987eaa35d4db5d326fc5a35b97a7e2fe28d37d2b0515c9756dfce7f
+revision: de29b0d247ea505bdfd2941186b02136b763491b
+updated_at: "2026-12-08T17:35:42.155Z"
+fingerprint: 7d3069a09613eb1aa2ac677fc4b47bfae329a55924ccdc6a22a62bc3f00ee2d5
 source:
   - path: "endfieldmodcontroller/dependencies.py"
     line: 1
@@ -27,9 +27,6 @@ source:
 deps:
   - kind: call
     to: modecontroller.backend.config.model
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.config.data-root
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
     to: modecontroller.backend.config.detect
@@ -47,7 +44,7 @@ deps:
     to: modecontroller.backend.components.download
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-ensure
+    to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.selfcheck.dlss5
@@ -56,7 +53,7 @@ deps:
     to: modecontroller.backend.components.install
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-baseline
+    to: modecontroller.backend.components.assets-runtime.usecases.baseline
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.download

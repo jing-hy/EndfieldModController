@@ -2,26 +2,17 @@
 uid: b1c0b002
 id: modecontroller.backend.config
 parent: modecontroller.backend
-tags: [config]
+tags: [config, paths]
 name: {zh: "配置与路径", en: "Config & Paths"}
 description:
   zh: >
-      配置模型与路径推导：AppConfig 数据类（库/运行/中转/游戏目录路径与几十个开关）、原子写与损坏配置隔离、老配置迁移，加上磁盘小工具（原子写、Mod 库重叠护栏）与全项目唯一的版本号/仓库常量。
+      配置这东西的三件事：模型（一份 AppConfig，字段与注释同处）、规则（加载/迁移/自愈/补齐/校验/路径判定）、动手（读写、探测、根路径）。2026-12-08 拆开后判断与 IO 都在子模块里，对外仍是同一个 config 门面。
       
   en: >
-      Configuration model and path derivation: the AppConfig dataclass (library/runtime/staging/game paths, dozens of switches), atomic save with corruption quarantine, old-config migration, plus disk helpers (atomic writes, library-overlap guard) and the single source of version/repo constants.
+      Three jobs of configuration: the model (one AppConfig, fields next to their comments), the rules (load / migrate / self-heal / fill / validate / path decisions), and the doing (read-write, detection, roots). Split on 2026-12-08; the public config facade is unchanged.
       
-revision: 543c677090f4b44ea71ce3f21c4fadf98b92af8d
-updated_at: "2026-12-07T14:36:21.436Z"
-fingerprint: 404a1c53c732c593aa93831a9eecc4dd2d46cc373257d4ebcca45264cdbff5e6
-source:
-  - path: "endfieldmodcontroller/config.py"
-    line: 1
-    end_line: 1619
-  - path: "endfieldmodcontroller/fsutil.py"
-    line: 1
-    end_line: 352
-  - path: "endfieldmodcontroller/version.py"
-    line: 1
-    end_line: 101
+revision: de29b0d247ea505bdfd2941186b02136b763491b
+updated_at: "2026-12-08T16:46:45.540Z"
+fingerprint: pending
+source: []
 ---

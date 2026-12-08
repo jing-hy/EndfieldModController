@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.store.usecases",
+  "updated_at": "2026-12-08T16:20:07.962Z",
+  "mode": "groups",
+  "max_columns": 2,
+  "reading": {
+    "zh": "先看左边三个纯判断（归一化、角色中文名、更新判定，都能单测），再看右边五条编排：三条列表端点的浏览与搜索、分类树、详情、索引的三级刷新、图片准备。它们全部经端口动手，不直接碰网络与磁盘。",
+    "en": "Read the three pure-rule nodes first (normalisation, character names, update verdict; all unit-testable), then the five flows: listings and search, category tree, detail, the three refresh modes and image preparation. All of them act through ports, never directly on network or disk."
+  },
+  "order": [
+    "modecontroller.backend.store.usecases.ports",
+    "modecontroller.backend.store.usecases.records",
+    "modecontroller.backend.store.usecases.names",
+    "modecontroller.backend.store.usecases.updates",
+    "modecontroller.backend.store.usecases.catalog",
+    "modecontroller.backend.store.usecases.categories",
+    "modecontroller.backend.store.usecases.detail",
+    "modecontroller.backend.store.usecases.index-refresh",
+    "modecontroller.backend.store.usecases.images"
+  ],
+  "groups": [
+    {
+      "id": "contract",
+      "title": {
+        "zh": "端口（用例层声明）",
+        "en": "Ports"
+      },
+      "children": [
+        "modecontroller.backend.store.usecases.ports"
+      ]
+    },
+    {
+      "id": "pure",
+      "title": {
+        "zh": "纯判断",
+        "en": "Pure rules"
+      },
+      "children": [
+        "modecontroller.backend.store.usecases.records",
+        "modecontroller.backend.store.usecases.names",
+        "modecontroller.backend.store.usecases.updates"
+      ]
+    },
+    {
+      "id": "flows",
+      "title": {
+        "zh": "编排：按端点与刷新逐条走",
+        "en": "Flows"
+      },
+      "children": [
+        "modecontroller.backend.store.usecases.catalog",
+        "modecontroller.backend.store.usecases.categories",
+        "modecontroller.backend.store.usecases.detail",
+        "modecontroller.backend.store.usecases.index-refresh",
+        "modecontroller.backend.store.usecases.images"
+      ]
+    }
+  ]
+}

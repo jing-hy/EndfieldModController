@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.game.clean.usecases",
+  "updated_at": "2026-12-08T16:39:43.313Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "按一次净化的真实调用顺序读：先 ports（要外部提供什么事实），再 models/paths（交接物与落点），rules 是所有判据（官方快照 → 可信基线 → 内容标记，优先级不许换），scan 只读地扫出清单，clean 按「先备份后移走」动手并把原版补回，backups 解释备份清单，restore 反向放回，prelaunch 决定这次要不要做。",
+    "en": "Read in the order one purge really happens: ports (what facts must come from outside), models/paths (the hand-off and where things go), rules (all judgements: official snapshot, then trusted baseline, then content markers — the order must not change), scan (read-only listing), clean (backup first, move second, put originals back), backups (manifest semantics), restore (the reverse trip), prelaunch (whether to do it at all this time)."
+  },
+  "order": [
+    "modecontroller.backend.game.clean.usecases.ports",
+    "modecontroller.backend.game.clean.usecases.models",
+    "modecontroller.backend.game.clean.usecases.paths",
+    "modecontroller.backend.game.clean.usecases.rules",
+    "modecontroller.backend.game.clean.usecases.scan",
+    "modecontroller.backend.game.clean.usecases.clean",
+    "modecontroller.backend.game.clean.usecases.backups",
+    "modecontroller.backend.game.clean.usecases.restore",
+    "modecontroller.backend.game.clean.usecases.prelaunch"
+  ],
+  "groups": [
+    {
+      "id": "shape",
+      "title": {
+        "zh": "形状与落点",
+        "en": "Shapes & Paths"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.usecases.ports",
+        "modecontroller.backend.game.clean.usecases.models",
+        "modecontroller.backend.game.clean.usecases.paths"
+      ]
+    },
+    {
+      "id": "judge",
+      "title": {
+        "zh": "判据",
+        "en": "Judgement"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.usecases.rules"
+      ]
+    },
+    {
+      "id": "act",
+      "title": {
+        "zh": "审计 → 净化 → 备份 → 还原",
+        "en": "Audit → Purge → Backup → Restore"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.usecases.scan",
+        "modecontroller.backend.game.clean.usecases.clean",
+        "modecontroller.backend.game.clean.usecases.backups",
+        "modecontroller.backend.game.clean.usecases.restore"
+      ]
+    },
+    {
+      "id": "when",
+      "title": {
+        "zh": "什么时候做",
+        "en": "When To Run"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.usecases.prelaunch"
+      ]
+    }
+  ]
+}

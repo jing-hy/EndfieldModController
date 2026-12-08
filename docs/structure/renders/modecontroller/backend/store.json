@@ -1,14 +1,72 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.store",
-  "updated_at": "2026-10-07T07:30:40.078Z",
-  "mode": "grid",
+  "updated_at": "2026-12-08T16:22:47.686Z",
+  "mode": "groups",
+  "max_columns": 2,
   "reading": {
-    "zh": "先看 catalog（数据层：香蕉网访问、各种缓存、图片缓存），再看 tasks（纯整形，下载页与侧栏徽标共用）。数据层不替用户下载文件。",
-    "en": "Catalog is the data layer (GameBanana access, caches, image cache); tasks is the pure shaping that both the downloads page and the sidebar badge read. The data layer never downloads files for the user by itself."
+    "zh": "先看左边：门面只装端口、适配器只转发。真正决定「拉哪几页、残缺怎么合并、图片什么时候算就绪」的都在用例层；接口层只提供端点常量、请求层、缓存落点与本地只读图片服务。tasks 是下载任务整形（不属于商城数据层）；最右下那个 catalog 是拆包前的旧节点，只给旧 id 与旧变更记录留锚点。",
+    "en": "Start on the left: the facade only injects ports and the adapter only forwards. Which pages to fetch, how to merge an incomplete result and when images are ready all live in the use cases; the interface layer provides endpoints, requests, cache paths and the local image server. tasks is download-task shaping (not the store data layer); the catalog node at the bottom right is the pre-split anchor kept for historical ids and change records."
   },
   "order": [
-    "modecontroller.backend.store.catalog",
-    "modecontroller.backend.store.tasks"
+    "modecontroller.backend.store.facade",
+    "modecontroller.backend.store.adapter",
+    "modecontroller.backend.store.usecases",
+    "modecontroller.backend.store.interface",
+    "modecontroller.backend.store.tasks",
+    "modecontroller.backend.store.catalog"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "门面与端口实现",
+        "en": "Facade and adapters"
+      },
+      "children": [
+        "modecontroller.backend.store.facade",
+        "modecontroller.backend.store.adapter"
+      ]
+    },
+    {
+      "id": "usecases",
+      "title": {
+        "zh": "用例层：顺序与判断",
+        "en": "Use cases"
+      },
+      "children": [
+        "modecontroller.backend.store.usecases"
+      ]
+    },
+    {
+      "id": "interface",
+      "title": {
+        "zh": "接口层：怎么动手",
+        "en": "Interface layer"
+      },
+      "children": [
+        "modecontroller.backend.store.interface"
+      ]
+    },
+    {
+      "id": "tasks",
+      "title": {
+        "zh": "下载任务整形（另一张卡）",
+        "en": "Download task model"
+      },
+      "children": [
+        "modecontroller.backend.store.tasks"
+      ]
+    },
+    {
+      "id": "history",
+      "title": {
+        "zh": "历史锚点（已拆分）",
+        "en": "Historical anchor"
+      },
+      "children": [
+        "modecontroller.backend.store.catalog"
+      ]
+    }
   ]
 }

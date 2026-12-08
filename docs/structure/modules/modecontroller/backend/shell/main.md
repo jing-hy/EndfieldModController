@@ -12,7 +12,7 @@ description:
       Start the program: refuse a second instance, clean stale _MEI folders in temp, show a static splash before the backend is ready, hand control to pywebview. The single-instance test needs the PID alive AND (process fingerprint matched OR one of our windows on screen); otherwise the lock is stale and is taken over. A real running instance gets its window brought to the front; the lock is released on exit.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.253Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: 3596d27e90e55cb46a2d591e120016132004dce1d3f761d4fac01cb58cd0d1e6
 source:
   - path: "endfieldmodcontroller/app.py"
@@ -74,9 +74,6 @@ deps:
   - kind: call
     to: modecontroller.backend.shell.overlay-host
     label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
-    label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.shell.ui-automation
     label: {zh: "调用其函数", en: "Calls its functions"}

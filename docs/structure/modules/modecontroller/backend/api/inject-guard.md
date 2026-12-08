@@ -84,6 +84,6 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.clean-audit
+    to: modecontroller.backend.game.clean.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

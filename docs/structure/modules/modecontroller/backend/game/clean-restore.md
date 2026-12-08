@@ -2,61 +2,18 @@
 uid: b1d10002
 id: modecontroller.backend.game.clean-restore
 parent: modecontroller.backend.game
-tags: [clean]
-name: {zh: "备份净化与还原", en: "Backup, Clean & Restore"}
+state: deprecated
+replacement: modecontroller.backend.game.clean.facade
+tags: [clean, deprecated]
+name: {zh: "备份净化与还原（已拆分）", en: "Backup, Clean & Restore (split)"}
 description:
   zh: >
-      把游戏目录弄干净但一个都不丢：把第三方文件移进带时间戳的备份（**从不删除**）、把系统原版模块另存以便放回、列出备份、并支持按需还原。
-      
+      拆包前按行号切出来的净化/还原节点（game_clean.py 607-1297）。2026-12-08 卡 #33 已拆成「游戏目录审计与还原」子树：净化编排在 usecases.clean、备份清单在 usecases.backups、还原在 usecases.restore，公开入口仍由门面统一给；本节点只作为历史 id 与旧变更记录的锚点保留。
   en: >
-      Make the game folder clean again without losing anything: move third-party files into a stamped backup (never delete), keep the original system module aside so it can be put back, list backups, and restore a backup on demand.
-      
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.231Z"
-fingerprint: 7f4318867ad75ac5fc84f72749809012111f30b5210ab4278204642800478294
-source:
-  - path: "endfieldmodcontroller/game_clean.py"
-    line: 607
-    end_line: 721
-  - path: "endfieldmodcontroller/game_clean.py"
-    line: 724
-    end_line: 902
-  - path: "endfieldmodcontroller/game_clean.py"
-    line: 1189
-    end_line: 1297
-apis:
-  - protocol: rpc
-    path: "game_clean.backup_and_clean"
-    description:
-      zh: >
-          把第三方文件移进带时间戳的备份（**从不删除**），并把真正的系统模块补回去。
-          
-      en: >
-          Move third-party files into a timestamped backup (never delete) and put the real system modules back.
-          
-  - protocol: rpc
-    path: "game_clean.restore"
-    description:
-      zh: >
-          按清单还原备份，逐文件进行，并做路径越界校验。
-          
-      en: >
-          Restore a backup by its manifest, one file at a time, with path-escape checks.
-          
-  - protocol: rpc
-    path: "game_clean.quarantine_injector"
-    description:
-      zh: >
-          把抢了 DLSS5 hook 的第三方 NGX 注入器（如 OptiScaler）**备份后移走** —— 可还原。
-          
-      en: >
-          Quarantine a third-party NGX injector (e.g. OptiScaler) that is stealing DLSS5's hook — backed up and reversible.
-          
-deps:
-  - kind: call
-    to: modecontroller.backend.game.clean-audit
-    label: {zh: "先审计", en: "Audits first"}
-  - kind: call
-    to: modecontroller.backend.reshade.facade
-    label: {zh: "调用其函数", en: "Calls its functions"}
+      The pre-split clean/restore node (line ranges of game_clean.py). Card #33 split it into the Audit/Clean/Restore sub-tree on 2026-12-08: purge orchestration in usecases.clean, backup semantics in usecases.backups, restore in usecases.restore, with the facade still owning every public entry. This node stays only as an anchor.
+revision: de29b0d247ea505bdfd2941186b02136b763491b
+updated_at: "2026-12-09T00:40:00Z"
+fingerprint: pending
+source: []
+apis: []
 ---

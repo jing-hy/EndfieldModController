@@ -11,7 +11,7 @@ description:
       Imports deps-bundle.zip on machines without GitHub access: verifies manifest sha256, extracts components on demand and writes the index back.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.223Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: 25518a79232f35201ed4766962b63e0db3ef5394527f9bacec8e2f2d978c80e9
 source:
   - path: "endfieldmodcontroller/offline_deps.py"
@@ -75,9 +75,6 @@ apis:
 deps:
   - kind: reference
     to: modecontroller.backend.config.model
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect

@@ -1,18 +1,84 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.config",
-  "updated_at": "2026-11-28T04:58:06.843Z",
-  "mode": "layers",
+  "updated_at": "2026-12-08T17:35:34.559Z",
+  "mode": "groups",
+  "max_columns": 4,
   "reading": {
-    "zh": "先看模型（其他模块都读它），紧接着是数据根自愈（路径怎么跟着程序目录走、写配置前怎么归一化），再看磁盘原语与“每次写都要过”的库护栏，然后是那些“用户根本不用手填”的自动探测，最后是版本号与版本形态（Universal / Lite）。",
-    "en": "The model first (everything else reads it), then data-root self-healing (how configured paths follow the program directory and get normalized before saving), the disk primitives and the library guard every write goes through, the detection that fills in what the user never had to type, and finally the version constant plus the edition profile."
+    "zh": "先看对外的那一份（模型与门面），再看它依赖什么：纯数据与纯推导（零 IO、可纯函数单测）、动手的三块（根路径、探测、读写）、判断（用例层）与注入（适配器）。最右是本卡没改行为的既有模块。",
+    "en": "Start with what config exposes (model and facade), then what it depends on: pure data and derivation, the doing blocks, the rules, and the adapters. The rightmost group holds modules this card left untouched."
   },
   "order": [
     "modecontroller.backend.config.model",
-    "modecontroller.backend.config.data-root",
-    "modecontroller.backend.config.fsutil",
+    "modecontroller.backend.config.defaults",
+    "modecontroller.backend.config.paths",
+    "modecontroller.backend.config.roots",
     "modecontroller.backend.config.detect",
-    "modecontroller.backend.config.version",
-    "modecontroller.backend.config.edition"
+    "modecontroller.backend.config.files",
+    "modecontroller.backend.config.sbm-layout",
+    "modecontroller.backend.config.usecases",
+    "modecontroller.backend.config.adapters",
+    "modecontroller.backend.config.edition",
+    "modecontroller.backend.config.fsutil",
+    "modecontroller.backend.config.version"
+  ],
+  "groups": [
+    {
+      "id": "model",
+      "title": {
+        "zh": "对外的那一份（模型与门面）",
+        "en": "What it exposes"
+      },
+      "children": [
+        "modecontroller.backend.config.model"
+      ]
+    },
+    {
+      "id": "pure",
+      "title": {
+        "zh": "纯数据与纯推导（零 IO）",
+        "en": "Pure data and derivation"
+      },
+      "children": [
+        "modecontroller.backend.config.defaults",
+        "modecontroller.backend.config.paths",
+        "modecontroller.backend.config.roots"
+      ]
+    },
+    {
+      "id": "doing",
+      "title": {
+        "zh": "动手：探测、读写、第三方布局",
+        "en": "Doing: detect, IO, layout"
+      },
+      "children": [
+        "modecontroller.backend.config.detect",
+        "modecontroller.backend.config.files",
+        "modecontroller.backend.config.sbm-layout"
+      ]
+    },
+    {
+      "id": "rules",
+      "title": {
+        "zh": "判断与注入",
+        "en": "Rules and adapters"
+      },
+      "children": [
+        "modecontroller.backend.config.usecases",
+        "modecontroller.backend.config.adapters"
+      ]
+    },
+    {
+      "id": "neighbours",
+      "title": {
+        "zh": "既有模块（本卡未改行为）",
+        "en": "Pre-existing modules"
+      },
+      "children": [
+        "modecontroller.backend.config.edition",
+        "modecontroller.backend.config.fsutil",
+        "modecontroller.backend.config.version"
+      ]
+    }
   ]
 }

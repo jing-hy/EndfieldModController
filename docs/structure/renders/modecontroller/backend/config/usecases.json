@@ -1,0 +1,98 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.config.usecases",
+  "updated_at": "2026-12-08T16:31:08.799Z",
+  "mode": "layers",
+  "max_columns": 4,
+  "reading": {
+    "zh": "按加载顺序读：先看端口（这层能问外部什么），再看加载顺序（谁按顺序调谁），然后是四个一次性迁移与自愈、补齐、校验，最后是需要探测的路径规则。任何一个模块失败都能指到一处代码：顺序错了找加载，值错了找迁移，路径不对找路径规则。",
+    "en": "Read in load order: the ports (what this layer may ask the outside), then the load order itself (who calls whom), then the migrations and self-healing, the fill-in, the validation, and finally the probe-backed path rules."
+  },
+  "order": [
+    "modecontroller.backend.config.usecases.ports",
+    "modecontroller.backend.config.usecases.load",
+    "modecontroller.backend.config.usecases.migrate",
+    "modecontroller.backend.config.usecases.relocate",
+    "modecontroller.backend.config.usecases.autofill",
+    "modecontroller.backend.config.usecases.validate",
+    "modecontroller.backend.config.usecases.persist",
+    "modecontroller.backend.config.usecases.paths"
+  ],
+  "groups": [
+    {
+      "id": "contract",
+      "title": {
+        "zh": "这一层能问外部什么",
+        "en": "What it may ask"
+      },
+      "children": [
+        "modecontroller.backend.config.usecases.ports"
+      ]
+    },
+    {
+      "id": "order",
+      "title": {
+        "zh": "顺序（唯一一份编排）",
+        "en": "Order (the one orchestration)"
+      },
+      "children": [
+        "modecontroller.backend.config.usecases.load"
+      ]
+    },
+    {
+      "id": "values",
+      "title": {
+        "zh": "改值与自愈",
+        "en": "Values and healing"
+      },
+      "children": [
+        "modecontroller.backend.config.usecases.migrate",
+        "modecontroller.backend.config.usecases.relocate",
+        "modecontroller.backend.config.usecases.autofill"
+      ]
+    },
+    {
+      "id": "guard",
+      "title": {
+        "zh": "拦住启动与落盘",
+        "en": "Gate and persist"
+      },
+      "children": [
+        "modecontroller.backend.config.usecases.validate",
+        "modecontroller.backend.config.usecases.persist"
+      ]
+    },
+    {
+      "id": "paths",
+      "title": {
+        "zh": "要问磁盘的路径判定",
+        "en": "Probe-backed paths"
+      },
+      "children": [
+        "modecontroller.backend.config.usecases.paths"
+      ]
+    }
+  ],
+  "edge_hints": [
+    {
+      "from": "modecontroller.backend.config.usecases.load",
+      "to": "modecontroller.backend.config.usecases.migrate",
+      "lane": 0
+    },
+    {
+      "from": "modecontroller.backend.config.usecases.load",
+      "to": "modecontroller.backend.config.usecases.relocate",
+      "lane": 1
+    },
+    {
+      "from": "modecontroller.backend.config.usecases.load",
+      "to": "modecontroller.backend.config.usecases.autofill",
+      "lane": 2
+    },
+    {
+      "from": "modecontroller.backend.config.usecases.load",
+      "to": "modecontroller.backend.config.usecases.persist",
+      "lane": 3
+    }
+  ]
+}

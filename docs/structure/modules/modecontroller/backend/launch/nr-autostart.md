@@ -11,7 +11,7 @@ description:
       Presses the NR toggle once the first-person camera hook is installed, so NR never grabs the trampoline first and breaks the hook with error 8.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.236Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: 899cce8b28b3c19abeb804cc90e5765a11378362f7e2d0548bf3b016f78a91a8
 source:
   - path: "endfieldmodcontroller/nr_autostart.py"
@@ -57,9 +57,6 @@ apis:
 deps:
   - kind: reference
     to: modecontroller.backend.config.model
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect

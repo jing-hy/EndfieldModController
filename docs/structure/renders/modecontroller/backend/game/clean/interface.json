@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.game.clean.interface",
+  "updated_at": "2026-12-08T16:39:43.139Z",
+  "mode": "layers",
+  "max_columns": 2,
+  "reading": {
+    "zh": "两个文件，读谁都行：名单与分类标签（纯数据，改一处影响整个判据），以及文件与清单原语（所有 IO 的唯一出口，哈希与清单都走 fsutil）。",
+    "en": "Two files, read either first: the purge lists and labels (pure data that feeds every judgement), and the file/manifest primitives (the only IO exit; hashing and manifests go through fsutil)."
+  },
+  "order": [
+    "modecontroller.backend.game.clean.interface.constants",
+    "modecontroller.backend.game.clean.interface.files"
+  ]
+}

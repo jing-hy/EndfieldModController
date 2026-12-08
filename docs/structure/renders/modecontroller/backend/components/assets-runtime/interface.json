@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.components.assets-runtime.interface",
+  "updated_at": "2026-12-08T16:40:55.316Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "先是纯数据口径与数据载体，再看读资产（候选根）、把分卷变成文件（解压与原子落位）、认运行库（fatbin 探测）、拆资产包（安全解包与逐条校验），最后是两个小原语（摘要与节流戳）。",
+    "en": "Pure-data constants and carriers come first, then reading assets (candidate roots), turning volumes into a file (decompression and atomic placement), recognising a runtime (fatbin probing), unpacking bundles (safe extraction and entry checks), and finally the two small primitives (digest and fetch stamp)."
+  },
+  "groups": [
+    {
+      "id": "pure",
+      "title": {
+        "zh": "纯数据",
+        "en": "Pure data"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.interface.constants",
+        "modecontroller.backend.components.assets-runtime.interface.models"
+      ]
+    },
+    {
+      "id": "read",
+      "title": {
+        "zh": "读资产",
+        "en": "Reading assets"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.interface.roots"
+      ]
+    },
+    {
+      "id": "place",
+      "title": {
+        "zh": "落位",
+        "en": "Placement"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.interface.packing"
+      ]
+    },
+    {
+      "id": "probe",
+      "title": {
+        "zh": "识别运行库",
+        "en": "Runtime probing"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.interface.probes"
+      ]
+    },
+    {
+      "id": "pack",
+      "title": {
+        "zh": "资产包",
+        "en": "Bundles"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.interface.archives"
+      ]
+    },
+    {
+      "id": "misc",
+      "title": {
+        "zh": "小原语",
+        "en": "Small primitives"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.interface.digest",
+        "modecontroller.backend.components.assets-runtime.interface.stamps",
+        "modecontroller.backend.components.assets-runtime.interface.clock"
+      ]
+    }
+  ]
+}

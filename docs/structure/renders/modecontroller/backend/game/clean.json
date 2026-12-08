@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.game.clean",
+  "updated_at": "2026-12-08T16:39:42.996Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "先看门面（唯一注入端口的地方，也是所有旧名字与打桩点的出处），再看端口实现（零判断的薄转发）；两个子包按依赖方向读：接口层只动手（名单/分类/文件与清单原语），用例层只判断与排序（判据 → 审计扫描 → 净化编排 → 备份清单 → 还原 → 启动前净化）。",
+    "en": "Start at the facade (the only place that injects ports, and where every legacy name and patch point lives), then the adapter (thin forwards, no decisions). Read the two sub-packages in dependency order: the interface layer only acts (lists, labels, file and manifest primitives), the use-case layer only judges and orders (rules, audit scan, purge, backup listing, restore, pre-launch purge)."
+  },
+  "order": [
+    "modecontroller.backend.game.clean.facade",
+    "modecontroller.backend.game.clean.adapter",
+    "modecontroller.backend.game.clean.interface",
+    "modecontroller.backend.game.clean.usecases"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与端口",
+        "en": "Entry & Ports"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.facade",
+        "modecontroller.backend.game.clean.adapter"
+      ]
+    },
+    {
+      "id": "iface",
+      "title": {
+        "zh": "接口层：怎么动手",
+        "en": "Interface: How"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.interface"
+      ]
+    },
+    {
+      "id": "usecases",
+      "title": {
+        "zh": "用例层：判断与顺序",
+        "en": "Use Cases: Whether & Order"
+      },
+      "children": [
+        "modecontroller.backend.game.clean.usecases"
+      ]
+    }
+  ]
+}

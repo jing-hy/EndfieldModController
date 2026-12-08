@@ -1,55 +1,20 @@
 ---
-uid: b1d11005
+uid: a30b1001
 id: modecontroller.backend.components.assets-baseline
 parent: modecontroller.backend.components
-tags: [baseline]
-name: {zh: "资产基线", en: "Asset Baseline"}
+state: deprecated
+replacement: modecontroller.backend.components.assets-runtime.usecases.baseline
+tags: [legacy, issue30]
+name: {zh: "旧资产基线锚点（已迁移）", en: "Legacy Migrated Anchor"}
 description:
   zh: >
-      “必须一字不差”的那批文件的基线：资产清单、基线差异检测（哪些已部署文件偏离了随包版本）、摘要、修复动作，以及带哈希的运行时件清单（供诊断包用）。
-      
+      历史结构树兼容锚点；实现已迁移到资产运行时用例层。
   en: >
-      The baseline of files that must be exactly right: the asset manifest, a baseline mismatch detector (which deployed files drifted from the shipped copy), a summary, a repair action, and a runtime inventory with hashes for diagnostic bundles.
-      
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.221Z"
-fingerprint: 51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75
+      Historical compatibility anchor; implementation moved to asset-runtime use cases.
+revision: de29b0d247ea505bdfd2941186b02136b763491b
+updated_at: "2026-12-08T17:05:58.191Z"
+fingerprint: 02cf5d8db02d1aeca9e646980a2a1a2c7fe411dc172e603ac0da90def9afc555
 source:
-  - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 651
-    end_line: 726
-  - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 746
-    end_line: 823
-  - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 826
-    end_line: 851
-apis:
-  - protocol: rpc
-    path: "baseline_mismatches"
-    description:
-      zh: >
-          哪些已部署文件偏离了随包基线。
-          
-      en: >
-          Which deployed files drifted from the shipped baseline.
-          
-  - protocol: rpc
-    path: "repair_mismatched"
-    description:
-      zh: >
-          把偏离基线的随包组件重新展开（**先把用户那份备份**）。
-          
-      en: >
-          Re-unpack the mismatched bundled components from the baseline, backing the user's copy up first.
-          
-  - protocol: rpc
-    path: "runtime_inventory"
-    description:
-      zh: >
-          运行时件的字节与 sha256 清单，供诊断包用。
-          
-      en: >
-          Byte + sha256 inventory of the runtime, for diagnostic bundles.
-          
+  - path: "endfieldmodcontroller/usecases/assets/baseline.py"
+apis: []
 ---

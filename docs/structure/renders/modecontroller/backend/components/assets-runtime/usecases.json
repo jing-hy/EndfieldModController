@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.components.assets-runtime.usecases",
+  "updated_at": "2026-12-08T16:40:55.470Z",
+  "mode": "groups",
+  "max_columns": 2,
+  "reading": {
+    "zh": "上半是“怎么判断”：端口形状、来源规则、运行库选型、基线差异、依赖页状态；下半是“按什么顺序做”：批量展开、运行库落位、资产包获取、导入、基线修复、退役。展开那条链是全流程唯一的一份编排。",
+    "en": "The upper half decides: port shapes, source rules, runtime selection, baseline differences and dependency-page state. The lower half orders: batch expansion, runtime placement, bundle fetching, import, baseline repair and retiring. The expansion chain is the single orchestration for the whole flow."
+  },
+  "groups": [
+    {
+      "id": "judge",
+      "title": {
+        "zh": "判断",
+        "en": "Judgement"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.usecases.ports",
+        "modecontroller.backend.components.assets-runtime.usecases.sources",
+        "modecontroller.backend.components.assets-runtime.usecases.dlssnr",
+        "modecontroller.backend.components.assets-runtime.usecases.baseline",
+        "modecontroller.backend.components.assets-runtime.usecases.state"
+      ]
+    },
+    {
+      "id": "order",
+      "title": {
+        "zh": "编排",
+        "en": "Orchestration"
+      },
+      "children": [
+        "modecontroller.backend.components.assets-runtime.usecases.expand",
+        "modecontroller.backend.components.assets-runtime.usecases.install",
+        "modecontroller.backend.components.assets-runtime.usecases.bundle",
+        "modecontroller.backend.components.assets-runtime.usecases.importing",
+        "modecontroller.backend.components.assets-runtime.usecases.repair",
+        "modecontroller.backend.components.assets-runtime.usecases.retire"
+      ]
+    }
+  ]
+}

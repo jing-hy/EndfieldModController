@@ -84,7 +84,7 @@ deps:
     to: modecontroller.backend.components.install
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-ensure
+    to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.builtin

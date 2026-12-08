@@ -11,7 +11,7 @@ description:
       Works with Windows Defender: reports which file it quarantined, adds the right folders to exclusions, and restores from quarantine. Defender only; other AVs expose no scriptable exclusion API.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.255Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: 905480dec0b14d886b67e78720e6a1749b412de2c01c9c77d8cfbc1de8d8b280
 source:
   - path: "endfieldmodcontroller/antivirus.py"
@@ -75,9 +75,6 @@ apis:
 deps:
   - kind: reference
     to: modecontroller.backend.config.model
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect

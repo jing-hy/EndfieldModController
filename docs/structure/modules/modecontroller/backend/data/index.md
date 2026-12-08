@@ -12,7 +12,7 @@ description:
       The data tables the rest of the program reads: the character alias table (official site sync + bundled fallback + pinyin aliases), the jiggle-physics per-character parameters, the panel hotkey wording, and the ini linter that checks generated files against 3DMigoto's parsing rules.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.226Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: dec860c273531e6490d1e080869610046a0c5b4304c17256e1d3fc54c9458989
 source:
   - path: "endfieldmodcontroller/character_sync.py"
@@ -30,9 +30,6 @@ source:
 deps:
   - kind: reference
     to: modecontroller.backend.config.model
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect

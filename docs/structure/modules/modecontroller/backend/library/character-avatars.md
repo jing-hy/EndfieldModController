@@ -11,7 +11,7 @@ description:
       Fetches official character icons on demand into runtime/cache/characters for offline display; build hashes are not hard-coded and external filenames are validated before use.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.238Z"
+updated_at: "2026-12-08T16:18:08.813Z"
 fingerprint: ae6f1b8d32198a34735f1cc4552932b4c2b56bb58b48595591bd5816f54cf2fb
 source:
   - path: "endfieldmodcontroller/character_avatars.py"
@@ -65,6 +65,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.store.catalog
-    label: {zh: "调用其函数", en: "Calls its functions"}
+    to: modecontroller.backend.store.facade
+    label: {zh: "复用图片连接与并发闸门", en: "Shares image gate"}
 ---

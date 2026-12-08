@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.game",
-  "updated_at": "2026-12-02T16:59:33.542Z",
+  "updated_at": "2026-12-08T16:39:42.859Z",
   "mode": "groups",
+  "max_columns": 3,
   "reading": {
-    "zh": "这一层全都碰游戏目录，所以按风险顺序读：先探测与审计（只读），再是可逆的安全操作（还原被占用时先看「文件锁持有者查询」；净化靠「游戏原版基线」决定能不能把原版放回去；着色器缓存与驱动不匹配时自动改名重建），然后是 ReShade 本体，最后是顺带搭车的几个可选子插件。",
-    "en": "Everything here touches the game folder, so read it in risk order: detect and audit first (read-only), then reversible operations (File Lock Holders when restore is blocked; the Game Original Baseline decides whether an original can be restored; the Shader Cache is renamed when older than the GPU driver), then ReShade itself, and finally the optional sub-plugins."
+    "zh": "这一层全都碰游戏目录，按风险顺序读：先看清（净化子树是只读的审计入口），再是可逆的安全操作（净化会不会动、能不能把原版放回去，判据都在「游戏目录审计与还原」子树里；着色器缓存与驱动不匹配时自动改名重建），然后是游戏原版基线与文件锁，最后是顺带搭车的几个可选子插件。",
+    "en": "Everything here touches the game folder, so read it in risk order: look first (the clean sub-tree starts read-only), then reversible safety work (whether to purge, and whether an original can be put back, both live in the Audit/Clean/Restore sub-tree; the shader cache is renamed when older than the GPU driver), then the original baseline and file locks, and finally the optional sub-plugins."
   },
   "order": [
-    "modecontroller.backend.game.clean-audit",
-    "modecontroller.backend.game.clean-restore",
+    "modecontroller.backend.game.clean",
     "modecontroller.backend.game.game-original",
     "modecontroller.backend.game.pso-cache",
     "modecontroller.backend.game.file-locks",
@@ -26,17 +26,16 @@
         "en": "Look Before Touching"
       },
       "children": [
-        "modecontroller.backend.game.clean-audit"
+        "modecontroller.backend.game.clean"
       ]
     },
     {
       "id": "safety",
       "title": {
-        "zh": "净化与安全模式",
-        "en": "Clean & Safe Mode"
+        "zh": "基线与安全操作",
+        "en": "Baseline & Safe Ops"
       },
       "children": [
-        "modecontroller.backend.game.clean-restore",
         "modecontroller.backend.game.game-original",
         "modecontroller.backend.game.pso-cache",
         "modecontroller.backend.game.file-locks"

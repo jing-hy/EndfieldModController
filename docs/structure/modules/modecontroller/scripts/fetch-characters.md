@@ -12,7 +12,7 @@ description:
       Fetch the official operator list and turn it into the bundled character table, so a fresh install already knows every character without a network round trip.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.257Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: a7cf5760e474f0098e77247e53987d36bb820a127af6eb0c4156d5b653b0509f
 source:
   - path: "scripts/fetch_characters.py"
@@ -34,9 +34,6 @@ deps:
     label: {zh: "写角色表", en: "Writes char table"}
   - kind: reference
     to: modecontroller.backend.config.model
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect

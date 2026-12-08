@@ -12,7 +12,7 @@ description:
       Startup self-check and self-healing: ~28 checks that each verify a fact, fix what can be fixed safely (restage broken staging, restore bundled files from baseline, rewrite the XXMI config) and report what cannot; the repair entry point reuses exactly the same chain so both buttons behave alike.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.251Z"
+updated_at: "2026-12-08T17:35:28.291Z"
 fingerprint: 69cca5bea85f42bc02e155f685bb97a858e22d0d34fe2d0a324480a72dbd692d
 source:
   - path: "endfieldmodcontroller/initialize.py"
@@ -32,7 +32,7 @@ deps:
     to: modecontroller.backend.config.model
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.config.data-root
+    to: modecontroller.backend.config.model
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect
@@ -44,7 +44,7 @@ deps:
     to: modecontroller.backend.shell.overlay-host
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-ensure
+    to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.dlss5

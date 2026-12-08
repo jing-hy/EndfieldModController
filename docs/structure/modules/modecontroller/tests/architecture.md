@@ -11,9 +11,9 @@ description:
   en: >
       AST/file-shape guards only: the three clean-architecture red lines, launch/crash module layout and facade exports, undefined-name and frontend free-identifier checks, comment/copy consistency. The only group allowed to assert on source text; every other group asserts on behaviour.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.262Z"
-fingerprint: 2849e9e7a88f30d2eeb7cfb9b9eaee2c199521c0c5f030e1d8768bd6c9e162f8
+revision: de29b0d247ea505bdfd2941186b02136b763491b
+updated_at: "2026-12-08T16:47:30.367Z"
+fingerprint: 071e32632d416d8b9a7c215d35d7c824b1f35dc2465c0c083954ff532f62d8d6
 source:
   - path: "tests/architecture/_frontend_freevars.py"
   - path: "tests/architecture/test_arch_layering.py"
@@ -36,6 +36,13 @@ source:
   - path: "tests/architecture/test_source_contracts_store_update_message.py"
   - path: "tests/architecture/test_tests_layering.py"
   - path: "tests/architecture/test_undefined_names.py"
+  - path: "tests/architecture/test_assets_module_layout.py"
+  - path: "tests/architecture/test_config_module_layout.py"
+  - path: "tests/architecture/test_dlss5_module_layout.py"
+  - path: "tests/architecture/test_gameclean_module_layout.py"
+  - path: "tests/architecture/test_net_module_layout.py"
+  - path: "tests/architecture/test_reshade_module_layout.py"
+  - path: "tests/architecture/test_store_module_layout.py"
 apis: []
 deps:
   - kind: reference

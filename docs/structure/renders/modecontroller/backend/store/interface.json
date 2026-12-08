@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.store.interface",
+  "updated_at": "2026-12-08T16:18:09.194Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "纯数据与异常在最前（改参数先读常量那份），中间是落点与请求层，最后是本地只读图片服务与全局 6 路闸门 —— 头像下载也共用这一个服务与闸门。",
+    "en": "Pure data and errors first (read the constants before changing parameters), then cache paths and the request layer, and finally the read-only image server and the process-wide six-slot gate that avatar downloads share."
+  },
+  "order": [
+    "modecontroller.backend.store.interface.constants",
+    "modecontroller.backend.store.interface.errors",
+    "modecontroller.backend.store.interface.paths",
+    "modecontroller.backend.store.interface.http",
+    "modecontroller.backend.store.interface.images"
+  ]
+}

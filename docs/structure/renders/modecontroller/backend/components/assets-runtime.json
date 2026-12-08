@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.components.assets-runtime",
+  "updated_at": "2026-12-08T16:40:55.163Z",
+  "reading": {
+    "zh": "先看门面（本层只挂 runtime_assets.py 的转发与注入，没有第二份编排），再往下走两层：接口层是“怎么动手”，用例层是“按什么顺序、要不要做”，适配器是把两者接起来的组合根。",
+    "en": "Start at the facade, which only forwards and injects and holds no second orchestration, then descend two layers: the interface layer does the work, the use cases decide the order and whether to act, and the adapters compose the two."
+  },
+  "order": [
+    "modecontroller.backend.components.assets-runtime.interface",
+    "modecontroller.backend.components.assets-runtime.usecases",
+    "modecontroller.backend.components.assets-runtime.adapters"
+  ]
+}

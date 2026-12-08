@@ -1,68 +1,20 @@
 ---
-uid: b1d11006
+uid: a30b1002
 id: modecontroller.backend.components.assets-ensure
 parent: modecontroller.backend.components
-tags: [assets]
-name: {zh: "资产修复与打包", en: "Asset Repair & Bundle"}
+state: deprecated
+replacement: modecontroller.backend.components.assets-runtime.usecases.expand
+tags: [legacy, issue30]
+name: {zh: "旧资产展开锚点（已迁移）", en: "Legacy Migrated Anchor"}
 description:
   zh: >
-      按需把必需文件就位：解开分片载荷、从 Release 拉资产包、展开、验收 —— 也就是“运行时文件被删或损坏”时走的那条修复路径。
-      
+      历史结构树兼容锚点；实现已迁移到资产运行时用例层。
   en: >
-      Get a required file into place on demand: decompress multi-part payloads, fetch the assets bundle from the release, extract it, and verify — the path that repairs a runtime whose files were deleted or corrupted.
-      
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.221Z"
-fingerprint: 51d6d9e6d1fed07c194197fef707a23710064b090f156ec06e4e8ef00c0c3b75
+      Historical compatibility anchor; implementation moved to asset-runtime use cases.
+revision: de29b0d247ea505bdfd2941186b02136b763491b
+updated_at: "2026-12-08T17:05:58.502Z"
+fingerprint: 58c4cd57e7787bcd71d8a51593152c0bf03f303a7c458cd9e1999d5464a2512a
 source:
-  - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 903
-    end_line: 992
-  - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 1073
-    end_line: 1098
-  - path: "endfieldmodcontroller/runtime_assets.py"
-    line: 1268
-    end_line: 1395
-apis:
-  - protocol: rpc
-    path: "ensure_file"
-    description:
-      zh: >
-          把某个必需资产文件就位，必要时解开分片载荷。
-          
-      en: >
-          Get one required asset file into place, decompressing multi-part payloads if needed.
-          
-  - protocol: rpc
-    path: "ensure_all"
-    description:
-      zh: >
-          逐项检查随包资产，缺的就补。
-          
-      en: >
-          Check every bundled asset and repair what is missing.
-          
-  - protocol: rpc
-    path: "fetch_bundle"
-    description:
-      zh: >
-          从 Release 拉取并展开 assets-bundle.zip（带网页+镜像回退）。
-          
-      en: >
-          Fetch and extract assets-bundle.zip from the release (with web+mirror fallback).
-          
-deps:
-  - kind: call
-    to: modecontroller.backend.components.assets-baseline
-    label: {zh: "对照基线", en: "Checks the baseline"}
-  - kind: reference
-    to: modecontroller.backend.config.version
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: call
-    to: modecontroller.backend.components.github
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.download
-    label: {zh: "调用其函数", en: "Calls its functions"}
+  - path: "endfieldmodcontroller/usecases/assets/expand.py"
+apis: []
 ---

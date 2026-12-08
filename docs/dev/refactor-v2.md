@@ -34,10 +34,10 @@
 | Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
 | 多线下载器 / `fastnet.py` | 2256 → `net/` 13 模块 + `usecases/net/` 11 模块 + `adapters/net_ports.py` + 门面 238 行 | 探测 / 调度 / 分片分开：线路选择与门禁进领域、HTTP 与分片原语进接口层，端口由领域声明 | `done` |
 | ReShade 部署与探测 / `reshade_integration.py` | 1987 → `reshade/` 4 + `usecases/reshade/` 9 + `adapters/reshade_ports.py` + 门面 373 | 检测 / 部署 / ini 分开：探测、部署、ini 规则各一个用例模块；接口层只做文件与布局原语，端口由用例层声明、组合根注入 | `done` |
-| 组件与资产 / `runtime_assets.py` | 1761 | 资产展开 / 基线 / 校验分开（待盘） | `todo` |
-| 配置与路径 / `config.py` | 1618 | 模型 / 路径推导 / 迁移 / 原子写分开（待盘） | `todo` |
-| Mod 商城与下载队列 / `modstore.py` | 1356 | 目录 / 搜索 / 详情分开（待盘） | `todo` |
-| 游戏目录审计与还原 / `game_clean.py` | 1297 | 审计 / 净化 / 还原分开（待盘） | `todo` |
+| 组件与资产 / `runtime_assets.py` | 1760 → `assets/` 9 + `usecases/assets/` 11 + `adapters/assets_ports.py` + 门面 353 | 清单/载荷/探测分开；来源、选型、基线进领域；展开/导入/修复编排唯一 | `done` |
+| 配置与路径 / `config.py` | 1618 → 6 个接口模块 + `usecases/config/` 8 + `adapters/config_ports.py` + 门面 718 | 模型、路径、迁移、读写与发现分开；消除乳摇反向依赖 | `done` |
+| Mod 商城与下载队列 / `modstore.py` | 1356 → `store/` 5 + `usecases/store/` 9 + `adapters/store_ports.py` + 门面 191 | 目录/分类/详情/索引/图片各自单一职责；复用既有下载队列 | `done` |
+| 游戏目录审计与还原 / `game_clean.py` | 1297 → `gameclean/` 3 + `usecases/gameclean/` 10 + `adapters/gameclean_ports.py` + 门面 236 | 审计、净化、备份与还原分开；旧清单与打桩入口兼容 | `done` |
 | 内置组件 / `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（待盘） | `todo` |
 | 游戏原版基线 / `game_original.py` | 1097 | 基线 / 校验 / 修复分开（待盘） | `todo` |
 | 激活与中转 / `activation.py` | 1052 | 解析 / 规划 / staging 分开（待盘） | `todo` |
@@ -88,6 +88,16 @@
 
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### 组件与资产、配置与路径、Mod 商城与下载队列、游戏目录审计与还原（#30–#33）
+
+- 组件与资产：专用回归 135 项通过，覆盖清单来源、展开顺序、互斥、原子落位及门面。架构守护反向验证 3 项。
+- 配置与路径：配置与架构联合回归 250 项通过，乳摇接线回归 27 项通过。保留配置字段顺序、脏标记与历史迁移入口。
+- Mod 商城与下载队列：商城及架构联合回归 116 项通过，反向验证 4 项。商城与头像共用图片并发闸，下载继续交给现有队列。
+- 游戏目录审计与还原：20 项行为用例、19 项架构用例通过，反向验证 3 项。覆盖旧备份、预演、越界检查及启动净化条件。
+- 合并回归：`python scripts/run_tests.py tests --serial --attempts 1` 后端 1972 项、前端 164 项通过。结构树 356 节点、567 API、922 条依赖，校验 0 错误（140 条警告都是既有噪音：叶子无接口、叶子过粗、容器缺布局）。
+- 结构树清理：配置的退役标记「数据根自愈」已删，19 条入边改指配置门面，`changes/` 里对它的引用一并清掉，指向已废弃模块的违规警告清零。
+- 构建：`python scripts/build_release.py --no-push` 通过，版本推进到 2.0.0-beta.12，两版离线包已生成（XXMI-Libs 组件表补到 v1.4.5）。
 
 ### ReShade 部署与探测 / `reshade_integration.py`（2026-12-07）
 

@@ -75,7 +75,7 @@ deps:
     to: modecontroller.backend.shell.overlay-host
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-baseline
+    to: modecontroller.backend.components.assets-runtime.usecases.baseline
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.game.jiggle-efmi

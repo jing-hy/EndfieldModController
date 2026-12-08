@@ -24,25 +24,31 @@ apis:
     description:
       zh: >
           本机显卡代次。
+          
       en: >
           Local GPU generation.
+          
   - protocol: rpc
     path: "dll_architectures"
     description:
       zh: >
           DLL 里含哪些架构。
+          
       en: >
           Which architectures a DLL carries.
+          
   - protocol: rpc
     path: "ensure_dlssnr"
     description:
       zh: >
           把选中那份运行库落到固定目标名。
+          
       en: >
           Places the chosen runtime under its fixed target name.
+          
 deps:
   - kind: call
-    to: modecontroller.backend.components.assets-ensure
+    to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "资产选择与落位", en: "Asset selection"}
   - kind: call
     to: modecontroller.backend.observe.device

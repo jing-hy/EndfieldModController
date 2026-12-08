@@ -12,7 +12,7 @@ description:
       The mod-side checks: are the selected mods actually staged, is anything in the staging tree damaged (older versions deleted shader-assembly endif), do staged mods overwrite each other's resources, is the controller mod and its panel data present and consistent.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.251Z"
+updated_at: "2026-12-08T17:35:28.291Z"
 fingerprint: 10665847b512d52c7b205c27f1d1fe0754abfe9f816ea6b1c395a2b4ff065a88
 source:
   - path: "endfieldmodcontroller/initialize.py"
@@ -57,7 +57,7 @@ deps:
     to: modecontroller.backend.config.model
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.config.data-root
+    to: modecontroller.backend.config.model
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.config.detect
@@ -66,7 +66,7 @@ deps:
     to: modecontroller.backend.components.rabbitfx
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.components.assets-ensure
+    to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.dlss5

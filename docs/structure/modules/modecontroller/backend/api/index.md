@@ -12,7 +12,7 @@ description:
       The only door the UI has into the backend: one class carrying dozens of js_api methods — mod-library read/import, dependency manifest and install progress, one-click launch and preview, settings and theme, self-check and repair, crash/diagnostic bundles, announcements and alerts. Construction must stay fast; heavy work goes to background threads with progress polling.
       
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.218Z"
+updated_at: "2026-12-08T17:35:42.155Z"
 fingerprint: fa3f5792d2f47fae45d14ed334792ca0f6b8a8822515be416ed0e8cf32ec77b7
 source:
   - path: "endfieldmodcontroller/api/__init__.py"
@@ -27,9 +27,6 @@ deps:
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.library.ini-parse
-    label: {zh: "导入并使用", en: "Imports and uses"}
-  - kind: reference
-    to: modecontroller.backend.config.data-root
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.library.classify
@@ -68,7 +65,7 @@ deps:
     to: modecontroller.backend.game.game-original
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.store.catalog
+    to: modecontroller.backend.store.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
     to: modecontroller.backend.library.actions
@@ -95,7 +92,7 @@ deps:
     to: modecontroller.backend.selfcheck.dlss5
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.clean-restore
+    to: modecontroller.backend.game.clean.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.manifest
@@ -209,7 +206,7 @@ deps:
     to: modecontroller.backend.components.github
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-ensure
+    to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.api.archive-import

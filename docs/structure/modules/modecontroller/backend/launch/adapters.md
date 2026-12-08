@@ -69,7 +69,7 @@ deps:
     to: modecontroller.backend.game.pso-cache
     label: {zh: "着色器缓存清理", en: "Shader cache cleanup"}
   - kind: call
-    to: modecontroller.backend.game.clean-audit
+    to: modecontroller.backend.game.clean.facade
     label: {zh: "启动前净化与快照", en: "Pre-launch purge and snapshot"}
   - kind: call
     to: modecontroller.backend.game.jiggle-efmi
