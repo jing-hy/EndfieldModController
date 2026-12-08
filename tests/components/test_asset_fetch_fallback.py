@@ -27,13 +27,15 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import github, runtime_assets, sbm_data_sync, secondary_motion
+from endfieldmodcontroller import fastnet
+from endfieldmodcontroller.assets import roots as asset_roots_mod
 from endfieldmodcontroller.config import AppConfig
 
 
 # --------------------------------------------------------------- ① 资产包：网页优先 + 回退
 def test_fetch_bundle_prefers_web_route(tmp_path, monkeypatch):
     """网页路线能拿到 release 时，**不允许**再去打 API（API 额度用尽正是那台机器卡死的点）。"""
-    monkeypatch.setattr(runtime_assets, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(asset_roots_mod, "PROJECT_ROOT", tmp_path)
     calls: list[bool] = []
 
     def fake_latest(repo, *, prefer_api=False, ttl=3600):
@@ -51,9 +53,9 @@ def test_fetch_bundle_prefers_web_route(tmp_path, monkeypatch):
 
     monkeypatch.setattr(github, "releases_latest", fake_latest)
     # 下载阶段让它失败（不联网）：我们只验证"走到了网页路线"
-    monkeypatch.setattr(runtime_assets, "fastnet", SimpleNamespace(
-        download=lambda *a, **k: SimpleNamespace(ok=False, message="测试中不下载")),
-        raising=False)
+    # 组合根按模块属性调 fastnet.download（不 from ... import），所以这里打得中。
+    monkeypatch.setattr(fastnet, "download",
+                        lambda *a, **k: SimpleNamespace(ok=False, message="测试中不下载"))
     monkeypatch.setattr(github, "api_get", lambda *a, **k: {"assets": []})
 
     config = AppConfig(runtime_dir=str(tmp_path / "runtime"))
@@ -66,7 +68,7 @@ def test_fetch_bundle_prefers_web_route(tmp_path, monkeypatch):
 
 def test_fetch_bundle_falls_back_to_api_when_web_fails(tmp_path, monkeypatch):
     """网页路线不通 → 回退 API（而不是直接放弃）。"""
-    monkeypatch.setattr(runtime_assets, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(asset_roots_mod, "PROJECT_ROOT", tmp_path)
     seen: list[bool] = []
 
     def fake_latest(repo, *, prefer_api=False, ttl=3600):

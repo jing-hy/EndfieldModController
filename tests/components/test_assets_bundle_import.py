@@ -25,6 +25,7 @@ from pathlib import Path
 import pytest
 
 from endfieldmodcontroller import runtime_assets
+from endfieldmodcontroller.assets import roots as asset_roots_mod
 
 # 跨组复用：假 fatbin DLL 构造器住在 reshade-dlss 组（同一批 DLSS 变体测试）。
 # 【待搬到 tests/support/】这不是"测试"，是构造器 —— 测试分组规范里的辅助代码位置。
@@ -40,13 +41,14 @@ def isolated_project(tmp_path, monkeypatch):
     `Path(__file__).parents[2]` 的兜底候选会命中**真实仓库** —— 所以两处都要打桩，
     否则测试会往开发机的 `assets\\` 里写文件（那是真实资产，绝不能被测试污染）。
     """
-    monkeypatch.setattr(runtime_assets, "PROJECT_ROOT", tmp_path)
-    monkeypatch.setattr(runtime_assets, "group_root",
+    # 候选根与清单读取在接口层（assets/roots.py），桩必须打在那里才生效。
+    monkeypatch.setattr(asset_roots_mod, "PROJECT_ROOT", tmp_path)
+    monkeypatch.setattr(asset_roots_mod, "group_root",
                         lambda config, group: tmp_path / "assets" / group)
     # ⚠️ **也要打桩 `asset_roots`**（2026-10-06）：`iter_assets()` 走的是它，
     #    而它的候选里还有 `Path(__file__).parents[1] / assets`（仓库真实目录）——
     #    只打 `PROJECT_ROOT` 挡不住那一条，测试会读到真实资产。
-    monkeypatch.setattr(runtime_assets, "asset_roots",
+    monkeypatch.setattr(asset_roots_mod, "asset_roots",
                         lambda config, group: [tmp_path / "assets" / group])
     return tmp_path
 

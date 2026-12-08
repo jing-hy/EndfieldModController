@@ -30,9 +30,33 @@ def _launch_source() -> str:
 
 
 def test_no_fixed_tmp_name_left():
-    """旧的固定临时名写法不许残留（两处都改过）。"""
-    src = Path(runtime_assets.__file__).read_text(encoding="utf-8")
-    assert "target.name + TMP_SUFFIX)" not in src, "还有地方在用固定临时名"
+    """旧的固定临时名写法不许残留（两处都改过）。
+
+    拆包后暂存路径在接口层（assets/packing.py），门面只剩转发 —— 两处都扫。
+    """
+    from endfieldmodcontroller.assets import packing as asset_packing
+
+    for path in (Path(runtime_assets.__file__), Path(asset_packing.__file__)):
+        src = path.read_text(encoding="utf-8")
+        assert "target.name + TMP_SUFFIX)" not in src, f"还有地方在用固定临时名：{path.name}"
+
+
+def test_ensure_all_lock_is_a_composition_root_singleton():
+    """★ 串行锁必须是**组合根里唯一的一个**（每次新建 ⇒ 两个线程各拿各的 ⇒ 并发展开）。
+
+    这条是源码结构契约，所以住在 architecture/：判据是"接口层只建一次锁、
+    端口返回它、编排层用的就是端口给的"，不依赖跑起来才能看出的时序。
+    """
+    from endfieldmodcontroller.adapters import assets_ports as assets_ports_mod
+    from endfieldmodcontroller.usecases.assets import expand as uc_expand
+
+    adapter_src = Path(assets_ports_mod.__file__).read_text(encoding="utf-8")
+    assert adapter_src.count("threading.Lock()") == 1, "锁必须是模块级单例（只能建一次）"
+    assert "return _ENSURE_ALL_LOCK" in adapter_src, "端口必须返回那个单例"
+    assert runtime_assets._ENSURE_ALL_LOCK is assets_ports_mod._ENSURE_ALL_LOCK, (
+        "门面导出的兼容名必须就是组合根那把锁")
+    body = inspect.getsource(uc_expand.ensure_all)
+    assert "ports.concurrency.ensure_all_lock()" in body, "编排层必须用注入的锁"
 
 
 def test_five_phases_are_wired_in_source():

@@ -23,6 +23,10 @@ import pathlib
 import pytest
 
 from endfieldmodcontroller import runtime_assets as ra
+from endfieldmodcontroller.assets import constants as asset_constants
+from endfieldmodcontroller.assets import roots as asset_roots_mod
+from endfieldmodcontroller.usecases.assets import retire as uc_retire
+from endfieldmodcontroller.usecases.assets import sources as uc_sources
 
 
 def _root(base: pathlib.Path, entries: dict[str, dict]) -> pathlib.Path:
@@ -43,8 +47,8 @@ def test_merges_entries_across_roots(tmp_path, monkeypatch):
     """★ 数据根缺的条目要**从内嵌那份补上**（这正是升级用户拿不到新资产的原因）。"""
     user_root = _root(tmp_path / "datadir" / "assets" / "dlss5", OLD_ENTRY)
     inner_root = _root(tmp_path / "meipass" / "assets" / "dlss5", NEW_ENTRY)
-    monkeypatch.setattr(ra, "ASSET_GROUPS", ("dlss5",))
-    monkeypatch.setattr(ra, "asset_roots", lambda cfg, group: [user_root, inner_root])
+    monkeypatch.setattr(asset_constants, "ASSET_GROUPS", ("dlss5",))
+    monkeypatch.setattr(asset_roots_mod, "asset_roots", lambda cfg, group: [user_root, inner_root])
 
     rows = list(ra.iter_assets(object()))
     names = [name for _g, _r, name, _e in rows]
@@ -65,8 +69,8 @@ def test_same_name_only_emitted_once(tmp_path, monkeypatch):
     user_root = _root(tmp_path / "u" / "assets" / "dlss5", shared)
     inner_root = _root(tmp_path / "i" / "assets" / "dlss5",
                        {"same.addon64": {"size": 999, "parts": ["s2.xz"]}})
-    monkeypatch.setattr(ra, "ASSET_GROUPS", ("dlss5",))
-    monkeypatch.setattr(ra, "asset_roots", lambda cfg, group: [user_root, inner_root])
+    monkeypatch.setattr(asset_constants, "ASSET_GROUPS", ("dlss5",))
+    monkeypatch.setattr(asset_roots_mod, "asset_roots", lambda cfg, group: [user_root, inner_root])
 
     rows = [(name, entry, root) for _g, root, name, entry in ra.iter_assets(object())]
     assert len(rows) == 1, f"同名条目重复输出了：{[r[0] for r in rows]}"
@@ -84,7 +88,8 @@ def test_retire_warns_when_new_entry_missing(tmp_path, monkeypatch):
     class _Cfg:
         dlss5_path = base
 
-    monkeypatch.setattr(ra, "iter_assets", lambda cfg: iter(()))     # 清单里没有新条目
+    monkeypatch.setattr(uc_sources, "iter_assets",
+                        lambda ports, cfg: iter(()))     # 清单里没有新条目
     logs: list[str] = []
     moved = ra.retire_stale_nr_addons(_Cfg(), log=logs.append)
 
@@ -104,8 +109,8 @@ def test_retire_is_quiet_when_new_entry_present(tmp_path, monkeypatch):
     class _Cfg:
         dlss5_path = base
 
-    monkeypatch.setattr(ra, "iter_assets",
-                        lambda cfg: iter([("dlss5", base, "renodx-dlss5.addon64", {})]))
+    monkeypatch.setattr(uc_sources, "iter_assets",
+                        lambda ports, cfg: iter([("dlss5", base, "renodx-dlss5.addon64", {})]))
     logs: list[str] = []
     ra.retire_stale_nr_addons(_Cfg(), log=logs.append)
     assert not any("清单里**没有**新版" in line for line in logs), logs

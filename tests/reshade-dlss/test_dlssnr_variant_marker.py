@@ -22,6 +22,7 @@ import pathlib
 import pytest
 
 from endfieldmodcontroller import runtime_assets
+from endfieldmodcontroller.assets import probes as asset_probes
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -55,7 +56,7 @@ def test_official_only_arch_is_not_accepted_on_ada(env, monkeypatch):
     config, dlss5 = env
     _fake_target(dlss5, 1024)
     _write_marker(dlss5, variant="official", sm=89, arch=[120], size=1024)
-    monkeypatch.setattr(runtime_assets, "dll_architectures", lambda _p: {120})
+    monkeypatch.setattr(asset_probes, "dll_architectures", lambda _p: {120})
 
     assert runtime_assets._installed_matches(config, 89) is False, (
         "又把只有 sm_120 的那份当成'含本机架构'了 ⇒ 40 系永远不会被换成 rtx40 ⇒ DLSS5 打不开"
@@ -67,7 +68,7 @@ def test_rtx40_arch_is_accepted_on_ada(env, monkeypatch):
     config, dlss5 = env
     _fake_target(dlss5, 1024)
     _write_marker(dlss5, variant="rtx40", sm=89, arch=[89, 120], size=1024)
-    monkeypatch.setattr(runtime_assets, "dll_architectures", lambda _p: {89, 120})
+    monkeypatch.setattr(asset_probes, "dll_architectures", lambda _p: {89, 120})
 
     assert runtime_assets._installed_matches(config, 89) is True
 
@@ -77,6 +78,6 @@ def test_blackwell_accepts_official(env, monkeypatch):
     config, dlss5 = env
     _fake_target(dlss5, 1024)
     _write_marker(dlss5, variant="official", sm=120, arch=[120], size=1024)
-    monkeypatch.setattr(runtime_assets, "dll_architectures", lambda _p: {120})
+    monkeypatch.setattr(asset_probes, "dll_architectures", lambda _p: {120})
 
     assert runtime_assets._installed_matches(config, 120) is True

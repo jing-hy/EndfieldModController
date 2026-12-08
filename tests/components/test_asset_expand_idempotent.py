@@ -30,6 +30,10 @@ import pytest
 
 from endfieldmodcontroller import runtime_assets as ra
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.usecases.assets import dlssnr as uc_dlssnr
+from endfieldmodcontroller.usecases.assets import expand as uc_expand
+from endfieldmodcontroller.usecases.assets import install as uc_install
+from endfieldmodcontroller.usecases.assets import sources as uc_sources
 
 
 @pytest.fixture()
@@ -49,20 +53,25 @@ def test_second_round_does_not_redecompress(env, monkeypatch):
     calls: list[bool] = []
 
     # 打桩 ensure_dlssnr：只记录 force 的取值，不真的解压
-    def fake_ensure_dlssnr(cfg, *, log=None, progress=None, force=False, rescan=False):
+    # ⚠️ 桩要打在**生产实际查找的位置**：ensure_all 的编排在 usecases/assets/expand.py，
+    #    它按模块属性调 install.ensure_dlssnr / sources.manifest_entries /
+    #    dlssnr.select_dlssnr_variant —— 打在门面 runtime_assets 上不会生效。
+    def fake_ensure_dlssnr(ports, cfg, *, log=None, progress=None, force=False, rescan=False):
         calls.append(bool(force))
         return ra.AssetResult(ra.DLSSNR_TARGET, "present", "已就位", 0, "", "", "nvngx")
 
-    monkeypatch.setattr(ra, "ensure_dlssnr", fake_ensure_dlssnr)
-    monkeypatch.setattr(ra, "manifest_entries", lambda cfg: [
+    monkeypatch.setattr(uc_install, "ensure_dlssnr", fake_ensure_dlssnr)
+    monkeypatch.setattr(uc_sources, "manifest_entries", lambda ports, cfg: [
         ("nvngx", pathlib.Path("r"), "nvngx_dlssnr.dll",
          {"install_as": "nvngx_dlssnr.dll", "variant": "official", "size": 1}),
         ("nvngx", pathlib.Path("r"), "nvngx_dlssnr.sf.dll",
          {"install_as": "nvngx_dlssnr.dll", "variant": "sf", "size": 1}),
     ])
-    monkeypatch.setattr(ra, "select_dlssnr_variant", lambda cfg, rescan=False: ra.DlssnrChoice(
-        sm=120, variant="official", effective="official", source_kind="installed",
-        source_name=ra.DLSSNR_TARGET, target=str(_dlss5 / ra.DLSSNR_TARGET), reason="test"))
+    monkeypatch.setattr(uc_dlssnr, "select_dlssnr_variant",
+                        lambda ports, cfg, rescan=False: ra.DlssnrChoice(
+                            sm=120, variant="official", effective="official",
+                            source_kind="installed", source_name=ra.DLSSNR_TARGET,
+                            target=str(_dlss5 / ra.DLSSNR_TARGET), reason="test"))
 
     ra.ensure_all(config, log=None)
     ra.ensure_all(config, log=None)
@@ -77,18 +86,20 @@ def test_explicit_force_still_forces(env, monkeypatch):
     config, _dlss5 = env
     calls: list[bool] = []
 
-    def fake_ensure_dlssnr(cfg, *, log=None, progress=None, force=False, rescan=False):
+    def fake_ensure_dlssnr(ports, cfg, *, log=None, progress=None, force=False, rescan=False):
         calls.append(bool(force))
         return ra.AssetResult(ra.DLSSNR_TARGET, "present", "已就位", 0, "", "", "nvngx")
 
-    monkeypatch.setattr(ra, "ensure_dlssnr", fake_ensure_dlssnr)
-    monkeypatch.setattr(ra, "manifest_entries", lambda cfg: [
+    monkeypatch.setattr(uc_install, "ensure_dlssnr", fake_ensure_dlssnr)
+    monkeypatch.setattr(uc_sources, "manifest_entries", lambda ports, cfg: [
         ("nvngx", pathlib.Path("r"), "nvngx_dlssnr.dll",
          {"install_as": "nvngx_dlssnr.dll", "variant": "official", "size": 1}),
     ])
-    monkeypatch.setattr(ra, "select_dlssnr_variant", lambda cfg, rescan=False: ra.DlssnrChoice(
-        sm=120, variant="official", effective="official", source_kind="installed",
-        source_name=ra.DLSSNR_TARGET, target=str(_dlss5 / ra.DLSSNR_TARGET), reason="test"))
+    monkeypatch.setattr(uc_dlssnr, "select_dlssnr_variant",
+                        lambda ports, cfg, rescan=False: ra.DlssnrChoice(
+                            sm=120, variant="official", effective="official",
+                            source_kind="installed", source_name=ra.DLSSNR_TARGET,
+                            target=str(_dlss5 / ra.DLSSNR_TARGET), reason="test"))
 
     ra.ensure_all(config, force=True, log=None)
     assert calls == [True], f"显式 force 没透传下去：{calls}"
@@ -101,8 +112,9 @@ def test_source_no_longer_multiplies_by_fixed_items():
     （2026-10-07 我就被自己的注释弄红过一次 —— 同族的坑在
     `test_component_toggle_log_labels.py` 也踩过，两处都按"去掉整行注释"处理）。
     """
+    # 编排已搬到用例层：读的是**真正写那行**的文件（门面只剩转发）。
     code = "\n".join(
-        line for line in pathlib.Path(ra.__file__).read_text(encoding="utf-8").splitlines()
+        line for line in pathlib.Path(uc_expand.__file__).read_text(encoding="utf-8").splitlines()
         if not line.lstrip().startswith("#")
     )
     assert "force or bool(fixed_items)" not in code, \

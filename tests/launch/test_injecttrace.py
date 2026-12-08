@@ -54,15 +54,24 @@ def test_tmp_path_is_unique_and_same_dir(tmp_path):
 
 
 def test_ensure_all_serializes_its_body():
-    """★ `ensure_all` 必须包着那把锁调实现体（第二次进来才会走"已就位"快路径）。"""
-    src = inspect.getsource(runtime_assets.ensure_all)
-    assert "_ENSURE_ALL_LOCK" in src, "ensure_all 没有套锁"
+    """★ `ensure_all` 必须包着**组合根那唯一一把**锁调实现体（第二次进来才走"已就位"快路径）。
+
+    拆包后编排在 usecases/assets/expand.py，锁由 ports.concurrency 注入 ——
+    所以判据是"外层 with + 委托实现体 + 组合根只建一把锁"，而不是某个模块级常量名。
+    """
+    from endfieldmodcontroller.usecases.assets import expand as uc_expand
+
+    src = inspect.getsource(uc_expand.ensure_all)
+    assert "ensure_all_lock()" in src, "ensure_all 没有套锁"
     assert "_ensure_all_locked" in src, "ensure_all 没有委托给实现体"
-    assert hasattr(runtime_assets, "_ensure_all_locked")
-    # 实现体本身不该再**取**同一把锁（否则自死锁）。注意判据要精确到 `with` ——
-    # 它的 docstring 里会提到这把锁的名字（"调用方必须已持有…"），那不算取锁。
-    body = inspect.getsource(runtime_assets._ensure_all_locked)
-    assert "with _ENSURE_ALL_LOCK" not in body, "实现体里不许再取同一把锁（会自死锁）"
+    assert hasattr(uc_expand, "_ensure_all_locked")
+    assert hasattr(runtime_assets, "_ensure_all_locked"), "门面兼容名不能丢"
+    # 实现体本身不该再**取**同一把锁（否则自死锁）。
+    body = inspect.getsource(uc_expand._ensure_all_locked)
+    assert "ensure_all_lock()" not in body, "实现体里不许再取同一把锁（会自死锁）"
+    # 门面把组合根那把锁也导出了（老名字仍可用），且它就是端口返回的那一个。
+    assert runtime_assets._ENSURE_ALL_LOCK is not None
+    # "组合根只建一把锁"是源码结构契约 → 断言住在 tests/architecture/。
 
 
 # --------------------------------------------------------------------------- 时间线

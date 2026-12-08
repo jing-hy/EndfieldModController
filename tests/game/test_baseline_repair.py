@@ -15,6 +15,8 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import runtime_assets
+from endfieldmodcontroller.assets import constants as asset_constants
+from endfieldmodcontroller.assets import roots as asset_roots_mod
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -54,18 +56,18 @@ def env(tmp_path, monkeypatch):
         }),
         encoding="utf-8",
     )
-    monkeypatch.setattr(runtime_assets, "ASSET_GROUPS", (group,))
+    monkeypatch.setattr(asset_constants, "ASSET_GROUPS", (group,))
 
     # ⚠️ `group_root` 是按**项目根**（不是数据根 `base_dir`）推导随包资产目录的 ——
     # 不打桩就会读到**工作区真实的** `assets\dlss5\manifest.json`，测试等于在测别人的资产。
     def _fake_group_root(config, name):
         return assets if name == group else None
 
-    monkeypatch.setattr(runtime_assets, "group_root", _fake_group_root)
+    monkeypatch.setattr(asset_roots_mod, "group_root", _fake_group_root)
     # ⚠️ **必须一起打桩 `asset_roots`**（2026-10-06）：`iter_assets()` 走的是它
     #    （多候选根 + 按条目合并），只打 `group_root` 拦不住"仓库真实的 assets\dlss5\"
     #    被并进来 —— 那样断言里会多出一堆真实资产的条目。
-    monkeypatch.setattr(runtime_assets, "asset_roots",
+    monkeypatch.setattr(asset_roots_mod, "asset_roots",
                         lambda config, name: [assets] if name == group else [])
     return SimpleNamespace(
         tmp=tmp_path, config=config, dlss5=dlss5, assets=assets, payload=payload

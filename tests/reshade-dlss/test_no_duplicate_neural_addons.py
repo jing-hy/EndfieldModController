@@ -29,6 +29,7 @@ import pytest
 
 from endfieldmodcontroller import initialize, runtime_assets
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.usecases.assets import sources as uc_sources
 
 
 @pytest.fixture()
@@ -67,8 +68,8 @@ def test_manifest_excludes_retired_entries(env, monkeypatch):
         ("dlss5", pathlib.Path("x"), "renodx-dlss5.addon64", {"size": 2}),
         ("dlss5", pathlib.Path("x"), "trans-zh.addon64", {"size": 3}),
     ]
-    monkeypatch.setattr(runtime_assets, "manifest_entries", lambda cfg: list(fake_entries))
-    monkeypatch.setattr(runtime_assets, "manifest_entries", lambda cfg: list(fake_entries))
+    monkeypatch.setattr(uc_sources, "manifest_entries",
+                        lambda ports, cfg: list(fake_entries))
     captured: dict[str, list] = {}
 
     def _capture(config_, **kwargs):

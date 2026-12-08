@@ -30,6 +30,11 @@ def test_dlss5_pack_ships_with_the_assets_bundle():
     bundle_src = (root / "scripts" / "build_assets_bundle.py").read_text(encoding="utf-8")
     assert "ASSETS.rglob" in bundle_src, "资产包必须整目录打包，否则 dlss5 的 .xz 进不去"
 
-    source = pathlib.Path(ra.__file__).read_text(encoding="utf-8")
-    assert "missing_asset_groups(config)" in source, "缺组判据不能丢"
+    # 编排已搬到用例层（门面只剩转发）：判据读的是**真正写那两处**的文件。
+    from endfieldmodcontroller.usecases.assets import expand as uc_expand
+    from endfieldmodcontroller.usecases.assets import bundle as uc_bundle
+
+    source = pathlib.Path(uc_expand.__file__).read_text(encoding="utf-8")
+    assert "missing_asset_groups(" in source, "缺组判据不能丢"
     assert "fetch_bundle(" in source, "缺组时要真的去拉资产包"
+    assert "fetch_bundle(" in pathlib.Path(uc_bundle.__file__).read_text(encoding="utf-8")

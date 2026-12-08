@@ -21,7 +21,9 @@ import pathlib
 import pytest
 
 from endfieldmodcontroller import runtime_assets
+from endfieldmodcontroller.assets import digest as asset_digest
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.usecases.assets import sources as uc_sources
 
 
 @pytest.fixture()
@@ -30,7 +32,7 @@ def env(tmp_path, monkeypatch):
     dlss5.mkdir(parents=True)
     monkeypatch.setattr(AppConfig, "dlss5_path", property(lambda self: dlss5))
     # 不要碰真实的随包清单：只测 feed 那一条判据
-    monkeypatch.setattr(runtime_assets, "manifest_entries", lambda cfg: [])
+    monkeypatch.setattr(uc_sources, "manifest_entries", lambda ports, cfg: [])
     config = AppConfig()
     config._config_path = str(tmp_path / "config.json")
     return config, dlss5
@@ -71,7 +73,7 @@ def test_bundled_size_still_verifies_hash(env, monkeypatch):
     """随包那一版（76,800）**仍要**校验 sha256（内容被换过要能查出来）。"""
     config, dlss5 = env
     (dlss5 / runtime_assets.FEED_NAME).write_bytes(b"x" * 76_800)
-    monkeypatch.setattr(runtime_assets, "sha256_file", lambda p: "deadbeef" * 8)
+    monkeypatch.setattr(asset_digest, "sha256_file", lambda p, progress=None: "deadbeef" * 8)
 
     mismatches = runtime_assets.baseline_mismatches(config, check_hash=True)
     assert len(mismatches) == 1 and mismatches[0]["kind"] == "hash", mismatches
