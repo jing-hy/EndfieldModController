@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from endfieldmodcontroller import diagnostics
+from endfieldmodcontroller.diag import procs as diag_procs
 
 
 def test_graphics_stack_lists_modules_and_compares_with_original(tmp_path: Path, monkeypatch) -> None:
@@ -19,7 +20,8 @@ def test_graphics_stack_lists_modules_and_compares_with_original(tmp_path: Path,
     # 一台"被顶替"的机器：vulkan-1.dll 是 1,730,096（System32 版），不是游戏原版 831,488
     (game / "vulkan-1.dll").write_bytes(b"\0" * 1024)
     (game / "d3dcompiler_47.dll").write_bytes(b"\0" * 2048)
-    monkeypatch.setattr(diagnostics, "_running_process_modules", lambda images, limit=40: [])
+    # ⚠️ 打桩打在**真正被读的实现**上（门面只是 re-export，改它不影响领域层的端口调用）
+    monkeypatch.setattr(diag_procs, "running_modules", lambda images, limit=40: [])
     from endfieldmodcontroller import reshade_integration
 
     monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda config, **kw: game)

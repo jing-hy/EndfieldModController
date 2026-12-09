@@ -42,11 +42,17 @@ def test_injecttrace_reads_the_signature_field_it_exists():
 
 
 def test_trace_summary_is_wired_into_summary_chain():
-    """★ 时间线段必须真的接进 summary 链（否则包里有 jsonl、summary 里没有）。"""
-    src = inspect.getsource(diagnostics)
-    assert "def _injection_trace_summary" in src
-    assert "summary.extend(_injection_trace_summary(config))" in src, "没接进 summary 链"
-    body = inspect.getsource(diagnostics._injection_trace_summary)
+    """★ 时间线段必须真的接进 summary 链（否则包里有 jsonl、summary 里没有）。
+
+    ⚠️ 拆包后"段落在哪"与"接进链的地方"分居两个模块，两处都要扫（§diagnostics§ 只是门面）。
+    """
+    from endfieldmodcontroller.usecases.diag import bundle_summary as uc_bundle_summary
+    from endfieldmodcontroller.usecases.diag import summary_inject as uc_summary_inject
+
+    src = inspect.getsource(uc_bundle_summary)
+    assert "def injection_trace_summary" in inspect.getsource(uc_summary_inject)
+    assert "summary.extend(injection_trace_summary(" in src, "没接进 summary 链"
+    body = inspect.getsource(uc_summary_inject.injection_trace_summary)
     assert "expect_missing" in body, "没有渲染「该进进程的两条在不在」"
     assert "phase_label" in body
     assert "extra_libraries" in body, "没有逐条列出注入库"

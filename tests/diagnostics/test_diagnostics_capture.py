@@ -20,6 +20,9 @@ import pytest
 
 from endfieldmodcontroller import diagnostics, initialize, secondary_motion
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.diag import candidates as diag_candidates
+from endfieldmodcontroller.usecases.diag import environment as uc_environment
+from endfieldmodcontroller.usecases.diag import state as diag_state
 
 
 def _make_config(tmp_path: Path, *, staging: Path | None = None, loader: Path | None = None):
@@ -50,11 +53,15 @@ def _make_config(tmp_path: Path, *, staging: Path | None = None, loader: Path | 
 
 
 def _quiet_collectors(monkeypatch) -> None:
-    """把会碰真实机器/网络的采集换成空实现（测试只验证"收没收、留没留痕"）。"""
-    monkeypatch.setattr(diagnostics, "collect_environment_report", lambda *a, **k: ("(测试环境)", ""))
-    monkeypatch.setattr(diagnostics, "player_log_candidates", lambda *a, **k: [])
-    monkeypatch.setattr(diagnostics, "wer_report_paths", lambda *a, **k: [])
-    monkeypatch.setattr(diagnostics, "unity_crash_logs", lambda *a, **k: [])
+    """把会碰真实机器/网络的采集换成空实现（测试只验证"收没收、留没留痕"）。
+
+    ⚠️ 拆包后补丁必须打在**真正被调用的模块**上（§diagnostics§ 只剩 re-export 与注入）：
+    打在门面上等于没打 —— 真 PowerShell 与真机日志扫描照样会跑，测试还照样"绿"。
+    """
+    monkeypatch.setattr(uc_environment, "collect_environment_report", lambda *a, **k: ("(测试环境)", ""))
+    monkeypatch.setattr(diag_candidates, "player_log_candidates", lambda *a, **k: [])
+    monkeypatch.setattr(diag_candidates, "wer_report_paths", lambda *a, **k: [])
+    monkeypatch.setattr(diag_candidates, "unity_crash_logs", lambda *a, **k: [])
 
 
 def _write_proxy(path: Path, *, size: int = 2048) -> None:
@@ -201,17 +208,18 @@ def test_manifest_marks_stale_logs_not_from_this_run(tmp_path: Path, monkeypatch
     import os
 
     os.utime(stale, (old, old))
-    diagnostics._LAST_GAME_START = 0.0
+    # ⚠️ 打桩打在**真正被读的那份状态**上（拆包后门面只是 re-export，改门面属性没人看）
+    diag_state.mark_game_started(0.0)
     manifest = diagnostics._new_capture_manifest()
     diagnostics._capture_tail(stale, tmp_path / "out.log", manifest=manifest, arcname="logs/out.log")
     assert manifest[0]["fresh"] is None            # 不知道游戏什么时候起的 → 不下结论
 
-    diagnostics._LAST_GAME_START = stale.stat().st_mtime + 60
+    diag_state.mark_game_started(stale.stat().st_mtime + 60)
     manifest2 = diagnostics._new_capture_manifest()
     diagnostics._capture_tail(stale, tmp_path / "out2.log", manifest=manifest2, arcname="logs/out2.log")
     assert manifest2[0]["fresh"] is False
     assert "旧文件" in diagnostics.capture_manifest_text(manifest2)
-    diagnostics._LAST_GAME_START = 0.0
+    diag_state.mark_game_started(0.0)
 
 
 def test_sanitized_xxmi_config_hides_signatures(tmp_path: Path):
@@ -444,7 +452,7 @@ def test_game_dir_inventory_flags_files_not_written_this_run(tmp_path: Path, mon
     os.utime(game / "sdklogs" / "HGEventLog.log", (old, old))
     os.utime(game / "eld_Endfield.db", (old, old))
 
-    monkeypatch.setattr(diagnostics, "_LAST_GAME_START", _time.time())
+    monkeypatch.setattr(diag_state, "LAST_GAME_START", _time.time())
     text = diagnostics.game_dir_inventory_text(config, game)
     assert "游戏自有文件：本次运行写过没有" in text
     assert "· 本次没写" in text and "HGEventLog.log" in text

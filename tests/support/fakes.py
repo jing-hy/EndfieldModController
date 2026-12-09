@@ -27,6 +27,7 @@ from typing import Any, Callable
 
 from endfieldmodcontroller.usecases import ports as launch_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
+from endfieldmodcontroller.usecases.diag import ports as diag_ports
 from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
 from endfieldmodcontroller.usecases.reshade import ports as reshade_ports
 from endfieldmodcontroller.usecases.store import ports as store_ports
@@ -158,5 +159,15 @@ def fake_store_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any
     return _make_ports(store_ports.Ports, "Store", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_crash_ports", "fake_dlss5_ports", "fake_launch_ports", "fake_reshade_ports",
-           "fake_store_ports"]
+def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """诊断域的一整组假端口（6 个端口，见 `usecases/diag/ports.py`）。
+
+    用法：`fake_diag_ports(processes={"exit_code": lambda handle: 3221225781})`
+    —— "进程消失时也要给出退出码""拿不到句柄才降级"这类判据可以直接测，
+    既不必真开句柄，也不会在本机跑 tasklist / PowerShell。
+    """
+    return _make_ports(diag_ports.Ports, "Diag", _Recorder(), **overrides_by_group)
+
+
+__all__ = ["fake_crash_ports", "fake_diag_ports", "fake_dlss5_ports", "fake_launch_ports",
+           "fake_reshade_ports", "fake_store_ports"]

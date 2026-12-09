@@ -64,7 +64,6 @@ def test_five_phases_are_wired_in_source():
     launcher_src = _launch_source()
     # ⚠️ 实现在 crash/watch.py（crashwatch 只是 re-export 门面，源码里不再有这些字面量）
     crashwatch_src = inspect.getsource(crash_watch)
-    diagnostics_src = inspect.getsource(diagnostics)
     # ⚠️ 启动链的编排在 `usecases/bootstrap.py`（经端口记时间线），所以这里认**阶段字面量**
     #    而不是某种调用写法 —— 判据是"这五张真的都接了"，不是"写成什么样"。
     assert '"launch-begin"' in launcher_src
@@ -73,9 +72,18 @@ def test_five_phases_are_wired_in_source():
     assert 'phase="game-exited"' in crashwatch_src
     assert 'phase="crash"' in crashwatch_src
     # 主路径那个监视器必须真的驱动它们（2026-10-05 修的正是"主路径下从来没跑过"）
-    assert "arm_runtime_watch" in diagnostics_src
-    assert "poll_runtime_watch" in diagnostics_src
-    assert "on_game_exit" in diagnostics_src
+    # ⚠️ 拆包后那段编排在 §usecases/diag/monitor.py§，经端口驱动（门面只注入端口）
+    monitor_source = _diag_monitor_source()
+    assert "arm_runtime_watch" in monitor_source
+    assert "poll_runtime_watch" in monitor_source
+    assert "on_game_exit" in monitor_source
+
+
+def _diag_monitor_source() -> str:
+    """主路径监视器的编排现在住在 §usecases/diag/monitor.py§（门面只剩注入端口）。"""
+    from endfieldmodcontroller.usecases.diag import monitor as uc_monitor
+
+    return inspect.getsource(uc_monitor)
 
 
 def test_injection_notice_is_wired_into_the_shared_watch_entry():
@@ -89,7 +97,9 @@ def test_injection_notice_is_wired_into_the_shared_watch_entry():
     poll_src = inspect.getsource(crash_watch.poll_runtime_watch)
     assert "ports.samples.poll_game_start(" in poll_src
     # 主路径必须把命令行传进去（否则分不出"官方启动器拉起的"）
-    monitor_src = inspect.getsource(diagnostics._monitor_process)
+    from endfieldmodcontroller.usecases.diag import monitor as uc_monitor
+
+    monitor_src = inspect.getsource(uc_monitor.monitor_process)
     assert "command_line=command_line" in monitor_src
     # 界面轮询的那条路上要能读到它，且弹完能清
     api_src = _api_source()
