@@ -24,6 +24,7 @@ import textwrap
 
 from endfieldmodcontroller import api as api_module
 from endfieldmodcontroller import initialize, launcher
+from endfieldmodcontroller.usecases.selfcheck import orchestrate as SELFCHECK_ORCHESTRATE
 
 
 def _api_source() -> str:
@@ -102,11 +103,16 @@ def test_api_error_log_not_blamed_on_dlss5():
 
 # ── ② NRStyle 那条：注释不许承诺"自动改回" ──────────────────────────────────
 def test_nrstyle_comment_does_not_promise_auto_fix():
-    """★ 注释不能承诺「自动改回 0」—— 那个动作早已删除，实际只报告。"""
-    src = pathlib.Path(initialize.__file__).read_text(encoding="utf-8")
-    # 找到"调用 _check_dlss5_nrstyle"那一行，看它**紧邻的上方注释**
+    """★ 注释不能承诺「自动改回 0」—— 那个动作早已删除，实际只报告。
+
+    ⚠️ 2026-12 卡 #26 拆包后，ensure_all 的步骤表搬到了
+    usecases/selfcheck/orchestrate.py（门面只剩注入），所以这里扫**编排模块**。
+    """
+    src = pathlib.Path(SELFCHECK_ORCHESTRATE.__file__).read_text(encoding="utf-8")
+    # 找到"调用 check_dlss5_nrstyle"那一行，看它**紧邻的上方注释**
     lines = src.splitlines()
-    call_idx = next(i for i, l in enumerate(lines) if "_check_dlss5_nrstyle(config, report, log)" in l and "def " not in l)
+    call_idx = next(i for i, l in enumerate(lines)
+                    if "check_dlss5_nrstyle(ports, config, report, log)" in l and "def " not in l)
     above: list[str] = []
     j = call_idx - 1
     while j >= 0 and lines[j].lstrip().startswith("#"):

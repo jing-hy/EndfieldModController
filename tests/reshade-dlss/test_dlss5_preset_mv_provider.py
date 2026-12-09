@@ -22,6 +22,7 @@ import re
 import pytest
 
 from endfieldmodcontroller import initialize as ini
+from endfieldmodcontroller.selfcheck import constants as _ini_constants
 
 GOOD_PRESET = """PreprocessorDefinitions=DLSS5_MV_PROVIDER=1
 Techniques=MartysMods_Launchpad@MartysMods_LAUNCHPAD.fx,DLSS5_Feed@DLSS5_Feed.fx
@@ -76,7 +77,9 @@ def test_techniques_alone_cannot_detect_the_subtle_case() -> None:
 
 def test_autosave_preset_is_disabled_in_template() -> None:
     """★ 生成的 `ReShade.ini` 里 `AutoSavePreset` 必须是 0（否则回写会抹掉我们增补的行）。"""
-    src = pathlib.Path(ini.__file__).read_text(encoding="utf-8")
+    # ⚠️ 模板常量现在住在 `selfcheck/constants.py`（门面只 re-export，卡 #26 拆包）——
+    #    扫门面源码会找不到这行，判据就变成了假绿。
+    src = pathlib.Path(_ini_constants.__file__).read_text(encoding="utf-8")
     hits = re.findall(r'"AutoSavePreset=(\d)\\n"', src)
     assert hits, "模板里找不到 AutoSavePreset"
     assert set(hits) == {"0"}, (

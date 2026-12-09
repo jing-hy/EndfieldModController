@@ -163,11 +163,17 @@ def test_only_system_modules_are_covered(hijacked):
 
 
 def test_ensure_all_runs_it_after_the_loader_checks():
-    """必须排在三套 loader 检查之后 —— 它要看的是"铺完之后"的最终状态。"""
-    src = inspect.getsource(initialize.ensure_all)
-    call = "_check_system_modules_not_hijacked(config, report, log)"
+    """必须排在三套 loader 检查之后 —— 它要看的是"铺完之后"的最终状态。
+
+    ⚠️ 2026-12 卡 #26 拆包后，步骤表搬到 usecases/selfcheck/orchestrate.py
+    （门面只剩端口注入），所以这里扫编排模块。
+    """
+    from endfieldmodcontroller.usecases.selfcheck import orchestrate as _orchestrate
+
+    src = inspect.getsource(_orchestrate.ensure_all)
+    call = "check_system_modules_not_hijacked(ports, config, report, log)"
     assert call in src, "新自检必须接进 ensure_all，否则界面照样全绿"
-    assert src.index("_check_proxy_backups(config, report, log)") < src.index(call)
+    assert src.index("check_proxy_backups(ports, config, report, log)") < src.index(call)
 
 
 def test_diagnostics_summary_names_the_conflict(hijacked):
