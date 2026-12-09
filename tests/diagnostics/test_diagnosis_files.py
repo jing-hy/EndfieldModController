@@ -107,10 +107,15 @@ def test_missing_files_are_skipped_silently(env, monkeypatch, tmp_path):
 
 
 def test_both_channels_use_the_same_collector():
-    """★ 崩溃包与手动诊断包**共用这一个入口**（判据只有一处）。"""
+    """★ 崩溃包与手动诊断包**共用这一个入口**（判据只有一处）。
+
+    ⚠️ 拆包后要扫的是**真正写那段编排的模块**（§diagnostics§ 只剩 re-export 与注入）。
+    """
     from endfieldmodcontroller.usecases.crash import bundle as crash_bundle
+    from endfieldmodcontroller.usecases.diag import bundle_collect as uc_bundle_collect
+
     assert "collect_diagnosis_files" in inspect.getsource(crash_bundle.make_bundle)
-    assert "collect_diagnosis_files" in inspect.getsource(diagnostics)
+    assert "collect_diagnosis_files" in inspect.getsource(uc_bundle_collect.collect_diagnosis)
 
 
 def test_staging_inventory_lists_mod_keys(env, monkeypatch, tmp_path):

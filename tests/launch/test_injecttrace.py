@@ -165,11 +165,17 @@ def test_render_empty_is_explicit():
 
 # --------------------------------------------------------------------------- 五个时机
 def test_on_game_exit_is_shared_by_both_watchers():
-    """两个监视器共用同一个退出取证入口（判据只有一处）。"""
+    """两个监视器共用同一个退出取证入口（判据只有一处）。
+
+    ⚠️ 拆包后主编排在 §usecases/diag/monitor.py§（门面只是注入端口并转发），
+    所以扫的是那段编排本身：它必须经 §ports.observe.on_game_exit§ 走同一个入口。
+    """
+    from endfieldmodcontroller.usecases.diag import monitor as uc_monitor
+
     assert "on_game_exit" in inspect.getsource(crash_watch.start_watch)
     assert "_after_game_exit" in inspect.getsource(diagnostics)
-    src = inspect.getsource(diagnostics._after_game_exit)
-    assert "crashwatch.on_game_exit" in src
+    src = inspect.getsource(uc_monitor.after_game_exit)
+    assert "ports.observe.on_game_exit(" in src
 
 
 def test_phases_constant_matches_labels():

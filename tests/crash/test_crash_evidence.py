@@ -31,6 +31,9 @@ from endfieldmodcontroller.crash import crashsight as _crash_crashsight
 from endfieldmodcontroller.crash import game_errors as _crash_game_errors
 from endfieldmodcontroller.crash import player_log as _crash_player_log
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.usecases.diag import monitor as uc_monitor
+from endfieldmodcontroller.usecases.diag import postmortem as uc_postmortem
+from support.fakes import fake_diag_ports
 
 
 @pytest.fixture()
@@ -202,26 +205,28 @@ def test_make_bundle_puts_advice_into_result_and_report(env, monkeypatch, wer_di
 # ---------------------------------------------------------------------------
 
 
-def test_gone_reason_prefers_exit_code(monkeypatch):
-    monkeypatch.setattr(diagnostics, "_process_exit_code", lambda handle: 3221225781)
-    reason, code = diagnostics._gone_reason(1234)
+def test_gone_reason_prefers_exit_code():
+    # ⚠️ 拆包后打桩打在**端口**上（门面只是注入端口，改门面属性没人看）
+    ports = fake_diag_ports(processes={"exit_code": lambda handle: 3221225781})
+    reason, code = uc_monitor.gone_reason(ports, 1234)
     assert reason == "exit_code=3221225781"
     assert code == 3221225781
     assert "0xC0000135" in diagnostics.describe_exit_code(code)
 
 
-def test_gone_reason_treats_still_active_as_no_code(monkeypatch):
+def test_gone_reason_treats_still_active_as_no_code():
     """`259` = `STILL_ACTIVE`，**不是退出码** —— 竞态里读到它只能降级。"""
-    monkeypatch.setattr(diagnostics, "_process_exit_code", lambda handle: diagnostics._STILL_ACTIVE)
-    reason, code = diagnostics._gone_reason(1234)
+    ports = fake_diag_ports(processes={"exit_code": lambda handle: diagnostics._STILL_ACTIVE})
+    reason, code = uc_monitor.gone_reason(ports, 1234)
     assert reason == "process_disappeared" and code is None
 
 
-def test_gone_reason_without_handle_degrades(monkeypatch):
+def test_gone_reason_without_handle_degrades():
     """拿不到句柄（游戏以管理员运行、而我们没提权）时才允许降级。"""
-    monkeypatch.setattr(diagnostics, "_process_exit_code",
-                        lambda handle: pytest.fail("拿不到句柄时不该去读退出码"))
-    reason, code = diagnostics._gone_reason(None)
+    ports = fake_diag_ports(processes={
+        "exit_code": lambda handle: pytest.fail("拿不到句柄时不该去读退出码"),
+    })
+    reason, code = uc_monitor.gone_reason(ports, None)
     assert reason == "process_disappeared" and code is None
 
 
@@ -234,18 +239,20 @@ def test_monitor_reports_exit_code_when_process_vanishes(env, monkeypatch):
         return [4242] if calls["find"] == 1 else []
 
     captured: dict[str, object] = {}
-    monkeypatch.setattr(diagnostics, "_find_process_ids", fake_find)
-    monkeypatch.setattr(diagnostics, "_process_command_line", lambda pid: "")
-    monkeypatch.setattr(diagnostics, "_open_process_handle", lambda pid: 99)
-    monkeypatch.setattr(diagnostics, "_process_exited", lambda handle: False)
-    monkeypatch.setattr(diagnostics, "_process_exit_code", lambda handle: 0)
-    monkeypatch.setattr(diagnostics, "_close_handle", lambda handle: None)
-    monkeypatch.setattr(diagnostics.time, "sleep", lambda seconds: None)
-    monkeypatch.setattr(diagnostics, "_capture_postmortem",
-                        lambda config, game_dir, reason, **kw:
+    monkeypatch.setattr(uc_postmortem, "capture_postmortem",
+                        lambda ports, config, game_dir, reason, **kw:
                             captured.update({"reason": reason, "pid": kw.get("pid")}))
+    ports = fake_diag_ports(processes={
+        "process_ids": fake_find,
+        "command_line": lambda pid: "",
+        "open_handle": lambda pid: 99,
+        "exited": lambda handle: False,
+        "exit_code": lambda handle: 0,
+        "close_handle": lambda handle: None,
+        "sleep": lambda seconds: None,
+    })
 
-    diagnostics._monitor_process(env.config, env.tmp, "Endfield.exe", timeout=30.0)
+    uc_monitor.monitor_process(ports, env.config, env.tmp, "Endfield.exe", 30.0)
 
     assert captured.get("reason") == "exit_code=0", captured
     # pid 也必须一路传下去（2026-10-07）：进程虽然已经退出，只要句柄还在，
