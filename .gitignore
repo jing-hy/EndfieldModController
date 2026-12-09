@@ -143,6 +143,12 @@ _*.md
 # 分组化后辅助模块在组目录里（`tests/architecture/_frontend_freevars.py` 等），
 # 上面那条 `_*.py` 也要按层级重新包含，否则 clone 下来跑 pytest 直接 ModuleNotFoundError。
 !tests/**/_*.py
+# 例外：源码包的 `__init__.py` 统一放行（2026-12-09 修，重构期实测踩到）。
+# 上面逐个列的几条只覆盖了当时踩到的那几个包；另有 9 个包（api/、api/mixins/、adapters/、
+# usecases/、usecases/crash/、usecases/dlss5/、crash/、dlss5/、launch/）的 `__init__.py` 至今
+# 没进过仓库 —— 干净检出后包变成命名空间包，`tests/conftest.py` 的 autouse fixture 直接引用
+# `api.EndfieldModControllerApi`，于是整棵树每个测试都 ERROR。这里统一放行，别再逐个列。
+!endfieldmodcontroller/**/__init__.py
 
 # 排查素材（诊断包解压、对照日志）—— 不进仓库
 _diag/
