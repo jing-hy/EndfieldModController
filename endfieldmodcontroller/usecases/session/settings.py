@@ -7,7 +7,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from pathlib import Path
 from typing import Any
 
 #: 保存时**必须按这个顺序**跑的步骤（迁移 → 落盘）。接口层按表派发，别另写第二份。
@@ -109,7 +108,7 @@ def download_settings_message(policy: str, line_mode: str, mirror: str) -> str:
 BACKGROUND_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif"})
 
 
-def background_image_gate(path: Path, exists: bool) -> str:
+def background_image_gate(path: Any, exists: bool) -> str:
     """校验用户选的背景图；返回空串 = 通过，否则是给用户看的中文原因。"""
     if path.suffix.lower() not in BACKGROUND_SUFFIXES:
         return f"不是支持的图片格式：{path.suffix or '（无扩展名）'}"
