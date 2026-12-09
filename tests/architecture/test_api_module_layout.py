@@ -37,7 +37,7 @@ MIXIN_MODULES = {
     "ui_automation", "update",
 }
 #: 领域层：会话（状态 / 设置保存 / 组件开关 / 任务调度 / 导入会话 / 启动预检 / 诊断界面）。
-SESSION_MODULES = {"ports", "state", "settings", "components"}
+SESSION_MODULES = {"ports", "state", "settings", "components", "tasks", "imports"}
 
 MAX_LINES = 700
 #: 本卡还没瘦身到的 mixin（第 2/3/4 批）：文件数上限先不套在它们身上。
