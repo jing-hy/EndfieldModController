@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 from endfieldmodcontroller import launcher, modstore
+from endfieldmodcontroller.adapters.session_ports import build_session_ports
 from endfieldmodcontroller.api import EndfieldModControllerApi
 
 
@@ -38,7 +39,11 @@ def test_backend_logs_head_refresh_result(monkeypatch) -> None:
     class _Fake:
         config = object()
 
-    out = EndfieldModControllerApi.mod_store_head_refresh(_Fake(), "blur")
+    # ⚠️ 2026-12-10（卡 #23）：写日志改走会话端口（Observe），与真实对象一致 ——
+    #    组合根注入的端口持有 owner（要读 owner.config），这里照同样的形状造，别造"只有 config"的空壳。
+    fake = _Fake()
+    fake.session_ports = build_session_ports(fake)
+    out = EndfieldModControllerApi.mod_store_head_refresh(fake, "blur")
     assert out["ok"] is True and out["added"] == 2
     # 日志里必须带上「这次加了几条」这个事实（措辞不作要求）
     assert lines, "成功的顶部刷新也必须写日志，否则事后无从查证"
