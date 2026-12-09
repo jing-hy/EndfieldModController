@@ -93,7 +93,9 @@ def test_ensure_all_parks_retired_nr_at_the_end():
     因为第 1 步 `_check_bundled_assets` 会无条件展开把退役那份铺回来 —— 与"按开关归位
     addon"是同一个病（展开会撤销前面的动作）。
     """
-    src = inspect.getsource(initialize.ensure_all)
+    from endfieldmodcontroller.usecases.selfcheck import orchestrate as _orchestrate
+
+    src = inspect.getsource(_orchestrate.ensure_all)
     tree = _ast.parse(src)
     lines = [n.lineno for n in _ast.walk(tree)
              if isinstance(n, _ast.Call)
@@ -102,7 +104,7 @@ def test_ensure_all_parks_retired_nr_at_the_end():
 
     bundled = [n.lineno for n in _ast.walk(tree)
                if isinstance(n, _ast.Call)
-               and (getattr(n.func, "attr", None) or getattr(n.func, "id", None)) == "_check_bundled_assets"]
+               and (getattr(n.func, "attr", None) or getattr(n.func, "id", None)) == "check_bundled_assets"]
     assert bundled, "找不到展开随包资产那一步"
     assert max(lines) > max(bundled), (
         "清理退役 NR 的动作跑在『展开随包资产』**之前** ⇒ 展开会把它放回根目录（实测就是这个）"

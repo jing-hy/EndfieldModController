@@ -17,6 +17,7 @@ import pytest
 
 from endfieldmodcontroller import launcher
 from endfieldmodcontroller.config import AppConfig
+from support.selfcheck_stubs import stub_every_check
 
 
 @pytest.fixture()
@@ -216,9 +217,10 @@ def test_initialize_ensure_all_also_realigns():
     """
     import ast as _ast
 
-    from endfieldmodcontroller import initialize
+    from endfieldmodcontroller.usecases.selfcheck import orchestrate as _orchestrate
 
-    src = inspect.getsource(initialize.ensure_all)
+    # ⚠️ 2026-12 卡 #26 拆包后，步骤表搬到编排模块（门面只剩端口注入）。
+    src = inspect.getsource(_orchestrate.ensure_all)
     called = {
         getattr(node.func, "attr", None) or getattr(node.func, "id", None)
         for node in _ast.walk(_ast.parse(src)) if isinstance(node, _ast.Call)
@@ -240,17 +242,9 @@ def test_ensure_all_parks_the_disabled_addon(tmp_path, monkeypatch):
     config.firstperson_addon_enabled = False          # 关着它，才该被搬进停用区
     (dlss5 / launcher.FIRSTPERSON_ADDON_GLOBS[0]).write_bytes(b"addon")     # 模拟"展开放回顶层"
 
-    for name in ("_check_bundled_assets", "_check_dlss5_dir", "_check_reshade_ini",
-                 "_check_dlss5_shaders", "_check_dlss5_preset", "_check_dlss5_gpu_support",
-                 "_check_dlss5_ngx_consumer", "_check_panel_hotkey_conflicts",
-                 "_check_panel_protocol_lint", "_check_dlss5_nr_binding",
-                 "_check_dlss5_feed_redundant", "_check_dlss5_nrstyle", "_check_game_libs",
-                 "_check_bundled_versions", "_check_controller", "_check_hotkey_panel",
-                 "_check_staging", "_check_mod_conflicts", "_check_poser",
-                 "_check_secondary_motion", "_check_proxy_backups",
-                 "_check_defer_nr_until_camera_hook", "_check_dlssnr_arch", "_check_vc_runtime",
-                 "_check_dlss5_nr_binding"):
-        monkeypatch.setattr(initialize, name, lambda *a, **k: None)
+    # ⚠️ 打桩点必须指向运行时真正取用的符号：ensure_all 按**模块属性**调各领域模块，
+    #    所以这里 patch 的是领域模块上的函数名（门面 initialize._check_* 已只剩注入）。
+    stub_every_check(monkeypatch)
 
     payload = initialize.ensure_all(config, log=None)
 

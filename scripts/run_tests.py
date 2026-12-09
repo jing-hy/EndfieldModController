@@ -128,6 +128,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "game": (
         "endfieldmodcontroller/game_clean.py", "endfieldmodcontroller/game_original.py",
         "endfieldmodcontroller/integrity.py", "endfieldmodcontroller/initialize.py",
+        "endfieldmodcontroller/selfcheck/", "endfieldmodcontroller/usecases/selfcheck/",
+        "endfieldmodcontroller/adapters/selfcheck_ports.py",
         "endfieldmodcontroller/pso_cache.py",
         "endfieldmodcontroller/gameclean/", "endfieldmodcontroller/usecases/gameclean/",
         "endfieldmodcontroller/adapters/gameclean_ports.py",

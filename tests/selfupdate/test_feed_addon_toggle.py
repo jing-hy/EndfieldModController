@@ -36,7 +36,9 @@ def _feed_check(monkeypatch, tmp_path, *, present, enabled, render_api):
                         lambda cfg: {"present": present, "on": enabled})
     monkeypatch.setattr(launcher, "set_feed_addon_enabled",
                         lambda cfg, on, log=None: (calls.append(on), {"ok": True, "moved": True})[1])
-    monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda cfg, allow_scan=True: tmp_path)
+    # ⚠️ 打桩签名必须匹配**真实调用**：自检现在经端口 `files.game_dir()` 转调，
+    #    会同时传 allow_scan 与 prefer_actual（2026-12 卡 #26 拆包）。
+    monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda cfg, **kw: tmp_path)
     monkeypatch.setattr(reshade_integration, "native_dlss_present",
                         lambda game_dir: {"present": present, "files": ["nvngx_dlss.dll"] if present else []})
     monkeypatch.setattr(reshade_integration, "detect_render_api", lambda game_dir: render_api)

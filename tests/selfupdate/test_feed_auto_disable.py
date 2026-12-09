@@ -23,6 +23,7 @@ import pytest
 
 from endfieldmodcontroller import initialize, launcher, reshade_integration
 from endfieldmodcontroller.config import AppConfig
+from support.selfcheck_stubs import stub_every_check
 
 
 def _env(tmp_path: Path, *, native_dlss: bool = True, feed_present: bool = True,
@@ -167,15 +168,9 @@ def _stub_ensure_all(monkeypatch) -> None:
 
     只留"按总开关归位 addon"这条链 —— 本组测试要验的就是它。
     """
-    for name in ("_check_bundled_assets", "_check_dlss5_dir", "_check_reshade_ini",
-                 "_check_dlss5_shaders", "_check_dlss5_preset", "_check_dlss5_gpu_support",
-                 "_check_dlss5_ngx_consumer", "_check_panel_hotkey_conflicts",
-                 "_check_panel_protocol_lint", "_check_dlss5_nr_binding",
-                 "_check_dlss5_feed_redundant", "_check_dlss5_nrstyle", "_check_game_libs",
-                 "_check_bundled_versions", "_check_controller", "_check_hotkey_panel",
-                 "_check_staging", "_check_mod_conflicts", "_check_poser",
-                 "_check_secondary_motion", "_check_proxy_backups"):
-        monkeypatch.setattr(initialize, name, lambda *a, **k: None)
+    # ⚠️ 打桩点必须指向运行时真正取用的符号（历史踩过：改了名字但打桩还打旧名 = 假绿）：
+    #    ensure_all 按**模块属性**调各领域模块，名单在 support/selfcheck_stubs.py。
+    stub_every_check(monkeypatch)
 
 
 def test_ensure_all_parks_dlss5_addons_when_master_switch_off(tmp_path, monkeypatch):

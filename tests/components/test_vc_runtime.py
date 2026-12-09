@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 from endfieldmodcontroller import initialize
+from endfieldmodcontroller.selfcheck import runtime as _selfcheck_runtime
 
 
 class _Recorder:
@@ -48,7 +49,10 @@ def _all(version: str, *, missing=()) -> dict:
 
 
 def _check(monkeypatch, found) -> _Recorder:
-    monkeypatch.setattr(initialize, "_vc_runtime_versions", lambda: found)
+    # ⚠️ 打桩点必须指向运行时真正取用的符号：`_check_vc_runtime` 现在经端口
+    #    调 `selfcheck.runtime.vc_runtime_versions()`（2026-12 卡 #26 拆包），
+    #    patch 门面 `initialize._vc_runtime_versions` 只影响 runtime_deps 那条路。
+    monkeypatch.setattr(_selfcheck_runtime, "vc_runtime_versions", lambda: found)
     rec = _Recorder()
     initialize._check_vc_runtime(None, rec, None)  # type: ignore[arg-type]
     return rec
