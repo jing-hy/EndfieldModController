@@ -1,0 +1,306 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+"""文件与封面的原语：目录遍历、图片识别、封面挑选、Mod 指纹、路径守卫、侧车文件。
+
+一条界线：**"看"可以在用例层直接做**（`Path.is_dir()` / `iterdir()` 这类只读查询），
+**"读写文件内容"一律在本模块**（`read_text` / `write_bytes` / 遍历整棵树算指纹）。
+这样领域层里既没有 `open()`，也没有 `import os`。
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Iterator
+
+from .constants import (
+    ASSIST_RESOURCE_DIRS,
+    ASSIST_RESOURCE_EXTS,
+    COVER_DIRS,
+    COVER_HINTS,
+    IMAGE_EXTENSIONS,
+    MESH_EXTS,
+    TEXTURE_EXTS,
+)
+from .errors import PathGuardError
+from .text import read_text
+
+
+@dataclass
+class PathGuard:
+    """Restrict writes to known-safe roots and never touch the game directory."""
+
+    allowed_roots: list[Path] = field(default_factory=list)
+    forbidden_roots: list[Path] = field(default_factory=list)
+
+    def _resolved(self, path: Path) -> Path:
+        return path.expanduser().resolve()
+
+    def _is_under(self, path: Path, root: Path) -> bool:
+        try:
+            path.relative_to(root)
+            return True
+        except ValueError:
+            return False
+
+    def add_allowed(self, path: Path | str) -> None:
+        self.allowed_roots.append(Path(path))
+
+    def add_forbidden(self, path: Path | str) -> None:
+        self.forbidden_roots.append(Path(path))
+
+    def assert_writable(self, path: Path | str) -> Path:
+        target = self._resolved(Path(path))
+        for forbidden in self.forbidden_roots:
+            if self._is_under(target, self._resolved(forbidden)):
+                raise PathGuardError(f"Refusing to write inside game directory: {target}")
+        if self.allowed_roots:
+            if not any(self._is_under(target, self._resolved(root)) for root in self.allowed_roots):
+                raise PathGuardError(f"Refusing to write outside allowed roots: {target}")
+        return target
+
+
+def _is_image(path: Path) -> bool:
+    return path.suffix.lower() in IMAGE_EXTENSIONS
+
+
+def _direct_images(path: Path) -> list[Path]:
+    if not path.is_dir():
+        return []
+    return sorted(p for p in path.iterdir() if p.is_file() and _is_image(p))
+
+
+def has_any_ini(path: Path) -> bool:
+    return any(path.rglob("*.ini"))
+
+
+def direct_ini(path: Path) -> bool:
+    return any(path.glob("*.ini"))
+
+
+def _pick_cover_from_dir(directory: Path, owner_name: str = "") -> Path | None:
+    images = _direct_images(directory)
+    if not images:
+        return None
+    owner = owner_name.lower()
+    for image in images:
+        stem = image.stem.lower()
+        if owner and stem == owner:
+            return image
+        if any(hint in stem for hint in COVER_HINTS):
+            return image
+    return images[0]
+
+
+def find_cover(source_root: Path, mod_root: Path, meta: dict[str, Any]) -> Path | None:
+    explicit = str(meta.get("cover") or meta.get("image") or "").strip()
+    if explicit:
+        for base in (source_root, mod_root):
+            candidate = (base / explicit).resolve()
+            if candidate.is_file() and _is_image(candidate):
+                return candidate
+    for directory in (source_root, mod_root):
+        picked = _pick_cover_from_dir(directory, source_root.name)
+        if picked:
+            return picked
+        for sub_name in COVER_DIRS:
+            sub = directory / sub_name
+            if sub.is_dir():
+                picked = _pick_cover_from_dir(sub, source_root.name)
+                if picked:
+                    return picked
+    return None
+
+
+def _is_group_layout(entry: Path) -> bool:
+    if direct_ini(entry) or _direct_images(entry):
+        return False
+    children_with_ini = [child for child in entry.iterdir() if child.is_dir() and direct_ini(child)]
+    return bool(children_with_ini)
+
+
+def mod_fingerprint(path: Path, *, max_files: int = 400) -> str:
+    """Mod 的「内容指纹」：文件相对路径 + 大小，小文本文件（ini/json/txt/cfg ≤1 MB）再算内容 hash。
+
+    只用于**标注"可能是同一个 Mod 的重复副本"**（用户 2026-10-01 要求 B），
+    **不用于任何自动删除** —— 所以刻意**不读大文件**：几百 MB 的贴图包也只是一堆 stat，
+    扫库不会被拖慢。返回空串表示读不到（该 Mod 跳过重复判定）。
+    """
+    digest = hashlib.sha1()
+    try:
+        files = sorted((p for p in path.rglob("*") if p.is_file()),
+                       key=lambda p: str(p).lower())[:max_files]
+    except OSError:
+        return ""
+    for file in files:
+        try:
+            size = file.stat().st_size
+            digest.update(str(file.relative_to(path)).lower().encode("utf-8", "replace"))
+            digest.update(str(size).encode())
+            if size <= 1_048_576 and file.suffix.lower() in {".ini", ".json", ".txt", ".cfg"}:
+                digest.update(hashlib.sha1(file.read_bytes()).digest())
+        except OSError:
+            continue
+    return digest.hexdigest()
+
+
+def has_mod_resources(path: Path) -> bool:
+    """这个 Mod 目录里有没有"换装资源"（模型/贴图）—— 用来区分皮肤 Mod 与辅助 Mod。"""
+    if not path.is_dir():
+        return False
+    try:
+        if any((path / name).is_dir() for name in ASSIST_RESOURCE_DIRS):
+            return True
+        for item in path.rglob("*"):
+            if item.is_file() and item.suffix.lower() in ASSIST_RESOURCE_EXTS:
+                return True
+    except OSError:
+        return False
+    return False
+
+
+def iter_ini_files(mod_dir: Path) -> Iterator[Path]:
+    for path in sorted(mod_dir.rglob("*.ini")):
+        if any(part.startswith(".") for part in path.relative_to(mod_dir).parts):
+            continue
+        if path.name.lower() in {"d3dx.ini", "d3dx_user.ini"}:
+            continue
+        yield path
+
+
+def load_sidecar(path: Path) -> dict[str, Any]:
+    for name in ("mod.meta.json", "mod_info.json", "mod.yaml", "mod.yml"):
+        candidate = path / name
+        if candidate.is_file():
+            text = read_text(candidate)
+            if candidate.suffix == ".json":
+                try:
+                    data = json.loads(text)
+                    return data if isinstance(data, dict) else {}
+                except json.JSONDecodeError:
+                    return {}
+            data: dict[str, Any] = {}
+            for line in text.splitlines():
+                if ":" not in line or line.strip().startswith("#"):
+                    continue
+                k, v = line.split(":", 1)
+                key = k.strip()
+                val = v.strip().strip('"').strip("'")
+                if not key:
+                    continue
+                if key in {"requires", "tags", "aliases"}:
+                    data[key] = [x.strip() for x in val.strip("[]").split(",") if x.strip()]
+                else:
+                    data[key] = val
+            return data
+    return {}
+
+
+# ── 用例层要的"整棵树"事实（一次遍历，避免领域层自己 rglob 到磁盘）────────────
+
+
+def read_ini_texts(root: Path, *, limit: int, cap: int = 0, strict: bool = False) -> "str | None":
+    """读前 *limit* 个 ini 的正文（按路径排序）拼成一段文本，供关键词判据使用。
+
+    *cap* > 0 时累计超过它就停（大 Mod 不必全读）。单个文件读不到就跳过；
+    整棵树列不出来时返回空串 —— 调用方的判据会因此判否，与拆包前"OSError ⇒ 否"一致。
+
+    *strict* = 任何一次读取失败就返回 `None`（调用方按"判不出来"处理）：
+    有的判据（`looks_like_assist`）拆包前是"一读不到就判否"，不能悄悄跳过那个文件。
+    """
+    try:
+        files = sorted(Path(root).rglob("*.ini"))[:limit]
+    except OSError:
+        return ""
+    texts: list[str] = []
+    total = 0
+    for ini in files:
+        try:
+            piece = ini.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            if strict:
+                return None
+            continue
+        texts.append(piece)
+        total += len(piece)
+        if cap and total > cap:
+            break
+    return "".join(texts)
+
+
+def scan_resource_kinds(root: Path) -> "tuple[bool, bool] | None":
+    """整棵树里有没有**网格**与**贴图**资源：`(has_mesh, has_texture)`。
+
+    发现网格就停（那是"在换模型"，已经能定案）；遍历失败返回 `None`，
+    调用方据此判否（与拆包前"OSError ⇒ 不算贴图替换类"一致）。
+    """
+    has_mesh = False
+    has_texture = False
+    try:
+        for item in Path(root).rglob("*"):
+            if not item.is_file():
+                continue
+            suffix = item.suffix.lower()
+            if suffix in MESH_EXTS:
+                has_mesh = True
+            elif suffix in TEXTURE_EXTS:
+                has_texture = True
+            if has_mesh:
+                break
+    except OSError:
+        return None
+    return has_mesh, has_texture
+
+
+def is_within(root: Path, path: Path) -> bool:
+    """这个路径是不是就在 `root` 里面（含相等）—— 判"是不是库内 Mod"用。"""
+    from .. import fsutil
+
+    return bool(fsutil.is_within(Path(root), Path(path)))
+
+
+def library_conflict(library_root: Path, path: Path) -> bool:
+    """这个路径是不是落在**用户的 Mod 库**里（库只读是硬红线）。"""
+    from .. import fsutil
+
+    return bool(fsutil.library_conflict(Path(library_root), Path(path)))
+
+
+def environ_copy() -> dict[str, str]:
+    """进程环境快照（领域不自己 `import os`，启动参数由领域拼）。"""
+    return dict(os.environ)
+
+
+# ── 写原语（用例层只经端口调用，不自己 open）─────────────────────────────────
+
+
+def write_text(path: Path, text: str, *, newline: "str | None" = None) -> None:
+    """整份写文本（父目录先建好）。*newline* 传 `""` 表示**不做换行转换**。"""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if newline is None:
+        target.write_text(text, encoding="utf-8")
+    else:
+        target.write_text(text, encoding="utf-8", newline=newline)
+
+
+def write_bytes(path: Path, data: bytes) -> None:
+    """整份写字节（父目录先建好）。"""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
+
+def write_bytes_if_absent(path: Path, data: bytes) -> None:
+    """**只在文件不存在时**写（热键补丁的备份靠它：第二次跑不能把原件冲掉）。"""
+    target = Path(path)
+    if target.exists():
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(data)
+
+
+def make_dirs(path: Path) -> None:
+    """建目录（含父级，已存在不报错）。"""
+    Path(path).mkdir(parents=True, exist_ok=True)
