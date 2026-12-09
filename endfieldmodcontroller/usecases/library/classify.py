@@ -358,7 +358,7 @@ def infer_kind_and_group(
         #    `looks_like_assist` 的第一条是"没有换装资源"，而这类 Mod **有 .dds**
         #    ⇒ 会被它判成"有换装资源" ⇒ 落到 `kind=character`。
         #    「弭弗饮料罐690308」就是这么被塞进「服装 Mod」页的（group=弭弗）。
-        elif looks_like_texture_only(path, rel_parts, meta, matched):
+        elif looks_like_texture_only(ports, path, rel_parts, meta, matched):
             kind = "assist"
             group = ASSIST_GROUP_TEXTURE
         elif path is not None and looks_like_assist(ports, path, rel_parts, meta, matched):

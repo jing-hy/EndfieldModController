@@ -37,14 +37,18 @@ def read_user_var(ports: Ports, user_ini_path: Path, namespace: str, var_name: s
     return ports.ini.read_user_var(user_ini_path, namespace, var_name)
 
 
-def write_action_queue(user_ini_path: Path, action_id: str, value: str = "1", *, dry_run: bool = False) -> None:
-    set_user_var(user_ini_path, CONTROLLER_NAMESPACE, CONTROLLER_ACTION_VAR, str(action_id), dry_run=dry_run)
-    set_user_var(user_ini_path, CONTROLLER_NAMESPACE, CONTROLLER_VALUE_VAR, str(value), dry_run=dry_run)
+def write_action_queue(ports: Ports, user_ini_path: Path, action_id: str, value: str = "1",
+                       *, dry_run: bool = False) -> None:
+    """把一次面板动作**入队**：先写动作号、再写值（顺序反了面板会读到旧值）。"""
+    set_user_var(ports, user_ini_path, CONTROLLER_NAMESPACE, CONTROLLER_ACTION_VAR,
+                 str(action_id), dry_run=dry_run)
+    set_user_var(ports, user_ini_path, CONTROLLER_NAMESPACE, CONTROLLER_VALUE_VAR,
+                 str(value), dry_run=dry_run)
 
 
-def set_user_var_full(user_ini_path: Path, full_key: str, value: str, *, dry_run: bool = False) -> str:
-    """Set a d3dx_user.ini variable from a ``$
-amespacear`` key."""
+def set_user_var_full(ports: Ports, user_ini_path: Path, full_key: str, value: str,
+                      *, dry_run: bool = False) -> str:
+    r"""Set a d3dx_user.ini variable from a ``$\namespace\var`` key."""
     key = full_key.strip()
     if key.startswith("$"):
         key = key[1:]
@@ -54,5 +58,5 @@ amespacear`` key."""
         namespace = chr(92) + namespace.strip(chr(92))
     else:
         namespace, var_name = "", key
-    return set_user_var(user_ini_path, namespace, var_name, value, dry_run=dry_run)
+    return set_user_var(ports, user_ini_path, namespace, var_name, value, dry_run=dry_run)
 
