@@ -26,6 +26,16 @@ ADDON_CONFIG_KEYS: dict[str, str] = {
     "mfg": "mfg_addon_enabled",
 }
 
+#: 总闸关闭清单里给用户看的名字。
+#: ⚠️ **与日志短名不同**（这里是「第一人称视角」，日志里是「第一人称」）——
+#: 两个场景各有各的说法，别合并成一张表；2026-12-09 合并过一次，被
+#: tests/reshade-dlss/test_reshade_disabled_master_switch.py 当场抓住。
+MASTER_CLOSE_LABELS: dict[str, str] = {
+    "dlss5_addon_enabled": "DLSS5 神经渲染",
+    "firstperson_addon_enabled": "第一人称视角",
+    "minimal_injection": "统一管理器",
+}
+
 #: 总闸开着 ⇒ 这些开关**必须都是"关"**（与前端 `RESHADE_DEPENDENT` 一一对应）。
 #: 2026-11-29：`hotkey_takeover` **已移出** —— 锁键与 ReShade 解绑后不该再被总闸管。
 MASTER_SWITCH_DEPENDENTS: tuple[str, ...] = (
@@ -163,11 +173,8 @@ def reshade_disable_plan(config: Any, enabled: bool, *, is_lite: bool) -> Disabl
     if not enabled:
         return DisablePlan(clean_game_dir=False)
     close = tuple(
-        (key, label) for key, label in (
-            ("dlss5_addon_enabled", COMPONENT_LABELS["dlss5"]),
-            ("firstperson_addon_enabled", COMPONENT_LABELS["firstperson"]),
-            ("minimal_injection", "统一管理器"),
-        ) if bool(getattr(config, key, False)))
+        (key, label) for key, label in MASTER_CLOSE_LABELS.items()
+        if bool(getattr(config, key, False)))
     return DisablePlan(close=close, clean_game_dir=True)
 
 
