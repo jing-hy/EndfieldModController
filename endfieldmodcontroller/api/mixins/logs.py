@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""日志与诊断包。"""
+"""日志页与诊断包。"""
 from __future__ import annotations
 
 
@@ -18,17 +18,23 @@ from typing import Any
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
+from ...usecases.session import diagnostics_ui as uc_diag
+
 
 class LogsMixin:
-    """日志与诊断包。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
+    """日志页与诊断包。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
 
     def log_frontend_error(self, message: str) -> dict[str, Any]:
-        """接收前端 JS 错误，写进控制器日志（前端崩了也能在后端看到原因）。"""
+        """接收前端 JS 错误，写进控制器日志（前端崩了也能在后端看到原因）。
+
+        正文里带"最近调过哪几个接口"（判据与截断在用例层），否则只看到一句
+        "undefined is not a function"，根本不知道用户点的是哪个按钮。
+        """
         from ... import diagnostics
 
         recent = list(getattr(self, "_recent_calls", []) or [])
-        context = f"（最近调用：{' → '.join(recent[-4:])}）" if recent else ""
-        diagnostics.log_event(self.config, f"前端错误: {message}{context}"[:2000], category="ui")
+        diagnostics.log_event(
+            self.config, uc_diag.frontend_error_text(message, recent), category="ui")
         return {"ok": True}
 
     def open_logs_dir(self) -> dict[str, Any]:
@@ -36,65 +42,58 @@ class LogsMixin:
 
         return diagnostics.open_path(self.config, self.config.runtime_path / "logs")
 
-    def read_launch_log(self, tail: int = 300) -> dict[str, Any]:
-        paths = [self.config.runtime_path / "launch.log"]
+    def _addon_log_candidates(self) -> list[str]:
+        """两份 addon 日志的位置（loader 目录 / 游戏目录；loader 装在游戏目录里时两者相同）。"""
+        candidates: list[str] = []
         loader = self.config.migoto_loader_path
         if loader is not None:
-            paths.append(Path(loader).parent / "endfieldmodcontroller.addon.log")
+            candidates.append(str(Path(loader).parent / "endfieldmodcontroller.addon.log"))
         game_dir = reshade_integration.detect_game_dir(self.config)
         if game_dir is not None:
-            paths.append(game_dir / "endfieldmodcontroller.addon.log")
-        lines: list[str] = []
-        for path in paths:
-            if not path.is_file():
-                continue
+            candidates.append(str(game_dir / "endfieldmodcontroller.addon.log"))
+        return candidates
+
+    def read_launch_log(self, tail: int = 300) -> dict[str, Any]:
+        """日志页：把 launch.log 与两份 addon 日志并成一条时间线（顺序与去重在用例层）。
+
+        为什么要并：addon 那侧记的是"游戏里 ReShade 加了什么"，
+        launch.log 记的是"管理器做了什么"，排查时缺一半就看不出因果。
+        """
+        blocks: list[tuple[str, bool, list[str]]] = []
+        for label, is_primary in uc_diag.log_sources(
+                str(self.config.runtime_path / "launch.log"), self._addon_log_candidates()):
             try:
-                content = path.read_text(encoding="utf-8", errors="replace").splitlines()
+                content = Path(label).read_text(
+                    encoding="utf-8", errors="replace").splitlines()
             except OSError:
                 continue
-            if path.name != "launch.log":
-                lines.append(f"===== {path} =====")
-            lines.extend(content)
-        # tail 直接来自前端：传 None/字符串会让 int() 抛异常、日志页整个打不开。
-        try:
-            count = max(1, min(int(tail or 300), 5000))
-        except (TypeError, ValueError):
-            count = 300
-        return {"ok": True, "text": "\n".join(lines[-count:])}
+            blocks.append((label, is_primary, content))
+        return {"ok": True, "text": uc_diag.log_timeline(blocks, uc_diag.tail_count(tail))}
 
     def clear_launch_log(self) -> dict[str, Any]:
+        """清空日志：launch.log 走 diagnostics.clear_logs，额外那几份按用例层给的清单删。"""
         removed = diagnostics.clear_logs(self.config)
-        loader = self.config.migoto_loader_path
-        if loader is not None:
-            addon_log = Path(loader).parent / "endfieldmodcontroller.addon.log"
+        for target in uc_diag.clear_extra_targets(self._addon_log_candidates()):
             try:
-                if addon_log.is_file():
-                    addon_log.unlink()
-                    removed.append(str(addon_log))
+                Path(target).unlink()
+                removed.append(target)
             except OSError:
-                pass
-        game_dir = reshade_integration.detect_game_dir(self.config)
-        if game_dir is not None:
-            addon_log = game_dir / "endfieldmodcontroller.addon.log"
-            try:
-                if addon_log.is_file():
-                    addon_log.unlink()
-                    removed.append(str(addon_log))
-            except OSError:
-                pass
+                continue
         return {"ok": True, "removed": removed}
 
     def read_diagnostic_log(self, tail: int = 800) -> dict[str, Any]:
         return {"ok": True, "text": diagnostics.read_diagnostic_log(self.config, tail)}
 
     def export_diagnostics(self) -> dict[str, Any]:
+        """导出诊断包（失败给**中文短句 + 下一步**；异常只进诊断日志，不丢给前端）。"""
         try:
-            path = diagnostics.create_diagnostic_bundle(self.config, game_dir=reshade_integration.detect_game_dir(self.config))
+            path = diagnostics.create_diagnostic_bundle(
+                self.config, game_dir=reshade_integration.detect_game_dir(self.config))
             launcher._append_log(self.config, f"诊断包已导出: {path}")
-            return {"ok": True, "path": str(path)}
+            return uc_diag.export_ok_result(path)
         except Exception as exc:  # noqa: BLE001
             diagnostics.log_exception(self.config, "导出诊断包失败", exc, category="diag")
-            return {"ok": False, "message": str(exc)}
+            return uc_diag.export_failed_result()
 
     def clear_all_logs(self) -> dict[str, Any]:
         removed = diagnostics.clear_logs(self.config)

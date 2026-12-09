@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...usecases.session import diagnostics_ui as uc_diag
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
@@ -88,28 +89,24 @@ class DepsMixin:
         return {"dry_run": dry_run, "results": [r.__dict__ for r in results]}
 
     def start_dependency_update(self, dry_run: bool = False, only_missing: bool = False, include_builtin: bool = False) -> dict[str, Any]:
-        # 正在跑的是**自更新**时不接手（它马上要退出程序换 exe，这时开组件下载没有意义）——
-        # 明确拒绝并落日志，别让用户以为"点了更新组件"（2026-10-16）。
-        if (self._dep_task or {}).get("app_update"):
-            busy = self._dep_busy_result("更新组件")
-            if busy is not None:
-                return busy
-        if self._dep_task and self._dep_task.get("running"):
+        """安装依赖 / 安装内置组件（后台任务）。
+
+        入口判据（自己/别人/空闲）在用例层 update_entry_action：
+        正在跑的是**自更新**时明确拒绝（它马上要退出程序换 exe，这时开组件下载没有意义），
+        同一类任务在跑则给进度。
+        """
+        action = uc_diag.update_entry_action(
+            self.session_ports.state.get("dep_task"), kind=uc_diag.DEPENDENCY_TASK)
+        if action == uc_diag.ENTRY_BUSY:
+            return self._dep_busy_result("更新组件") or self.get_dependency_progress()
+        if action == uc_diag.ENTRY_PROGRESS:
             return self.get_dependency_progress()
-        self._dep_task = {
-            "running": True,
-            "dry_run": dry_run,
-            "only_missing": only_missing,
-            "include_builtin": include_builtin,
-            "current": 0,
-            "total": 0,
-            "percent": 0.0,
-            "message": "准备安装缺失依赖..." if only_missing else "准备中...",
-            "log": [],
-            "results": [],
-        }
+        task = uc_diag.new_dependency_task(
+            dry_run=dry_run, only_missing=only_missing, include_builtin=include_builtin)
+        self.session_ports.state.set("dep_task", task)
 
         progress, byte_progress, bump = self._make_dep_progress()
+        observe = self.session_ports.observe
 
         def worker() -> None:
             assert self._dep_task is not None
@@ -117,9 +114,9 @@ class DepsMixin:
                 if include_builtin:
                     self._dep_task["total"] = 3          # 只有 XXMI / XXMI-Libs / EFMI
                     self._dep_task["current"] = 0
-                    # 同上：显式点「安装内置组件」也要真的装（force=True）
-                    results = runtime_deps.ensure_all(self.config, progress, force=True,
-                                                          log=lambda m: launcher._append_log(self.config, m))
+                    # 显式点「安装内置组件」也要真的装（force=True）
+                    results = runtime_deps.ensure_all(
+                        self.config, progress, force=True, log=observe.log)
                     self._dep_task["results"] = [result.__dict__ for result in results]
                     self._dep_task["current"] = len(results)
                     self._dep_task["percent"] = 100.0
@@ -132,28 +129,25 @@ class DepsMixin:
                     if selected:
                         mods = [mod for mod in mods if mod.id in selected or mod.is_dependency]
                     required = core.collect_required_dependency_names(mods)
-                    manifest = dependencies.select_missing_dependencies(manifest, self.config.library_path, required)
+                    manifest = dependencies.select_missing_dependencies(
+                        manifest, self.config.library_path, required)
                 # 本次要处理的依赖项数就是分母（这条路径只装依赖清单，不含其它阶段）
                 self._dep_task["total"] = max(len(manifest), 1)
                 self._dep_task["current"] = 0
                 results = dependencies.update_all(
-                    manifest,
-                    self.config.library_path,
-                    dry_run=dry_run,
-                    progress=progress,
-                    byte_progress=byte_progress,
-                )
+                    manifest, self.config.library_path, dry_run=dry_run,
+                    progress=progress, byte_progress=byte_progress)
+                # 完成时对齐：保证"100%"和"N/N 项"一致（过程中不动分母）
                 self._dep_task["current"] = len(results)
-                # 完成时对齐：保证"100%"和"N/N 项"一致（过程中不动分母，见 stage/进度回调）
                 self._dep_task["total"] = max(len(results), 1)
                 self._dep_task["results"] = [r.__dict__ for r in results]
                 self._dep_task["percent"] = 100.0
                 self._dep_task["message"] = "完成"
             except Exception as exc:  # noqa: BLE001
-                self._dep_task["message"] = f"失败: {exc}"
-                self._dep_task["log"].append(f"失败: {exc}")
+                task["message"] = f"失败: {exc}"
+                task["log"].append(f"失败: {exc}")
             finally:
-                self._dep_task["running"] = False
+                task["running"] = False
 
         threading.Thread(target=worker, name="mc-dependency-update", daemon=True).start()
         return self.get_dependency_progress()
@@ -162,120 +156,38 @@ class DepsMixin:
         """构造 (progress, byte_progress, bump) 三件套，供依赖任务使用。
 
         全局进度 = **已完成项数 / 预估总项数**，覆盖全部下载阶段：随包资产、
-        XXMI/XXMI-Libs/EFMI、DLSS5 在线组件、依赖清单、乳摇。
-
-        为什么这么做（2026-10-01 用户反馈「进度条和实际下载不符，现在进度条只管 3 个组件，
-        我需要全都管」）：以前每个模块通过 `progress(current, total, …)` **各自覆盖**
-        `task["total"]`，谁最后调用谁说了算 —— 最后调的是 `runtime_deps.ensure_all`（它报
-        `total=3`），于是进度条就只剩"3 个组件"。现在各模块报的 (current,total) **只用于
-        显示"当前在做什么"**，全局进度改由 `bump()` 按实际完成的项数累加。
+        XXMI/XXMI-Libs/EFMI、DLSS5 在线组件、依赖清单、乳摇。判据与记账都在用例层
+        （dep_progress_handlers）：字节口径按组件 key 覆盖而不是累加，
+        速度用前后采样差 + 指数平滑。
         """
-
-        def progress(current: int, total: int, key: str, status: str) -> None:
-            task = self._dep_task
-            if task is None:
-                return
-            task["message"] = f"{key}: {status}"
-            task["log"].append(f"{key}: {status}")
-
-        def byte_progress(index: int, total: int, key: str, received: int, expected: int) -> None:
-            task = self._dep_task
-            if task is None:
-                return
-            done = int(task.get("current", 0))
-            total_items = max(int(task.get("total", 0)), 1)
-            inner = (received / expected) if expected else 0.0
-            # **字节口径**：累计"已下字节 / 预期总字节"，前端进度条优先用它 ——
-            # 用户 2026-10-03：「进度条不要一卡一卡的，应该跟着实际大小走」。
-            # 原因：项数口径下 138 MB 的资产包**只算 1 项**，进度条涨到 1/N 就停住，
-            # 直到那一项整个下完才跳一下，看起来就是"一卡一卡"。
-            # ⚠️⚠️ **必须按组件 key 记账，绝不能直接累加**（2026-10-07 用户报「88968.2 MB /
-            # 246303.5 MB 这下载又是啥 bug」——在「依赖更新」里看到的）：
-            # 这个回调是**每 256 KB 调一次**（见 `dependencies._download` 的读取循环），
-            # 而 `received` / `expected` 给的是"**当前这一个文件**的累计已下值 / 总大小"。
-            # 直接累加 ⇒ 一个 240 MB 的包下完时会滚成 240 MB × ≈960 次 ≈ **230 GB**
-            # （实测显示 246303.5 MB，真实是 240.5 MB，正好虚高约 1024 倍；分子 88968.2 MB
-            # 对应的真实值是 86.9 MB，两者百分比仍一致，所以肉眼看着"进度对、数字疯了"）。
-            # 正确口径：**同一个 key 反复回调就覆盖那一条**，只有换了组件（新 key）
-            # 才把上一项的最终值并进总量 —— 这样"一键更新"跨组件仍然累加得对。
-            ledger = task.setdefault("_byte_ledger", {})
-            prev_received, prev_expected = ledger.get(key) or (0, 0)
-            ledger[key] = (int(received), int(expected))
-            task["computed_bytes"] = max(
-                0, int(task.get("computed_bytes", 0)) - int(prev_received) + int(received))
-            if expected:
-                task["expected_bytes"] = max(
-                    0, int(task.get("expected_bytes", 0)) - int(prev_expected) + int(expected))
-            # 项数口径保留（某些下载拿不到 Content-Length 时它仍可用）
-            task["percent"] = min(99.0, (done + min(max(inner, 0.0), 1.0)) / total_items * 100.0)
-            exp_all = int(task.get("expected_bytes", 0))
-            if exp_all > 0:
-                # ⚠️ **取一位小数**（2026-10-03 用户报「23.76781745624384% 这是什么百分数」）——
-                # 原来这里直出浮点，前端模板 `{{ percent }}%` 原样显示一长串小数。
-                # 后端保留一位（内部排序/比较够用），**显示一律由前端取整**。
-                task["byte_percent"] = round(min(99.0, task["computed_bytes"] / exp_all * 100.0), 1)
-            if expected:
-                task["message"] = f"{key}: {received / 1048576:.1f}/{expected / 1048576:.1f} MB"
-            else:
-                task["message"] = f"{key}: 下载中 {received / 1048576:.1f} MB"
-
-            # 实时速度（依赖页顶部那个卡片）：用前后两次采样的字节差 / 时间差。
-            # 指数平滑一下，否则数字会随每个分块剧烈跳动、看不出趋势。
-            import time as _t
-
-            now = _t.time()
-            prev_bytes, prev_at = task.get("_speed_bytes"), task.get("_speed_at")
-            if prev_bytes is not None and prev_at is not None and now > prev_at:
-                instant = (int(received) - int(prev_bytes)) / (now - prev_at)
-                if instant >= 0:
-                    old_speed = float(task.get("speed_bps") or 0.0)
-                    task["speed_bps"] = instant if old_speed <= 0 else old_speed * 0.6 + instant * 0.4
-            task["_speed_bytes"] = int(received)
-            task["_speed_at"] = now
-            task["bytes_received"] = int(received)
-
-        def bump(count: int = 1, label: str = "") -> None:
-            """某个阶段完成：把已完成项数加上 count 并刷新全局进度。"""
-            task = self._dep_task
-            if task is None:
-                return
-            task["current"] = int(task.get("current", 0)) + max(int(count), 0)
-            task["total"] = max(int(task.get("total", 0)), task["current"], 1)
-            task["percent"] = min(99.0, task["current"] / task["total"] * 100.0)
-            if label:
-                task["message"] = label
-
-        return progress, byte_progress, bump
+        return uc_diag.dep_progress_handlers(
+            lambda: self.session_ports.state.get("dep_task"),
+            self.session_ports.clock.monotonic,
+        )
 
     def _estimate_update_total(self) -> int:
-        """预估"一键更新"总共要处理多少项（用于进度条的分母）。"""
-        # ⚠️ 2026-10-03 校准：**不要写 `len(...) or 1`**。
-        # 用户实测「一键更新完成：实际 14 项，预估 9 项（预估公式待校准）」，
-        # 我把 dry_run 的 14 项真值逐项对齐后发现：随包资产(5) + 内置(4) + dlss5 组件(3)
-        # + 乳摇(1) + Poser(1) = 14 **完全正确**，多出来的那一项就是
-        # `len(依赖清单) or 1` —— 清单为空时 `0 or 1` **凭空加了 1 项**。
-        # 依赖清单为空 = 真的没有要处理的依赖项，就该加 0。
-        est = 0
-        # Lite 不含 ReShade：随包资产与 DLSS5 组件这两类**一项都不会跑**，分母里也不能算，
-        # 否则进度条永远到不了 100%（"完成，但总差几项"那种假失败）。
+        """预估"一键更新"总共要处理多少项（用于进度条的分母）。
+
+        ⚠️ 2026-10-03 校准：**不要写 len(...) or 1**（用户实测「实际 14 项，预估 9 项」，
+        多出来的那一项就是"清单为空时凭空加了 1"）。Lite 不含 ReShade ⇒ 随包资产与
+        DLSS5 组件一项都不会跑，分母里也不能算，否则进度条永远到不了 100%。
+        """
         lite = edition.is_lite()
+        assets = 0
         if not lite:
             try:
-                est += len(runtime_assets.manifest_entries(self.config))
+                assets = len(runtime_assets.manifest_entries(self.config))
             except Exception:  # noqa: BLE001 - 读不到就当没有，别虚报
-                pass
-        if self.config.use_builtin_runtime:
-            est += 4                                  # XXMI / XXMI-Libs / EFMI / Poser
-        if not lite:
-            est += len(dlss5_fetcher.COMPONENTS)      # ReShade 底座 / DLSS5-Feeder / iMMERSE
+                assets = 0
+        builtin = 4 if self.config.use_builtin_runtime else 0      # XXMI / XXMI-Libs / EFMI / Poser
+        dlss5 = 0 if lite else len(dlss5_fetcher.COMPONENTS)       # 底座 / Feeder / iMMERSE
         try:
-            est += len(dependencies.load_manifest(self.config.dependency_manifest_path))
+            dependency_rows = len(dependencies.load_manifest(self.config.dependency_manifest_path))
         except Exception:  # noqa: BLE001
-            pass
-        est += 1                                      # 乳摇（第三方工具）
-        est += 1                                      # Endfield Poser（第三方插件）
-        est += 1                                      # EndfieldJiggle（触摸形变 Mod，EFMI Mod 包）
-        return max(est, 1)
+            dependency_rows = 0
+        return uc_diag.update_total_estimate(
+            assets=assets, builtin_count=builtin, dlss5_count=dlss5,
+            dependency_rows=dependency_rows)
 
     def start_full_update(self, dry_run: bool = False) -> dict[str, Any]:
         # 同 `start_dependency_update`：正在跑自更新时明确拒绝而不是静默返回它的进度。
@@ -710,30 +622,23 @@ class DepsMixin:
         return result
 
     def get_dependency_progress(self) -> dict[str, Any]:
-        if self._dep_task is None:
+        """依赖页轮询：当前任务快照（速度的有效性与兜底规则在用例层）。"""
+        task = self.session_ports.state.get("dep_task")
+        if task is None:
             # ⚠️ 2026-10-04：**没有依赖任务时也要给速度**。一键启动 / 「安装内置组件」
-            # 这些路径不经过 `_dep_task`（它们直接在 launcher / runtime_deps 里跑），
-            # 但下载确实在发生 —— 速度由 `fastnet` 全局采样。不给的话用户看到的就是
-            # 「进度条在动、速度卡一直横线」（2026-10-04 用户原话）。
+            # 这些路径不经过 _dep_task（直接在 launcher / runtime_deps 里跑），但下载确实
+            # 在发生 —— 速度由 fastnet 全局采样。不给的话用户看到的就是
+            # 「进度条在动、速度卡一直横线」。
             from ... import fastnet as _fastnet
 
-            return {"running": False, "current": 0, "total": 0, "percent": 0.0, "message": "未开始",
-                    "log": [], "results": [], "speed_bps": _fastnet.global_speed(),
-                    "bytes_received": 0}
-        snapshot = dict(self._dep_task)
-        # 速度只在"刚刚还在下载"时有效：下载之间的空档（解压 / 安装 / 校验）超过 3 秒就报 0，
-        # 否则卡片会一直挂着一个早就不动的速度值，看着像卡住了。
-        import time as _t
-
-        sampled_at = snapshot.get("_speed_at")
-        if not snapshot.get("running") or not sampled_at or (_t.time() - float(sampled_at)) > 3.0:
+            return uc_diag.no_dep_task_payload(_fastnet.global_speed())
+        snapshot = uc_diag.dep_snapshot_payload(task)
+        if uc_diag.speed_is_stale(task, now=self.session_ports.clock.monotonic()):
             snapshot["speed_bps"] = 0.0
         if float(snapshot.get("speed_bps") or 0.0) <= 0:
-            # 本任务的采样还没到（例如走的是 `progress=` 而不是 `byte_progress=` 的那条路）
+            # 本任务的采样还没到（例如走的是 progress= 而不是 byte_progress= 的那条路）
             # ⇒ 用全局采样兜底 —— 同一次下载，别让界面显示成"没有速度"
             from ... import fastnet as _fastnet
 
             snapshot["speed_bps"] = _fastnet.global_speed()
-        snapshot.pop("_speed_bytes", None)
-        snapshot.pop("_speed_at", None)
         return snapshot
