@@ -24,14 +24,20 @@
 
 ## 一、后端模块（阈值：单文件 > 700 行才拆）
 
+> 2026-12-09：四行同时 `doing` —— 用户要求「23–27 未完成的四个模块分别交由子 Agent 并行重构」，
+> 这是「同一时间只允许一个 doing」的**经许可例外**（#23 前端接口层 / #24 崩溃监控与诊断 /
+> #26 自检与完整性 / #27 Mod 库与控制器生成；#25 已完成不动）。
+> 四路各在独立 worktree 分支（`refactor/mods` `refactor/selfcheck` `refactor/diag` `refactor/api`），
+> 结构树与构建由主控在整合阶段统一做。
+
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
 | 一键启动 / `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
-| 前端接口层 / `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `todo` |
-| 崩溃监控与诊断 / `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `todo` |
+| 前端接口层 / `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `doing` |
+| 崩溃监控与诊断 / `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `doing` |
 | 崩溃判定与证据 / `crashwatch.py` | 3461 → `crash/` 26 模块 + `usecases/crash/` 15 模块 + 门面 313 行 | 监视器 / 证据 / 判定分开，一个模块一件事；端口由领域声明、组合根注入 | `done` |
-| 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `todo` |
-| Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `todo` |
+| 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `doing` |
+| Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `doing` |
 | 多线下载器 / `fastnet.py` | 2256 → `net/` 13 模块 + `usecases/net/` 11 模块 + `adapters/net_ports.py` + 门面 238 行 | 探测 / 调度 / 分片分开：线路选择与门禁进领域、HTTP 与分片原语进接口层，端口由领域声明 | `done` |
 | ReShade 部署与探测 / `reshade_integration.py` | 1987 → `reshade/` 4 + `usecases/reshade/` 9 + `adapters/reshade_ports.py` + 门面 373 | 检测 / 部署 / ini 分开：探测、部署、ini 规则各一个用例模块；接口层只做文件与布局原语，端口由用例层声明、组合根注入 | `done` |
 | 组件与资产 / `runtime_assets.py` | 1760 → `assets/` 9 + `usecases/assets/` 11 + `adapters/assets_ports.py` + 门面 353 | 清单/载荷/探测分开；来源、选型、基线进领域；展开/导入/修复编排唯一 | `done` |
@@ -84,7 +90,7 @@
 | 编排唯一化（launch 已完成：顺序只在 `usecases/bootstrap.py`；剩 `initialize.ensure_all` / `integrity.repair` 两份） | `todo` | 余下部分归 `initialize.py` 卡 |
 | 接口层 adapters（领域声明端口、接口实现）—— `launch` 已落地，其它对象按卡推进 | `todo` | 分散在各卡「目标形态」 |
 | 测试套件 / `tests/`（按被测对象分组 + 测试自身分层） | `done` | #55 **已关闭**（2026-12-06：白名单 30→0、前端 vitest 164 例、8 个提交已推） |
-| 整体审核（跨模块六条：依赖单向 / 一件事一个入口 / 门面唯一 / 容器单领域 / 叶子归属 / 树干净）—— 一个领域绿了审一次，全部 `done` 后总审一次；只审不改，问题逐条开新卡 | `todo` | #56 |
+| 整体审核（跨模块六条：依赖单向 / 一件事一个入口 / 门面唯一 / 容器单领域 / 叶子归属 / 树干净）—— 一个领域绿了审一次，全部 `done` 后总审一次；审出清单后在本卡内落地两件收口：把 api 层暂存在 `usecases/session` 的流程按「关掉界面还要不要」转派回各领域、硬编码弹窗/提示文案集中到一个文件（原 #57 已并入本卡） | `todo` | #56 |
 | 合回 main + 清理临时设施 | `todo` | #54 |
 
 
