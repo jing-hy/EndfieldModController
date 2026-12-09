@@ -80,7 +80,10 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/diagnostics.py", "endfieldmodcontroller/startup_trace.py",
     ),
     "library": (
-        "endfieldmodcontroller/core.py", "endfieldmodcontroller/modlib.py",
+        "endfieldmodcontroller/core.py", "endfieldmodcontroller/mods/",
+        "endfieldmodcontroller/usecases/library/",
+        "endfieldmodcontroller/adapters/library_ports.py",
+        "endfieldmodcontroller/modlib.py",
         "endfieldmodcontroller/archive_check.py", "endfieldmodcontroller/longpath.py",
         "endfieldmodcontroller/modbackup.py", "endfieldmodcontroller/character_sync.py",
         "endfieldmodcontroller/character_avatars.py",
