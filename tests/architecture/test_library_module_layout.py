@@ -95,7 +95,7 @@ CORE_EXPORTS = {
 
 #: 门面里**允许**不是端口注入 wrapper 的顶层函数（角色表转发与模块钩子）。
 CORE_NON_WRAPPER = {
-    "__dir__", "__getattr__", "_ports", "_sync_characters_override",
+    "__dir__", "__getattr__", "_ports", "_sync_character_state",
     "character_alias_pairs", "compact_alias_pairs", "load_character_aliases",
     "set_characters_override",
 }

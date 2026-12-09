@@ -190,7 +190,7 @@ from .usecases.library import uservars as _uc_uservars
 
 #: 「更新版角色表」的位置。**门面持有**这个变量（拆包前它就是本模块的模块级变量，
 #: 测试与调用方按 `core.CHARACTERS_OVERRIDE` 读它、也会 `monkeypatch.setattr(core, …)`），
-#: 真正的读取方是接口层 —— 所以每次进入前用 `_sync_characters_override()` 送过去。
+#: 真正的读取方是接口层 —— 所以每次进入前用 `_sync_character_state()` 送过去。
 CHARACTERS_OVERRIDE: Path | None = None
 
 #: 门面**转发读**的活跃全局（键是门面上的名字，值是"真正的所有者"）。
@@ -200,15 +200,23 @@ _LIVE_GLOBALS = {
 }
 
 
-def _sync_characters_override() -> None:
-    """把门面这份 `CHARACTERS_OVERRIDE` 同步给接口层（值没变就什么都不做）。
+def _sync_character_state() -> None:
+    """把门面这一份角色表状态（override + 两个缓存）同步给接口层。
 
-    为什么需要它：`character_sync.write_latest()` 调的是 `core.set_characters_override`，
-    而测试用 `monkeypatch.setattr(core, "CHARACTERS_OVERRIDE", None)` 清理 —— 打桩打在
-    门面上，只有"门面是唯一入口"时才会真正生效（拆包前就是这样）。
+    为什么需要它：拆包前这三样都是**本模块的模块级变量**，测试按
+    `monkeypatch.setattr(core, "CHARACTERS_OVERRIDE" / "_CHARACTER_ALIAS_CACHE", …)`
+    清理它们（`tests/library/test_character_sync.py`）。打桩打在门面上，只有"门面是
+    唯一入口"时才真正生效 —— 否则实现模块里那份不会被清，用例就成了假绿。
+
+    `_CHARACTER_ALIAS_CACHE` / `_COMPACT_ALIAS_CACHE` **只在门面 globals 里出现**
+    （未打桩时由 `__getattr__` 转发读接口层那份，值始终是真相），所以判据是
+    "名字在不在本模块的 globals 里"：在 = 被显式设置过，才同步过去。
     """
     if _mods_characters.CHARACTERS_OVERRIDE != CHARACTERS_OVERRIDE:
         _mods_characters.set_characters_override(CHARACTERS_OVERRIDE)
+    for name in ("_CHARACTER_ALIAS_CACHE", "_COMPACT_ALIAS_CACHE"):
+        if name in globals():
+            setattr(_mods_characters, name, globals()[name])
 
 
 def set_characters_override(path: Path | None) -> None:
@@ -220,25 +228,25 @@ def set_characters_override(path: Path | None) -> None:
 
 def _ports() -> Any:
     """组合根：每次调用现造一组端口（轻量、无状态），并先把角色表覆盖位置同步过去。"""
-    _sync_characters_override()
+    _sync_character_state()
     return _build_ports()
 
 
 def load_character_aliases() -> list[tuple[str, tuple[str, ...]]]:
     """载入角色别名表（`[(canonical, (alias, ...)), ...]`）。"""
-    _sync_characters_override()
+    _sync_character_state()
     return _mods_characters.load_character_aliases()
 
 
 def character_alias_pairs() -> list[tuple[str, str]]:
     """`[(alias_lower, canonical)]`，按别名长度降序。"""
-    _sync_characters_override()
+    _sync_character_state()
     return _mods_characters.character_alias_pairs()
 
 
 def compact_alias_pairs() -> list[tuple[str, str]]:
     """紧凑写法（去掉分隔符）的别名对，按长度降序、去重。"""
-    _sync_characters_override()
+    _sync_character_state()
     return _mods_characters.compact_alias_pairs()
 
 
@@ -259,7 +267,7 @@ def __getattr__(name: str) -> Any:
 #: 本文件自己用的实现别名 —— **不是对外面**，不让它们出现在 `dir(core)` 里
 #: （拆包前 `dir(core)` 有 164 个名字，这条守护让对外面不会悄悄变大）。
 _INTERNAL = frozenset({
-    "_build_ports", "_ports", "_sync_characters_override", "_LIVE_GLOBALS", "_INTERNAL",
+    "_build_ports", "_ports", "_sync_character_state", "_LIVE_GLOBALS", "_INTERNAL",
     "_mods_characters",
     "_uc_actions", "_uc_characters", "_uc_classify", "_uc_controller", "_uc_deps",
     "_uc_hotkeys", "_uc_launchcmd", "_uc_panel", "_uc_prepare", "_uc_scan", "_uc_uservars",
