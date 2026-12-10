@@ -61,20 +61,22 @@
 
 ## 二、前端页面（阈值：单文件 > 800 行才拆）
 
-> 2026-12-10 追加（用户要求）：五张卡**全部采用 TypeScript**（`<script setup lang="ts">`，不新建 JS 页面），
-> 走「样板驱动」：**#46** 落地工程化配置（tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts`）
-> 并用 **DownloadsPage** 做**简单样板**（列表 / 进度 / 取消 / 空态）+ 一份写法说明；
-> **#50** 重写后的 ModLibraryPage 做**复杂页样板**（卡片网格 / 封面懒加载 / 选择批量 / 弹窗 / 右键菜单）；
-> #47 / #48 / #49 照样板做，不重新发明结构。
-> 类型只从 `src/lib/bridge` 出，页面里禁止裸 `window.pywebview.api`；判据：本页 `vue-tsc` 0 error、ESLint 0 新增、主页与 Overlay 两处可用。
+> 2026-12-10 定稿（用户要求）：前端五张卡**全部采用 TypeScript**，且前提是**不改动大页面布局与信息架构**，
+> 只重做视觉、组件拆分与状态表达。流程分三步：
+> ① **#58 展示校准**先出基准 —— 本地视觉 agent 跑起来截现有页面写「结构说明书 + 硬约束」，
+> Sonnet 出 2–3 套「同一结构、只换视觉语言」的方案，选定后固化为 token + 基础组件库 + 黄金标准页（TS、mock 可跑）+ 视觉规则说明；
+> ② **#46** 落地工程化配置（tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts` + mock adapter）；
+> ③ #46–#50 各页照 #58 基准重写，**每页完成后截图（默认/空/异常/Overlay）交 Sonnet 看图审**，只出问题清单、本地 agent 修，不改布局。
+> 类型只从 `src/lib/bridge` 出（开发 mock / 生产 pywebview 两层），页面里禁止裸 `window.pywebview.api`。
 
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**工程化基线卡**：落地 tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts` + 用 DownloadsPage 做**简单样板** + 写法说明，后四张卡复用 | `todo` |
-| 商城页 / `StorePage.vue` | 1034 | 分类栏 / 卡片网格 / 工具条分开；TS，照样板（#46） | `todo` |
-| 启动页 / `LaunchPage.vue` | 912 | 启动按钮 / 开关区 / 日志区分开；TS，照样板（#46） | `todo` |
-| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照样板（#46） | `todo` |
-| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #46 的说明 | `todo` |
+| 展示校准（设计基准，前置） | — | 本地视觉 agent 出结构说明书 + 硬约束；Sonnet 出 2–3 套同结构不同视觉的方案；固化为 token + 组件库 + 黄金标准页（TS、mock 可跑）+ 视觉规则说明 + 看图审清单；不接真实桥接、不改布局 | `todo` |
+| 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**工程化配置落地卡**：tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts` + mock adapter（设计系统见 #58） | `todo` |
+| 商城页 / `StorePage.vue` | 1034 | 分类栏 / 卡片网格 / 工具条分开；TS，照 #58 基准；完成后看图审 | `todo` |
+| 启动页 / `LaunchPage.vue` | 912 | 启动按钮 / 开关区 / 日志区分开；TS，照 #58 基准；完成后看图审 | `todo` |
+| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审 | `todo` |
+| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #58 的视觉规则说明；完成后看图审 | `todo` |
 | 其余页面（DepsPage / DownloadsPage …） | — | 暂不拆 | `不拆` |
 
 ## 三、文档
