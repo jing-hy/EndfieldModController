@@ -33,11 +33,11 @@
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
 | 一键启动 / `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
-| 前端接口层 / `api/` | 包 18 文件 / 7486 行（16 mixin） | 只做接口适配：js_api → `usecases`，不承载业务规则 | `doing` |
-| 崩溃监控与诊断 / `diagnostics.py` | 3690 | 观测/采集/打包分开（待盘） | `doing` |
+| 前端接口层 / `api/` | 8246 → 16 mixin 6948 行 + `usecases/session/` 10 + `adapters/session_ports.py` + 组合根 81 | 只做接口适配：js_api → `usecases`，不承载业务规则 | `done` |
+| 崩溃监控与诊断 / `diagnostics.py` | 3697 → `diag/` 9 + `usecases/diag/` 25 + `adapters/diag_ports.py` + 门面 327 | 观测/采集/打包分开，端口由领域声明 | `done` |
 | 崩溃判定与证据 / `crashwatch.py` | 3461 → `crash/` 26 模块 + `usecases/crash/` 15 模块 + 门面 313 行 | 监视器 / 证据 / 判定分开，一个模块一件事；端口由领域声明、组合根注入 | `done` |
-| 自检与完整性 / `initialize.py` | 3270 | 自检项按领域拆 + 编排独立（待盘） | `doing` |
-| Mod 库与控制器生成 / `core.py` | 2860 | 扫描 / ini 解析 / 产物生成分开（待盘） | `doing` |
+| 自检与完整性 / `initialize.py` | 3270 → `selfcheck/` 7 + `usecases/selfcheck/` 15 + `adapters/selfcheck_ports.py` + 门面 250 | 自检项按领域拆 + 编排独立 | `done` |
+| Mod 库与控制器生成 / `core.py` | 2860 → `mods/` 10 + `usecases/library/` 13 + `adapters/library_ports.py` + 门面 353 | 扫描 / ini 解析 / 产物生成分开 | `done` |
 | 多线下载器 / `fastnet.py` | 2256 → `net/` 13 模块 + `usecases/net/` 11 模块 + `adapters/net_ports.py` + 门面 238 行 | 探测 / 调度 / 分片分开：线路选择与门禁进领域、HTTP 与分片原语进接口层，端口由领域声明 | `done` |
 | ReShade 部署与探测 / `reshade_integration.py` | 1987 → `reshade/` 4 + `usecases/reshade/` 9 + `adapters/reshade_ports.py` + 门面 373 | 检测 / 部署 / ini 分开：探测、部署、ini 规则各一个用例模块；接口层只做文件与布局原语，端口由用例层声明、组合根注入 | `done` |
 | 组件与资产 / `runtime_assets.py` | 1760 → `assets/` 9 + `usecases/assets/` 11 + `adapters/assets_ports.py` + 门面 353 | 清单/载荷/探测分开；来源、选型、基线进领域；展开/导入/修复编排唯一 | `done` |
@@ -104,6 +104,76 @@
 
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### 前端接口层 / `api/`（#23，2026-12-11）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_api_module_layout.py` 13 条绿：mixin 只 import `usecases/session`；用例层不 import 接口层/适配器；适配器只 import 门面 |
+| ② 编排唯一 | 预热 `state.WARM_UP_STEPS`（10 步，mixin 只 `getattr(self, "_warm_" + step)()` 派发）、保存 `settings.SAVE_STEPS`/`FOLLOW_UPS`、启动门禁 `preflight.launch_plan`、注入守卫 `preflight.guard_stage`（第 N/5 步）、强力修复 `diagnostics_ui.REPAIR_STEPS`、商城索引 `index_tasks.index_action` |
+| ③ 领域不摸 OS | 反向验证 ① 变红即证；`usecases/session` 无 `os/subprocess/winreg/urllib` |
+| ④ 端口由领域定 | `usecases/session/ports.py` 8 个方法（Observe 2 / State 3 / Clock 3）；`adapters/session_ports.py` 8 个；`api/__init__.py` 组合根懒建注入；mixin 无自造端口 |
+| ⑤ 边界有测试 | 13 条守护（文件↔分层表 / 单文件 ≤700 / 判断总数上限 / 领域无 OS / 反向依赖 / 适配器零判断 / 端口实现完整 / 组合根注入唯一 / 187 公开方法名快照）；反向验证 3 条各变红一次 |
+| 规模 | 16 mixin **8246 → 6948 行**、判断数 **1308 → 956（-352）**；`usecases/session/` 10 文件；适配器 76 行；组合根 81 行 |
+| 回归 | downloads 157 / store 93 / library 184 / launch 262 / crash 113 / reshade-dlss 315 / components 151 / diagnostics 50 / selfupdate 93 / misc 93 / config 83 / architecture 178 |
+| 死代码 | 无人调用用例函数 **0**；消掉 3 处重复实现（store 索引任务、archive_import 导入会话、mods.set_mod_kind 双定义） |
+| 打桩迁移 | 预热顺序改断言 `WARM_UP_STEPS`；组件标签表迁 `components.COMPONENT_LABELS`；商城更新文案迁 `index_tasks.update_request` |
+| 提交 | 19 个 `refactor:` 提交 + merge `b7adfb7d` |
+
+### 崩溃监控与诊断 / `diagnostics.py`（#24，2026-12-11）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_diag_module_layout.py` 19 条绿：`diag/` 不 import `usecases`/`adapters`/门面、两包无环；领域只认 `diag.constants` |
+| ② 编排唯一 | summary 段序只在 `bundle_summary.py`；`create_diagnostic_bundle` 只在 `bundle.py`；`zipfile` 只在 `diag/archive.py` |
+| ③ 领域不摸 OS | `test_usecases_do_not_touch_os` + 跨域 import 禁令（15 个模块，连延迟 import 也禁） |
+| ④ 端口由领域定 | 6 协议 **109 个方法**（Paths 15 / Files 37 / Processes 14 / Shell 1 / Archives 3 / Observe 39）；适配器 109 个一一对应 |
+| ⑤ 边界有测试 | 19 条守护 + **17 条反向验证**各变红一次（其中一条首版漏检已修并复跑） |
+| 规模 | `diagnostics.py` **3697 → 门面 327 行**；`diag/` 9 文件 1122 行；`usecases/diag/` 25 文件 3547 行；适配器 451 行 |
+| 决策 | 5 个可变运行期状态名迁出（`_LAST_GAME_START` / `_MONITOR_THREAD` / `_ENV_REPORT_CACHE` / `_KERNEL32` / `_LAST_COMMAND_LINE_ERROR`），其余 113 个顶层名在门面同名可用 |
+| 回归 | diagnostics 50 / architecture 184 / crash 113 / launch 262 / game 126 / components 151 / reshade-dlss 315 / library 184 |
+| 提交 | 3 个提交（接口层拆包 / 领域与端口化 / 守护测试）+ merge `24890726` |
+
+### 自检与完整性 / `initialize.py`（#26，2026-12-11）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_selfcheck_module_layout.py` 13 条绿；接口层不 import 用例/门面，用例层不 import 其它领域门面，包内无环 |
+| ② 编排唯一 | `ensure_all` 顺序只写在 `usecases/selfcheck/orchestrate.py`；七条「必须排在 X 之前」的顺序注释原样搬走并被断言钉住 |
+| ③ 领域不摸 OS | `test_usecases_do_not_touch_os` 绿（无 `os/subprocess/winreg/urllib`、无裸 `open()`） |
+| ④ 端口由领域定 | 7 协议 **89 个方法**（Files 23 / Ini 9 / Pe 1 / Registry 2 / Packages 3 / Components 49 / Observe 2）；适配器 89 个 |
+| ⑤ 边界有测试 | 13 条守护 + **10 条反向验证**各变红一次 |
+| 规模 | `initialize.py` **3270 → 门面 250 行**；`selfcheck/` 7 文件 1039 行；`usecases/selfcheck/` 15 文件 3035 行；适配器 403 行 |
+| 门面兼容 | 导出名 **79 → 79 逐名一致** |
+| 回归 | game 126 / architecture 178；受波及的 components / crash / launch / reshade-dlss / selfupdate 合计 1060 全绿 |
+| 提交 | 1 个原子提交（拆包不可分割）+ merge `42408225` |
+
+### Mod 库与控制器生成 / `core.py`（#27，2026-12-11）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | `tests/architecture/test_library_module_layout.py` 13 条绿；`mods/` 不 import 用例/适配器/门面，包内无环；领域只认纯数据/纯解析 |
+| ② 编排唯一 | 控制器生成顺序、`prepare_runtime` 的扫描→补丁→生成→体检、热键改写/备份顺序各只有一处 |
+| ③ 领域不摸 OS | 无 `os/subprocess/winreg/urllib`；另加「领域不许裸 `open()/read_text()/write_text()`」守护 |
+| ④ 端口由领域定 | 5 协议 **28 个方法**（Files 14 / Ini 8 / Characters 3 / Patches 1 / Observe 2）；适配器 28 个 |
+| ⑤ 边界有测试 | 13 条守护 + 3 条反向验证（其中「接口层反向 import」首版漏检，捕获规则修好后变红） |
+| 规模 | `core.py` **2860 → 门面 353 行**；`mods/` 10 文件 1370 行；`usecases/library/` 13 文件 2134 行；适配器 153 行 |
+| 门面兼容 | 导出名 **164 → 164 逐字一致**（`__dir__` 只返回对外面，内部别名过滤） |
+| 回归 | library 184 / architecture 178 / activation 53 / store 93 / launch 262 |
+| 提交 | 4 个提交 + merge `1db5b706` |
+
+### 四卡合并回归与构建（2026-12-11 统一收尾）
+
+| 项 | 结果 |
+| --- | --- |
+| 全量后端 | `python scripts/run_tests.py tests --serial --attempts 1` → **2030 passed** |
+| 前端 | vitest **164 passed**（23 个测试文件） |
+| 结构树 | 四域重建并合并；`validate` **0 error**（438 模块 / 393 叶子 / 733 API / 964 依赖 / 深度 6）；`build` + `render` 成功；`sync_structure.py` 同步 **482 个文件** |
+| 构建 | `python scripts\build_release.py --no-push` → **2.0.0-beta.13**；完整版 24,955,407 B / Lite 24,767,443 B，EXIT=0 |
+| 顺带修的真缺陷 ① | `.gitignore` 的 `_*.py` 把源码包的 `__init__.py` 全部排除出仓库（9 个），干净检出缺 `api/__init__.py` ⇒ `tests/conftest.py` autouse fixture 报错、整棵树测试 ERROR。统一放行 `!endfieldmodcontroller/**/__init__.py` 并入库 9 个（仓库内 17 个包初始化文件） |
+| 顺带修的真缺陷 ② | 角色别名表两处回归：紧凑别名去重改按 `(折叠别名, 角色)` 保留多角色（官网表男女管理员共享别名，原先先到先得会把女管理员误判成男管理员）；门面角色缓存只认「清空」语义（monkeypatch undo 会把陈旧列表写回门面，全量跑时 `Endministrator (F)` 认不出） |
+| 提交 | 四个 merge 提交 + 结构树 + 版本号推进 + 上述两处修复 |
+
 
 ### 组件与资产、配置与路径、Mod 商城与下载队列、游戏目录审计与还原（#30–#33）
 
