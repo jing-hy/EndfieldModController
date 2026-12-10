@@ -214,9 +214,15 @@ def _sync_character_state() -> None:
     """
     if _mods_characters.CHARACTERS_OVERRIDE != CHARACTERS_OVERRIDE:
         _mods_characters.set_characters_override(CHARACTERS_OVERRIDE)
+    # 门面 globals 里的缓存**只认"清空"这一种打桩语义**（测试写的是
+    # `monkeypatch.setattr(core, "_CHARACTER_ALIAS_CACHE", None)`）。
+    # ⚠️ 不能把门面里那份**陈旧列表**回推给接口层：monkeypatch 的 undo 会先 getattr 记原值
+    # （`__getattr__` 转发的是接口层当时的缓存），teardown 再把那份列表写回门面 globals ——
+    # 于是"另一张表算出来的缓存"被永久推着用。2026-12-10 全量实测代价：
+    # `Endministrator (F)` 被认不出来（拿到了 runtime 表的缓存，包内表却已复位）。
     for name in ("_CHARACTER_ALIAS_CACHE", "_COMPACT_ALIAS_CACHE"):
-        if name in globals():
-            setattr(_mods_characters, name, globals()[name])
+        if name in globals() and globals()[name] is None:
+            setattr(_mods_characters, name, None)
 
 
 def set_characters_override(path: Path | None) -> None:
