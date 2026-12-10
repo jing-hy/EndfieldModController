@@ -61,9 +61,14 @@
 
 ## 二、前端页面（阈值：单文件 > 800 行才拆）
 
+> 2026-12-10 追加（用户要求）：五张卡都要顺带做**前端工程化两项** —— ① 桥接层类型
+> （`bridge.d.ts` + JSDoc + `jsconfig.json` 开 `checkJs`，覆盖本页用到的 `pywebview.api` 调用）；
+> ② ESLint + Prettier（本页改动文件 0 新增告警）。配置由 #46 首次落地，其余四张卡复用。
+> 判据：本页 `checkJs` 0 error、桥接里没有裸 `window.pywebview.api` 调用。
+
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| 设置页 / `SettingsPage.vue` | 1428 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试） | `todo` |
+| 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**同时落地工程化配置**（checkJs / ESLint / Prettier / bridge.d.ts 骨架），后四张卡复用 | `todo` |
 | 商城页 / `StorePage.vue` | 1033 | 分类栏 / 卡片网格 / 工具条分开 | `todo` |
 | 启动页 / `LaunchPage.vue` | 911 | 启动按钮 / 开关区 / 日志区分开 | `todo` |
 | 主界面骨架 / `App.vue` | 881 | 布局 / 页签 / 宿主分开 | `todo` |
