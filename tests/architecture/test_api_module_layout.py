@@ -46,9 +46,9 @@ MAX_LINES = 700
 #: 本卡还没瘦身到的 mixin（第 2/3/4 批）：文件数上限先不套在它们身上。
 #: ⚠️ 这不是永久豁免 —— 下一条测试断言"名单里的文件确实还超限"，
 #: 一旦某个文件降到 700 行以内就必须把它从名单里删掉。
-PENDING_SLIMMING = {
-    "core": "第 1 批剩余（会话状态）",
-}
+#: 本卡已把 16 个 mixin 全部纳入 700 行上限，白名单清零。
+#: 以后再长回去就必须继续拆 —— 不许把文件加回这张表（那条测试会拦）。
+PENDING_SLIMMING: dict[str, str] = {}
 #: 单文件都 ≤700 还不够：判断总数也要钉住（否则换个文件堆回去）。
 MAX_DECISION_NODES = 1250
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib", "shutil", "pathlib", "socket", "ctypes"}

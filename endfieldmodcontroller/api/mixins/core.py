@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...usecases.session import state as uc_state
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
@@ -171,88 +172,21 @@ class CoreMixin:
         # 都会**重置正在进行的下载任务状态**（`_mod_dl` 变回空表）、清掉 Mod 列表缓存、
         # 换掉 `_ui_ready` 事件（正在等的预热线程永远等不到），并**再起一个预热线程**
         # （重复全盘扫描、重复拉公告/角色表）。现在归位：setter 只赋值。
-        self._mods_cache = None
-        # ★ 统一面板的门禁（2026-12-04 用户要求「不管有没有注入、是不是 emc 启动的，就直接开」）:
-        #   这里记「最后一次从管理器下发启动」的 monotonic 时刻；面板监督线程用它判
-        #   「这次游戏是不是我们拉起来的」。0 = 本次会话还没启动过。
-        self._launch_intent_at: float = 0.0
-        # 这一趟启动**真的拉起过 XXMI** 的时刻（2026-12-06 用户指出：「xxmi 会在启动后关掉」，
-        # 所以统一面板不能用"当前 XXMI 进程还在不在"判断 —— 那是启动完成后必然为假的判据）。
-        self._xxmi_launched_at: float = 0.0
-        # ★ 预热线程与首屏 `get_state()` 会**同时**想要这份扫描结果（2026-10-07）⇒ 加一把锁：
-        #   没有它，两边各扫一遍（首屏那遍等于白等），有它则后来者等先来的那次结果。
+        # 会话态**一次装配**：键与清单只在用例层 initial_session_state（别再零散赋值，
+        # 否则"某个字段没重置"这种 bug 会散在 113 行里）。
+        for key, value in uc_state.initial_session_state().items():
+            self.session_ports.state.set(key, value)
+        # 并发原语（锁 / Event / 线程）由接口层自己造 —— 端口只管状态存取。
+        # ★ 预热线程与首屏 get_state() 会**同时**想要这份扫描结果（2026-10-07）⇒ 用 RLock：
+        #   没有它两边各扫一遍（首屏那遍等于白等），有它则后来者等先来的那次结果。
         self._mods_lock = threading.RLock()
-        # 缓存代次：`_invalidate_mods()` 一加，正在进行的扫描结果就作废（见 `_mods`）
-        self._mods_gen = 0
-        self._dep_task: dict[str, Any] | None = None
-        # Mod 下载（粘贴网址 → 并行下载 → 自动解压入库）：任务表 + 一把入库锁
-        # （下载并行、解压入库串行 —— 用户 2026-10-02 要求"并行多线程下载"）
-        self._mod_dl: dict[str, Any] = {"done": True, "items": [], "cancel": False, "pause": False}
-        # 角色立绘下载任务（2026-11-28）：单例、由角色墙那个按钮显式触发，
-        # **不再随进角色墙自动联网**（用户：「不应该每次启动都连接」）。
-        self._avatar_task: dict[str, Any] | None = None
         self._avatar_lock = threading.Lock()
-        # 官方文件修复任务（2026-12-04）：与依赖/立绘任务同一形状，供下载页显示；
-        # 每个 item 是「一个与官方大小不符、需要从官方 CDN 补回的文件」。
-        self._official_task: dict[str, Any] | None = None
         self._official_lock = threading.Lock()
-        # **待办队列 + "worker 在不在跑"标记**（2026-10-07 加）。
-        # 用户原话：「把下载从依赖里面抽出来……**下载可以后台进行，可以追加任务**，
-        # 看商城不用下一个就跳转一次，但是要有动态」。
-        # 以前 `start_mod_download` 一见 `done=False` 就拒绝（"上一批还在下载中"）——
-        # 逛商城那种"看到一个加一个"的用法会被反复挡住。现在改成：新项塞进这里，
-        # 由**同一个** worker 循环取件。**任何时刻只有一个 worker**，`_mod_dl` 不会被
-        # 两方并发改写（那条是 2026-10-04 的教训，见 `resume_mod_downloads` 的注释）。
-        self._mod_dl_pending: list[dict[str, Any]] = []
-        self._mod_dl_running = False
-        # Mod 商城的后台任务（补全索引 / 批量扫描更新）。**GUI 线程上不发这些请求** ——
-        # 一次索引是 15 个请求，挂在界面上就是"点一下卡住"。统一放这里，前端轮询进度。
-        self._store_task: dict[str, Any] | None = None
         self._store_lock = threading.Lock()
-        # 「下载中关窗口要弹窗提示」用（用户 2026-10-02）：用户在确认框里点了
-        # 「仍然退出」后置 True，closing 事件就放行。
-        self.exit_confirmed = False
         self._mod_dl_lock = threading.Lock()
-        # 把用户的下载加速/线路偏好装进 fastnet（只在下载时生效，用完即放）
-        try:
-            from ... import fastnet
-
-            fastnet.set_policy(getattr(self.config, "download_boost", "auto"))
-            fastnet.set_line_mode(getattr(self.config, "download_line", "auto"))
-            # GitHub 镜像源（2026-11-18）：""=自动 / "direct"=仅直连 / 某镜像域名=优先用它
-            fastnet.set_mirror(getattr(self.config, "download_mirror", ""))
-            # 代理：VPN 只对浏览器生效时，程序这边得单独配（用户 2026-10-02 实测确认）
-            fastnet.set_proxy(getattr(self.config, "download_proxy", ""))
-            if fastnet.proxy_in_use():
-                launcher._append_log(self.config, f"下载代理: {fastnet.proxy_in_use()}")
-        except Exception:  # noqa: BLE001
-            pass
-        # **构造函数必须快**：窗口是在它返回之后才创建的，这里做任何全盘扫描都会让
-        # "加载页"迟迟不出现（用户要求"所有情况都要尽早展示加载页面"）。于是所有
-        # 重活（深探测、清理上次更新残留）挪到后台预热线程：前端先看到加载页，
-        # 预热完成后再刷新一次即可（2026-10-01 改）。
-        #
-        # 2026-10-01 追加修复（实测从零启动窗口要 9.8 秒）：预热里的全盘扫描会和
-        # WebView2 初始化抢磁盘与 GIL —— 有 config 时 autofill 直接跳过探测所以很快，
-        # 从零时才真扫，正好卡在 webview.start() 里。现在预热先等前端首屏就绪
-        # （ui_ready()）再动手，最多等 15 秒。
-        self._warm_done = False
-        # 未读的"公告"（info/warning）：后台预热拉到、由 get_state 带给前端弹一次。
-        # **异常状态预警（critical）不走这里** —— 它由 prelaunch_alerts() 在点「一键启动」时
-        # 现拉现弹（每次都弹、强制停留，用户 2026-09-30 要求）。
-        self._announcements: list[dict[str, Any]] = []
-        self._ui_ready = threading.Event()
-        # Mod 备份仓的后台状态（去重：同一时刻只跑一个打包任务）
         self._modbackup_lock = threading.Lock()
-        self._modbackup_running = False
-        # Mod 库开关 → 同步 EFMI Mods 目录（2026-11-16）：同一时刻只允许一次同步，
-        # 用户连点开关时后一次直接返回"还在同步"，别让两次 stage 互相踩。
         self._apply_lock = threading.Lock()
-        self._warm_up_thread: threading.Thread | None = None
-        # 「本管理器」自己那条版本检查的后台闸门（2026-11-05）：首屏只读缓存缓存，
-        # 过期时由下面这个后台线程去拉 —— **同一时刻只允许一个**。
-        self._update_checking = False
-        self._update_check_wanted = False
+        self._ui_ready = threading.Event()
         self._update_check_lock = threading.Lock()
         self._start_warm_up()
 
@@ -298,12 +232,29 @@ class CoreMixin:
         判据用 **mtime**（比每次都读文件便宜），只有真的变了才重新 load；
         load 会顺带做路径自愈与默认值迁移，与启动时走的是同一条路。
         """
-        # ★★ **内存里有未落盘的改动时，绝不重新加载**（2026-10-06）。
-        #    此刻磁盘上那份**必然比内存旧**；reload 会把刚改的值整份丢掉，
-        #    紧接着 save() 再把旧值写回去 —— 用户看到的就是"关掉之后过一会又自己打开"。
-        #    （`AppConfig` 在字段被赋值时置位、save() 成功时清除。）
-        if getattr(self._config, "has_unsaved_changes", None) and self._config.has_unsaved_changes():
+        # ★★ 判据（要不要重载 / 内存里有未落盘改动就绝不重载）在用例层 config_reload_needed：
+        #    磁盘上那份**必然比内存旧**，reload 会把刚改的值整份丢掉，紧接着 save() 再把旧值
+        #    写回去 —— 用户看到的就是"关掉之后过一会又自己打开"（2026-10-06）。
+        unsaved = bool(getattr(self._config, "has_unsaved_changes", None)
+                       and self._config.has_unsaved_changes())
+        mtime = self._config_file_mtime()
+        path = getattr(self, "_config_path", None)
+        if not uc_state.config_reload_needed(
+                unsaved, path, mtime, getattr(self, "_config_mtime", None)):
             return self._config
+        try:
+            reloaded = AppConfig.load(path)
+        except Exception:  # noqa: BLE001 —— 读坏了就继续用内存里这份，绝不因此崩
+            return self._config
+        self._config = reloaded
+        self._config_mtime = mtime
+        try:
+            from ... import fastnet
+
+            for setter, value in uc_state.fastnet_settings(reloaded).items():
+                getattr(fastnet, setter)(value)
+        except Exception:  # noqa: BLE001
+            pass
         mtime = self._config_file_mtime()
         path = getattr(self, "_config_path", None)
         if path and mtime and mtime != getattr(self, "_config_mtime", None):
@@ -333,62 +284,24 @@ class CoreMixin:
     # ------------------------------------------------------------------
 
     def _panel_status_for_ui(self) -> dict[str, Any]:
-        """统一面板状态（设置页滑块 / 首屏提示共用一套判据）。
+        """统一面板状态（设置页滑块 / 首屏提示共用**同一套判据**，在用例层 panel_status_view）。
 
         2026-11-29 起面板默认由**外部覆盖层**承载，旧 addon 判据只在回退成
-        `panel_backend="reshade"` 时用。前端只看 `ready` 与 `message` 两个字段，
-        所以两种载体都在这里补齐，避免前端改三处。
+        panel_backend="reshade" 时用。前端只看 ready 与 message 两个字段，
+        两种载体都在用例层补齐，避免前端改三处。
         """
-        backend = str(getattr(self.config, "panel_backend", "overlay") or "overlay").strip().lower()
-        if backend == "overlay":
-            from ... import overlay_host
+        from ... import overlay_host
 
-            html = overlay_host.overlay_html_path()
-            hotkey = str(getattr(self.config, "panel_hotkey", "") or overlay_host.DEFAULT_HOTKEY)
-            if not bool(getattr(self.config, "panel_enabled", True)):
-                return {
-                    "backend": "overlay",
-                    "enabled": False,
-                    "ready": False,
-                    "possible": False,
-                    "reason": "面板开关已关闭",
-                    "path": str(html),
-                    "hotkey": hotkey,
-                    "message": "统一面板已关闭（重启管理器后不再创建）",
-                    "addon_present": False,
-                    "actions_present": (self.config.controller_dir / "actions.tsv").is_file(),
-                }
-            ready = html.is_file()
-            return {
-                "backend": "overlay",
-                "ready": ready,
-                "possible": ready,
-                "reason": "" if ready else f"缺前端产物：{html}",
-                "path": str(html),
-                "hotkey": hotkey,
-                "message": (
-                    f"统一面板走游戏内覆盖层：游戏运行时按 {hotkey} 呼出"
-                    if ready else f"统一面板没构建（缺 {html}）"
-                ),
-                "addon_present": False,
-                "actions_present": (self.config.controller_dir / "actions.tsv").is_file(),
-            }
-        if backend == "off":
-            return {
-                "backend": "off",
-                "ready": False,
-                "possible": False,
-                "reason": "已关闭",
-                "message": "统一面板已关闭（panel_backend=off）",
-            }
-        status = reshade_integration.panel_status(self.config)
-        status["backend"] = "reshade"
-        status["message"] = (
-            "统一面板（ReShade 内）已就位"
-            if status.get("ready")
-            else f"统一面板（ReShade 内）不可用：{status.get('reason') or '未部署'}"
+        html = overlay_host.overlay_html_path()
+        return uc_state.panel_status_view(
+            backend=uc_state.panel_backend(self.config),
+            enabled=bool(getattr(self.config, "panel_enabled", True)),
+            ready=html.is_file(),
+            path=str(html),
+            hotkey=uc_state.panel_hotkey(self.config, overlay_host.DEFAULT_HOTKEY),
+            actions_present=(self.config.controller_dir / "actions.tsv").is_file(),
+            reshade_status=lambda: reshade_integration.panel_status(self.config),
         )
-        return status
 
     def __getattribute__(self, name: str):
         """给**前端能调到的每个公开方法**包一层：抛异常时把 traceback 记进日志。
@@ -465,26 +378,24 @@ class CoreMixin:
         """把"库里已经没有了、但还留在勾选里"的 Mod 清出去，返回被清掉的 id。
 
         为什么必须有（用户 2026-10-01 原话：「如果手动删 mod 库中文件，会导致 mod 库
-        选中 0 个，但是启动提示崩溃风险」）：`selected_mods` 是**上次**的勾选快照，库里
+        选中 0 个，但是启动提示崩溃风险」）：selected_mods 是**上次**的勾选快照，库里
         的文件被人手动删了就再也对不上；界面按扫描结果渲染 → 显示"选中 0 个"，可
-        `runtime\\_state\\mod_conflicts.json` 里还躺着上一次算的冲突 → 启动前照样弹窗。
+        runtime/_state/mod_conflicts.json 里还躺着上一次算的冲突 → 启动前照样弹窗。
 
         代价说明：只改**勾选**与控制器自己的 staging 产物，**绝不碰 Mod 库**（数据安全红线）。
+        判据（拆哪几个、留哪几个、要不要重铺）在用例层 split_selection / stale_staging_names。
         """
-        # ⚠ 必须先丢掉 Mod 列表缓存：`self._mods()` 是按扫描结果缓存的，用户手动删库
-        #   文件不会让它失效 —— 拿旧缓存比对等于什么都没清（这正是这个 bug 隐蔽的地方）。
+        # ⚠ 必须先丢掉 Mod 列表缓存：self._mods() 是按扫描结果缓存的，用户手动删库文件
+        #   不会让它失效 —— 拿旧缓存比对等于什么都没清（这正是这个 bug 隐蔽的地方）。
         self._invalidate_mods()
         try:
             existing = {mod.id for mod in self._mods()}
         except Exception:  # noqa: BLE001 - 扫描失败就当没有可清理的
             return []
-        current = [str(item) for item in (self.config.selected_mods or [])]
-        kept = [item for item in current if item in existing]
-        dropped = [item for item in current if item not in existing]
-        # 第二种现场（2026-10-01 一份真实反馈的诊断包）：**Mod 库里一个都没有**，
-        # 可 `EFMI\Mods` 里还躺着一堆上次生成的 `MC_*` —— 自检拿它们互相一比就报
-        # "Mod 资源冲突"，启动前弹窗，用户看到的是"我库里没有皮肤也报错"。
-        # 所以除了勾选，还要看 staging 跟当前选择是否还对得上。
+        kept, dropped = uc_state.split_selection(self.config.selected_mods or [], existing)
+        # 第二种现场（2026-10-01 一份真实反馈的诊断包）：**Mod 库里一个都没有**，可
+        # EFMI/Mods 里还躺着一堆上次生成的 MC_* —— 自检拿它们互相一比就报"Mod 资源冲突"，
+        # 启动前弹窗，用户看到的是"我库里没有皮肤也报错"。所以还要看 staging 对不对得上。
         stale = self._stale_staging(set(kept))
         if not dropped and not stale:
             return []
@@ -494,24 +405,18 @@ class CoreMixin:
                 self.config.save()
             except (OSError, ValueError):
                 pass
-            launcher._append_log(
-                self.config,
-                f"勾选清理：Mod 库里有 {len(dropped)} 个勾选项已经不存在（文件被删/改名）"
-                f"→ 已从勾选里去掉；剩余 {len(kept)} 个",
-            )
+            self.session_ports.observe.log(
+                uc_state.selection_prune_message(dropped, len(kept)))
         if stale:
-            launcher._append_log(
-                self.config,
-                f"staging 与当前选择不一致：{len(stale)} 个上次生成的 MC_* 还留在 "
-                f"{self.config.staging_mods_path}（库里已没有对应 Mod）→ 一起收掉",
-            )
+            self.session_ports.observe.log(
+                uc_state.stale_staging_message(stale, self.config.staging_mods_path))
         # 旧的冲突结论不再对应当前这套 Mod → 作废，否则会被当成"仍然有风险"
         try:
             diagnostics.mod_conflict_state_path(self.config).unlink()
         except OSError:
             pass
-        # staging 必须跟选择对齐：库里的文件被删了，可 `MC_<它>` 还在 Mods 里 —— 那份
-        # 产物照样会被 EFMI 加载，于是"界面上没这个 Mod、游戏里却还在"。
+        # staging 必须跟选择对齐：库里的文件被删了，可 MC_<它> 还在 Mods 里 —— 那份产物
+        # 照样会被 EFMI 加载，于是"界面上没这个 Mod、游戏里却还在"。
         try:
             result = activation.stage_and_prepare(
                 self.config.library_path,
@@ -520,26 +425,20 @@ class CoreMixin:
                 selected_ids=kept,
                 prefer_internal_dependencies=self.config.prefer_internal_dependencies,
             )
-            launcher._append_log(
-                self.config,
-                "已按剩下的勾选重建 staging（未勾选时清空；Mod 库未动）",
-            )
-            kept_manual = [str(name) for name in (result.get("kept_manual") or [])]
-            if kept_manual:
-                # 数据安全：这些是**用户自己**放进 Mods 的目录，我们一律不动，但要说出来
-                launcher._append_log(
-                    self.config,
-                    f"保留 {len(kept_manual)} 个不是控制器生成的目录（你自己放进 Mods 的）："
-                    + "、".join(kept_manual[:6])
-                    + ("…" if len(kept_manual) > 6 else ""),
-                )
+            self.session_ports.observe.log(
+                "已按剩下的勾选重建 staging（未勾选时清空；Mod 库未动）")
+            self._note_if(uc_state.restage_kept_manual_message(result.get("kept_manual") or []))
         except Exception as exc:  # noqa: BLE001
-            launcher._append_log(self.config, f"重建 staging 失败（已跳过）: {exc}")
+            self.session_ports.observe.log(uc_state.restage_failed_message(exc))
         self._invalidate_mods()
         return dropped
 
     def _stale_staging(self, kept_ids: set[str]) -> list[str]:
-        """staging 里那些**与当前勾选对不上**的 `MC_*` 目录名（空勾选时 = 全部）。"""
+        """staging 里那些**与当前勾选对不上**的 MC_* 目录名（空勾选时 = 全部）。
+
+        期望的名字由接口层用 core.safe_name 算好传进去（用例层不认识那个门面）；
+        "哪些算过期、反查失败时要不要动"在用例层 stale_staging_names。
+        """
         root = self.config.staging_mods_path
         if not root.is_dir():
             return []
@@ -550,10 +449,8 @@ class CoreMixin:
             ]
         except OSError:
             return []
-        if not current:
-            return []
-        if not kept_ids:
-            return current
+        resolved = True
+        expected: set[str] = set()
         try:
             expected = {
                 f"MC_{core.safe_name(mod.group)}_{core.safe_name(mod.name)}"
@@ -561,8 +458,9 @@ class CoreMixin:
                 if str(mod.id) in kept_ids
             }
         except Exception:  # noqa: BLE001 - 反查失败就不动 staging（宁可留着）
-            return []
-        return [name for name in current if name not in expected]
+            resolved = False
+        return uc_state.stale_staging_names(
+            current, kept_ids, expected, mods_resolved=resolved)
 
     def shutdown(self) -> dict[str, Any]:
         """窗口关闭时收尾：停掉后台任务并释放引用，确保进程能干净退出。"""
@@ -708,36 +606,18 @@ class CoreMixin:
     def _dep_busy_result(self, wanted: str) -> dict[str, Any] | None:
         """有别的下载任务在跑时，给"想开始新任务"的入口一个**明确的拒绝**（没有就返回 None）。
 
-        ⚠️ 2026-10-16 修（反馈者报「更新不了」，诊断包 20261015-233155）：
-        这些入口原来一律写成
-        `if self._dep_task and self._dep_task.get("running"): return self.get_dependency_progress()`
-        —— **静默返回另一个任务的进度**。对用户来说那等于"点了没反应"，而且更坏：
-        点「程序更新」时若组件更新正在跑，徽章会拿**组件任务**的进度当自更新的进度，
-        结束后又按「已下载」收尾（前端判据是消息里含"完成"，而组件任务正常结束的消息
-        正是"完成"），于是出现「提示更新包已下载 → 其实什么都没下 → 程序还是旧版、
-        还提示有新版」，而**日志里一个字都没有**（该反馈者的 `_update` 目录里也确实只有
-        `last_check.json`，没有载荷、没有 `applied.json`）。
-        现在改成：如实拒绝 + 落日志，让前端能明确告诉用户"先把正在跑的下载等完"。
+        ⚠️ 2026-10-16 修（反馈者报「更新不了」，诊断包 20261015-233155）：这些入口原来
+        一律"有任务在跑就返回它的进度"—— 静默返回**另一个任务**的进度。对用户等于"点了
+        没反应"，更坏的是点「程序更新」时会把组件任务的进度当自更新进度、结束后又按
+        「已下载」收尾（前端判据是消息里含"完成"），于是"提示已下载、其实什么都没下"，
+        而日志里一个字都没有。现在改成如实拒绝 + 落日志（判据与文案在用例层 dep_busy）。
         """
-        task = self._dep_task or {}
-        if not task.get("running"):
+        message_or_none = uc_state.dep_busy(self.session_ports.state.get("dep_task") or {}, wanted)
+        if message_or_none is None:
             return None
-        if task.get("app_update"):
-            what = "在更新程序自身"
-        elif task.get("full"):
-            what = "在一键更新全部组件"
-        else:
-            what = "在下载组件 / 依赖"
-        message = f"程序当前{what}，等它结束后再{wanted}。"
-        launcher._append_log(self.config, f"下载任务：{wanted}被拒绝 —— {message}")
-        return {
-            "ok": False,
-            "busy": True,
-            "running": True,
-            "app_update": bool(task.get("app_update")),
-            "percent": float(task.get("percent") or 0.0),
-            "message": message,
-        }
+        self.session_ports.observe.log(
+            uc_state.dep_busy_log(wanted, message_or_none["message"]))
+        return message_or_none
 
     def open_path(self, path: str) -> dict[str, Any]:
         target = Path(path).expanduser().resolve()
@@ -753,12 +633,13 @@ class CoreMixin:
         game_dir = reshade_integration.detect_game_dir(self.config)
         if game_dir is not None:
             allowed.append(game_dir)
-        if not any(fsutil.is_within(root, target) for root in allowed):
-            return {"ok": False, "message": f"出于安全考虑，只允许打开本程序自己的目录：{target}"}
-        if target.is_file() and target.suffix.lower() in exec_suffixes:
-            return {"ok": False,
-                    "message": f"出于安全考虑，不直接运行可执行文件：{target.name}（请用对应功能按钮）"}
-        # 全程不允许出现 cmd / 控制台黑窗（用户硬要求）：Popen 也要带 CREATE_NO_WINDOW。
+        # 白名单与"不直接运行可执行文件"两条判据在用例层 open_path_rejection。
+        rejection = uc_state.open_path_rejection(
+            exists=target.exists(), target=str(target), name=target.name,
+            allowed=any(fsutil.is_within(root, target) for root in allowed),
+            executable=bool(target.is_file() and target.suffix.lower() in exec_suffixes))
+        if rejection is not None:
+            return rejection
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
         if sys.platform.startswith("win"):
             # ⚠️ 与 `diagnostics.open_path` 用**同一套**定位逻辑（2026-11-16）：
