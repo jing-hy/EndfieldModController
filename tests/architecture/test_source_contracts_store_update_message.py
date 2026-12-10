@@ -7,17 +7,30 @@
 
 ⚠️ 按钮名以界面为准（2026-12-06：「扫描更新」已改叫「索引更新」，文案同步修正）。
    本契约只锁「失败时有一句可读的原因」这一层。
+
+⚠️ 2026-12-10（卡 #23）：「一句可读的原因」已下沉到用例层
+   （`usecases/session/tasks.py::update_request`），接口层只负责把它返回给前端。
+   所以断言点跟着**搬到新位置**，并额外要求接口层真的调它 —— 判据没有放松。
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-MIXINS = Path(__file__).resolve().parents[2] / "endfieldmodcontroller" / "api" / "mixins"
+PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
+MIXINS = PKG / "api" / "mixins"
+TASKS= PKG / "usecases" / "session" / "index_tasks.py"
+
+#: 没有扫描结果时必须给出的那句话（措辞变了要同步这里）。
+NO_SCAN_MESSAGE = "还没有可用的扫描结果 —— 先点「索引更新」"
 
 
 def test_update_all_without_a_scan_result_tells_the_user_what_to_do() -> None:
     """「一键更新」在没扫过时不许静默失败 —— 后端要返回一句可读的原因。"""
+    usecase = TASKS.read_text(encoding="utf-8")
+    assert NO_SCAN_MESSAGE in usecase, (
+        "没有扫描结果时前端只能弹「未知原因」—— 用户不知道下一步该点什么（该句已移到用例层）"
+    )
     text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MIXINS.glob("*.py")))
-    assert "还没有可用的扫描结果 —— 先点「索引更新」" in text, (
-        "没有扫描结果时前端只能弹「未知原因」—— 用户不知道下一步该点什么"
+    assert "update_request(" in text, (
+        "接口层没走用例层的 update_request ⇒ 那句话不会真的回到前端"
     )

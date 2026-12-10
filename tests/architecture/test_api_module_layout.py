@@ -37,16 +37,17 @@ MIXIN_MODULES = {
     "ui_automation", "update",
 }
 #: 领域层：会话（状态 / 设置保存 / 组件开关 / 任务调度 / 导入会话 / 启动预检 / 诊断界面）。
-SESSION_MODULES = {"ports", "state", "settings", "components", "tasks", "imports"}
+SESSION_MODULES = {
+    "ports", "state", "settings", "components", "tasks", "imports",
+    "index_tasks", "modlib", "preflight", "diagnostics_ui",
+}
 
 MAX_LINES = 700
 #: 本卡还没瘦身到的 mixin（第 2/3/4 批）：文件数上限先不套在它们身上。
 #: ⚠️ 这不是永久豁免 —— 下一条测试断言"名单里的文件确实还超限"，
 #: 一旦某个文件降到 700 行以内就必须把它从名单里删掉。
 PENDING_SLIMMING = {
-    "store": "第 2 批（任务调度）",
     "core": "第 1 批剩余（会话状态）",
-    "deps": "第 4 批（任务调度）",
 }
 #: 单文件都 ≤700 还不够：判断总数也要钉住（否则换个文件堆回去）。
 MAX_DECISION_NODES = 1250

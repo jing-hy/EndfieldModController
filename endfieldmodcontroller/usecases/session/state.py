@@ -318,3 +318,215 @@ def file_watchdog_message(report: dict[str, Any]) -> str:
     if report.get("alert"):
         return ""
     return f"文件守护: 盯了 {report.get('checked', 0)} 个关键文件，这次都在"
+
+# ═══════════════════ 构造装配 / 配置热重载（core 域）═══════════════════
+
+
+def config_path_text(config: Any) -> str:
+    """配置文件的真实落点（空串 = 没有可热重载的文件，例如纯内存配置）。"""
+    return str(getattr(config, "_config_path", "") or "")
+
+
+def config_reload_needed(has_unsaved: bool, path: Any, mtime: float, last_mtime: Any) -> bool:
+    """磁盘上那份配置是不是该重新读一遍（用户 2026-10-03：「改一下就读一次」）。
+
+    **内存里有未落盘的改动时绝不重载**：此刻磁盘比内存旧，reload 会把刚改的值整份丢掉，
+    紧接着 save() 再把旧值写回去 —— 用户看到的就是「关掉之后过一会又自己打开」。
+    判据用 mtime（比每次读文件便宜），只有真的变了才重新 load。
+    """
+    if has_unsaved:
+        return False
+    return bool(path) and bool(mtime) and mtime != (last_mtime or None)
+
+
+def fastnet_settings(config: Any) -> dict[str, Any]:
+    """下载加速 / 线路 / 镜像 / 代理 —— 只在下载时生效，构造与热重载各按它装一次。"""
+    return {
+        "policy": getattr(config, "download_boost", "auto"),
+        "line": getattr(config, "download_line", "auto"),
+        "mirror": getattr(config, "download_mirror", ""),
+        "proxy": getattr(config, "download_proxy", ""),
+    }
+
+
+def proxy_note(proxy: Any) -> str:
+    """真在用代理才留一行痕（VPN 只对浏览器生效时，程序这边要单独配）。空串 = 不必写日志。"""
+    return f"下载代理: {proxy}" if proxy else ""
+
+
+def relocation_notes(config: Any) -> list[str]:
+    """数据根被改名/搬走后，AppConfig.load 会把残留的旧绝对路径改回相对 —— 逐条留痕。"""
+    return [f"数据根与配置里记录的不同，已自动纠正路径 {note}"
+            for note in (getattr(config, "_relocated", None) or [])]
+
+
+def initial_session_state() -> dict[str, Any]:
+    """新会话的初始会话态（键与 ports.STATE_KEYS 对齐；**只描述值**）。
+
+    锁 / Event / 线程这些并发原语由接口层自己造 —— 端口只管状态存取。
+
+    当初这堆初始化写成「config setter 里顺带跑」，于是任何 api.config = xxx 都会把
+    正在跑的下载任务状态清空、换掉 _ui_ready 事件、再起一个预热线程。现在归位：
+    构造时**一次装配**，清单只在这里。
+    """
+    return {
+        "mods_cache": None,
+        "mods_gen": 0,
+        "dep_task": None,
+        "mod_dl": {"done": True, "items": [], "cancel": False, "pause": False},
+        "mod_dl_pending": [],
+        "mod_dl_running": False,
+        "avatar_task": None,
+        "official_task": None,
+        "store_task": None,
+        "announcements": [],
+        "warm_done": False,
+        "update_checking": False,
+        "update_check_wanted": False,
+        "modbackup_running": False,
+        "launch_intent_at": 0.0,
+        "xxmi_launched_at": 0.0,
+    }
+
+
+# ═══════════════════ 统一面板：按载体挑判据 ═══════════════════
+
+
+def panel_backend(config: Any) -> str:
+    """面板载体（缺省 overlay）—— 规范化只做一次，别在别处再写一遍。"""
+    return str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+
+
+def panel_hotkey(config: Any, default: str) -> str:
+    """面板热键（没配就用载体给的默认值）。"""
+    return str(getattr(config, "panel_hotkey", "") or default)
+
+
+def panel_status_view(*, backend: str, enabled: bool, ready: bool, path: str, hotkey: str,
+                      actions_present: bool, reshade_status: Callable[[], dict[str, Any]]
+                      ) -> dict[str, Any]:
+    """统一面板状态：按载体挑判据，**只有真用 ReShade 时才去问它**（省一次状态探测）。"""
+    status = reshade_status() if backend == "reshade" else None
+    return panel_status(backend, enabled, ready, path, hotkey, actions_present, status)
+
+
+# ═══════════════════ 勾选裁剪后的收尾（core 域）═══════════════════
+
+#: 重建 staging 之后那句（没勾选时 = 清空 staging；**Mod 库一个文件都不动**）。
+RESTAGE_DONE = "已按剩下的勾选重建 staging（未勾选时清空；Mod 库未动）"
+
+
+def restage_kept_manual_message(kept_manual: Iterable[Any]) -> str:
+    """用户自己放进 Mods 的目录一律不动，但要说出来（空串 = 这次没有这类目录）。"""
+    names = [str(name) for name in kept_manual]
+    if not names:
+        return ""
+    shown = "、".join(names[:6])
+    return (f"保留 {len(names)} 个不是控制器生成的目录（你自己放进 Mods 的）："
+            + shown + ("…" if len(names) > 6 else ""))
+
+
+def restage_failed_message(exc: Any) -> str:
+    return f"重建 staging 失败（已跳过）：{exc}（下次点「一键启动」会再试一次）"
+
+
+# ═══════════════════ 后台下载任务互斥 ═══════════════════
+
+
+def dep_busy(task: dict[str, Any], wanted: str) -> dict[str, Any] | None:
+    """有别的下载任务在跑 ⇒ 给「想开始新任务」的入口一个**明确的拒绝**（没有就 None）。
+
+    ⚠️ 2026-10-16 修（反馈者报「更新不了」）：这些入口原来一律静默返回另一个任务的进度，
+    对用户来说等于「点了没反应」，更坏的是徽章会把组件任务的进度当成自更新的进度，于是
+    「提示更新包已下载 → 其实什么都没下 → 程序还是旧版」，日志里一个字都没有。
+    现在改成：如实拒绝 + 落日志，让前端能明确告诉用户「先把正在跑的下载等完」。
+    """
+    if not task.get("running"):
+        return None
+    if task.get("app_update"):
+        what = "在更新程序自身"
+    elif task.get("full"):
+        what = "在一键更新全部组件"
+    else:
+        what = "在下载组件 / 依赖"
+    return {
+        "ok": False,
+        "busy": True,
+        "running": True,
+        "app_update": bool(task.get("app_update")),
+        "percent": float(task.get("percent") or 0.0),
+        "message": f"程序当前{what}，等它结束后再{wanted}。",
+    }
+
+
+def dep_busy_log(wanted: str, message: str) -> str:
+    return f"下载任务：{wanted}被拒绝 —— {message}"
+
+
+# ═══════════════════ 打开路径的白名单 ═══════════════════
+
+
+def open_path_rejection(*, exists: bool, target: str, name: str, allowed: bool,
+                        executable: bool) -> dict[str, Any] | None:
+    """只允许打开**本程序自己的目录**与游戏目录，而且**不直接运行**可执行文件。
+
+    前端传什么就打开什么，而 Windows 上 os.startfile 对 exe/bat/lnk 是**执行**
+    —— 一旦页面里被注入脚本，就是「任意代码执行」。
+    """
+    if not exists:
+        return {"ok": False, "message": f"路径不存在：{target}（可能已被删除或改名，先刷新再看）"}
+    if not allowed:
+        return {"ok": False,
+                "message": f"出于安全考虑，只允许打开本程序自己的目录：{target}"}
+    if executable:
+        return {"ok": False,
+                "message": f"出于安全考虑，不直接运行可执行文件：{name}（请用对应功能按钮）"}
+    return None
+
+
+# ═══════════════════ Mod 库：扫描与改库（mods 域）═══════════════════
+
+#: 一次改库的收尾顺序（**只写在这里**）：① 先落痕，用户要知道动了什么；② 再让 Mod 列表
+#: 缓存失效。⚠️ 失效必须放在写盘/改目录**之后**（提前失效会让并发的扫描读到改到一半的
+#: 库）；⚠️ 失败的改动不失效（磁盘没变，重扫全库只是更慢）——partial = 可能改了一半
+#: （删除这类），仍要失效。
+MOD_CHANGE_ORDER: tuple[str, ...] = ("log", "invalidate")
+
+
+def mod_changed(ports: session_ports.Ports, log: str = "", *, ok: bool = True,
+                partial: bool = False) -> None:
+    """一次改库操作的收尾（顺序见 MOD_CHANGE_ORDER）。"""
+    if log:
+        ports.observe.log(log)
+    if ok or partial:
+        invalidate_mods(ports)
+
+
+def mods_after_rescan(ports: session_ports.Ports, scan: Callable[[], Any], lock: Any) -> Any:
+    """重扫一次库：**先让缓存失效，再读**（顺序反了就拿到删库前的旧列表）。"""
+    invalidate_mods(ports)
+    return mods_snapshot(ports, scan, lock)
+
+
+def scan_event_message(total: int) -> str:
+    return f"UI 调用 scan() -> {total} 个 Mod"
+
+
+def selection_without(selected: Iterable[Any], mod_id: str) -> tuple[bool, list[str]]:
+    """勾选里去掉某个 Mod：返回 (有没有改动, 新的勾选)。只改**勾选**，绝不碰 Mod 库。"""
+    current = [str(item) for item in (selected or [])]
+    if mod_id not in current:
+        return False, current
+    return True, [item for item in current if item != mod_id]
+
+
+def selection_save_failed(exc: Any) -> str:
+    return f"先从勾选里去掉这一步失败了，没有删除任何东西：{exc}（关掉占用文件的程序再试）"
+
+
+#: 用户主动移出/删掉的触摸 Mod ⇒ 记住「不要自动装回来」，否则下次一键启动又装一份。
+OPT_OUT_REASONS: dict[str, str] = {"removed": "用户移出 Mod 库", "purged": "用户彻底删除"}
+
+
+def optout_reason(action: str) -> str:
+    return OPT_OUT_REASONS.get(action, OPT_OUT_REASONS["removed"])

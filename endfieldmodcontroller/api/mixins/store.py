@@ -2,7 +2,6 @@
 """商城与下载中心数据层入口。"""
 from __future__ import annotations
 
-
 import base64
 import io
 import json
@@ -16,28 +15,28 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
-from ...usecases.session import tasks as uc_tasks
+from ...usecases.session import index_tasks as uc_index
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
-
 
 class StoreMixin:
     """商城与下载中心数据层入口。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
 
     def _store_index(self, *, allow_build: bool = False, force: bool = False,
                      cancel: Any = None, progress: Any = None) -> dict[str, Any]:
-        """取全量索引：**GUI 线程上只读缓存，绝不发网络请求**。
+        """取全量索引：**GUI 线程上只读缓存，绝不发网络请求**（判据见用例层 index_action）。
 
-        `allow_build=True` 才真去拉（只该由后台线程用）。理由与 `get_state()` 里那几处
-        "读缓存不扫盘"完全一致：这个方法会被界面按需调用，而拉一次索引是 15 个请求。
+        allow_build=True 才真去拉（只该由后台线程用）：这个方法会被界面按需调用，
+        而拉一次索引是 15 个请求。
         """
         cached = modstore.load_index(self.config)
-        if cached.get("items") and not force:
+        action = uc_index.index_action(cached, allow_build=allow_build, force=force)
+        if action == uc_index.INDEX_CACHED:
             return cached
-        if not allow_build:
-            return {"items": [], "total": 0, "stale": True}
+        if action == uc_index.INDEX_STALE_ONLY:
+            return uc_index.stale_index_payload()
         return modstore.ensure_index(
             self.config, force=force, cancel=cancel, progress=progress,
-            log=lambda line: launcher._append_log(self.config, line))
+            log=self.session_ports.observe.log)
 
     def _store_task_snapshot(self) -> dict[str, Any]:
         with self._store_lock:
@@ -50,17 +49,17 @@ class StoreMixin:
         两个任务并发会重复拉同一份索引（十几页请求 ×2），既慢又给站点添压力。
         """
         with self._store_lock:
-            refusal = uc_tasks.store_task_guard(self._store_task)
+            refusal = uc_index.store_task_guard(self._store_task)
             if refusal:
                 return refusal
-            self._store_task = uc_tasks.store_task_record(
+            self._store_task = uc_index.store_task_record(
                 kind, started_at=self.session_ports.clock.stamp())
         threading.Thread(target=worker, daemon=True).start()
         return {"ok": True, "started": True}
 
     def mod_store_task_status(self) -> dict[str, Any]:
         """前端轮询：商城后台任务的进度 + 上次扫描结果（两件事共用一个入口）。"""
-        return uc_tasks.store_status_payload(
+        return uc_index.store_status_payload(
             self._store_task_snapshot(), scan=fsutil.read_json(modstore.scan_path(self.config)))
 
     def _warm_up_store_index(self) -> None:
@@ -70,16 +69,9 @@ class StoreMixin:
         （完整索引一天、残缺十分钟）。放在预热里是因为用户要"点开管理器就开始刷新"，
         而不是"进了商城页才刷新"；进度写进 _store_task，商城页轮询的就是它。
         """
-        self._note_if(uc_tasks.warm_up_log(self.mod_store_prefetch()))
+        self._note_if(uc_index.warm_up_log(self.mod_store_prefetch()))
 
     @classmethod
-    def _store_index_message(cls, index: dict[str, Any], state: dict[str, Any]) -> str:
-        """索引任务结束后给用户看的一句话（**必须如实**：失败/残缺不许说"就绪"）。
-
-        旧实现无论刷新成功、失败还是残缺都写"索引就绪（N 个 Mod）"，
-        于是"少了一批 Mod"和"用的是几天前的数据"都看不出来（2026-11-07 用户实测）。
-        """
-        return uc_tasks.index_message(index, state)
 
     def mod_store_prefetch(self) -> dict[str, Any]:
         """后台补全全量索引（进商城页时调一次；缓存新鲜就立刻返回，什么都不做）。
@@ -89,11 +81,11 @@ class StoreMixin:
         """
         cached = modstore.load_index(self.config)
         state = modstore.index_state(cached)
-        if cached.get("items") and uc_tasks.prefetch_wanted(
+        if cached.get("items") and uc_index.prefetch_wanted(
                 state, has_items=True,
                 ttl_complete=modstore.INDEX_TTL_SECONDS,
                 ttl_incomplete=modstore.INDEX_INCOMPLETE_RETRY_SECONDS):
-            return uc_tasks.prefetch_cached_payload(state)
+            return uc_index.prefetch_cached_payload(state)
 
         def worker() -> None:
             try:
@@ -104,18 +96,18 @@ class StoreMixin:
 
                 fresh = self._store_index(allow_build=True, progress=progress)
                 state_now = modstore.index_state(fresh)
-                message = uc_tasks.index_message(fresh, state_now)
+                message = uc_index.index_message(fresh, state_now)
                 self.session_ports.observe.log(f"商城: {message}")
                 with self._store_lock:
                     if self._store_task:
                         self._store_task.update(
-                            uc_tasks.store_done_fields(message, result={"index": state_now}))
+                            uc_index.store_done_fields(message, result={"index": state_now}))
             except Exception as exc:  # noqa: BLE001
-                self.session_ports.observe.log(uc_tasks.store_failure_log(what="索引构建", exc=exc))
+                self.session_ports.observe.log(uc_index.store_failure_log(what="索引构建", exc=exc))
                 with self._store_lock:
                     if self._store_task:
                         self._store_task.update(
-                            uc_tasks.store_failure_fields(what="索引", exc=exc))
+                            uc_index.store_failure_fields(what="索引", exc=exc))
         return self._store_start_task("index", worker)
 
     def mod_store_refresh_index(self) -> dict[str, Any]:
@@ -133,18 +125,18 @@ class StoreMixin:
 
                 fresh = self._store_index(allow_build=True, force=True, progress=progress)
                 state_now = modstore.index_state(fresh)
-                message = uc_tasks.index_message(fresh, state_now)
+                message = uc_index.index_message(fresh, state_now)
                 self.session_ports.observe.log(f"商城: {message}")
                 with self._store_lock:
                     if self._store_task:
                         self._store_task.update(
-                            uc_tasks.store_done_fields(message, result={"index": state_now}))
+                            uc_index.store_done_fields(message, result={"index": state_now}))
             except Exception as exc:  # noqa: BLE001
-                self.session_ports.observe.log(uc_tasks.store_failure_log(what="重建索引", exc=exc))
+                self.session_ports.observe.log(uc_index.store_failure_log(what="重建索引", exc=exc))
                 with self._store_lock:
                     if self._store_task:
                         self._store_task.update(
-                            uc_tasks.store_failure_fields(what="索引刷新", exc=exc))
+                            uc_index.store_failure_fields(what="索引刷新", exc=exc))
         return self._store_start_task("index", worker)
 
     def mod_store_head_refresh(self, nsfw: str = "blur") -> dict[str, Any]:
@@ -161,25 +153,24 @@ class StoreMixin:
             result = modstore.head_refresh(
                 self.config, log=self.session_ports.observe.log)
         except modstore.StoreBadRequest as exc:
-            self.session_ports.observe.log(uc_tasks.store_reject_log(exc))
+            self.session_ports.observe.log(uc_index.store_reject_log(exc))
             return {"ok": False, "added": 0,
-                    "message": uc_tasks.store_bad_request_message(exc)}
+                    "message": uc_index.store_bad_request_message(exc)}
         except modstore.StoreUnreachable as exc:
-            self.session_ports.observe.log(uc_tasks.store_unreachable_log(exc))
+            self.session_ports.observe.log(uc_index.store_unreachable_log(exc))
             return {"ok": False, "added": 0, "unreachable": True,
-                    "message": uc_tasks.store_unreachable_message(exc)}
+                    "message": uc_index.store_unreachable_message(exc)}
         if not result.get("ok"):
-            payload, line = uc_tasks.head_refresh_skip(result)
+            payload, line = uc_index.head_refresh_skip(result)
             self._note_if(line)
             return payload
         items = result.get("items") or []
         state_now = modstore.index_state(result)
         # ⚠️ 成功也要留一行日志：否则用户只看到"索引 N 小时前"，判断不出顶部刷过没有。
-        self.session_ports.observe.log(uc_tasks.head_refresh_log(
+        self.session_ports.observe.log(uc_index.head_refresh_log(
             result, index_items=state_now["items"]))
-        return uc_tasks.head_refresh_payload(
+        return uc_index.head_refresh_payload(
             result, counts=modstore.category_counts(items, nsfw=mode), index=state_now)
-
 
     def mod_store_installed_list(self) -> list[dict[str, Any]]:
         """库里**从香蕉网下载来的** Mod 清单（含"本地这份是什么时候下的"）。
@@ -201,18 +192,14 @@ class StoreMixin:
                 # 不这么做的话，商城卡片上的「已安装」对老库永远不会亮（2026-10-07 实测：
                 # 工作区那份库 36 个 Mod，光看 meta 一个都匹配不上）。
                 sid = str(moddl.gamebanana_id(str(info.get("页面") or "")) or "")
-            if not sid.isdigit():
-                continue          # 真没有来源信息的（手工放进库的）**不猜**
-            if source and source != "gamebanana":
-                continue          # 明确标了别的来源，就别改口说它是香蕉网下的
-            installed_at = modstore.parse_download_time(info.get("下载时间"))
-            if not installed_at:
-                # 没有那份记录（老版下载的 / 用户删过）⇒ 退回目录时间，而不是当成 1970 年
-                #（那会把库里每个 Mod 都判成"有更新"）。
-                try:
-                    installed_at = folder.stat().st_mtime
-                except OSError:
-                    installed_at = 0.0
+            if not uc_index.installed_source_ok(source, sid):
+                continue          # 没有来源信息 / 明确标了别的来源 ⇒ 不猜、不算
+            try:
+                mtime = folder.stat().st_mtime
+            except OSError:
+                mtime = 0.0
+            installed_at = uc_index.installed_time(
+                modstore.parse_download_time(info.get("下载时间")), mtime)
             rows.append({
                 "source_id": sid,
                 "id": mod.id,
@@ -311,9 +298,6 @@ class StoreMixin:
         return lookup
 
     @staticmethod
-    def _format_age(self, seconds: Any) -> str:
-        """把"多少秒以前"说成人话（索引状态的提示用）。"""
-        return uc_tasks.format_age(seconds)
 
     def mod_store_list(self, options: Any = None) -> dict[str, Any]:
         """商城列表。
@@ -675,26 +659,25 @@ class StoreMixin:
                     self.config, progress=progress, log=self.session_ports.observe.log)
                 verdict = modstore.compare_updates(
                     self.mod_store_installed_list(), index.get("items") or [])
-                payload = uc_tasks.scan_payload(
+                payload = uc_index.scan_payload(
                     verdict, checked_at=self.session_ports.clock.stamp(),
                     index_size=len(index.get("items") or []))
                 try:
                     fsutil.write_json(modstore.scan_path(self.config), payload)
                 except OSError as exc:
                     self.session_ports.observe.log(f"商城: 扫描结果写入失败（{exc}）")
-                self.session_ports.observe.log(uc_tasks.scan_log(verdict))
+                self.session_ports.observe.log(uc_index.scan_log(verdict))
                 with self._store_lock:
                     if self._store_task:
                         self._store_task.update(
-                            uc_tasks.store_done_fields(uc_tasks.scan_summary(verdict), result=payload))
+                            uc_index.store_done_fields(uc_index.scan_summary(verdict), result=payload))
             except Exception as exc:  # noqa: BLE001
-                self.session_ports.observe.log(uc_tasks.store_failure_log(what="批量扫描", exc=exc))
+                self.session_ports.observe.log(uc_index.store_failure_log(what="批量扫描", exc=exc))
                 with self._store_lock:
                     if self._store_task:
                         self._store_task.update(
-                            uc_tasks.store_failure_fields(what="扫描", exc=exc))
+                            uc_index.store_failure_fields(what="扫描", exc=exc))
         return self._store_start_task("scan", worker)
-
 
     def mod_store_update_all(self, ids: Any = None) -> dict[str, Any]:
         """**一键更新**：把有更新的（或指定的一批）排进下载队列。
@@ -704,7 +687,7 @@ class StoreMixin:
         全部复用既有链路（那条链路的每一步都有测试钉着）。
         该更新哪些、空清单怎么解释，由用例层 update_request 决定。
         """
-        wanted, refusal = uc_tasks.update_request(
+        wanted, refusal = uc_index.update_request(
             ids or [], saved_rows=(fsutil.read_json(modstore.scan_path(self.config)).get("updates") or []))
         if refusal:
             return refusal
