@@ -140,6 +140,9 @@ _*.md
 !endfieldmodcontroller/gameclean/__init__.py
 !endfieldmodcontroller/usecases/gameclean/__init__.py
 !endfieldmodcontroller/usecases/config/__init__.py
+# 2026-12-09：接口层组合根同理 —— 它是 16 个 mixin 的组合类（js_api 的唯一入口），
+# 不入库 ⇒ clone 后 `from .api import EndfieldModControllerApi` 直接 ImportError。
+!endfieldmodcontroller/api/__init__.py
 # 分组化后辅助模块在组目录里（`tests/architecture/_frontend_freevars.py` 等），
 # 上面那条 `_*.py` 也要按层级重新包含，否则 clone 下来跑 pytest 直接 ModuleNotFoundError。
 !tests/**/_*.py

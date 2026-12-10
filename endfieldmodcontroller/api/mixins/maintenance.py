@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...usecases.session import diagnostics_ui as uc_diag
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
@@ -27,68 +28,43 @@ class MaintenanceMixin:
     def force_repair(self) -> dict[str, Any]:
         """**强力修复**：还原终末地（含第三方注入）→ 清空依赖并重新下载。
 
-        用户原话（2026-10-05）：「**如果连续启动三次失败，加个弹窗，做个强力修复功能，
-        一键还原终末地，然后清空依赖并重新下载**，注意：**还原终末地需要把其他第三方的
-        也还原掉**」。
+        用户原话（2026-10-05）：「如果连续启动三次失败，加个弹窗，做个强力修复功能，
+        一键还原终末地，然后清空依赖并重新下载，注意：还原终末地需要把其他第三方的
+        也还原掉」。
 
-        两步，**顺序不能反**：
-          ① **还原终末地**：走 `game_clean.backup_and_clean` —— 它的判据是"原版会不会有
-             这个文件"，所以**不管是谁铺的**（本程序铺的、别的工具铺的、整合包残留）
-             一律备份移走、并把系统原版模块补回游戏目录 ⇒ 目录回到纯原版。
-             这正是用户强调的"把其他第三方的也还原掉"。
-          ② **清空依赖并重新下载**：复用 `reset_dependencies_and_redownload`，但
-             `restore_first=False`（①已经净化过，再"还原"会把第三方注入放回去）、
-             `keep_game_backup=True`（保留①的净化备份，用户仍能「撤销清除」）。
+        两步，**顺序不能反**（清单在用例层 REPAIR_STEPS）：
+          ① **还原终末地**：走 game_clean.backup_and_clean —— 判据是"原版会不会有这个
+             文件"，所以不管是谁铺的（本程序、别的工具、整合包残留）一律备份移走、
+             并补回系统原版模块 ⇒ 目录回到纯原版（这正是用户强调的"第三方也还原掉"）。
+          ② **清空依赖并重新下载**：restore_first=False（①已净化过，再还原会把第三方
+             注入放回去）、keep_game_backup=True（保留①的净化备份，仍能「撤销清除」）。
 
         ① 失败就**中止**、不许往下清 —— 数据安全红线：失败保留原状。
         """
         from ... import crashwatch, game_clean
 
-        launcher._append_log(self.config, "强力修复: 开始（还原终末地 → 清空依赖重下）")
-
-        # 游戏在跑就不许动游戏目录：净化要搬走它正占用的 dll，必然失败并留半截现场
+        self.session_ports.observe.log(uc_diag.repair_start_message())
         try:
-            if self.game_running().get("running"):
-                return {"ok": False, "aborted": "game_running",
-                        "message": "游戏正在运行 —— 请先完全退出游戏，再点「强力修复」。"}
+            running = bool(self.game_running().get("running"))
         except Exception:  # noqa: BLE001 —— 判不出来时不拦，交给净化自己处理占用
-            pass
-
-        # ① 还原终末地（把不管谁铺的第三方注入都搬走 + 补回系统原版）
+            running = False
+        refusal = uc_diag.repair_refusal(running)
+        if refusal is not None:
+            return refusal
         try:
-            cleaned = game_clean.backup_and_clean(
-                self.config, log=lambda message: launcher._append_log(self.config, message))
+            cleaned = game_clean.backup_and_clean(self.config, log=self.session_ports.observe.log)
         except Exception as exc:  # noqa: BLE001
-            launcher._append_log(self.config, f"强力修复: 中止 —— 净化游戏目录出错（{exc}）")
-            return {"ok": False, "aborted": "clean_failed",
-                    "message": f"已中止：净化游戏目录时出错（{exc}）。没有清空任何东西。"}
+            self.session_ports.observe.log(uc_diag.repair_abort_log(exc=exc, cleaned=None))
+            return uc_diag.repair_clean_abort(exc=exc)
         if not cleaned.get("ok", True):
-            detail = cleaned.get("message") or "未知原因"
-            launcher._append_log(self.config, f"强力修复: 中止 —— {detail}")
-            return {"ok": False, "aborted": "clean_failed", "clean": cleaned,
-                    "message": f"已中止：没能把游戏目录还原成原版（{detail}）。没有清空任何东西。"}
-
-        moved = cleaned.get("moved") or []
-        launcher._append_log(
-            self.config,
-            f"强力修复: 游戏目录已还原成原版（移走第三方注入 {len(moved)} 项，"
-            f"备份 {cleaned.get('backup_dir') or '（本次无需备份）'}）")
-
+            self.session_ports.observe.log(
+                uc_diag.repair_abort_log(exc=None, cleaned=cleaned))
+            return uc_diag.repair_clean_abort(cleaned=cleaned)
+        self.session_ports.observe.log(uc_diag.repair_cleaned_message(cleaned))
         # ② 清空依赖并重新下载（前端负责第三步：跳依赖页 + 开始一键下载）
         reset = self.reset_dependencies_and_redownload(restore_first=False, keep_game_backup=True)
         crashwatch.reset_launch_failures(self.config)
-        return {
-            "ok": bool(reset.get("ok")),
-            "clean": cleaned,
-            "reset": reset,
-            "moved": len(moved),
-            "backup_dir": cleaned.get("backup_dir") or "",
-            "message": (
-                f"强力修复完成：游戏目录已还原成原版（移走 {len(moved)} 项第三方注入，"
-                f"备份在 {cleaned.get('backup_dir') or '（本次无需备份）'}），"
-                f"依赖已清空（{len(reset.get('removed') or [])} 项）—— 接下来重新下载依赖。"
-            ),
-        }
+        return uc_diag.repair_result(cleaned, reset)
 
     def check_integrity(self) -> dict[str, Any]:
         return integrity.check_integrity(self.config)
@@ -254,62 +230,30 @@ class MaintenanceMixin:
         # 第三方注入器已被移走，**而且再也没有任何办法还原**。
         # 同时被删掉的还有 `_state\crash_memory.json` / `proven_combos.json` / `file_watch.json`。
         # 这里的取舍很明确：**宁可让用户手动再点一次，也不能把唯一的还原点清掉。**
-        if not restore_info.get("ok", True) or restore_info.get("errors"):
-            # ⚠️⚠️ **"没有备份可还原" ≠ "还原失败"**（2026-10-05 修 —— 用户实测
-            # 「依赖清空并重新下载按了报错」，日志原话：
-            # `依赖清空: 已中止 —— 游戏本体还原未成功（没有找到任何游戏目录备份）`）。
-            #
-            # 为什么必然发生：这个按钮**第一次**跑的顺序是「① 还原游戏本体 → ② `rmtree(runtime)`」，
-            # 而唯一的还原点 `runtime\game_backup\` **就在 runtime 里，被第 ② 步一起删掉**。
-            # 于是第二次点就变成"没有找到任何游戏目录备份"，撞上下面这条保护 ⇒ 报错中止，
-            # 用户从此再也点不动这个按钮；可这时游戏目录**本来就是上次还原过的样子**
-            # （没有任何"该还原却还原不了"的东西）。
-            #
-            # 这条保护的目的是「**别把唯一还原点删掉**」（见下面的注释）。而
-            # **没有备份 ⇒ 没有还原点可删** ⇒ 直接放行；只有"确实还有备份、却还原不了"
-            # （清单损坏 / 文件被占用 / 备份源缺失）才继续中止。
-            backups_left: list[Any] = []
-            try:
-                from ... import game_clean
-
-                backups_left = game_clean.list_backups(self.config)
-            except Exception:  # noqa: BLE001 —— 判不出来时保守按"有备份"处理（保持原保护）
-                backups_left = [{"unknown": True}]
-            if backups_left:
-                detail = restore_info.get("message") or "；".join(
-                    str(x) for x in (restore_info.get("errors") or [])) or "未知原因"
-                launcher._append_log(
-                    self.config, f"依赖清空: 已中止 —— 游戏本体还原未成功（{detail}）")
-                return {
-                    "ok": False,
-                    "aborted": "restore_failed",
-                    "message": (
-                        "已中止：**没能把游戏本体还原成原版**，所以这次没有清空任何东西。\n\n"
-                        f"原因：{detail}\n\n"
-                        "为什么必须中止：`runtime\\game_backup` 里是你唯一一份「净化前」的备份，"
-                        "清空 runtime 会把它一起删掉 —— 那样游戏目录就再也回不去了。\n\n"
-                        "可以先把游戏目录里被移走的文件手动放回（备份就在 runtime\\game_backup 下），"
-                        "或者点「一键还原游戏本体」成功之后再回来清空。"
-                    ),
-                    "restore": restore_info,
-                }
-            launcher._append_log(
-                self.config,
-                "依赖清空: 没有游戏目录备份可还原（游戏目录已是上次还原过的状态）→ 继续清空")
+        # ⚠️⚠️ 判据在用例层 reset_restore_verdict：还原失败就不许往下清（P0 数据安全），
+        #    但"没有备份可还原"≠"还原失败"（第一次跑就把唯一还原点删掉了，第二次必然没备份）。
+        backups_left: list[Any] = []
+        try:
+            backups_left = game_clean.list_backups(self.config)
+        except Exception:  # noqa: BLE001 —— 判不出来时保守按"有备份"处理（保持原保护）
+            backups_left = [{"unknown": True}]
+        abort, log_line = uc_diag.reset_restore_verdict(restore_info, backups_left)
+        self._note_if(log_line)
+        if abort is not None:
+            return abort
 
         # ② 先记住关键路径（删完配置要原样写回）
-        preserved: dict[str, Any] = {}
-        for key in ("library_dir", "mod_backup_dir", "mod_backup_enabled", "game_exe",
-                    "staging_mods_dir", "xxmi_launcher", "reshade_injection"):
-            if hasattr(self.config, key):
-                preserved[key] = getattr(self.config, key)
+        preserved: dict[str, Any] = {
+            key: getattr(self.config, key) for key in uc_diag.PRESERVED_KEYS
+            if hasattr(self.config, key)
+        }
 
         removed: list[str] = []
         failed: list[str] = []
         # `keep_game_backup=True`：**别把净化备份一起删掉**（强力修复用）。
         # 那条路径刚刚把游戏目录里的第三方注入搬进了 `runtime\game_backup\<时间戳>\`，
         # 那是用户唯一能「撤销清除」的东西 —— 清依赖不必连它一起清。
-        keep_names = {game_clean.BACKUP_DIR_NAME} if keep_game_backup else set()
+        keep_names = uc_diag.reset_kept_names(keep_game_backup, game_clean.BACKUP_DIR_NAME)
         if runtime.is_dir():
             if keep_names:
                 for item in sorted(runtime.iterdir(), key=lambda path: (path.is_file(), path.name)):

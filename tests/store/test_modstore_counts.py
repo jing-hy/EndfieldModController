@@ -28,6 +28,7 @@ from endfieldmodcontroller import alerts, character_sync, filewatch, sbm_data_sy
 from endfieldmodcontroller import api as api_mod
 from endfieldmodcontroller import moddl, modstore
 from endfieldmodcontroller.usecases.store import catalog as uc_catalog
+from endfieldmodcontroller.usecases.session import index_tasks as uc_session_index
 from endfieldmodcontroller.usecases.store import index as uc_index
 # 预热线程的全局桩在 tests/conftest.py（对所有测试生效，避免后台线程跨用例污染）
 
@@ -221,19 +222,23 @@ def test_incomplete_index_is_retried_before_the_normal_ttl(tmp_path):
 
 
 def test_index_status_message_is_honest():
-    """状态行必须说清"残缺 / 用的旧索引"，不许一律报"索引就绪"。"""
-    cls = api_mod.EndfieldModControllerApi
+    """状态行必须说清"残缺 / 用的旧索引"，不许一律报"索引就绪"。
+
+    ⚠️ 2026-12-10（卡 #23）：这段文案已下沉到用例层 index_tasks.index_message，
+    接口层只做转发（那个 classmethod 已删）⇒ 断言点跟着搬到新位置，判据不变。
+    """
+    cls = uc_session_index
     incomplete = {"items": 719, "total": 796, "complete": False, "reused": 77,
                   "failed_pages": [15], "age": 0.0}
-    message = cls._store_index_message({}, incomplete)
+    message = uc_session_index.index_message({}, incomplete)
     assert "不完整" in message and "719/796" in message and "77" in message
 
     ready = {"items": 796, "total": 796, "complete": True, "reused": 0,
              "failed_pages": [], "age": 0.0}
-    assert "索引就绪" in cls._store_index_message({}, ready)
+    assert "索引就绪" in uc_session_index.index_message({}, ready)
 
     stale = dict(ready, age=3 * 86400)
-    message = cls._store_index_message({"reused_cache": True}, stale)
+    message = uc_session_index.index_message({"reused_cache": True}, stale)
     assert "刷新失败" in message and "3 天前" in message
 
 # ── ④ 增量刷新：只拉最上面几页（2026-11-07 追加要求）────────────────────────

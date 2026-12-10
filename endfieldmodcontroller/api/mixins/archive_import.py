@@ -19,6 +19,8 @@ from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, down
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
+from ...usecases.session import imports as uc_imports
+
 from .core import IMPORT_SUFFIXES, IMPORT_HARD_CAP_BYTES, IMPORT_SUFFIX_HINT, _keep_failed_import, _manual_extract_hint, _tree_digest
 
 class ArchiveImportMixin:
@@ -235,86 +237,54 @@ class ArchiveImportMixin:
         except OSError:
             pass
 
-        # ⚠️ 2026-10-03 去重：`dest` 带 `_2`/`_3` 后缀 ⇒ 说明库里有同名目录。
+        # ⚠️ 2026-10-03 去重：dest 带 _2/_3 后缀 ⇒ 说明库里有同名目录。
         # 旧逻辑"重名就一直加后缀、从不比对内容"，于是同一个包导入两次就在库里躺两份
-        # （用户反馈「去重没做好，现在莱万汀那里有两个一样的」，实测那两份 **82 个文件
-        # sha256 完全相同**）。这里把刚解压的这份与已有那份比指纹，一样就撤掉刚建的，
-        # 按"已经在库里了"返回 —— 只在**同名冲突**时才算指纹，日常导入没有额外开销。
-        if counter > 1:
+        # （用户反馈「去重没做好，现在莱万汀那里有两个一样的」，实测那两份 82 个文件
+        # sha256 完全相同）。这里把刚解压的这份与已有那份比指纹，一样就撤掉刚建的，
+        # 按"已经在库里了"返回 —— 只在**同名冲突**时才算指纹（判据见用例层 dedupe_candidate）。
+        if uc_imports.dedupe_candidate(counter):
             original = self.config.library_path / base
             try:
                 if original.is_dir() and _tree_digest(dest) == _tree_digest(original):
                     shutil.rmtree(dest, ignore_errors=True)
-                    launcher._append_log(
-                        self.config,
-                        f"导入: 「{base}」与库里已有内容完全相同，跳过重复入库（未新增文件）",
-                    )
-                    return {
-                        "ok": True, "duplicate": True, "name": base, "group": "",
-                        "dest": str(original),
-                        "message": f"「{base}」已经在 Mod 库里了（内容完全相同），这次没有重复添加。",
-                    }
+                    self.session_ports.observe.log(
+                        f"导入: 「{base}」与库里已有内容完全相同，跳过重复入库（未新增文件）")
+                    return uc_imports.duplicate_payload(base, original)
             except OSError as exc:
-                launcher._append_log(self.config, f"导入: 重复检查失败（照常入库）: {exc}")
+                self.session_ports.observe.log(f"导入: 重复检查失败（照常入库）: {exc}")
 
-        launcher._append_log(self.config, f"导入: 解压完成 → {dest.name}，开始收编与角色识别")
+        self.session_ports.observe.log(
+            f"导入: 解压完成 → {dest.name}，开始收编与角色识别")
         try:
             synced = self.import_manual_mods()
-            # **解压进库的新目录要立刻可见**：`_mods()` 是有缓存的，而"收编"只处理
-            # 手动放进游戏 Mods 目录的东西（found 为空时不会失效缓存）。少了这一行，
-            # 下面拿到的就是**导入前的旧列表** → 找不到新 Mod → 永远判定"角色已识别"，
-            # 于是识别不出角色的包**根本不弹角色确认窗**（2026-10-01 用户反馈的 bug）。
+            # **解压进库的新目录要立刻可见**：_mods() 是有缓存的，而"收编"只处理手动放进
+            # 游戏 Mods 目录的东西（found 为空时不会失效缓存）。少了这一行，下面拿到的就是
+            # **导入前的旧列表** → 找不到新 Mod → 永远判定"角色已识别"，于是识别不出角色的包
+            # **根本不弹角色确认窗**（2026-10-01 用户反馈的 bug）。
             self._invalidate_mods()
             mods = self._mods()
             # ⚠️ **别用字符串前缀判断"这个 Mod 是不是刚解压的那个"**（2026-10-04 修）：
-            # 旧写法 `str(m.path).startswith(str(dest))` 在库里同时存在 `foo` 与 `foo_bar`
-            # 时会命中错的那个（`…\foo_bar` 也是 `…\foo` 的前缀），于是"插入了 A、界面却
-            # 提示 B 的角色归属"。统一走 `fsutil.is_within`（resolve + is_relative_to）。
+            # 旧写法在库里同时存在 foo 与 foo_bar 时会命中错的那个，于是"插入了 A、界面却
+            # 提示 B 的角色归属"。统一走 fsutil.is_within（resolve + is_relative_to）。
             target = next((m for m in mods if fsutil.is_within(dest, m.path)), None)
             pending = self.pending_characters()
             pending_ids = {item.get("id") for item in (pending.get("pending") or [])}
         except Exception as exc:  # noqa: BLE001
             # 收编/识别阶段出问题时**不要**让整个进程崩：把原因写进日志并如实返回
-            launcher._append_log(self.config, f"导入: 收编或识别失败（文件已解压到库）: {exc}")
-            return {"ok": False, "dest": str(dest),
-                    "message": f"已解压到 Mod 库，但收编/识别失败：{exc}"}
-        info = None
-        if target is not None:
-            info = {
-                "id": target.id,
-                "name": target.name,
-                "group": target.group,
-                "confidence": target.char_confidence,
-                "candidates": list(target.char_candidates),
-                "guess": target.char_guess,
-            }
+            self.session_ports.observe.log(f"导入: 收编或识别失败（文件已解压到库）: {exc}")
+            return uc_imports.adopt_failed(dest, exc)
+        found = uc_imports.found_row(target)
         need_confirm = bool(target is not None and target.id in pending_ids)
-        # 包里可能压根没有 .ini（比如拖错了文件）—— 那样它不会出现在 Mod 列表里，
-        # 必须如实告诉用户，否则界面只会说"已导入"，用户会以为成功了。
-        warning = ""
-        if target is None:
-            # 不改写具体原因（用户 2026-11-29：「只要提示 mod 可能损坏就行」）：
-            # 没有 .ini 的目录不会成为 Mod 条目，一句"可能损坏"就够，别去猜是哪个工具的包。
-            warning = "已解压到 Mod 库，但没在里面找到 .ini，Mod 包可能已损坏或不完整"
-        launcher._append_log(
-            self.config,
-            f"导入: 完成 {dest.name}（识别={target.group if target else '未识别'}"
-            f"，置信度={target.char_confidence if target else '-'}"
+        self.session_ports.observe.log(
+            f"导入: 完成 {dest.name}（识别={found['group'] if found else '未识别'}"
+            f"，置信度={found['confidence'] if found else '-'}"
             f"，需确认={'是' if need_confirm else '否'}）")
-        return {
-            "ok": True,
-            "name": dest.name,
-            "dest": str(dest),
-            "synced": synced,
-            "group": (target.group if target is not None else ""),
-            "confidence": (target.char_confidence if target is not None else ""),
-            "candidates": (list(target.char_candidates) if target is not None else []),
-            "need_confirm": need_confirm,
-            "mod_id": (target.id if target is not None else ""),
-            "warning": warning,
-            "imported": info,
-            "pending_total": pending.get("total", 0),
-        }
+        # 包里可能压根没有 .ini（比如拖错了文件）—— 那样它不会出现在 Mod 列表里，
+        # 必须如实告诉用户（判据与文案在用例层 missing_ini_warning），
+        # 否则界面只会说"已导入"，用户会以为成功了。
+        return uc_imports.success_payload(
+            dest_name=dest.name, dest=dest, synced=synced, found=found,
+            need_confirm=need_confirm, pending_total=pending.get("total", 0))
 
     # ── Mod 下载（粘贴网址 → 并行下载 → 自动解压入库）──────────────────────────
     # 用户 2026-10-02 原话：「在 mod 库页按钮下面加一个 mod 下载，**下载进临时文件夹**，
@@ -388,97 +358,67 @@ class ArchiveImportMixin:
             archive.extractall(dest)
 
     def import_mod_begin(self, file_name: str) -> dict[str, Any]:
-        """开始**分块**接收拖进来的压缩包。
+        """开始**分块**接收拖进来的压缩包（会话台账与"格式不支持"的说明见用例层）。
 
         为什么要分块：pywebview 的 js_api 参数走 WebView2 的消息通道，一次性把几十 MB
-        的 base64 丢过去会**先卡住再闪退**（2026-10-01 用户实测：「拖 zip 进去会卡在解压
-        和识别角色，然后闪退」）。改成前端每块 1 MB、逐块调用，后端追加写临时文件。
+        的 base64 丢过去会**先卡住再闪退**（2026-10-01 用户实测）。前端每块 1 MB、
+        逐块调用，后端追加写临时文件。
         """
         name = Path(str(file_name or "")).name
         suffix = Path(name).suffix.lower()
         if suffix not in IMPORT_SUFFIXES:
-            # ⚠️ **"不支持"也要说清目标库在哪**（2026-10-03 用户：「下载或拖入**解压失败
-            # 或不支持**没有弹出**目标库和文件原位置**，让用户手动解压」）。
-            # 这条比"解压失败"更早触发（文件还没传完就拒了），所以拿不到"文件在哪"——
-            # 但**目标库**是明确的，而且用户拖的那个包就在他自己手上。
-            return {"ok": False,
-                    "target_dir": str(self.config.library_path),
-                    "message": (
-                        f"这个格式不能自动导入（只支持 {IMPORT_SUFFIX_HINT}）：{name or '（没拿到文件名）'}\n\n"
-                        f"**它应该解压到**（把解压出来的 Mod 文件夹放进这里）：\n"
-                        f"  {self.config.library_path}\n\n"
-                        "手动做法：把你拖进来的那个包解压，得到里面的 Mod 文件夹"
-                        "（如果解压出来套了好几层，保留最外层那一层），"
-                        "整个放进上面的目录，再回界面点「重新扫描」。")}
-        import time as _time
-
+            return uc_imports.unsupported_format(
+                name, hint=IMPORT_SUFFIX_HINT, library_dir=self.config.library_path)
         incoming = self.config.runtime_path / "_incoming"
         incoming.mkdir(parents=True, exist_ok=True)
-        token = f"{int(_time.time())}-{os.getpid()}-{abs(hash(name)) % 100000}"
+        token = f"{int(time.time())}-{os.getpid()}-{abs(hash(name)) % 100000}"
         # 后缀必须带上：解压时按它选解压器（.zip → 标准库；.7z/.rar → 7-Zip / bsdtar）
         part = incoming / f"{token}{suffix}.part"
         try:
             part.write_bytes(b"")
         except OSError as exc:
-            return {"ok": False, "message": f"创建临时文件失败：{exc}"}
+            return uc_imports.temp_file_failed(exc)
         sessions = getattr(self, "_import_sessions", None)
         if sessions is None:
             sessions = {}
             self._import_sessions = sessions
-        sessions[token] = {"path": part, "name": name, "size": 0}
-        launcher._append_log(self.config, f"导入: 开始接收 {name}（分块）")
-        return {"ok": True, "token": token, "suffix": suffix}
+        sessions[token] = uc_imports.begin_record(path=part, name=name)
+        self.session_ports.observe.log(f"导入: 开始接收 {name}（分块）")
+        return uc_imports.begin_payload(token, suffix)
 
     def import_mod_chunk(self, token: str, data_b64: str) -> dict[str, Any]:
-        """接收一个分块（base64）。"""
+        """接收一个分块（base64）。
+
+        ⚠️ 这里原来卡了 600 MB 限额，2026-10-03 按用户要求去掉（那条限是"一次性 base64
+        传整包"时代的产物，而分块是流式写磁盘的）；现在只留一个**防呆**上限，且一旦触发
+        就彻底清理并如实说明 —— 旧实现只回一句失败、不删临时文件、不清会话，
+        用户看到的就是"提示出来了，但动态一直卡在那里"。判定在用例层 too_large。
+        """
         sessions = getattr(self, "_import_sessions", None) or {}
         info = sessions.get(str(token))
         if not info:
-            return {"ok": False, "message": "导入会话已失效，请重新拖入"}
-        import base64
-
+            return uc_imports.session_expired()
         try:
             blob = base64.b64decode(data_b64 or "", validate=False)
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"分块解码失败：{exc}"}
+            return uc_imports.chunk_decode_failed(exc)
         try:
             with open(info["path"], "ab") as handle:
                 handle.write(blob)
         except OSError as exc:
-            return {"ok": False, "message": f"写入分块失败：{exc}"}
+            return uc_imports.chunk_write_failed(exc)
         info["size"] += len(blob)
-        # ⚠️⚠️ **这里原来卡了 600 MB 限额，2026-10-03 按用户要求（选 A）去掉**。
-        #
-        # 用户反馈：「**mod 超过 600mb 就显示请手动解压放入，但是动态还一直卡在那里，
-        # 为什么定额这么低**」—— 两件事：
-        #   ① **限额本身过时**：这个 600 MB 来自更早"一次性 base64 传整包"的时代
-        #      （那条路在 `import_mod_archive`，限额 300 MB，注释写着"避免超大包把内存
-        #      和调用参数撑爆"）。而**分块这条路是流式直接 `open(...,"ab")` 写磁盘的，
-        #      全程不把整包读进内存** ⇒ 没有技术上必须卡在 600 MB 的理由。
-        #   ② **超限时的写法就是"卡住"的根因**：原实现只 `return {"ok": False}` ——
-        #      **不删**已写进磁盘的 `.part`、**不清理** `_import_sessions` 会话、
-        #      **不更新**任务状态 ⇒ 进度停在超限那一刻、临时文件留在 `runtime\_incoming\`，
-        #      用户看到的就是"提示出来了，但动态一直卡在那里"。
-        #
-        # 现在：**不再按大小拒绝**（只靠磁盘空间），但保留一个"防呆"上限
-        # `IMPORT_HARD_CAP_BYTES`，且**一旦触发就彻底清理并如实说明**。
         if info["size"] > IMPORT_HARD_CAP_BYTES:
             self._abort_import_session(str(token), info)
-            return {
-                "ok": False,
-                "aborted": True,
-                "message": (f"这个包太大了（已超过 {IMPORT_HARD_CAP_BYTES // (1024 ** 3)} GB），"
-                            f"已中止导入并清理掉临时文件。\n"
-                            f"如果确实要装这么大的包，请先解压，再把里面的 Mod 文件夹拖进 Mod 库。"),
-            }
-        return {"ok": True, "received": info["size"]}
+            return uc_imports.too_large(
+                info["size"], cap_bytes=IMPORT_HARD_CAP_BYTES, aborted=True)
+        return uc_imports.received(info["size"])
 
     def _abort_import_session(self, token: str, info: dict[str, Any]) -> None:
         """中止一次导入：**把临时文件和会话都清干净**（2026-10-03）。
 
-        为什么必须有它：原来超限/失败时只返回一句错误，`.part` 留在
-        `runtime\\_incoming\\`、会话留在 `_import_sessions` —— 用户看到"提示出来了、
-        但动态卡在那里"，磁盘上还留着半截大文件。
+        为什么必须有它：原来超限/失败时只返回一句错误，.part 留在 runtime/_incoming 里、
+        会话留在 _import_sessions —— 用户看到"提示出来了、但动态卡在那里"，磁盘上还留着半截大文件。
         """
         sessions = getattr(self, "_import_sessions", None)
         if isinstance(sessions, dict):
@@ -495,17 +435,17 @@ class ArchiveImportMixin:
         sessions = getattr(self, "_import_sessions", None) or {}
         info = sessions.pop(str(token), None)
         if not info:
-            return {"ok": False, "message": "导入会话已失效，请重新拖入"}
+            return uc_imports.session_expired()
         part: Path = info["path"]
-        if not part.is_file() or part.stat().st_size == 0:
-            return {"ok": False, "message": "没有收到文件内容"}
-        # 接收期用 `<token><后缀>.part` 命名（半截文件一眼能认出来），但解压器是按
-        # **扩展名**挑的 —— 带着 `.part` 会让 7z/rar 被判成"不支持的格式"（2026-10-01
-        # 实测：拖 .7z 报 `unsupported archive format: …60000.7z.part`）。
-        # 所以这里先原子改名成 `<token><后缀>` 再解压，最后两个名字都清掉。
+        empty = uc_imports.finish_ready(part.is_file() and part.stat().st_size > 0)
+        if empty:
+            return empty
+        # 接收期用 <token><后缀>.part 命名（半截文件一眼能认出来），但解压器是按**扩展名**
+        # 挑的 —— 带着 .part 会让 7z/rar 被判成"不支持的格式"（2026-10-01 实测）。
+        # 所以这里先原子改名成 <token><后缀> 再解压，最后两个名字都清掉。
         staged = part
-        if part.name.lower().endswith(".part"):
-            staged = part.with_name(part.name[:-len(".part")])
+        if uc_imports.staged_name(part.name) != part.name:
+            staged = part.with_name(uc_imports.staged_name(part.name))
             try:
                 part.replace(staged)
             except OSError:
@@ -520,58 +460,34 @@ class ArchiveImportMixin:
                     pass
 
     def import_mod_archive(self, file_name: str, data_b64: str) -> dict[str, Any]:
-        """把拖进界面的压缩包（`.zip` / `.7z` / `.rar`）解压进 Mod 库（**一次性传**，小包用）。
+        """把拖进界面的压缩包（.zip / .7z / .rar）解压进 Mod 库（**一次性传**，小包用）。
 
         用户需求（原话）：「如果在 Mod 库界面，能直接拖 zip 进去，然后自动解压，解析角色归属」，
         2026-10-01 追加：「需要增加支持拖入 7z」「rar 也要」。
 
-        为什么走 base64：pywebview 拿不到拖放文件的**本地路径**（WebView2 沙箱里
-        `File.path` 不可用），所以前端用 `FileReader` 读出内容再传过来。为避免超大包
-        把内存和调用参数撑爆，超过 `max_bytes` 直接拒绝并提示改用文件选择。
+        为什么走 base64：pywebview 拿不到拖放文件的**本地路径**（WebView2 沙箱里 File.path
+        不可用），所以前端用 FileReader 读出内容再传过来。两条路的限额必须一致，判定在用例层。
         """
-        import base64
-
         name = Path(str(file_name or "")).name
         suffix = Path(name).suffix.lower()
         if suffix not in IMPORT_SUFFIXES:
-            # ⚠️ **"不支持"也要说清目标库在哪**（2026-10-03 用户：「下载或拖入**解压失败
-            # 或不支持**没有弹出**目标库和文件原位置**，让用户手动解压」）。
-            # 这条比"解压失败"更早触发（文件还没传完就拒了），所以拿不到"文件在哪"——
-            # 但**目标库**是明确的，而且用户拖的那个包就在他自己手上。
-            return {"ok": False,
-                    "target_dir": str(self.config.library_path),
-                    "message": (
-                        f"这个格式不能自动导入（只支持 {IMPORT_SUFFIX_HINT}）：{name or '（没拿到文件名）'}\n\n"
-                        f"**它应该解压到**（把解压出来的 Mod 文件夹放进这里）：\n"
-                        f"  {self.config.library_path}\n\n"
-                        "手动做法：把你拖进来的那个包解压，得到里面的 Mod 文件夹"
-                        "（如果解压出来套了好几层，保留最外层那一层），"
-                        "整个放进上面的目录，再回界面点「重新扫描」。")}
-        # ⚠️ **两条路的限额必须一致**（2026-10-03）：原来是 300 MB，而分块那条是 600 MB，
-        # 同一个包"拖进去"和"走另一条路"结果不同，用户会莫名其妙。
-        # 现在共用同一个**防呆**上限（见 `IMPORT_HARD_CAP_BYTES` 的说明）。
-        # ⚠️ 注意这条是**一次性 base64 传整包**的老路径，它**真的会把整包读进内存**，
-        # 所以超大包建议走分块那条（前端默认就是分块）。
-        max_bytes = IMPORT_HARD_CAP_BYTES
+            return uc_imports.unsupported_format(
+                name, hint=IMPORT_SUFFIX_HINT, library_dir=self.config.library_path)
         try:
             blob = base64.b64decode(data_b64 or "", validate=False)
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"数据解码失败：{exc}"}
+            return uc_imports.archive_decode_failed(exc)
         if not blob:
-            return {"ok": False, "message": "没有收到文件内容"}
-        if len(blob) > max_bytes:
-            return {"ok": False,
-                    "message": f"压缩包太大（{len(blob) / 1048576:.1f} MB），"
-                               f"超过 {max_bytes // (1024 ** 3)} GB —— 这么大的包请先解压，"
-                               f"再把里面的 Mod 文件夹拖进 Mod 库"}
-
+            return uc_imports.finish_ready(False)
+        if len(blob) > IMPORT_HARD_CAP_BYTES:
+            return uc_imports.too_large(len(blob), cap_bytes=IMPORT_HARD_CAP_BYTES)
         incoming = self.config.runtime_path / "_incoming"
         incoming.mkdir(parents=True, exist_ok=True)
         archive_path = incoming / name
         try:
             archive_path.write_bytes(blob)
         except OSError as exc:
-            return {"ok": False, "message": f"写入临时文件失败：{exc}"}
+            return uc_imports.temp_file_failed(exc)
         try:
             return self._import_archive_file(archive_path, name)
         finally:

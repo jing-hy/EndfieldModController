@@ -150,6 +150,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/ui_automation.py", "endfieldmodcontroller/cli.py",
         "endfieldmodcontroller/__main__.py", "endfieldmodcontroller/watchsample.py",
         "endfieldmodcontroller/services/",
+        # 前端接口层的会话用例包与端口适配器：所有 mixin 共用，改动牵动全部界面入口
+        "endfieldmodcontroller/usecases/session/",
+        "endfieldmodcontroller/adapters/session_ports.py",
     ),
 }
 

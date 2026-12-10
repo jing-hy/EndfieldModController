@@ -2,7 +2,6 @@
 """商城与下载中心数据层入口。"""
 from __future__ import annotations
 
-
 import base64
 import io
 import json
@@ -16,27 +15,28 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...usecases.session import index_tasks as uc_index
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
-
 
 class StoreMixin:
     """商城与下载中心数据层入口。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
 
     def _store_index(self, *, allow_build: bool = False, force: bool = False,
                      cancel: Any = None, progress: Any = None) -> dict[str, Any]:
-        """取全量索引：**GUI 线程上只读缓存，绝不发网络请求**。
+        """取全量索引：**GUI 线程上只读缓存，绝不发网络请求**（判据见用例层 index_action）。
 
-        `allow_build=True` 才真去拉（只该由后台线程用）。理由与 `get_state()` 里那几处
-        "读缓存不扫盘"完全一致：这个方法会被界面按需调用，而拉一次索引是 15 个请求。
+        allow_build=True 才真去拉（只该由后台线程用）：这个方法会被界面按需调用，
+        而拉一次索引是 15 个请求。
         """
         cached = modstore.load_index(self.config)
-        if cached.get("items") and not force:
+        action = uc_index.index_action(cached, allow_build=allow_build, force=force)
+        if action == uc_index.INDEX_CACHED:
             return cached
-        if not allow_build:
-            return {"items": [], "total": 0, "stale": True}
+        if action == uc_index.INDEX_STALE_ONLY:
+            return uc_index.stale_index_payload()
         return modstore.ensure_index(
             self.config, force=force, cancel=cancel, progress=progress,
-            log=lambda line: launcher._append_log(self.config, line))
+            log=self.session_ports.observe.log)
 
     def _store_task_snapshot(self) -> dict[str, Any]:
         with self._store_lock:
@@ -45,94 +45,45 @@ class StoreMixin:
     def _store_start_task(self, kind: str, worker: Any) -> dict[str, Any]:
         """起一个商城后台任务（补全索引 / 批量扫描）——**同一时刻只允许一个**。
 
-        两个任务并发跑会重复拉同一份索引（十几页请求 ×2），既慢又给站点添压力。
+        闸门与状态行的形状都在用例层（store_task_guard / store_task_record）：
+        两个任务并发会重复拉同一份索引（十几页请求 ×2），既慢又给站点添压力。
         """
         with self._store_lock:
-            if self._store_task and self._store_task.get("running"):
-                return {"ok": False,
-                        "message": f"上一个商城任务还在跑（{self._store_task.get('message') or ''}）"}
-            self._store_task = {
-                "kind": kind, "running": True,
-                # 索引刷新与"批量扫描"用同一套状态行 ⇒ 两边的开场白也统一（用户
-                # 2026-11-07 要求自动刷新与手动刷新"显示一样"）。
-                "message": "正在刷新索引…" if kind == "index" else "准备中…",
-                "result": {}, "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-            }
+            refusal = uc_index.store_task_guard(self._store_task)
+            if refusal:
+                return refusal
+            self._store_task = uc_index.store_task_record(
+                kind, started_at=self.session_ports.clock.stamp())
         threading.Thread(target=worker, daemon=True).start()
         return {"ok": True, "started": True}
 
     def mod_store_task_status(self) -> dict[str, Any]:
         """前端轮询：商城后台任务的进度 + 上次扫描结果（两件事共用一个入口）。"""
-        task = self._store_task_snapshot()
-        return {
-            "ok": True,
-            "running": bool(task.get("running")),
-            "kind": str(task.get("kind") or ""),
-            "message": str(task.get("message") or ""),
-            "result": task.get("result") or {},
-            "scan": fsutil.read_json(modstore.scan_path(self.config)),
-        }
+        return uc_index.store_status_payload(
+            self._store_task_snapshot(), scan=fsutil.read_json(modstore.scan_path(self.config)))
 
     def _warm_up_store_index(self) -> None:
         """开机就在后台刷一次商城索引（**只发起、不等待**）。
 
-        做什么：调 `mod_store_prefetch()` —— 是否真的拉取由 `modstore.ensure_index`
-        的 TTL 判（完整索引一天、残缺索引十分钟），这里不重复实现判据。
-        为什么放在预热里：用户要的是"点开管理器就开始刷新"，而不是"进了商城页才刷新"；
-        真正拉取仍在 `_store_start_task` 起的线程里，进度写进 `_store_task`，
-        商城页轮询的就是它（所以自动刷新与手动刷新**显示完全一致**）。
+        做什么：调 mod_store_prefetch() —— 是否真拉由用例层的 prefetch_wanted 判
+        （完整索引一天、残缺十分钟）。放在预热里是因为用户要"点开管理器就开始刷新"，
+        而不是"进了商城页才刷新"；进度写进 _store_task，商城页轮询的就是它。
         """
-        result = self.mod_store_prefetch()
-        if result.get("ok") and result.get("started"):
-            launcher._append_log(
-                self.config, "商城索引：程序启动后自动刷新已开始（进度见商城页状态行）")
-        elif result.get("cached"):
-            launcher._append_log(
-                self.config,
-                f"商城索引：{self._format_age(result.get('age'))}更新过"
-                f"（{result.get('total') or 0} 个 Mod），本次不刷新")
-        else:
-            launcher._append_log(
-                self.config,
-                f"商城索引：自动刷新未开始（{result.get('message') or '未知原因'}）")
-
-    @classmethod
-    def _store_index_message(cls, index: dict[str, Any], state: dict[str, Any]) -> str:
-        """索引任务结束后给用户看的一句话 —— **必须如实**（刷新失败/残缺不许说"就绪"）。
-
-        旧实现无论刷新成功、失败还是残缺都写"索引就绪（N 个 Mod）"，
-        于是"少了一批 Mod"和"用的是几天前的数据"都看不出来（2026-11-07 用户实测）。
-        """
-        items = int(state.get("items") or 0)
-        total = int(state.get("total") or items)
-        if index.get("reused_cache"):
-            age_text = cls._format_age(state.get("age"))
-            which = "上次缓存的索引" if age_text == "刚刚" else f"{age_text}的索引"
-            return (f"索引刷新失败，暂用{which}（{items} 个 Mod）—— 下次进商城会自动重试")
-        if not state.get("complete"):
-            parts = [f"索引不完整（{items}/{total} 个 Mod"]
-            failed = len(state.get("failed_pages") or [])
-            if failed:
-                parts.append(f"，{failed} 页没取到")
-            reused = int(state.get("reused") or 0)
-            if reused:
-                parts.append(f"，已补回 {reused} 条旧条目")
-            return "".join(parts) + "）—— 稍后会自动重试，也可点「刷新索引」立即重来"
-        return f"索引就绪（{items} 个 Mod）"
+        self._note_if(uc_index.warm_up_log(self.mod_store_prefetch()))
 
     def mod_store_prefetch(self) -> dict[str, Any]:
         """后台补全全量索引（进商城页时调一次；缓存新鲜就立刻返回，什么都不做）。
 
-        "新鲜"分两档：**完整**索引按一天算；**残缺**索引 10 分钟后就能再试
-        （残缺不该等一整天，那段时间里被漏掉的 Mod 用户根本看不到）。
+        "新鲜"分两档（完整一天 / 残缺十分钟）由用例层 prefetch_wanted 判：
+        残缺不该等一整天，那段时间里被漏掉的 Mod 用户根本看不到。
         """
         cached = modstore.load_index(self.config)
         state = modstore.index_state(cached)
-        fresh_enough = (modstore.INDEX_TTL_SECONDS if state["complete"]
-                        else min(modstore.INDEX_TTL_SECONDS, modstore.INDEX_INCOMPLETE_RETRY_SECONDS))
-        if cached.get("items") and state["age"] < fresh_enough:
-            return {"ok": True, "cached": True, "total": state["items"],
-                    "age": int(state["age"]), "complete": state["complete"]}
+        if cached.get("items") and uc_index.prefetch_wanted(
+                state, has_items=True,
+                ttl_complete=modstore.INDEX_TTL_SECONDS,
+                ttl_incomplete=modstore.INDEX_INCOMPLETE_RETRY_SECONDS):
+            return uc_index.prefetch_cached_payload(state)
 
         def worker() -> None:
             try:
@@ -143,27 +94,25 @@ class StoreMixin:
 
                 fresh = self._store_index(allow_build=True, progress=progress)
                 state_now = modstore.index_state(fresh)
-                message = self._store_index_message(fresh, state_now)
-                launcher._append_log(self.config, f"商城: {message}")
+                message = uc_index.index_message(fresh, state_now)
+                self.session_ports.observe.log(f"商城: {message}")
                 with self._store_lock:
                     if self._store_task:
-                        self._store_task["running"] = False
-                        self._store_task["message"] = message
-                        self._store_task["result"] = {"index": state_now}
+                        self._store_task.update(
+                            uc_index.store_done_fields(message, result={"index": state_now}))
             except Exception as exc:  # noqa: BLE001
-                launcher._append_log(self.config, f"商城: 索引构建失败（{exc}）")
+                self.session_ports.observe.log(uc_index.store_failure_log(what="索引构建", exc=exc))
                 with self._store_lock:
                     if self._store_task:
-                        self._store_task["running"] = False
-                        self._store_task["message"] = f"索引失败：{exc}"
+                        self._store_task.update(
+                            uc_index.store_failure_fields(what="索引", exc=exc))
         return self._store_start_task("index", worker)
 
     def mod_store_refresh_index(self) -> dict[str, Any]:
         """**强制重建**全量索引（后台任务）。
 
         为什么需要这个入口：自动刷新有 TTL，而"我要找的那个 Mod 不见了"是用户**当场**
-        就发现的事 —— 他不能等一天，也不该去猜"是不是缓存"。点一下立刻重来；
-        索引残缺时前端也会把这条入口摆出来。
+        就发现的事 —— 他不能等一天，也不该去猜"是不是缓存"。点一下立刻重来。
         """
         def worker() -> None:
             try:
@@ -174,73 +123,52 @@ class StoreMixin:
 
                 fresh = self._store_index(allow_build=True, force=True, progress=progress)
                 state_now = modstore.index_state(fresh)
-                message = self._store_index_message(fresh, state_now)
-                launcher._append_log(self.config, f"商城: {message}")
+                message = uc_index.index_message(fresh, state_now)
+                self.session_ports.observe.log(f"商城: {message}")
                 with self._store_lock:
                     if self._store_task:
-                        self._store_task["running"] = False
-                        self._store_task["message"] = message
-                        self._store_task["result"] = {"index": state_now}
+                        self._store_task.update(
+                            uc_index.store_done_fields(message, result={"index": state_now}))
             except Exception as exc:  # noqa: BLE001
-                launcher._append_log(self.config, f"商城: 重建索引失败（{exc}）")
+                self.session_ports.observe.log(uc_index.store_failure_log(what="重建索引", exc=exc))
                 with self._store_lock:
                     if self._store_task:
-                        self._store_task["running"] = False
-                        self._store_task["message"] = f"索引刷新失败：{exc}"
+                        self._store_task.update(
+                            uc_index.store_failure_fields(what="索引刷新", exc=exc))
         return self._store_start_task("index", worker)
 
     def mod_store_head_refresh(self, nsfw: str = "blur") -> dict[str, Any]:
-        """**顶部增量刷新**：只拉最上面几页，把新 Mod 并进本地索引（打开/停留在商城页时调）。
+        """**顶部增量刷新**：只拉最上面几页，把新 Mod 并进本地索引。
 
         用户 2026-11-07：「刷新应该增量刷新，改成点开 mod 商城页就刷新最上面，
-        停留 mod 商城页就继续刷新」。所以这里**不是**全量重建：
-        * 打开商城页 → 拉第 1~2 页（100 条）约 1 秒，新 Mod 立刻能看见；
-        * 停留期间前端每 60 秒再调一次 → 继续补"最上面"；
-        * 全量重建仍由 `mod_store_prefetch` 按 TTL 在启动时做（十几页、十几秒）。
-
-        `busy=True`：正有一次全量刷新在跑（索引锁被占），这次跳过即可 —— 前端不该报错。
+        停留 mod 商城页就继续刷新」。所以**不是**全量重建：打开商城页拉第 1~2 页约 1 秒。
+        busy / need_full 两种跳过由用例层 head_refresh_skip 决定（前端不该报错）。
         """
         mode = str(nsfw or "blur").lower()
         if mode not in ("show", "blur", "hide"):
             mode = "blur"
         try:
             result = modstore.head_refresh(
-                self.config,
-                log=lambda line: launcher._append_log(self.config, line))
+                self.config, log=self.session_ports.observe.log)
         except modstore.StoreBadRequest as exc:
-            launcher._append_log(self.config, f"商城: 顶部增量刷新失败（香蕉网拒绝）：{exc}")
-            return {"ok": False, "added": 0, "message": f"香蕉网拒绝了这次请求：{exc}"}
+            self.session_ports.observe.log(uc_index.store_reject_log(exc))
+            return {"ok": False, "added": 0,
+                    "message": uc_index.store_bad_request_message(exc)}
         except modstore.StoreUnreachable as exc:
-            launcher._append_log(self.config, f"商城: 顶部增量刷新失败（连不上香蕉网）：{exc}")
+            self.session_ports.observe.log(uc_index.store_unreachable_log(exc))
             return {"ok": False, "added": 0, "unreachable": True,
-                    "message": "访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— "
-                               "建议检查 VPN 或加速器后重试。"
-                               + (f"（{exc}）" if str(exc) else "")}
+                    "message": uc_index.store_unreachable_message(exc)}
         if not result.get("ok"):
-            payload: dict[str, Any] = {"ok": False, "added": 0,
-                                       "busy": bool(result.get("busy")),
-                                       "need_full": bool(result.get("need_full"))}
-            if payload["busy"]:
-                payload["message"] = "索引正在全量刷新，稍后自动继续"
-                launcher._append_log(self.config, "商城: 顶部增量刷新跳过（正在全量刷新）")
-            elif payload["need_full"]:
-                payload["message"] = "还没有本地索引，先做一次全量索引"
-                launcher._append_log(self.config, "商城: 顶部增量刷新跳过（还没有本地索引）")
+            payload, line = uc_index.head_refresh_skip(result)
+            self._note_if(line)
             return payload
         items = result.get("items") or []
         state_now = modstore.index_state(result)
-        # ⚠️ 2026-11-07：**成功也要留一行日志**。前端以前把失败/跳动静默吞掉，用户在界面上
-        # 只看到"索引 N 小时前"（那是全量索引的 fetched_at），根本判断不出"顶部到底刷过没有"。
-        launcher._append_log(
-            self.config,
-            f"商城: 顶部增量刷新 +{int(result.get('added') or 0)} 条"
-            f"（索引 {state_now['items']} 个）")
-        return {
-            "ok": True,
-            "added": int(result.get("added") or 0),
-            "counts": modstore.category_counts(items, nsfw=mode),
-            "index": state_now,
-        }
+        # ⚠️ 成功也要留一行日志：否则用户只看到"索引 N 小时前"，判断不出顶部刷过没有。
+        self.session_ports.observe.log(uc_index.head_refresh_log(
+            result, index_items=state_now["items"]))
+        return uc_index.head_refresh_payload(
+            result, counts=modstore.category_counts(items, nsfw=mode), index=state_now)
 
     def mod_store_installed_list(self) -> list[dict[str, Any]]:
         """库里**从香蕉网下载来的** Mod 清单（含"本地这份是什么时候下的"）。
@@ -262,18 +190,14 @@ class StoreMixin:
                 # 不这么做的话，商城卡片上的「已安装」对老库永远不会亮（2026-10-07 实测：
                 # 工作区那份库 36 个 Mod，光看 meta 一个都匹配不上）。
                 sid = str(moddl.gamebanana_id(str(info.get("页面") or "")) or "")
-            if not sid.isdigit():
-                continue          # 真没有来源信息的（手工放进库的）**不猜**
-            if source and source != "gamebanana":
-                continue          # 明确标了别的来源，就别改口说它是香蕉网下的
-            installed_at = modstore.parse_download_time(info.get("下载时间"))
-            if not installed_at:
-                # 没有那份记录（老版下载的 / 用户删过）⇒ 退回目录时间，而不是当成 1970 年
-                #（那会把库里每个 Mod 都判成"有更新"）。
-                try:
-                    installed_at = folder.stat().st_mtime
-                except OSError:
-                    installed_at = 0.0
+            if not uc_index.installed_source_ok(source, sid):
+                continue          # 没有来源信息 / 明确标了别的来源 ⇒ 不猜、不算
+            try:
+                mtime = folder.stat().st_mtime
+            except OSError:
+                mtime = 0.0
+            installed_at = uc_index.installed_time(
+                modstore.parse_download_time(info.get("下载时间")), mtime)
             rows.append({
                 "source_id": sid,
                 "id": mod.id,
@@ -370,21 +294,6 @@ class StoreMixin:
                 if key:
                     lookup[key] = int(value or 0)
         return lookup
-
-    @staticmethod
-    def _format_age(seconds: Any) -> str:
-        """把"多少秒以前"说成人话（索引状态的提示用）。"""
-        try:
-            value = max(0.0, float(seconds or 0))
-        except (TypeError, ValueError):
-            value = 0.0
-        if value < 120:
-            return "刚刚"
-        if value < 3600:
-            return f"{int(value // 60)} 分钟前"
-        if value < 86400:
-            return f"{int(value // 3600)} 小时前"
-        return f"{int(value // 86400)} 天前"
 
     def mod_store_list(self, options: Any = None) -> dict[str, Any]:
         """商城列表。
@@ -732,9 +641,8 @@ class StoreMixin:
         """**批量扫描**：库里从香蕉网来的 Mod，哪些有新版（后台跑 + 进度）。
 
         用户 2026-10-07：「mod 批量扫描、一键更新」。
-
-        ⚠️ 刻意**不逐个查详情**：`Mod/Index` 的记录自带 `_tsDateUpdated`，707 条一次索引就够；
-        逐个查详情 = 707 个请求（按 0.2s 节流约 2.5 分钟），那既慢又最容易招来限流。
+        ⚠️ 刻意**不逐个查详情**：Mod/Index 的记录自带 _tsDateUpdated，707 条一次索引就够；
+        逐个查详情 = 707 个请求（按 0.2s 节流约 2.5 分钟），既慢又最容易招来限流。
         """
         def worker() -> None:
             try:
@@ -744,65 +652,44 @@ class StoreMixin:
                             self._store_task["message"] = message
 
                 index = modstore.ensure_index(
-                    self.config, progress=progress,
-                    log=lambda line: launcher._append_log(self.config, line))
-                installed = self.mod_store_installed_list()
-                verdict = modstore.compare_updates(installed, index.get("items") or [])
-                payload = {**verdict,
-                           "checked_at": time.strftime("%Y-%m-%d %H:%M:%S"),
-                           "index_size": len(index.get("items") or [])}
+                    self.config, progress=progress, log=self.session_ports.observe.log)
+                verdict = modstore.compare_updates(
+                    self.mod_store_installed_list(), index.get("items") or [])
+                payload = uc_index.scan_payload(
+                    verdict, checked_at=self.session_ports.clock.stamp(),
+                    index_size=len(index.get("items") or []))
                 try:
                     fsutil.write_json(modstore.scan_path(self.config), payload)
                 except OSError as exc:
-                    launcher._append_log(self.config, f"商城: 扫描结果写入失败（{exc}）")
-                launcher._append_log(
-                    self.config,
-                    f"商城: 批量扫描完成 —— 检查 {verdict['scanned']} 个，"
-                    f"有更新 {len(verdict['updates'])} 个，远端已找不到 {len(verdict['missing'])} 个")
+                    self.session_ports.observe.log(f"商城: 扫描结果写入失败（{exc}）")
+                self.session_ports.observe.log(uc_index.scan_log(verdict))
                 with self._store_lock:
                     if self._store_task:
-                        self._store_task["running"] = False
-                        self._store_task["result"] = payload
-                        self._store_task["message"] = (
-                            f"扫描完成：{len(verdict['updates'])} 个有更新，"
-                            f"{len(verdict['missing'])} 个远端已找不到")
+                        self._store_task.update(
+                            uc_index.store_done_fields(uc_index.scan_summary(verdict), result=payload))
             except Exception as exc:  # noqa: BLE001
-                launcher._append_log(self.config, f"商城: 批量扫描失败（{exc}）")
+                self.session_ports.observe.log(uc_index.store_failure_log(what="批量扫描", exc=exc))
                 with self._store_lock:
                     if self._store_task:
-                        self._store_task["running"] = False
-                        self._store_task["message"] = f"扫描失败：{exc}"
+                        self._store_task.update(
+                            uc_index.store_failure_fields(what="扫描", exc=exc))
         return self._store_start_task("scan", worker)
 
     def mod_store_update_all(self, ids: Any = None) -> dict[str, Any]:
         """**一键更新**：把有更新的（或指定的一批）排进下载队列。
 
-        故意不自己写下载：只是构造香蕉网页面地址交给 `start_mod_download` ——
+        故意不自己写下载：只是构造香蕉网页面地址交给 start_mod_download ——
         于是"按最新更新记录决定下哪些文件""同源旧版移出""解压入库""角色识别"
         全部复用既有链路（那条链路的每一步都有测试钉着）。
+        该更新哪些、空清单怎么解释，由用例层 update_request 决定。
         """
-        wanted: list[int] = []
-        for value in (ids or []):
-            try:
-                wanted.append(int(value))
-            except (TypeError, ValueError):
-                continue
-        if not wanted:
-            saved = fsutil.read_json(modstore.scan_path(self.config))
-            wanted = []
-            for row in (saved.get("updates") or []):
-                try:
-                    wanted.append(int(row.get("source_id") or 0))
-                except (TypeError, ValueError):
-                    continue
-            if not wanted:
-                return {"ok": False, "message": "还没有可用的扫描结果 —— 先点「索引更新」"}
-        wanted = [mod_id for mod_id in wanted if mod_id > 0]
-        if not wanted:
-            return {"ok": False, "message": "没有要更新的东西"}
+        wanted, refusal = uc_index.update_request(
+            ids or [], saved_rows=(fsutil.read_json(modstore.scan_path(self.config)).get("updates") or []))
+        if refusal:
+            return refusal
         urls = [f"https://gamebanana.com/mods/{mod_id}" for mod_id in wanted]
         result = self.start_mod_download(urls)
         if not result.get("ok"):
             return result
-        launcher._append_log(self.config, f"商城: 一键更新排入 {result.get('added', 0)} 个任务")
+        self.session_ports.observe.log(f"商城: 一键更新排入 {result.get('added', 0)} 个任务")
         return {**result, "requested": len(urls)}

@@ -18,35 +18,53 @@ from typing import Any
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
+from ...usecases.session import settings as uc_settings
+from ...usecases.session import state as uc_state
+
 
 class StateMixin:
     """首屏状态包、配置读写、缓存代次与预热。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
 
     def _warm_up(self) -> None:
-        """后台预热：全盘探测 + 清理上次自更新残留。**别把重活挪回 __init__。**"""
-        # ★★ **抢在"界面就绪"之前先把 Mod 库扫一遍**（2026-10-07 用户实测反馈：
-        #    「打开管理器后，Mod 库列表要等一会才显示出来」）。
-        #    本函数其余部分都要先等 `ui_ready`（最多 15 秒）才动，而这一段**不等** ——
-        #    它与"创建窗口 + WebView2 加载前端 + 前端 JS 起来"并行跑（本机实测扫一遍
-        #    13 GB / 36 个 Mod 约 0.25 秒，但大盘库是秒级），等首屏那次 `get_state()`
-        #    进来时 `_mods_cache` 已经填好 ⇒ 列表直接出来，不用再等。
-        #    只读扫描，失败静默；与首屏同时想要结果时由 `_mods_lock` 串起来。
-        #    ⚠️ **整段零写盘**（2026-10-07）：预热只是"省时间"，失败也无害（首屏那次
-        #    `get_state()` 会自己扫一遍，真要出问题会在那里暴露）。而写日志会打乱
-        #    "清空 launch.log"这类动作的时序 —— 构建连挂三轮的 `test_launch_log_read_and_clear`
-        #    抓到的就是"清完立刻又被写回一行"。
+        """后台预热：全盘探测 + 清理上次自更新残留。**别把重活挪回 __init__。**
+
+        步骤的**顺序只写在一处**（usecases/session/state.py 的 WARM_UP_STEPS）：
+        Mod 库扫描抢在"界面就绪"之前（首屏直接出列表），其余等 ui_ready 之后，
+        商城索引与联网检查收尾。每一步自己吞异常 —— 预热失败不该影响任何东西。
+        """
+        for step in uc_state.WARM_UP_STEPS:
+            getattr(self, "_warm_" + step)()
+        self._warm_done = True
+
+    # ── 预热各步（顺序见用例层 WARM_UP_STEPS，别在别处另写一遍）──────────────
+
+    def _note_if(self, text: str) -> None:
+        """只在用例层给了文案时才写日志（省掉一地的 if report.get(...)）。"""
+        if text:
+            self.session_ports.observe.log(text)
+
+    def _warm_scan_mods(self) -> None:
+        """抢在"界面就绪"之前先把 Mod 库扫一遍 —— 首屏进来时缓存已经填好。
+
+        ⚠️ 整段零写盘：预热只是"省时间"，失败也无害（首屏那次 get_state() 会自己扫）。
+        写日志会打乱"清空 launch.log"这类动作的时序（构建连挂三轮抓到过"清完立刻又被
+        写回一行"），所以只有**特别慢**（≥5 秒）才留痕。
+        """
+        clock = self.session_ports.clock
+        started = clock.perf_counter()
         try:
-            _started = time.perf_counter()
             self._mods()
-            _spent = time.perf_counter() - _started
-            if _spent >= 5.0:
-                # 只有**特别慢**才留痕（这时"首屏为什么慢"需要解释）；正常不写、不刷日志。
-                # 注意：这里仍走 `_append_log`，但 5 秒阈值意味着测试与日常都不会触发。
-                launcher._append_log(
-                    self.config, f"预热: Mod 库扫描用了 {_spent:.1f} 秒")
-        except Exception:  # noqa: BLE001 - 预热失败静默（见上）
-            pass
+        except Exception:  # noqa: BLE001
+            return
+        spent = clock.perf_counter() - started
+        if spent >= 5.0:
+            self.session_ports.observe.log(f"预热: Mod 库扫描用了 {spent:.1f} 秒")
+
+    def _warm_ui_ready(self) -> None:
+        """等前端举手（最多 15 秒）—— 之后的步骤都不该和首屏抢 CPU。"""
         self._ui_ready.wait(timeout=15)
+
+    def _warm_autofill_config(self) -> None:
         try:
             if self.config.autofill(deep=True):
                 try:
@@ -54,128 +72,77 @@ class StateMixin:
                 except OSError:
                     pass
         except Exception as exc:  # noqa: BLE001
-            try:
-                launcher._append_log(self.config, f"后台探测失败: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        # 上次自我更新留下的 .old/.new/vbs 残留，启动时清掉
+            self.session_ports.observe.log(f"后台探测失败: {exc}")
+
+    def _warm_cleanup_selfupdate(self) -> None:
         try:
-            removed = selfupdate.cleanup_stale(self.config)
-            if removed:
-                launcher._append_log(self.config, f"清理上次更新残留: {', '.join(removed)}")
+            self._note_if(uc_state.selfupdate_cleanup_message(
+                list(selfupdate.cleanup_stale(self.config) or [])))
         except Exception:  # noqa: BLE001
             pass
-        # 角色表：先接上"运行时更新版"（有就用），再在后台**非阻塞**地跟官网对一次
-        # （用户 2026-09-30 要求：「管理器要带最新角色名…每次启动后非阻塞检查」）。
-        # 24 小时内不重复请求；失败静默、绝不影响启动、更不会拖慢首屏。
+
+    def _warm_character_sync(self) -> None:
+        """角色表：先接上运行时更新版（有就用），再后台非阻塞地跟官网对一次。
+
+        用户 2026-09-30 要求：「管理器要带最新角色名…每次启动后非阻塞检查」。
+        24 小时内不重复请求；失败静默、绝不影响启动、更不会拖慢首屏。
+        """
         try:
             from ... import character_sync, core
-
             core.set_characters_override(character_sync.latest_path(self.config))
-            report = character_sync.sync(
-                self.config,
-                log=lambda message: launcher._append_log(self.config, message),
-            )
-            if report.get("changed"):
-                launcher._append_log(
-                    self.config,
-                    f"角色表已更新：新增 {len(report.get('added') or [])} 位，"
-                    f"当前共 {report.get('local_count')} 位（来源：官网）",
-                )
+            report = character_sync.sync(self.config, log=self.session_ports.observe.log)
+            self._note_if(uc_state.character_sync_message(report))
         except Exception as exc:  # noqa: BLE001
-            try:
-                launcher._append_log(self.config, f"角色表检查跳过: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        # 乳摇（SBM）角色参数：上游 Release 停在 v2.3.5（19 条，**没有提弗洛斯**），
-        # 而仓库 main 已有 20 条。用户 2026-10-01 要求：「**在作者改之前，mod 管理器自行
-        # 拉取新的参数文件**」。同样后台跑、24 小时节流、失败静默，而且**只补缺失的角色**
-        # （不覆盖用户调过的幅度/频率），来源可用 config.sbm_data_source 指向自己的 fork。
+            self.session_ports.observe.log(f"角色表检查跳过: {exc}")
+
+    def _warm_sbm_data_sync(self) -> None:
+        """乳摇（SBM）角色参数：上游 Release 停在旧版 ⇒ 管理器自己补**缺失**的角色。
+
+        只补缺失（不覆盖用户调过的幅度/频率）；24 小时节流、失败静默。
+        """
         try:
             from ... import sbm_data_sync
+            report = sbm_data_sync.sync(self.config, log=self.session_ports.observe.log)
+            self._note_if(uc_state.sbm_message(report))
+        except Exception as exc:  # noqa: BLE001
+            self.session_ports.observe.log(f"乳摇数据检查跳过: {exc}")
 
-            report = sbm_data_sync.sync(
-                self.config,
-                log=lambda message: launcher._append_log(self.config, message),
-            )
-            if report.get("changed"):
-                names = "、".join(str(x) for x in (report.get("added") or [])[:6])
-                launcher._append_log(
-                    self.config,
-                    f"乳摇角色数据已补充：新增 {len(report.get('added') or [])} 个角色"
-                    f"（{names}），来源 {report.get('repo')}@{report.get('ref')}",
-                )
-        except Exception as exc:  # noqa: BLE001
-            try:
-                launcher._append_log(self.config, f"乳摇数据检查跳过: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        # Mod 备份仓（用户 2026-10-01 要求）：「在根目录下放一个文件夹做 mod 备份，
-        # 这个文件夹只增不减，**只要见到新 mod，就（改成纯备份后）整份复制进去**」。
-        # 放在预热线程里 = 不卡首屏；逐个 Mod 打包、失败只记一笔（大库第一次会跑一会儿，
-        # 但界面全程可用）。已经有备份的 Mod 会直接跳过，所以之后的启动是毫秒级。
+    def _warm_mod_backup(self) -> None:
+        """Mod 备份仓：放在预热线程里 = 不卡首屏；已有备份的 Mod 直接跳过。"""
         try:
-            self._backup_new_mods(log=lambda message: launcher._append_log(self.config, message))
+            self._backup_new_mods(log=self.session_ports.observe.log)
         except Exception as exc:  # noqa: BLE001
-            try:
-                launcher._append_log(self.config, f"Mod 备份跳过: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        # 公告 / 异常状态预警：仓库里的 alerts.json（走 api.github.com，失败静默、不吃启动时间）。
-        # 这里只取**未读公告**（info/warning，弹一次、不锁启动）；critical 留给点「一键启动」时
-        # 由 prelaunch_alerts() 现拉现弹（每次都弹 + 强制停留）。
+            self.session_ports.observe.log(f"Mod 备份跳过: {exc}")
+
+    def _warm_alerts(self) -> None:
+        """只取**未读公告**（info/warning，弹一次、不锁启动）；critical 留给一键启动时现拉。"""
         try:
             from ... import alerts
-
-            overview = alerts.overview(
-                self.config,
-                log=lambda message: launcher._append_log(self.config, message),
-            )
+            overview = alerts.overview(self.config, log=self.session_ports.observe.log)
             self._announcements = list(overview.get("announcements") or [])
             critical = list(overview.get("critical") or [])
-            if self._announcements or critical:
-                launcher._append_log(
-                    self.config,
-                    f"公告检查：未读公告 {len(self._announcements)} 条"
-                    + (f"，异常状态预警 {len(critical)} 条（点「一键启动」时会强制确认）" if critical else ""),
-                )
+            self._note_if(uc_state.alerts_message(len(self._announcements), len(critical)))
         except Exception as exc:  # noqa: BLE001
-            try:
-                launcher._append_log(self.config, f"公告检查跳过: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        # 文件守护：记下"关键文件这次在不在"（**每次启动只采样一次**）。连续几次启动都缺
-        # 就说明是被反复删掉的（多半是杀毒软件隔离），由 get_state 带给前端弹窗提醒。
-        # 纯存在性检查、毫秒级、不下载任何东西 —— 绝不拖慢启动。
+            self.session_ports.observe.log(f"公告检查跳过: {exc}")
+
+    def _warm_file_watchdog(self) -> None:
+        """文件守护：记下"关键文件这次在不在"（每次启动只采样一次，纯存在性检查）。"""
         try:
             from ... import filewatch
-
-            report = filewatch.scan(
-                self.config,
-                log=lambda message: launcher._append_log(self.config, message),
-            )
-            if not report.get("alert"):
-                launcher._append_log(
-                    self.config, f"文件守护: 盯了 {report.get('checked', 0)} 个关键文件，这次都在"
-                )
+            report = filewatch.scan(self.config, log=self.session_ports.observe.log)
+            self._note_if(uc_state.file_watchdog_message(report))
         except Exception as exc:  # noqa: BLE001
-            try:
-                launcher._append_log(self.config, f"文件守护跳过: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        # 商城索引：**程序一启动就在后台刷新**（用户 2026-11-07：「索引要自动刷新，点开 mod
-        # 管理器就可以开始刷新」）。放在预热最后：它只发起线程、不等待，商城页轮询的是同一份
-        # `_store_task` ⇒ **自动刷新与点「刷新索引」看到的是同一条状态行**。
+            self.session_ports.observe.log(f"文件守护跳过: {exc}")
+
+    def _warm_store_index(self) -> None:
+        """商城索引：启动就在后台刷新（只发起线程、不等待；与点「刷新索引」是同一条状态行）。"""
         try:
             self._warm_up_store_index()
-        except Exception as exc:  # noqa: BLE001 —— 商城索引不该影响启动
-            try:
-                launcher._append_log(self.config, f"商城索引自动刷新跳过: {exc}")
-            except Exception:  # noqa: BLE001
-                pass
-        self._warm_done = True
-        # 首屏如果「举手」过（本管理器版本缓存过期），到这里才真的联网：
-        # 预热本来就是后台、不挡界面；早于这里发起会把首屏拖成"加载页不动"。
+        except Exception as exc:  # noqa: BLE001
+            self.session_ports.observe.log(f"商城索引自动刷新跳过: {exc}")
+
+    def _warm_update_check(self) -> None:
+        """首屏如果"举手"过，到预热收尾才真的联网（早于此会把首屏拖成加载页不动）。"""
         if getattr(self, "_update_check_wanted", False):
             try:
                 self._spawn_update_check()
@@ -200,38 +167,16 @@ class StateMixin:
         return self._mods_gen
 
     def _mods(self):
-        """Mod 列表（带缓存）。**并发安全 + 不许写回过期结果**。
-
-        预热线程会在"界面就绪之前"先扫一次（用户要求首屏直接出列表），于是会有
-        "预热正在扫、同时有人 invalidate"的窗口：若不管它，预热那次扫出来的**旧列表**
-        会盖在 invalidate 之后 ⇒ 用户看到的是加 Mod 之前的状态。
-        代次号（`_mods_gen`）就是干这个的：扫描期间代次变了 ⇒ 结果作废、重扫。
-        """
-        while True:
-            if self._mods_cache is not None:
-                return self._mods_cache
-            with self._mods_lock:
-                if self._mods_cache is not None:
-                    return self._mods_cache
-                generation = self._mods_generation()
-                result = core.scan_library(
-                    self.config.library_path, self.config.staging_mods_path)
-                if generation != self._mods_generation():
-                    continue          # 扫描期间被 invalidate ⇒ 这份结果已经过期，重来
-                self._mods_cache = result
-                return result
+        """Mod 列表（带缓存）。并发安全 + 不许写回过期结果 —— 规则见用例层 mods_snapshot。"""
+        return uc_state.mods_snapshot(
+            self.session_ports,
+            lambda: core.scan_library(self.config.library_path, self.config.staging_mods_path),
+            self._mods_lock,
+        )
 
     def _invalidate_mods(self) -> None:
-        """只让 Mod 列表缓存失效。
-
-        **绝不能在这里清 `self._dep_task`** —— 那是下载任务的进度状态，跟 Mod 列表
-        没有关系。而本方法会在重新扫描 / 收编手动 Mod / 确认角色归属时被调用，
-        用户「切到别的页面」就会触发扫描 → 任务状态被清成 None → 正在跑的下载线程
-        下一句访问 `self._dep_task[...]` 直接崩掉，界面上看起来就是"切个页面下载就
-        从头再来"。下载任务的清理交给它自己（worker 的 finally）。
-        """
-        self._mods_cache = None
-        self._bump_mods_generation()   # 让"正在进行的那次扫描"的结果作废（见 `_mods`）
+        """只让 Mod 列表缓存失效（**绝不能顺手清任务表**，见用例层 invalidate_mods 的说明）。"""
+        uc_state.invalidate_mods(self.session_ports)
 
     # 最近被前端调用过的 API 名（环形缓冲，只用于报错时给上下文）
     _recent_calls: list[str] = []
@@ -281,43 +226,21 @@ class StateMixin:
     def _app_dependency_entry(self) -> dict[str, Any]:
         """把 EndfieldModController 自己也当成一项可更新的依赖（置顶显示）。
 
-        ⚠️ **这里绝不发网络请求**（2026-11-05）：它被 `get_state()` 调用，而 `get_state()`
-        跑在 GUI 线程上、又是加载页等待的对象。只用磁盘缓存，过期就交给预热线程收尾时刷新
-        —— 详见 `_request_update_refresh()` 的说明。
+        ⚠️ **这里绝不发网络请求**（2026-11-05）：它被 get_state() 调用，而 get_state()
+        跑在 GUI 线程上、又是加载页等待的对象。只用磁盘缓存，过期就交给预热线程收尾时刷新。
         """
         from ...version import REPO_URL, __version__
 
-        exe = selfupdate.executable_path()
-        entry: dict[str, Any] = {
-            "display": "EndfieldModController（本管理器）",
-            "source": REPO_URL,
-            "install_dir": str(exe or "源码运行模式"),
-            "present": True,
-            "required": True,
-            "needed": False,
-            "enabled": True,
-            "version": __version__,
-            "status": f"v{__version__}",
-            "is_app": True,
-        }
         try:
             info = selfupdate.peek_cache(self.config)
-            if info.get("stale"):
-                # 缓存过期 / 没有 ⇒ 先给个诚实的状态，刷新交给预热收尾（不阻塞首屏）
-                self._request_update_refresh()
-            latest = str(info.get("latest") or "")
-            entry["latest"] = latest
-            entry["update_available"] = bool(info.get("update_available"))
-            if info.get("error"):
-                entry["status"] = f"v{__version__}（检查失败：{info['error'][:40]}）"
-            elif info.get("update_available"):
-                entry["status"] = f"v{__version__} → v{latest} 可更新"
-                entry["needed"] = True
-            elif latest:
-                entry["status"] = f"v{__version__} 已是最新"
         except Exception as exc:  # noqa: BLE001
-            entry["status"] = f"v{__version__}（检查失败：{exc}）"
-        return entry
+            info = {"error": str(exc)}
+        if info.get("stale"):
+            # 缓存过期 / 没有 ⇒ 先给个诚实的状态，刷新交给预热收尾（不阻塞首屏）
+            self._request_update_refresh()
+        return uc_state.app_update_entry(
+            __version__, REPO_URL,
+            str(selfupdate.executable_path() or "源码运行模式"), info)
 
     # ------------------------------------------------------------------
     # state and config
@@ -327,12 +250,10 @@ class StateMixin:
         return self.config.to_dict()
 
     def first_run_state(self) -> dict[str, Any]:
-        """判断"还没初始化"并给前端一段说明。
+        """判断"还没初始化"并给前端一段说明（判据见用例层 first_run_report）。
 
         用户 2026-10-01 要求：「第一次启动的时候要在启动后弹个弹窗，说明第一次未初始化，
         终末地启动可能失败，再次点击一键启动即可」。
-
-        判据：三个内置组件里**任何一个没装**（或控制器产物没生成）就算未初始化。
         """
         from ... import runtime_deps
 
@@ -340,21 +261,11 @@ class StateMixin:
             report = runtime_deps.builtin_report(self.config)
         except Exception:  # noqa: BLE001
             report = {}
-        missing = [key for key, item in (report or {}).items() if not item.get("present")]
-        # ★ `required` 缺失（XXMI / XXMI-Libs / EFMI）—— 前端点「一键启动」前先看它：
-        #   有就直接跳到「下载」页（2026-11-28 用户要求「要安装应该调到下载安装」），
-        #   而不是把缺组件的启动请求丢给后端、让界面停在"正在启动…"里等下载。
-        #   Poser 是可选插件（required=False），不进这个清单。
-        missing_required = [key for key, item in (report or {}).items()
-                            if item.get("required") and not item.get("present")]
-        controller_ready = (self.config.controller_dir / "controller.ini").is_file()
-        return {
-            "first_run": bool(missing) or not controller_ready,
-            "missing_components": missing,
-            "missing_required": missing_required,
-            # 用户 2026-10-01 要求：首次不要直接推"一键启动"，而是先问要不要引导。
-            "onboarding_done": bool(getattr(self.config, "onboarding_done", False)),
-        }
+        return uc_state.first_run_report(
+            report,
+            (self.config.controller_dir / "controller.ini").is_file(),
+            getattr(self.config, "onboarding_done", False),
+        )
 
     def pending_update(self) -> dict[str, Any]:
         """有没有"已下载但还没安装"的更新包（用户选"稍后"时会留着它）。"""
@@ -372,36 +283,22 @@ class StateMixin:
                                "firstperson_addon_enabled")
 
     def _enforce_master_switch_consistency(self) -> list[str]:
-        """总闸开着 ⇒ 依赖它的那几个开关必须落成"关"（**纠正配置里的不一致**）。
+        """总闸开着 ⇒ 依赖它的那几个开关必须落成"关"（幂等：一致时不写盘）。
 
         用户 2026-10-13 实测反馈：「现在还是聚合面板和禁用 reshade 都开，**只要禁用 reshade
-        开了，那几个都被关**」。
-
-        为什么配置会不一致：老版本里总闸默认关、统一管理器默认开 ⇒ 用户在老版本里攒下的
-        `config.json` 升级后就是"两个都为真"；而 `set_reshade_disabled()` 只在用户**点它的
-        那一刻**收敛那几个开关，配置自己不会回头纠正 ⇒ 界面就一直显示成两个都开着
-        （底座实际不注入，但看着自相矛盾，也让人以为开关是假的）。
-
-        幂等：一致时什么都不做、**不写盘**；返回这次被纠正的键（顺便记一条日志）。
+        开了，那几个都被关**」。判据在用例层 master_switch_conflicts。
         """
-        if not bool(getattr(self.config, "reshade_disabled", False)):
-            return []
-        changed: list[str] = []
-        for key in self.MASTER_SWITCH_DEPENDENTS:
-            if bool(getattr(self.config, key, False)):
-                setattr(self.config, key, False)
-                changed.append(key)
+        changed = uc_state.master_switch_conflicts(self.config, self.MASTER_SWITCH_DEPENDENTS)
+        for key in changed:
+            setattr(self.config, key, False)
         if not changed:
             return []
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001 —— 收敛失败不该让界面打不开
-            launcher._append_log(self.config, f"总闸一致性收敛写配置失败: {exc}")
+            self.session_ports.observe.log(f"总闸一致性收敛写配置失败: {exc}")
             return changed
-        launcher._append_log(
-            self.config,
-            "「禁用所有 ReShade 注入」开着 → 已把依赖它的开关收敛为关：" + "、".join(changed),
-        )
+        self.session_ports.observe.log(uc_state.master_switch_message(changed))
         return changed
 
     def get_state(self) -> dict[str, Any]:
@@ -463,7 +360,7 @@ class StateMixin:
             "first_run": self.first_run_state(),
             # 「程序放在桌面运行」提醒（用户 2026-10-26）：只做路径判断，不扫盘。
             "desktop_root": desktop_root.report(self.config),
-            "warming": not self._warm_done,
+            "warming": uc_state.warming(self._warm_done),
             # ★ **一键启动当前走到哪一步**（2026-10-07 用户要求："启动到扫除mod还是很慢，
             #   要是要时间就显示加载页面"）。纯展示：没在启动时是空 dict。
             #   启动链上有几处天然要花时间（随包资产校验、重建几 GB 的 Mods 目录、净化游戏目录），
@@ -475,15 +372,9 @@ class StateMixin:
             "dlss5_status": launcher.dlss5_injection_status(self.config),
             "component_addon_status": {
                 "status": launcher.component_addon_status(self.config),
-                "config": {
-                    "dlss5_addon_enabled": bool(getattr(self.config, "dlss5_addon_enabled", True)),
-                    "firstperson_addon_enabled": bool(getattr(self.config, "firstperson_addon_enabled", True)),
-                    # ⚠️⚠️ **这一段是前端唯一能读到它们的路径**（`store.state.component_addon_status.config`）。
-                    #   2026-10-06 我连着改错两次，最后是**真调 `get_state()` 打出来看**才发现：
-                    #   这里以前是**硬编码两个键**的，而 `api.component_addon_status()` 是
-                    #   **另一个同名方法**（前端根本不读它）⇒ 字段加在那里等于没加 ⇒
-                    #   40 系那一行仍然是灰的。**判断字段落在哪一层，必须用真实调用验证。**
-                },
+                # ⚠️ **这一段是前端唯一能读到开关值的路径**
+                #    （store.state.component_addon_status.config）；字段加在别处等于没加。
+                "config": uc_state.component_addon_echo(self.config),
             },
             "secondary_motion_status": secondary_motion.status(self.config),
             # Endfield Poser（摆姿 / MMD 播放插件）：状态 + 它自带摆姿页的只读状态
@@ -511,17 +402,11 @@ class StateMixin:
         return payload
 
     def autodetect_paths(self) -> dict[str, Any]:
-        """**自动检测外部程序路径并回填配置**（2026-10-03 补回归）。
+        """**自动检测外部程序路径并回填配置**（只回填当前为空的字段）。
 
-        0.9.5 有「自动检测 XXMI」按钮，另外每次刷新状态时还会**静默回填**
-        `detected_xxmi / detected_migoto_loader / detected_official_launcher`
-        （旧 `app.js:1474-1491` + `asStoredPath`）。换代到 Vue 之后这两条全丢了
-        （`grep detected_` 在现前端 **0 命中**）⇒ 即使内置了 XXMI，那三个路径框也会一直空着。
-
-        现在把这件事收进后端统一做（前端不该拼路径）：
-          * 依次调用 `config.auto_detect_*`（它们各自"工作区内嵌优先、再退外部安装"）；
-          * 只回填**当前为空**的字段 —— 不覆盖用户显式填过的路径；
-          * 存进 config 后 `save()`（写盘时会按 `save_config` 同一套规则做相对化/归一化）。
+        0.9.5 有「自动检测 XXMI」按钮，另外每次刷新状态时还会静默回填这三个路径框；
+        换代到 Vue 之后这条丢了（grep detected_ 在现前端 0 命中）⇒ 路径框一直空着。
+        现在收进后端统一做（前端不该拼路径），判据在用例层 autodetect_fill。
         """
         from ... import config as _cfg
 
@@ -532,16 +417,10 @@ class StateMixin:
             "game_exe": _cfg.auto_detect_game_dir(refresh=True),
             "secondary_motion_dir": _cfg.auto_detect_secondary_motion(),
         }
-        filled: dict[str, str] = {}
-        skipped: dict[str, str] = {}
-        for key, value in detected.items():
-            if not value:
-                continue
-            if str(getattr(self.config, key, "") or "").strip():
-                skipped[key] = value          # 已有值：只报告，不覆盖
-            else:
-                filled[key] = value
-                setattr(self.config, key, value)
+        current = {key: getattr(self.config, key, "") for key in detected}
+        filled, skipped = uc_state.autodetect_fill(detected, current)
+        for key, value in filled.items():
+            setattr(self.config, key, value)
         try:
             self.config.normalize_blank_paths()
         except Exception:  # noqa: BLE001
@@ -553,29 +432,38 @@ class StateMixin:
                 return {"ok": False, "message": f"检测到了路径但写配置失败：{exc}",
                         "filled": filled, "skipped": skipped}
         return {"ok": True, "filled": filled, "skipped": skipped,
-                "message": ("已回填 " + "、".join(filled) if filled
-                            else "没有发现需要回填的空路径")}
+                "message": uc_state.autodetect_message(filled)}
 
     def save_config(self, data: dict[str, Any]) -> dict[str, Any]:
+        """保存配置：**校验 → 迁移 → 落盘 → 广播**（顺序与判据在 usecases/session/settings.py）。"""
+        plan = uc_settings.save_plan(self.config, data)
         self._invalidate_mods()
-        # 本机 Web 服务（UI 自动化）的开关/端口可能被这次保存改到 —— 先记旧值，
-        # 写完配置再对比并立刻启停（不然要重启程序才生效）。
-        ui_before = (bool(getattr(self.config, "ui_api_enabled", False)),
-                     int(getattr(self.config, "ui_api_port", 0) or 0))
-        known = set(self.config.to_dict().keys())
-        for key, value in data.items():
-            if key in known:
-                setattr(self.config, key, value)
-        # **「留空 = 自动」必须真的成立**（用户 2026-10-02：「全部放开吧」）：
-        # 空串不能原样留着 —— `resolve_path("")` 会解析成**数据根本身**（`dlss5_dir` 空了，
-        # `dlss5_path` 就变成数据根，DLSS5 直接失效）。先按默认值回填，再让 `autofill`
-        # 把能自动推导的（内置 XXMI / ReShade 底座 / 乳摇 / Poser）补上，最后把补好的
-        # 值一起返回给前端回显 —— 用户看到的就是"清空后它自己填回该有的样子"。
+        for key, value in plan.accepted.items():
+            setattr(self.config, key, value)
+        for step in plan.steps:
+            getattr(self, "_save_step_" + step)()
+        payload: dict[str, Any] = {"ok": True, "config": self.config.to_dict()}
+        for follow_up in plan.follow_ups:
+            getattr(self, "_after_save_" + follow_up)(plan, payload)
+        return payload
+
+    # ── 保存的步骤与广播（顺序见用例层 SAVE_STEPS / FOLLOW_UPS）──────────────
+
+    def _save_step_normalize_blank_paths(self) -> None:
+        """留空 = 自动：空串不能原样留着（resolve_path("") 会解析成数据根本身）。"""
         self.config.normalize_blank_paths()
+
+    def _save_step_autofill(self) -> None:
         self.config.autofill(deep=False)
+
+    def _save_step_ensure_dirs(self) -> None:
         self.config.ensure_dirs()
+
+    def _save_step_save(self) -> None:
         self.config.save()
-        # 改了代理/加速偏好要**立刻生效**（不然用户填完还得重启才走代理）
+
+    def _after_save_fastnet(self, plan: Any, payload: dict[str, Any]) -> None:
+        """改了代理/加速偏好要**立刻生效**（不然用户填完还得重启才走代理）。"""
         try:
             from ... import fastnet
 
@@ -584,62 +472,47 @@ class StateMixin:
             fastnet.set_proxy(getattr(self.config, "download_proxy", ""))
         except Exception:  # noqa: BLE001
             pass
-        # ★★ **「皮肤 Mod」总开关被改到 ⇒ 立刻重铺 staging**（2026-10-06）。
-        #    「关掉总开关 = 一个皮肤都不加载」这个语义本来是成立的
-        #    （`config.effective_selected_mods` 返回空 ⇒ `stage_and_prepare` 走 `_stage_empty`
-        #    清空 `Mods\`），但**那只在跑过一次重铺之后才发生**；而拨开关只走本方法、只改配置
-        #    ⇒ 用户看到的是"关了但 Mod 还在"（实测：关掉后 `Mods\` 仍有 22 个目录，
-        #    手动跑一次 `prepare()` 才降到 2 个）。
-        #    这里顺手重铺一次：`prepare()` 用 `effective_selected_mods`（此刻是空）⇒ 直接清空，
-        #    而且是纯本地文件操作、可逆，**不碰运行时资产**（那正是"卡一下"的来源）。
-        efmi_toggled = "efmi_injection" in data
-        staged: dict[str, Any] | None = None
-        if efmi_toggled:
-            try:
-                staged = self.prepare()
-            except Exception as exc:  # noqa: BLE001 - 重铺失败不该让"保存"整体失败
-                launcher._append_log(self.config, f"总开关已保存，但重铺 staging 失败: {exc}")
-        # 本机 Web 服务的开关/端口改到 ⇒ 立刻启停（失败只报一句，保存本身照旧成功）。
-        ui_after = (bool(getattr(self.config, "ui_api_enabled", False)),
-                    int(getattr(self.config, "ui_api_port", 0) or 0))
-        ui_result: dict[str, Any] | None = None
-        if ui_after != ui_before:
-            ui_result = self._apply_ui_api()
-        payload: dict[str, Any] = {"ok": True, "config": self.config.to_dict()}
-        if ui_result is not None:
-            payload["ui_api"] = ui_result
-        if staged is not None:
-            # ⚠️ prepare() **成功时不返回 ok**（成功就是那一堆字段；失败才给
-            #    ok: False + message）⇒ 判据是"没有明确的 False"，不是"有 True"。
-            payload["staged"] = staged.get("ok") is not False
-            payload["stage_message"] = (
-                "皮肤 Mod 已全部关闭（Mods 目录已清空）" if not self.config.efmi_injection
-                else f"皮肤 Mod 已恢复加载（{len(self.config.effective_selected_mods)} 个）"
-            )
-        return payload
+
+    def _after_save_restage(self, plan: Any, payload: dict[str, Any]) -> None:
+        """「皮肤 Mod」总开关被改到 ⇒ 立刻重铺 staging（关掉就是一个皮肤都不加载）。"""
+        try:
+            staged = self.prepare()
+        except Exception as exc:  # noqa: BLE001 - 重铺失败不该让"保存"整体失败
+            self.session_ports.observe.log(f"总开关已保存，但重铺 staging 失败: {exc}")
+            return
+        # ⚠️ prepare() **成功时不返回 ok** ⇒ 判据是"没有明确的 False"，不是"有 True"。
+        payload["staged"] = staged.get("ok") is not False
+        payload["stage_message"] = uc_settings.restage_message(self.config, staged)
+
+    def _after_save_ui_api(self, plan: Any, payload: dict[str, Any]) -> None:
+        """本机 Web 服务的开关/端口改到 ⇒ 立刻启停（失败只报一句，保存本身照旧成功）。"""
+        if uc_settings.ui_api_state(self.config) == plan.ui_before:
+            return
+        payload["ui_api"] = self._apply_ui_api()
 
     def _apply_ui_api(self) -> dict[str, Any]:
-        """按当前配置启动 / 停止本机 Web 服务（UI 自动化），返回给前端的状态。
+        """按当前配置启动 / 停止本机 Web 服务（UI 自动化），开关一改立刻生效。
 
-        用户 2026-11-28：「那个 api 接口要留个开关，默认关闭」——开关一改就立刻生效，
-        不让用户重启程序（关掉时必须真的 `stop()`，否则端口还开着）。
+        用户 2026-11-28：「那个 api 接口要留个开关，默认关闭」—— 关掉时必须真的 stop()，
+        否则端口还开着。
         """
         from ... import launcher as _launcher
         from ... import ui_automation
 
+        action = uc_settings.ui_api_action(bool(getattr(self.config, "ui_api_enabled", False)))
         try:
             ui_automation.stop()
-            if not bool(getattr(self.config, "ui_api_enabled", False)):
+            if action == "stop":
                 _launcher._append_log(self.config, "本机 Web 服务（UI 自动化）已关闭")
                 return {"ok": True, "running": False}
             result = ui_automation.start(
                 self.config,
-                log=lambda message: _launcher._append_log(self.config, message),
+                log=self.session_ports.observe.log,
                 port=int(getattr(self.config, "ui_api_port", 0) or 0),
             )
             return result if isinstance(result, dict) else {"ok": True}
         except Exception as exc:  # noqa: BLE001
-            _launcher._append_log(self.config, f"WARN 切换本机 Web 服务失败: {exc}")
+            self.session_ports.observe.log(f"WARN 切换本机 Web 服务失败: {exc}")
             return {"ok": False, "message": str(exc)}
 
     def ensure_initialized(self) -> dict[str, Any]:

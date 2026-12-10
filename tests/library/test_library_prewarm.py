@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
 
 from endfieldmodcontroller import api as api_module
+from endfieldmodcontroller.usecases.session import state as uc_state
 
 
 def test_prewarm_scan_happens_before_waiting_for_ui():
@@ -31,24 +32,24 @@ def test_prewarm_scan_happens_before_waiting_for_ui():
 
     顺序反了（先等 ui_ready 再扫）就等于"界面起来之后才开始扫"，首屏照样要等它。
     """
-    # ⚠️ 这是个**方法**（源码带 4 空格缩进）⇒ 必须先 dedent 再 parse，
-    #    否则 `ast.parse` 直接抛 IndentationError（模块级函数才不用管这一步）。
-    src = textwrap.dedent(inspect.getsource(api_module.EndfieldModControllerApi._warm_up))
-    tree = ast.parse(src)
-    scan_lines: list[int] = []
-    wait_lines: list[int] = []
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Call):
-            func = node.func
-            if getattr(func, "attr", None) == "_mods":
-                scan_lines.append(node.lineno)
-            if getattr(func, "attr", None) == "wait":
-                wait_lines.append(node.lineno)
-    assert scan_lines, "★ _warm_up 里没有预热 Mod 库 ⇒ 首屏还要等扫描"
-    assert wait_lines, "_warm_up 里没找到 ui_ready.wait"
-    assert min(scan_lines) < min(wait_lines), (
-        "★ 预热被排在 ui_ready.wait() 之后 ⇒ 它要等界面就绪才开始，首屏照样卡"
+    # ⚠️ 2026-12-09：预热的**顺序已下沉到用例层**（接口层只按清单派发），
+    #    所以判据钉在两处：清单里的先后 + 两个步骤真的存在且被 _warm_up 派发。
+    #    洞见没变：扫库排在"等界面就绪"之前，首屏才不会等扫描。
+    steps = uc_state.WARM_UP_STEPS
+    assert "scan_mods" in steps and "ui_ready" in steps, (
+        "★ 预热清单缺步骤 ⇒ 首屏/界面就绪的顺序没人保证了"
     )
+    assert steps.index("scan_mods") < steps.index("ui_ready"), (
+        "★ 预热被排在 ui_ready 之后 ⇒ 它要等界面就绪才开始，首屏照样卡"
+    )
+    assert hasattr(api_module.EndfieldModControllerApi, "_warm_scan_mods"), (
+        "★ _warm_up 里没有预热 Mod 库 ⇒ 首屏还要等扫描"
+    )
+    assert hasattr(api_module.EndfieldModControllerApi, "_warm_ui_ready"), (
+        "_warm_up 里没找到等界面就绪那一步"
+    )
+    src = textwrap.dedent(inspect.getsource(api_module.EndfieldModControllerApi._warm_up))
+    assert "WARM_UP_STEPS" in src, "★ _warm_up 没按用例层的清单派发 ⇒ 顺序又有第二份了"
 
 
 def _bare_api(tmp_path, monkeypatch, calls: list[int], delay: float = 0.05):

@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from .. import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ..adapters.session_ports import build_session_ports
 from ..config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
@@ -72,4 +73,21 @@ class EndfieldModControllerApi(
     UiAutomationMixin,
     CoreMixin,
 ):
-    """前端 js_api 的唯一入口：方法体在各自 mixin 里，这里只做组合。"""
+    """前端 js_api 的唯一入口：方法体在各自 mixin 里，这里只做组合与端口注入。
+
+    会话端口（`usecases/session/ports.py`）在这里注入：mixin 只写 `self.session_ports`，
+    不认识 `adapters/`，用例层也不认识 api。
+    """
+
+    @property
+    def session_ports(self) -> Any:
+        """本实例的会话端口（Observe / State / Clock）。
+
+        懒建 + 缓存：测试与工具会**绕开 `__init__`** 造轻量实例（只塞几个属性），
+        那时也得能拿到端口，否则一个打桩就整片 AttributeError。
+        """
+        ports = self.__dict__.get("_session_ports")
+        if ports is None:
+            ports = build_session_ports(self)
+            self.__dict__["_session_ports"] = ports
+        return ports
