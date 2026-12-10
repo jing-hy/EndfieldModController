@@ -71,8 +71,6 @@ class StoreMixin:
         """
         self._note_if(uc_index.warm_up_log(self.mod_store_prefetch()))
 
-    @classmethod
-
     def mod_store_prefetch(self) -> dict[str, Any]:
         """后台补全全量索引（进商城页时调一次；缓存新鲜就立刻返回，什么都不做）。
 
@@ -296,8 +294,6 @@ class StoreMixin:
                 if key:
                     lookup[key] = int(value or 0)
         return lookup
-
-    @staticmethod
 
     def mod_store_list(self, options: Any = None) -> dict[str, Any]:
         """商城列表。
