@@ -14,6 +14,7 @@ from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, down
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 from ...usecases.session import modlib as uc_modlib
+from ...usecases.session import state as uc_state
 
 #: 「分类」下拉里的四个辅助分组名（顺序 = 界面顺序）。
 #: 它们**不许**当角色名写（判据在用例层 character_gate）。
@@ -34,7 +35,8 @@ class ModsMixin:
 
         self._invalidate_mods()
         mods = self._mods()
-        diagnostics.log_event(self.config, f"UI 调用 scan() -> {len(mods)} 个 Mod", category="ui")
+        diagnostics.log_event(
+            self.config, uc_state.scan_event_message(len(mods)), category="ui")
         # 「只要见到新 mod，就备份进备份仓」—— 扫描是"见到新 Mod"最自然的时机；
         # 打包放到后台线程，界面照常返回（已有备份的会直接跳过，通常是毫秒级）。
         try:

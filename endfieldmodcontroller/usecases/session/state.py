@@ -274,11 +274,6 @@ def warming(warm_done: bool) -> bool:
     return not warm_done
 
 
-def refresh_wanted(done: bool) -> bool:
-    """预热是否已收尾，可以直接联网检查更新。"""
-    return bool(done)
-
-
 # ─────────────────── 预热各步"要不要留痕、留什么话" ───────────────────
 #
 # 这些函数返回**空串 = 这次不必写日志**。调用方一律 self._note_if(text)，
@@ -319,13 +314,6 @@ def file_watchdog_message(report: dict[str, Any]) -> str:
         return ""
     return f"文件守护: 盯了 {report.get('checked', 0)} 个关键文件，这次都在"
 
-# ═══════════════════ 构造装配 / 配置热重载（core 域）═══════════════════
-
-
-def config_path_text(config: Any) -> str:
-    """配置文件的真实落点（空串 = 没有可热重载的文件，例如纯内存配置）。"""
-    return str(getattr(config, "_config_path", "") or "")
-
 
 def config_reload_needed(has_unsaved: bool, path: Any, mtime: float, last_mtime: Any) -> bool:
     """磁盘上那份配置是不是该重新读一遍（用户 2026-10-03：「改一下就读一次」）。
@@ -347,17 +335,6 @@ def fastnet_settings(config: Any) -> dict[str, Any]:
         "mirror": getattr(config, "download_mirror", ""),
         "proxy": getattr(config, "download_proxy", ""),
     }
-
-
-def proxy_note(proxy: Any) -> str:
-    """真在用代理才留一行痕（VPN 只对浏览器生效时，程序这边要单独配）。空串 = 不必写日志。"""
-    return f"下载代理: {proxy}" if proxy else ""
-
-
-def relocation_notes(config: Any) -> list[str]:
-    """数据根被改名/搬走后，AppConfig.load 会把残留的旧绝对路径改回相对 —— 逐条留痕。"""
-    return [f"数据根与配置里记录的不同，已自动纠正路径 {note}"
-            for note in (getattr(config, "_relocated", None) or [])]
 
 
 def initial_session_state() -> dict[str, Any]:
@@ -493,21 +470,6 @@ def open_path_rejection(*, exists: bool, target: str, name: str, allowed: bool,
 MOD_CHANGE_ORDER: tuple[str, ...] = ("log", "invalidate")
 
 
-def mod_changed(ports: session_ports.Ports, log: str = "", *, ok: bool = True,
-                partial: bool = False) -> None:
-    """一次改库操作的收尾（顺序见 MOD_CHANGE_ORDER）。"""
-    if log:
-        ports.observe.log(log)
-    if ok or partial:
-        invalidate_mods(ports)
-
-
-def mods_after_rescan(ports: session_ports.Ports, scan: Callable[[], Any], lock: Any) -> Any:
-    """重扫一次库：**先让缓存失效，再读**（顺序反了就拿到删库前的旧列表）。"""
-    invalidate_mods(ports)
-    return mods_snapshot(ports, scan, lock)
-
-
 def scan_event_message(total: int) -> str:
     return f"UI 调用 scan() -> {total} 个 Mod"
 
@@ -520,13 +482,5 @@ def selection_without(selected: Iterable[Any], mod_id: str) -> tuple[bool, list[
     return True, [item for item in current if item != mod_id]
 
 
-def selection_save_failed(exc: Any) -> str:
-    return f"先从勾选里去掉这一步失败了，没有删除任何东西：{exc}（关掉占用文件的程序再试）"
-
-
 #: 用户主动移出/删掉的触摸 Mod ⇒ 记住「不要自动装回来」，否则下次一键启动又装一份。
 OPT_OUT_REASONS: dict[str, str] = {"removed": "用户移出 Mod 库", "purged": "用户彻底删除"}
-
-
-def optout_reason(action: str) -> str:
-    return OPT_OUT_REASONS.get(action, OPT_OUT_REASONS["removed"])

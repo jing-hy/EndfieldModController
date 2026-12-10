@@ -109,35 +109,11 @@ def dedupe_candidate(counter: int) -> bool:
     return counter > 1
 
 
-def unique_folder(base: str, *, exists: Callable[[str], bool]) -> tuple[str, int]:
-    """挑一个不冲突的目录名（原名 / 原名加 _2 / 原名加 _3 …），返回名字与第几次。
-
-    *exists* 是接口层给的"目录在不在"；判断顺序留在这里（导入去重靠的正是这个 counter）。
-    """
-    name, counter = base, 1
-    while exists(name):
-        counter += 1
-        name = f"{base}_{counter}"
-    return name, counter
-
-
 def duplicate_payload(base: str, dest: Any) -> dict[str, Any]:
     """同一个包又导入一次：**撤掉刚建的、按"已经在库里"返回**（别在库里躺两份）。"""
     return {"ok": True, "duplicate": True, "name": base, "group": "",
             "dest": str(dest),
             "message": f"「{base}」已经在 Mod 库里了（内容完全相同），这次没有重复添加。"}
-
-
-def extract_blocked(*, kept: Any, library_dir: Any, message: str, **flags: Any) -> dict[str, Any]:
-    """解压前被拦下（完整性不过 / 长路径）：**给出两个路径**让用户能自己解压放进去。
-
-    用户拿到一个坏包时，最有用的不是"失败了"，而是**文件在哪、该解压到哪** ——
-    他可以自己去别处下/修，然后手动放进去。包必须搬到用户找得到的地方
-    （临时目录会被收尾清掉，直接给它的路径等于给一个马上失效的地址）。
-    *flags* 是这条返回特有的标记（integrity / long_path），前端据此换提示。
-    """
-    return {"ok": False, **flags, "source_path": str(kept),
-            "target_dir": str(library_dir), "message": message}
 
 
 def adopt_failed(dest: Any, exc: BaseException) -> dict[str, Any]:
