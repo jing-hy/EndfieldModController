@@ -61,18 +61,20 @@
 
 ## 二、前端页面（阈值：单文件 > 800 行才拆）
 
-> 2026-12-10 追加（用户要求）：五张卡都要顺带做**前端工程化两项** —— ① 桥接层类型
-> （`bridge.d.ts` + JSDoc + `jsconfig.json` 开 `checkJs`，覆盖本页用到的 `pywebview.api` 调用）；
-> ② ESLint + Prettier（本页改动文件 0 新增告警）。配置由 #46 首次落地，其余四张卡复用。
-> 判据：本页 `checkJs` 0 error、桥接里没有裸 `window.pywebview.api` 调用。
+> 2026-12-10 追加（用户要求）：五张卡**全部采用 TypeScript**（`<script setup lang="ts">`，不新建 JS 页面），
+> 走「样板驱动」：**#46** 落地工程化配置（tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts`）
+> 并用 **DownloadsPage** 做**简单样板**（列表 / 进度 / 取消 / 空态）+ 一份写法说明；
+> **#50** 重写后的 ModLibraryPage 做**复杂页样板**（卡片网格 / 封面懒加载 / 选择批量 / 弹窗 / 右键菜单）；
+> #47 / #48 / #49 照样板做，不重新发明结构。
+> 类型只从 `src/lib/bridge` 出，页面里禁止裸 `window.pywebview.api`；判据：本页 `vue-tsc` 0 error、ESLint 0 新增、主页与 Overlay 两处可用。
 
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
-| 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**同时落地工程化配置**（checkJs / ESLint / Prettier / bridge.d.ts 骨架），后四张卡复用 | `todo` |
-| 商城页 / `StorePage.vue` | 1033 | 分类栏 / 卡片网格 / 工具条分开 | `todo` |
-| 启动页 / `LaunchPage.vue` | 911 | 启动按钮 / 开关区 / 日志区分开 | `todo` |
-| 主界面骨架 / `App.vue` | 881 | 布局 / 页签 / 宿主分开 | `todo` |
-| Mod 库页 / `ModLibraryPage.vue` | 856 | 分区 / 卡片 / 选择逻辑分开 | `todo` |
+| 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**工程化基线卡**：落地 tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts` + 用 DownloadsPage 做**简单样板** + 写法说明，后四张卡复用 | `todo` |
+| 商城页 / `StorePage.vue` | 1034 | 分类栏 / 卡片网格 / 工具条分开；TS，照样板（#46） | `todo` |
+| 启动页 / `LaunchPage.vue` | 912 | 启动按钮 / 开关区 / 日志区分开；TS，照样板（#46） | `todo` |
+| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照样板（#46） | `todo` |
+| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #46 的说明 | `todo` |
 | 其余页面（DepsPage / DownloadsPage …） | — | 暂不拆 | `不拆` |
 
 ## 三、文档
