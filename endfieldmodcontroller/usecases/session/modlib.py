@@ -8,15 +8,16 @@
 为什么要单独一个文件：state.py 管"界面读到的会话状态"（首屏、缓存代际、选择裁剪），
 这里管"一个 Mod 条目被怎么改" —— 两块职责不同，混在一个文件里会让两边都变模糊。
 
+每个公开函数都**只有接口层这一个调用方**（`api/mixins/mods.py`），两个"库顶层目录判决"
+除外 —— 那一条给两道门禁共用（purge_gate / rename_gate），判断写一遍，别在 mixin 里再写一份。
+
 ⚠️ 本文件不 import 任何门面，也不 import os / shutil / pathlib（红线测试钉住）。
 """
 from __future__ import annotations
 
-from typing import Any, Iterable, Sequence
+from typing import Any, Iterable
 
-from . import ports as session_ports
-
-
+from . import ports as session_ports  # noqa: F401  —— 领域只认端口（形状约定，见该文件说明）
 
 
 def mod_not_found(mod_id: str = "") -> dict[str, Any]:
@@ -24,6 +25,15 @@ def mod_not_found(mod_id: str = "") -> dict[str, Any]:
     if mod_id:
         return {"ok": False, "message": f"找不到 Mod：{mod_id}（刷新列表后再试）"}
     return {"ok": False, "message": "找不到这个 Mod（库里可能已删除或改名，刷新列表再看）"}
+
+
+def meta_failed(exc: Any, *, lead: str = "写入失败") -> dict[str, Any]:
+    """写 sidecar（`mod.meta.json`）失败：`lead` 说明"这之前已经做成了什么"。
+
+    失败几乎都是文件被占用（游戏 / 杀软在读），所以给下一步，而不是把英文异常甩给前端。
+    """
+    return {"ok": False,
+            "message": f"{lead}：{exc}（关掉游戏再试；还不行就把这个 Mod 重新导入一次）"}
 
 
 # ─────────── 拨开关 → 立刻重铺 staging ───────────
@@ -58,7 +68,70 @@ def apply_selection_payload(result: dict[str, Any], *, running: bool) -> dict[st
             "message": "；".join(parts)}
 
 
-# ─────────── 彻底删除 / 改名 / 换预览图 ───────────
+# ─────────── 库顶层目录：删除 / 改名的前置判决 ───────────
+#
+# 「要不要动」与「动哪儿」是同一件事：这两个动作只许落在**库的直接子目录**上。
+# 判决写法只有一份，两道门禁共用（purge_gate / rename_gate）。
+
+#: top_dir_code 的四个结果档位（只有 TOP_OK 能放行）。
+TOP_OK = "ok"
+TOP_OUTSIDE = "outside"        # 取不出顶层：不在库里 / 符号链接 / 配置指错
+TOP_LIBRARY_ROOT = "root"      # 命中的是库根本身 —— 删下去整个库都没了
+TOP_NESTED = "nested"          # 命中的不是库的**直接**子目录
+TOP_DEPENDENCY = "dependency"  # _ 开头 = 依赖 / 内部目录，不是普通 Mod
+
+
+def top_dir_code(*, top: str, top_name: str, top_parent: str, library: str) -> str:
+    """这个目录能不能当"库里的一个 Mod"来删 / 改名（顺序：不在库 → 库根 → 非顶层 → 依赖）。
+
+    参数都是**已解析**的绝对路径（接口层用 Path.resolve() 算好），这里只比字符串 ——
+    顺带把"库根"与"非顶层"分开：它们给用户的话不一样（前者最致命，后者是包套了一层）。
+    """
+    if not top:
+        return TOP_OUTSIDE
+    if top == library:
+        return TOP_LIBRARY_ROOT
+    if top_parent != library:
+        return TOP_NESTED
+    if top_name.startswith("_"):
+        return TOP_DEPENDENCY
+    return TOP_OK
+
+
+#: 彻底删除的拒绝文案（按档位取；{top} / {top_name} 由调用处填）。
+_TOP_REFUSALS: dict[str, str] = {
+    TOP_OUTSIDE: "这个 Mod 不在 Mod 库里，拒绝删除",
+    TOP_LIBRARY_ROOT: "拒绝删除：目标是 Mod 库根目录",
+    TOP_NESTED: "拒绝删除：{top} 不是库里的顶层目录",
+    TOP_DEPENDENCY: "拒绝删除：「{top_name}」是依赖/内部目录，不是普通 Mod",
+}
+
+
+# ─────────── 移出库 / 彻底删除 ───────────
+
+#: 用户主动清掉触摸 Mod 时记下的理由（自动补齐按它判断"别装回来"）。
+DELETE_REASON = "用户移出 Mod 库"
+PURGE_REASON = "用户彻底删除"
+
+
+def delete_log(mod_name: str) -> str:
+    return f"移出 Mod 库: {mod_name}"
+
+
+def delete_follow_up(result: dict[str, Any]) -> str:
+    """移出库**成功**才值得记「别自动装回来」；失败 ⇒ 空串（什么都不记）。"""
+    return DELETE_REASON if result.get("ok") else ""
+
+
+def selection_without(selected: Iterable[str], mod_id: str) -> list[str] | None:
+    """从勾选里去掉一个 id（否则下次一键启动会去找一个已经不存在的 Mod）。
+
+    它本来就不在勾选里 ⇒ None：调用方据此分得清"不用写盘"与"必须写盘"。
+    """
+    values = [str(item) for item in selected]
+    if mod_id not in values:
+        return None
+    return [item for item in values if item != mod_id]
 
 
 def purge_confirmed(confirm: Any) -> bool:
@@ -73,17 +146,18 @@ def purge_gate(*, confirmed: bool, mod_found: bool, top: str, top_name: str, top
         return {"ok": False, "message": "没有确认：这个动作要在弹窗里输入 ok"}
     if not mod_found:
         return mod_not_found()
-    if not top:
-        return {"ok": False, "message": "这个 Mod 不在 Mod 库里，拒绝删除"}
-    if top == library:
-        return {"ok": False, "message": "拒绝删除：目标是 Mod 库根目录"}
-    if top_parent != library:
-        return {"ok": False, "message": f"拒绝删除：{top} 不是库里的顶层目录"}
-    if top_name.startswith("_"):
-        return {"ok": False, "message": f"拒绝删除：「{top_name}」是依赖/内部目录，不是普通 Mod"}
+    code = top_dir_code(top=top, top_name=top_name, top_parent=top_parent, library=library)
+    if code != TOP_OK:
+        return {"ok": False, "message": _TOP_REFUSALS[code].format(top=top, top_name=top_name)}
     if not is_dir:
         return {"ok": False, "message": f"这个目录已经不在了：{top}"}
     return None
+
+
+def purge_unselect_failed(exc: Any) -> dict[str, Any]:
+    """先把 id 从勾选里去掉这一步失败 ⇒ **一个文件都不删**，别留半截状态。"""
+    return {"ok": False,
+            "message": f"先从勾选里去掉这一步失败了，没有删除任何东西：{exc}（稍后再删一次）"}
 
 
 def purge_message(mod_name: str) -> str:
@@ -98,17 +172,19 @@ def purge_failed(exc: Any) -> dict[str, Any]:
     return {"ok": False, "message": f"删除失败：{exc}（可能被占用，关掉游戏与资源管理器再试）"}
 
 
+# ─────────── 改名 ───────────
+
 #: 名字里不能出现的字符（路径分隔符会把人引到别的目录，控制符会破坏 sidecar）。
 RENAME_BAD_CHARS: tuple[str, ...] = ("\\", "/", ":", "*", "?", '"', "<", ">", "|", "\r", "\n", "\t")
 RENAME_MAX_LEN = 80
 
 
-def rename_gate(*, mod_found: bool, top_ok: bool, name: str,
-                target_exists: bool) -> dict[str, Any] | None:
+def rename_gate(*, mod_found: bool, top: str, top_name: str, top_parent: str, library: str,
+                name: str, target_exists: bool) -> dict[str, Any] | None:
     """改名的护栏**顺序**：找不到 → 不在顶层 → 空 → 太长 → . / .. → 非法字符 → 重名。"""
     if not mod_found:
         return mod_not_found()
-    if not top_ok:
+    if top_dir_code(top=top, top_name=top_name, top_parent=top_parent, library=library) != TOP_OK:
         return {"ok": False, "message": "这个 Mod 不在 Mod 库的顶层，拒绝改名"}
     if not name:
         return {"ok": False, "message": "名字不能为空"}
@@ -122,6 +198,11 @@ def rename_gate(*, mod_found: bool, top_ok: bool, name: str,
     if target_exists:
         return {"ok": False, "message": f"库里已经有一个叫「{name}」的了，换个名字吧"}
     return None
+
+
+def rename_unchanged_name(name: str, top_name: str) -> bool:
+    """新名字与现在的一模一样 ⇒ 不用动盘（Windows 上大小写不同不算改名）。"""
+    return bool(name) and name.lower() == top_name.lower()
 
 
 def rename_sidecar(existing: dict[str, Any], new_name: str, mod_id: str) -> dict[str, Any]:
@@ -146,11 +227,18 @@ def rename_unchanged(mod_id: str, name: str, path: str) -> dict[str, Any]:
 
 
 def rename_failed(exc: Any) -> dict[str, Any]:
-    return {"ok": False, "message": f"改名失败（已还原）：{exc}"}
+    return {"ok": False, "message": f"改名失败（已还原）：{exc}（关了游戏与资源管理器再试）"}
 
+
+# ─────────── 换预览图 ───────────
 
 #: 换预览图认这几个后缀（与 core.find_cover 的 COVER_HINTS 同一族）。
 COVER_SUFFIXES: tuple[str, ...] = (".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif")
+
+
+def is_cover_file(suffix: str, *, is_file: bool) -> bool:
+    """这是我们自己以前铺的 cover.* 吗（换新图前要先清掉，免得越换越多）。"""
+    return bool(is_file and suffix.lower() in COVER_SUFFIXES)
 
 
 def cover_pick_gate(picked: dict[str, Any]) -> dict[str, Any] | None:
@@ -173,6 +261,10 @@ def cover_source_gate(*, is_file: bool, suffix: str, src: str, dest_dir: str,
     if not dest_ready:
         return {"ok": False, "message": f"Mod 目录不存在：{dest_dir}（重新扫描后再试）"}
     return None
+
+
+def cover_copy_failed(exc: Any) -> dict[str, Any]:
+    return {"ok": False, "message": f"复制图片失败：{exc}（换个位置再选一次，或直接放进 Mod 目录）"}
 
 
 def cover_meta(existing: dict[str, Any], cover_name: str, *, mod_id: str,
@@ -302,10 +394,24 @@ def known_characters(base: Iterable[str], candidates: Iterable[tuple[Any, bool]]
 PENDING_CONFIDENCES: tuple[str, ...] = ("low", "none")
 
 
+def pending_row(mod: Any) -> dict[str, Any]:
+    """一条「角色待确认」条目：界面下拉要 id / 名字 / 候选，还要**预识别**的默认选中项。"""
+    return {
+        "id": mod.id,
+        "name": mod.name,
+        "path": str(mod.path),
+        "group": mod.group,
+        "confidence": mod.char_confidence,
+        "candidates": list(mod.char_candidates),
+        # **预识别**（用户 2026-10-01 要求「对没法完全确定归属的 Mod 进行预识别，
+        # 匹配与哪个角色相关字数最多」）：前端拿它做下拉的默认选中项 ——
+        # 但黄字"角色待确认"照旧显示，必须用户点一下才算数。
+        "guess": mod.char_guess,
+    }
+
+
 def pending_characters(rows: Iterable[tuple[dict[str, Any], bool]],
                        low: tuple[str, ...] = PENDING_CONFIDENCES) -> list[dict[str, Any]]:
     """挑出**归属不确定**的 Mod：依赖 Mod 跳过，只有 low / none 才交给用户定夺。"""
     return [entry for entry, is_dependency in rows
             if not is_dependency and str(entry.get("confidence")) in low]
-
-
