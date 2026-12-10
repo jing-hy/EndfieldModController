@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.diag",
+  "updated_at": "2026-12-10T15:44:19.134Z",
+  "mode": "groups",
+  "max_columns": 2,
+  "reading": {
+    "zh": "先看门面的组合根，再看接口层（怎么取）与领域层（什么时候取、怎么排版、怎么打包）。判定归崩溃域。",
+    "en": "Start at the facade, then the interface layer and the domain layer."
+  },
+  "order": [
+    "modecontroller.backend.diag.facade",
+    "modecontroller.backend.diag.adapters",
+    "modecontroller.backend.diag.iface",
+    "modecontroller.backend.diag.usecases"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与端口实现",
+        "en": "Entry and port adapter"
+      },
+      "children": [
+        "modecontroller.backend.diag.facade",
+        "modecontroller.backend.diag.adapters"
+      ]
+    },
+    {
+      "id": "layers",
+      "title": {
+        "zh": "两层：怎么取 / 怎么判断",
+        "en": "Mechanics and decisions"
+      },
+      "children": [
+        "modecontroller.backend.diag.iface",
+        "modecontroller.backend.diag.usecases"
+      ]
+    }
+  ]
+}

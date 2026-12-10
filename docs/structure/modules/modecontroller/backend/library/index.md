@@ -11,9 +11,9 @@ description:
   en: >
       The mod library itself: scan flat/grouped/_deps layouts, parse mod inis (namespaces, constants, actions, hotkeys), match characters from folder names and pinyin aliases, classify kind (character/assist/dependency/tool), fingerprint duplicates, patch hotkeys, generate the controller ini/actions.tsv, read/write d3dx_user.ini variables, and sanitize ini control flow without touching shader assembly.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.240Z"
-fingerprint: 21f89453e9455c3f346d479ff11065ee3213b60bcfd7225bb631b640544a03df
+revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
+updated_at: "2026-12-10T15:44:19.706Z"
+fingerprint: 93a06e85f2a4bbfaf92c3951bc4fefd293515897385c7d6263bc71821425e6bf
 source:
   - path: "endfieldmodcontroller/core.py"
     line: 1
@@ -23,33 +23,33 @@ deps:
     to: modecontroller.backend.config
     label: {zh: "使用配置路径", en: "Uses config paths"}
   - kind: call
-    to: modecontroller.backend.library.character
+    to: modecontroller.backend.library.usecases.characters
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.util
+    to: modecontroller.backend.library.mods.text
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.data.hotkey-hints
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.classify
+    to: modecontroller.backend.library.usecases.classify
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.user-vars
+    to: modecontroller.backend.library.usecases.uservars
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.prepare
+    to: modecontroller.backend.library.usecases.prepare
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.actions
+    to: modecontroller.backend.library.usecases.actions
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.config.fsutil
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.controller
+    to: modecontroller.backend.library.usecases.controller
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.ini-parse
+    to: modecontroller.backend.library.mods.ini-parse
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

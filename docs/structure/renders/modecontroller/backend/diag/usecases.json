@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.diag.usecases",
+  "updated_at": "2026-12-10T15:44:19.463Z",
+  "mode": "grid",
+  "max_columns": 5,
+  "reading": {
+    "zh": "端口与状态先行；中间的观测与取证按一次崩溃现场读；末尾三个 bundle-* 是唯一编排链。",
+    "en": "Ports and state first; the bundle chain at the end is the only orchestration."
+  },
+  "order": [
+    "modecontroller.backend.diag.usecases.ports",
+    "modecontroller.backend.diag.usecases.state",
+    "modecontroller.backend.diag.usecases.clocks",
+    "modecontroller.backend.diag.usecases.exit-codes",
+    "modecontroller.backend.diag.usecases.events",
+    "modecontroller.backend.diag.usecases.snapshot",
+    "modecontroller.backend.diag.usecases.collect",
+    "modecontroller.backend.diag.usecases.postmortem",
+    "modecontroller.backend.diag.usecases.monitor",
+    "modecontroller.backend.diag.usecases.environment",
+    "modecontroller.backend.diag.usecases.efmi",
+    "modecontroller.backend.diag.usecases.conflicts",
+    "modecontroller.backend.diag.usecases.logs",
+    "modecontroller.backend.diag.usecases.reveal",
+    "modecontroller.backend.diag.usecases.graphics",
+    "modecontroller.backend.diag.usecases.inventory",
+    "modecontroller.backend.diag.usecases.xxmi-config",
+    "modecontroller.backend.diag.usecases.summary-inject",
+    "modecontroller.backend.diag.usecases.summary-dlss5",
+    "modecontroller.backend.diag.usecases.summary-xxmi",
+    "modecontroller.backend.diag.usecases.summary-addon",
+    "modecontroller.backend.diag.usecases.summary-dirs",
+    "modecontroller.backend.diag.usecases.bundle-summary",
+    "modecontroller.backend.diag.usecases.bundle-collect",
+    "modecontroller.backend.diag.usecases.bundle"
+  ]
+}

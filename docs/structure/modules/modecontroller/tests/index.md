@@ -11,9 +11,9 @@ description:
   en: >
       228 offline pytest files under tests/, grouped by subject under test (16 groups): every path is patched to tmp_path, no network, no touching the real game dir or runtime. Grouping rules: docs/dev/测试分组.md; run scripts/run_tests.py (--changed daily / --group one group / tests --serial before delivery).
       
-revision: 543c677090f4b44ea71ce3f21c4fadf98b92af8d
-updated_at: "2026-12-07T14:36:21.437Z"
-fingerprint: adbb656bec44351cd928647d1d938ad0e816a324494a497e3908c4bee0856539
+revision: b7adfb7d60257c58444f9a44463e50dd4817980d
+updated_at: "2026-12-10T17:30:20.414Z"
+fingerprint: c555904b1bf1c5c604c18b5df56867271a73173ef6fbbb1e76a3441f619a83d8
 source:
   - path: "pytest.ini"
   - path: "tests/conftest.py"

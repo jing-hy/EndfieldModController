@@ -45,7 +45,7 @@ deps:
     to: modecontroller.backend.reshade.interface.constants
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "记一条不一致", en: "Logs a mismatch"}
   - kind: call
     to: modecontroller.backend.config.model

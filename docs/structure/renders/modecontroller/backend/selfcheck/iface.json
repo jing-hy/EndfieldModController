@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.selfcheck.iface",
+  "updated_at": "2026-12-10T15:45:16.878Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "常量与路径先行，文件/ini/PE/运行库是四类事实采集。",
+    "en": "Constants and paths first; four fact sources follow."
+  },
+  "order": [
+    "modecontroller.backend.selfcheck.iface.constants",
+    "modecontroller.backend.selfcheck.iface.paths",
+    "modecontroller.backend.selfcheck.iface.files",
+    "modecontroller.backend.selfcheck.iface.ini",
+    "modecontroller.backend.selfcheck.iface.pe",
+    "modecontroller.backend.selfcheck.iface.runtime",
+    "modecontroller.backend.selfcheck.iface.packages"
+  ]
+}

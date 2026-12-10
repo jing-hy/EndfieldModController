@@ -50,7 +50,7 @@ deps:
     to: modecontroller.backend.game.jiggle-efmi
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.util
+    to: modecontroller.backend.library.mods.text
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.upkeep.modbackup

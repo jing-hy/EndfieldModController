@@ -30,7 +30,7 @@ deps:
     to: modecontroller.backend.config.edition
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
     to: modecontroller.backend.library

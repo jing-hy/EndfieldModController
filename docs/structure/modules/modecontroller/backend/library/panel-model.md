@@ -54,6 +54,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.library.user-vars
+    to: modecontroller.backend.library.usecases.uservars
     label: {zh: "写 d3dx_user.ini 的持久变量", en: "Writes d3dx_user.ini values"}
 ---

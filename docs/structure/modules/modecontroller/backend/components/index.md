@@ -47,7 +47,7 @@ deps:
     to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.selfcheck.dlss5
+    to: modecontroller.backend.selfcheck.usecases.dlss5-runtime
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.install
@@ -68,6 +68,6 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.selfcheck.mods
+    to: modecontroller.backend.selfcheck.usecases.mods
     label: {zh: "导入并使用", en: "Imports and uses"}
 ---

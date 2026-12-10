@@ -1,84 +1,42 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.observe",
-  "updated_at": "2026-11-05T13:56:14.840Z",
-  "mode": "groups",
+  "updated_at": "2026-12-10T15:45:17.387Z",
+  "mode": "grid",
+  "max_columns": 5,
   "reading": {
-    "zh": "按一次事故的脉络读：采集事实（证据 / 运行时采样 / 注入现场时间线 / 启动时间线 / 日志 / 设备 / 机器稳定性）→ 判定是不是崩了、崩在哪 → 记住它 → 把现场打包给人看 → 继续盯守。启动时间线是其中唯一一条「量启动本身」的线，用来把「慢在解压、慢在窗口、还是慢在首屏取数」分开。",
-    "en": "Follow one incident: collect the facts (evidence, runtime sampling, injection timeline, startup timeline, logs, device, machine stability) → judge whether/where it crashed → remember it → package the scene → keep watching. The startup timeline is the only one that measures startup itself, separating extraction, window init, and the first state fetch."
+    "zh": "崩溃判定与取证：crash-* 是接口层与端口，其余是判定、证据、记忆与启动前风险。诊断采集在隔壁 backend.diag。",
+    "en": "Crash verdict and evidence; diagnostics live in backend.diag."
   },
   "order": [
-    "modecontroller.backend.observe.evidence",
-    "modecontroller.backend.observe.sample",
-    "modecontroller.backend.observe.inject-trace",
-    "modecontroller.backend.observe.startup-trace",
-    "modecontroller.backend.observe.logs",
-    "modecontroller.backend.observe.device",
-    "modecontroller.backend.observe.kernel-instability",
-    "modecontroller.backend.observe.classify",
-    "modecontroller.backend.observe.memory",
-    "modecontroller.backend.observe.conflict-state",
-    "modecontroller.backend.observe.report",
     "modecontroller.backend.observe.bundle",
-    "modecontroller.backend.observe.diag-bundle",
-    "modecontroller.backend.observe.watch",
-    "modecontroller.backend.observe.proc-monitor",
+    "modecontroller.backend.observe.classify",
+    "modecontroller.backend.observe.crash-adapters",
+    "modecontroller.backend.observe.crash-addon-log",
+    "modecontroller.backend.observe.crash-advice",
+    "modecontroller.backend.observe.crash-bundle-files",
+    "modecontroller.backend.observe.crash-crashsight",
+    "modecontroller.backend.observe.crash-diag-files",
+    "modecontroller.backend.observe.crash-dlss5",
+    "modecontroller.backend.observe.crash-facade",
+    "modecontroller.backend.observe.crash-nr",
+    "modecontroller.backend.observe.crash-paths",
+    "modecontroller.backend.observe.crash-player-log",
+    "modecontroller.backend.observe.crash-ports",
+    "modecontroller.backend.observe.crash-samples",
+    "modecontroller.backend.observe.crash-store",
+    "modecontroller.backend.observe.crash-streamline",
+    "modecontroller.backend.observe.crash-wer",
+    "modecontroller.backend.observe.desktop-root",
+    "modecontroller.backend.observe.device",
+    "modecontroller.backend.observe.evidence",
     "modecontroller.backend.observe.file-watch",
-    "modecontroller.backend.observe.desktop-root"
-  ],
-  "groups": [
-    {
-      "id": "collect",
-      "title": {
-        "zh": "采集事实",
-        "en": "Collect Facts"
-      },
-      "children": [
-        "modecontroller.backend.observe.evidence",
-        "modecontroller.backend.observe.sample",
-        "modecontroller.backend.observe.inject-trace",
-        "modecontroller.backend.observe.startup-trace",
-        "modecontroller.backend.observe.logs",
-        "modecontroller.backend.observe.device",
-        "modecontroller.backend.observe.kernel-instability"
-      ]
-    },
-    {
-      "id": "judge",
-      "title": {
-        "zh": "判定与记忆",
-        "en": "Judge & Remember"
-      },
-      "children": [
-        "modecontroller.backend.observe.classify",
-        "modecontroller.backend.observe.memory",
-        "modecontroller.backend.observe.conflict-state"
-      ]
-    },
-    {
-      "id": "output",
-      "title": {
-        "zh": "打包产出",
-        "en": "Package"
-      },
-      "children": [
-        "modecontroller.backend.observe.report",
-        "modecontroller.backend.observe.bundle",
-        "modecontroller.backend.observe.diag-bundle"
-      ]
-    },
-    {
-      "id": "watch",
-      "title": {
-        "zh": "持续盯守",
-        "en": "Keep Watching"
-      },
-      "children": [
-        "modecontroller.backend.observe.watch",
-        "modecontroller.backend.observe.proc-monitor",
-        "modecontroller.backend.observe.file-watch",
-        "modecontroller.backend.observe.desktop-root"
-      ]
-    }
+    "modecontroller.backend.observe.inject-trace",
+    "modecontroller.backend.observe.kernel-instability",
+    "modecontroller.backend.observe.memory",
+    "modecontroller.backend.observe.report",
+    "modecontroller.backend.observe.sample",
+    "modecontroller.backend.observe.startup-trace",
+    "modecontroller.backend.observe.watch"
   ]
 }

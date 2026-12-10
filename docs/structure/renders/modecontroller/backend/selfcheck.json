@@ -1,16 +1,41 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.selfcheck",
-  "updated_at": "2026-12-06T02:39:15.576Z",
-  "mode": "layers",
+  "updated_at": "2026-12-10T15:45:16.719Z",
+  "mode": "groups",
+  "max_columns": 2,
+  "reading": {
+    "zh": "先看门面（ensure_all 注入），再看接口层（怎么修）与领域层（判什么、按什么顺序）。顺序只写在 orchestrate。",
+    "en": "Facade first, then interface and domain layers."
+  },
   "order": [
-    "modecontroller.backend.selfcheck.core",
-    "modecontroller.backend.selfcheck.runtime",
-    "modecontroller.backend.selfcheck.dlss5",
-    "modecontroller.backend.selfcheck.plugins",
-    "modecontroller.backend.selfcheck.mods",
-    "modecontroller.backend.selfcheck.panel",
-    "modecontroller.backend.selfcheck.integrity",
-    "modecontroller.backend.selfcheck.pe-deps"
+    "modecontroller.backend.selfcheck.facade",
+    "modecontroller.backend.selfcheck.adapters",
+    "modecontroller.backend.selfcheck.iface",
+    "modecontroller.backend.selfcheck.usecases"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与端口实现",
+        "en": "Entry and port adapter"
+      },
+      "children": [
+        "modecontroller.backend.selfcheck.facade",
+        "modecontroller.backend.selfcheck.adapters"
+      ]
+    },
+    {
+      "id": "layers",
+      "title": {
+        "zh": "两层：怎么修 / 判什么",
+        "en": "Mechanics and checks"
+      },
+      "children": [
+        "modecontroller.backend.selfcheck.iface",
+        "modecontroller.backend.selfcheck.usecases"
+      ]
+    }
   ]
 }

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.api.usecases",
+  "updated_at": "2026-12-10T17:30:16.018Z",
+  "mode": "grid",
+  "max_columns": 5,
+  "reading": {
+    "zh": "端口与状态先行；任务与索引是队列；preflight 收敛启动门禁与注入守卫；diagnostics_ui 收尾。",
+    "en": "Ports and state first; preflight holds launch gates; diagnostics_ui last."
+  },
+  "order": [
+    "modecontroller.backend.api.usecases.ports",
+    "modecontroller.backend.api.usecases.state",
+    "modecontroller.backend.api.usecases.settings",
+    "modecontroller.backend.api.usecases.components",
+    "modecontroller.backend.api.usecases.tasks",
+    "modecontroller.backend.api.usecases.index-tasks",
+    "modecontroller.backend.api.usecases.imports",
+    "modecontroller.backend.api.usecases.modlib",
+    "modecontroller.backend.api.usecases.preflight",
+    "modecontroller.backend.api.usecases.diagnostics-ui"
+  ]
+}

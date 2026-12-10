@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.library.usecases",
+  "updated_at": "2026-12-10T15:43:09.480Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "端口与数据记录先行，再按一条真实流程读：扫描 → 归类 → 角色 → 动作 → 生成 → 面板 → 热键 → 变量 → 依赖 → 启动。",
+    "en": "Ports and models first, then one real flow: scan to launch."
+  },
+  "order": [
+    "modecontroller.backend.library.usecases.ports",
+    "modecontroller.backend.library.usecases.models",
+    "modecontroller.backend.library.usecases.scan",
+    "modecontroller.backend.library.usecases.classify",
+    "modecontroller.backend.library.usecases.characters",
+    "modecontroller.backend.library.usecases.actions",
+    "modecontroller.backend.library.usecases.controller",
+    "modecontroller.backend.library.usecases.panel",
+    "modecontroller.backend.library.usecases.hotkeys",
+    "modecontroller.backend.library.usecases.uservars",
+    "modecontroller.backend.library.usecases.deps",
+    "modecontroller.backend.library.usecases.launchcmd",
+    "modecontroller.backend.library.usecases.prepare"
+  ]
+}

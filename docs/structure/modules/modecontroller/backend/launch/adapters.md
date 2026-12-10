@@ -60,7 +60,7 @@ deps:
     to: modecontroller.backend.components.install
     label: {zh: "依赖补齐", en: "Dependency install"}
   - kind: call
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "启动日志与快照", en: "Launch log and snapshots"}
   - kind: call
     to: modecontroller.backend.game.game-original
@@ -81,10 +81,10 @@ deps:
     to: modecontroller.backend.config.edition
     label: {zh: "版本形态", en: "Edition"}
   - kind: call
-    to: modecontroller.backend.library.scan
+    to: modecontroller.backend.library.usecases.scan
     label: {zh: "扫库与依赖收集", en: "Library scan"}
   - kind: call
-    to: modecontroller.backend.library.launch-env
+    to: modecontroller.backend.library.usecases.launchcmd
     label: {zh: "拼 XXMI 命令行", en: "Builds XXMI argv"}
 ---
 

@@ -48,6 +48,6 @@ deps:
     to: modecontroller.backend.config.fsutil
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.scan
+    to: modecontroller.backend.library.usecases.scan
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

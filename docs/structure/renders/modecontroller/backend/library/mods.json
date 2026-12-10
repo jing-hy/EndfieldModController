@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.library.mods",
+  "updated_at": "2026-12-10T15:43:09.333Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "按依赖顺序读：常量与异常在前，文本与 ini 原语居中，文件与角色表在读写侧。",
+    "en": "Read in dependency order."
+  },
+  "order": [
+    "modecontroller.backend.library.mods.constants",
+    "modecontroller.backend.library.mods.errors",
+    "modecontroller.backend.library.mods.text",
+    "modecontroller.backend.library.mods.ini-parse",
+    "modecontroller.backend.library.mods.ini-write",
+    "modecontroller.backend.library.mods.ini-health",
+    "modecontroller.backend.library.mods.files",
+    "modecontroller.backend.library.mods.characters",
+    "modecontroller.backend.library.mods.hotkeys",
+    "modecontroller.backend.library.mods.log"
+  ]
+}

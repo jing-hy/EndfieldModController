@@ -57,30 +57,30 @@ deps:
     to: modecontroller.backend.activation.resolve
     label: {zh: "用解好的激活集", en: "Uses the resolved set"}
   - kind: call
-    to: modecontroller.backend.library.controller
+    to: modecontroller.backend.library.usecases.controller
     label: {zh: "写控制器 Mod", en: "Writes controller mod"}
   - kind: call
     to: modecontroller.backend.config.fsutil
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.scan
+    to: modecontroller.backend.library.usecases.scan
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.user-vars
+    to: modecontroller.backend.library.usecases.uservars
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.util
+    to: modecontroller.backend.library.mods.text
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.deps-detect
+    to: modecontroller.backend.library.usecases.deps
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.activation.guard
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.ini-sanitize
+    to: modecontroller.backend.library.mods.ini-health
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.hotkey
+    to: modecontroller.backend.library.usecases.hotkeys
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

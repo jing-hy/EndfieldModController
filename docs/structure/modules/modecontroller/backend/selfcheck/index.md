@@ -6,21 +6,13 @@ tags: [selfcheck]
 name: {zh: "自检与完整性", en: "Self-Check & Integrity"}
 description:
   zh: >
-      启动自检与自愈：约 28 项检查，每项都验一个事实，能安全修的自动修（按库里的原件重建被旧版改坏的中转、按基线重展开随包组件、重写 XXMI 配置），修不了的如实回报；「修复」入口复用同一条链路，保证两个按钮行为一致。
-      
+      自检与完整性：每项自检的判定与自修顺序，统一编排只在一处。
   en: >
-      Startup self-check and self-healing: ~28 checks that each verify a fact, fix what can be fixed safely (restage broken staging, restore bundled files from baseline, rewrite the XXMI config) and report what cannot; the repair entry point reuses exactly the same chain so both buttons behave alike.
-      
+      Self-check and integrity with a single orchestration.
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-08T17:35:28.291Z"
+updated_at: "2026-12-10T15:44:35.336Z"
 fingerprint: 69cca5bea85f42bc02e155f685bb97a858e22d0d34fe2d0a324480a72dbd692d
-source:
-  - path: "endfieldmodcontroller/initialize.py"
-    line: 1
-    end_line: 3271
-  - path: "endfieldmodcontroller/integrity.py"
-    line: 1
-    end_line: 397
+source: []
 deps:
   - kind: call
     to: modecontroller.backend.activation
@@ -53,6 +45,6 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.selfcheck.mods
+    to: modecontroller.backend.selfcheck.usecases.mods
     label: {zh: "导入并使用", en: "Imports and uses"}
 ---

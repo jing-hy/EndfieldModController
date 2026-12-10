@@ -1,25 +1,41 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.library",
-  "updated_at": "2026-12-06T02:39:15.364Z",
+  "updated_at": "2026-12-10T15:43:09.184Z",
   "mode": "groups",
+  "max_columns": 2,
+  "reading": {
+    "zh": "先看门面的组合根，再看接口层（怎么动手）与领域层（怎么判断），适配器只是端口的薄转发。",
+    "en": "Start at the facade, then interface layer and domain layer; the adapter only forwards."
+  },
   "order": [
-    "modecontroller.backend.library.util",
-    "modecontroller.backend.library.ini-parse",
-    "modecontroller.backend.library.character",
-    "modecontroller.backend.library.classify",
-    "modecontroller.backend.library.scan",
-    "modecontroller.backend.library.actions",
-    "modecontroller.backend.library.controller",
-    "modecontroller.backend.library.user-vars",
-    "modecontroller.backend.library.ini-sanitize",
-    "modecontroller.backend.library.hotkey",
-    "modecontroller.backend.library.deps-detect",
-    "modecontroller.backend.library.launch-env",
-    "modecontroller.backend.library.prepare",
-    "modecontroller.backend.library.archive-check",
-    "modecontroller.backend.library.character-avatars",
-    "modecontroller.backend.library.longpath",
-    "modecontroller.backend.library.panel-model"
+    "modecontroller.backend.library.facade",
+    "modecontroller.backend.library.adapters",
+    "modecontroller.backend.library.mods",
+    "modecontroller.backend.library.usecases"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与端口实现",
+        "en": "Entry and port adapter"
+      },
+      "children": [
+        "modecontroller.backend.library.facade",
+        "modecontroller.backend.library.adapters"
+      ]
+    },
+    {
+      "id": "layers",
+      "title": {
+        "zh": "两层：怎么做 / 怎么判断",
+        "en": "Mechanics and decisions"
+      },
+      "children": [
+        "modecontroller.backend.library.mods",
+        "modecontroller.backend.library.usecases"
+      ]
+    }
   ]
 }

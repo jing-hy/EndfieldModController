@@ -11,13 +11,13 @@ description:
   en: >
       Browse and edit the library from the UI: rescan, fetch a mod's cover image, show its detail sheet, reassign its character or kind, remove it from the library, and list the characters the program knows plus those still waiting for confirmation.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.219Z"
-fingerprint: 9136a45f677a6e7f8ee4fbdbd4fd1bf60497c365054b114b9a94457c78125e9c
+revision: b7adfb7d60257c58444f9a44463e50dd4817980d
+updated_at: "2026-12-10T17:30:07.259Z"
+fingerprint: e9f9bc02d03f968b29bbf87abf0bf9e42e7f7d7f7d62fb87a62ffc07029fc696
 source:
   - path: "endfieldmodcontroller/api/mixins/mods.py"
     line: 1
-    end_line: 621
+    end_line: 500
 apis:
   - protocol: rpc
     path: "scan"
@@ -75,49 +75,49 @@ apis:
           
 deps:
   - kind: reference
-    to: modecontroller.backend.library.ini-parse
+    to: modecontroller.backend.library.mods.ini-parse
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.classify
+    to: modecontroller.backend.library.usecases.classify
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.util
+    to: modecontroller.backend.library.mods.text
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.character
+    to: modecontroller.backend.library.usecases.characters
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.scan
+    to: modecontroller.backend.library.usecases.scan
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.user-vars
+    to: modecontroller.backend.library.usecases.uservars
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.ini-sanitize
+    to: modecontroller.backend.library.mods.ini-health
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.deps-detect
+    to: modecontroller.backend.library.usecases.deps
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.actions
+    to: modecontroller.backend.library.usecases.actions
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.hotkey
+    to: modecontroller.backend.library.usecases.hotkeys
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.controller
+    to: modecontroller.backend.library.usecases.controller
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.launch-env
+    to: modecontroller.backend.library.usecases.launchcmd
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.prepare
+    to: modecontroller.backend.library.usecases.prepare
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.api.launch
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.upkeep.modlib

@@ -30,7 +30,7 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.selfcheck.core
+    to: modecontroller.backend.selfcheck.usecases.orchestrate
     label: {zh: "跑全部检查", en: "Runs every check"}
   - kind: call
     to: modecontroller.backend.activation.stage
@@ -51,6 +51,6 @@ deps:
     to: modecontroller.backend.launch.dlss5-targets
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.selfcheck.mods
+    to: modecontroller.backend.selfcheck.usecases.mods
     label: {zh: "导入并使用", en: "Imports and uses"}
 ---

@@ -57,6 +57,6 @@ deps:
     to: modecontroller.backend.observe.classify
     label: {zh: "用崩溃判定", en: "Uses verdict"}
   - kind: call
-    to: modecontroller.backend.observe.conflict-state
+    to: modecontroller.backend.diag.usecases.conflicts
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

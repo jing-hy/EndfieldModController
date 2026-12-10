@@ -54,6 +54,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.library.deps-detect
+    to: modecontroller.backend.library.usecases.deps
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

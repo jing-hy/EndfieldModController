@@ -60,7 +60,7 @@ deps:
     to: modecontroller.backend.library.panel-model
     label: {zh: "读动作、算下一档", en: "Reads and advances actions"}
   - kind: call
-    to: modecontroller.backend.library.actions
+    to: modecontroller.backend.library.usecases.actions
     label: {zh: "动作清单来源", en: "Source of the action manifest"}
   - kind: call
     to: modecontroller.backend.observe.sample

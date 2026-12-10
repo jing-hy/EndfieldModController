@@ -48,6 +48,6 @@ apis:
           
 deps:
   - kind: reference
-    to: modecontroller.backend.selfcheck.panel
+    to: modecontroller.backend.selfcheck.usecases.panel
     label: {zh: "自检用同一份导入表判据", en: "Same probe as the self-check"}
 ---

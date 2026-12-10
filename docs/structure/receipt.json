@@ -2,16 +2,16 @@
   "schema_version": 1,
   "ok": true,
   "project": "normify-modecontroller",
-  "compiled_at": "2026-12-08T17:35:56.414Z",
+  "compiled_at": "2026-12-10T17:30:27.730Z",
   "stats": {
     "tree_count": 1,
-    "module_count": 356,
-    "leaf_count": 319,
-    "api_count": 567,
-    "dep_count": 922,
+    "module_count": 438,
+    "leaf_count": 393,
+    "api_count": 733,
+    "dep_count": 964,
     "cross_tree_dep_count": 0,
     "max_depth": 6,
-    "layout_count": 30,
+    "layout_count": 38,
     "planned_count": 0,
     "deprecated_count": 5,
     "policy_rule_count": 2,
@@ -19,29 +19,29 @@
     "open_change_count": 0
   },
   "warnings": {
-    "api/leaf-empty": 110,
+    "api/leaf-empty": 115,
     "dep/unanchored": 1,
     "structure/leaf-too-coarse": 15,
     "structure/leaf-too-coarse-many": 1,
-    "layout/order-incomplete": 5,
+    "layout/order-incomplete": 6,
     "layout/missing": 7,
     "evidence/root-no-source": 1
   },
   "artifacts": {
     "tree.json": {
-      "sha256": "317cc54bab980ab89a9e1f6f22bf3cd9bf2e38d641640663cc0ce080ef16bdb0",
-      "bytes": 1311413
+      "sha256": "b4bddf58e492db757dc0cdd16bafad2557b16aea3d7415df42362e018cb3fb15",
+      "bytes": 1481863
     },
     "outline.md": {
-      "sha256": "5700e617133e0070faf5c8183072290671c374ba064c8a97e622ead4be4595b3",
-      "bytes": 103835
+      "sha256": "386dcc5f8442e833ae9007af0079916dd84857bbb125bbc38f2d951a3bf7cecb",
+      "bytes": 116540
     },
     "api-index.json": {
-      "sha256": "9740e7142e04e36da3317eb75487d0ed98f7d7401781f47f1ba62e53ee133048",
-      "bytes": 41087
+      "sha256": "5ff29575d52a6e5aa585bc1ffa42da459330d87ac6c12df1a51c1f06d990dafc",
+      "bytes": 55353
     },
     "receipt.json": {
-      "sha256": "481ea668571a7a076214746aa2cc65e8949fadeed5924b0211c4e459cdb29e2f",
+      "sha256": "6031483ad38c57f76873018c449990fd846d36298e3737d6b5cb53b144a629cf",
       "bytes": 1125
     }
   }

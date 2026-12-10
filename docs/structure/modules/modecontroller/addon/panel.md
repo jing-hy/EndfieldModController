@@ -51,6 +51,6 @@ deps:
     to: modecontroller.addon.vkey-inject
     label: {zh: "点击 → 伪造按下", en: "Click → forge key-down"}
   - kind: dataflow
-    to: modecontroller.backend.library.actions
+    to: modecontroller.backend.library.usecases.actions
     label: {zh: "读同一份动作清单", en: "Reads the same action list"}
 ---

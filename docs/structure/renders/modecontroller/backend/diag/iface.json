@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.diag.iface",
+  "updated_at": "2026-12-10T15:44:19.298Z",
+  "mode": "grid",
+  "max_columns": 5,
+  "reading": {
+    "zh": "按依赖顺序读：常量与路径在前，日志/文件/进程/脚本是四类事实源，候选与归档在末。",
+    "en": "Dependency order."
+  },
+  "order": [
+    "modecontroller.backend.diag.iface.constants",
+    "modecontroller.backend.diag.iface.paths",
+    "modecontroller.backend.diag.iface.log-files",
+    "modecontroller.backend.diag.iface.file-facts",
+    "modecontroller.backend.diag.iface.procs",
+    "modecontroller.backend.diag.iface.shell",
+    "modecontroller.backend.diag.iface.candidates",
+    "modecontroller.backend.diag.iface.archive",
+    "modecontroller.backend.diag.iface.reveal"
+  ]
+}

@@ -1,28 +1,80 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.api",
-  "updated_at": "2026-12-06T04:38:00.577Z",
-  "mode": "grid",
+  "updated_at": "2026-12-10T17:30:15.532Z",
+  "mode": "groups",
+  "max_columns": 3,
   "reading": {
-    "zh": "组合类在 api/__init__.py；每个 mixin 一个文件（api/mixins/），方法通过 self 互调。",
-    "en": "The composed class lives in api/__init__.py; each mixin is one file under api/mixins/."
+    "zh": "js_api 唯一入口在 facade，端口实现在 adapters；16 个 mixin 只做参数清洗与结果映射；顺序与判断都在 usecases/session。",
+    "en": "Facade is the only entry; mixins only adapt; sequencing lives in usecases/session."
   },
   "order": [
-    "modecontroller.backend.api.core",
-    "modecontroller.backend.api.state",
-    "modecontroller.backend.api.settings",
-    "modecontroller.backend.api.mods",
+    "modecontroller.backend.api.facade",
+    "modecontroller.backend.api.adapters",
     "modecontroller.backend.api.archive-import",
+    "modecontroller.backend.api.core",
     "modecontroller.backend.api.deps",
     "modecontroller.backend.api.download",
-    "modecontroller.backend.api.store",
-    "modecontroller.backend.api.plugins",
-    "modecontroller.backend.api.update",
-    "modecontroller.backend.api.launch",
     "modecontroller.backend.api.inject-guard",
-    "modecontroller.backend.api.risk",
+    "modecontroller.backend.api.launch",
     "modecontroller.backend.api.logs",
     "modecontroller.backend.api.maintenance",
-    "modecontroller.backend.api.ui-automation"
+    "modecontroller.backend.api.mods",
+    "modecontroller.backend.api.plugins",
+    "modecontroller.backend.api.risk",
+    "modecontroller.backend.api.settings",
+    "modecontroller.backend.api.state",
+    "modecontroller.backend.api.store",
+    "modecontroller.backend.api.ui-automation",
+    "modecontroller.backend.api.update",
+    "modecontroller.backend.api.usecases"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与端口实现",
+        "en": "Entry and port adapter"
+      },
+      "children": [
+        "modecontroller.backend.api.facade",
+        "modecontroller.backend.api.adapters"
+      ]
+    },
+    {
+      "id": "mixin",
+      "title": {
+        "zh": "接口层：16 个 js_api 域",
+        "en": "Interface layer: 16 js_api mixins"
+      },
+      "children": [
+        "modecontroller.backend.api.archive-import",
+        "modecontroller.backend.api.core",
+        "modecontroller.backend.api.deps",
+        "modecontroller.backend.api.download",
+        "modecontroller.backend.api.inject-guard",
+        "modecontroller.backend.api.launch",
+        "modecontroller.backend.api.logs",
+        "modecontroller.backend.api.maintenance",
+        "modecontroller.backend.api.mods",
+        "modecontroller.backend.api.plugins",
+        "modecontroller.backend.api.risk",
+        "modecontroller.backend.api.settings",
+        "modecontroller.backend.api.state",
+        "modecontroller.backend.api.store",
+        "modecontroller.backend.api.ui-automation",
+        "modecontroller.backend.api.update"
+      ]
+    },
+    {
+      "id": "domain",
+      "title": {
+        "zh": "领域层：顺序与判断",
+        "en": "Domain layer"
+      },
+      "children": [
+        "modecontroller.backend.api.usecases"
+      ]
+    }
   ]
 }

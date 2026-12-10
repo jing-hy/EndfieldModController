@@ -11,9 +11,9 @@ description:
   en: >
       The only door the UI has into the backend: one class carrying dozens of js_api methods — mod-library read/import, dependency manifest and install progress, one-click launch and preview, settings and theme, self-check and repair, crash/diagnostic bundles, announcements and alerts. Construction must stay fast; heavy work goes to background threads with progress polling.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-08T17:35:42.155Z"
-fingerprint: fa3f5792d2f47fae45d14ed334792ca0f6b8a8822515be416ed0e8cf32ec77b7
+revision: b7adfb7d60257c58444f9a44463e50dd4817980d
+updated_at: "2026-12-10T17:30:20.409Z"
+fingerprint: e94f2930017fb9db079217e52bdaae6510f94d6cde1a3981e626d8deac416771
 source:
   - path: "endfieldmodcontroller/api/__init__.py"
     line: 1
@@ -26,37 +26,37 @@ deps:
     to: modecontroller.backend.config.version
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.ini-parse
+    to: modecontroller.backend.library.mods.ini-parse
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.classify
+    to: modecontroller.backend.library.usecases.classify
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.library.util
+    to: modecontroller.backend.library.mods.text
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.config.detect
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.character
+    to: modecontroller.backend.library.usecases.characters
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.scan
+    to: modecontroller.backend.library.usecases.scan
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.library.user-vars
+    to: modecontroller.backend.library.usecases.uservars
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.shell.ui-automation
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.deps-detect
+    to: modecontroller.backend.library.usecases.deps
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.api.download
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.library.ini-sanitize
+    to: modecontroller.backend.library.mods.ini-health
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.upkeep.antivirus
@@ -68,16 +68,16 @@ deps:
     to: modecontroller.backend.store.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.library.actions
+    to: modecontroller.backend.library.usecases.actions
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.hotkey
+    to: modecontroller.backend.library.usecases.hotkeys
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.controller
+    to: modecontroller.backend.library.usecases.controller
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.library.launch-env
+    to: modecontroller.backend.library.usecases.launchcmd
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.library.character-avatars
@@ -89,7 +89,7 @@ deps:
     to: modecontroller.backend.api.settings
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.selfcheck.dlss5
+    to: modecontroller.backend.selfcheck.usecases.dlss5-runtime
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.game.clean.facade
@@ -104,7 +104,7 @@ deps:
     to: modecontroller.backend.store.tasks
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.library.prepare
+    to: modecontroller.backend.library.usecases.prepare
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.observe.file-watch
@@ -185,7 +185,7 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.observe.conflict-state
+    to: modecontroller.backend.diag.usecases.conflicts
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.game.poser
@@ -194,7 +194,7 @@ deps:
     to: modecontroller.backend.api.store
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.selfcheck.core
+    to: modecontroller.backend.selfcheck.usecases.orchestrate
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.upkeep.component-updates
@@ -224,10 +224,10 @@ deps:
     to: modecontroller.backend.components.download
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
-    to: modecontroller.backend.selfcheck.mods
+    to: modecontroller.backend.selfcheck.usecases.mods
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.api.state

@@ -11,13 +11,13 @@ description:
   en: >
       Self-update from the UI: is there a pending update, check GitHub, download the new exe, then apply it by writing a helper script and restarting (the trickiest part of the whole program).
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.220Z"
-fingerprint: f2fea964a265673bfda0cbbe7d376c9a0faf6884b9243170f12c8933d56b1dfc
+revision: b7adfb7d60257c58444f9a44463e50dd4817980d
+updated_at: "2026-12-10T17:30:07.260Z"
+fingerprint: 60edf682cace52987a23e99dc7b22c7070bed01a0b6241ac28cbb6c1c6a891c5
 source:
   - path: "endfieldmodcontroller/api/mixins/update.py"
     line: 1
-    end_line: 186
+    end_line: 132
 apis:
   - protocol: rpc
     path: "check_app_update"

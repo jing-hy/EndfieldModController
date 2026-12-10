@@ -42,9 +42,9 @@ apis:
           
 deps:
   - kind: reference
-    to: modecontroller.backend.library.deps-detect
+    to: modecontroller.backend.library.usecases.deps
     label: {zh: "用依赖 key 判据", en: "Uses dependency keys"}
   - kind: call
-    to: modecontroller.backend.library.classify
+    to: modecontroller.backend.library.usecases.classify
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

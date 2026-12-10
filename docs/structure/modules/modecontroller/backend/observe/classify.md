@@ -48,6 +48,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.observe.conflict-state
+    to: modecontroller.backend.diag.usecases.conflicts
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

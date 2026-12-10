@@ -68,10 +68,10 @@ deps:
     to: modecontroller.backend.activation
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
-    to: modecontroller.backend.library.scan
+    to: modecontroller.backend.library.usecases.scan
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
-    to: modecontroller.backend.library.launch-env
+    to: modecontroller.backend.library.usecases.launchcmd
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
     to: modecontroller.backend.components.install
@@ -80,7 +80,7 @@ deps:
     to: modecontroller.backend.components.builtin
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "门面重导出", en: "Re-export by facade"}
   - kind: reference
     to: modecontroller.backend.config.edition

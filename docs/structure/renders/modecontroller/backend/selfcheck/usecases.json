@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.selfcheck.usecases",
+  "updated_at": "2026-12-10T15:45:17.042Z",
+  "mode": "grid",
+  "max_columns": 5,
+  "reading": {
+    "zh": "端口与报告先行；自检项按域读；orchestrate 是唯一顺序，必须最后看。",
+    "en": "Ports and report first; orchestrate is the only sequence."
+  },
+  "order": [
+    "modecontroller.backend.selfcheck.usecases.ports",
+    "modecontroller.backend.selfcheck.usecases.report",
+    "modecontroller.backend.selfcheck.usecases.assets",
+    "modecontroller.backend.selfcheck.usecases.staging",
+    "modecontroller.backend.selfcheck.usecases.mods",
+    "modecontroller.backend.selfcheck.usecases.panel",
+    "modecontroller.backend.selfcheck.usecases.components",
+    "modecontroller.backend.selfcheck.usecases.game-dir",
+    "modecontroller.backend.selfcheck.usecases.runtime-libs",
+    "modecontroller.backend.selfcheck.usecases.reshade-ini",
+    "modecontroller.backend.selfcheck.usecases.dlss5-files",
+    "modecontroller.backend.selfcheck.usecases.dlss5-preset",
+    "modecontroller.backend.selfcheck.usecases.dlss5-runtime",
+    "modecontroller.backend.selfcheck.usecases.dlss5-feed",
+    "modecontroller.backend.selfcheck.usecases.orchestrate"
+  ]
+}

@@ -33,6 +33,6 @@ deps:
     to: modecontroller.backend.config.edition
     label: {zh: "版本形态", en: "Edition form"}
   - kind: call
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "进程探测", en: "Process probing"}
 ---

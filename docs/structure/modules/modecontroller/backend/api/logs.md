@@ -11,13 +11,13 @@ description:
   en: >
       Logs and bundles from the UI: read / clear the launch log, read the controller log, export a diagnostic bundle, and the frontend error sink that keeps UI crashes out of the void.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.219Z"
-fingerprint: 3c0f1c68240c5ae603b2df792456030190b266ba809314c301c224803a3999b4
+revision: b7adfb7d60257c58444f9a44463e50dd4817980d
+updated_at: "2026-12-10T17:30:07.258Z"
+fingerprint: 90db0a480a238f649367999fa5a56e6146848de165a4ba8ee614f5a9f26a3bdd
 source:
   - path: "endfieldmodcontroller/api/mixins/logs.py"
     line: 1
-    end_line: 106
+    end_line: 105
 apis:
   - protocol: rpc
     path: "read_launch_log"
@@ -63,9 +63,9 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.observe.logs
+    to: modecontroller.backend.diag.usecases.events
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.observe.diag-bundle
+    to: modecontroller.backend.diag.usecases.bundle
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

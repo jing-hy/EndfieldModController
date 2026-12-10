@@ -23,7 +23,7 @@ deps:
     to: modecontroller.backend.library
     label: {zh: "读 Mod 并写产物", en: "Reads mods, writes artifacts"}
   - kind: call
-    to: modecontroller.backend.library.util
+    to: modecontroller.backend.library.mods.text
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.config.fsutil
@@ -32,6 +32,6 @@ deps:
     to: modecontroller.backend.activation.guard
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.library.controller
+    to: modecontroller.backend.library.usecases.controller
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---
