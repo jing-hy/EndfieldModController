@@ -180,6 +180,9 @@ class CoreMixin:
         # ★ 预热线程与首屏 get_state() 会**同时**想要这份扫描结果（2026-10-07）⇒ 用 RLock：
         #   没有它两边各扫一遍（首屏那遍等于白等），有它则后来者等先来的那次结果。
         self._mods_lock = threading.RLock()
+        # 「下载中关窗口要弹窗提示」用（用户 2026-10-02）：用户在确认框里点了「仍然退出」
+        # 后置 True，closing 事件就放行。**不是 `_<key>` 形式的会话态**，所以不进用例层清单。
+        self.exit_confirmed = False
         self._avatar_lock = threading.Lock()
         self._official_lock = threading.Lock()
         self._store_lock = threading.Lock()
