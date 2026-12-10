@@ -288,6 +288,137 @@ def update_total_estimate(*, assets: int, builtin_count: int, dlss5_count: int,
 # ─────────────────────── ④ 自更新任务体 ───────────────────────
 
 
+# ─────────────────── ④ 强力修复 / 依赖清空（维护动作）───────────────────
+
+#: 强力修复的两步**顺序固定**（先还原、再清依赖），接口层照这个清单派发。
+REPAIR_STEPS: tuple[str, ...] = ("clean_game_dir", "reset_dependencies")
+
+
+def repair_start_message() -> str:
+    return "强力修复: 开始（还原终末地 → 清空依赖重下）"
+
+
+def repair_refusal(game_running: bool) -> dict[str, Any] | None:
+    """游戏在跑就**不许动游戏目录**：净化要搬走它正占用的 dll，必然失败并留半截现场。"""
+    if not game_running:
+        return None
+    return {"ok": False, "aborted": "game_running",
+            "message": "游戏正在运行 —— 请先完全退出游戏，再点「强力修复」。"}
+
+
+def repair_clean_abort(exc: BaseException | None = None,
+                       cleaned: dict[str, Any] | None = None) -> dict[str, Any]:
+    """① 净化没成功 ⇒ **中止，什么都不清**（数据安全红线：失败保留原状）。
+
+    ⚠️ 这条判据不能松：失败还往下清 = 把唯一还原点删掉。
+    """
+    payload: dict[str, Any] = {"ok": False, "aborted": "clean_failed"}
+    if cleaned is not None:
+        payload["clean"] = cleaned
+    if exc is not None:
+        payload["message"] = ("已中止：净化游戏目录时出错，没有清空任何东西。"
+                              "可以再点一次「强力修复」；还不行就点「打开日志目录」把 launch.log 发给我们。")
+        return payload
+    detail = str((cleaned or {}).get("message") or "未知原因")
+    payload["message"] = f"已中止：没能把游戏目录还原成原版（{detail}）。没有清空任何东西。"
+    return payload
+
+
+def repair_abort_log(exc: BaseException | None, cleaned: dict[str, Any] | None) -> str:
+    """中止那一刻写进 launch.log 的那一行（日志留证据，界面只给中文短句）。"""
+    detail = f"净化游戏目录出错（{exc}）" if exc is not None else str(
+        (cleaned or {}).get("message") or "未知原因")
+    return f"强力修复: 中止 —— {detail}"
+
+
+def repair_cleaned_message(cleaned: dict[str, Any]) -> str:
+    moved = list(cleaned.get("moved") or [])
+    return (f"强力修复: 游戏目录已还原成原版（移走第三方注入 {len(moved)} 项，"
+            f"备份 {cleaned.get('backup_dir') or '（本次无需备份）'}）")
+
+
+def repair_result(cleaned: dict[str, Any], reset: dict[str, Any]) -> dict[str, Any]:
+    """强力修复的最终载荷（① 还原 → ② 清依赖 的顺序由 REPAIR_STEPS 固定）。"""
+    moved = list(cleaned.get("moved") or [])
+    backup_dir = str(cleaned.get("backup_dir") or "")
+    return {
+        "ok": bool(reset.get("ok")),
+        "clean": cleaned,
+        "reset": reset,
+        "moved": len(moved),
+        "backup_dir": backup_dir,
+        "message": (f"强力修复完成：游戏目录已还原成原版（移走 {len(moved)} 项第三方注入，"
+                    f"备份在 {backup_dir or '（本次无需备份）'}），"
+                    f"依赖已清空（{len(reset.get('removed') or [])} 项）—— 接下来重新下载依赖。"),
+    }
+
+
+#: 清依赖时**必须原样写回**的路径设置（删 config.json 前记下、清完立刻写回）。
+#: 不写回 ⇒ 库放在自定义盘的用户重启后会发现"库没了"（数据根换了、路径回到默认）。
+PRESERVED_KEYS: tuple[str, ...] = (
+    "library_dir", "mod_backup_dir", "mod_backup_enabled", "game_exe",
+    "staging_mods_dir", "xxmi_launcher", "reshade_injection")
+
+
+def reset_restore_verdict(restore: dict[str, Any], backups_left: Sequence[Any]
+                          ) -> tuple[dict[str, Any] | None, str]:
+    """① 还原游戏本体这一步的结论：`(中止载荷 or None, 要写进日志的那一行)`。
+
+    ⚠️⚠️ **还原失败就不许往下清**（2026-10-04 审计发现的 P0）：原顺序是「还原 → 无条件
+    rmtree(runtime)」，而还原结果**返回后从未被检查**。而 runtime/game_backup 里放的是
+    **唯一一份"净化前"的游戏目录文件** —— 还原本身失败时再把它删掉，用户就永久停在
+    "净化后"：游戏目录缺 d3dcompiler_47.dll / vulkan-1.dll，第三方注入已被移走，
+    **而且再也没有任何办法还原**。取舍很明确：**宁可让用户手动再点一次，也不能把唯一的
+    还原点清掉。**
+
+    ⚠️⚠️ **"没有备份可还原" ≠ "还原失败"**（2026-10-05 修 —— 用户实测「依赖清空并重新
+    下载按了报错」，日志原话「已中止 —— 游戏本体还原未成功（没有找到任何游戏目录备份）」）。
+    这个按钮**第一次**跑就会把唯一的还原点（runtime/game_backup）一起删掉 ⇒ 第二次点
+    必然报"没有找到备份"，可那时游戏目录**本来就是上次还原过的样子**。
+    所以：**没有备份 ⇒ 没有还原点可删 ⇒ 放行**；只有"确实还有备份却还原不了"
+    （清单损坏 / 文件被占用 / 备份源缺失）才继续中止。
+    """
+    if restore.get("ok", True) and not restore.get("errors"):
+        return None, ""
+    if not backups_left:
+        return None, "依赖清空: 没有游戏目录备份可还原（游戏目录已是上次还原过的状态）→ 继续清空"
+    detail = (restore.get("message")
+              or "；".join(str(item) for item in (restore.get("errors") or []))
+              or "未知原因")
+    message = ("已中止：**没能把游戏本体还原成原版**，所以这次没有清空任何东西。\n\n"
+               f"原因：{detail}\n\n"
+               "为什么必须中止：runtime/game_backup 里是你唯一一份「净化前」的备份，"
+               "清空 runtime 会把它一起删掉 —— 那样游戏目录就再也回不去了。\n\n"
+               "可以先把游戏目录里被移走的文件手动放回（备份就在 runtime/game_backup 下），"
+               "或者点「一键还原游戏本体」成功之后再回来清空。")
+    return ({"ok": False, "aborted": "restore_failed", "message": message, "restore": restore},
+            f"依赖清空: 已中止 —— 游戏本体还原未成功（{detail}）")
+
+
+def reset_kept_names(keep_game_backup: bool, backup_dir_name: str) -> set[str]:
+    """runtime 里**不许删**的那些名字（强力修复复用时保留净化备份）。
+
+    keep_game_backup=True：那条路径刚把游戏目录里的第三方注入搬进
+    runtime/game_backup/<时间戳>/，那是用户唯一能「撤销清除」的东西 —— 清依赖不必连它一起清。
+    """
+    return {backup_dir_name} if keep_game_backup else set()
+
+
+def reset_result(removed: Sequence[str], failed: Sequence[str], restore: dict[str, Any]
+                 ) -> dict[str, Any]:
+    """依赖清空的载荷（字段沿用老契约）+ 给用户那句"删了几个、还有几个没删掉"。"""
+    detail = f"（{', '.join(list(failed)[:5])}）" if failed else ""
+    return {
+        "ok": True,
+        "removed": list(removed),
+        "failed": list(failed),
+        "restore": restore,
+        "kept": ["Mod 库", "Mod 备份仓", "程序 exe", "路径设置"],
+        "message": (f"依赖已清空（{len(removed)} 项），未删掉 {len(failed)} 项{detail}；"
+                    "接着会重新下载依赖"),
+    }
+
+
 def app_update_check_failure(info: dict[str, Any]) -> str:
     """检查更新这一步的结果：**空串 = 可以继续**；否则是给用户看的中文原因。"""
     error = str(info.get("error") or "")
