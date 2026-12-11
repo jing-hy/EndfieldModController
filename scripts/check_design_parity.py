@@ -48,6 +48,10 @@ ALLOW = {
     "space-y-4", "space-y-0.5", "mt-3", "mb-2", "flex", "flex-col", "gap-1", "gap-4", "grid", "text-xs",
     "cursor-pointer", "is-on", "is-off", "active", "disabled", "busy", "danger", "warn", "muted",
     "clickable", "is-clickable", "z-50", "text-muted", "switch-row", "has-sub",
+    # 共享组件内部结构（Switch / Btn / Badge / ProgressBar / ModDownloadCard 等渲染出来的）
+    "switch-track", "switch-knob", "btn-label", "progress-bar", "progress-fill", "progress-track",
+    "mod-status-row", "mod-footer", "mod-meta", "mod-name", "nav-item", "page-title", "page-sub",
+    "space-y-1", "space-y-2", "space-y-3", "gap-2", "gap-3", "mb-1", "mb-3", "mt-2", "mt-4", "w-full",
 }
 
 #: 误匹配噪音（注释/示例文本里出现的片段，不是真类名）
@@ -56,11 +60,19 @@ NOISE = {"css", "ts", "js", "html", "style_overlay_window", "vue", "json"}
 CLASS_RE = re.compile(r'\.([a-zA-Z][a-zA-Z0-9_-]+)')
 
 
+COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+
+
+def _strip_comments(text: str) -> str:
+    """去掉 CSS 注释 —— 注释里举例写的 .xxx 不是「设计稿定义的类」，别让它污染判据。"""
+    return COMMENT_RE.sub("", text)
+
+
 def design_classes(page: str) -> set:
     css = DESIGN / page / "components.css"
     if not css.is_file():
         return set()
-    return set(CLASS_RE.findall(css.read_text(encoding="utf-8"))) - NOISE
+    return set(CLASS_RE.findall(_strip_comments(css.read_text(encoding="utf-8")))) - NOISE
 
 
 def _files(target: str) -> list:
