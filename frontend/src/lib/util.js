@@ -6,27 +6,8 @@ export function escapeHtml(value) {
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
 
-export function humanSize(bytes) {
-  const n = Number(bytes) || 0;
-  if (!Number.isFinite(n) || n <= 0) return "0 B";
-  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
-  if (n >= 1024) {
-    // 10 KB 以下保留一位小数（2026-11-07）：原来整数截断，1.4 KB/s 会显示成 1 KB/s，
-    // 慢速时看不出还在不在动。
-    const kb = n / 1024;
-    return (kb >= 10 ? kb.toFixed(0) : kb.toFixed(1)) + " KB";
-  }
-  // ⚠️ 必须取整（2026-11-07 用户报「会显示 9.513806651037655 B/s」）：速度是浮点 EMA
-  // （fastnet._note_speed 的 old*0.6+instant*0.4），直接拼字符串会把一长串小数印到界面上，
-  // 与 2026-10-03 那次「23.76781745624384%」同属一类（后端算浮点、前端忘了格式化）。
-  return n.toFixed(1) + " B";
-}
-
-export function fmtTime(seconds) {
-  const s = Math.max(0, Math.floor(Number(seconds) || 0));
-  const m = Math.floor(s / 60);
-  return `${String(m).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
-}
+// 单位与人话数字的实现在纯函数领域层 `domain/format.ts`（可单测），这里只做兼容再导出。
+export { humanSize, fmtTime } from "../domain/format";
 
 // `await sleep(ms)` —— 等一会儿再继续（各页面原本各写一份，DepsPage 那份甚至**漏了定义**，
 // 于是 `await sleep(300)` 抛 ReferenceError 被外层 catch 吞掉）。这里是唯一实现。
