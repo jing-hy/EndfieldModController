@@ -1,13 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """主题拆成「底色 + 强调色」两维（2026-11-28 用户：「背景色应该和强调色应该分开能选择」）。
 
-约束：`config.py` 的 THEME_BASES / THEME_ACCENTS 必须与 `frontend/src/store.js` 完全一致，
+约束：后端 `config.py` 的 THEME_BASES / THEME_ACCENTS、前端领域层
+`frontend/src/domain/theme.ts`、首屏内联脚本 `frontend/index.html` 三处必须一致，
 否则用户选的存不住（2026-10-04 踩过：两边不一致 ⇒ 选琥珀后下次启动被静默改回 light）。
 旧配置（theme=amber/...）必须迁移成 dark + 对应强调色，不能直接变浅色。
 
-本文件只管**后端**这一半：白名单取值 + 旧配置迁移。前端那一半（store.js 的白名单、
-applyTheme / setThemeAccent 的 DOM 与落盘、tokens.css 的变量、index.html 的首屏脚本）
-是行为断言，见 `frontend/tests/theme-base-accent.test.js`。
+2026-12-11 收紧：前端白名单从 `store.js` 收敛到 `domain/theme.ts`（唯一真源），
+这里按**三处一致**断言；前端的行为断言仍在 `frontend/tests/theme-base-accent.test.js`。
 """
 from __future__ import annotations
 

@@ -3,6 +3,7 @@
 import { reactive } from "vue";
 import { call } from "./lib/bridge.js";
 import { applyLang } from "./lib/i18n.js";
+import { applyThemeToDocument, readStoredTheme } from "./viewmodels/useTheme";
 
 // 页签白名单 —— **必须与 App.vue 的 pages/tabs 一一对应**（深链 `index.html#store` 也读它）。
 // 2026-11-28：设置与说明不再是页面 —— 从导航里拿掉，改为底部「设置」按钮 + 应用内浮窗。
@@ -127,42 +128,26 @@ export async function refreshState() {
 // 主题拆成两件事（2026-11-28 用户：「背景色应该和强调色应该分开能选择」）：
 //   data-theme = light/dark（底色）；data-theme-accent = blue/amber/cyan/violet/emerald。
 // 旧版把强调色当整套主题存（mc-theme=amber）—— normalizeTheme 负责迁移，localStorage 键名不变。
-export const THEME_BASES = ["light", "dark"];
-export const THEME_ACCENTS = ["blue", "amber", "cyan", "violet", "emerald"];
-const LEGACY_THEMES = { amber: "amber", cyan: "cyan", violet: "violet", emerald: "emerald" };
+// 白名单与归一规则收敛到领域层 `domain/theme.ts`：这里只做 re-export，不再维护第二份。
+// （原先后端配置 / 本文件 / index.html 内联脚本各有一份白名单，改一处漏两处。）
+import { THEME_BASES as THEME_BASES_IMPL, THEME_ACCENTS as THEME_ACCENTS_IMPL, normalizeTheme } from "./domain/theme";
+export const THEME_BASES = THEME_BASES_IMPL;
+export const THEME_ACCENTS = THEME_ACCENTS_IMPL;
+export { normalizeTheme };
 
-export function normalizeTheme(base, accent) {
-  let b = String(base || "").toLowerCase();
-  let a = String(accent || "").toLowerCase();
-  if (LEGACY_THEMES[b]) { a = LEGACY_THEMES[b]; b = "dark"; }
-  if (!THEME_BASES.includes(b)) b = "light";
-  if (!THEME_ACCENTS.includes(a)) a = "blue";
-  return [b, a];
-}
-
+// 落 DOM / localStorage 的动作在视图模型 `viewmodels/useTheme.ts`（判断在 `domain/theme.ts`）。
+// 这两个函数保留旧签名（返回元组），只是不再自己写第二份。
 export function applyTheme(base, accent) {
-  const [b, a] = normalizeTheme(base, accent);
-  document.documentElement.setAttribute("data-theme", b);
-  document.documentElement.setAttribute("data-theme-accent", a);
-  try {
-    localStorage.setItem("mc-theme", b);
-    localStorage.setItem("mc-theme-accent", a);
-  } catch (e) { /* 隐私模式忽略 */ }
-  return [b, a];
+  const next = applyThemeToDocument(base, accent);
+  return [next.base, next.accent];
 }
 
 export function currentTheme() {
-  try {
-    return normalizeTheme(localStorage.getItem("mc-theme") || "light",
-                          localStorage.getItem("mc-theme-accent"))[0];
-  } catch (e) { return "light"; }
+  return readStoredTheme().base;
 }
 
 export function currentAccent() {
-  try {
-    return normalizeTheme(localStorage.getItem("mc-theme") || "light",
-                          localStorage.getItem("mc-theme-accent"))[1];
-  } catch (e) { return "blue"; }
+  return readStoredTheme().accent;
 }
 
 /** 打开设置浮窗（section 非法时保持当前分类）。 */

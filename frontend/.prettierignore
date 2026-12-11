@@ -1,0 +1,5 @@
+node_modules/
+../web/dist/
+src/lib/bridge/types.gen.ts
+src/**/*.json
+package-lock.json

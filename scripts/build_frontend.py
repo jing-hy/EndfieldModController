@@ -27,6 +27,13 @@ BUILDS = (
     ("覆盖层", ["--config", "vite.overlay.config.js"]),
 )
 
+#: 只允许出现在演示构建里的标识（模拟端口与夹具的专属文案/符号）
+DEMO_MARKERS = (
+    "模拟数据里没有这张封面",
+    "scenarioFromUrl",
+    "已同步到游戏目录（模拟）",
+)
+
 
 def main() -> int:
     node_exe = shutil.which("node")
@@ -55,6 +62,15 @@ def main() -> int:
         joiner = chr(10) + "  "
         print("构建完成但产物缺失：" + joiner + joiner.join(missing), file=sys.stderr)
         return 3
+    # 正式产物里**不许**出现演示数据 / 模拟端口（用户准则：正式版不含测试通道）。
+    # 判据：演示构建专属的文案与符号一个都不许有；出现即说明 __UI_DEMO__ 的常量折叠失效。
+    demo_leaks = [marker for marker in DEMO_MARKERS if marker in index.read_text(encoding="utf-8")]
+    if demo_leaks:
+        print("正式产物里混进了演示数据（检查 __UI_DEMO__ 的常量折叠）：", file=sys.stderr)
+        for marker in demo_leaks:
+            print(f"  · {marker}", file=sys.stderr)
+        return 4
+
     print(f"OK：{index.relative_to(ROOT)}（{index.stat().st_size // 1024} KB）")
     print(f"OK：{overlay.relative_to(ROOT)}（{overlay.stat().st_size // 1024} KB）")
     return 0

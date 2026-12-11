@@ -1,0 +1,22 @@
+{
+  // 只检查 TypeScript 与已迁移的 Vue 文件；旧 JS 逐步纳入（见 docs/dev/前端设计基准.md 的迁移顺序）。
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "jsx": "preserve",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["env.d.ts", "src/**/*.ts"],
+  "exclude": ["node_modules", "../web/dist"]
+}

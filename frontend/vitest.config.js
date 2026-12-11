@@ -8,6 +8,9 @@ import vue from "@vitejs/plugin-vue";
 
 export default defineConfig({
   plugins: [vue()],
+  define: {
+    __UI_DEMO__: "false",
+  },
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.js"],
