@@ -30,6 +30,13 @@
 > 四路各在独立 worktree 分支（`refactor/mods` `refactor/selfcheck` `refactor/diag` `refactor/api`），
 > 结构树与构建由主控在整合阶段统一做。
 
+> 2026-12-12：五行同时 `doing` —— 用户要求「34–36、38–39 分别交由子 Agent 并行重构（ds 低档位），
+> 主控负责最终处理与合并」，同为**经许可例外**（内置组件 / 游戏原版基线 / 激活与中转 /
+> 外壳与入口 / 游戏内覆盖层面板）。五路各在独立 worktree 分支
+> （`refactor/builtin` `refactor/baseline` `refactor/activation` `refactor/overlay` `refactor/shell`）；
+> 入口文件 `app.py` 的覆盖层段这轮只做原样搬家，覆盖层域改调新服务对象由主控在合并后统一接线。
+> 结构树、组映射复核、构建与表/卡收尾由主控统一做。
+
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
 | 一键启动 / `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
@@ -44,12 +51,12 @@
 | 配置与路径 / `config.py` | 1618 → 6 个接口模块 + `usecases/config/` 8 + `adapters/config_ports.py` + 门面 718 | 模型、路径、迁移、读写与发现分开；消除乳摇反向依赖 | `done` |
 | Mod 商城与下载队列 / `modstore.py` | 1356 → `store/` 5 + `usecases/store/` 9 + `adapters/store_ports.py` + 门面 191 | 目录/分类/详情/索引/图片各自单一职责；复用既有下载队列 | `done` |
 | 游戏目录审计与还原 / `game_clean.py` | 1297 → `gameclean/` 3 + `usecases/gameclean/` 10 + `adapters/gameclean_ports.py` + 门面 236 | 审计、净化、备份与还原分开；旧清单与打桩入口兼容 | `done` |
-| 内置组件 / `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（待盘） | `todo` |
-| 游戏原版基线 / `game_original.py` | 1097 | 基线 / 校验 / 修复分开（待盘） | `todo` |
-| 激活与中转 / `activation.py` | 1052 | 解析 / 规划 / staging 分开（待盘） | `todo` |
+| 内置组件 / `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（`builtin/` + `usecases/builtin/` + 适配器 + 门面；并行中） | `doing` |
+| 游戏原版基线 / `game_original.py` | 1097 | 基线 / 校验 / 修复分开（`baseline/` + `usecases/baseline/` + 适配器 + 门面；并行中） | `doing` |
+| 激活与中转 / `activation.py` | 1052 | 解析 / 规划 / staging 分开（`staging/` + `usecases/activation/` + 适配器 + 门面；并行中） | `doing` |
 | 乳摇物理插件 / `secondary_motion.py` | 991 | 状态 / 注入 / 数据同步分开（待盘） | `todo` |
-| 外壳与入口 / `app.py` | 930 | 窗口 / 绑定 / 事件分开（待盘） | `todo` |
-| 游戏内覆盖层面板 / `overlay_host.py` | 923 | 窗口 / 定位 / 输入分开（待盘） | `todo` |
+| 外壳与入口 / `app.py` | 930 | 窗口 / 绑定 / 事件分开（`shell/` + `usecases/app/` + 适配器 + 门面；并行中） | `doing` |
+| 游戏内覆盖层面板 / `overlay_host.py` | 923 | 窗口 / 定位 / 输入分开（`overlay/` + `usecases/overlay/` + `usecases/panel/` + 适配器 + 门面；并行中） | `doing` |
 | Jiggle 触摸形变 / `efmi_jiggle.py` | 885 | 库收编 / 开关 / 校验分开（待盘） | `todo` |
 | 程序自更新 / `selfupdate.py` | 833 | 查询 / 下载 / 替换分开（待盘） | `todo` |
 | 组件更新与修复备份 / `updates.py` | 771 | 版本比对 / 组件更新分开（待盘） | `todo` |
@@ -89,7 +96,7 @@
 | 依赖页 / `DepsPage.vue` | 689 → 105（装配）+ 3 组件 + `domain/deps.ts` 217 + `useDeps.ts` 236 | 操作条 / 摘要三格 / 组件状态卡分开；就位与缺失计数、徽章语气、进度口径、dry-run 分流进领域；1200ms 轮询与六入口动作进视图模型 | `done` |
 | 下载页 / `DownloadsPage.vue` | 524 → 135（装配）+ 7 组件 + `domain/downloads.ts` 383 + `useDownloads.ts` 505 | 下载卡 / 汇总 / 队列 / 已下载 / 三类任务卡分开；进度与速度口径、停滞判定、官方修复文案进领域；1 秒轮询与控制动作串行进视图模型 | `done` |
 | 辅助页 / `AssistPage.vue` | 406 → 156（装配）+ 3 组件 + `domain/assist.ts` 109 + `useAssist.ts` 336 | 分组 / 就地菜单 / 卡片分开；壁纸互斥**复用 `domain/modlib` 的勾选判断**（不复制）；顺手修了「重新扫描后界面不刷新」 | `done` |
-| 游戏内覆盖层 / `overlay/OverlayApp.vue` | 356 →（装配）+ 领域 `domain/overlay.ts` + 视图模型 `viewmodels/useOverlay.ts` + 面板子组件 | 首次说明 / 标题栏 / 重载提示 / 两级列表 / 状态点分开；档位循环、灰行判定、状态点文案进领域；桥只用覆盖层专用口（失败落面板内，不弹框） | `doing` |
+| 游戏内覆盖层 / `overlay/OverlayApp.vue` | 356 → 78（装配）+ 10 个面板子组件 + 领域 `domain/overlay.ts` 256 + 视图模型 `viewmodels/useOverlay.ts` 388 | 首次说明 / 标题栏 / 重载提示 / 两级列表 / 状态点分开；档位循环、灰行判定、状态点文案进领域；桥只用覆盖层专用口（失败落面板内，不弹框） | `done` |
 | 调试预览页 / `UiPreviewPage.vue` | 130 | 组件陈列，仅开发用；只按新组件层轻刷新，不分层重构 | `不拆` |
 | 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审。**（12-11 完成）**：模板按设计稿重排；拆成 SideBar / TopBar / BootOverlay / DropOverlay；公告、下载徽标、崩溃与注入提醒抽成三个视图模型；启动顺序仍只在外壳一处 | `done` |
 | Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #58 的视觉规则说明；完成后看图审。**（12-11 完成）**：模板按设计稿重排；拆出 ModCard / ItemMenu；分组/过滤/互斥/分类标签进领域层；页面逻辑抽成 useModLibrary（封面串行队列 / 角色墙轮询 / 菜单定位与动作）；去掉「生成控制器」与角色视图冗余开关 | `done` |
@@ -161,6 +168,20 @@
 - 依赖 / 辅助的设计稿由 Sonnet 重新交付（927 行 rules / 738 行 preview，真浏览器 0 报错）。
 
 **Mod 库页技术债收口（2026-12-12）**：`styles/components.css` 的「兼容旧页面」段已清空——无消费者的 `.two-col` / `.page-sub` 删除，仍被外壳与启动页日志卡使用的类改归正式段；Mod 库页 7 处内联 `style` 全部改成类（新增 `.char-grid` / `.char-avatar.is-letter` / `.text-muted`）；结构树 3 个 `deprecated` 节点（库渲染 / 单 Mod 操作 / 崩溃轮询）删除并把外壳容器的依赖边改指新节点，渲染布局同步清理。
+
+### 游戏内覆盖层 / `overlay/OverlayApp.vue`（#63，2026-12-12）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | 页面 **78 行只装配**（`script setup` 只有一条 import 链 + 一次解构）；10 个子组件各自一件事（首次说明 / 标题栏 / 重载提示 / 提示块 / 两级列表 / 动作行 / Mod 卡 / Mod 详情 / 页脚 / Toast）；判断在 `domain/overlay.ts`（16 个纯函数：阶段判定 / 下一档 / 禁用与原因 / 显示名 / 进度文案 / 状态点 / 重载提示计时 / 分组排序 / 动作合并 / 展平 / 可切换计数 / 卡排序 / 预览）；编排在 `viewmodels/useOverlay.ts`；桥只经 `overlay/bridge.js` 专用口 |
+| ② 编排唯一 | 面板阶段（`panelPhase`）、档位循环（`nextIndex`）、重载提示窗口（`RELOAD_HINT_MS` + `reloadHintActive`）、分组排序（`sortGroups`）、动作状态合并（`mergeActionState`）各只有一处；页面里没有任何判断分支 |
+| ③ 领域不摸 OS | `domain/overlay.ts` **0 个 vue import、0 个桥引用、无 DOM**（纯函数，可直测） |
+| ④ 端口 | 覆盖层专用最小桥 `overlay/bridge.js`：失败**不弹系统对话框**（会穿透游戏画面），错误只落成面板内一行提示；主界面 `lib/bridge` 不参与面板。全仓 4 处 `window.pywebview` 中 3 处是注释与真实端口实现，第 4 处就是这条专用口（有意保留并有注释说明） |
+| ⑤ 边界有测试 | 5 个测试文件 **45 条全绿**：领域 17 / 面板状态 8 / 应用流 7 / 面板 7 / 入口 6 |
+| 视觉 | `scripts/check_design_parity.py`：`overlay` 设计稿类覆盖率 **100%**、自造类 **0** |
+| 产物 | `web/dist/overlay/overlay.html` **133,163 B**（独立单文件构建） |
+| 结构树 | `web.overlay` 域 6 节点（页面装配 / 组件容器 + 10 组件 / 桥 / 入口 / 文案 / 样式）+ `web.domain.overlay` + `web.viewmodels.use-overlay` |
+
 
 **主控补齐的共享设施**：`dialog.d.ts`（进度提示 / holdSeconds / 确认与错误框）；`lib/bridge.js` 补 `callQuiet`（轮询失败不再弹窗）；`.btn-danger` 描边随危险色；`tokens.css` 补 `--danger-contrast`；演示夹具补启动页三态场景；`ui_shots` 支持 `--tabs` 并修掉「只有 hash 不同 ⇒ 浏览器不重载」的截图 bug。
 
