@@ -163,3 +163,62 @@
 | 分类栏不做成抽屉 | ✓ |
 
 **无偏差。**
+
+---
+
+## 五、落地对照（父代理 fe2-store 补写，2026-12-12 收尾）
+
+> 本节回答一句话：**设计稿里的每一个形态，落地页到底照了没有？**
+> 逐项过完：**13 处按稿落地（其中 9 处是本轮收尾从稿改进去的）**、**9 处保留差异并写明理由**、
+> 以及**对 preview.html 本身的 4 处修补**（见 §5.4）。
+
+### 5.1 按稿落地（已改进真实工程）
+
+| # | 形态 | 落地位置 | 说明 |
+|---|---|---|---|
+| 1 | 错误卡：危险描边 + 6% 危险底 + 标题 + 后端原话 + 排查提示 + 重试 | `pages/StorePage.vue` `.store-error-card` | 原来只有一行红字，跟空态分不出来 |
+| 2 | 状态行是卡片的“页脚条”（上分隔线 + 内边距） | 同上 `.store-status` | 与工具栏之间只留一条线 |
+| 3 | 哨兵行（加载更多 / 到底了）上分隔线 + 居中 | 同上 `.store-sentinel` | |
+| 4 | tile 动作行上分隔线（“底部按钮条”） | `components/store/StoreTile.vue` `.store-tile-actions` | |
+| 5 | 分类条目选中态：左侧 2px 实心指示条（浅色 amber 下淡底看不见） | `components/store/StoreRail.vue` `.store-rail-item.active` | 左边界永远预留 2px，选中只变色不跳版 |
+| 6 | 封面 / 详情预览图 `inset 0 0 0 1px var(--border)` 内描边 | StoreTile / StoreDetailView | 白底截图在浅色卡片上不再“糊成一片” |
+| 7 | R18 = 显示档：右上角**实心**红标（danger 语义，不跟强调色） | StoreTile `.store-r18-tag` | |
+| 8 | 「暂无文件」危险徽章（`has_files === false` 时下载键是禁用的） | StoreTile + `i18n/en/zz-store.js` | 稿里有；禁用不给理由 = 点了没反应 |
+| 9 | 更新记录两栏：左 90px 版本 + 日期，右变更正文 | StoreDetailView `.store-update-item` | 比“徽章 + 日期 + 正文”三行更密 |
+| 10 | 顶部刷新**失败**用危险色（排队 / 新增用强调色） | `viewmodels/useStore.ts` `headTone` | 稿 §8 的四种子态都在，颜色按语义分档 |
+| 11 | 状态行“段 + 分隔符”结构（首段不挂「·」） | `statusParts` | 稿里每段手排 sep，落地由视图模型给数组，避免行首孤点 |
+| 12 | R18 两档画面（模糊：遮罩 + 一句说明；显示：标签） | StoreTile | 遮罩做法见 §5.2-③ |
+| 13 | 空态四型 + 首屏加载 + 详情三态 + 灯箱两态 | StorePage / StoreDetailView / StoreLightbox | 与稿 §2–§13 一一对应 |
+
+### 5.2 保留差异 + 理由（**没有照稿改**的部分）
+
+| # | 稿里 | 落地 | 为什么 |
+|---|---|---|---|
+| ① | `.store-layout` 统一面板（分类栏与网格同框） | 分类栏独立卡片 + 网格直接铺在页面底 | 契约要求 `#store-browse-box` 里**最后两个 button 必须是「索引更新 / 一键更新」**（用例按位置取）；分类栏并进那张卡会把它们顶走。另外 tile 自身就是 `.card`，再套一层 = 卡中卡双边框 |
+| ② | 分类条目 12px / 36px | 13px / 32px | 中文角色名 12px 偏小；32px 是“一屏看全”的密度取舍。选中态已采纳稿的左指示条 |
+| ③ | R18 模糊用 `backdrop-filter` + 40% surface 覆盖 | 真模糊 img + `--overlay-mask` + 一枚“面色/字色成对”的小牌 | 灰遮罩上直接写 `var(--text)`：浅色底是深字压深底，实测看不见（截图存证） |
+| ④ | tile 标题 14px | 13px | 与基准页 `ModCard .mod-name` 同阶，跨页对齐 |
+| ⑤ | tile 里「下载」按钮拉满整行 | 自适应宽，「详情」紧随其后 | 小卡里主按钮拉满太重，还会把「详情」甩到最右 |
+| ⑥ | 详情信息区 2 列（100px + 1fr） | `repeat(auto-fit, minmax(200px,1fr))`（1180 宽下 5 列） | 8 个字段一屏看完，少滚一屏；工具页优先密度 |
+| ⑦ | R18 三档是连体分段 `.seg-group` | 3 个独立小按钮（容器 `.flex.gap-1`） | 契约按 `.flex.gap-1 > button` 定位选中态；gap-1 下连体分段的圆角拼接不成立 |
+| ⑧ | 灯箱大图 90vw × 85vh | 94vw × 88vh | 差 4%，沿用旧值避免无效回归 |
+| ⑨ | 新增令牌 `--danger-contrast` | 暂用 `var(--surface)` 顶替 | 加令牌要改共享 `styles/tokens.css`（本 lane 不许碰）→ 已写进“需要主控处理”；两种底色实测可读 |
+
+### 5.3 十套配色可读性（实拍复核，不是推断）
+
+落地页在 dark/blue、light/blue、light/amber、dark/amber、light/cyan、dark/cyan、light/violet、dark/violet、
+light/emerald、dark/emerald **十套全部截图过一遍**，结论：
+
+- **选中态**：十套都靠“淡底 + 强调色文字 + 2px 左指示条”三重冗余，没有一套会看不出来（amber × light 最险，靠指示条救回）。
+- **焦点环**：`box-shadow: 0 0 0 3px var(--accent-ring)` 十套可见；violet × dark 用的是 40% 的令牌值。
+- **语义色**：R18 红标走 `--danger`（独立于强调色），5 种强调色下都压得住封面；emerald × light 下「已安装」与强调色同色系，靠徽章描边与文案区分，不靠色差。
+- **危险/失败**：错误卡与“顶部刷新失败”在十套里都是 danger 色，不会被强调色吃掉。
+
+### 5.4 对 preview.html 本身的 4 处修补（父代理代补，不改稿的设计意图）
+
+| # | 问题 | 修补 |
+|---|---|---|
+| 1 | 用 link 引两个同目录 CSS，不满足“单文件、离线可跑” | 把 tokens.css / components.css 内联进 style（内容一字未改；两个文件仍在，便于比对） |
+| 2 | **§1 默认态的网格塌成单列**（`.content-preview` 没吃到 flex 份额 ⇒ 网格被压到 402px，一屏一根柱子） | `.content-preview` 补 `flex: 1 1 0; min-width: 0` ⇒ 3 列（956px） |
+| 3 | 两栏固定高度 520px，3 列下只能看到一行半 | 抬到 620px（仍固定高度，不占满屏） |
+| 4 | 状态行里留着占位符“x 分钟前更新” | 换成“25 分钟前更新” |

@@ -83,9 +83,10 @@ const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-im
 
       <Card v-if="(detail.updates || []).length" :title="t('更新记录')">
         <div class="store-updates">
-          <div v-for="row in detail.updates" :key="row.id">
-            <div class="store-update-head">
-              <Badge tone="muted">{{ row.version || t("更新") }}</Badge>
+          <!-- 两栏：左边版本 + 日期（定宽，扫得快），右边变更正文 -->
+          <div v-for="row in detail.updates" :key="row.id" class="store-update-item">
+            <div class="store-update-meta">
+              <span class="store-update-ver">{{ row.version || t("更新") }}</span>
               <span class="store-update-day">{{ formatDay(row.added) }}</span>
             </div>
             <div v-if="row.text" class="store-update-text">{{ row.text }}</div>
@@ -221,13 +222,28 @@ const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-im
 .store-updates {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-2);
 }
-.store-update-head {
+.store-update-item {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
+  gap: var(--sp-3);
+  align-items: flex-start;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+.store-update-item:last-child {
+  border-bottom: none;
+}
+.store-update-meta {
+  flex: none;
+  width: 90px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.store-update-ver {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--accent);
 }
 .store-update-day {
   font-size: var(--fs-xs);
@@ -235,9 +251,10 @@ const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-im
   font-variant-numeric: tabular-nums;
 }
 .store-update-text {
-  margin-top: var(--sp-1);
+  flex: 1;
+  min-width: 0;
   font-size: var(--fs-sm);
-  color: var(--text-muted);
+  color: var(--text);
   white-space: pre-wrap;
   line-height: 1.65;
 }

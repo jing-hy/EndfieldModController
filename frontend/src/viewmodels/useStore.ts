@@ -147,7 +147,9 @@ export function useStore() {
 
   // ── 扫描 / 一键更新 ─────────────────────────────────────────────────────
   const scan = ref<StoreScanState>({ running: false, kind: "", message: "", result: {}, saved: {} });
+  /** 顶部刷新的那一句话 + 它该用什么颜色（失败必须显眼，别和"新增 3 个"同色）。 */
   const headNote = ref("");
+  const headTone = ref<"accent" | "danger">("accent");
 
   // ── 图片通道 ────────────────────────────────────────────────────────────
   const thumbBase = ref("");
@@ -745,16 +747,19 @@ export function useStore() {
             return;
           }
           headNote.value = t("索引正在全量刷新，本次先不做顶部检查（稍后会自动再试）");
+          headTone.value = "accent";
           return;
         }
         headRetries = 0;
         // 失败**必须让用户看到**：以前把失败全吞了，界面上没有任何痕迹（就像"根本没刷新"）
+        headTone.value = "danger";
         headNote.value = result.unreachable
           ? t("顶部刷新失败：连不上香蕉网（开加速器后可点「刷新索引」重试）")
           : result.message || t("顶部刷新失败，下次自动再试");
         return;
       }
       headRetries = 0;
+      headTone.value = "accent";
       if (result.counts) counts.value = result.counts;
       if (result.index) indexMeta.value = result.index;
       const added = Number(result.added || 0);
@@ -832,7 +837,7 @@ export function useStore() {
     if (updateCount.value) push(t("有") + " " + updateCount.value + " " + t("个可更新"));
     if (missingCount.value) push(missingCount.value + " " + t("个远端已找不到"));
     if (indexed.value) push(t("已用本地索引"));
-    push(headNote.value, "accent");
+    push(headNote.value, headTone.value);
     const meta = indexMeta.value;
     if (meta && meta.items) {
       push(t("索引") + " " + meta.items + " " + t("个"));

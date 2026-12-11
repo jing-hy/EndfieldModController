@@ -15,6 +15,7 @@ export default {
     "Check in a browser that gamebanana.com opens; if a direct connection fails, turn on your accelerator/VPN, then press the button below.",
   "清空搜索": "Clear search",
   "列表没读到": "Couldn't read the list",
+  "暂无文件": "No files",
   "按上面的提示重试一次；要是浏览器也打不开，就开一下加速器/VPN。":
     "Retry as the hint above says; if a browser can't open the site either, turn on your accelerator/VPN.",
 };

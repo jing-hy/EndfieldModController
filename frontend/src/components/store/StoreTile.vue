@@ -53,6 +53,8 @@ const character = computed(() => characterLabelOf(props.item));
         <Badge v-if="item.installed && item.update_available" tone="warn">{{ t("有更新") }}</Badge>
         <Badge v-else-if="item.installed" tone="success">{{ t("已安装") }}</Badge>
         <Badge v-if="item.version" tone="muted">v{{ item.version }}</Badge>
+        <!-- 远端没有可下载文件时下载键是禁用的 —— 不说一句为什么，用户只会以为坏了 -->
+        <Badge v-if="item.has_files === false" tone="danger">{{ t("暂无文件") }}</Badge>
       </div>
       <div class="store-tile-stats">
         <span class="store-stat" :title="t('点赞') + ' ' + likes"><Heart :size="12" />{{ likes }}</span>
