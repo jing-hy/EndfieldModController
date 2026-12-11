@@ -150,7 +150,7 @@
 | ⑤ 边界有测试 | vitest **188 → 285**（新增 97 条：启动 27 / 商城 23 / 设置 9 / 依赖+辅助 9 / 下载 29）；`architecture` 228 绿；既有契约（商城 7 个用例、设置浮窗 27 条、引导落点、下载页状态）**未改断言**仍全绿 |
 | 结构树 | `validate` **0 error**；前端新增 66 个节点（领域 6 / 视图模型 8 / 页面装配 6 / 组件容器 9 / 组件 35），页面与视图模型补了依赖边；旧的「一页一叶子」4 个节点晋升为容器 |
 | 视觉 | 6 页 × 深/浅两套底色出图（`_tmp/shots/landed`）；10 套配色由各 lane 自查 + 主控复核。设计稿在 `frontend/design-ref/pages/<页>/`（4 页设计方交、依赖页由落地方代补），不参与构建 |
-| 构建 | `web/dist/index.html` 568 KB、`overlay.html` 118 KB 已刷新 |
+| 构建 | `web/dist/index.html` 569 KB、`overlay.html` 118 KB 已刷新；`build_release.py --no-push` 通过，版本推进到 **2.0.0-beta.20**，两版离线包已出（组件版本表 XXMI-Libs 表 v1.4.5 / 上游 v1.4.6 过期，本轮按离线构建参数跳过，发版前需更新表 + 重打离线包） |
 
 **主控补齐的共享设施**：`dialog.d.ts`（进度提示 / holdSeconds / 确认与错误框）；`lib/bridge.js` 补 `callQuiet`（轮询失败不再弹窗）；`.btn-danger` 描边随危险色；`tokens.css` 补 `--danger-contrast`；演示夹具补启动页三态场景；`ui_shots` 支持 `--tabs` 并修掉「只有 hash 不同 ⇒ 浏览器不重载」的截图 bug。
 
