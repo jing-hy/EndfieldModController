@@ -1,101 +1,225 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-/* ── 令牌层（tokens）：颜色 / 字体 / 阴影 / 主题切换只在这里 ─────────────────
+/* ── 令牌层（tokens）：颜色 / 字体 / 尺寸 / 层级 / 主题切换只在这里 ──────────
  *
- * 2026-12-11 拆成三层（原来是同一个文件，视觉与结构混在一起）：
+ * 视觉语言：冷锻终末地（方案 A，2026-12-11 定稿）——
+ *   冷灰金属底、深色底带 3% 扫描线纹理、浅色底保持干净平整的面。
+ *
+ * 三层结构（顺序即级联顺序，别调换）：
  *   tokens.css      这一层：令牌变量 + 8 套配色（2 底色 × 5 强调色）
- *   base.css        全局元素：body / 根节点 / 自定义背景图 / 焦点环
- *   components.css  组件类：按钮 / 卡片 / 开关行 / 徽章 / 输入 / 空态 / 日志框
+ *   base.css        全局元素：body / 根节点 / 自定义背景图 / 扫描线 / 焦点环
+ *   components.css  组件类：按钮 / 卡片 / 开关 / 徽章 / 输入 / 菜单 / 对话框 …
  *
- * ⚠️ 顶部三条 @tailwind 指令**必须留在这里**：Tailwind 全靠它们生成工具类
- *    （实测：漏掉后产物 CSS 从 20 KB 掉到 3.8 KB、工具类全没了 ⇒ 界面没有样式）。
+ * ⚠️ 顶部三条 @tailwind 指令**必须留在这里**：Tailwind 全靠它们生成工具类。
  */
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
-}
-
-/* ── 配色（2026-11-28 用户要求：底色与强调色分开选）──────────────────────────
- * 底色只有 light / dark（中性 zinc 灰阶）；强调色单独切：blue（默认）/ amber /
- * cyan / violet / emerald。强调色只影响按钮、选中行、开关与链接 —— 不再整页染色。
- * 两套白名单必须与 config.py 的 THEME_BASES / THEME_ACCENTS、store.js 保持一致。
+/* ── Scheme A：冷锻终末地 · 令牌层 ──────────────────────────────────────────
+ * 规则：所有颜色值只在此文件出现；组件层只引用变量。
+ * 遮罩用 --overlay-mask，不写裸 rgba()。
+ * 阴影用 color-mix 承载透明度，不写裸 rgba()。
  */
 
-/* 亮色底（默认强调色：蓝） */
+/* ── 字体栈 ───────────────────────────────────────────────────────────────── */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI",
+    "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* ── 字号阶梯（6 档）────────────────────────────────────────────────────── */
+  --fs-xs:   11px;
+  --fs-sm:   12px;
+  --fs-base: 13px;
+  --fs-md:   14px;
+  --fs-lg:   15px;
+  --fs-xl:   20px;
+
+  /* ── 间距阶梯（6 档）────────────────────────────────────────────────────── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 28px;
+
+  /* ── 圆角（3 档）────────────────────────────────────────────────────────── */
+  --r-sm:  4px;   /* 徽章、kbd、迷你按钮 */
+  --r-md:  6px;   /* 按钮、输入框、导航项、开关行 */
+  --r-lg: 10px;   /* 卡片、浮层、对话框、就地菜单 */
+
+  /* ── 层级 ────────────────────────────────────────────────────────────────── */
+  --z-sticky:  100;
+  --z-overlay: 200;
+  --z-menu:    300;
+  --z-dialog:  400;
+  --z-toast:   500;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 浅色底（light）— 默认强调色：blue
+ * ══════════════════════════════════════════════════════════════════════════════ */
 :root,
 [data-theme="light"] {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --surface-2: #f4f4f5;
-  --border: #e4e4e7;
-  --border-strong: #d4d4d8;
-  --text: #18181b;
-  --text-muted: #71717a;
-  --accent: #3f6fae;
-  --accent-hover: #345f98;
-  --accent-soft: #edf3f9;
+  /* 底色与面色 */
+  --bg:            #f0f1f3;
+  --surface:       #f8f9fa;
+  --surface-2:     #eceef1;
+  --border:        #d2d5da;
+  --border-strong: #b0b4bc;
+
+  /* 文字 */
+  --text:          #1a1c20;
+  --text-muted:    #6b7280;
+
+  /* 强调色（蓝，默认） */
+  --accent:          #2d6be4;
+  --accent-hover:    #1f57c8;
+  --accent-soft:     #e8effe;
   --accent-contrast: #ffffff;
-  --danger: #dc2626;
-  --success: #059669;
-  --warn: #d97706;
-  --sh-sm: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
-  --sh-md: 0 4px 8px -2px rgba(16, 24, 40, .1), 0 2px 4px -2px rgba(16, 24, 40, .06);
-  --sh-lg: 0 12px 24px -6px rgba(16, 24, 40, .12), 0 4px 8px -4px rgba(16, 24, 40, .08);
+  --accent-ring:     color-mix(in srgb, var(--accent) 28%, transparent);
+
+  /* 语义色 */
+  --danger:  #c8282a;
+  --success: #0a7a46;
+  --warn:    #b86500;
+
+  /* 遮罩（不写裸 rgba：用 color-mix 从纯黑混入）*/
+  --overlay-mask: color-mix(in srgb, #000000 54%, transparent);
+
+  /* 阴影（color-mix 承载透明度）*/
+  --sh-sm: 0 1px 3px color-mix(in srgb, #000000 10%, transparent);
+  --sh-md: 0 4px 12px color-mix(in srgb, #000000 10%, transparent);
+  --sh-lg: 0 12px 32px color-mix(in srgb, #000000 12%, transparent);
+
+  /* 日志框专用 */
+  --log-bg:   #f0f2f5;
+  --log-text: #2a3340;
+
+  /* 扫描线：浅色底不用纹理，保持面干净 */
+  --scanline-color: transparent;
 }
 
-/* 深色底（默认强调色：亮蓝） */
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 深色底（dark）— 默认强调色：blue
+ * ══════════════════════════════════════════════════════════════════════════════ */
 [data-theme="dark"] {
-  --bg: #09090b;
-  --surface: #18181b;
-  --surface-2: #27272a;
-  --border: #27272a;
-  --border-strong: #3f3f46;
-  --text: #fafafa;
-  --text-muted: #a1a1aa;
-  --accent: #5b9dff;
-  --accent-hover: #7db0ff;
-  --accent-soft: #1b2b45;
-  --accent-contrast: #08121f;
-  --danger: #f87171;
-  --success: #4ade80;
-  --warn: #fbbf24;
-  --sh-sm: 0 1px 2px rgba(0, 0, 0, .4);
-  --sh-md: 0 4px 10px rgba(0, 0, 0, .45);
-  --sh-lg: 0 12px 28px rgba(0, 0, 0, .55);
+  /* 底色与面色 */
+  --bg:            #0c0d0f;
+  --surface:       #141618;
+  --surface-2:     #1e2024;
+  --border:        #2a2d33;
+  --border-strong: #3c4049;
+
+  /* 文字 */
+  --text:          #dde1e8;
+  --text-muted:    #7a8294;
+
+  /* 强调色（蓝，默认） */
+  --accent:          #4d8eff;
+  --accent-hover:    #6ba3ff;
+  --accent-soft:     #0d1e3d;
+  --accent-contrast: #040e22;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+
+  /* 语义色 */
+  --danger:  #f26d6f;
+  --success: #2ec87a;
+  --warn:    #f5a623;
+
+  /* 遮罩 */
+  --overlay-mask: color-mix(in srgb, #000000 72%, transparent);
+
+  /* 阴影 */
+  --sh-sm: 0 1px 3px color-mix(in srgb, #000000 55%, transparent);
+  --sh-md: 0 4px 12px color-mix(in srgb, #000000 55%, transparent);
+  --sh-lg: 0 12px 32px color-mix(in srgb, #000000 68%, transparent);
+
+  /* 日志框 */
+  --log-bg:   #070a0e;
+  --log-text: #b8c8de;
+
+  /* 扫描线（暗色层，更明显）*/
+  --scanline-color: color-mix(in srgb, #ffffff 3%, transparent);
 }
 
-/* 强调色（明暗通用）：只覆盖主色 / 悬停 / 对比色；soft 淡底按明暗在下面分开定 */
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — amber
+ * ══════════════════════════════════════════════════════════════════════════════ */
 [data-theme-accent="amber"] {
-  --accent: #d9a441;
-  --accent-hover: #e8b95c;
-  --accent-contrast: #1a1206;
+  --accent:          #c47f00;
+  --accent-hover:    #a86c00;
+  --accent-contrast: #ffffff;
 }
-[data-theme-accent="cyan"] {
-  --accent: #38b6d8;
-  --accent-hover: #55cbe8;
-  --accent-contrast: #04161f;
+[data-theme="light"][data-theme-accent="amber"] {
+  --accent-soft: #fef4dc;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
 }
-[data-theme-accent="violet"] {
-  --accent: #8b7bef;
-  --accent-hover: #a294f5;
-  --accent-contrast: #0d0819;
-}
-[data-theme-accent="emerald"] {
-  --accent: #35b97e;
-  --accent-hover: #4fd095;
-  --accent-contrast: #04140c;
+[data-theme="dark"][data-theme-accent="amber"] {
+  --accent:          #f0a832;
+  --accent-hover:    #f8c060;
+  --accent-soft:     #2e1f04;
+  --accent-contrast: #160d00;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
 }
 
-/* 强调色的淡底（soft）：浅色底要浅、深色底要深 */
-[data-theme="light"][data-theme-accent="amber"] { --accent-soft: #fdf4e3; }
-[data-theme="light"][data-theme-accent="cyan"] { --accent-soft: #e6f6fb; }
-[data-theme="light"][data-theme-accent="violet"] { --accent-soft: #f1eefc; }
-[data-theme="light"][data-theme-accent="emerald"] { --accent-soft: #e7f6ef; }
-[data-theme="dark"][data-theme-accent="amber"] { --accent-soft: #33270f; }
-[data-theme="dark"][data-theme-accent="cyan"] { --accent-soft: #10303b; }
-[data-theme="dark"][data-theme-accent="violet"] { --accent-soft: #251d3d; }
-[data-theme="dark"][data-theme-accent="emerald"] { --accent-soft: #102a20; }
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — cyan
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="cyan"] {
+  --accent:          #0891b2;
+  --accent-hover:    #067490;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="cyan"] {
+  --accent-soft: #e0f7fb;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="cyan"] {
+  --accent:          #22d3ee;
+  --accent-hover:    #56e0f5;
+  --accent-soft:     #042832;
+  --accent-contrast: #01131a;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — violet
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="violet"] {
+  --accent:          #6d3dcc;
+  --accent-hover:    #5a2fb0;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="violet"] {
+  --accent-soft: #ece8f8;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="violet"] {
+  --accent:          #9d7bf0;
+  --accent-hover:    #b49af5;
+  --accent-soft:     #1c1136;
+  --accent-contrast: #08041c;
+  /* violet 深色加强焦点环对比度：40% */
+  --accent-ring:     color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — emerald
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="emerald"] {
+  --accent:          #0a8a56;
+  --accent-hover:    #077244;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="emerald"] {
+  --accent-soft: #e0f7ee;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="emerald"] {
+  --accent:          #2ecc88;
+  --accent-hover:    #50dfa2;
+  --accent-soft:     #031f10;
+  --accent-contrast: #010f07;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}

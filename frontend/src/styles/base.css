@@ -37,3 +37,22 @@ body {
   font-size: 13px;
   -webkit-font-smoothing: antialiased;
 }
+
+
+/* 扫描线纹理（深色底才有；浅色底 --scanline-color 是 transparent ⇒ 这一层等于不存在）。
+ * 用 body::after 而不是每个页面挂 div：少一处 DOM，也不会被页面重写漏掉。
+ * z-index 低于 --z-menu：就地菜单与对话框必须压在它上面。 */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-sticky);
+  background-image: repeating-linear-gradient(
+    0deg,
+    var(--scanline-color) 0,
+    var(--scanline-color) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}

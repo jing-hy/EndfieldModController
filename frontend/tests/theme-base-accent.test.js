@@ -142,9 +142,19 @@ describe("tokens.css 真的给每套主题定了变量（靠 CSS 层叠验证，
       expect(softAt("dark", accent)).toMatch(/^#[0-9a-f]{6}$/i);
       expect(softAt("light", accent)).not.toBe(softAt("dark", accent));
     }
-    // 除了 blue（它就是底色自带的默认值），强调色不随底色变
-    for (const accent of THEME_ACCENTS.filter((a) => a !== "blue")) {
-      expect(accentAt("light", accent)).toBe(accentAt("dark", accent));
+    // 2026-12-11 视觉换版：5 套强调色都在深色底上**提亮**（旧实现只有 blue 分了明暗，
+    // 其余在深色底偏暗、按钮与开关读不清）。契约改成"深色底更亮"，不钉具体色值：
+    // 钉色值会让换视觉时必须改测试，而"深色要更亮"才是真正要守的东西。
+    const luminance = (hex) => {
+      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const accent of THEME_ACCENTS) {
+      const light = accentAt("light", accent);
+      const dark = accentAt("dark", accent);
+      expect(light).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(dark).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(luminance(dark)).toBeGreaterThan(luminance(light));
     }
   });
 });

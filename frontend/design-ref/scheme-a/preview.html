@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-theme-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scheme A 预览 — 冷锻终末地</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   tokens (inline)
+   ═══════════════════════════════════════════════════ */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+  --r-sm:4px; --r-md:6px; --r-lg:10px;
+  --z-sticky:100; --z-overlay:200; --z-menu:300; --z-dialog:400; --z-toast:500;
+}
+
+:root,[data-theme="light"] {
+  --bg:#f0f1f3; --surface:#f8f9fa; --surface-2:#eceef1;
+  --border:#d2d5da; --border-strong:#b0b4bc;
+  --text:#1a1c20; --text-muted:#6b7280;
+  --accent:#2d6be4; --accent-hover:#1f57c8; --accent-soft:#e8effe;
+  --accent-contrast:#ffffff; --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a; --success:#0a7a46; --warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 10%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5; --log-text:#2a3340;
+  --scanline-color:transparent; /* 浅色底不用扫描线，保持干净平整 */
+}
+[data-theme="dark"] {
+  --bg:#0c0d0f; --surface:#141618; --surface-2:#1e2024;
+  --border:#2a2d33; --border-strong:#3c4049;
+  --text:#dde1e8; --text-muted:#7a8294;
+  --accent:#4d8eff; --accent-hover:#6ba3ff; --accent-soft:#0d1e3d;
+  --accent-contrast:#040e22; --accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f; --success:#2ec87a; --warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e; --log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+}
+
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+
+/* ═══════════════════════════════════════════════════
+   base reset
+   ═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--font-sans);
+  font-size:var(--fs-base);
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font-family:inherit;font-size:inherit;}
+a{color:inherit;text-decoration:none;}
+img{display:block;}
+
+/* ═══════════════════════════════════════════════════
+   扫描线
+   ═══════════════════════════════════════════════════ */
+body::after{
+  content:"";
+  pointer-events:none;
+  position:fixed;inset:0;
+  z-index:var(--z-sticky);
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent,transparent 2px,
+    var(--scanline-color) 2px,var(--scanline-color) 3px
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   components (inline)
+   ═══════════════════════════════════════════════════ */
+
+/* ── 页面骨架 ─────────────────────────────────────── */
+.page-title{font-size:var(--fs-xl);line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--text);}
+.page-inner{width:min(1180px,calc(100% - 48px));}
+
+/* ── 侧栏 ─────────────────────────────────────────── */
+.sidebar{
+  width:208px;flex:none;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-title{
+  padding:0 var(--sp-3);height:48px;
+  display:flex;align-items:center;
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-muted);border-bottom:1px solid var(--border);
+}
+.nav-list{flex:1;padding:var(--sp-2) 0;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  height:36px;padding:0 var(--sp-3);
+  margin:1px var(--sp-2);border-radius:var(--r-md);
+  font-size:var(--fs-base);color:var(--text-muted);
+  background:transparent;border:none;cursor:pointer;
+  text-align:left;position:relative;
+  transition:background .12s,color .12s;
+  user-select:none;width:calc(100% - var(--sp-4));
+}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.nav-badge{
+  min-width:18px;height:16px;padding:0 4px;
+  border-radius:999px;background:var(--accent);color:var(--accent-contrast);
+  font-size:10px;font-weight:700;line-height:16px;text-align:center;
+  margin-left:auto;
+}
+.sidebar-footer{
+  margin-top:auto;padding:var(--sp-2) 0;
+  border-top:1px solid var(--border);
+}
+
+/* ── 顶栏 ─────────────────────────────────────────── */
+.topbar{
+  height:56px;display:flex;align-items:center;
+  padding:0 var(--sp-6);border-bottom:1px solid var(--border);
+  background:var(--surface);flex:none;
+}
+
+/* ── 按钮 ─────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:var(--sp-1);
+  border-radius:var(--r-md);padding:6px 12px;
+  font-size:var(--fs-base);font-family:var(--font-sans);line-height:20px;
+  font-weight:500;border:1px solid transparent;cursor:pointer;
+  user-select:none;
+  transition:background .12s,border-color .12s,color .12s,box-shadow .12s;
+  white-space:nowrap;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text);}
+.btn-secondary:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted);padding:4px 8px;}
+.btn-ghost:hover:not(:disabled){background:var(--surface-2);color:var(--text);}
+.btn-sm{padding:4px 10px;font-size:var(--fs-sm);line-height:18px;}
+.btn-mini{padding:2px 7px;font-size:var(--fs-sm);line-height:16px;border-radius:var(--r-sm);}
+
+/* ── 卡片 ─────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px var(--sp-4);border-bottom:1px solid var(--border);
+  font-size:var(--fs-lg);font-weight:650;color:var(--text);min-height:44px;
+}
+.card-body{padding:var(--sp-4);}
+.card-badge{
+  font-size:var(--fs-xs);font-weight:500;
+  background:var(--surface-2);color:var(--text-muted);
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:2px 7px;line-height:16px;letter-spacing:.03em;
+}
+
+/* ── 开关行 ───────────────────────────────────────── */
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:var(--sp-4);padding:10px var(--sp-2);min-height:40px;
+  border-radius:var(--r-md);cursor:pointer;
+  transition:background .12s;
+}
+.switch-row:hover{background:var(--surface-2);}
+.switch-row.has-sub{align-items:flex-start;min-height:60px;padding:12px var(--sp-2);}
+.switch-row-left{flex:1;min-width:0;}
+.switch-row-label{font-size:var(--fs-md);font-weight:500;color:var(--text);line-height:20px;}
+.switch-row.has-sub .switch-row-label{font-weight:600;}
+.switch-row-sub{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.55;margin-top:3px;}
+.switch-state{font-size:var(--fs-sm);color:var(--text-muted);white-space:nowrap;}
+.switch-row-right{display:flex;align-items:center;gap:var(--sp-2);flex:none;padding-top:1px;}
+
+/* ── 开关 ─────────────────────────────────────────── */
+.toggle{
+  position:relative;display:inline-block;
+  width:40px;height:22px;flex:none;cursor:pointer;
+}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{
+  position:absolute;inset:0;border-radius:999px;
+  background:var(--border-strong);
+  transition:background .18s ease;
+}
+.toggle input:checked+.toggle-track{background:var(--accent);}
+.toggle-knob{
+  position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:999px;
+  background:var(--surface);box-shadow:var(--sh-sm);
+  transition:left .18s ease;pointer-events:none;
+}
+.toggle input:checked~.toggle-knob{left:21px;}
+.toggle:focus-within .toggle-track{box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ── 输入框 ───────────────────────────────────────── */
+.field{
+  width:100%;box-sizing:border-box;height:32px;
+  padding:5px 10px;border-radius:var(--r-md);
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);
+  outline:none;transition:border-color .12s,box-shadow .12s;
+}
+.field::placeholder{color:var(--text-muted);}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ── 徽章 ─────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;white-space:nowrap;}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);}
+.badge-success{background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);}
+.badge-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge-danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);}
+.badge-muted{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
+.badge-cond{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);cursor:pointer;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);}
+.badge-cond:hover{background:color-mix(in srgb,var(--warn) 30%,transparent);}
+
+/* ── 空态 ─────────────────────────────────────────── */
+.empty-state{display:grid;place-items:center;text-align:center;gap:var(--sp-2);padding:36px 20px;color:var(--text-muted);}
+.empty-title{font-size:var(--fs-md);font-weight:600;color:var(--text);margin-bottom:2px;}
+.empty-desc{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.6;}
+
+/* ── 就地菜单 ─────────────────────────────────────── */
+.menu-popup{
+  position:absolute;min-width:164px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);box-shadow:var(--sh-lg);
+  padding:4px 0;z-index:var(--z-menu);overflow:hidden;
+}
+.menu-item{
+  display:flex;align-items:center;gap:var(--sp-2);
+  height:34px;padding:0 14px;font-size:var(--fs-base);color:var(--text);
+  background:transparent;border:none;cursor:pointer;
+  width:100%;text-align:left;transition:background .1s;white-space:nowrap;
+}
+.menu-item:hover{background:var(--surface-2);}
+.menu-item.danger{color:var(--danger);}
+.menu-item.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent);}
+.menu-sep{height:1px;background:var(--border);margin:4px 0;}
+
+/* ── 视图切换滑块 ─────────────────────────────────── */
+.view-toggle{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface-2);}
+.view-toggle-btn{display:flex;align-items:center;justify-content:center;width:32px;height:28px;background:transparent;border:none;cursor:pointer;color:var(--text-muted);transition:background .12s,color .12s;}
+.view-toggle-btn.active{background:var(--accent-soft);color:var(--accent);}
+.view-toggle-btn:hover:not(.active){background:color-mix(in srgb,var(--surface-2) 60%,transparent);color:var(--text);}
+
+/* ── 组框 ─────────────────────────────────────────── */
+.group-box{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:10px;}
+.group-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:var(--fs-sm);font-weight:600;color:var(--text);}
+.group-meta{font-size:var(--fs-xs);color:var(--text-muted);font-weight:400;}
+.group-body{padding:10px 10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;}
+
+/* ── Mod 卡片 ─────────────────────────────────────── */
+.mod-card{
+  display:flex;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--r-lg);
+  overflow:hidden;cursor:pointer;
+  transition:border-color .12s,box-shadow .12s;
+  position:relative;
+}
+.mod-card:hover{border-color:var(--border-strong);box-shadow:var(--sh-md);}
+.mod-card.selected{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1.5px var(--accent);}
+
+.mod-cover{
+  width:120px;height:140px;flex:none;
+  background:var(--surface-2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:4px;color:var(--text-muted);font-size:var(--fs-xs);
+  position:relative;overflow:hidden;
+  --cover-g1:#1a1f2e; --cover-g2:#2d3561;
+}
+[data-theme="light"] .mod-cover{
+  --cover-g1:#d8dce8; --cover-g2:#bec5d6;
+  box-shadow:inset 0 0 0 1px var(--border);
+}
+.mod-cover-img{
+  position:absolute;inset:0;
+  object-fit:cover;width:100%;height:100%;
+}
+.mod-info{
+  flex:1;min-width:0;padding:10px 10px 8px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.mod-name{
+  font-size:var(--fs-base);font-weight:600;color:var(--text);line-height:1.4;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+}
+.mod-status-row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.mod-dup{display:inline-flex;align-items:center;gap:3px;font-size:var(--fs-xs);font-weight:600;color:var(--warn);}
+.mod-footer{
+  margin-top:auto;display:flex;align-items:center;
+  justify-content:space-between;padding-top:4px;
+}
+
+/* ── 角色墙 ───────────────────────────────────────── */
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px;padding:4px;}
+.char-cell{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 6px;border-radius:var(--r-lg);cursor:pointer;transition:background .12s;}
+.char-cell:hover{background:var(--surface-2);}
+.char-avatar{width:56px;height:56px;border-radius:999px;background:var(--surface-2);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--accent);}
+.char-name{font-size:var(--fs-sm);font-weight:600;color:var(--text);text-align:center;}
+.char-count{font-size:var(--fs-xs);color:var(--text-muted);}
+
+/* ── 加载态 ───────────────────────────────────────── */
+.loading-state{display:grid;place-items:center;text-align:center;gap:var(--sp-2);padding:48px 20px;}
+.loading-spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── 顶部预览控制栏 ───────────────────────────────── */
+#preview-bar{
+  position:fixed;top:0;left:0;right:0;
+  background:color-mix(in srgb,var(--surface) 95%,transparent);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(8px);
+  z-index:calc(var(--z-toast) + 10);
+  padding:6px 16px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  font-size:11px;color:var(--text-muted);
+}
+#preview-bar .pb-label{font-weight:600;color:var(--text);font-size:11px;letter-spacing:.06em;text-transform:uppercase;}
+#preview-bar .pb-sep{width:1px;height:16px;background:var(--border);margin:0 2px;}
+#preview-bar button{
+  padding:3px 9px;border-radius:var(--r-sm);border:1px solid var(--border);
+  background:var(--surface-2);color:var(--text-muted);cursor:pointer;font-size:11px;
+  transition:background .1s,border-color .1s,color .1s;
+}
+#preview-bar button:hover{background:var(--surface);color:var(--text);}
+#preview-bar button.pb-active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
+#app{padding-top:40px;height:100%;display:flex;overflow:hidden;}
+
+/* ── 布局 ─────────────────────────────────────────── */
+.app-shell{display:flex;height:100%;width:100%;overflow:hidden;}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
+.content-scroll{flex:1;overflow-y:auto;padding:var(--sp-5) var(--sp-6);}
+.stack > * + *{margin-top:var(--sp-5);}
+
+/* 工具栏 */
+.toolbar{display:flex;align-items:center;gap:var(--sp-2);padding:10px 0;flex-wrap:wrap;}
+.toolbar-status{font-size:var(--fs-sm);color:var(--text-muted);margin-left:var(--sp-1);}
+.toolbar-search{margin-left:auto;width:220px;}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.btn:focus-visible,.field:focus-visible,.switch-row:focus-visible,.nav-item:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+
+
+/* ── 封面占位色调（深色/浅色双套）── */
+[data-cover-tone]{position:absolute;inset:0;}
+[data-cover-tone="blue"]   {background:linear-gradient(135deg,var(--ct1,#1a1f2e) 0%,var(--ct2,#2d3561) 100%);}
+[data-cover-tone="violet"] {background:linear-gradient(135deg,var(--ct1,#2a1a2e) 0%,var(--ct2,#5d2d61) 100%);}
+[data-cover-tone="green"]  {background:linear-gradient(135deg,var(--ct1,#1a2a1e) 0%,var(--ct2,#2d6135) 100%);}
+[data-cover-tone="indigo"] {background:linear-gradient(135deg,var(--ct1,#1e1a2e) 0%,var(--ct2,#4d3d6a) 100%);}
+[data-cover-tone="red"]    {background:linear-gradient(135deg,var(--ct1,#2a1a1a) 0%,var(--ct2,#5d2d2d) 100%);}
+[data-cover-tone="slate"]  {background:linear-gradient(135deg,var(--ct1,#1e2228) 0%,var(--ct2,#3a4455) 100%);}
+
+[data-theme="light"] [data-cover-tone="blue"]   {background:linear-gradient(160deg,#c8d8f0 0%,#9ab4d8 100%);}
+[data-theme="light"] [data-cover-tone="violet"] {background:linear-gradient(160deg,#c4aee8 0%,#9876c8 100%);}
+[data-theme="light"] [data-cover-tone="green"]  {background:linear-gradient(160deg,#b8dfc8 0%,#88c4a4 100%);}
+[data-theme="light"] [data-cover-tone="indigo"] {background:linear-gradient(160deg,#b0ace0 0%,#8880c0 100%);}
+[data-theme="light"] [data-cover-tone="red"]    {background:linear-gradient(160deg,#f0c8c8 0%,#d89898 100%);}
+[data-theme="light"] [data-cover-tone="slate"]  {background:linear-gradient(160deg,#c0c8d4 0%,#98a4b4 100%);}
+
+/* ── 返回条 ───────────────────────────────────────── */
+.back-bar{display:flex;align-items:center;gap:var(--sp-2);padding:8px 0 10px;border-bottom:1px solid var(--border);margin-bottom:var(--sp-3);}
+.back-bar-btn{display:inline-flex;align-items:center;gap:var(--sp-1);height:28px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:var(--fs-sm);font-weight:500;cursor:pointer;transition:background .12s,border-color .12s,color .12s;white-space:nowrap;}
+.back-bar-btn:hover{background:var(--surface);border-color:var(--border-strong);color:var(--text);}
+.back-bar-hint{font-size:var(--fs-sm);color:var(--text);opacity:.65;}
+</style>
+</head>
+<body>
+
+<!-- ══ 顶部预览控制栏（仅预览用，不进产品）══ -->
+<div id="preview-bar">
+  <span class="pb-label">预览控制</span>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">底色</span>
+  <button class="pb-active" id="pb-dark" onclick="setTheme('dark')">深色</button>
+  <button id="pb-light" onclick="setTheme('light')">浅色</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">强调色</span>
+  <button class="pb-active" id="pb-blue" onclick="setAccent('blue')">Blue</button>
+  <button id="pb-amber" onclick="setAccent('amber')">Amber</button>
+  <button id="pb-cyan" onclick="setAccent('cyan')">Cyan</button>
+  <button id="pb-violet" onclick="setAccent('violet')">Violet</button>
+  <button id="pb-emerald" onclick="setAccent('emerald')">Emerald</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">视图</span>
+  <button class="pb-active" id="pb-list" onclick="setView('list')">列表</button>
+  <button id="pb-chars" onclick="setView('chars')">角色墙</button>
+  <button id="pb-empty" onclick="setView('empty')">空库</button>
+  <button id="pb-loading" onclick="setView('loading')">加载中</button>
+  <button id="pb-char-detail" onclick="setView('char-detail')">角色内</button>
+</div>
+
+<div id="app">
+<div class="app-shell">
+
+<!-- ══ 侧栏 ══ -->
+<nav class="sidebar">
+  <div class="sidebar-title">终末地 Mod 管理器</div>
+  <div class="nav-list">
+    <button class="nav-item active" data-mc-id="tab:library" aria-current="page">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h8M4 18h8"/></svg>
+      服装 Mod
+    </button>
+    <button class="nav-item" data-mc-id="tab:assistant">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      辅助 Mod
+    </button>
+    <button class="nav-item" data-mc-id="tab:store">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Mod 商城
+    </button>
+    <button class="nav-item" data-mc-id="tab:download">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2v13m-5-5l5 5 5-5M3 20h18"/></svg>
+      下载
+      <span class="nav-badge">3</span>
+    </button>
+    <button class="nav-item" data-mc-id="tab:deps">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      依赖
+    </button>
+    <button class="nav-item" data-mc-id="tab:launch">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      启动
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <button class="nav-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      检查程序更新
+    </button>
+    <button class="nav-item" id="settings-btn" data-mc-id="settings:open">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      设置
+    </button>
+  </div>
+</nav>
+
+<!-- ══ 主区域 ══ -->
+<div class="main-area">
+  <!-- 顶栏 -->
+  <div class="topbar">
+    <span class="page-title">服装 Mod</span>
+  </div>
+
+  <!-- 内容滚动区 -->
+  <div class="content-scroll" id="main-scroll">
+    <div class="stack page-inner" style="margin:0 auto;">
+
+      <!-- ── 卡片1：皮肤 Mod 总开关 ── -->
+      <div class="card">
+        <div class="card-head">
+          皮肤 Mod
+          <span class="card-badge">总开关</span>
+        </div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:0;">
+
+          <div class="switch-row has-sub" onclick="toggleSwitch(this)">
+            <div class="switch-row-left">
+              <div class="switch-row-label">开启皮肤 Mod</div>
+              <div class="switch-row-sub">关掉后一个皮肤都不加载（Mods 目录会被清空，随时可开回来）。 ⚠️ 这不是停掉 EFMI 注入 —— 实测那样终末地会直接拉不起来。</div>
+            </div>
+            <div class="switch-row-right">
+              <span class="switch-state" id="sw1-state">已开启</span>
+              <label class="toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" checked id="sw1" onchange="updateSwitchState('sw1')">
+                <div class="toggle-track"></div>
+                <div class="toggle-knob"></div>
+              </label>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--border);margin:0 var(--sp-2);"></div>
+
+          <div class="switch-row has-sub" onclick="toggleSwitch(this)">
+            <div class="switch-row-left">
+              <div class="switch-row-label">强行关闭角色 Mod 互斥</div>
+              <div class="switch-row-sub">开启后勾选一个 Mod 不会再把同角色的其它 Mod 自动取消。默认关闭 —— 同角色两个 Mod 同时生效常常会让游戏崩。</div>
+            </div>
+            <div class="switch-row-right">
+              <span class="switch-state" id="sw2-state">已关闭</span>
+              <label class="toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="sw2" onchange="updateSwitchState('sw2')">
+                <div class="toggle-track"></div>
+                <div class="toggle-knob"></div>
+              </label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ── 卡片2：Mod 库视图 ── -->
+      <div class="card">
+        <div class="card-head">Mod 库视图</div>
+        <div class="card-body">
+          <div class="switch-row has-sub">
+            <div class="switch-row-left">
+              <div class="switch-row-label">角色视图</div>
+              <div class="switch-row-sub">开启后：Mod 库先按角色排（头像 + 各自的 Mod 数），点进去才是该角色的 Mod。左边小图是列表的样子，右边是角色视图的样子。默认关闭 —— 关着就是现在这样。</div>
+            </div>
+            <div class="switch-row-right">
+              <span class="switch-state" id="sw3-state">已关闭</span>
+              <div class="view-toggle" style="margin-right:4px;">
+                <button class="view-toggle-btn active" id="vt-list" onclick="setViewToggle('list')" title="列表视图">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
+                </button>
+                <button class="view-toggle-btn" id="vt-chars" onclick="setViewToggle('chars')" title="角色视图">
+                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+                </button>
+              </div>
+              <label class="toggle" onclick="event.stopPropagation()">
+                <input type="checkbox" id="sw3" onchange="updateSwitchState('sw3')">
+                <div class="toggle-track"></div>
+                <div class="toggle-knob"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 卡片3：Mod 列表 ── -->
+      <div class="card">
+        <div class="card-head">
+          <span id="list-title">Mod 列表</span>
+          <span class="card-badge" id="list-badge">按角色分组显示</span>
+        </div>
+        <div class="card-body" style="padding-top:0;">
+
+          <!-- 工具栏 -->
+          <div class="toolbar">
+            <button class="btn btn-primary">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              生成控制器
+            </button>
+            <button class="btn btn-secondary">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+              重新扫描
+            </button>
+            <span class="toolbar-status" id="toolbar-status">已发现 6 个 Mod，按角色分组显示</span>
+            <div class="toolbar-search">
+              <input type="text" class="field" placeholder="搜索 Mod / 角色…" id="search-input" oninput="handleSearch()">
+            </div>
+          </div>
+
+          <!-- 内容区 —— list 视图 -->
+          <div id="view-list">
+            <div class="group-box">
+              <div class="group-head">
+                莱万汀
+                <span class="group-meta">2 个 Mod · 已启用 1</span>
+              </div>
+              <div class="group-body">
+                <!-- 莱万汀 as 2B Nier —— 选中态 -->
+                <div class="mod-card selected" onclick="toggleModCard(this)">
+                  <div class="mod-cover">
+                    <div data-cover-tone="blue"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </div>
+                  </div>
+                  <div class="mod-info">
+                    <div class="mod-name">莱万汀 as 2B Nier Automata</div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-success">已启用</span>
+                      <span class="badge badge-accent">皮肤</span>
+                    </div>
+                    <div class="mod-footer">
+                      <label class="toggle" onclick="event.stopPropagation()">
+                        <input type="checkbox" checked>
+                        <div class="toggle-track"></div>
+                        <div class="toggle-knob"></div>
+                      </label>
+                      <div style="position:relative;">
+                        <button class="btn btn-ghost btn-mini" onclick="toggleMenu(event,'menu1')">⋯</button>
+                        <div class="menu-popup" id="menu1" style="display:none;right:0;bottom:calc(100% + 4px);">
+                          <button class="menu-item">更换所属角色…</button>
+                          <button class="menu-item">移到「辅助 Mod」</button>
+                          <button class="menu-item">打开所在目录</button>
+                          <button class="menu-item">重命名…</button>
+                          <button class="menu-item">换预览图…</button>
+                          <div class="menu-sep"></div>
+                          <button class="menu-item danger">移出 Mod 库</button>
+                          <button class="menu-item danger">彻底删除…</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 莱万汀 尘白禁区 风格包 —— 重复标记 -->
+                <div class="mod-card" onclick="toggleModCard(this)">
+                  <div class="mod-cover">
+                    <div data-cover-tone="violet"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </div>
+                  </div>
+                  <div class="mod-info">
+                    <div class="mod-name">莱万汀 尘白禁区 风格包</div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-muted">未启用</span>
+                      <span class="badge badge-accent">皮肤</span>
+                    </div>
+                    <div class="mod-status-row">
+                      <span class="mod-dup">⚠ 重复</span>
+                    </div>
+                    <div class="mod-footer">
+                      <label class="toggle" onclick="event.stopPropagation()">
+                        <input type="checkbox">
+                        <div class="toggle-track"></div>
+                        <div class="toggle-knob"></div>
+                      </label>
+                      <div style="position:relative;">
+                        <button class="btn btn-ghost btn-mini" onclick="toggleMenu(event,'menu2')">⋯</button>
+                        <div class="menu-popup" id="menu2" style="display:none;right:0;bottom:calc(100% + 4px);">
+                          <button class="menu-item">更换所属角色…</button>
+                          <button class="menu-item">移到「辅助 Mod」</button>
+                          <button class="menu-item">打开所在目录</button>
+                          <button class="menu-item">重命名…</button>
+                          <button class="menu-item">换预览图…</button>
+                          <div class="menu-sep"></div>
+                          <button class="menu-item danger">移出 Mod 库</button>
+                          <button class="menu-item danger">彻底删除…</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-head">
+                佩丽卡
+                <span class="group-meta">2 个 Mod · 已启用 1</span>
+              </div>
+              <div class="group-body">
+
+                <!-- 佩丽卡 OL 装 —— 条件徽章 -->
+                <div class="mod-card" onclick="toggleModCard(this)">
+                  <div class="mod-cover">
+                    <div data-cover-tone="green"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </div>
+                  </div>
+                  <div class="mod-info">
+                    <div class="mod-name">佩丽卡 OL 职场精英装</div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-success">已启用</span>
+                      <span class="badge badge-accent">皮肤</span>
+                    </div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-cond">🟡 未识别 · 点此选角色</span>
+                    </div>
+                    <div class="mod-footer">
+                      <label class="toggle" onclick="event.stopPropagation()">
+                        <input type="checkbox" checked>
+                        <div class="toggle-track"></div>
+                        <div class="toggle-knob"></div>
+                      </label>
+                      <button class="btn btn-ghost btn-mini">⋯</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 佩丽卡 鸢尾花田 插画风 -->
+                <div class="mod-card" onclick="toggleModCard(this)">
+                  <div class="mod-cover">
+                    <div data-cover-tone="indigo"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </div>
+                  </div>
+                  <div class="mod-info">
+                    <div class="mod-name">佩丽卡 鸢尾花田 插画风格</div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-muted">未启用</span>
+                      <span class="badge badge-accent">皮肤</span>
+                    </div>
+                    <div class="mod-footer">
+                      <label class="toggle" onclick="event.stopPropagation()">
+                        <input type="checkbox">
+                        <div class="toggle-track"></div>
+                        <div class="toggle-knob"></div>
+                      </label>
+                      <button class="btn btn-ghost btn-mini">⋯</button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="group-box">
+              <div class="group-head">
+                陈千语
+                <span class="group-meta">2 个 Mod · 已启用 0</span>
+              </div>
+              <div class="group-body">
+
+                <!-- 陈千语 太刀替换 -->
+                <div class="mod-card" onclick="toggleModCard(this)">
+                  <div class="mod-cover">
+                    <div data-cover-tone="red"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </div>
+                  </div>
+                  <div class="mod-info">
+                    <div class="mod-name">陈千语 太刀替换 — 鬼灭之刃风</div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-muted">未启用</span>
+                      <span class="badge badge-muted">其它</span>
+                    </div>
+                    <div class="mod-footer">
+                      <label class="toggle" onclick="event.stopPropagation()">
+                        <input type="checkbox">
+                        <div class="toggle-track"></div>
+                        <div class="toggle-knob"></div>
+                      </label>
+                      <button class="btn btn-ghost btn-mini">⋯</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 陈千语 礼服 银白 -->
+                <div class="mod-card" onclick="toggleModCard(this)">
+                  <div class="mod-cover">
+                    <div data-cover-tone="slate"></div>
+                    <div style="position:absolute;bottom:0;left:0;right:0;top:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                    </div>
+                  </div>
+                  <div class="mod-info">
+                    <div class="mod-name">陈千语 银白礼服定制版</div>
+                    <div class="mod-status-row">
+                      <span class="badge badge-muted">未启用</span>
+                      <span class="badge badge-accent">皮肤</span>
+                    </div>
+                    <div class="mod-footer">
+                      <label class="toggle" onclick="event.stopPropagation()">
+                        <input type="checkbox">
+                        <div class="toggle-track"></div>
+                        <div class="toggle-knob"></div>
+                      </label>
+                      <button class="btn btn-ghost btn-mini">⋯</button>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+          </div><!-- end view-list -->
+
+          <!-- 内容区 —— 角色墙 -->
+          <div id="view-chars" style="display:none;">
+            <div class="char-grid">
+              <div class="char-cell">
+                <div class="char-avatar">莱</div>
+                <div class="char-name">莱万汀</div>
+                <div class="char-count">2 个 Mod</div>
+              </div>
+              <div class="char-cell">
+                <div class="char-avatar">佩</div>
+                <div class="char-name">佩丽卡</div>
+                <div class="char-count">2 个 Mod</div>
+              </div>
+              <div class="char-cell">
+                <div class="char-avatar">陈</div>
+                <div class="char-name">陈千语</div>
+                <div class="char-count">2 个 Mod</div>
+              </div>
+              <div class="char-cell">
+                <div class="char-avatar" style="font-size:16px;color:var(--text-muted);">?</div>
+                <div class="char-name">其他</div>
+                <div class="char-count">0 个 Mod</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 内容区 —— 空库 -->
+          <div id="view-empty" style="display:none;">
+            <div class="empty-state">
+              <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24" style="opacity:.4;color:var(--text-muted)"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8a19.79 19.79 0 01-3.07-8.63A2 2 0 012 2h3a2 2 0 012 1.72 12.84 12.84 0 00.7 2.81 2 2 0 01-.45 2.11L6.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45 12.84 12.84 0 002.81.7A2 2 0 0122 16.92z"/></svg>
+              <div class="empty-title">Mod 库是空的</div>
+              <div class="empty-desc">把 Mod 文件夹拖到这里，或点「重新扫描」让程序自动发现。</div>
+            </div>
+          </div>
+
+          <!-- 内容区 —— 加载中 -->
+          <div id="view-loading" style="display:none;">
+            <div class="loading-state">
+              <div class="loading-spinner"></div>
+              <div class="empty-title" style="margin-top:8px;">正在读取 Mod 库…</div>
+              <div class="empty-desc">状态读完后列表会自动出现（首次启动要扫一遍库）。</div>
+            </div>
+          </div>
+
+
+          <!-- 内容区 —— 角色内（莱万汀的 Mod）-->
+          <div id="view-char-detail" style="display:none;">
+            <!-- 返回条：在工具栏上方，属于卡片内容区 -->
+            <div class="back-bar">
+              <button class="back-bar-btn" onclick="setView('chars')">
+                <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+                返回角色列表
+              </button>
+              <span class="back-bar-hint">下面是莱万汀的 Mod，操作与列表视图完全一样</span>
+            </div>
+
+            <!-- Mod 卡片列表（单组，无组框，直接网格）-->
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;">
+
+              <!-- 莱万汀 as 2B Nier —— 已启用·选中态 -->
+              <div class="mod-card selected" onclick="toggleModCard(this)">
+                <div class="mod-cover">
+                  <div data-cover-tone="blue"></div>
+                  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </div>
+                </div>
+                <div class="mod-info">
+                  <div class="mod-name">莱万汀 as 2B Nier Automata</div>
+                  <div class="mod-status-row">
+                    <span class="badge badge-success">已启用</span>
+                    <span class="badge badge-accent">皮肤</span>
+                  </div>
+                  <div class="mod-footer">
+                    <label class="toggle" onclick="event.stopPropagation()">
+                      <input type="checkbox" checked>
+                      <div class="toggle-track"></div>
+                      <div class="toggle-knob"></div>
+                    </label>
+                    <div style="position:relative;">
+                      <button class="btn btn-ghost btn-mini" onclick="toggleMenu(event,'menu-cd1')">⋯</button>
+                      <div class="menu-popup" id="menu-cd1" style="display:none;right:0;bottom:calc(100% + 4px);">
+                        <button class="menu-item">更换所属角色…</button>
+                        <button class="menu-item">移到「辅助 Mod」</button>
+                        <button class="menu-item">打开所在目录</button>
+                        <button class="menu-item">重命名…</button>
+                        <button class="menu-item">换预览图…</button>
+                        <div class="menu-sep"></div>
+                        <button class="menu-item danger">移出 Mod 库</button>
+                        <button class="menu-item danger">彻底删除…</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 莱万汀 尘白禁区 风格包 —— 重复标记 -->
+              <div class="mod-card" onclick="toggleModCard(this)">
+                <div class="mod-cover">
+                  <div data-cover-tone="violet"></div>
+                  <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.35;">
+                    <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                  </div>
+                </div>
+                <div class="mod-info">
+                  <div class="mod-name">莱万汀 尘白禁区 风格包</div>
+                  <div class="mod-status-row">
+                    <span class="badge badge-muted">未启用</span>
+                    <span class="badge badge-accent">皮肤</span>
+                  </div>
+                  <div class="mod-status-row">
+                    <span class="mod-dup">⚠ 重复</span>
+                  </div>
+                  <div class="mod-footer">
+                    <label class="toggle" onclick="event.stopPropagation()">
+                      <input type="checkbox">
+                      <div class="toggle-track"></div>
+                      <div class="toggle-knob"></div>
+                    </label>
+                    <button class="btn btn-ghost btn-mini">⋯</button>
+                  </div>
+                </div>
+              </div>
+
+            </div><!-- end grid -->
+          </div><!-- end view-char-detail -->
+
+        </div><!-- end card-body -->
+      </div><!-- end card -->
+
+    </div><!-- end stack / page-inner -->
+  </div><!-- end content-scroll -->
+</div><!-- end main-area -->
+
+</div><!-- end app-shell -->
+</div><!-- end app -->
+
+<script>
+// ── 预览控制 ──────────────────────────────────────
+var currentTheme = 'dark';
+var currentAccent = 'blue';
+var currentView = 'list';
+
+function setTheme(t) {
+  currentTheme = t;
+  document.documentElement.dataset.theme = t;
+  ['dark','light'].forEach(function(x){
+    var b = document.getElementById('pb-'+x);
+    if(b) b.classList.toggle('pb-active', x===t);
+  });
+}
+
+function setAccent(a) {
+  currentAccent = a;
+  if(a === 'blue') {
+    delete document.documentElement.dataset.themeAccent;
+  } else {
+    document.documentElement.dataset.themeAccent = a;
+  }
+  ['blue','amber','cyan','violet','emerald'].forEach(function(x){
+    var b = document.getElementById('pb-'+x);
+    if(b) b.classList.toggle('pb-active', x===a);
+  });
+}
+
+function setView(v) {
+  currentView = v;
+  ['list','chars','empty','loading','char-detail'].forEach(function(x){
+    var el = document.getElementById('view-'+x);
+    if(el) el.style.display = x===v ? '' : 'none';
+    var b = document.getElementById('pb-'+x);
+    if(b) b.classList.toggle('pb-active', x===v);
+  });
+  // 更新卡头
+  var title = document.getElementById('list-title');
+  var badge = document.getElementById('list-badge');
+  var status = document.getElementById('toolbar-status');
+  if(v==='chars') {
+    if(title) title.textContent='角色';
+    if(badge) badge.textContent='共 3 位 · 点进去看他的 Mod';
+    if(status) status.textContent='已发现 6 个 Mod，按角色分组显示';
+  } else if(v==='list') {
+    if(title) title.textContent='Mod 列表';
+    if(badge) badge.textContent='按角色分组显示';
+    if(status) status.textContent='已发现 6 个 Mod，按角色分组显示';
+  } else if(v==='loading') {
+    if(title) title.textContent='Mod 列表';
+    if(badge) badge.textContent='正在读取…';
+    if(status) status.textContent='正在读取 Mod 库…';
+  } else if(v==='char-detail') {
+    if(title) title.textContent='莱万汀的 Mod';
+    if(badge) badge.textContent='2 个';
+    if(status) status.textContent='已发现 6 个 Mod，按角色分组显示';
+  } else {
+    if(title) title.textContent='Mod 列表';
+    if(badge) badge.textContent='0 个';
+    if(status) status.textContent='Mod 库为空';
+  }
+}
+
+// ── 开关行点击 ────────────────────────────────────
+function toggleSwitch(row) {
+  var input = row.querySelector('input[type=checkbox]');
+  if(input) {
+    input.checked = !input.checked;
+    updateSwitchStateFromInput(input);
+  }
+}
+
+function updateSwitchState(id) {
+  var input = document.getElementById(id);
+  updateSwitchStateFromInput(input);
+}
+
+function updateSwitchStateFromInput(input) {
+  if(!input) return;
+  var stateEl = document.getElementById(input.id+'-state');
+  if(stateEl) stateEl.textContent = input.checked ? '已开启' : '已关闭';
+}
+
+// ── 视图切换滑块 ──────────────────────────────────
+function setViewToggle(mode) {
+  var sw = document.getElementById('sw3');
+  var stateEl = document.getElementById('sw3-state');
+  if(mode==='chars') {
+    if(sw) sw.checked = true;
+    if(stateEl) stateEl.textContent='已开启';
+    document.getElementById('vt-list').classList.remove('active');
+    document.getElementById('vt-chars').classList.add('active');
+    setView('chars');
+    document.getElementById('pb-chars').click();
+  } else {
+    if(sw) sw.checked = false;
+    if(stateEl) stateEl.textContent='已关闭';
+    document.getElementById('vt-chars').classList.remove('active');
+    document.getElementById('vt-list').classList.add('active');
+    setView('list');
+    document.getElementById('pb-list').click();
+  }
+}
+
+// ── Mod 卡片选中态 ────────────────────────────────
+function toggleModCard(card) {
+  var wasSelected = card.classList.contains('selected');
+  // 取消同组其他选中（模拟互斥）
+  var group = card.closest('.group-body');
+  if(group) {
+    group.querySelectorAll('.mod-card.selected').forEach(function(c){ c.classList.remove('selected'); });
+  }
+  if(!wasSelected) card.classList.add('selected');
+  // 同步开关
+  var toggle = card.querySelector('input[type=checkbox]');
+  if(toggle && !wasSelected) toggle.checked = true;
+}
+
+// ── 就地菜单 ─────────────────────────────────────
+function toggleMenu(e, id) {
+  e.stopPropagation();
+  var menu = document.getElementById(id);
+  if(!menu) return;
+  var isShown = menu.style.display !== 'none';
+  // 关掉所有菜单
+  document.querySelectorAll('.menu-popup').forEach(function(m){ m.style.display='none'; });
+  if(!isShown) menu.style.display='';
+}
+document.addEventListener('click', function(){
+  document.querySelectorAll('.menu-popup').forEach(function(m){ m.style.display='none'; });
+});
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape') document.querySelectorAll('.menu-popup').forEach(function(m){ m.style.display='none'; });
+});
+
+// ── 搜索 ─────────────────────────────────────────
+function handleSearch() {
+  var q = document.getElementById('search-input').value.trim().toLowerCase();
+  if(!q) {
+    document.querySelectorAll('.mod-card').forEach(function(c){ c.style.display=''; });
+    document.querySelectorAll('.group-box').forEach(function(b){ b.style.display=''; });
+    return;
+  }
+  document.querySelectorAll('.group-box').forEach(function(box){
+    var visible = 0;
+    box.querySelectorAll('.mod-card').forEach(function(card){
+      var name = (card.querySelector('.mod-name')||{}).textContent||'';
+      var match = name.toLowerCase().indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if(match) visible++;
+    });
+    box.style.display = visible ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
