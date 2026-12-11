@@ -50,6 +50,9 @@ STATES = {
     "big": "&scenario=big",
     "search": "",
     "failure": "&scenario=failure",
+    # 启动页专用（默认夹具截不出「有日志 / 运行中 / 上次失败」这三个样子）
+    "launch-running": "&scenario=launch-running",
+    "launch-master": "&scenario=launch-master",
 }
 
 SEARCH_TEXT = "不存在的关键字"

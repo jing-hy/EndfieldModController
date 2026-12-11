@@ -201,6 +201,20 @@ export const demoConflicts: ConflictGroup[] = [
   },
 ];
 
+/** 启动页场景用的日志（含成功、进行中、失败、警告四类行，验证着色）。 */
+const LAUNCH_LOG = [
+  "2026-12-11 22:41:03  初始化自检：12 项通过（0 失败）",
+  "2026-12-11 22:41:04  重建 Mod 目录：已同步 8 个 Mod",
+  "2026-12-11 22:41:05  依赖性检查：XXMI 运行库已就位",
+  "2026-12-11 22:41:06  正在拉起 XXMI Launcher…",
+].join("\n");
+
+const FAILED_LOG = [
+  "2026-12-11 22:10:00  初始化自检：缺少系统模块 vulkan-1.dll",
+  "2026-12-11 22:10:01  警告：XXMI Launcher 未找到",
+  "2026-12-11 22:10:02  启动失败：请先补回系统模块再试",
+].join("\n");
+
 /** 组合根默认用的场景（开发 / 截图）。 */
 export const demoScenario: MockScenario = {
   state: demoState,
@@ -251,6 +265,31 @@ function buildScenario(mode: string): MockScenario {
   }
   if (mode === "failure") {
     return { ...demoScenario, failing: { get_state: "读取 Mod 库失败（模拟故障，用来验证错误分支）" } };
+  }
+  // 启动页的两个重点状态（默认夹具下它们截不出来：没有日志、没有阶段、也没有锁行）
+  if (mode === "launch-running") {
+    return {
+      ...demoScenario,
+      state: {
+        ...demoState,
+        launch_stage: { text: "正在拉起 XXMI Launcher（第 2/4 步）" },
+        render_api: "vulkan",
+      },
+      replies: {
+        game_running: { running: true },
+        read_launch_log: { ok: true, text: LAUNCH_LOG },
+      },
+    };
+  }
+  if (mode === "launch-master") {
+    return {
+      ...demoScenario,
+      state: { ...demoState, config: { ...config, efmi_injection: true }, render_api: "d3d11" },
+      replies: {
+        game_running: { running: false },
+        read_launch_log: { ok: true, text: FAILED_LOG },
+      },
+    };
   }
   return demoScenario;
 }

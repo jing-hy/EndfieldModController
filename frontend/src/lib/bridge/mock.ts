@@ -16,6 +16,8 @@ export interface MockScenario {
   latencyMs?: number;
   /** 让指定方法抛错，用来验证失败分支。 */
   failing?: Record<string, string>;
+  /** 按方法固定应答（截图场景用：让它回一段有内容的日志/运行中状态，而不是空对象）。 */
+  replies?: Record<string, unknown>;
 }
 
 function clone<T>(value: T): T {
@@ -40,6 +42,8 @@ export function createMockPort(scenario: MockScenario): BridgePort {
   async function answer(method: ApiMethod, args: readonly unknown[]): Promise<unknown> {
     const failure = scenario.failing?.[method];
     if (failure) throw new Error(failure);
+    const fixed = scenario.replies?.[method];
+    if (fixed !== undefined) return fixed;
     switch (method) {
       case "get_state":
         return {
