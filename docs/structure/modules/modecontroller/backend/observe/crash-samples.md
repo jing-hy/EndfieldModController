@@ -11,8 +11,8 @@ description:
   en: >
       Five injection snapshots across the launch plus a 5-second runtime sample.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.345Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.513Z"
 fingerprint: 61d0292cadd368094e3eda9ac1dc79635d5be6afc2e6c3f1bc1077d28fdc655a
 source:
   - path: "endfieldmodcontroller/crash/samples.py"

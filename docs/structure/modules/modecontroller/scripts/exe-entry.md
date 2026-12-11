@@ -11,8 +11,8 @@ description:
   en: >
       The exe's own entry script: a three-line shim that imports the package's main() and calls it, so freezing works without importing pywebview twice.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.362Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.528Z"
 fingerprint: 0b4effd72537003b0148461f7616e567148f629e4a82460128c233b36f39d210
 source:
   - path: "scripts/exe_entry.py"

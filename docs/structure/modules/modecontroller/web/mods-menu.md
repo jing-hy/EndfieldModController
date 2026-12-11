@@ -1,8 +1,8 @@
 ---
 uid: b1d13006
-state: deprecated
 id: modecontroller.web.mods-menu
 parent: modecontroller.web
+state: deprecated
 replacement: modecontroller.web.modlib-components.item-menu
 tags: [actions]
 name: {zh: "单 Mod 操作", en: "Per-Mod Actions"}
@@ -13,8 +13,8 @@ description:
   en: >
       Per-mod overflow menu (Vue): reassign character, move to assist/skin, open folder, rename, change cover, remove from library, permanently delete. The fix/rollback items were removed along with that feature on 2026-11-27. The dispatcher accepts the mod either from the overflow menu or directly from the card's badge, and never swallows a local error silently. The assign dialog must be imported: an unresolved tag renders nothing and hands the code a DOM element.
       
-revision: 251a8481187e766978150c94bd25896cb432e748
-updated_at: "2026-12-11T15:16:26.093Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.571Z"
 fingerprint: 54f9e96939771179fb284b7872e6b31cea5355a0ad7cf288458ce221b6c5f3f8
 source:
   - path: "frontend/src/pages/ModLibraryPage.vue"

@@ -11,59 +11,13 @@ description:
   en: >
       Launch page (Vue): one-click start button, six injection toggles sharing settings with the settings page, console log box. The jiggle-physics / Poser toggles apply-and-persist: the backend writes the result back into the config and returns it, so the switch cannot be bounced back by the old value.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.410Z"
-fingerprint: c2acb6109b4f769fc347166fef7696ab6d6ab6847581b8fb524d98c5edd48e4b
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.569Z"
+fingerprint: 9df73b9ad761913540897212364ac229905d7310379e2839941acd397e0054cb
 source:
   - path: "frontend/src/pages/LaunchPage.vue"
     line: 1
     end_line: 912
-apis:
-  - protocol: rpc
-    path: "web.runOneClickLaunch"
-    description:
-      zh: >
-          一键启动序列：预警安全门 → 文件守护 → 风险确认 → 中转准备 → 拉起 → 开崩溃轮询。
-          
-      en: >
-          The one-click sequence: alerts gate → watchdog → risk confirmation → prepare → launch → start crash polling.
-          
-  - protocol: rpc
-    path: "web.previewLaunch"
-    description:
-      zh: >
-          只中转不启动，并显示会加载什么。
-          
-      en: >
-          Stage without launching, showing what would load.
-          
-  - protocol: rpc
-    path: "web.enableSafeMode"
-    description:
-      zh: >
-          进出反作弊安全模式与 d3d12 代理模式。
-          
-      en: >
-          Enter / leave the anti-cheat safe mode and the d3d12 proxy mode.
-          
-  - protocol: rpc
-    path: "web.auditGameInjections"
-    description:
-      zh: >
-          展示注入审计（带分类）与一键清理/还原。
-          
-      en: >
-          Show the injection audit with its classes and one-click clean / restore.
-          
-  - protocol: rpc
-    path: "web.checkAndRepairIntegrity"
-    description:
-      zh: >
-          跑自检、必要时跑修复链 —— 逐项结果写进日志窗。
-          
-      en: >
-          Run the self-check and, if needed, the repair chain — with the per-item results written into the log window.
-          
 deps:
   - kind: call
     to: modecontroller.backend.api.launch

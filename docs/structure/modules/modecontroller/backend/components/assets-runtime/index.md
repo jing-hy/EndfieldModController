@@ -11,8 +11,8 @@ description:
   en: >
       Bundled binary assets (DLSS runtimes plus DLSS5 components with no public upstream): expanded automatically on first start. The runtime_assets.py facade only re-exports, forwards and injects the composition root; ordering and judgement live in the use cases, actual work in the interface layer.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.307Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.478Z"
 fingerprint: 11f866d3f1457623ab89eee4235c7828b7fdfbf48e3548ba0566d98cede4a23a
 source:
   - path: "endfieldmodcontroller/runtime_assets.py"

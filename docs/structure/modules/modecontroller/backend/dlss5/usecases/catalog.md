@@ -11,8 +11,8 @@ description:
   en: >
       The single catalog of the three online components shared by the deps page, self-check and one-click update, plus the optional runtime variant and target path arithmetic.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.324Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.493Z"
 fingerprint: bdd5eb4fc405c538b7e4e705e38cf67652a949b7d554cb69bbdb2b6979bf09d2
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/catalog.py"

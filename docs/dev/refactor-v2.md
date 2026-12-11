@@ -82,13 +82,13 @@
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
 | 展示校准（设计基准，前置） | — | 本地视觉 agent 出结构说明书 + 硬约束；Sonnet 出 2–3 套同结构不同视觉的方案；固化为 token + 组件库 + 黄金标准页（TS、mock 可跑）+ 视觉规则说明 + 看图审清单；不接真实桥接、不改布局 | `done` |
-| 设置页 / `SettingsPage.vue` | 1439 | 按分区拆 8 个子组件（通用/外观/路径/下载/Web/维护/调试/关于）；判断下沉领域，**保存顺序（写值 → 600ms 合并同步 → 提示）只在视图模型一处** | `doing` |
-| 商城页 / `StorePage.vue` | 1033 | 分类栏 / 工具条 / 卡片网格 / 详情浮层分开；索引筛选与排序进领域；滚动恢复、搜索防抖、详情图并发进视图模型 | `doing` |
-| 启动页 / `LaunchPage.vue` | 911 | 启动按钮 / 开关区 / 日志区分开；启动门禁判定（ReShade 锁 / VC 运行库 / 游戏在跑）进领域；轮询与日志追加进视图模型 | `doing` |
-| 设置浮窗（含关于）/ `SettingsDialog.vue` + `AboutPage.vue` | 333 + 114 | 左栏分区导航 / 右栏容器 / 关于块分开；分区跳转与「返回设置」顺序只在浮窗外壳一处 | `doing` |
-| 依赖页 / `DepsPage.vue` | 689 | 组件清单 / 补齐动作 / 进度区三块；「缺什么、能不能自动补、补完算不算好」进领域 | `doing` |
-| 下载页 / `DownloadsPage.vue` | 524 | Mod 下载卡 / 下载队列 / 进度与速度格式化三块；「还有几个在跑、算不算停滞」进领域 | `doing` |
-| 辅助页 / `AssistPage.vue` | 406 | 辅助 Mod 分组 / 就地菜单 / 角色指派三块；**复用 Mod 库的分组与互斥领域函数，不复制** | `doing` |
+| 设置页 / `SettingsPage.vue` | 1439 → 144（装配）+ 8 分区 + 4 行组件 + `domain/settings.ts` 595 + `useSettings.ts` 912 | 按分区拆 8 个子组件；判断下沉领域；**保存顺序只在 `useSettings.save()` 一处**（写值 → 单键 save_config → 600ms 合并同步 → 提示）；主题与语言复用 store 的唯一入口 | `done` |
+| 商城页 / `StorePage.vue` | 1033 → 275（装配）+ 5 组件 + `domain/store.ts` 474 + `useStore.ts` 868 | 分类栏 / 工具条 / 卡片 / 详情 / 灯箱分开；R18 三档、分页、分类计数进领域；攒批取图、轮询认输、详情请求作废、滚动恢复、搜索防抖进视图模型 | `done` |
+| 启动页 / `LaunchPage.vue` | 911 → 51（装配）+ 4 卡片 + `domain/launch.ts` 454 + `useLaunch.ts` 759 | 启动按钮 / 开关区 / 诊断工具 / 日志分开；门禁判定与状态行进领域；**一键启动顺序字面保留**（门禁→组件→版本表→VC++→launch→跟日志→看结果） | `done` |
+| 设置浮窗（含关于）/ `SettingsDialog.vue` + `AboutPage.vue` | 333 → 289 + 114 → 208（内容不删） | 左栏分区导航 / 右栏容器 / 关于块分开；导航与滚动联动进 `useSettingsDialog`，分区跳转与返回顺序只在浮窗外壳一处 | `done` |
+| 依赖页 / `DepsPage.vue` | 689 → 105（装配）+ 3 组件 + `domain/deps.ts` 217 + `useDeps.ts` 236 | 操作条 / 摘要三格 / 组件状态卡分开；就位与缺失计数、徽章语气、进度口径、dry-run 分流进领域；1200ms 轮询与六入口动作进视图模型 | `done` |
+| 下载页 / `DownloadsPage.vue` | 524 → 135（装配）+ 7 组件 + `domain/downloads.ts` 383 + `useDownloads.ts` 505 | 下载卡 / 汇总 / 队列 / 已下载 / 三类任务卡分开；进度与速度口径、停滞判定、官方修复文案进领域；1 秒轮询与控制动作串行进视图模型 | `done` |
+| 辅助页 / `AssistPage.vue` | 406 → 156（装配）+ 3 组件 + `domain/assist.ts` 109 + `useAssist.ts` 336 | 分组 / 就地菜单 / 卡片分开；壁纸互斥**复用 `domain/modlib` 的勾选判断**（不复制）；顺手修了「重新扫描后界面不刷新」 | `done` |
 | 游戏内覆盖层 / `overlay/OverlayApp.vue` | 约 400 | 面板项 / 分组 / 状态指示分开；与主界面共用令牌与基础组件，独立构建不破 | `todo` |
 | 调试预览页 / `UiPreviewPage.vue` | 130 | 组件陈列，仅开发用；只按新组件层轻刷新，不分层重构 | `不拆` |
 | 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审。**（12-11 完成）**：模板按设计稿重排；拆成 SideBar / TopBar / BootOverlay / DropOverlay；公告、下载徽标、崩溃与注入提醒抽成三个视图模型；启动顺序仍只在外壳一处 | `done` |
@@ -133,8 +133,28 @@
 | 8 | 测试组映射未复核 | 新增 `tests/architecture/test_bridge_types_sync.py` 等 3 个守护、`frontend/tests/*.ts` 5 个用例，`run_tests.py --changed` 的组映射可能挑不到它们 | `--changed` 改到对应源码时必须挑出这些测试；挑不出即视为假绿 |
 | 9 | 出图/类型生成工具链的可移植性 | `ui_demo_build` / `ui_shots` 依赖本机 node + playwright 浏览器；`gen_bridge_types` 依赖后端源码路径 | 换机器（或干净 clone）能否复现；不能就写清前置条件到文档，或降级为可选脚本 |
 | 10 | 设计稿的发布边界 | `frontend/design-ref/` 已入库（约 120 KB），是设计参考、不参与构建 | 确认 release 打包范围不含它（或明确保留），并在文档里写清用途，避免以后被当成构建输入 |
+| 11 | 设计方交付的 preview.html 可能「看着正常、切不动」 | 设置页那份交付时内联脚本有语法错误（示例数据写成单引号跨真实换行），5 个切换函数全没定义；每轮的 preview 都必须真渲染一遍再验收 | 接手新设计稿时先 `node --check` / 真开一次，把切换按钮点一遍 |
+| 12 | 演示夹具与真实页面差距大 | 商城 / 依赖 / 下载三个 lane 都要另写注入假端口的脚本来截「有数据」的图；`ui_shots --tabs` 出来的多是空态 | 夹具补 `dependency_report` / `mod_store_*` / `downloads_snapshot` 三类数据，让回归图能覆盖真实行 |
+| 13 | 设计稿新增令牌未收编 | 设置 / 下载 / 商城三份设计稿各提了自己的新令牌（进度高、封面宽、停滞底），落地全在页面 scoped 里用既有阶梯凑 | 决定哪些进 `tokens.css`、哪些永久留在页面，别两边各写一份 |
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### 前端第二基准轮（7 个页面，2026-12-12，卡 #46–#48 / #59–#62）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | 视图只装配（启动 51 / 商城 275 / 依赖 105 / 辅助 156 / 下载 135 / 设置 144 行）；判断在 `domain/{launch,store,settings,deps,assist,downloads}.ts`（纯函数，eslint 拦 vue 与端口）；编排在 `viewmodels/use*`；桥接只经 `lib/bridge`。跨 lane 扫 95 个文件：0 个裸 `window.pywebview`、0 个领域层 import vue、0 个共享文件越界、0 个测试文件重名 |
+| ② 编排唯一 | 一键启动顺序一处（`useLaunch.oneClick`，注释写明重排会复现哪几起事故）；设置保存一处（`useSettings.save`）；下载快照轮询一处（`useDownloads`）；商城搜索防抖一处；辅助页菜单定位复用 `lib/floatingMenu` |
+| ③ 领域不摸 OS | 前端对应的判据是「无 vue / 无桥接 / 无 DOM」：6 个领域文件全过 eslint `no-restricted-imports` |
+| ④ 端口 | 沿用基准页形态：端口由 `lib/bridge` 组合根选择，页面与视图模型只 import `lib/bridge.js` 的 `call` / `callQuiet` |
+| ⑤ 边界有测试 | vitest **188 → 285**（新增 97 条：启动 27 / 商城 23 / 设置 9 / 依赖+辅助 9 / 下载 29）；`architecture` 228 绿；既有契约（商城 7 个用例、设置浮窗 27 条、引导落点、下载页状态）**未改断言**仍全绿 |
+| 结构树 | `validate` **0 error**；前端新增 66 个节点（领域 6 / 视图模型 8 / 页面装配 6 / 组件容器 9 / 组件 35），页面与视图模型补了依赖边；旧的「一页一叶子」4 个节点晋升为容器 |
+| 视觉 | 6 页 × 深/浅两套底色出图（`_tmp/shots/landed`）；10 套配色由各 lane 自查 + 主控复核。设计稿在 `frontend/design-ref/pages/<页>/`（4 页设计方交、依赖页由落地方代补），不参与构建 |
+| 构建 | `web/dist/index.html` 568 KB、`overlay.html` 118 KB 已刷新 |
+
+**主控补齐的共享设施**：`dialog.d.ts`（进度提示 / holdSeconds / 确认与错误框）；`lib/bridge.js` 补 `callQuiet`（轮询失败不再弹窗）；`.btn-danger` 描边随危险色；`tokens.css` 补 `--danger-contrast`；演示夹具补启动页三态场景；`ui_shots` 支持 `--tabs` 并修掉「只有 hash 不同 ⇒ 浏览器不重载」的截图 bug。
+
+**本轮批准的语义变更**（主控拍板，非 lane 私自扩）：设置页保存后 600ms 合并刷新一次状态与依赖配置面板；商城搜索加 300ms 防抖（回车仍立刻搜）；辅助页「重新扫描」补 `refreshState`（原实现扫完界面不刷新）；商城 R18 档位晚到 config 时重拉（原实现第二次进页面才生效）。
 
 ### 前端接口层 / `api/`（#23，2026-12-11）
 

@@ -11,8 +11,8 @@ description:
   en: >
       正常退出不打包、异常退出才取证并出包。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.321Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.490Z"
 fingerprint: d84894a20a7e4d93970b31eb186092677d945479a5e22ac65367d3bad03ed3f7
 source:
   - path: "endfieldmodcontroller/usecases/diag/postmortem.py"

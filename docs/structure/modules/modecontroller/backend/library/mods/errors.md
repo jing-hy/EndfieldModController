@@ -11,8 +11,8 @@ description:
   en: >
       Mod 库的异常族：路径越界、ini 解析失败。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.338Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.505Z"
 fingerprint: ad142b78bf56b2139ec92e3288e6d94987f368b252a9cfa259aa5747ab93cd8c
 source:
   - path: "endfieldmodcontroller/mods/errors.py"

@@ -1,0 +1,560 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 下载页组件层 ────────────────────────────────────────────────────────────
+ * 与 scheme-a/components.css 同构；不重写已有的按钮/卡片/徽章/开关/日志框。
+ * 只加下载页专属组件：
+ *   .stat-row / .stat-cell          汇总统计格行
+ *   .dl-queue-item                  队列项行（内含 .dl-cover / .dl-info）
+ *   .dl-cover                       队列项封面（96×56）
+ *   .dl-progress-bar / -track / -fill  进度条
+ *   .dl-meta-row                    元信息行（速度 / 分类 / message）
+ *   .dl-cond-row                    条件行（停滞/不可达/需手动解压等）
+ *   .dl-stall-hint                  停滞/不可达提示条
+ *   .dl-downloaded-item             已下载行（封面 + 标题 + 徽章 + 分类 + 大小目录 + 打开）
+ *   .dl-url-input                   多行网址输入框（等宽字体）
+ *   .dl-ctrl-bar                    队列控制条（暂停/终止/继续/清除）
+ *   .dl-file-row                    官方修复逐文件行
+ *   .dl-warn-line                   仍不一致警告行
+ *   .error-hint-bar                 汇总出错提示行
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 汇总统计格行
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 四格横排，窄屏自动折行 */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+}
+
+.stat-cell {
+  flex: 1;
+  min-width: var(--stat-cell-min-w);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stat-label {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+  min-height: 20px;
+}
+
+.stat-value.placeholder {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 汇总出错提示行
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.error-hint-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-3);
+  padding: 8px 12px;
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 25%, transparent);
+  font-size: var(--fs-sm);
+  color: var(--danger);
+}
+
+.error-hint-bar .err-msg {
+  flex: 1;
+  min-width: 0;
+  color: var(--text);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 进度条（下载专用）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-progress-bar {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dl-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.dl-progress-track {
+  height: var(--progress-height);
+  border-radius: 999px;
+  background: var(--progress-track);
+  overflow: hidden;
+}
+
+.dl-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--progress-fill);
+  transition: width 0.4s ease;
+  min-width: 2px;
+}
+
+/* 警告色进度（官方修复仍不一致时）*/
+.dl-progress-fill.warn {
+  background: var(--warn);
+}
+
+/* 危险色（失败项）*/
+.dl-progress-fill.danger {
+  background: var(--danger);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 队列项行（区块 3 Mod 下载里的最小单元）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-queue-item {
+  display: flex;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s;
+}
+
+.dl-queue-item:last-child {
+  border-bottom: none;
+}
+
+.dl-queue-item:hover {
+  background: var(--dl-row-hover);
+  border-radius: var(--r-md);
+  margin: 0 calc(-1 * var(--sp-2));
+  padding-left: var(--sp-2);
+  padding-right: var(--sp-2);
+}
+
+/* 封面（96×56，无图时 CSS 占位渐变）*/
+.dl-cover {
+  width: var(--dl-cover-w);
+  height: var(--dl-cover-h);
+  flex: none;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  background: linear-gradient(135deg, var(--cover-ph-1) 0%, var(--cover-ph-2) 100%);
+  box-shadow: inset 0 0 0 1px var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  position: relative;
+}
+
+.dl-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 信息列 */
+.dl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+/* 标题行：标题 + 徽章 + 作者 */
+.dl-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.dl-title {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 300px;
+  line-height: 1.4;
+}
+
+.dl-author {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* 元信息行：速度 / 分类 / message */
+.dl-meta-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  min-height: 18px;
+}
+
+.dl-speed {
+  color: var(--accent);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.dl-message {
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-message.danger {
+  color: var(--danger);
+}
+
+/* 条件行（停滞/不可达/需手动解压/旧版移出）各自独立 */
+.dl-cond-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+/* 停滞/不可达提示条 */
+.dl-stall-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: 3px 8px;
+  border-radius: var(--r-sm);
+  background: var(--stall-bg);
+  border: 1px solid var(--stall-border);
+  font-size: var(--fs-xs);
+  color: var(--warn);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* 旧版移出（次要色）*/
+.dl-removed-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 队列控制条
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-ctrl-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-2) 0 var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-3);
+}
+
+.dl-ctrl-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+/* 队列已清空提示行（全下完后出现，代替队列项列表）*/
+.dl-queue-done-line {
+  padding: var(--sp-3) 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 已下载行（区块 6）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-downloaded-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.dl-downloaded-item:last-child {
+  border-bottom: none;
+}
+
+.dl-downloaded-item:hover {
+  background: var(--dl-row-hover);
+  border-radius: var(--r-md);
+  margin: 0 calc(-1 * var(--sp-2));
+  padding-left: var(--sp-2);
+  padding-right: var(--sp-2);
+}
+
+/* 封面复用 .dl-cover */
+
+.dl-downloaded-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dl-downloaded-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.dl-downloaded-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 400px;
+}
+
+.dl-downloaded-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.dl-downloaded-dir {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 320px;
+  cursor: default;
+}
+
+/* 打开按钮放在行尾 */
+.dl-downloaded-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding-top: 2px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 多行网址输入框（区块 1 粘贴输入）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-url-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 72px; /* 约 3 行 */
+  padding: 7px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 1.65;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.dl-url-input::placeholder {
+  color: var(--text-muted);
+  font-family: var(--font-sans);
+}
+
+.dl-url-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 官方修复逐文件行（区块 5）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-file-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-xs);
+}
+
+.dl-file-row:last-child {
+  border-bottom: none;
+}
+
+.dl-file-path {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dl-file-size {
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex: none;
+}
+
+.dl-file-msg {
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex: none;
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 仍不一致警告行 */
+.dl-warn-line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: 8px 12px;
+  margin-top: var(--sp-3);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--warn) 30%, transparent);
+  font-size: var(--fs-sm);
+  color: var(--warn);
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 文件行列表容器（官方修复多文件行）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-file-list {
+  margin-top: var(--sp-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.dl-file-list .dl-file-row {
+  padding: 5px 10px;
+}
+
+.dl-file-list .dl-file-row:nth-child(even) {
+  background: color-mix(in srgb, var(--surface-2) 50%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 依赖日志框容器（区块 7，限高 420px）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 在已有 .log-box 基础上，套一个限高容器 */
+.dl-log-wrap {
+  max-height: var(--log-max-h);
+  overflow: hidden; /* log-box 自己 overflow: auto */
+  border-radius: var(--r-lg);
+}
+
+.dl-log-wrap .log-box {
+  max-height: var(--log-max-h);
+}
+
+/* 日志行着色（!! 危险色，✓ 成功色）*/
+.log-line-err { color: var(--danger); }
+.log-line-ok  { color: var(--success); }
+.log-line-info{ color: inherit; }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 加载态旋转器（复用自 scheme-a，放在 tokens 层外也算引用，
+ * 本文件仅补 .dl-loading-row 整行布局）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-loading-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-3) 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* 旋转动画在 scheme-a 里已定义为 .loading-spinner + @keyframes spin；
+ * 此处为前向声明，确保本文件单独使用时也有样式 */
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex: none;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 区块顶部说明文字
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dl-section-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.65;
+  margin-bottom: var(--sp-3);
+}
+
+/* 有 message 的一行说明（进度区块顶部）*/
+.dl-message-line {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+  line-height: 1.6;
+}
+
+.dl-message-line.warn {
+  color: var(--warn);
+}
+
+/* 底部次要说明 */
+.dl-footer-note {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: var(--sp-2);
+}

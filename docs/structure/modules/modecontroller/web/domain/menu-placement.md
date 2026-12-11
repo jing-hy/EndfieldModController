@@ -11,8 +11,8 @@ description:
   en: >
       Menu placement maths.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:59:24.509Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.567Z"
 fingerprint: d55c23192399bcbc52e97b2b05702b1ed24cec95344576afad792b38535053cb
 source:
   - path: "frontend/src/domain/menu-placement.ts"

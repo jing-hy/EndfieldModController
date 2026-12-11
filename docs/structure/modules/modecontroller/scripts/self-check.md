@@ -11,8 +11,8 @@ description:
   en: >
       A quick health probe for the development checkout: import every package module in turn so an import-time error is caught before it becomes a frozen-exe mystery.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.366Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.530Z"
 fingerprint: 03740bcbb3528cb350f0eeec6cb69fac4191170d229c1bb2fc1ddc013589b9a5
 source:
   - path: "scripts/self_check.py"

@@ -11,8 +11,8 @@ description:
   en: >
       位置优先 + 长度优先的别名匹配，带 high/low/none 置信度与候选。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.339Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.507Z"
 fingerprint: 342b6418d5d25672c05dec2ad121ed8533bfb20a929c8edec525fd1e6cba4783
 source:
   - path: "endfieldmodcontroller/usecases/library/characters.py"

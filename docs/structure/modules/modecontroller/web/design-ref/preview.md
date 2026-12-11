@@ -11,8 +11,8 @@ description:
   en: >
       Single-file preview with state switches.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:59:24.509Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.565Z"
 fingerprint: cc6dddf3691ba8c9d4d3bbe9d062b2929ef6594794581b3834bc6e3724d1865b
 source:
   - path: "frontend/design-ref/scheme-a/preview.html"

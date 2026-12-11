@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-theme-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设置页 预览 — 冷锻终末地</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   tokens (inline — 与 tokens.css 同步)
+   ═══════════════════════════════════════════════════ */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px;--fs-sm:12px;--fs-base:13px;--fs-md:14px;--fs-lg:15px;--fs-xl:20px;
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:28px;
+  --r-sm:4px;--r-md:6px;--r-lg:10px;
+  --z-sticky:100;--z-overlay:200;--z-menu:300;--z-dialog:400;--z-toast:500;
+  /* 浮窗尺寸令牌 */
+  --settings-max-w:880px;--settings-max-h:640px;
+  --settings-nav-w:188px;--settings-z:40;--settings-enter-dur:160ms;
+  /* 路径行 */
+  --path-value-color:var(--text-muted);--path-readonly-bg:var(--surface-2);--path-error-color:var(--danger);
+  /* 镜像源 */
+  --mirror-dot-size:8px;
+  /* 探针日志 */
+  --probe-log-min-h:180px;--probe-log-max-h:320px;
+  /* 结果弹窗 */
+  --result-dlg-max-w:580px;--result-dlg-max-h:480px;
+  /* 演示 swatch（固定示意色，不随主题变化） */
+  --swatch-bg-dark:#1e2024;--swatch-bg-light:#eceef1;
+  --swatch-accent-blue:#4d8eff;--swatch-accent-amber:#f0a832;--swatch-accent-cyan:#22d3ee;--swatch-accent-violet:#9d7bf0;--swatch-accent-emerald:#2ecc88;
+  --badge-success-tint:#80ff00;
+}
+
+/* ── light ── */
+:root,[data-theme="light"] {
+  --bg:#f0f1f3;--surface:#f8f9fa;--surface-2:#eceef1;
+  --border:#d2d5da;--border-strong:#b0b4bc;
+  --text:#1a1c20;--text-muted:#6b7280;
+  --accent:#2d6be4;--accent-hover:#1f57c8;--accent-soft:#e8effe;
+  --accent-contrast:#ffffff;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a;--success:#0a7a46;--warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 10%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5;--log-text:#2a3340;
+  --scanline-color:transparent;
+  --mirror-selected-bg:var(--accent-soft);--mirror-selected-border:var(--accent);
+  --line-blocked-bg:color-mix(in srgb,var(--danger) 14%,transparent);--line-blocked-text:var(--danger);
+  --line-ok-bg:color-mix(in srgb,var(--success) 15%,transparent);--line-ok-text:var(--success);
+  --line-available-bg:color-mix(in srgb,var(--success) 10%,transparent);--line-available-text:color-mix(in srgb,var(--success) 70%,var(--text-muted));
+  --line-untested-bg:var(--surface-2);--line-untested-text:var(--text-muted);
+}
+[data-theme="dark"] {
+  --bg:#0c0d0f;--surface:#141618;--surface-2:#1e2024;
+  --border:#2a2d33;--border-strong:#3c4049;
+  --text:#dde1e8;--text-muted:#7a8294;
+  --accent:#4d8eff;--accent-hover:#6ba3ff;--accent-soft:#0d1e3d;
+  --accent-contrast:#040e22;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f;--success:#2ec87a;--warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e;--log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+  --mirror-selected-bg:var(--accent-soft);--mirror-selected-border:var(--accent);
+  --line-blocked-bg:color-mix(in srgb,var(--danger) 14%,transparent);--line-blocked-text:var(--danger);
+  --line-ok-bg:color-mix(in srgb,var(--success) 15%,transparent);--line-ok-text:var(--success);
+  --line-available-bg:color-mix(in srgb,var(--success) 10%,transparent);--line-available-text:color-mix(in srgb,var(--success) 70%,var(--text-muted));
+  --line-untested-bg:var(--surface-2);--line-untested-text:var(--text-muted);
+}
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* emerald/cyan light badge-success 防撞色 */
+[data-theme="light"][data-theme-accent="emerald"] .badge-success,
+[data-theme="light"][data-theme-accent="cyan"] .badge-success {
+  background: color-mix(in srgb, var(--success) 15%, color-mix(in srgb, var(--badge-success-tint) 15%, transparent));
+  outline: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+}
+/* amber light badge-accent 防消失 */
+[data-theme="light"][data-theme-accent="amber"] .badge-accent {
+  border: 1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+}
+
+/* ═══════════════════════════════════════════════════
+   base reset
+   ═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--font-sans);font-size:var(--fs-base);
+  color:var(--text);background:var(--bg);line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font-family:inherit;font-size:inherit;}
+a{color:inherit;text-decoration:none;}
+img{display:block;}
+
+/* 扫描线 */
+body::after{
+  content:"";pointer-events:none;position:fixed;inset:0;z-index:var(--z-sticky);
+  background:repeating-linear-gradient(to bottom,transparent,transparent 2px,var(--scanline-color) 2px,var(--scanline-color) 3px);
+}
+
+/* ═══════════════════════════════════════════════════
+   components (inline)
+   ═══════════════════════════════════════════════════ */
+/* ── 通用按钮 ── */
+.btn{display:inline-flex;align-items:center;gap:var(--sp-1);border-radius:var(--r-md);padding:6px 12px;font-size:var(--fs-base);font-family:var(--font-sans);line-height:20px;font-weight:500;border:1px solid transparent;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,color .12s,box-shadow .12s;white-space:nowrap;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text);}
+.btn-secondary:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2);}
+.btn-danger{background:var(--surface);border-color:var(--border);color:var(--danger);}
+.btn-danger:hover:not(:disabled){border-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted);padding:4px 8px;}
+.btn-ghost:hover:not(:disabled){background:var(--surface-2);color:var(--text);}
+.btn-sm{padding:4px 10px;font-size:var(--fs-sm);line-height:18px;}
+.btn-mini{padding:2px 7px;font-size:var(--fs-sm);line-height:16px;border-radius:var(--r-sm);}
+.btn-full{width:100%;justify-content:center;}
+
+/* ── 卡片 ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);}
+.card-head{display:flex;align-items:center;justify-content:space-between;padding:12px var(--sp-4);border-bottom:1px solid var(--border);font-size:var(--fs-lg);font-weight:650;color:var(--text);min-height:44px;}
+.card-body{padding:var(--sp-4);}
+.card-badge{font-size:var(--fs-xs);font-weight:500;background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 7px;line-height:16px;letter-spacing:.03em;}
+
+/* ── 开关行 ── */
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);padding:10px var(--sp-2);min-height:40px;border-radius:var(--r-md);cursor:pointer;transition:background .12s;}
+.switch-row:hover{background:var(--surface-2);}
+.switch-row:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.switch-row.has-sub{align-items:flex-start;min-height:60px;padding:12px var(--sp-2);}
+.switch-row-left{flex:1;min-width:0;}
+.switch-row-label{font-size:var(--fs-md);font-weight:500;color:var(--text);line-height:20px;}
+.switch-row.has-sub .switch-row-label{font-weight:600;}
+.switch-row-sub{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.55;margin-top:3px;}
+.switch-row-right{display:flex;align-items:center;gap:var(--sp-2);flex:none;}
+.switch-state{font-size:var(--fs-sm);color:var(--text-muted);white-space:nowrap;}
+
+/* ── Toggle ── */
+.switch{position:relative;display:inline-block;width:40px;height:22px;flex:none;cursor:pointer;}
+.switch input{opacity:0;width:0;height:0;position:absolute;}
+.switch-track{position:absolute;inset:0;border-radius:999px;background:var(--border-strong);transition:background .18s ease;}
+.switch input:checked+.switch-track{background:var(--accent);}
+.switch-knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:999px;background:var(--surface);box-shadow:var(--sh-sm);transition:left .18s ease;pointer-events:none;}
+.switch input:checked~.switch-knob{left:21px;}
+.switch:focus-within .switch-track{box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ── 输入框 ── */
+.field{width:100%;box-sizing:border-box;height:32px;padding:5px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);outline:none;transition:border-color .12s,box-shadow .12s;}
+.field::placeholder{color:var(--text-muted);}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
+.field:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ── select ── */
+.select-field{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--text-muted) 50%),linear-gradient(135deg,var(--text-muted) 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 13px) 55%,calc(100% - 8px) 55%;background-repeat:no-repeat;padding-right:28px;height:32px;padding-left:10px;border-radius:var(--r-md);border:1px solid var(--border);background-color:var(--surface);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);outline:none;cursor:pointer;transition:border-color .12s,box-shadow .12s;}
+.select-field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
+.select-field:disabled{opacity:.5;cursor:not-allowed;}
+
+/* ── 徽章 ── */
+.badge{display:inline-flex;align-items:center;border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;white-space:nowrap;}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);}
+.badge-success{background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);}
+.badge-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge-danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);}
+.badge-muted{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
+
+/* ── 日志框 ── */
+.log-box{background:var(--log-bg);color:var(--log-text);font-family:var(--font-mono);font-size:12px;line-height:1.65;border-radius:var(--r-lg);padding:10px 14px;overflow:auto;white-space:pre-wrap;word-break:break-all;user-select:text;}
+
+/* ── Toast ── */
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:var(--z-toast);display:flex;flex-direction:column;gap:var(--sp-2);pointer-events:none;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-lg);padding:10px 16px;font-size:var(--fs-sm);color:var(--text);max-width:320px;pointer-events:auto;}
+.toast-progress{border-left:3px solid var(--accent);}
+.toast-success{border-left:3px solid var(--success);}
+.toast-danger{border-left:3px solid var(--danger);}
+
+/* ── 对话框（结果弹窗）── */
+.dlg-overlay{position:fixed;inset:0;background:var(--overlay-mask);z-index:calc(var(--settings-z) + 10);display:flex;align-items:center;justify-content:center;}
+.dlg{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);box-shadow:var(--sh-lg);min-width:360px;max-width:540px;width:100%;}
+.dlg.result-dlg{max-width:var(--result-dlg-max-w);max-height:var(--result-dlg-max-h);display:flex;flex-direction:column;}
+.dlg-title{padding:20px 24px 14px;font-size:var(--fs-lg);font-weight:700;color:var(--text);line-height:1.4;}
+.dlg-content{padding:0 24px 20px;font-size:var(--fs-base);color:var(--text);line-height:1.65;}
+.dlg-content.result-dlg-body{flex:1;overflow-y:auto;}
+.dlg-footer{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);padding:14px 24px;border-top:1px solid var(--border);}
+.result-mono{font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.65;color:var(--text);white-space:pre-wrap;word-break:break-all;user-select:text;}
+
+/* ── 页面外壳（给切换器用的背景）── */
+.page-shell{width:100vw;height:100vh;background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative;}
+
+/* ═══════════════════════════════════════════════════
+   设置页专属组件
+   ═══════════════════════════════════════════════════ */
+
+/* ── 浮窗外壳 ── */
+.settings-overlay{
+  position:fixed;inset:0;background:var(--overlay-mask);
+  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  z-index:var(--settings-z);display:flex;align-items:center;justify-content:center;
+  animation:settings-fade-in var(--settings-enter-dur) ease both;
+}
+@keyframes settings-fade-in{from{opacity:0;}to{opacity:1;}}
+@media(prefers-reduced-motion:reduce){.settings-overlay,.settings-dialog{animation:none;}}
+.settings-dialog{
+  display:flex;flex-direction:column;
+  width:min(var(--settings-max-w),92vw);height:min(var(--settings-max-h),88vh);
+  background:var(--surface);border:1px solid var(--border-strong);
+  border-radius:var(--r-lg);box-shadow:var(--sh-lg);overflow:hidden;
+  animation:settings-slide-in var(--settings-enter-dur) ease both;
+}
+@keyframes settings-slide-in{from{transform:translateY(12px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.settings-topbar{display:flex;align-items:center;height:48px;padding:0 var(--sp-4);border-bottom:1px solid var(--border);gap:var(--sp-2);flex:none;}
+.settings-topbar-title{font-size:var(--fs-md);font-weight:700;color:var(--text);flex:1;}
+.settings-body{display:flex;flex:1;overflow:hidden;}
+
+/* ── 左栏导航 ── */
+.settings-nav{width:var(--settings-nav-w);flex:none;background:var(--surface-2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:var(--sp-2) 0;overflow-y:auto;}
+.settings-nav-title{padding:0 var(--sp-3);height:40px;display:flex;align-items:center;font-size:var(--fs-xs);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:var(--sp-1);}
+.settings-nav-item{display:flex;align-items:center;gap:var(--sp-2);height:36px;padding:0 var(--sp-3);margin:1px var(--sp-1);border-radius:var(--r-md);font-size:var(--fs-base);color:var(--text-muted);background:transparent;border:none;cursor:pointer;text-align:left;transition:background .12s,color .12s;user-select:none;white-space:nowrap;width:calc(100% - var(--sp-2));}
+.settings-nav-item:hover{background:var(--surface);color:var(--text);}
+.settings-nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.settings-nav-item:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.settings-nav-footer{margin-top:auto;padding:var(--sp-2) var(--sp-1);border-top:1px solid var(--border);}
+.settings-version{font-size:var(--fs-xs);color:var(--text-muted);padding:4px var(--sp-3);line-height:1.4;}
+
+/* ── 正文滚动区 ── */
+.settings-content{flex:1;overflow-y:auto;padding:var(--sp-5) var(--sp-6);background:var(--bg);}
+.settings-content>section+section{margin-top:32px;}
+
+/* ── 分组头 ── */
+.settings-section-head{display:flex;align-items:baseline;gap:var(--sp-2);margin-bottom:var(--sp-3);}
+.settings-section-title{font-size:var(--fs-lg);font-weight:700;color:var(--text);line-height:1.4;letter-spacing:-.01em;}
+.settings-section-desc{font-size:var(--fs-sm);color:var(--text-muted);}
+
+/* ── 路径行 ── */
+.path-row{display:grid;grid-template-columns:160px 1fr;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;min-height:36px;}
+.path-row+.path-row{border-top:1px solid var(--border);}
+.path-label{font-size:var(--fs-sm);font-weight:500;color:var(--text-muted);line-height:1.4;white-space:nowrap;}
+.path-value-wrap{display:flex;align-items:center;gap:var(--sp-2);min-width:0;}
+.path-value{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--path-value-color);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0;}
+.path-readonly{background:var(--path-readonly-bg);border-radius:var(--r-sm);padding:3px 8px;border:1px solid var(--border);}
+.path-error-hint{font-size:var(--fs-xs);color:var(--path-error-color);margin-top:4px;line-height:1.5;display:flex;align-items:center;gap:var(--sp-1);}
+.path-warn-hint{font-size:var(--fs-xs);color:var(--warn);margin-top:4px;display:flex;align-items:center;gap:var(--sp-1);}
+.path-row.disabled .field,.path-row.disabled .btn{opacity:.4;pointer-events:none;}
+
+/* ── 镜像源列表 ── */
+.mirror-list{display:flex;flex-direction:column;gap:2px;}
+.mirror-item{display:flex;align-items:center;gap:var(--sp-3);padding:10px var(--sp-3);border-radius:var(--r-md);border:1px solid transparent;cursor:pointer;transition:background .12s,border-color .12s;background:var(--surface-2);}
+.mirror-item:hover{background:color-mix(in srgb,var(--accent-soft) 60%,var(--surface-2));border-color:var(--border);}
+.mirror-item.selected{background:var(--mirror-selected-bg);border-color:var(--mirror-selected-border);}
+.mirror-item:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.mirror-dot{width:var(--mirror-dot-size);height:var(--mirror-dot-size);border-radius:999px;flex:none;background:var(--border-strong);transition:background .12s;}
+.mirror-item.selected .mirror-dot{background:var(--accent);}
+.mirror-info{flex:1;min-width:0;}
+.mirror-name{font-size:var(--fs-base);font-weight:600;color:var(--text);line-height:1.4;}
+.mirror-item.selected .mirror-name{color:var(--accent);}
+.mirror-url{font-family:var(--font-mono);font-size:var(--fs-xs);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mirror-last{font-size:var(--fs-xs);color:var(--text-muted);white-space:nowrap;}
+
+/* ── 线路徽章 ── */
+.line-badges{display:flex;flex-wrap:wrap;gap:var(--sp-1);}
+.badge-line-blocked{background:var(--line-blocked-bg);color:var(--line-blocked-text);border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;}
+.badge-line-ok{background:var(--line-ok-bg);color:var(--line-ok-text);border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;}
+.badge-line-available{background:var(--line-available-bg);color:var(--line-available-text);border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;}
+.badge-line-untested{background:var(--line-untested-bg);color:var(--line-untested-text);border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;border:1px solid var(--border);}
+
+/* ── 探针 ── */
+.probe-group{display:flex;flex-wrap:wrap;gap:var(--sp-1);margin-bottom:var(--sp-2);}
+.probe-log{min-height:var(--probe-log-min-h);max-height:var(--probe-log-max-h);font-size:var(--fs-sm);user-select:text;}
+.probe-hint{color:var(--text-muted);font-style:italic;}
+
+/* ── 维护状态行 ── */
+.maint-status-row{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-2) 0;min-height:32px;}
+.maint-status-row+.maint-status-row{border-top:1px solid var(--border);}
+.maint-status-name{font-size:var(--fs-sm);font-weight:500;color:var(--text-muted);min-width:140px;line-height:20px;}
+.maint-status-val{flex:1;font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text-muted);line-height:20px;overflow-wrap:anywhere;}
+
+/* ── 危险/警告块 ── */
+.block-warning{border-left:3px solid var(--warn);padding:var(--sp-2) var(--sp-3);background:color-mix(in srgb,var(--warn) 8%,transparent);border-radius:0 var(--r-md) var(--r-md) 0;font-size:var(--fs-sm);color:var(--text);line-height:1.65;}
+.block-danger{border-left:3px solid var(--danger);padding:var(--sp-2) var(--sp-3);background:color-mix(in srgb,var(--danger) 8%,transparent);border-radius:0 var(--r-md) var(--r-md) 0;font-size:var(--fs-sm);color:var(--text);line-height:1.65;}
+
+/* ── 调试环境格 ── */
+.env-grid{display:grid;grid-template-columns:120px 1fr;gap:0;}
+.env-key{font-size:var(--fs-sm);color:var(--text-muted);padding:3px 0;line-height:1.55;}
+.env-val{font-family:var(--font-mono);font-size:var(--fs-sm);color:var(--text);padding:3px 0;line-height:1.55;word-break:break-all;}
+
+/* ── 主题按钮组 ── */
+.theme-btn-group{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;}
+.theme-btn{display:flex;align-items:center;gap:var(--sp-2);height:32px;padding:0 14px;font-size:var(--fs-base);font-weight:500;color:var(--text-muted);background:var(--surface-2);border:none;cursor:pointer;transition:background .12s,color .12s;white-space:nowrap;}
+.theme-btn+.theme-btn{border-left:1px solid var(--border);}
+.theme-btn:hover:not(.active){background:var(--surface);color:var(--text);}
+.theme-btn.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.theme-btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);position:relative;z-index:1;}
+.theme-preview-swatch{width:28px;height:18px;border-radius:3px;border:1px solid var(--border);overflow:hidden;flex:none;position:relative;}
+.swatch-bg-dark{position:absolute;inset:0;background:var(--swatch-bg-dark);}
+.swatch-bg-light{position:absolute;inset:0;background:var(--swatch-bg-light);}
+.swatch-accent-bar{position:absolute;bottom:0;left:0;right:0;height:4px;background:var(--accent);}
+.accent-dot{width:14px;height:14px;border-radius:999px;border:2px solid var(--border);flex:none;}
+.theme-btn.active .accent-dot{border-color:var(--accent);}
+.dot-blue{background:var(--swatch-accent-blue);}
+.dot-amber{background:var(--swatch-accent-amber);}
+.dot-cyan{background:var(--swatch-accent-cyan);}
+.dot-violet{background:var(--swatch-accent-violet);}
+.dot-emerald{background:var(--swatch-accent-emerald);}
+
+/* ── 背景图预览 ── */
+.bg-preview-wrap{display:flex;align-items:center;gap:var(--sp-3);}
+.bg-thumb{width:132px;height:74px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);flex:none;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:var(--fs-xs);}
+
+/* ── 滑杆 ── */
+.slider-row{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-2) 0;}
+.slider-label{font-size:var(--fs-sm);color:var(--text-muted);white-space:nowrap;min-width:80px;}
+.slider-track{flex:1;height:4px;border-radius:999px;background:var(--border-strong);-webkit-appearance:none;appearance:none;outline:none;cursor:pointer;}
+.slider-track::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:999px;background:var(--accent);border:2px solid var(--surface);box-shadow:var(--sh-sm);cursor:pointer;}
+.slider-track:focus-visible{box-shadow:0 0 0 3px var(--accent-ring);}
+.slider-value{font-size:var(--fs-sm);font-family:var(--font-mono);color:var(--text);min-width:36px;text-align:right;}
+
+/* ── 复选框行 ── */
+.checkbox-row{display:flex;align-items:flex-start;gap:var(--sp-2);padding:var(--sp-2) 0;cursor:pointer;}
+.checkbox-row input[type="checkbox"]{margin-top:2px;flex:none;accent-color:var(--accent);width:15px;height:15px;cursor:pointer;}
+.checkbox-row-label{font-size:var(--fs-base);color:var(--text);line-height:1.55;}
+.checkbox-row-sub{font-size:var(--fs-sm);color:var(--text-muted);margin-top:2px;line-height:1.55;}
+
+/* ── 说明页 ── */
+.about-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);margin-bottom:var(--sp-3);}
+.about-card h3{font-size:var(--fs-md);font-weight:700;color:var(--text);margin:0 0 var(--sp-2) 0;line-height:1.4;}
+.about-card ul{margin:0;padding-left:var(--sp-4);font-size:var(--fs-base);color:var(--text);line-height:1.75;}
+.about-card li{margin-bottom:2px;}
+.about-warning-block{border-left:3px solid var(--warn);padding:var(--sp-2) var(--sp-3);background:color-mix(in srgb,var(--warn) 8%,transparent);border-radius:0 var(--r-md) var(--r-md) 0;margin-top:var(--sp-2);font-size:var(--fs-sm);color:var(--text);line-height:1.65;}
+
+/* ── 控制面板（顶部切换器）── */
+.ctrl-bar{position:fixed;top:0;left:0;right:0;z-index:calc(var(--settings-z) + 20);background:var(--surface);border-bottom:1px solid var(--border);padding:8px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12px;}
+.ctrl-bar label{color:var(--text-muted);white-space:nowrap;}
+.ctrl-bar button{padding:3px 10px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);cursor:pointer;font-size:11px;transition:background .12s,color .12s,border-color .12s;}
+.ctrl-bar button.active,.ctrl-bar button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent);}
+.ctrl-bar .sep{color:var(--border-strong);margin:0 2px;}
+
+/* ── 分隔线 ── */
+.divider{height:1px;background:var(--border);margin:var(--sp-3) 0;}
+
+/* ── 间距辅助 ── */
+.mt-2{margin-top:var(--sp-2);}
+.mt-3{margin-top:var(--sp-3);}
+.mt-4{margin-top:var(--sp-4);}
+.flex-row{display:flex;align-items:center;gap:var(--sp-2);}
+.flex-row-wrap{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;}
+.stack-2>*+*{margin-top:var(--sp-2);}
+.stack-3>*+*{margin-top:var(--sp-3);}
+.muted{color:var(--text-muted);}
+.fs-sm{font-size:var(--fs-sm);}
+.mono{font-family:var(--font-mono);}
+
+/* 轻量版说明卡 */
+.lite-notice{background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-4);font-size:var(--fs-sm);color:var(--text-muted);line-height:1.75;}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+   顶部控制面板（底色 / 强调色 / 状态切换）
+   ═══════════════════════════════════════════ -->
+<div class="ctrl-bar" id="ctrl-bar">
+  <label>底色：</label>
+  <button class="active" id="cb-dark" onclick="setBase('dark')">深色</button>
+  <button id="cb-light" onclick="setBase('light')">浅色</button>
+  <span class="sep">|</span>
+  <label>强调色：</label>
+  <button class="active" id="ca-blue" onclick="setAccent('blue')">蓝</button>
+  <button id="ca-amber" onclick="setAccent('amber')">琥珀</button>
+  <button id="ca-cyan" onclick="setAccent('cyan')">青蓝</button>
+  <button id="ca-violet" onclick="setAccent('violet')">紫罗兰</button>
+  <button id="ca-emerald" onclick="setAccent('emerald')">翡翠</button>
+  <span class="sep">|</span>
+  <label>视图：</label>
+  <button class="active" id="cv-settings" onclick="setView('settings')">设置</button>
+  <button id="cv-about" onclick="setView('about')">说明</button>
+  <span class="sep">|</span>
+  <label>版本：</label>
+  <button class="active" id="cv-full" onclick="setEdition('full')">完整版</button>
+  <button id="cv-lite" onclick="setEdition('lite')">轻量版</button>
+  <span class="sep">|</span>
+  <label>维护状态：</label>
+  <button class="active" id="cmt-normal" onclick="setMaintState('normal')">正常</button>
+  <button id="cmt-busy" onclick="setMaintState('busy')">进行中</button>
+  <button id="cmt-fail" onclick="setMaintState('fail')">失败</button>
+  <span class="sep">|</span>
+  <label>下载镜像：</label>
+  <button class="active" id="cdl-loaded" onclick="setDlState('loaded')">已加载</button>
+  <button id="cdl-loading" onclick="setDlState('loading')">加载中</button>
+  <button id="cdl-empty" onclick="setDlState('empty')">失败</button>
+</div>
+
+<!-- 页面底色背景（隔开控制栏）-->
+<div class="page-shell" style="padding-top:46px;">
+
+<!-- ═══════════════════════════════════════════
+   设置浮窗（.settings-overlay）
+   role="dialog" aria-modal="true" aria-label="设置"
+   z-index: var(--settings-z) = 40
+   ═══════════════════════════════════════════ -->
+<div class="settings-overlay" role="dialog" aria-modal="true" aria-label="设置" id="settings-root">
+  <div class="settings-dialog">
+
+    <!-- ── 顶行 ─────────────────────────── -->
+    <div class="settings-topbar">
+      <!-- 返回设置（说明模式下显示） -->
+      <button class="btn btn-ghost btn-sm" data-mc-id="settings:back" id="settings-back-btn"
+              style="display:none" onclick="toggleAboutMode(false)">
+        ← 返回设置
+      </button>
+      <span class="settings-topbar-title" id="settings-topbar-title">设置</span>
+      <button class="btn btn-ghost btn-sm" data-mc-id="settings:close" onclick="closeSettings()" aria-label="关闭">✕</button>
+    </div>
+
+    <!-- ── 主体（左栏 + 右侧正文）────── -->
+    <div class="settings-body">
+
+      <!-- ══ 左栏导航 ══ -->
+      <nav class="settings-nav" id="settings-nav">
+        <div class="settings-nav-title">设置</div>
+
+        <button class="settings-nav-item active" data-mc-id="settings:section:general"
+                onclick="scrollToSection('general')" id="nav-general">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="3"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41"/>
+          </svg>
+          通用
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:appearance"
+                onclick="scrollToSection('appearance')" id="nav-appearance">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 0 1 0 12"/>
+          </svg>
+          外观
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:paths"
+                onclick="scrollToSection('paths')" id="nav-paths">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M2 4h5l1.5 2H14v7H2z"/>
+          </svg>
+          路径
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:downloads"
+                onclick="scrollToSection('downloads')" id="nav-downloads">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M8 2v8M5 7l3 3 3-3M2 12h12"/>
+          </svg>
+          下载
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:webserver"
+                onclick="scrollToSection('webserver')" id="nav-webserver">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="2" y="4" width="12" height="8" rx="1"/><path d="M5 7h2M9 7h2"/>
+          </svg>
+          Web 服务
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:maintenance"
+                onclick="scrollToSection('maintenance')" id="nav-maintenance">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 2l-1.5 1.5a3.5 3.5 0 1 1-4.95 4.95L2 12"/><circle cx="4" cy="12" r="1.5"/>
+          </svg>
+          维护
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:debug"
+                onclick="scrollToSection('debug')" id="nav-debug">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M6 2h4M5 5H3L2 7h2M11 5h2l1 2h-2M4 9H2M14 9h-2M5 13l-1 2M11 13l1 2"/><rect x="5" y="5" width="6" height="9" rx="1"/>
+          </svg>
+          调试
+        </button>
+        <button class="settings-nav-item" data-mc-id="settings:section:about"
+                onclick="scrollToSection('about')" id="nav-about">
+          <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="8" cy="8" r="6"/><path d="M8 7v5M8 5v.5"/>
+          </svg>
+          关于
+        </button>
+
+        <!-- 底栏 -->
+        <div class="settings-nav-footer">
+          <button class="settings-nav-item" data-mc-id="settings:about" onclick="toggleAboutMode(true)" style="color:var(--text-muted);">
+            <svg class="settings-nav-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="8" cy="8" r="6"/><path d="M8 7v5M8 5v.5"/>
+            </svg>
+            说明
+          </button>
+          <div class="settings-version" id="settings-version">v2.0.0-rc1 · 完整版</div>
+        </div>
+      </nav>
+
+
+      <!-- ══ 正文滚动区 ══ -->
+      <div class="settings-content" id="settings-content">
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 1 通用（general）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-general">
+          <div class="settings-section-head">
+            <span class="settings-section-title">通用</span>
+          </div>
+
+          <!-- 语言 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">语言</div>
+            <div class="card-body">
+              <div class="theme-btn-group" role="group" aria-label="界面语言">
+                <button class="theme-btn active" data-mc-id="language:zh"
+                        onclick="setLang('zh',this)">中文</button>
+                <button class="theme-btn" data-mc-id="language:en"
+                        onclick="setLang('en',this)">English</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 启动行为 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">启动行为</div>
+            <div class="card-body stack-2">
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">使用内置 XXMI / EFMI</div>
+                  <div class="switch-row-sub">启用后使用控制器自带的运行时，不再依赖外部 XXMI Launcher；适合只用终末地 Mod 的场景。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-builtin-state">已开启</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-builtin" checked onchange="syncState('sw-builtin')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">启动前自动更新依赖</div>
+                  <div class="switch-row-sub">每次启动时检查并自动下载最新依赖包；关闭后只在手动触发时更新。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-autoupd-state">已开启</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-autoupd" checked onchange="syncState('sw-autoupd')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">启动时请求管理员权限</div>
+                  <div class="switch-row-sub">UAC 弹窗提权；注入某些反作弊保护时必须。关闭后以普通权限运行，部分功能可能受限。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-admin-state">已关闭</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-admin" onchange="syncState('sw-admin')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">一键启动用 --nogui</div>
+                  <div class="switch-row-sub">跳过控制器窗口直接注入并启动游戏；启动后控制器在托盘静默运行。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-nogui-state">已关闭</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-nogui" onchange="syncState('sw-nogui')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">启动前清除第三方注入（先备份）</div>
+                  <div class="switch-row-sub">检测并移除非控制器管理的 DLL 注入文件，自动备份到指定目录后再清除。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-clearinj-state">已关闭</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-clearinj" onchange="syncState('sw-clearinj')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">Defender 白名单</div>
+                  <div class="switch-row-sub">将程序目录加入 Windows Defender 排除项，防止 Mod 文件被误报为威胁。需管理员权限生效。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-defender-state">已关闭</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-defender" onchange="syncState('sw-defender')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">自动清理 XXMI 外来 Mod</div>
+                  <div class="switch-row-sub">启动前移除不在 Mod 库里的散乱 Mod 文件，保持 Mods 目录整洁。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-cleanxxmi-state">已关闭</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-cleanxxmi" onchange="syncState('sw-cleanxxmi')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">依赖包优先用控制器维护的那份</div>
+                  <div class="switch-row-sub">若同时存在外部版本与控制器管理的版本，优先加载控制器维护的版本，避免版本冲突。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-priodep-state">已开启</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-priodep" checked onchange="syncState('sw-priodep')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 运行日志 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">运行日志</div>
+            <div class="card-body">
+              <div class="switch-row" tabindex="0" onclick="toggleSwitch(this)" style="margin-bottom:var(--sp-2);">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">启动时自动清理运行日志</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-autoclean-state">已开启</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-autoclean" checked onchange="syncState('sw-autoclean')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="flex-row" style="margin-bottom:var(--sp-2);">
+                <span class="muted fs-sm" style="min-width:60px;">保留天数</span>
+                <select class="select-field" style="width:180px;">
+                  <option>7 天</option>
+                  <option selected>14 天</option>
+                  <option>30 天</option>
+                  <option>90 天</option>
+                  <option>不按时间清理</option>
+                </select>
+                <button class="btn btn-secondary btn-sm">立即清理一次</button>
+              </div>
+              <div class="muted fs-sm">超出保留天数的日志文件会在下次启动时自动删除。</div>
+            </div>
+          </div>
+
+          <!-- ReShade/DLSS5（完整版） -->
+          <div class="card full-only" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">ReShade 与 DLSS5 <span class="badge-muted badge" style="margin-left:6px;">仅完整版</span></div>
+            <div class="card-body">
+              <div class="switch-row has-sub" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">游戏自带 DLSS 时自动停用喂帧组件</div>
+                  <div class="switch-row-sub">检测到游戏目录内有官方 DLSS 文件时，自动禁用 OptiScaler 喂帧，防止与官方 DLSS 冲突。</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-dlss-state">已开启</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-dlss" checked onchange="syncState('sw-dlss')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 轻量版：替换说明 -->
+          <div class="card lite-only" style="display:none;margin-bottom:var(--sp-3);">
+            <div class="card-head">功能范围 <span class="badge-muted badge" style="margin-left:6px;">轻量版</span></div>
+            <div class="card-body">
+              <div class="lite-notice">
+                轻量版不含 ReShade / DLSS5 / 第一人称功能，仅保留换装与插件管理。如需完整功能，请在「说明」页了解版本切换方式。统一面板等通用组件仍可正常使用。
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 2 外观（appearance）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-appearance">
+          <div class="settings-section-head">
+            <span class="settings-section-title">外观</span>
+          </div>
+
+          <!-- 主题 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">主题</div>
+            <div class="card-body stack-3">
+
+              <!-- 界面底色 -->
+              <div>
+                <div class="muted fs-sm" style="margin-bottom:var(--sp-2);">界面</div>
+                <div class="theme-btn-group" role="group" aria-label="界面底色">
+                  <button class="theme-btn" data-mc-id="theme-base:light" id="tb-light"
+                          onclick="setThemeBase('light')">
+                    <span class="theme-preview-swatch"><span class="swatch-bg-light"></span><span class="swatch-accent-bar"></span></span>
+                    浅色
+                  </button>
+                  <button class="theme-btn active" data-mc-id="theme-base:dark" id="tb-dark"
+                          onclick="setThemeBase('dark')">
+                    <span class="theme-preview-swatch"><span class="swatch-bg-dark"></span><span class="swatch-accent-bar"></span></span>
+                    深色
+                  </button>
+                </div>
+              </div>
+
+              <!-- 强调色 -->
+              <div>
+                <div class="muted fs-sm" style="margin-bottom:var(--sp-2);">强调色</div>
+                <div class="theme-btn-group" role="group" aria-label="强调色">
+                  <button class="theme-btn active" data-mc-id="theme-accent:blue" id="ta-blue"
+                          onclick="setThemeAccent('blue')">
+                    <span class="accent-dot dot-blue"></span>蓝
+                  </button>
+                  <button class="theme-btn" data-mc-id="theme-accent:amber" id="ta-amber"
+                          onclick="setThemeAccent('amber')">
+                    <span class="accent-dot dot-amber"></span>琥珀
+                  </button>
+                  <button class="theme-btn" data-mc-id="theme-accent:cyan" id="ta-cyan"
+                          onclick="setThemeAccent('cyan')">
+                    <span class="accent-dot dot-cyan"></span>青蓝
+                  </button>
+                  <button class="theme-btn" data-mc-id="theme-accent:violet" id="ta-violet"
+                          onclick="setThemeAccent('violet')">
+                    <span class="accent-dot dot-violet"></span>紫罗兰
+                  </button>
+                  <button class="theme-btn" data-mc-id="theme-accent:emerald" id="ta-emerald"
+                          onclick="setThemeAccent('emerald')">
+                    <span class="accent-dot dot-emerald"></span>翡翠
+                  </button>
+                </div>
+              </div>
+
+              <div class="muted fs-sm">底色与强调色分开选，强调色只影响按钮、选中行与开关。切换后立刻生效并保存。</div>
+            </div>
+          </div>
+
+          <!-- 背景图片 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">背景图片</div>
+            <div class="card-body stack-3">
+
+              <!-- 状态 A：已设置背景 -->
+              <div id="bg-set-state">
+                <div class="muted fs-sm" style="margin-bottom:var(--sp-2);">自定义背景</div>
+                <div class="bg-preview-wrap">
+                  <div class="bg-thumb" style="background:linear-gradient(135deg,var(--surface-2),var(--border));">预览</div>
+                  <div class="stack-2">
+                    <button class="btn btn-secondary btn-sm">选择图片…</button>
+                    <button class="btn btn-secondary btn-sm" onclick="clearBg()">清除</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 状态 B：未设置背景（hidden by default） -->
+              <div id="bg-empty-state" style="display:none;">
+                <div class="muted fs-sm" style="margin-bottom:var(--sp-2);">自定义背景</div>
+                <button class="btn btn-secondary btn-sm">选择图片…</button>
+              </div>
+
+              <!-- 不透明度滑杆 -->
+              <div class="slider-row">
+                <span class="slider-label">背景不透明度</span>
+                <input type="range" class="slider-track" min="0" max="100" value="70"
+                       oninput="document.getElementById('bg-opacity-val').textContent=this.value+'%'">
+                <span class="slider-value" id="bg-opacity-val">70%</span>
+              </div>
+
+              <div class="muted fs-sm">支持 PNG / JPG / WEBP；建议使用深色低饱和度图片以保持文字可读性。</div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 3 路径（paths）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-paths">
+          <div class="settings-section-head">
+            <span class="settings-section-title">路径</span>
+          </div>
+
+          <!-- 工作区与 Mod 库 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">工作区与 Mod 库（相对主路径）</div>
+            <div class="card-body">
+
+              <!-- 程序所在目录（只读，含不一致警告） -->
+              <div class="path-row">
+                <span class="path-label">程序所在目录</span>
+                <div>
+                  <div class="path-value-wrap">
+                    <span class="path-value path-readonly">D:\zmdmod\EndfieldModController</span>
+                  </div>
+                  <!-- 状态：目录不一致时显示 -->
+                  <div class="path-warn-hint" id="path-dir-warn">
+                    ⚠ 与上次记录的目录不一致，请检查是否移动了程序。
+                  </div>
+                </div>
+              </div>
+
+              <!-- 主路径（只读） -->
+              <div class="path-row">
+                <span class="path-label">主路径</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly">D:\zmdmod\EndfieldModController</span>
+                </div>
+              </div>
+
+              <!-- runtime 目录 -->
+              <div class="path-row">
+                <span class="path-label">runtime 目录</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly">D:\zmdmod\EndfieldModController\runtime</span>
+                </div>
+              </div>
+
+              <!-- Mod 库目录 -->
+              <div class="path-row">
+                <span class="path-label">Mod 库目录</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="D:\zmdmod\ModLibrary" placeholder="留空使用默认">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+              <!-- Mod 备份开关 -->
+              <div class="path-row">
+                <span class="path-label">Mod 备份</span>
+                <div class="switch-row" style="padding:0;min-height:28px;" tabindex="0" onclick="toggleSwitch(this)">
+                  <div class="switch-row-left">
+                    <div class="switch-row-label" style="font-size:var(--fs-sm);">启用 Mod 备份（关闭后不再自动备份）</div>
+                  </div>
+                  <div class="switch-row-right">
+                    <span class="switch-state" id="sw-modbak-state">已开启</span>
+                    <label class="switch" onclick="event.stopPropagation()">
+                      <input type="checkbox" id="sw-modbak" checked onchange="syncState('sw-modbak')">
+                      <span class="switch-track"></span><span class="switch-knob"></span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Mod 备份目录（含行内错误） -->
+              <div class="path-row" id="path-modbak-row">
+                <span class="path-label">Mod 备份目录</span>
+                <div style="flex:1;min-width:0;">
+                  <div class="path-value-wrap">
+                    <input class="field" id="path-modbak-input" style="flex:1;border-color:var(--danger);"
+                           value="Z:\invalid\path\Backups" placeholder="选择备份目录">
+                    <button class="btn btn-secondary btn-sm">选择…</button>
+                  </div>
+                  <!-- 行内错误态 -->
+                  <div class="path-error-hint" id="path-modbak-err">
+                    ✕ 路径不存在或无写入权限，已回滚到上次有效路径。
+                  </div>
+                </div>
+              </div>
+
+              <!-- Staging Mods 目录 -->
+              <div class="path-row" id="path-staging-row">
+                <span class="path-label">Staging Mods 目录</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="" placeholder="留空使用默认">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+              <!-- 依赖清单 -->
+              <div class="path-row">
+                <span class="path-label">依赖清单</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly">D:\zmdmod\EndfieldModController\deps.json</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 游戏与启动器 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">
+              游戏与启动器（留空即自动搜索）
+              <button class="btn btn-secondary btn-sm">自动检测</button>
+            </div>
+            <div class="card-body">
+
+              <div class="path-row">
+                <span class="path-label">官方启动器</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="C:\miHoYo\Genshin\launcher.exe" placeholder="自动搜索">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+              <div class="path-row">
+                <span class="path-label">Endfield.exe</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="C:\miHoYo\Endfield\Endfield.exe" placeholder="自动搜索">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+              <!-- XXMI Launcher（内置运行时开时置灰） -->
+              <div class="path-row disabled" id="path-xxmi-row">
+                <span class="path-label">XXMI Launcher</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="" placeholder="使用内置运行时时不需要" disabled>
+                  <button class="btn btn-secondary btn-sm" disabled>浏览…</button>
+                </div>
+              </div>
+
+              <div class="path-row">
+                <span class="path-label">3DMigoto Loader</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="" placeholder="自动搜索">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 组件目录 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">组件目录（留空 = 按主路径自动推导）</div>
+            <div class="card-body">
+
+              <div class="path-row">
+                <span class="path-label">乳摇工具目录</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="" placeholder="自动推导">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+              <div class="path-row">
+                <span class="path-label">Endfield Poser 安装包</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="" placeholder="自动推导">
+                  <button class="btn btn-secondary btn-sm">浏览…</button>
+                </div>
+              </div>
+
+              <!-- 完整版专属 -->
+              <div class="full-only">
+                <div class="path-row">
+                  <span class="path-label">DLSS5 目录</span>
+                  <div class="path-value-wrap">
+                    <input class="field" style="flex:1;" value="" placeholder="自动推导">
+                    <button class="btn btn-secondary btn-sm">浏览…</button>
+                  </div>
+                </div>
+                <div class="path-row">
+                  <span class="path-label">第一人称目录</span>
+                  <div class="path-value-wrap">
+                    <input class="field" style="flex:1;" value="" placeholder="自动推导">
+                    <button class="btn btn-secondary btn-sm">浏览…</button>
+                  </div>
+                </div>
+                <div class="path-row">
+                  <span class="path-label">ReShade 底座 d3d12.dll</span>
+                  <div class="path-value-wrap">
+                    <input class="field" style="flex:1;" value="" placeholder="自动推导">
+                    <button class="btn btn-secondary btn-sm">浏览…</button>
+                  </div>
+                </div>
+                <div class="path-row">
+                  <span class="path-label">ReShade 注入方式</span>
+                  <div class="path-value-wrap">
+                    <select class="select-field" style="width:220px;">
+                      <option selected>自动（推荐）</option>
+                      <option>d3d11</option>
+                      <option>d3d12</option>
+                      <option>dxgi</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 运行目录 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">运行目录</div>
+            <div class="card-body">
+              <div class="path-row">
+                <span class="path-label">Controller</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly mono">D:\zmdmod\EndfieldModController\runtime\controller</span>
+                  <button class="btn btn-secondary btn-sm">打开</button>
+                </div>
+              </div>
+              <div class="path-row full-only">
+                <span class="path-label">ReShade</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly mono">D:\zmdmod\EndfieldModController\runtime\reshade</span>
+                  <button class="btn btn-secondary btn-sm">打开</button>
+                </div>
+              </div>
+              <div class="path-row">
+                <span class="path-label">Staging</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly mono">D:\zmdmod\EndfieldModController\staging</span>
+                  <button class="btn btn-secondary btn-sm">打开</button>
+                </div>
+              </div>
+              <div class="path-row">
+                <span class="path-label">Mod 备份仓</span>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly mono">D:\zmdmod\ModBackups</span>
+                  <button class="btn btn-secondary btn-sm">打开</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 4 下载（downloads）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-downloads">
+          <div class="settings-section-head">
+            <span class="settings-section-title">下载</span>
+          </div>
+
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">下载与网络</div>
+            <div class="card-body stack-3">
+
+              <!-- 下载代理 -->
+              <div class="path-row" style="border:none;padding:0 0 var(--sp-2) 0;">
+                <span class="path-label">下载代理</span>
+                <div class="path-value-wrap">
+                  <input class="field" style="flex:1;" value="" placeholder="http://127.0.0.1:7890">
+                </div>
+              </div>
+
+              <!-- 下载加速 -->
+              <div class="flex-row">
+                <span class="muted fs-sm" style="min-width:70px;">下载加速</span>
+                <select class="select-field" style="width:200px;">
+                  <option selected>自动（推荐）</option>
+                  <option>关闭</option>
+                  <option>×2</option>
+                  <option>×4</option>
+                </select>
+              </div>
+
+              <!-- 下载线路 -->
+              <div class="flex-row">
+                <span class="muted fs-sm" style="min-width:70px;">下载线路</span>
+                <select class="select-field" style="width:200px;">
+                  <option selected>自动（推荐）</option>
+                  <option>GitHub Direct</option>
+                  <option>GitHub Mirror</option>
+                  <option>自定义</option>
+                </select>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- GitHub 镜像源（单选列表） -->
+              <div>
+                <div class="muted fs-sm" style="margin-bottom:var(--sp-2);">GitHub 镜像源</div>
+
+                <!-- 状态 A：加载中 -->
+                <div id="mirror-loading" style="display:none;">
+                  <div class="mirror-loading">正在读取镜像表…</div>
+                </div>
+
+                <!-- 状态 B：失败 -->
+                <div id="mirror-fail" style="display:none;">
+                  <div class="block-warning">读不到镜像表 —— 稍后重试；不影响下载（下载器会按「自动」自己挑线路）</div>
+                </div>
+
+                <!-- 状态 C：有镜像（默认显示） -->
+                <div class="mirror-list" id="mirror-list">
+                  <div class="mirror-item selected" tabindex="0" role="radio" aria-checked="true"
+                       onclick="selectMirror(this)">
+                    <span class="mirror-dot"></span>
+                    <div class="mirror-info">
+                      <div class="mirror-name">自动（推荐）</div>
+                      <div class="mirror-url">由下载器自动选择最快线路</div>
+                    </div>
+                    <span class="mirror-last">—</span>
+                  </div>
+                  <div class="mirror-item" tabindex="0" role="radio" aria-checked="false"
+                       onclick="selectMirror(this)">
+                    <span class="mirror-dot"></span>
+                    <div class="mirror-info">
+                      <div class="mirror-name">ghproxy.com</div>
+                      <div class="mirror-url">https://ghproxy.com/</div>
+                    </div>
+                    <span class="mirror-last">上次：1.8 MB/s</span>
+                  </div>
+                  <div class="mirror-item" tabindex="0" role="radio" aria-checked="false"
+                       onclick="selectMirror(this)">
+                    <span class="mirror-dot"></span>
+                    <div class="mirror-info">
+                      <div class="mirror-name">mirror.ghproxy.cc</div>
+                      <div class="mirror-url">https://mirror.ghproxy.cc/</div>
+                    </div>
+                    <span class="mirror-last">上次：0.4 MB/s</span>
+                  </div>
+                  <div class="mirror-item" tabindex="0" role="radio" aria-checked="false"
+                       onclick="selectMirror(this)">
+                    <span class="mirror-dot"></span>
+                    <div class="mirror-info">
+                      <div class="mirror-name">gh.idayer.com</div>
+                      <div class="mirror-url">https://gh.idayer.com/</div>
+                    </div>
+                    <span class="mirror-last">上次：测速中…</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- 线路状况 -->
+              <div>
+                <div class="muted fs-sm" style="margin-bottom:var(--sp-1);">线路状况</div>
+
+                <!-- 有记录态 -->
+                <div id="lines-loaded">
+                  <div class="fs-sm" style="margin-bottom:var(--sp-1);">上次下载：ghproxy.com · 1.8 MB/s · 临时并发 ×4</div>
+                  <div class="line-badges">
+                    <span class="badge-line-ok">GitHub Direct — 2.1 MB/s</span>
+                    <span class="badge-line-ok">ghproxy.com — 1.8 MB/s</span>
+                    <span class="badge-line-available">gh.idayer.com — 可用</span>
+                    <span class="badge-line-untested">mirror.ghproxy.cc — 未测速</span>
+                    <span class="badge-line-blocked">某线路 — 已封锁</span>
+                  </div>
+                  <div class="mt-2">
+                    <button class="btn btn-secondary btn-sm">清除线路记录</button>
+                  </div>
+                </div>
+
+                <!-- 无记录态 -->
+                <div id="lines-empty" style="display:none;" class="muted fs-sm">
+                  （暂无记录，下次下载后会显示实测速度）
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 5 Web 服务（webserver）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-webserver">
+          <div class="settings-section-head">
+            <span class="settings-section-title">Web 服务</span>
+          </div>
+
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">本机 Web 服务（UI 自动化 API）</div>
+            <div class="card-body stack-3">
+
+              <!-- 启用开关行 -->
+              <div class="switch-row" tabindex="0" onclick="toggleSwitch(this)">
+                <div class="switch-row-left">
+                  <div class="switch-row-label">启用本机 Web 服务</div>
+                </div>
+                <div class="switch-row-right">
+                  <span class="switch-state" id="sw-webserver-state">已开启</span>
+                  <label class="switch" onclick="event.stopPropagation()">
+                    <input type="checkbox" id="sw-webserver" checked onchange="syncState('sw-webserver')">
+                    <span class="switch-track"></span><span class="switch-knob"></span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- 端口 -->
+              <div class="flex-row">
+                <span class="muted fs-sm" style="min-width:40px;">端口</span>
+                <input class="field" style="width:100px;" value="37301" placeholder="0 = 随机">
+                <span class="muted fs-sm">（填 0 表示每次启动随机分配端口）</span>
+              </div>
+
+              <!-- 状态区 -->
+              <div class="card" style="background:var(--surface-2);border-color:var(--border);">
+                <div class="card-body">
+                  <div class="maint-status-row">
+                    <span class="maint-status-name">服务状态</span>
+                    <span class="maint-status-val"><span class="badge badge-success">运行中</span></span>
+                  </div>
+                  <div class="maint-status-row">
+                    <span class="maint-status-name">监听地址</span>
+                    <span class="maint-status-val mono">http://127.0.0.1:37301</span>
+                  </div>
+                  <div class="maint-status-row">
+                    <span class="maint-status-name">Token 文件</span>
+                    <span class="maint-status-val mono">D:\zmdmod\EndfieldModController\data\api.token</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="muted fs-sm">修改端口或开关立即生效，无需重启。服务启动失败时只记录日志，不弹窗打断。</div>
+
+            </div>
+          </div>
+        </section>
+
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 6 维护（maintenance）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-maintenance">
+          <div class="settings-section-head">
+            <span class="settings-section-title">维护</span>
+          </div>
+
+          <!-- 运行状态 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">运行状态</div>
+            <div class="card-body">
+              <div class="maint-status-row">
+                <span class="maint-status-name">控制器</span>
+                <span class="maint-status-val"><span class="badge badge-success">就绪</span> <span class="mono muted" style="font-size:11px;">v1.3.2</span></span>
+              </div>
+              <div class="maint-status-row">
+                <span class="maint-status-name">渲染 API</span>
+                <span class="maint-status-val"><span class="badge badge-success">就绪</span></span>
+              </div>
+              <div class="maint-status-row full-only">
+                <span class="maint-status-name">ReShade 面板</span>
+                <span class="maint-status-val"><span class="badge badge-warn">未安装</span></span>
+              </div>
+              <div class="maint-status-row full-only">
+                <span class="maint-status-name">统一快捷键面板</span>
+                <span class="maint-status-val"><span class="badge badge-success">就绪</span></span>
+              </div>
+              <div class="maint-status-row">
+                <span class="maint-status-name">Mod 备份仓</span>
+                <span class="maint-status-val mono">3 个 · 128 MB</span>
+              </div>
+              <div class="maint-status-row">
+                <span class="maint-status-name">后台预热</span>
+                <span class="maint-status-val muted">未运行</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 维护操作 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">维护操作<span class="card-badge" style="margin-left:8px;">会改动文件，请确认后再点</span></div>
+            <div class="card-body stack-3">
+
+              <!-- 主操作行 -->
+              <div class="flex-row-wrap">
+                <button class="btn btn-primary" id="game-restore-btn" onclick="triggerAction('game-restore')">
+                  还原游戏本体
+                </button>
+                <button class="btn btn-danger" onclick="triggerAction('deps-reinstall')">
+                  依赖清空并重新下载
+                </button>
+                <button class="btn btn-secondary" onclick="triggerAction('controller-rollback')">
+                  回滚控制器产物
+                </button>
+              </div>
+
+              <!-- 次操作行 -->
+              <div class="flex-row-wrap">
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('fetch-baseline')">获取官方基线</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('verify-baseline')">核对原版基线</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-baseline-dir')">打开基线目录</button>
+              </div>
+
+              <!-- 官方基线状态（三种） -->
+              <!-- 未读取 -->
+              <div class="muted fs-sm" id="baseline-unread">官方基线：未读取</div>
+              <!-- 缺失（hidden） -->
+              <div class="fs-sm" id="baseline-missing" style="display:none;">
+                官方基线：还没有 —— 点「获取官方基线」下载
+              </div>
+              <!-- 就绪（hidden） -->
+              <div class="fs-sm" id="baseline-ready" style="display:none;">
+                官方基线：v2.1.0 · 2026-11-30 · <span class="muted">（有 1 份旧备份副本）</span>
+              </div>
+
+              <!-- vulkan 复选框 -->
+              <label class="checkbox-row">
+                <input type="checkbox" checked>
+                <div>
+                  <div class="checkbox-row-label">控制器补齐 loader 时也铺 vulkan-1.dll</div>
+                  <div class="checkbox-row-sub">某些驱动环境下 3DMigoto 加载需要 vulkan-1.dll；勾选后控制器会在 Mods 目录旁自动放置。</div>
+                </div>
+              </label>
+
+              <div class="block-warning">
+                维护操作会改动游戏目录或控制器文件。「还原游戏本体」会覆盖游戏原始文件，「依赖清空」会删除所有已下载依赖包，操作前请确认。
+              </div>
+            </div>
+          </div>
+
+          <!-- 进行中态示例 -->
+          <div class="card" style="margin-bottom:var(--sp-3);" id="maint-busy-card">
+            <div class="card-head">维护操作 · 进行中</div>
+            <div class="card-body stack-2">
+              <div class="flex-row-wrap">
+                <button class="btn btn-primary" disabled>还原游戏本体</button>
+                <button class="btn btn-danger" disabled>依赖清空并重新下载</button>
+                <button class="btn btn-secondary" disabled>回滚控制器产物</button>
+              </div>
+              <div class="toast toast-progress" style="pointer-events:auto;width:fit-content;">
+                ⟳ 正在还原游戏本体，请稍候…
+              </div>
+            </div>
+          </div>
+
+          <!-- 组件与诊断 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">组件与诊断</div>
+            <div class="card-body stack-3">
+
+              <!-- 导出诊断包（唯一整宽主按钮） -->
+              <button class="btn btn-primary btn-full" style="font-size:14px;font-weight:600;height:38px;"
+                      onclick="triggerAction('export-diag')">
+                导出诊断包
+              </button>
+
+              <!-- 按钮组 ① -->
+              <div class="flex-row-wrap">
+                <button class="btn btn-primary btn-sm" onclick="triggerAction('check-all')">一键检测全部</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('view-launch-log')">查看启动日志</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-poser-log')">打开 Poser 日志</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('launch-xxmi')">启动官方 XXMI·EFMI 界面</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-jiggle-repo')">EndfieldJiggle 上游仓库</button>
+                <button class="btn btn-secondary btn-sm btn-danger" onclick="triggerAction('kill-game')">强制结束残留游戏</button>
+              </div>
+
+              <div class="divider"></div>
+
+              <!-- 按钮组 ② -->
+              <div class="flex-row-wrap">
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('clear-inject')">清除所有第三方注入（先备份）</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('undo-clear-inject')">撤销清除</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('check-comp-update')">检查组件更新</button>
+                <button class="btn btn-primary btn-sm" onclick="triggerAction('install-all-comp')">一键安装·更新全部组件</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('check-app-update')">检查程序更新</button>
+                <button class="btn btn-secondary btn-sm full-only" onclick="triggerAction('update-reshade')">更新 ReShade 底座</button>
+              </div>
+
+              <!-- 更新通道 -->
+              <div class="flex-row">
+                <span class="muted fs-sm" style="min-width:70px;">更新通道</span>
+                <select class="select-field" style="width:200px;">
+                  <option selected>正式版（默认）</option>
+                  <option>预览版</option>
+                </select>
+              </div>
+              <div class="muted fs-sm">预览版通道会收到尚未正式发布的版本，可能包含未修复的问题。</div>
+
+              <div class="divider"></div>
+
+              <!-- 按钮组 ③ -->
+              <div class="flex-row-wrap">
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('check-game-dir')">游戏目录体检</button>
+                <button class="btn btn-primary btn-sm" onclick="triggerAction('backup-clean-game')">备份并净化游戏目录</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('restore-game-backup')">从备份还原游戏目录</button>
+              </div>
+              <div class="muted fs-sm">净化只移动不删除，原始文件会备份到指定目录后再从游戏目录移出。</div>
+
+              <!-- 按钮组 ④（完整版） -->
+              <div class="full-only">
+                <div class="divider"></div>
+                <div class="flex-row-wrap" style="margin-bottom:var(--sp-2);">
+                  <button class="btn btn-secondary btn-sm" onclick="triggerAction('check-vc')">检查 VC++ 运行库</button>
+                  <button class="btn btn-primary btn-sm" onclick="triggerAction('install-vc')">安装·更新 VC++ 运行库</button>
+                </div>
+                <div class="muted fs-sm">VC++ 运行库安装包来自微软官方，直接在线下载，不经过第三方镜像。</div>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 7 调试（debug）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-debug">
+          <div class="settings-section-head">
+            <span class="settings-section-title">调试</span>
+          </div>
+
+          <!-- 运行环境 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">
+              运行环境
+              <div class="flex-row">
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-log-dir')">打开日志目录</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-data-root')">打开数据根</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-app-dir')">打开程序目录</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('clean-log')">立即清理运行日志</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <!-- 未就绪态 -->
+              <div id="debug-loading" style="display:none;" class="muted fs-sm">
+                读取中…（没有桥时拿不到）
+              </div>
+              <!-- 已就绪 -->
+              <div class="env-grid" id="debug-env">
+                <span class="env-key">版本</span><span class="env-val">v2.0.0-rc1 · 完整版</span>
+                <span class="env-key">运行方式</span><span class="env-val">pywebview（有桥）</span>
+                <span class="env-key">系统</span><span class="env-val">Windows 11 22H2 (22621.4169)</span>
+                <span class="env-key">Python</span><span class="env-val">3.11.9 · WebView 4.4.1</span>
+                <span class="env-key">程序目录</span><span class="env-val">D:\zmdmod\EndfieldModController</span>
+                <span class="env-key">数据根</span><span class="env-val">C:\Users\User\AppData\Roaming\EndfieldModController</span>
+                <span class="env-key">日志目录</span><span class="env-val">C:\Users\User\AppData\Roaming\EndfieldModController\logs</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 详细状态 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">详细状态</div>
+            <div class="card-body stack-2">
+
+              <!-- 探针按钮组 -->
+              <div class="probe-group">
+                <button class="btn btn-secondary btn-sm" onclick="runProbe('controller_state')">控制器状态</button>
+                <button class="btn btn-secondary btn-sm" onclick="runProbe('mod_library')">Mod 库信息</button>
+                <button class="btn btn-secondary btn-sm" onclick="runProbe('component_versions')">组件版本</button>
+                <button class="btn btn-secondary btn-sm" onclick="runProbe('game_paths')">游戏路径检查</button>
+                <button class="btn btn-secondary btn-sm" onclick="runProbe('network_status')">网络状态</button>
+                <!-- DLSS5 探针（完整版） -->
+                <button class="btn btn-secondary btn-sm full-only" onclick="runProbe('dlss5_status')">DLSS5 状态</button>
+              </div>
+
+              <!-- 探针日志框 -->
+              <div class="log-box probe-log" id="probe-log">
+                <span class="probe-hint">点上面的按钮查询：控制器状态 / Mod 库信息 / 组件版本 / 游戏路径检查 / 网络状态</span>
+              </div>
+
+              <!-- 探针进行中示例（hidden） -->
+              <div id="probe-busy-example" style="display:none;">
+                <div class="log-box probe-log">正在查询 component_versions …</div>
+              </div>
+
+              <!-- 探针失败示例（hidden） -->
+              <div id="probe-fail-example" style="display:none;">
+                <div class="log-box probe-log">查询失败：connection refused — 控制器未运行或桥接已断开</div>
+              </div>
+
+            </div>
+          </div>
+
+        </section>
+
+
+        <!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+            § 8 关于（about）
+            ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+        <section id="settings-section-about">
+          <div class="settings-section-head">
+            <span class="settings-section-title">关于</span>
+          </div>
+
+          <!-- 关于产品 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-body stack-3">
+              <div>
+                <div style="font-size:18px;font-weight:700;color:var(--text);line-height:1.3;">终末地 Mod 管理器</div>
+                <div style="font-size:var(--fs-sm);color:var(--text-muted);margin-top:4px;">v2.0.0-rc1 · 完整版</div>
+              </div>
+              <div class="fs-sm" style="color:var(--text);line-height:1.75;">
+                EndfieldModController 是《明日方舟：终末地》的开源 Mod 管理器，提供换装、乳摇、Poser、ReShade 等功能的一站式管理，兼容 XXMI / EFMI 生态。
+              </div>
+              <div class="flex-row-wrap">
+                <button class="btn btn-primary btn-sm" onclick="triggerAction('check-app-update')">检查程序更新</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-homepage')">项目主页</button>
+                <button class="btn btn-secondary btn-sm" onclick="triggerAction('open-feedback')">问题反馈</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 许可与致谢 -->
+          <div class="card" style="margin-bottom:var(--sp-3);">
+            <div class="card-head">许可与致谢</div>
+            <div class="card-body">
+              <ul style="padding-left:var(--sp-4);font-size:var(--fs-sm);line-height:1.9;color:var(--text);">
+                <li>本程序以 <strong>AGPL-3.0-only</strong> 授权开源；依赖第三方组件各自保留其许可证，详见 <span class="mono" style="font-size:11px;">THIRD_PARTY.md</span></li>
+                <li>QQ 交流群 <strong>1045239747</strong>（验证答案 jing_hy）· <a href="#" style="color:var(--accent);">问题反馈 →</a></li>
+                <li>「说明」页内有功能简介、注意事项与致谢列表 —— <button class="btn btn-ghost btn-sm" style="padding:0 4px;" onclick="toggleAboutMode(true)">点这里进入 →</button></li>
+              </ul>
+            </div>
+          </div>
+
+        </section>
+
+      </div><!-- /settings-content（设置正文结束）-->
+
+      <!-- ══ 说明页（AboutPage，另一层，默认隐藏）══ -->
+      <div class="settings-content" id="about-content" style="display:none;">
+
+        <div class="about-card">
+          <h3>当前路线（完整版）</h3>
+          <ul>
+            <li>换装 Mod 管理：自动扫描 Mod 库、按角色分组、一键启用/禁用</li>
+            <li>Endfield Jiggle（EndfieldJiggle）：乳摇物理模拟，支持预设调整</li>
+            <li>ReShade 画质增强：内置常用 Shader 预设，可自定义配置</li>
+            <li>DLSS5 / OptiScaler 喂帧：支持自动停用（检测到官方 DLSS 时）</li>
+            <li>第一人称视角插件管理</li>
+          </ul>
+        </div>
+
+        <div class="about-card lite-only-about" style="display:none;">
+          <h3>轻量版：只保留换装与插件</h3>
+          <ul>
+            <li>轻量版去掉了 ReShade、DLSS5 / OptiScaler、第一人称相关功能</li>
+            <li>换装 Mod 管理、Poser、统一面板等通用功能完全保留</li>
+          </ul>
+        </div>
+
+        <div class="about-card full-only-about">
+          <h3>进游戏后（完整版）</h3>
+          <ul>
+            <li>ReShade 覆盖层：Shift+F2 调出，可实时调整 Shader</li>
+            <li>统一快捷键面板：自定义按键绑定换装 / 乳摇 / 喂帧开关</li>
+            <li>Endfield Poser：游戏内摆 Pose，支持截图导出</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>Endfield Poser</h3>
+          <ul>
+            <li>独立安装包，第一次使用需点「组件与诊断 → 一键安装·更新全部组件」</li>
+            <li>游戏内通过统一快捷键面板呼出，支持多角色同框、动作编辑、截图</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>注意</h3>
+          <ul>
+            <li>本工具仅适用于 PC 单机本地体验，请勿用于任何联机或竞技模式</li>
+            <li>Mod 文件来自社区，质量参差不齐；安装前请自行确认来源可信</li>
+          </ul>
+          <div class="about-warning-block">
+            ⚠ 修改游戏文件存在封号风险。本工具不保证使用安全性，风险由用户自行承担。建议在非官服或私测账号上测试。
+          </div>
+        </div>
+
+        <div class="about-card full-only-about">
+          <h3>致谢（完整版）</h3>
+          <ul>
+            <li>XXMI / EFMI 团队：提供注入框架基础</li>
+            <li>EndfieldJiggle 社区贡献者</li>
+            <li>ReShade 开发团队</li>
+            <li>所有测试和反馈的玩家</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>完整版与轻量版怎么切换</h3>
+          <ul>
+            <li>两个版本使用相同的 Mod 库和配置目录，直接用对应版本的可执行文件替换即可</li>
+            <li>完整版：<span class="mono" style="font-size:11px;">EndfieldModController.exe</span> · 轻量版：<span class="mono" style="font-size:11px;">EndfieldModController_lite.exe</span></li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>反馈与源码</h3>
+          <ul>
+            <li>QQ 群：1045239747（验证答案 jing_hy）</li>
+            <li>GitHub Issues：<a href="#" style="color:var(--accent);">提交 Issue →</a></li>
+            <li>源码遵循 AGPL-3.0-only，欢迎贡献 PR</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>也可以让 AI 帮你修</h3>
+          <ul>
+            <li>把「导出诊断包」的 zip 文件发给 AI 助手，说明遇到的问题，让 AI 帮你定位原因</li>
+            <li>Mod 文件损坏或配置异常通常可以通过日志直接诊断</li>
+          </ul>
+        </div>
+
+      </div><!-- /about-content -->
+
+    </div><!-- /settings-body -->
+  </div><!-- /settings-dialog -->
+</div><!-- /settings-overlay -->
+
+<!-- ══ Toast 示例（固定右下角）══ -->
+<div class="toast-container" id="toast-area">
+  <div class="toast toast-progress" id="toast-progress" style="display:none;">
+    ⟳ 正在执行操作，请稍候…
+  </div>
+  <div class="toast toast-success" id="toast-success" style="display:none;">
+    ✓ 操作完成
+  </div>
+  <div class="toast toast-danger" id="toast-danger" style="display:none;">
+    ✕ 操作失败：请查看日志目录获取详情
+  </div>
+</div>
+
+<!-- ══ 结果弹窗（维护操作完成）══ -->
+<div class="dlg-overlay" id="result-dlg-overlay" style="display:none;">
+  <div class="dlg result-dlg">
+    <div class="dlg-title" id="result-dlg-title">操作完成</div>
+    <div class="dlg-content result-dlg-body">
+      <pre class="result-mono" id="result-dlg-body">
+[2026-12-11 23:00:01] 开始还原游戏本体…
+[2026-12-11 23:00:02] 检查备份目录：D:\zmdmod\ModBackups\game_original_20261130
+[2026-12-11 23:00:03] 找到 47 个原始文件
+[2026-12-11 23:00:08] 还原完成：47/47 个文件
+[2026-12-11 23:00:08] 游戏版本校验：通过 ✓
+      </pre>
+    </div>
+    <div class="dlg-footer">
+      <button class="btn btn-primary" onclick="document.getElementById('result-dlg-overlay').style.display='none'">知道了</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /page-shell -->
+
+<script>
+// ═══════════════════════════════════════════
+//  控制面板切换
+// ═══════════════════════════════════════════
+
+var currentBase = 'dark';
+var currentAccent = 'blue';
+var currentEdition = 'full';
+var currentMaintState = 'normal';
+var currentDlState = 'loaded';
+
+function setActiveBtn(groupPrefix, val) {
+  document.querySelectorAll('[id^="' + groupPrefix + '"]').forEach(function(b) {
+    b.classList.remove('active');
+  });
+  var t = document.getElementById(groupPrefix + val);
+  if (t) t.classList.add('active');
+}
+
+function setBase(base) {
+  currentBase = base;
+  document.documentElement.setAttribute('data-theme', base);
+  setActiveBtn('cb-', base);
+  // 同步主题按钮
+  document.getElementById('tb-light').classList.toggle('active', base === 'light');
+  document.getElementById('tb-dark').classList.toggle('active', base === 'dark');
+}
+
+function setAccent(accent) {
+  currentAccent = accent;
+  document.documentElement.setAttribute('data-theme-accent', accent);
+  setActiveBtn('ca-', accent);
+  // 同步强调色按钮
+  ['blue','amber','cyan','violet','emerald'].forEach(function(a) {
+    var b = document.getElementById('ta-' + a);
+    if (b) b.classList.toggle('active', a === accent);
+  });
+}
+
+function setView(view) {
+  setActiveBtn('cv-', view);
+  if (view === 'settings') {
+    toggleAboutMode(false);
+  } else {
+    toggleAboutMode(true);
+  }
+}
+
+function setEdition(edition) {
+  currentEdition = edition;
+  setActiveBtn('cv-', edition);
+  var isFull = edition === 'full';
+  // full-only 元素
+  document.querySelectorAll('.full-only').forEach(function(el) {
+    el.style.display = isFull ? '' : 'none';
+  });
+  document.querySelectorAll('.full-only-about').forEach(function(el) {
+    el.style.display = isFull ? '' : 'none';
+  });
+  // lite-only 元素
+  document.querySelectorAll('.lite-only').forEach(function(el) {
+    el.style.display = isFull ? 'none' : '';
+  });
+  document.querySelectorAll('.lite-only-about').forEach(function(el) {
+    el.style.display = isFull ? 'none' : '';
+  });
+  // 版本号
+  var ver = document.getElementById('settings-version');
+  if (ver) ver.textContent = isFull ? 'v2.0.0-rc1 · 完整版' : 'v2.0.0-rc1 · 轻量版';
+  // 探针按钮组提示
+  var probeHint = document.querySelector('.probe-hint');
+  if (probeHint) {
+    probeHint.textContent = isFull
+      ? '点上面的按钮查询：控制器状态 / Mod 库信息 / 组件版本 / 游戏路径检查 / 网络状态 / DLSS5 状态'
+      : '点上面的按钮查询：控制器状态 / Mod 库信息 / 组件版本 / 游戏路径检查 / 网络状态';
+  }
+}
+
+function setMaintState(state) {
+  currentMaintState = state;
+  setActiveBtn('cmt-', state);
+  var busyCard = document.getElementById('maint-busy-card');
+  if (!busyCard) return;
+  busyCard.style.display = state === 'busy' ? '' : 'none';
+  // 进行中时显示 toast
+  showToast(
+    state === 'busy' ? 'progress' :
+    state === 'fail' ? 'danger' : null
+  );
+  if (state === 'normal') hideAllToasts();
+  // 结果弹窗（成功时） — 由 triggerAction 控制，这里只处理状态切换
+}
+
+function setDlState(dlState) {
+  currentDlState = dlState;
+  setActiveBtn('cdl-', dlState);
+  var mirrorList = document.getElementById('mirror-list');
+  var mirrorLoading = document.getElementById('mirror-loading');
+  var mirrorFail = document.getElementById('mirror-fail');
+  if (mirrorList) mirrorList.style.display = dlState === 'loaded' ? '' : 'none';
+  if (mirrorLoading) mirrorLoading.style.display = dlState === 'loading' ? '' : 'none';
+  if (mirrorFail) mirrorFail.style.display = dlState === 'empty' ? '' : 'none';
+  var linesLoaded = document.getElementById('lines-loaded');
+  var linesEmpty = document.getElementById('lines-empty');
+  if (linesLoaded) linesLoaded.style.display = dlState === 'loaded' ? '' : 'none';
+  if (linesEmpty) linesEmpty.style.display = dlState === 'loaded' ? 'none' : '';
+}
+
+// ═══════════════════════════════════════════
+//  浮窗：设置 / 说明模式切换
+// ═══════════════════════════════════════════
+
+function toggleAboutMode(toAbout) {
+  var settingsContent = document.getElementById('settings-content');
+  var aboutContent = document.getElementById('about-content');
+  var settingsNav = document.getElementById('settings-nav');
+  var backBtn = document.getElementById('settings-back-btn');
+  var title = document.getElementById('settings-topbar-title');
+  if (!settingsContent || !aboutContent) return;
+  if (toAbout) {
+    settingsContent.style.display = 'none';
+    aboutContent.style.display = '';
+    settingsNav.style.display = 'none';
+    if (backBtn) backBtn.style.display = '';
+    if (title) title.textContent = '说明';
+    setActiveBtn('cv-', 'about');
+  } else {
+    settingsContent.style.display = '';
+    aboutContent.style.display = 'none';
+    settingsNav.style.display = '';
+    if (backBtn) backBtn.style.display = 'none';
+    if (title) title.textContent = '设置';
+    setActiveBtn('cv-', 'settings');
+  }
+}
+
+function closeSettings() {
+  var root = document.getElementById('settings-root');
+  if (root) root.style.opacity = '0.3';
+  setTimeout(function() { if (root) root.style.opacity = ''; }, 500);
+}
+
+// ═══════════════════════════════════════════
+//  左栏滚动导航
+// ═══════════════════════════════════════════
+
+var sectionIds = ['general','appearance','paths','downloads','webserver','maintenance','debug','about'];
+
+function scrollToSection(id) {
+  var el = document.getElementById('settings-section-' + id);
+  var content = document.getElementById('settings-content');
+  if (!el || !content) return;
+  content.scrollTo({ top: el.offsetTop - 20, behavior: 'smooth' });
+  setNavActive(id);
+}
+
+function setNavActive(id) {
+  sectionIds.forEach(function(s) {
+    var btn = document.getElementById('nav-' + s);
+    if (btn) btn.classList.toggle('active', s === id);
+  });
+}
+
+// 滚动时高亮左栏
+document.addEventListener('DOMContentLoaded', function() {
+  var content = document.getElementById('settings-content');
+  if (!content) return;
+  content.addEventListener('scroll', function() {
+    var scrollTop = content.scrollTop;
+    var active = sectionIds[0];
+    sectionIds.forEach(function(id) {
+      var el = document.getElementById('settings-section-' + id);
+      if (el && el.offsetTop - 40 <= scrollTop) active = id;
+    });
+    setNavActive(active);
+  });
+  // 初始化轻量版
+  setEdition('full');
+  // 初始化维护状态
+  document.getElementById('maint-busy-card').style.display = 'none';
+});
+
+// Esc 关闭
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeSettings();
+});
+
+// ═══════════════════════════════════════════
+//  开关行
+// ═══════════════════════════════════════════
+
+function toggleSwitch(row) {
+  var input = row.querySelector('input[type=checkbox]');
+  if (input) {
+    input.checked = !input.checked;
+    syncState(input.id);
+  }
+}
+
+function syncState(id) {
+  var input = document.getElementById(id);
+  if (!input) return;
+  var stateEl = document.getElementById(id + '-state');
+  if (stateEl) stateEl.textContent = input.checked ? '已开启' : '已关闭';
+  // Staging 目录置灰（内置运行时开时）
+  if (id === 'sw-builtin') {
+    var stagingRow = document.getElementById('path-staging-row');
+    var xxmiRow = document.getElementById('path-xxmi-row');
+    if (stagingRow) stagingRow.classList.toggle('disabled', input.checked);
+    if (xxmiRow) xxmiRow.classList.toggle('disabled', input.checked);
+  }
+}
+
+// ═══════════════════════════════════════════
+//  镜像源单选
+// ═══════════════════════════════════════════
+
+function selectMirror(item) {
+  document.querySelectorAll('.mirror-item').forEach(function(m) {
+    m.classList.remove('selected');
+    m.setAttribute('aria-checked', 'false');
+  });
+  item.classList.add('selected');
+  item.setAttribute('aria-checked', 'true');
+}
+
+// ═══════════════════════════════════════════
+//  主题切换
+// ═══════════════════════════════════════════
+
+function setThemeBase(base) {
+  setBase(base);
+}
+
+function setThemeAccent(accent) {
+  setAccent(accent);
+}
+
+function setLang(lang, btn) {
+  document.querySelectorAll('[data-mc-id^="language:"]').forEach(function(b) {
+    b.classList.toggle('active', b === btn);
+  });
+}
+
+// ═══════════════════════════════════════════
+//  背景图
+// ═══════════════════════════════════════════
+
+function clearBg() {
+  document.getElementById('bg-set-state').style.display = 'none';
+  document.getElementById('bg-empty-state').style.display = '';
+}
+
+// ═══════════════════════════════════════════
+//  探针
+// ═══════════════════════════════════════════
+
+var probeBusy = false;
+var probeResults = {
+  controller_state: `[控制器状态]
+版本: v1.3.2
+状态: running
+上次启动: 2026-12-11 22:30:01
+注入模式: 内置运行时
+活跃 Mod: 6 个`,
+  mod_library: `[Mod 库信息]
+路径: D:\\zmdmod\\ModLibrary
+文件数: 24
+已启用: 6
+已禁用: 18
+备份仓: 3 个 · 128 MB`,
+  component_versions: `[组件版本]
+XXMI/EFMI: 1.4.1
+3DMigoto: 3.4.0
+EndfieldJiggle: 0.9.2
+Endfield Poser: 0.5.1
+ReShade: 6.3.0 (完整版)`,
+  game_paths: `[游戏路径检查]
+Endfield.exe: ✓ 存在
+官方启动器: ✓ 存在
+游戏版本: v2.1.0
+3DMigoto Loader: ✓ 存在`,
+  network_status: `[网络状态]
+GitHub Direct: 2.1 MB/s ✓
+ghproxy.com: 1.8 MB/s ✓
+gh.idayer.com: 可用
+mirror.ghproxy.cc: 未测速`,
+  dlss5_status: `[DLSS5 状态]
+OptiScaler 版本: 0.7.4
+DLSS 官方文件: 未检测到
+喂帧模式: 启用
+自动停用: 开启`
+};
+
+function runProbe(method) {
+  if (probeBusy) return;
+  probeBusy = true;
+  var log = document.getElementById('probe-log');
+  if (!log) return;
+  // 禁用所有探针按钮
+  document.querySelectorAll('.probe-group .btn').forEach(function(b) { b.disabled = true; });
+  log.textContent = '正在查询 ' + method + ' …';
+  setTimeout(function() {
+    probeBusy = false;
+    document.querySelectorAll('.probe-group .btn').forEach(function(b) { b.disabled = false; });
+    var result = probeResults[method];
+    if (result) {
+      log.textContent = result;
+    } else {
+      log.textContent = '查询失败：method not found — ' + method;
+    }
+    // 滚到底
+    log.scrollTop = log.scrollHeight;
+  }, 800);
+}
+
+// ═══════════════════════════════════════════
+//  维护操作
+// ═══════════════════════════════════════════
+
+function triggerAction(action) {
+  var dangerActions = ['deps-reinstall','backup-clean-game'];
+  if (dangerActions.indexOf(action) !== -1) {
+    if (!confirm('此操作会改动文件，确认继续？')) return;
+  }
+  // 进度 toast
+  showToast('progress');
+  setTimeout(function() {
+    hideAllToasts();
+    if (action === 'game-restore') {
+      showResultDlg('还原游戏本体完成',
+        `[2026-12-11 23:00:01] 开始还原游戏本体…
+[2026-12-11 23:00:02] 检查备份目录：OK
+[2026-12-11 23:00:08] 还原完成：47/47 个文件
+[2026-12-11 23:00:08] 游戏版本校验：通过 ✓`);
+    } else if (action === 'check-all') {
+      showResultDlg('检测完成', `控制器：✓ 就绪
+渲染 API：✓ 就绪
+游戏路径：✓ 检测到
+组件完整性：✓ 全部正常`);
+    } else {
+      showToast('success');
+      setTimeout(function() { hideAllToasts(); }, 2000);
+    }
+  }, 1500);
+}
+
+function showResultDlg(title, body) {
+  document.getElementById('result-dlg-title').textContent = title;
+  document.getElementById('result-dlg-body').textContent = body;
+  document.getElementById('result-dlg-overlay').style.display = '';
+}
+
+// ═══════════════════════════════════════════
+//  Toast
+// ═══════════════════════════════════════════
+
+function showToast(type) {
+  hideAllToasts();
+  var t = document.getElementById('toast-' + type);
+  if (t) t.style.display = '';
+}
+
+function hideAllToasts() {
+  ['progress','success','danger'].forEach(function(t) {
+    var el = document.getElementById('toast-' + t);
+    if (el) el.style.display = 'none';
+  });
+}
+
+// 页面目录警告默认收起
+window.addEventListener('load', function() {
+  // 目录不一致警告：默认显示（演示用），可以手动隐藏
+  // document.getElementById('path-dir-warn').style.display = 'none';
+
+  // Staging 路径：内置运行时开时置灰
+  syncState('sw-builtin');
+
+  // 维护 busy card 默认隐藏
+  var busyCard = document.getElementById('maint-busy-card');
+  if (busyCard) busyCard.style.display = 'none';
+});
+</script>
+</body>
+</html>

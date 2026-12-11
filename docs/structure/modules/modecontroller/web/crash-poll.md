@@ -1,8 +1,8 @@
 ---
 uid: b1d1300f
-state: deprecated
 id: modecontroller.web.crash-poll
 parent: modecontroller.web
+state: deprecated
 replacement: modecontroller.web.viewmodels.use-crash-watch
 tags: [crash]
 name: {zh: "崩溃轮询", en: "Crash Polling"}
@@ -13,8 +13,8 @@ description:
   en: >
       Frontend error reporting (Vue): window error and unhandledrejection are forwarded to the backend log.
       
-revision: 251a8481187e766978150c94bd25896cb432e748
-updated_at: "2026-12-11T15:16:26.093Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.564Z"
 fingerprint: 38f4bac16e37428d8c224f5738a9f27b9884862e9ea2bc5f359a73b43c5993e1
 source:
   - path: "frontend/src/App.vue"

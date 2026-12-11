@@ -11,8 +11,8 @@ description:
   en: >
       Audit first, write the in_progress manifest, move each finding only after its backup exists, put official modules back from a trusted baseline, move leftover .bak files last, then write the complete manifest. Also quarantines NGX injectors (OptiScaler).
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.329Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.498Z"
 fingerprint: baae621f373507d4957b16b0bc27bd5e784ca58afdd7c2242ef50fafe4999cbc
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/clean.py"

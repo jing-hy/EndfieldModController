@@ -8,131 +8,34 @@
 //
 // ⚠️ 层级必须是 z-40：设置里的「还原游戏本体」等操作会弹 DialogHost（z-50），
 //    浮层高了就把确认框盖住了（用户会以为按钮没反应）。
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+//
+// 视图只管结构与样式：导航高亮/滚动联动、版本号、Esc 与焦点归还在
+// viewmodels/useSettingsDialog（纯 TS，可单测）。
 import {
   Settings2, Palette, FolderOpen, Download, Globe, Wrench, Bug, Info, X, ArrowLeft,
 } from "lucide-vue-next";
-import {
-  store, closeSettings, openSettings, showAbout, backToSettings, refreshState,
-} from "../store.js";
-import { loadSettings } from "../lib/settings.js";
-import { call } from "../lib/bridge.js";
+import { store, closeSettings, showAbout, backToSettings } from "../store.js";
 import { t } from "../lib/i18n.js";
 import SettingsPage from "../pages/SettingsPage.vue";
 import AboutPage from "../pages/AboutPage.vue";
+import { useSettingsDialog } from "../viewmodels/useSettingsDialog";
 
-// 左栏顺序 = 右栏分组顺序（SettingsPage 里用同一个 id 生成锚点）。
-const SECTIONS = [
-  { id: "general", name: "通用", icon: Settings2 },
-  { id: "appearance", name: "外观", icon: Palette },
-  { id: "paths", name: "路径", icon: FolderOpen },
-  { id: "downloads", name: "下载", icon: Download },
-  { id: "webserver", name: "Web 服务", icon: Globe },
-  { id: "maintenance", name: "维护", icon: Wrench },
-  { id: "debug", name: "调试", icon: Bug },
-  { id: "about", name: "关于", icon: Info },
-];
+// 左栏图标（顺序来自领域层的分区表，这里只按 id 映射图标，不另立一份分类表）。
+const ICONS = {
+  general: Settings2,
+  appearance: Palette,
+  paths: FolderOpen,
+  downloads: Download,
+  webserver: Globe,
+  maintenance: Wrench,
+  debug: Bug,
+  about: Info,
+};
 
-const activeSection = ref(store.settingsSection || "general");
-const bodyRef = ref(null);
-let scrollRaf = 0;
-let lastFocus = null;
-const closeBtn = ref(null);
-
-function sectionEl(id) {
-  return document.getElementById("settings-section-" + id);
-}
-
-function sectionTop(el) {
-  const body = bodyRef.value;
-  if (!body) return 0;
-  return el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
-}
-
-function scrollToSection(id, smooth = true) {
-  const el = sectionEl(id);
-  const body = bodyRef.value;
-  if (!el || !body) return;
-  body.scrollTo({ top: Math.max(0, sectionTop(el) - 8), behavior: smooth ? "smooth" : "auto" });
-}
-
-function pickSection(id) {
-  if (store.settingsMode === "about") backToSettings();
-  store.settingsSection = id;
-  activeSection.value = id;
-  nextTick(() => scrollToSection(id));
-}
-
-// 滚动时高亮左栏（只改本地 activeSection，不回写 store —— 免得和"打开到某分类"互相打架）
-function onBodyScroll() {
-  if (scrollRaf) return;
-  scrollRaf = requestAnimationFrame(() => {
-    scrollRaf = 0;
-    if (!bodyRef.value || store.settingsMode !== "settings") return;
-    const marker = bodyRef.value.scrollTop + 24;
-    let current = SECTIONS[0].id;
-    for (const s of SECTIONS) {
-      const el = sectionEl(s.id);
-      if (el && sectionTop(el) <= marker) current = s.id;
-    }
-    activeSection.value = current;
-  });
-}
-
-// 底部版本号（轻量版额外标出来）。版本号与 UpdateBadge 同源：get_app_info。
-const version = ref("");
-const versionText = computed(() => {
-  const parts = [];
-  if (version.value) parts.push("v" + version.value);
-  if ((store.state && store.state.edition) === "lite") parts.push(t("轻量版"));
-  return parts.join(" · ");
-});
-
-watch(() => store.settingsOpen, async (open) => {
-  if (open) {
-    lastFocus = document.activeElement;
-    loadSettings();
-    // 设置里的路径/状态卡依赖 store.state；刷新放后台，别卡住开窗。
-    refreshState().then(() => loadSettings()).catch(() => {});
-    const wanted = SECTIONS.some((s) => s.id === store.settingsSection)
-      ? store.settingsSection : "general";
-    activeSection.value = wanted;
-    await nextTick();
-    await nextTick();
-    scrollToSection(wanted, false);
-    if (closeBtn.value && closeBtn.value.focus) closeBtn.value.focus();
-  } else if (lastFocus && lastFocus.focus) {
-    try { lastFocus.focus(); } catch (e) { /* 焦点还回去失败无所谓 */ }
-    lastFocus = null;
-  }
-}, { immediate: true });
-
-// 外部（新手引导第 4 步 / #settings 深链）指定了分类 ⇒ 滚过去
-watch(() => store.settingsSection, (id) => {
-  if (!store.settingsOpen || store.settingsMode !== "settings") return;
-  if (!SECTIONS.some((s) => s.id === id)) return;
-  activeSection.value = id;
-  nextTick(() => scrollToSection(id));
-});
-
-// 版本号：桥就绪后再问（与 UpdateBadge 同一个坑：子组件 onMounted 早于桥就绪）
-watch(() => store.ready, async (ready) => {
-  if (!ready || version.value) return;
-  try {
-    const info = await call("get_app_info");
-    if (info && info.version) version.value = String(info.version);
-  } catch (e) { /* 拿不到就不显示版本 */ }
-}, { immediate: true });
-
-function onKeydown(event) {
-  if (!store.settingsOpen) return;
-  if (event.key === "Escape") {
-    event.preventDefault();
-    closeSettings();
-  }
-}
-onMounted(() => window.addEventListener("keydown", onKeydown));
-onUnmounted(() => window.removeEventListener("keydown", onKeydown));
+const {
+  sections, activeSection, bodyRef, closeBtn, versionText, isAbout, title,
+  pickSection, onBodyScroll,
+} = useSettingsDialog();
 </script>
 
 <template>
@@ -143,32 +46,34 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
     <section class="settings-card" @click.stop>
       <div class="settings-columns">
         <aside class="settings-nav" :aria-label="t('设置分类')">
-          <div class="settings-brand">{{ t(store.settingsMode === "about" ? "说明" : "设置") }}</div>
-          <button v-for="s in SECTIONS" :key="s.id"
-                  :data-mc-id="'settings:section:' + s.id"
-                  class="settings-nav-item"
-                  :class="{ active: store.settingsMode === 'settings' && activeSection === s.id }"
-                  :aria-current="store.settingsMode === 'settings' && activeSection === s.id ? 'true' : 'false'"
-                  @click="pickSection(s.id)">
-            <component :is="s.icon" :size="16" />
-            <span>{{ t(s.name) }}</span>
-          </button>
+          <div class="settings-brand">{{ t("设置") }}</div>
+          <nav class="settings-nav-list">
+            <button v-for="section in sections" :key="section.id"
+                    :data-mc-id="'settings:section:' + section.id"
+                    class="settings-nav-item"
+                    :class="{ active: store.settingsMode === 'settings' && activeSection === section.id }"
+                    :aria-current="store.settingsMode === 'settings' && activeSection === section.id ? 'true' : 'false'"
+                    @click="pickSection(section.id)">
+              <component :is="ICONS[section.id]" :size="16" />
+              <span>{{ t(section.name) }}</span>
+            </button>
+          </nav>
         </aside>
         <div class="settings-main">
           <header class="settings-head">
-            <button v-if="store.settingsMode === 'about'" class="settings-back"
+            <button v-if="isAbout" class="settings-back"
                     data-mc-id="settings:back" @click="backToSettings">
               <ArrowLeft :size="14" />
               <span>{{ t("返回设置") }}</span>
             </button>
-            <span class="settings-title">{{ t(store.settingsMode === "about" ? "说明" : "设置") }}</span>
+            <span class="settings-title">{{ title }}</span>
             <button ref="closeBtn" class="settings-close" data-mc-id="settings:close"
                     :aria-label="t('关闭设置')" :title="t('关闭（Esc）')" @click="closeSettings">
               <X :size="16" />
             </button>
           </header>
           <div ref="bodyRef" class="settings-body" @scroll="onBodyScroll">
-            <AboutPage v-if="store.settingsMode === 'about'" />
+            <AboutPage v-if="isAbout" />
             <SettingsPage v-else />
           </div>
         </div>
@@ -192,12 +97,12 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
+  padding: var(--sp-5);
 }
 .settings-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(0, 0, 0, .35);
+  background: var(--overlay-mask);
   -webkit-backdrop-filter: blur(10px);
   backdrop-filter: blur(10px);
 }
@@ -209,14 +114,14 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   height: min(640px, 88vh);
   min-width: 0;
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
   box-shadow: var(--sh-lg);
   overflow: hidden;
-  animation: settings-in .16s ease-out;
+  animation: settings-in 0.16s ease-out;
 }
 @keyframes settings-in {
-  from { opacity: 0; transform: scale(.985) translateY(4px); }
+  from { opacity: 0; transform: scale(0.985) translateY(4px); }
   to { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -227,40 +132,62 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   flex: 1;
   min-height: 0;
 }
+/* 左栏：窄、暗一层、工业标签风格（与侧栏 .sidebar-title 同一套语汇） */
 .settings-nav {
-  width: 180px;
+  width: 176px;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: 10px 8px;
-  overflow-y: auto;
+  min-height: 0;
   border-right: 1px solid var(--border);
   background: var(--surface-2);
 }
 .settings-brand {
-  padding: 6px 10px 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-4);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.settings-nav-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-2) var(--sp-3);
 }
 .settings-nav-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--sp-2);
   width: 100%;
-  padding: 7px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  text-align: left;
+  height: 34px;
+  padding: 0 var(--sp-2);
+  margin: 1px 0;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
   color: var(--text-muted);
-  transition: background .15s, color .15s;
+  font-size: var(--fs-base);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
 }
-.settings-nav-item:hover { background: var(--surface); color: var(--text); }
+.settings-nav-item:hover {
+  background: var(--surface);
+  color: var(--text);
+}
 .settings-nav-item.active {
   background: var(--accent-soft);
   color: var(--accent);
-  font-weight: 500;
+  font-weight: 600;
+}
+.settings-nav-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 .settings-main {
   flex: 1;
@@ -273,21 +200,31 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   height: 44px;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px 0 16px;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3) 0 var(--sp-4);
   border-bottom: 1px solid var(--border);
 }
-.settings-title { font-size: 14px; font-weight: 600; }
+.settings-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+}
 .settings-back {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
+  gap: var(--sp-1);
+  padding: 4px var(--sp-2);
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
+  cursor: pointer;
 }
-.settings-back:hover { background: var(--surface-2); color: var(--text); }
+.settings-back:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
 .settings-close {
   margin-left: auto;
   display: inline-flex;
@@ -295,39 +232,58 @@ onUnmounted(() => window.removeEventListener("keydown", onKeydown));
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 6px;
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
   color: var(--text-muted);
+  cursor: pointer;
 }
-.settings-close:hover { background: var(--surface-2); color: var(--text); }
+.settings-close:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.settings-close:focus-visible,
+.settings-back:focus-visible,
+.settings-link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
 .settings-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 18px 24px;
+  padding: var(--sp-4) var(--sp-5) var(--sp-4);
   scroll-behavior: smooth;
 }
 .settings-foot {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
+  gap: var(--sp-2);
+  padding: 6px var(--sp-4);
   border-top: 1px solid var(--border);
   background: var(--surface-2);
 }
 .settings-link {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 12px;
+  gap: var(--sp-1);
+  padding: 4px var(--sp-2);
+  border: none;
+  border-radius: var(--r-md);
+  background: transparent;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
+  cursor: pointer;
 }
-.settings-link:hover { background: var(--surface); color: var(--text); }
+.settings-link:hover {
+  background: var(--surface);
+  color: var(--text);
+}
 .settings-version {
   margin-left: auto;
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 </style>

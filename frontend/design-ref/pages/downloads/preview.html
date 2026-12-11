@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-theme-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>下载页设计稿 — 冷锻终末地 · lane downloads</title>
+<style>
+/* ═══ tokens（沿用 scheme-a，仅内联承载；tokens.css 为补充层）═══ */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+  --r-sm:4px; --r-md:6px; --r-lg:10px;
+  --z-sticky:100; --z-overlay:200; --z-menu:300; --z-dialog:400; --z-toast:500;
+}
+:root,[data-theme="light"] {
+  --bg:#f0f1f3; --surface:#f8f9fa; --surface-2:#eceef1;
+  --border:#d2d5da; --border-strong:#b0b4bc;
+  --text:#1a1c20; --text-muted:#6b7280;
+  --accent:#2d6be4; --accent-hover:#1f57c8; --accent-soft:#e8effe;
+  --accent-contrast:#ffffff; --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a; --success:#0a7a46; --warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 10%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5; --log-text:#2a3340;
+  --scanline-color:transparent;
+}
+[data-theme="dark"] {
+  --bg:#0c0d0f; --surface:#141618; --surface-2:#1e2024;
+  --border:#2a2d33; --border-strong:#3c4049;
+  --text:#dde1e8; --text-muted:#7a8294;
+  --accent:#4d8eff; --accent-hover:#6ba3ff; --accent-soft:#0d1e3d;
+  --accent-contrast:#040e22; --accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f; --success:#2ec87a; --warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e; --log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+}
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+
+/* ═══ 本页新增令牌（与 tokens.css 一致）═══ */
+:root {
+  --progress-height:6px; --stat-cell-min-w:132px;
+  --dl-cover-w:96px; --dl-cover-h:56px; --log-max-h:420px;
+}
+:root,[data-theme="light"] {
+  --progress-track:var(--surface-2); --progress-fill:var(--accent);
+  --stall-bg:color-mix(in srgb,var(--warn) 10%,transparent);
+  --stall-border:color-mix(in srgb,var(--warn) 30%,transparent);
+  --cover-ph-1:#c8d8f0; --cover-ph-2:#9ab4d8;
+  --dl-row-hover:var(--surface-2);
+}
+[data-theme="dark"] {
+  --progress-track:var(--surface-2); --progress-fill:var(--accent);
+  --stall-bg:color-mix(in srgb,var(--warn) 12%,transparent);
+  --stall-border:color-mix(in srgb,var(--warn) 28%,transparent);
+  --cover-ph-1:#1a1f2e; --cover-ph-2:#2d3561;
+  --dl-row-hover:var(--surface-2);
+}
+
+/* ═══ base reset ═══ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:var(--font-sans);font-size:var(--fs-base);color:var(--text);background:var(--bg);line-height:1.5;-webkit-font-smoothing:antialiased;}
+button,input,textarea{font-family:inherit;font-size:inherit;}
+img{display:block;}
+body::after{content:"";pointer-events:none;position:fixed;inset:0;z-index:var(--z-sticky);
+  background:repeating-linear-gradient(to bottom,transparent,transparent 2px,var(--scanline-color) 2px,var(--scanline-color) 3px);}
+
+/* ═══ 组件层（沿用 scheme-a + 本页新增，详见 components.css）═══ */
+.page-title{font-size:var(--fs-xl);line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--text);}
+.page-inner{width:min(1180px,calc(100% - 48px));}
+.sidebar{width:208px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-title{padding:0 var(--sp-3);height:48px;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);}
+.nav-list{flex:1;padding:var(--sp-2) 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;height:36px;padding:0 var(--sp-3);margin:1px var(--sp-2);border-radius:var(--r-md);font-size:var(--fs-base);color:var(--text-muted);background:transparent;border:none;cursor:pointer;text-align:left;transition:background .12s,color .12s;user-select:none;width:calc(100% - var(--sp-4));}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.nav-badge{min-width:18px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--accent-contrast);font-size:10px;font-weight:700;line-height:16px;text-align:center;margin-left:auto;}
+.sidebar-footer{margin-top:auto;padding:var(--sp-2) 0;border-top:1px solid var(--border);}
+.topbar{height:56px;display:flex;align-items:center;padding:0 var(--sp-6);border-bottom:1px solid var(--border);background:var(--surface);flex:none;}
+.btn{display:inline-flex;align-items:center;gap:var(--sp-1);border-radius:var(--r-md);padding:6px 12px;font-size:var(--fs-base);font-family:var(--font-sans);line-height:20px;font-weight:500;border:1px solid transparent;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,color .12s,box-shadow .12s;white-space:nowrap;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text);}
+.btn-secondary:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2);}
+.btn-danger{background:var(--surface);border-color:var(--border);color:var(--danger);}
+.btn-danger:hover:not(:disabled){border-color:var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted);padding:4px 8px;}
+.btn-sm{padding:4px 10px;font-size:var(--fs-sm);line-height:18px;}
+.btn-mini{padding:2px 7px;font-size:var(--fs-sm);line-height:16px;border-radius:var(--r-sm);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:12px var(--sp-4);border-bottom:1px solid var(--border);font-size:var(--fs-lg);font-weight:650;color:var(--text);min-height:44px;}
+.card-body{padding:var(--sp-4);}
+.card-badge{font-size:var(--fs-xs);font-weight:500;background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 7px;line-height:16px;letter-spacing:.03em;white-space:nowrap;}
+.card-badge.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent);background:var(--stall-bg);}
+.card-badge.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 30%,transparent);background:color-mix(in srgb,var(--danger) 8%,transparent);}
+.field{width:100%;box-sizing:border-box;height:32px;padding:5px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);outline:none;transition:border-color .12s,box-shadow .12s;}
+.field::placeholder{color:var(--text-muted);}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
+.badge{display:inline-flex;align-items:center;border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;white-space:nowrap;}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);}
+.badge-success{background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);}
+.badge-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge-danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);}
+.badge-muted{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
+.empty-state{display:grid;place-items:center;text-align:center;gap:var(--sp-2);padding:36px 20px;color:var(--text-muted);}
+.empty-title{font-size:var(--fs-md);font-weight:600;color:var(--text);margin-bottom:2px;}
+.empty-desc{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.6;max-width:560px;}
+.log-box{background:var(--log-bg);color:var(--log-text);font-family:var(--font-mono);font-size:12px;line-height:1.65;border-radius:var(--r-lg);padding:10px 14px;overflow:auto;white-space:pre-wrap;word-break:break-all;user-select:text;}
+.log-line-err{color:var(--danger);}
+.log-line-ok{color:var(--success);}
+.loading-state{display:grid;place-items:center;text-align:center;gap:var(--sp-2);padding:48px 20px;}
+.loading-spinner{width:28px;height:28px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.app-shell{display:flex;height:100%;width:100%;overflow:hidden;}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
+.content-scroll{flex:1;overflow-y:auto;padding:var(--sp-5) var(--sp-6);}
+.stack > * + *{margin-top:var(--sp-5);}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.btn:focus-visible,.field:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ═══ 本页新增组件（与 components.css 同步）═══ */
+.stat-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);margin-top:var(--sp-3);}
+.stat-cell{flex:1;min-width:var(--stat-cell-min-w);background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px;display:flex;flex-direction:column;gap:2px;}
+.stat-label{font-size:var(--fs-xs);color:var(--text-muted);font-weight:500;letter-spacing:.04em;}
+.stat-value{font-size:var(--fs-md);font-weight:700;color:var(--text);line-height:1.4;min-height:20px;font-variant-numeric:tabular-nums;}
+.stat-value.placeholder{color:var(--text-muted);font-weight:400;}
+.error-hint-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);margin-top:var(--sp-3);padding:8px 12px;border-radius:var(--r-md);background:color-mix(in srgb,var(--danger) 10%,transparent);border:1px solid color-mix(in srgb,var(--danger) 25%,transparent);font-size:var(--fs-sm);}
+.error-hint-bar .err-msg{flex:1;min-width:0;color:var(--danger);}
+.dl-progress-bar{width:100%;display:flex;flex-direction:column;gap:3px;}
+.dl-progress-label{display:flex;align-items:center;justify-content:space-between;font-size:var(--fs-xs);color:var(--text-muted);font-variant-numeric:tabular-nums;}
+.dl-progress-track{height:var(--progress-height);border-radius:999px;background:var(--progress-track);overflow:hidden;}
+.dl-progress-fill{height:100%;border-radius:999px;background:var(--progress-fill);transition:width .4s ease;min-width:2px;}
+.dl-progress-fill.warn{background:var(--warn);}
+.dl-progress-fill.danger{background:var(--danger);}
+.dl-queue-item{display:flex;gap:var(--sp-3);padding:var(--sp-3) var(--sp-2);border-bottom:1px solid var(--border);transition:background .1s;border-radius:var(--r-md);}
+.dl-queue-item:last-child{border-bottom:none;}
+.dl-queue-item:hover{background:var(--dl-row-hover);}
+.dl-cover{width:var(--dl-cover-w);height:var(--dl-cover-h);flex:none;border-radius:var(--r-sm);overflow:hidden;box-shadow:inset 0 0 0 1px var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);position:relative;}
+.dl-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;padding:2px 0;}
+.dl-title-row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;}
+.dl-title{font-size:var(--fs-base);font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:340px;line-height:1.4;}
+.dl-author{font-size:var(--fs-xs);color:var(--text-muted);white-space:nowrap;}
+.dl-meta-row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;font-size:var(--fs-xs);color:var(--text-muted);min-height:18px;}
+.dl-speed{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;}
+.dl-message{color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dl-message.danger{color:var(--danger);}
+.dl-cond-row{display:flex;flex-direction:column;gap:3px;align-items:flex-start;}
+.dl-stall-hint{display:inline-flex;align-items:center;gap:var(--sp-1);padding:3px 8px;border-radius:var(--r-sm);background:var(--stall-bg);border:1px solid var(--stall-border);font-size:var(--fs-xs);color:var(--warn);font-weight:500;line-height:1.5;}
+.dl-removed-hint{font-size:var(--fs-xs);color:var(--text-muted);line-height:1.5;}
+.dl-ctrl-bar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);padding:0 0 var(--sp-3);border-bottom:1px solid var(--border);margin-bottom:var(--sp-2);}
+.dl-ctrl-hint{font-size:var(--fs-xs);color:var(--text-muted);margin-left:auto;}
+.dl-queue-done-line{padding:var(--sp-3) 0;font-size:var(--fs-sm);color:var(--text-muted);text-align:center;}
+.dl-downloaded-item{display:flex;align-items:flex-start;gap:var(--sp-3);padding:var(--sp-2) var(--sp-2);border-bottom:1px solid var(--border);border-radius:var(--r-md);transition:background .1s;}
+.dl-downloaded-item:last-child{border-bottom:none;}
+.dl-downloaded-item:hover{background:var(--dl-row-hover);}
+.dl-downloaded-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;}
+.dl-downloaded-title-row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap;}
+.dl-downloaded-name{font-size:var(--fs-base);font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px;}
+.dl-downloaded-meta{font-size:var(--fs-xs);color:var(--text-muted);display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);}
+.dl-downloaded-dir{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:320px;cursor:default;}
+.dl-downloaded-actions{flex:none;display:flex;align-items:center;padding-top:2px;}
+.dl-url-input{width:100%;box-sizing:border-box;min-height:72px;padding:7px 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:var(--font-mono);font-size:var(--fs-sm);line-height:1.65;outline:none;resize:vertical;transition:border-color .12s,box-shadow .12s;}
+.dl-url-input::placeholder{color:var(--text-muted);font-family:var(--font-sans);}
+.dl-url-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
+.dl-file-row{display:flex;align-items:center;gap:var(--sp-2);padding:5px 10px;border-bottom:1px solid var(--border);font-size:var(--fs-xs);}
+.dl-file-row:last-child{border-bottom:none;}
+.dl-file-path{flex:1;min-width:0;font-family:var(--font-mono);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dl-file-size{color:var(--text-muted);white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;}
+.dl-file-msg{color:var(--text-muted);white-space:nowrap;flex:none;max-width:200px;overflow:hidden;text-overflow:ellipsis;}
+.dl-file-list{margin-top:var(--sp-2);border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;}
+.dl-file-list .dl-file-row:nth-child(even){background:color-mix(in srgb,var(--surface-2) 50%,transparent);}
+.dl-warn-line{display:flex;align-items:flex-start;gap:var(--sp-2);padding:8px 12px;margin-top:var(--sp-3);border-radius:var(--r-md);background:color-mix(in srgb,var(--warn) 12%,transparent);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);font-size:var(--fs-sm);color:var(--warn);line-height:1.6;}
+.dl-log-wrap{max-height:var(--log-max-h);overflow:hidden;border-radius:var(--r-lg);margin-top:var(--sp-2);}
+.dl-log-wrap .log-box{max-height:var(--log-max-h);}
+.dl-loading-row{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-3) 0;font-size:var(--fs-sm);color:var(--text-muted);}
+.dl-section-desc{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.65;margin-bottom:var(--sp-3);}
+.dl-message-line{font-size:var(--fs-sm);color:var(--text-muted);margin-bottom:var(--sp-2);line-height:1.6;}
+.dl-message-line.warn{color:var(--warn);}
+.dl-footer-note{font-size:var(--fs-xs);color:var(--text-muted);margin-top:var(--sp-2);}
+/* 封面 CSS 占位色（只从令牌/语义色派生）*/
+.cov-blue{background:linear-gradient(135deg,var(--cover-ph-1),var(--cover-ph-2));}
+.cov-warm{background:linear-gradient(135deg,color-mix(in srgb,var(--warn) 30%,var(--surface)),color-mix(in srgb,var(--warn) 55%,var(--surface)));}
+.cov-green{background:linear-gradient(135deg,color-mix(in srgb,var(--success) 25%,var(--surface)),color-mix(in srgb,var(--success) 50%,var(--surface)));}
+.cov-violet{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 30%,var(--surface)),color-mix(in srgb,var(--accent) 55%,var(--surface)));}
+
+/* ═══ 预览脚手架（不进产品）═══ */
+#preview-bar{position:fixed;top:0;left:0;right:0;background:color-mix(in srgb,var(--surface) 95%,transparent);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);z-index:calc(var(--z-toast) + 10);padding:6px 16px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);}
+#preview-bar .pb-label{font-weight:600;color:var(--text);font-size:11px;letter-spacing:.06em;text-transform:uppercase;}
+#preview-bar .pb-sep{width:1px;height:16px;background:var(--border);margin:0 2px;}
+#preview-bar button{padding:3px 9px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);cursor:pointer;font-size:11px;transition:background .1s,border-color .1s,color .1s;}
+#preview-bar button:hover{background:var(--surface);color:var(--text);}
+#preview-bar button.pb-active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
+#app{padding-top:40px;height:100%;display:flex;overflow:hidden;}
+.state-sep{display:flex;align-items:center;gap:var(--sp-3);margin:var(--sp-6) 0 var(--sp-3);color:var(--text-muted);}
+.state-sep::before,.state-sep::after{content:"";flex:1;height:1px;background:var(--border);}
+.state-chip{font-size:var(--fs-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border-strong);border-radius:999px;padding:3px 12px;}
+.toast-container{position:fixed;bottom:20px;right:20px;z-index:var(--z-toast);display:flex;flex-direction:column;gap:var(--sp-2);pointer-events:none;}
+.toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-lg);padding:10px 16px;font-size:var(--fs-sm);color:var(--text);max-width:320px;pointer-events:auto;}
+.dlg-overlay{position:fixed;inset:0;background:var(--overlay-mask);z-index:var(--z-dialog);display:flex;align-items:center;justify-content:center;}
+.dlg{background:var(--surface);border:1px solid var(--border-strong);border-radius:var(--r-lg);box-shadow:var(--sh-lg);min-width:360px;max-width:540px;width:100%;}
+.dlg-title{padding:20px 24px 14px;font-size:var(--fs-lg);font-weight:700;color:var(--text);line-height:1.4;}
+.dlg-content{padding:0 24px 20px;font-size:var(--fs-base);color:var(--text);line-height:1.65;}
+.dlg-footer{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);padding:14px 24px;border-top:1px solid var(--border);}
+</style>
+</head>
+<body>
+
+<!-- ══ 预览控制条（仅预览用）══ -->
+<div id="preview-bar">
+  <span class="pb-label">预览控制</span>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">底色</span>
+  <button class="pb-active" onclick="setTheme('dark')">深色</button>
+  <button onclick="setTheme('light')">浅色</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">强调色</span>
+  <button class="pb-active" onclick="setAccent('blue')">Blue</button>
+  <button onclick="setAccent('amber')">Amber</button>
+  <button onclick="setAccent('cyan')">Cyan</button>
+  <button onclick="setAccent('violet')">Violet</button>
+  <button onclick="setAccent('emerald')">Emerald</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">终止确认弹窗</span>
+  <button onclick="showCancelDlg(true)">打开示例</button>
+</div>
+
+<div id="app">
+<div class="app-shell">
+
+<!-- ══ 侧栏（外壳，仅呈现层级）══ -->
+<nav class="sidebar">
+  <div class="sidebar-title">终末地 Mod 管理器</div>
+  <div class="nav-list">
+    <button class="nav-item">服装 Mod</button>
+    <button class="nav-item">辅助 Mod</button>
+    <button class="nav-item">Mod 商城</button>
+    <button class="nav-item active" aria-current="page">下载 <span class="nav-badge">3</span></button>
+    <button class="nav-item">依赖</button>
+    <button class="nav-item">启动</button>
+  </div>
+  <div class="sidebar-footer">
+    <button class="nav-item">检查程序更新</button>
+    <button class="nav-item">设置</button>
+  </div>
+</nav>
+
+<div class="main-area">
+  <div class="topbar"><span class="page-title">下载</span></div>
+  <div class="content-scroll" id="main-scroll">
+    <div class="stack page-inner" style="margin:0 auto;">
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║ 状态 A · 就绪-进行中（默认态：1/2/3/4/5/6/7 全部在场）        ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="state-sep"><span class="state-chip">状态 · 进行中（全区块）</span></div>
+
+<!-- 区块 1：下载 Mod -->
+<div class="card" id="mod-download-box">
+  <div class="card-head">下载 Mod <span class="card-badge">粘网址，一行一个</span></div>
+  <div class="card-body">
+    <div class="dl-section-desc">支持直链和香蕉网页面地址（会自动换成真实直链并带封面）；zip / 7z / rar 会自动解压入库。下载中也可以继续往这里加。</div>
+    <textarea class="dl-url-input" placeholder="https://www.mmmmod.com/… 一行一个" spellcheck="false">https://www.mmmmod.com/post/7f3a2b
+https://arknights-endfield-mods.example/dl/leyvant-2b.zip
+https://www.mmmmod.com/post/9c1d4e</textarea>
+    <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);">
+      <button class="btn btn-primary" disabled>开始下载</button>
+      <button class="btn btn-secondary">打开下载目录</button>
+      <span class="dl-footer-note" style="margin-top:0;">提交中按钮禁用；下载在后台进行</span>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 2：下载汇总（进行中）-->
+<div class="card">
+  <div class="card-head">下载 <span class="card-badge">3 个进行中</span></div>
+  <div class="card-body">
+    <div class="stat-row">
+      <div class="stat-cell"><span class="stat-label">进行中的任务</span><span class="stat-value">3</span></div>
+      <div class="stat-cell"><span class="stat-label">总速度</span><span class="stat-value">14.6 MB/s</span></div>
+      <div class="stat-cell"><span class="stat-label">Mod 队列</span><span class="stat-value">8 条</span></div>
+      <div class="stat-cell"><span class="stat-label">本次已入库</span><span class="stat-value">3 个</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);">
+      <button class="btn btn-secondary btn-sm">打开下载目录</button>
+      <span class="dl-footer-note" style="margin-top:0;">下载在后台进行，切到别的页面也不会中断。</span>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 3：Mod 下载（队列，运行中）-->
+<div class="card">
+  <div class="card-head">Mod 下载 <span class="card-badge">3 入库 · 1 失败 · 3 项在跑</span></div>
+  <div class="card-body">
+    <div class="dl-ctrl-bar">
+      <button class="btn btn-secondary btn-sm">暂停</button>
+      <button class="btn btn-danger btn-sm">终止</button>
+      <button class="btn btn-secondary btn-sm" style="display:none;">继续</button>
+      <button class="btn btn-secondary btn-sm">清除记录</button>
+      <span class="dl-ctrl-hint">暂停保留断点，终止清掉半成品</span>
+    </div>
+
+    <!-- 队列项 1：下载中 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-blue"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">莱万汀 as 2B Nier Automata</span><span class="badge badge-accent">下载中</span><span class="dl-author">作者：NierForge</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 84.2 MB / 138 MB</span><span>61%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:61%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span class="dl-speed">12.4 MB/s</span><span>服装 · 香蕉网分类：皮肤</span><span class="dl-message">正在写入…</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 2：等待中（排在队尾）-->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-violet"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">陈千语 银白礼服定制版</span><span class="badge badge-muted">等待中</span><span class="dl-author">作者：银白工房</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 0 B / 96.4 MB</span><span>0%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:0%;min-width:0;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span>服装 · 香蕉网分类：皮肤</span><span class="dl-message">排队等上一个下完</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 3：停滞 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-green"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">佩丽卡 OL 职场精英装</span><span class="badge badge-accent">下载中</span><span class="dl-author">作者：OL事务所</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 22.1 MB / 74 MB</span><span>30%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:30%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span class="dl-speed">0 B/s</span><span>服装 · 香蕉网分类：皮肤</span></div>
+        <div class="dl-cond-row"><span class="dl-stall-hint">⚠ 已停滞 14s（线路没在动，可暂停后继续）</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 4：不可达 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-warm"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">终末地高清材质包 Vol.3</span><span class="badge badge-warn">换线路中</span><span class="dl-author">作者：材质研究所</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 5.7 MB / 412 MB</span><span>1%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:1%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span>辅助 · 香蕉网分类：材质</span></div>
+        <div class="dl-cond-row"><span class="dl-stall-hint">⚠ 这条线路打不开，正在换线路</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 5：失败 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-blue"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">年 灶火皮肤包（失效源）</span><span class="badge badge-danger">失败</span><span class="dl-author">作者：灶火组</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 3.1 MB / 51 MB</span><span>6%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill danger" style="width:6%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span class="dl-message danger">404：源头文件已被删除，换个网址再试</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 6：需手动解压 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-violet"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">联动角色语音替换包</span><span class="badge badge-warn">需手动解压</span><span class="dl-author">作者：语音工坊</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 18.9 MB / 18.9 MB</span><span>100%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:100%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span>辅助 · 香蕉网分类：语音</span></div>
+        <div class="dl-cond-row"><span class="dl-stall-hint">已保留原包：downloads\voice-pack.7z → 手动解压到 Mods\voice-pack\</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 7：已暂停 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-green"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title"> ENDFIELD 剧情配音重制（中配）</span><span class="badge badge-warn">已暂停</span><span class="dl-author">作者：中配联盟</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 201 MB / 640 MB</span><span>31%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:31%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span>辅助 · 香蕉网分类：语音</span><span class="dl-message">断点已保留，可随时继续</span></div>
+      </div>
+    </div>
+
+    <!-- 队列项 8：已终止 + 同来源旧版移出 -->
+    <div class="dl-queue-item">
+      <div class="dl-cover cov-warm"></div>
+      <div class="dl-info">
+        <div class="dl-title-row"><span class="dl-title">莱万汀 尘白禁区 风格包 v2</span><span class="badge badge-muted">已终止</span><span class="dl-author">作者：尘白移植组</span></div>
+        <div class="dl-progress-bar">
+          <div class="dl-progress-label"><span>已收 41 MB / 128 MB</span><span>32%</span></div>
+          <div class="dl-progress-track"><div class="dl-progress-fill" style="width:32%;"></div></div>
+        </div>
+        <div class="dl-meta-row"><span>服装 · 香蕉网分类：皮肤</span><span class="dl-message">半成品已清掉，重新开始会重下</span></div>
+        <div class="dl-cond-row"><span class="dl-removed-hint">同来源旧版已移出：莱万汀 尘白禁区 风格包 v1、v1.5</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 4：角色立绘 -->
+<div class="card">
+  <div class="card-head">角色立绘 <span class="card-badge">12 / 24</span></div>
+  <div class="card-body">
+    <div class="dl-message-line">正在下载角色立绘缓存，下载完会自动核对一遍张数。</div>
+    <div class="dl-progress-bar">
+      <div class="dl-progress-label"><span>已完成 12 / 24 张</span><span>50%</span></div>
+      <div class="dl-progress-track"><div class="dl-progress-fill" style="width:50%;"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 5：官方文件修复 -->
+<div class="card">
+  <div class="card-head">官方文件修复 <span class="card-badge">6 / 8 · 2.1 MB/s</span></div>
+  <div class="card-body">
+    <div class="dl-message-line warn">还有 2 个文件与官方基线不一致，修完前不会自动回到启动页。</div>
+    <div class="dl-progress-bar">
+      <div class="dl-progress-label"><span>已收 214 MB / 268 MB</span><span>80%</span></div>
+      <div class="dl-progress-track"><div class="dl-progress-fill warn" style="width:80%;"></div></div>
+    </div>
+    <div class="dl-file-list">
+      <div class="dl-file-row"><span class="badge badge-success">已补回</span><span class="dl-file-path">Endfield\Content\Paks\pakchunk0-WindowsNoEditor.pak</span><span class="dl-file-size">128.4 MB</span><span class="dl-file-msg">校验一致</span></div>
+      <div class="dl-file-row"><span class="badge badge-success">已补回</span><span class="dl-file-path">Endfield\Content\Movies\Intro.bk2</span><span class="dl-file-size">42.1 MB</span><span class="dl-file-msg">校验一致</span></div>
+      <div class="dl-file-row"><span class="badge badge-accent">修复中</span><span class="dl-file-path">Endfield\Content\Audio\Bnk\Music_Main.bnk</span><span class="dl-file-size">86.2 MB</span><span class="dl-file-msg">正在下载替换件</span></div>
+      <div class="dl-file-row"><span class="badge badge-warn">仍不一致</span><span class="dl-file-path">Endfield\Binaries\Win64\Endfield-Win64-Shipping.exe</span><span class="dl-file-size">58.9 MB</span><span class="dl-file-msg">等待重试</span></div>
+    </div>
+    <div class="dl-warn-line">⚠ 仍不一致：Endfield-Win64-Shipping.exe、Music_Main.bnk —— 这两个文件没补回前，先别一键启动。</div>
+  </div>
+</div>
+
+<!-- 区块 6：已下载 -->
+<div class="card">
+  <div class="card-head">已下载 <span class="card-badge">2 个 · 本次运行内保留（重启后清空）</span></div>
+  <div class="card-body">
+    <div class="dl-downloaded-item">
+      <div class="dl-cover cov-blue"></div>
+      <div class="dl-downloaded-info">
+        <div class="dl-downloaded-title-row"><span class="dl-downloaded-name">莱万汀 as 2B Nier Automata（同包旧版）</span><span class="badge badge-success">已入库</span></div>
+        <div class="dl-downloaded-meta"><span>服装 · 香蕉网分类：皮肤</span><span>138 MB</span><span class="dl-downloaded-dir" title="D:\Mods\library\skin\leyvant-2b-nier">目标目录：D:\Mods\library\skin\leyvant-2b-nier</span></div>
+      </div>
+      <div class="dl-downloaded-actions"><button class="btn btn-secondary btn-sm">打开</button></div>
+    </div>
+    <div class="dl-downloaded-item">
+      <div class="dl-cover cov-violet"></div>
+      <div class="dl-downloaded-info">
+        <div class="dl-downloaded-title-row"><span class="dl-downloaded-name">佩丽卡 鸢尾花田 插画风格</span><span class="badge badge-warn">已解压 · 无 .ini</span></div>
+        <div class="dl-downloaded-meta"><span>服装 · 香蕉网分类：皮肤</span><span>96.4 MB</span><span class="dl-downloaded-dir" title="D:\Mods\library\skin\pelica-iris">目标目录：D:\Mods\library\skin\pelica-iris</span></div>
+      </div>
+      <div class="dl-downloaded-actions"><button class="btn btn-secondary btn-sm">打开</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 7：依赖 / 组件 -->
+<div class="card">
+  <div class="card-head">依赖 / 组件 <span class="card-badge">2.4 MB/s</span></div>
+  <div class="card-body">
+    <div class="dl-message-line">正在补齐运行库组件（.NET Desktop Runtime / VC++ 2022）…</div>
+    <div class="dl-progress-bar">
+      <div class="dl-progress-label"><span>已收 53.8 MB / 84 MB</span><span>64%</span></div>
+      <div class="dl-progress-track"><div class="dl-progress-fill" style="width:64%;"></div></div>
+    </div>
+    <div class="dl-footer-note">组件更新 / 补齐没有暂停和终止，也没有清除记录 —— 跑完自动收尾。</div>
+    <div class="dl-log-wrap">
+      <div class="log-box"><span class="log-line-info">[00:04:11] 检查组件清单：2 项待补</span>
+<span class="log-line-info">[00:04:12] 下载 vc_redist.x64.exe（23.6 MB）…</span>
+<span class="log-line-ok">✓ vc_redist.x64.exe 校验通过（SHA-256 一致）</span>
+<span class="log-line-info">[00:05:03] 下载 windowsdesktop-runtime-8.0.11.exe（60.4 MB）…</span>
+<span class="log-line-err">!! 中转节点超时，正在换节点重试（第 2 次）</span>
+<span class="log-line-ok">✓ 已从备用节点续传成功</span>
+<span class="log-line-info">[00:05:41] 静默安装 vc_redist.x64.exe …</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║ 状态 B · 加载中（首份快照未到）                                ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="state-sep"><span class="state-chip">状态 · 加载中</span></div>
+
+<div class="card" id="mod-download-box-loading">
+  <div class="card-head">下载 Mod <span class="card-badge">粘网址，一行一个</span></div>
+  <div class="card-body">
+    <div class="dl-section-desc">支持直链和香蕉网页面地址（会自动换成真实直链并带封面）；zip / 7z / rar 会自动解压入库。下载中也可以继续往这里加。</div>
+    <textarea class="dl-url-input" placeholder="https://www.mmmmod.com/… 一行一个" spellcheck="false"></textarea>
+    <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);">
+      <button class="btn btn-primary">开始下载</button>
+      <button class="btn btn-secondary" disabled>打开下载目录</button>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">下载 <span class="card-badge">正在读取下载状态…</span></div>
+  <div class="card-body">
+    <div class="stat-row">
+      <div class="stat-cell"><span class="stat-label">进行中的任务</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">总速度</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">Mod 队列</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">本次已入库</span><span class="stat-value placeholder">—</span></div>
+    </div>
+    <div class="dl-loading-row"><div class="loading-spinner"></div>正在读取下载状态，读完会自动出现各项数字（此时不显示「当前空闲」）。</div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║ 状态 C · 就绪-空闲（队列表里全下完了，只剩已入库记录）          ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="state-sep"><span class="state-chip">状态 · 就绪-空闲（队列已清空）</span></div>
+
+<div class="card">
+  <div class="card-head">下载 <span class="card-badge">当前空闲</span></div>
+  <div class="card-body">
+    <div class="stat-row">
+      <div class="stat-cell"><span class="stat-label">进行中的任务</span><span class="stat-value">0</span></div>
+      <div class="stat-cell"><span class="stat-label">总速度</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">Mod 队列</span><span class="stat-value">0 条</span></div>
+      <div class="stat-cell"><span class="stat-label">本次已入库</span><span class="stat-value">2 个</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);">
+      <button class="btn btn-secondary btn-sm">打开下载目录</button>
+      <span class="dl-footer-note" style="margin-top:0;">下载在后台进行，切到别的页面也不会中断。</span>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 3（保留卡 + 全下完提示行）+ 区块 6（已下载仍单独一张卡）-->
+<div class="card">
+  <div class="card-head">Mod 下载 <span class="card-badge">2 入库 · 0 失败</span></div>
+  <div class="card-body">
+    <div class="dl-ctrl-bar">
+      <button class="btn btn-secondary btn-sm" disabled>暂停</button>
+      <button class="btn btn-danger btn-sm" disabled>终止</button>
+      <button class="btn btn-secondary btn-sm" disabled>继续</button>
+      <button class="btn btn-secondary btn-sm">清除记录</button>
+      <span class="dl-ctrl-hint">暂停保留断点，终止清掉半成品</span>
+    </div>
+    <div class="dl-queue-done-line">队列里的都下完了 —— 已入库的都在下面「已下载」里。</div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head">已下载 <span class="card-badge">2 个 · 本次运行内保留（重启后清空）</span></div>
+  <div class="card-body">
+    <div class="dl-downloaded-item">
+      <div class="dl-cover cov-blue"></div>
+      <div class="dl-downloaded-info">
+        <div class="dl-downloaded-title-row"><span class="dl-downloaded-name">莱万汀 as 2B Nier Automata</span><span class="badge badge-success">已入库</span></div>
+        <div class="dl-downloaded-meta"><span>服装 · 香蕉网分类：皮肤</span><span>138 MB</span><span class="dl-downloaded-dir" title="D:\Mods\library\skin\leyvant-2b-nier">目标目录：D:\Mods\library\skin\leyvant-2b-nier</span></div>
+      </div>
+      <div class="dl-downloaded-actions"><button class="btn btn-secondary btn-sm">打开</button></div>
+    </div>
+    <div class="dl-downloaded-item">
+      <div class="dl-cover cov-green"></div>
+      <div class="dl-downloaded-info">
+        <div class="dl-downloaded-title-row"><span class="dl-downloaded-name">佩丽卡 OL 职场精英装</span><span class="badge badge-success">已入库</span></div>
+        <div class="dl-downloaded-meta"><span>服装 · 香蕉网分类：皮肤</span><span>74 MB</span><span class="dl-downloaded-dir" title="D:\Mods\library\skin\pelica-ol">目标目录：D:\Mods\library\skin\pelica-ol</span></div>
+      </div>
+      <div class="dl-downloaded-actions"><button class="btn btn-secondary btn-sm">打开</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║ 状态 D · 出错（首份快照读取失败）                            ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="state-sep"><span class="state-chip">状态 · 出错（读取失败）</span></div>
+
+<div class="card">
+  <div class="card-head">下载 <span class="card-badge danger">状态读取失败</span></div>
+  <div class="card-body">
+    <div class="stat-row">
+      <div class="stat-cell"><span class="stat-label">进行中的任务</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">总速度</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">Mod 队列</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">本次已入库</span><span class="stat-value placeholder">—</span></div>
+    </div>
+    <div class="error-hint-bar">
+      <span class="err-msg">没能读到下载状态：后端没应答（可能是刚重启）。下载本身不受影响，点「重试」再读一次。</span>
+      <button class="btn btn-secondary btn-sm">重试</button>
+    </div>
+  </div>
+</div>
+
+<!-- ╔══════════════════════════════════════════════════════════════╗
+     ║ 状态 E · 空态（3~7 全无 → 区块 8）                            ║
+     ╚══════════════════════════════════════════════════════════════╝ -->
+<div class="state-sep"><span class="state-chip">状态 · 空态</span></div>
+
+<div class="card">
+  <div class="card-head">下载 <span class="card-badge">当前空闲</span></div>
+  <div class="card-body">
+    <div class="stat-row">
+      <div class="stat-cell"><span class="stat-label">进行中的任务</span><span class="stat-value">0</span></div>
+      <div class="stat-cell"><span class="stat-label">总速度</span><span class="stat-value placeholder">—</span></div>
+      <div class="stat-cell"><span class="stat-label">Mod 队列</span><span class="stat-value">0 条</span></div>
+      <div class="stat-cell"><span class="stat-label">本次已入库</span><span class="stat-value">0 个</span></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);">
+      <button class="btn btn-secondary btn-sm">打开下载目录</button>
+      <span class="dl-footer-note" style="margin-top:0;">下载在后台进行，切到别的页面也不会中断。</span>
+    </div>
+  </div>
+</div>
+
+<!-- 区块 8：还没有下载任务 -->
+<div class="card">
+  <div class="card-head">还没有下载任务</div>
+  <div class="card-body">
+    <div class="empty-state">
+      <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24" style="opacity:.4;color:var(--text-muted)"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
+      <div class="empty-title">还没有下载任务</div>
+      <div class="empty-desc">在商店里点「下载」、把网址粘进上面的输入框，或在一键启动时让它自动补依赖 —— 任务都会出现在这里。</div>
+      <div class="empty-desc">下载全程在后台跑：切页不中断、随时能追加，下完自动入库。</div>
+    </div>
+  </div>
+</div>
+
+    </div><!-- end stack page-inner -->
+  </div><!-- end content-scroll -->
+</div><!-- end main-area -->
+
+</div><!-- end app-shell -->
+</div><!-- end app -->
+
+<!-- 终止确认弹窗（破坏性动作先确认，默认聚焦「继续下载」）-->
+<div class="dlg-overlay" id="cancel-dlg" style="display:none;">
+  <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="cancel-dlg-title">
+    <div class="dlg-title" id="cancel-dlg-title">终止所有下载？</div>
+    <div class="dlg-content">终止会清掉还没下完的半成品文件；已入库的 Mod 不受影响。保留断点的暂停更适合临时停一停。</div>
+    <div class="dlg-footer">
+      <button class="btn btn-danger" onclick="showCancelDlg(false)">终止下载</button>
+      <button class="btn btn-primary" autofocus onclick="showCancelDlg(false)">继续下载</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast 示例（动作反馈，右下角）-->
+<div class="toast-container">
+  <div class="toast">已加入下载队列（共 3 个）</div>
+  <div class="toast">已暂停：断点保留，点「继续」接着下</div>
+</div>
+
+<script>
+function setTheme(t){
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('#preview-bar button').forEach(function(b){
+    var txt = b.textContent;
+    if(txt==='深色'||txt==='浅色') b.classList.toggle('pb-active', txt===(t==='dark'?'深色':'浅色'));
+  });
+}
+function setAccent(a){
+  if(a==='blue') delete document.documentElement.dataset.themeAccent;
+  else document.documentElement.dataset.themeAccent = a;
+  var names={blue:'Blue',amber:'Amber',cyan:'Cyan',violet:'Violet',emerald:'Emerald'};
+  document.querySelectorAll('#preview-bar button').forEach(function(b){
+    for(var k in names){ if(b.textContent===names[k]) b.classList.toggle('pb-active', k===a); }
+  });
+}
+function showCancelDlg(show){
+  var dlg=document.getElementById('cancel-dlg');
+  dlg.style.display = show?'flex':'none';
+  if(show){ var safe=dlg.querySelector('.btn-primary'); if(safe) safe.focus(); }
+}
+</script>
+</body>
+</html>

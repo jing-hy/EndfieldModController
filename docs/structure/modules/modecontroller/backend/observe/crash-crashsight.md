@@ -11,8 +11,8 @@ description:
   en: >
       Separates reportException from uploadCrash and only counts records from this run.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.343Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.510Z"
 fingerprint: e70a7cfb63b9ee57ceb1448473f3d32872a923b5978a8383193b1d4e24192c55
 source:
   - path: "endfieldmodcontroller/crash/crashsight.py"

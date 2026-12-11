@@ -1,8 +1,8 @@
 ---
 uid: b1d13005
-state: deprecated
 id: modecontroller.web.mods-render
 parent: modecontroller.web
+state: deprecated
 replacement: modecontroller.web.modlib-components.mod-card
 tags: [render]
 name: {zh: "库渲染", en: "Library Rendering"}
@@ -13,8 +13,8 @@ description:
   en: >
       Mod library page (Vue): skin-mod toggles, URL download card, and the grouped mod list with selection, mutual exclusion, lazy covers and the conflict dialog.
       
-revision: 251a8481187e766978150c94bd25896cb432e748
-updated_at: "2026-12-11T15:16:26.094Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.571Z"
 fingerprint: 54f9e96939771179fb284b7872e6b31cea5355a0ad7cf288458ce221b6c5f3f8
 source:
   - path: "frontend/src/pages/ModLibraryPage.vue"

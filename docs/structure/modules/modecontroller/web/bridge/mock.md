@@ -11,9 +11,9 @@ description:
   en: >
       Fixture-driven implementation.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:59:24.509Z"
-fingerprint: a2d2aa2f928229d5de33cfc59b66ac0dec6dd0f411bfa62eb8f59f2feab6e2b7
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.563Z"
+fingerprint: ab2b6a275f448e75238ded4995017bf8f14f48ab428c96aef7f7b08ad818ae08
 source:
   - path: "frontend/src/lib/bridge/mock.ts"
 apis: []

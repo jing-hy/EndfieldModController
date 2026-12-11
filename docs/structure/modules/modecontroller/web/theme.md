@@ -11,9 +11,9 @@ description:
   en: >
       Design tokens and themes: light base with desaturated accent, six themes keeping their original names; the log box stays pure black and selectable.
       
-revision: 1c3679d647cd6e2bedbba51ee4ce49368216df60
-updated_at: "2026-12-11T15:03:07.950Z"
-fingerprint: d6c71a11f8f7e7c79c834d50a2707d09edbcc772873fa97485ffae1ab9299723
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.577Z"
+fingerprint: 79765a8ca2b807495ecbaf2016fb8362ca42e5603cd2615c701a2dea7f64a1d2
 source:
   - path: "frontend/src/styles/tokens.css"
     line: 1

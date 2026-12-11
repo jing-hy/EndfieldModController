@@ -11,8 +11,8 @@ description:
   en: >
       段落切分、命名空间、常量声明、段落引用拼装。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.339Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.506Z"
 fingerprint: e42218191defb09c5c515afcc93364aee9ff4b55208c372dc109fe99d3508212
 source:
   - path: "endfieldmodcontroller/mods/ini_parse.py"

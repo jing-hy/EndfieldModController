@@ -11,8 +11,8 @@ description:
   en: >
       Reads a small page or JSON blob: line fallback when direct is dead, cancellable every second, and keeps the body even when the site answers with an error status.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.327Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.497Z"
 fingerprint: 45fae3681180bc3e8ca0556450649fcb36436d7dfa61180f986d480b36e367e0
 source:
   - path: "endfieldmodcontroller/usecases/net/fetch.py"

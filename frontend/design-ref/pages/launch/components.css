@@ -1,0 +1,308 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 启动页组件样式（新增 / 变化）────────────────────────────────────────────
+ *
+ * 文件顺序与 scheme-a/components.css 保持同构：
+ *   1. 启动控制卡（launch-ctrl）
+ *   2. 状态行（launch-status）
+ *   3. 主操作按钮行（launch-action-row）
+ *   4. 启动阶段行（launch-stage）
+ *   5. 总闸强调行（switch-row--gate）
+ *   6. 被锁开关行（switch-row--locked）
+ *   7. 开关处理中态（switch-row--pending）
+ *   8. 诊断工具行（tools-row）
+ *   9. 渲染 API 警告标签（render-api-badge）
+ *  10. 日志卡（log-card）
+ *  11. 日志行着色（log-line-*）
+ *  12. 日志空态（log-empty）
+ *
+ * 所有视觉值只用 var()，不写裸 hex。
+ */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 1. 启动控制卡
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.launch-ctrl {
+  /* 继承 .card，此处只写差异 */
+  /* 卡头：标题 + 徽章右对齐由 .card-head 的 flex + justify-content:space-between 承载 */
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 2. 状态行（本屏结论 + 下一步说明）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.launch-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+.launch-status-heading {
+  /* 本屏结论：随状态变色，默认 text */
+  font-size: var(--fs-base);
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--text);
+}
+/* 语义变体：加在父元素 .launch-status 上 */
+.launch-status--ready   .launch-status-heading { color: var(--success); }
+.launch-status--running .launch-status-heading { color: var(--accent);  }
+.launch-status--failed  .launch-status-heading { color: var(--danger);  }
+.launch-status--live    .launch-status-heading { color: var(--accent);  }
+.launch-status--waiting .launch-status-heading { color: var(--text-muted); }
+
+.launch-status-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 3. 主操作按钮行（oneclick + hot-reload 双格局）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.launch-action-row {
+  display: flex;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 游戏未在跑时：oneclick 满宽 */
+.launch-action-row--single #oneclick-launch-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* 游戏在跑时：双按钮各占一半 */
+.launch-action-row--dual #oneclick-launch-btn,
+.launch-action-row--dual #hot-reload-btn {
+  flex: 1;
+  justify-content: center;
+}
+
+/* 主按钮自身规格（继承 .btn .btn-primary，补 full-width 语境） */
+#oneclick-launch-btn {
+  height: 36px;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+#hot-reload-btn {
+  height: 36px;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 4. 启动阶段行（只在 running && launch_stage.text 有值时出现）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.launch-stage {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--stage-text);
+  line-height: 1.55;
+  border-bottom: 1px solid var(--border);
+  min-height: 32px;
+}
+.launch-stage-icon {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--accent);
+  opacity: 0.75;
+  /* spinner 动画由 .spinning 类附加 */
+}
+.spinning {
+  animation: lc-spin 0.75s linear infinite;
+}
+@keyframes lc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 5. 总闸强调行（禁用所有 ReShade 注入）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.switch-row--gate {
+  /* 警告色左边框 + 淡底，区别于普通开关行 */
+  background: var(--gate-off-bg);
+  border-left: 3px solid var(--gate-off-border);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  padding-left: calc(var(--sp-2) - 3px); /* 补偿 border-left 占位 */
+  margin-left: 0;
+}
+.switch-row--gate:hover {
+  /* 悬停时保持警告底，但略深 */
+  background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+.switch-row--gate .switch-row-label {
+  /* ⚠ 图标由 HTML 给在标签前 */
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 6. 被锁开关行（总闸开着 + 该行依赖 ReShade）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.switch-row--locked {
+  opacity: var(--lock-row-opacity);
+  cursor: not-allowed;
+  pointer-events: none; /* 防止整行点击；toggle 本身由 disabled 属性处理 */
+}
+.switch-row--locked:hover {
+  background: transparent; /* 锁住的行不响应悬停 */
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 7. 开关处理中态（pending：该 key 在 pending 集合里）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.switch-row--pending .toggle-track {
+  opacity: 0.55;
+}
+.switch-row--pending .toggle {
+  cursor: wait;
+}
+.switch-row--pending .toggle input {
+  pointer-events: none; /* 连点无效 */
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 8. 诊断工具行
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.tools-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+}
+.tools-row-spacer {
+  flex: 1;
+  min-width: var(--sp-2);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 9. 渲染 API 警告标签（Vulkan / D3D12 —— 服装 Mod 不生效最常见原因）
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.render-api-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 18px;
+  padding: 2px 8px;
+  border-radius: var(--r-sm);
+  color: var(--render-api-warn-text);
+  background: var(--render-api-warn-bg);
+  border: 1px solid var(--render-api-warn-border);
+  white-space: nowrap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 10. 日志卡
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.log-card-head {
+  /* 卡头的三段：标题 | 状态文字 | 清空按钮 */
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: 10px var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  min-height: 44px;
+}
+.log-card-title {
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  color: var(--text);
+  flex: none;
+}
+.log-card-status {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 状态变体 */
+.log-card-status--running {
+  color: var(--accent);
+}
+.log-card-status--stopped {
+  color: var(--text-muted);
+}
+
+/* 日志框容器 */
+.log-box-wrap {
+  padding: var(--sp-3) var(--sp-4);
+}
+.log-box {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  background: var(--log-bg);
+  color: var(--log-text);
+  border-radius: var(--r-lg);
+  padding: 10px 14px;
+  overflow-y: auto;
+  /* SPEC：clamp(240px, 36vh, 420px) */
+  height: clamp(240px, 36vh, 420px);
+  /* 长时间盯着看：text-rendering 优化 */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  word-break: break-all;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 11. 日志行着色
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.log-line {
+  display: block;
+  color: var(--log-line-normal);
+  /* 防止单行超长破坏容器 */
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.log-line + .log-line {
+  margin-top: 0; /* 行间距由 line-height 控制 */
+}
+
+/* 四类着色：只改 color，不改背景（长时间盯着看，背景变化会更刺眼） */
+.log-line--error   { color: var(--log-line-error);   }
+.log-line--warn    { color: var(--log-line-warn);     }
+.log-line--success { color: var(--log-line-success);  }
+.log-line--active  { color: var(--log-line-active);   }
+/* .log-line--normal 不需要额外类，默认即 --log-line-normal */
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * 12. 日志空态
+ * ═══════════════════════════════════════════════════════════════════════════ */
+.log-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  /* 与日志框同高，保持卡片高度稳定 */
+  height: clamp(240px, 36vh, 420px);
+  background: var(--log-bg);
+  border-radius: var(--r-lg);
+  color: var(--text-muted);
+  text-align: center;
+  padding: var(--sp-5) var(--sp-4);
+}
+.log-empty-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.log-empty-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.6;
+}

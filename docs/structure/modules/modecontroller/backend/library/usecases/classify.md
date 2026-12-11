@@ -11,8 +11,8 @@ description:
   en: >
       辅助/界面/壁纸/贴图/服装/触摸的判定与分组。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.340Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.507Z"
 fingerprint: 2f95a468d94bc2ab497785d4531d35ad02a1e3c5327f478b499cde479b42a35b
 source:
   - path: "endfieldmodcontroller/usecases/library/classify.py"

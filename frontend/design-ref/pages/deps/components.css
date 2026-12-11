@@ -1,0 +1,287 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 依赖页 + 辅助页 · 组件层（只加本页新增类，不改 scheme-a 已有类）────────
+ * 所有视觉值只用 var()；工具类只管布局（flex/grid/gap/padding/margin）。
+ * 不写 #hex，不写裸 rgba()。
+ * 复用 scheme-a 已有类：.card / .card-head / .card-badge / .card-body /
+ *   .btn / .btn-primary / .btn-secondary / .btn-sm / .badge-success /
+ *   .badge-danger / .badge-muted / .badge-accent / .empty-state / .empty-title /
+ *   .empty-desc / .menu-popup / .menu-item / .menu-sep / .switch-row(可选) /
+ *   .switch / .toggle 系列、.mod-card / .mod-cover / .mod-info / .mod-name /
+ *   .mod-footer、.group-box / .group-head / .group-meta / .group-body
+ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * .dep-row —— 依赖页组件状态行
+ *   3px 左色条（success / danger / muted）+ 名称/版本/备注 + 右侧动作与徽章
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dep-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: 8px var(--sp-3) 8px 10px;
+  border-radius: var(--r-md);
+  position: relative;
+  background: transparent;
+  transition: background 0.12s;
+}
+
+/* 左侧 3px 状态竖条 */
+.dep-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+/* 状态通道（第二通道）：左竖条颜色 */
+.dep-row[data-tone="success"]::before { background: var(--success); }
+.dep-row[data-tone="danger"]::before  { background: var(--danger); }
+.dep-row[data-tone="muted"]::before  { background: var(--text-muted); }
+
+.dep-row:hover {
+  background: var(--surface-2);
+}
+
+/* 左列：名称 / 版本 / 备注 */
+.dep-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dep-row-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 20px;
+  /* 单行截断（含英文等长场景）*/
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dep-row-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 右列：行内动作 + 徽章（shrink-0 一行排开）*/
+.dep-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * .stat-tile —— 依赖页摘要格（三格等宽）
+ *   数字 + 副标题；第三格可点 → 跳「下载」页
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-sm);
+}
+
+.stat-tile-num {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  line-height: 26px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 危险数字（缺失 > 0）*/
+.stat-tile-num.is-danger {
+  color: var(--danger);
+}
+
+.stat-tile-label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 18px;
+}
+
+/* 可点态（「下载中」整格可点 → 跳下载页）*/
+.stat-tile.clickable {
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.stat-tile.clickable:hover {
+  border-color: var(--accent);
+}
+.stat-tile.clickable:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ═════════════════依赖页备注行内的「就地重试 / 重扫」────────────────══ */
+
+/* 复用 .btn.btn-secondary.btn-sm，无需新形态 */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * .assist-row —— 辅助页紧凑列表行（功能性 Mod 子类）
+ *   44×44 缩略图 + 名字（单行截断）+ 状态文字 + 开关 + 「⋯」按钮
+ * ═════════════════════════════════════════════════════-a═════════════════════ */
+
+.assist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: 6px var(--sp-2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+
+.assist-row:hover {
+  background: var(--surface-2);
+}
+
+.assist-row:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* 选中态：整行底色 + 左侧强调条（与壁纸上选中可辨）*/
+.assist-row.selected {
+  background: var(--accent-soft);
+}
+.assist-row.selected::before {
+  content: "";
+  position: inline-block;
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.assist-thumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  overflow: hidden;
+}
+
+.assist-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.assist-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.assist-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assist-state {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* 选中态下状态文字变强调色（SPEC 2.3）*/
+.assist-row.selected .assist-state {
+  color: var(--accent);
+}
+
+/* 右侧操作组（状态文字 + 开关 + ⋯）*/
+.assist-row-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+/* ⋯ 按钮（行内/卡内共用）*/
+.assist-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  flex: none;
+}
+.assist-more-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.assist-more-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 壁纸类大封面卡（mod-card 形态复用 + 本页补充类）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 壁纸卡底部行：状态文字 + 开关 + ⋯（mod-footer 内布局）*/
+.wallpaper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.wallpaper-state {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* 选中态：状态文字变强调色 */
+.mod-card.selected .wallpaper-state,
+.mod-card[aria-pressed="true"] .wallpaper-state {
+  color: var(--accent);
+}

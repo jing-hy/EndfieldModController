@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-theme-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>依赖页 + 辅助页 静态设计稿（lane deps）</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   本文件是**单文件离线静态稿**：双击即可看，不联网、不引外部资源。
+   样式顺序（与正式工程一致）：tokens → 组件层 → 本页新增组件 → 预览控制条
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── ① 令牌：原样取自 frontend/src/styles/tokens.css（方案 A · 冷锻终末地）── */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 令牌层（tokens）：颜色 / 字体 / 尺寸 / 层级 / 主题切换只在这里 ──────────
+ *
+ * 视觉语言：冷锻终末地（方案 A，2026-12-11 定稿）——
+ *   冷灰金属底、深色底带 3% 扫描线纹理、浅色底保持干净平整的面。
+ *
+ * 三层结构（顺序即级联顺序，别调换）：
+ *   tokens.css      这一层：令牌变量 + 8 套配色（2 底色 × 5 强调色）
+ *   base.css        全局元素：body / 根节点 / 自定义背景图 / 扫描线 / 焦点环
+ *   components.css  组件类：按钮 / 卡片 / 开关 / 徽章 / 输入 / 菜单 / 对话框 …
+ *
+ * ⚠️ 顶部三条 @tailwind 指令**必须留在这里**：Tailwind 全靠它们生成工具类。
+ */
+
+/* ── Scheme A：冷锻终末地 · 令牌层 ──────────────────────────────────────────
+ * 规则：所有颜色值只在此文件出现；组件层只引用变量。
+ * 遮罩用 --overlay-mask，不写裸 rgba()。
+ * 阴影用 color-mix 承载透明度，不写裸 rgba()。
+ */
+
+/* ── 字体栈 ───────────────────────────────────────────────────────────────── */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI",
+    "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* ── 字号阶梯（6 档）────────────────────────────────────────────────────── */
+  --fs-xs:   11px;
+  --fs-sm:   12px;
+  --fs-base: 13px;
+  --fs-md:   14px;
+  --fs-lg:   15px;
+  --fs-xl:   20px;
+
+  /* ── 间距阶梯（6 档）────────────────────────────────────────────────────── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 28px;
+
+  /* ── 圆角（3 档）────────────────────────────────────────────────────────── */
+  --r-sm:  4px;   /* 徽章、kbd、迷你按钮 */
+  --r-md:  6px;   /* 按钮、输入框、导航项、开关行 */
+  --r-lg: 10px;   /* 卡片、浮层、对话框、就地菜单 */
+
+  /* ── 层级 ────────────────────────────────────────────────────────────────── */
+  --z-sticky:  100;
+  --z-overlay: 200;
+  --z-menu:    300;
+  --z-dialog:  400;
+  --z-toast:   500;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 浅色底（light）— 默认强调色：blue
+ * ══════════════════════════════════════════════════════════════════════════════ */
+:root,
+[data-theme="light"] {
+  /* 底色与面色 */
+  --bg:            #f0f1f3;
+  --surface:       #f8f9fa;
+  --surface-2:     #eceef1;
+  --border:        #d2d5da;
+  --border-strong: #b0b4bc;
+
+  /* 文字 */
+  --text:          #1a1c20;
+  --text-muted:    #6b7280;
+
+  /* 强调色（蓝，默认） */
+  --accent:          #2d6be4;
+  --accent-hover:    #1f57c8;
+  --accent-soft:     #e8effe;
+  --accent-contrast: #ffffff;
+  --accent-ring:     color-mix(in srgb, var(--accent) 28%, transparent);
+
+  /* 语义色 */
+  --danger:  #c8282a;
+  --success: #0a7a46;
+  --warn:    #b86500;
+
+  /* 遮罩（不写裸 rgba：用 color-mix 从纯黑混入）*/
+  --overlay-mask: color-mix(in srgb, #000000 54%, transparent);
+
+  /* 阴影（color-mix 承载透明度）*/
+  --sh-sm: 0 1px 3px color-mix(in srgb, #000000 10%, transparent);
+  --sh-md: 0 4px 12px color-mix(in srgb, #000000 10%, transparent);
+  --sh-lg: 0 12px 32px color-mix(in srgb, #000000 12%, transparent);
+
+  /* 日志框专用 */
+  --log-bg:   #f0f2f5;
+  --log-text: #2a3340;
+
+  /* 扫描线：浅色底不用纹理，保持面干净 */
+  --scanline-color: transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 深色底（dark）— 默认强调色：blue
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme="dark"] {
+  /* 底色与面色 */
+  --bg:            #0c0d0f;
+  --surface:       #141618;
+  --surface-2:     #1e2024;
+  --border:        #2a2d33;
+  --border-strong: #3c4049;
+
+  /* 文字 */
+  --text:          #dde1e8;
+  --text-muted:    #7a8294;
+
+  /* 强调色（蓝，默认） */
+  --accent:          #4d8eff;
+  --accent-hover:    #6ba3ff;
+  --accent-soft:     #0d1e3d;
+  --accent-contrast: #040e22;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+
+  /* 语义色 */
+  --danger:  #f26d6f;
+  --success: #2ec87a;
+  --warn:    #f5a623;
+
+  /* 遮罩 */
+  --overlay-mask: color-mix(in srgb, #000000 72%, transparent);
+
+  /* 阴影 */
+  --sh-sm: 0 1px 3px color-mix(in srgb, #000000 55%, transparent);
+  --sh-md: 0 4px 12px color-mix(in srgb, #000000 55%, transparent);
+  --sh-lg: 0 12px 32px color-mix(in srgb, #000000 68%, transparent);
+
+  /* 日志框 */
+  --log-bg:   #070a0e;
+  --log-text: #b8c8de;
+
+  /* 扫描线（暗色层，更明显）*/
+  --scanline-color: color-mix(in srgb, #ffffff 3%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — amber
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="amber"] {
+  --accent:          #c47f00;
+  --accent-hover:    #a86c00;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="amber"] {
+  --accent-soft: #fef4dc;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="amber"] {
+  --accent:          #f0a832;
+  --accent-hover:    #f8c060;
+  --accent-soft:     #2e1f04;
+  --accent-contrast: #160d00;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — cyan
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="cyan"] {
+  --accent:          #0891b2;
+  --accent-hover:    #067490;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="cyan"] {
+  --accent-soft: #e0f7fb;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="cyan"] {
+  --accent:          #22d3ee;
+  --accent-hover:    #56e0f5;
+  --accent-soft:     #042832;
+  --accent-contrast: #01131a;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — violet
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="violet"] {
+  --accent:          #6d3dcc;
+  --accent-hover:    #5a2fb0;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="violet"] {
+  --accent-soft: #ece8f8;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="violet"] {
+  --accent:          #9d7bf0;
+  --accent-hover:    #b49af5;
+  --accent-soft:     #1c1136;
+  --accent-contrast: #08041c;
+  /* violet 深色加强焦点环对比度：40% */
+  --accent-ring:     color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — emerald
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="emerald"] {
+  --accent:          #0a8a56;
+  --accent-hover:    #077244;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="emerald"] {
+  --accent-soft: #e0f7ee;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="emerald"] {
+  --accent:          #2ecc88;
+  --accent-hover:    #50dfa2;
+  --accent-soft:     #031f10;
+  --accent-contrast: #010f07;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+
+/* ── ② 组件层：原样取自 frontend/src/styles/components.css（不重定义、不改值）── */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 组件层（components）：冷锻终末地 ──────────────────────────────────────
+ * 视觉值全部来自 tokens.css 的变量；工具类只用于布局（见 docs/dev/前端设计基准.md）。
+ * 末段"兼容旧页面"是还没重写的页面仍在用的类，随各页重写逐步删除。
+ */
+
+/* ── Scheme A：冷锻终末地 · 组件层 ──────────────────────────────────────────
+ * 所有视觉值只用 var()；工具类只管布局（flex/grid/gap/padding/margin）。
+ * 不写 #hex，不写裸 rgba()。
+ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 页面骨架
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.page-title {
+  font-size: var(--fs-xl);
+  line-height: 28px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text);
+}
+
+.page-sub {
+  margin-top: 2px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+.page-inner {
+  width: min(1180px, calc(100% - 48px));
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 侧边导航
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 侧栏容器（无视觉，布局由外层 flex 控制）*/
+.sidebar {
+  width: 208px;
+  flex: none;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: var(--sp-3) 0;
+}
+
+.sidebar-title {
+  padding: 0 var(--sp-6);
+  height: 48px;
+  display: flex;
+  align-items: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-2);
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 var(--sp-3);
+  margin: 1px var(--sp-2);
+  border-radius: var(--r-md);
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  position: relative;
+  transition: background 0.12s, color 0.12s;
+  user-select: none;
+}
+
+.nav-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.nav-item[aria-current="page"],
+.nav-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* 数字徽标（下载项）*/
+.nav-badge {
+  min-width: 18px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  margin-left: auto;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--border);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 顶栏
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.topbar {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--sp-6);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 按钮
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  border-radius: var(--r-md);
+  padding: 6px 12px;
+  font-size: var(--fs-base);
+  font-family: var(--font-sans);
+  line-height: 20px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* 主按钮 */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+/* 次按钮 */
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+/* 危险按钮 */
+.btn-danger {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+/* 幽灵按钮 */
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: 4px 8px;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.btn-ghost.active,
+.btn-ghost[aria-pressed="true"] {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* 小号按钮 */
+.btn-sm {
+  padding: 4px 10px;
+  font-size: var(--fs-sm);
+  line-height: 18px;
+}
+
+/* 迷你按钮 */
+.btn-mini {
+  padding: 2px 7px;
+  font-size: var(--fs-sm);
+  line-height: 16px;
+  border-radius: var(--r-sm);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 卡片
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  color: var(--text);
+  min-height: 44px;
+}
+
+.card-body {
+  padding: var(--sp-4);
+}
+
+/* 卡头角标（「总开关」「按角色分组显示」等）*/
+.card-badge {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 2px 7px;
+  line-height: 16px;
+  letter-spacing: 0.03em;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 开关行
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: 10px var(--sp-2);
+  min-height: 40px;
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.switch-row:hover {
+  background: var(--surface-2);
+}
+
+.switch-row:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.switch-row-label {
+  font-size: var(--fs-md);
+  font-weight: 500;
+  color: var(--text);
+  line-height: 20px;
+}
+
+/* 双行版含副标题 */
+.switch-row-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.55;
+  margin-top: 2px;
+}
+
+.switch-row.has-sub {
+  align-items: flex-start;
+  min-height: 52px;
+  padding: 10px var(--sp-2);
+}
+
+.switch-row.has-sub .switch-row-label {
+  font-weight: 600;
+}
+
+.switch-state {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* 右侧组（状态文字 + 开关 / 滑块组合）*/
+.switch-row-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 开关（Toggle）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex: none;
+  cursor: pointer;
+}
+
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background 0.18s ease;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--accent);
+}
+
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--sh-sm);
+  transition: left 0.18s ease, background 0.18s ease;
+  pointer-events: none;
+}
+
+.switch input:checked ~ .switch-knob,
+.switch input:checked + .switch-track + .switch-knob {
+  left: 21px;
+}
+
+.switch:focus-within .switch-track {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 输入框（.field）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.field {
+  width: 100%;
+  box-sizing: border-box;
+  height: 32px;
+  padding: 5px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.field::placeholder {
+  color: var(--text-muted);
+}
+
+.field:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.field:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 徽章（.badge）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+/* 强调色（Skins 分类）*/
+.badge-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* 成功 */
+.badge-success {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+}
+
+/* 警告（条件/未识别）*/
+.badge-warn {
+  background: color-mix(in srgb, var(--warn) 20%, transparent);
+  color: var(--warn);
+}
+
+/* 危险 */
+.badge-danger {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+/* 中性 */
+.badge-muted {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+/* 可点击的条件徽章 */
+.badge-cond {
+  background: color-mix(in srgb, var(--warn) 20%, transparent);
+  color: var(--warn);
+  cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--warn) 35%, transparent);
+}
+.badge-cond:hover {
+  background: color-mix(in srgb, var(--warn) 30%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 空态
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: var(--sp-2);
+  padding: 36px 20px;
+  color: var(--text-muted);
+}
+
+.empty-icon {
+  color: var(--text-muted);
+  opacity: 0.45;
+}
+
+.empty-title {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+
+.empty-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 日志框
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.log-box {
+  background: var(--log-bg);
+  color: var(--log-text);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.65;
+  border-radius: var(--r-lg);
+  padding: 10px 14px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  user-select: text;
+}
+
+.log-card {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.log-card-head {
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  font-weight: 600;
+  font-size: var(--fs-md);
+  color: var(--text);
+}
+
+.log-empty {
+  min-height: 96px;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--fs-base);
+  padding: 12px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 就地菜单（⋯ 弹出）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.menu-popup {
+  position: absolute;
+  min-width: 164px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  padding: 4px 0;
+  z-index: var(--z-menu);
+  overflow: hidden;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 34px;
+  padding: 0 14px;
+  font-size: var(--fs-base);
+  color: var(--text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.1s;
+  white-space: nowrap;
+}
+
+.menu-item:hover {
+  background: var(--surface-2);
+}
+
+.menu-item.danger {
+  color: var(--danger);
+}
+
+.menu-item.danger:hover {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.menu-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 对话框
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dlg-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-mask);
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dlg {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  min-width: 360px;
+  max-width: 540px;
+  width: 100%;
+}
+
+.dlg-title {
+  padding: 20px 24px 14px;
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.4;
+}
+
+.dlg-content {
+  padding: 0 24px 20px;
+  font-size: var(--fs-base);
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.dlg-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sp-2);
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * Mod 卡片
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.mod-card {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+  position: relative;
+}
+
+.mod-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--sh-md);
+}
+
+.mod-card.selected,
+.mod-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* amber 配色 light 下选中态加强 border */
+.mod-card.selected {
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+.mod-cover {
+  width: 120px;
+  height: 140px;
+  flex: none;
+  object-fit: cover;
+  background: var(--surface-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.mod-info {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mod-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+  /* 两行截断 */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.mod-status-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex-wrap: wrap;
+}
+
+.mod-dup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--warn);
+}
+
+.mod-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 6px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 组框（分组容器）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.group-box {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+}
+
+.group-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.group-body {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 角色头像格（角色墙）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.char-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px;
+  border-radius: var(--r-lg);
+  cursor: pointer;
+  transition: background 0.12s;
+  min-width: 110px;
+}
+
+.char-cell:hover {
+  background: var(--surface-2);
+}
+
+.char-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--accent);
+  overflow: hidden;
+}
+
+.char-name {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text);
+  text-align: center;
+  line-height: 1.4;
+}
+
+.char-count {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 视图切换滑块（Mod 库视图卡）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.view-toggle {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.view-toggle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: background 0.12s, color 0.12s;
+}
+
+.view-toggle-btn.active,
+.view-toggle-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.view-toggle-btn:hover:not(.active) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 工具栏行
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 10px 0;
+  flex-wrap: wrap;
+}
+
+.toolbar-status {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-left: var(--sp-1);
+}
+
+.toolbar-search {
+  margin-left: auto;
+  width: 220px;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * Toast 通知
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  padding: 10px 16px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  max-width: 320px;
+  pointer-events: auto;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 焦点环全局
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn:focus-visible,
+.field:focus-visible,
+.switch-row:focus-visible,
+.nav-item:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 扫描线纹理（伪装饰层，叠加在 body::after）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.scanline-overlay {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-sticky);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 2px,
+    var(--scanline-color) 2px,
+    var(--scanline-color) 3px
+  );
+  opacity: 1;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 杂项
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  margin: 0 1px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  line-height: 18px;
+  box-shadow: 0 1px 0 var(--border-strong);
+  color: var(--text);
+}
+
+.stack-4 > * + * { margin-top: 20px; }
+.stack-3 > * + * { margin-top: 14px; }
+
+/* dlg-body 用于对话框内 mono 文本 */
+.dlg-body {
+  font-family: var(--font-mono);
+}
+
+.dlg-path {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.dlg-path:hover {
+  color: var(--accent-hover);
+}
+
+.dlg-body b {
+  color: var(--text);
+  font-weight: 600;
+}
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 返回条（角色内视图顶部）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.back-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 8px 0 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-3);
+}
+
+.back-bar-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+
+.back-bar-btn:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.back-bar-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.back-bar-hint {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  opacity: 0.65;
+  line-height: 1.4;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 兼容旧页面（还没重写的页面仍在用；每重写一页就删掉对应条目）
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* 依赖页 / 商城页的两栏布局 */
+.two-col { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+
+/* 旧日志卡（依赖页、下载页、启动页） */
+.log-card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.log-card-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: var(--fs-md); }
+.log-empty { min-height: 96px; display: grid; place-items: center; color: var(--text-muted); font-size: var(--fs-base); padding: 12px; }
+
+/* 页面骨架（各页共用的标题 / 副标题 / 内容宽度） */
+.page-title { font-size: var(--fs-xl); line-height: 28px; font-weight: 650; letter-spacing: -0.01em; }
+.page-sub { margin-top: 2px; font-size: var(--fs-sm); color: var(--text-muted); }
+.page-inner { width: min(1180px, calc(100% - 48px)); }
+
+/* 旧对话框正文里的等宽字体块与链接 */
+.dlg-body { font-family: var(--font-mono); }
+.dlg-path { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; cursor: pointer; overflow-wrap: anywhere; }
+.dlg-path:hover { color: var(--accent-hover); }
+.dlg-body b { color: var(--text); font-weight: 600; }
+/* ── 开关：旧组件是 button（无障碍与用例都按 button 找），新视觉是 input+track+knob 结构 ── */
+button.switch {
+  border: none;
+  padding: 0;
+  background: transparent;
+  border-radius: 999px;
+}
+button.switch > .switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background 0.18s ease;
+}
+button.switch.is-on > .switch-track {
+  background: var(--accent);
+}
+button.switch > .switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+}
+button.switch.is-on > .switch-knob {
+  left: 21px;
+}
+button.switch:focus-visible {
+  outline: none;
+}
+button.switch:focus-visible > .switch-track {
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+/* ══════════════════════════════════════════════════════════════════════════
+ * 页面骨架（外壳）：设计稿里写在预览页 <style> 的那几条，落到组件层
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+.app-shell { display: flex; height: 100%; width: 100%; overflow: hidden; }
+.main-area { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
+.content-scroll { flex: 1; overflow-y: auto; padding: var(--sp-5) var(--sp-6); }
+.stack > * + * { margin-top: var(--sp-5); }
+
+/* 首屏加载遮罩（状态没到之前盖住界面，免得把"还没读到"看成"库是空的"） */
+.boot-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  background: var(--bg);
+  color: var(--text);
+}
+.boot-title { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.01em; }
+.boot-sub { font-size: var(--fs-md); color: var(--text-muted); }
+.boot-hint { font-size: var(--fs-sm); color: var(--text-muted); }
+
+/* 拖放提示层：松手就消失，只管告诉你"松手能导入" */
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-menu);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--overlay-mask);
+  pointer-events: none;
+}
+/* 开关行的标题与副标题必须是块级：模板里它们是 span（从旧结构搬过来的），
+ * 不加这条会连成一行（"开启皮肤 Mod关掉后一个皮肤都不加载…"）。 */
+.switch-row-left > .switch-row-label,
+.switch-row-left > .switch-row-sub {
+  display: block;
+}
+
+
+/* ══════════════════════════════════════════════════════════════════════════
+ * 设计稿的页面骨架层（从 design-ref/scheme-a/preview.html 的 <style> 原样搬入，
+ * 去掉预览控制条相关的那几条）。侧栏/顶栏/工具栏/分组/卡片等的布局以这一段为准，
+ * 别再自己拼：之前只搬了一部分，结果侧栏底部不贴底、开关行标题副标题挤成一行。
+ * ══════════════════════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════
+   tokens (inline)
+   ═══════════════════════════════════════════════════ */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+  --r-sm:4px; --r-md:6px; --r-lg:10px;
+  --z-sticky:100; --z-overlay:200; --z-menu:300; --z-dialog:400; --z-toast:500;
+}
+
+:root,[data-theme="light"] {
+  --bg:#f0f1f3; --surface:#f8f9fa; --surface-2:#eceef1;
+  --border:#d2d5da; --border-strong:#b0b4bc;
+  --text:#1a1c20; --text-muted:#6b7280;
+  --accent:#2d6be4; --accent-hover:#1f57c8; --accent-soft:#e8effe;
+  --accent-contrast:#ffffff; --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a; --success:#0a7a46; --warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 10%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5; --log-text:#2a3340;
+  --scanline-color:transparent; /* 浅色底不用扫描线，保持干净平整 */
+}
+[data-theme="dark"] {
+  --bg:#0c0d0f; --surface:#141618; --surface-2:#1e2024;
+  --border:#2a2d33; --border-strong:#3c4049;
+  --text:#dde1e8; --text-muted:#7a8294;
+  --accent:#4d8eff; --accent-hover:#6ba3ff; --accent-soft:#0d1e3d;
+  --accent-contrast:#040e22; --accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f; --success:#2ec87a; --warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e; --log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+}
+
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+
+/* ═══════════════════════════════════════════════════
+   base reset
+   ═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--font-sans);
+  font-size:var(--fs-base);
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font-family:inherit;font-size:inherit;}
+a{color:inherit;text-decoration:none;}
+img{display:block;}
+
+/* ═══════════════════════════════════════════════════
+   扫描线
+   ═══════════════════════════════════════════════════ */
+body::after{
+  content:"";
+  pointer-events:none;
+  position:fixed;inset:0;
+  z-index:var(--z-sticky);
+  background:repeating-linear-gradient(
+    to bottom,
+    transparent,transparent 2px,
+    var(--scanline-color) 2px,var(--scanline-color) 3px
+  );
+}
+
+/* ═══════════════════════════════════════════════════
+   components (inline)
+   ═══════════════════════════════════════════════════ */
+
+/* ── 页面骨架 ─────────────────────────────────────── */
+.page-title{font-size:var(--fs-xl);line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--text);}
+.page-inner{width:min(1180px,calc(100% - 48px));}
+
+/* ── 侧栏 ─────────────────────────────────────────── */
+.sidebar{
+  width:208px;flex:none;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-title{
+  padding:0 var(--sp-3);height:48px;
+  display:flex;align-items:center;
+  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--text-muted);border-bottom:1px solid var(--border);
+}
+.nav-list{flex:1;padding:var(--sp-2) 0;overflow-y:auto;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  height:36px;padding:0 var(--sp-3);
+  margin:1px var(--sp-2);border-radius:var(--r-md);
+  font-size:var(--fs-base);color:var(--text-muted);
+  background:transparent;border:none;cursor:pointer;
+  text-align:left;position:relative;
+  transition:background .12s,color .12s;
+  user-select:none;width:calc(100% - var(--sp-4));
+}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.nav-badge{
+  min-width:18px;height:16px;padding:0 4px;
+  border-radius:999px;background:var(--accent);color:var(--accent-contrast);
+  font-size:10px;font-weight:700;line-height:16px;text-align:center;
+  margin-left:auto;
+}
+.sidebar-footer{
+  margin-top:auto;padding:var(--sp-2) 0;
+  border-top:1px solid var(--border);
+}
+
+/* ── 顶栏 ─────────────────────────────────────────── */
+.topbar{
+  height:56px;display:flex;align-items:center;
+  padding:0 var(--sp-6);border-bottom:1px solid var(--border);
+  background:var(--surface);flex:none;
+}
+
+/* ── 按钮 ─────────────────────────────────────────── */
+.btn{
+  display:inline-flex;align-items:center;gap:var(--sp-1);
+  border-radius:var(--r-md);padding:6px 12px;
+  font-size:var(--fs-base);font-family:var(--font-sans);line-height:20px;
+  font-weight:500;border:1px solid transparent;cursor:pointer;
+  user-select:none;
+  transition:background .12s,border-color .12s,color .12s,box-shadow .12s;
+  white-space:nowrap;
+}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text);}
+.btn-secondary:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2);}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-muted);padding:4px 8px;}
+.btn-ghost:hover:not(:disabled){background:var(--surface-2);color:var(--text);}
+.btn-sm{padding:4px 10px;font-size:var(--fs-sm);line-height:18px;}
+.btn-mini{padding:2px 7px;font-size:var(--fs-sm);line-height:16px;border-radius:var(--r-sm);}
+
+/* ── 卡片 ─────────────────────────────────────────── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);}
+.card-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:12px var(--sp-4);border-bottom:1px solid var(--border);
+  font-size:var(--fs-lg);font-weight:650;color:var(--text);min-height:44px;
+}
+.card-body{padding:var(--sp-4);}
+.card-badge{
+  font-size:var(--fs-xs);font-weight:500;
+  background:var(--surface-2);color:var(--text-muted);
+  border:1px solid var(--border);border-radius:var(--r-sm);
+  padding:2px 7px;line-height:16px;letter-spacing:.03em;
+}
+
+/* ── 开关行 ───────────────────────────────────────── */
+.switch-row{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:var(--sp-4);padding:10px var(--sp-2);min-height:40px;
+  border-radius:var(--r-md);cursor:pointer;
+  transition:background .12s;
+}
+.switch-row:hover{background:var(--surface-2);}
+.switch-row.has-sub{align-items:flex-start;min-height:60px;padding:12px var(--sp-2);}
+.switch-row-left{flex:1;min-width:0;}
+.switch-row-label{font-size:var(--fs-md);font-weight:500;color:var(--text);line-height:20px;}
+.switch-row.has-sub .switch-row-label{font-weight:600;}
+.switch-row-sub{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.55;margin-top:3px;}
+.switch-state{font-size:var(--fs-sm);color:var(--text-muted);white-space:nowrap;}
+.switch-row-right{display:flex;align-items:center;gap:var(--sp-2);flex:none;padding-top:1px;}
+
+/* ── 开关 ─────────────────────────────────────────── */
+.toggle{
+  position:relative;display:inline-block;
+  width:40px;height:22px;flex:none;cursor:pointer;
+}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{
+  position:absolute;inset:0;border-radius:999px;
+  background:var(--border-strong);
+  transition:background .18s ease;
+}
+.toggle input:checked+.toggle-track{background:var(--accent);}
+.toggle-knob{
+  position:absolute;top:3px;left:3px;
+  width:16px;height:16px;border-radius:999px;
+  background:var(--surface);box-shadow:var(--sh-sm);
+  transition:left .18s ease;pointer-events:none;
+}
+.toggle input:checked~.toggle-knob{left:21px;}
+.toggle:focus-within .toggle-track{box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ── 输入框 ───────────────────────────────────────── */
+.field{
+  width:100%;box-sizing:border-box;height:32px;
+  padding:5px 10px;border-radius:var(--r-md);
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--text);font-family:var(--font-sans);font-size:var(--fs-base);
+  outline:none;transition:border-color .12s,box-shadow .12s;
+}
+.field::placeholder{color:var(--text-muted);}
+.field:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ── 徽章 ─────────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;white-space:nowrap;}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);}
+.badge-success{background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);}
+.badge-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge-danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);}
+.badge-muted{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
+.badge-cond{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);cursor:pointer;border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);}
+.badge-cond:hover{background:color-mix(in srgb,var(--warn) 30%,transparent);}
+
+/* ── 空态 ─────────────────────────────────────────── */
+.empty-state{display:grid;place-items:center;text-align:center;gap:var(--sp-2);padding:36px 20px;color:var(--text-muted);}
+.empty-title{font-size:var(--fs-md);font-weight:600;color:var(--text);margin-bottom:2px;}
+.empty-desc{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.6;}
+
+/* ── 就地菜单 ─────────────────────────────────────── */
+.menu-popup{
+  position:absolute;min-width:164px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-lg);box-shadow:var(--sh-lg);
+  padding:4px 0;z-index:var(--z-menu);overflow:hidden;
+}
+.menu-item{
+  display:flex;align-items:center;gap:var(--sp-2);
+  height:34px;padding:0 14px;font-size:var(--fs-base);color:var(--text);
+  background:transparent;border:none;cursor:pointer;
+  width:100%;text-align:left;transition:background .1s;white-space:nowrap;
+}
+.menu-item:hover{background:var(--surface-2);}
+.menu-item.danger{color:var(--danger);}
+.menu-item.danger:hover{background:color-mix(in srgb,var(--danger) 10%,transparent);}
+.menu-sep{height:1px;background:var(--border);margin:4px 0;}
+
+/* ── 视图切换滑块 ─────────────────────────────────── */
+.view-toggle{display:inline-flex;border:1px solid var(--border);border-radius:var(--r-md);overflow:hidden;background:var(--surface-2);}
+.view-toggle-btn{display:flex;align-items:center;justify-content:center;width:32px;height:28px;background:transparent;border:none;cursor:pointer;color:var(--text-muted);transition:background .12s,color .12s;}
+.view-toggle-btn.active{background:var(--accent-soft);color:var(--accent);}
+.view-toggle-btn:hover:not(.active){background:color-mix(in srgb,var(--surface-2) 60%,transparent);color:var(--text);}
+
+/* ── 组框 ─────────────────────────────────────────── */
+.group-box{border:1px solid var(--border);border-radius:var(--r-lg);overflow:hidden;margin-bottom:10px;}
+.group-head{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;background:var(--surface-2);border-bottom:1px solid var(--border);font-size:var(--fs-sm);font-weight:600;color:var(--text);}
+.group-meta{font-size:var(--fs-xs);color:var(--text-muted);font-weight:400;}
+.group-body{padding:10px 10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;}
+
+/* 就地菜单的点击遮罩（点空白处关闭菜单；要压在菜单下面一层） */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-menu) - 1);
+}
+
+
+/* ── ③ 本页新增组件：frontend/design-ref/pages/deps/components.css ── */
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 依赖页 + 辅助页 · 组件层（只加本页新增类，不改 scheme-a 已有类）────────
+ * 所有视觉值只用 var()；工具类只管布局（flex/grid/gap/padding/margin）。
+ * 不写 #hex，不写裸 rgba()。
+ * 复用 scheme-a 已有类：.card / .card-head / .card-badge / .card-body /
+ *   .btn / .btn-primary / .btn-secondary / .btn-sm / .badge-success /
+ *   .badge-danger / .badge-muted / .badge-accent / .empty-state / .empty-title /
+ *   .empty-desc / .menu-popup / .menu-item / .menu-sep / .switch-row(可选) /
+ *   .switch / .toggle 系列、.mod-card / .mod-cover / .mod-info / .mod-name /
+ *   .mod-footer、.group-box / .group-head / .group-meta / .group-body
+ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * .dep-row —— 依赖页组件状态行
+ *   3px 左色条（success / danger / muted）+ 名称/版本/备注 + 右侧动作与徽章
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.dep-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: 8px var(--sp-3) 8px 10px;
+  border-radius: var(--r-md);
+  position: relative;
+  background: transparent;
+  transition: background 0.12s;
+}
+
+/* 左侧 3px 状态竖条 */
+.dep-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--border-strong);
+}
+
+/* 状态通道（第二通道）：左竖条颜色 */
+.dep-row[data-tone="success"]::before { background: var(--success); }
+.dep-row[data-tone="danger"]::before  { background: var(--danger); }
+.dep-row[data-tone="muted"]::before  { background: var(--text-muted); }
+
+.dep-row:hover {
+  background: var(--surface-2);
+}
+
+/* 左列：名称 / 版本 / 备注 */
+.dep-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.dep-row-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 20px;
+  /* 单行截断（含英文等长场景）*/
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dep-row-sub {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 右列：行内动作 + 徽章（shrink-0 一行排开）*/
+.dep-row-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * .stat-tile —— 依赖页摘要格（三格等宽）
+ *   数字 + 副标题；第三格可点 → 跳「下载」页
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.stat-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-4);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: var(--sh-sm);
+}
+
+.stat-tile-num {
+  font-size: var(--fs-xl);
+  font-weight: 650;
+  line-height: 26px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 危险数字（缺失 > 0）*/
+.stat-tile-num.is-danger {
+  color: var(--danger);
+}
+
+.stat-tile-label {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 18px;
+}
+
+/* 可点态（「下载中」整格可点 → 跳下载页）*/
+.stat-tile.clickable {
+  cursor: pointer;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.stat-tile.clickable:hover {
+  border-color: var(--accent);
+}
+.stat-tile.clickable:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ═════════════════依赖页备注行内的「就地重试 / 重扫」────────────────══ */
+
+/* 复用 .btn.btn-secondary.btn-sm，无需新形态 */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * .assist-row —— 辅助页紧凑列表行（功能性 Mod 子类）
+ *   44×44 缩略图 + 名字（单行截断）+ 状态文字 + 开关 + 「⋯」按钮
+ * ═════════════════════════════════════════════════════-a═════════════════════ */
+
+.assist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 44px;
+  padding: 6px var(--sp-2);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background 0.12s;
+  position: relative;
+}
+
+.assist-row:hover {
+  background: var(--surface-2);
+}
+
+.assist-row:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* 选中态：整行底色 + 左侧强调条（与壁纸上选中可辨）*/
+.assist-row.selected {
+  background: var(--accent-soft);
+}
+.assist-row.selected::before {
+  content: "";
+  position: inline-block;
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.assist-thumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  overflow: hidden;
+}
+
+.assist-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.assist-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.assist-name {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 18px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assist-state {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* 选中态下状态文字变强调色（SPEC 2.3）*/
+.assist-row.selected .assist-state {
+  color: var(--accent);
+}
+
+/* 右侧操作组（状态文字 + 开关 + ⋯）*/
+.assist-row-right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+/* ⋯ 按钮（行内/卡内共用）*/
+.assist-more-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  flex: none;
+}
+.assist-more-btn:hover {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--text);
+}
+.assist-more-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 壁纸类大封面卡（mod-card 形态复用 + 本页补充类）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+/* 壁纸卡底部行：状态文字 + 开关 + ⋯（mod-footer 内布局）*/
+.wallpaper-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 4px;
+}
+
+.wallpaper-state {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* 选中态：状态文字变强调色 */
+.mod-card.selected .wallpaper-state,
+.mod-card[aria-pressed="true"] .wallpaper-state {
+  color: var(--accent);
+}
+
+
+/* ── ④ 页面级布局（正式工程里写在各自组件的 <style scoped>，这里为了单文件内联）── */
+.pv-page{display:flex;flex-direction:column;gap:var(--sp-4);}
+.pv-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2);}
+.pv-hint{font-size:var(--fs-sm);color:var(--text-muted);}
+.pv-list{display:flex;flex-direction:column;gap:2px;}
+.pv-required{display:flex;flex-wrap:wrap;gap:var(--sp-1);}
+.pv-intro{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.6;margin-bottom:var(--sp-2);}
+.pv-intro b{color:var(--text);font-weight:600;}
+.pv-rows{display:grid;grid-template-columns:1fr;gap:2px;padding:var(--sp-1) var(--sp-2) var(--sp-2);}
+.pv-state{display:none;}
+.pv-state.pv-on{display:block;}
+.pv-icon-danger{color:var(--danger);opacity:1;}
+/* 壁纸大卡：封面 120×140 裁切铺满（与 ModCard 同一视觉语言） */
+.pv-cover img{width:100%;height:100%;object-fit:cover;}
+/* 静态稿里没有真实封面图，用令牌调出来的色块代替（真实工程里是后端逐张编码的图）*/
+.mod-cover.pv-cover{position:relative;overflow:hidden;}
+.mod-cover.pv-cover > [data-cover-tone]{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--accent) 42%,var(--surface-2)) 0%,
+    var(--surface-2) 100%);
+}
+.mod-cover.pv-cover > [data-cover-tone="slate"]{
+  background:linear-gradient(160deg,
+    color-mix(in srgb,var(--border-strong) 55%,var(--surface-2)) 0%,
+    var(--surface-2) 100%);
+}
+
+/* ── ⑤ 预览控制条（仅预览用，不进产品）── */
+#preview-bar{
+  position:fixed;left:0;right:0;top:0;z-index:var(--z-toast);
+  display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  padding:6px 12px;min-height:34px;
+  background:var(--surface-2);border-bottom:1px solid var(--border);
+  font-size:var(--fs-xs);color:var(--text-muted);
+}
+#preview-bar button{
+  font-family:inherit;font-size:var(--fs-xs);line-height:16px;
+  padding:2px 8px;border-radius:var(--r-sm);cursor:pointer;
+  background:var(--surface);color:var(--text-muted);border:1px solid var(--border);
+}
+#preview-bar button:hover{border-color:var(--border-strong);color:var(--text);}
+#preview-bar button.pb-active{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+#preview-bar .pb-sep{width:1px;height:14px;background:var(--border);margin:0 4px;}
+#preview-bar .pb-label{font-weight:600;letter-spacing:.04em;}
+#app{padding-top:34px;height:100%;}
+</style>
+</head>
+<body>
+
+<!-- ══ 预览控制条（切页 / 切状态 / 切底色 / 切强调色）══ -->
+<div id="preview-bar">
+  <span class="pb-label">依赖页 + 辅助页 · 静态设计稿</span>
+  <div class="pb-sep"></div>
+  <span class="pb-label">页面</span>
+  <button class="pb-active" id="pb-page-deps" onclick="setPage('deps')">依赖页</button>
+  <button id="pb-page-assist" onclick="setPage('assist')">辅助页</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label">状态</span>
+  <span id="states-deps">
+    <button class="pb-active pv-state-btn" data-page="deps" data-state="ready" onclick="setState('ready')">就绪</button>
+    <button class="pv-state-btn" data-page="deps" data-state="empty" onclick="setState('empty')">空清单</button>
+    <button class="pv-state-btn" data-page="deps" data-state="fail" onclick="setState('fail')">出错</button>
+    <button class="pv-state-btn" data-page="deps" data-state="running" onclick="setState('running')">进行中</button>
+  </span>
+  <span id="states-assist" style="display:none">
+    <button class="pb-active pv-state-btn" data-page="assist" data-state="ready" onclick="setState('ready')">就绪</button>
+    <button class="pv-state-btn" data-page="assist" data-state="empty" onclick="setState('empty')">空</button>
+    <button class="pv-state-btn" data-page="assist" data-state="menu" onclick="setState('menu')">⋯ 菜单</button>
+  </span>
+  <div class="pb-sep"></div>
+  <span class="pb-label">底色</span>
+  <button class="pb-active" id="pb-dark" onclick="setTheme('dark')">深色</button>
+  <button id="pb-light" onclick="setTheme('light')">浅色</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label">强调色</span>
+  <button class="pb-active" id="pb-blue" onclick="setAccent('blue')">Blue</button>
+  <button id="pb-amber" onclick="setAccent('amber')">Amber</button>
+  <button id="pb-cyan" onclick="setAccent('cyan')">Cyan</button>
+  <button id="pb-violet" onclick="setAccent('violet')">Violet</button>
+  <button id="pb-emerald" onclick="setAccent('emerald')">Emerald</button>
+</div>
+
+<div id="app">
+<div class="app-shell">
+
+<!-- ══ 侧栏（外壳照 scheme-a，当前页随预览切换）══ -->
+<nav class="sidebar">
+  <div class="sidebar-title">终末地 Mod 管理器</div>
+  <div class="nav-list">
+    <button class="nav-item" data-mc-id="tab:library">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h8M4 18h8"/></svg>
+      服装 Mod
+    </button>
+    <button class="nav-item" id="nav-assist" data-mc-id="tab:assist">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 01-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 015.4-5.4l-2.4 2.4 2.4 2.4 2.4-2.4z"/></svg>
+      辅助 Mod
+    </button>
+    <button class="nav-item" data-mc-id="tab:store">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Mod 商城
+    </button>
+    <button class="nav-item" data-mc-id="tab:downloads">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2v13m-5-5l5 5 5-5M3 20h18"/></svg>
+      下载
+    </button>
+    <button class="nav-item active" id="nav-deps" data-mc-id="tab:dependencies" aria-current="page">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      依赖
+    </button>
+    <button class="nav-item" data-mc-id="tab:launch">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      启动
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <button class="nav-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      检查程序更新
+    </button>
+    <button class="nav-item" id="settings-btn" data-mc-id="settings:open">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      设置
+    </button>
+  </div>
+</nav>
+
+<div class="main-area">
+  <div class="topbar"><span class="page-title" id="page-title">依赖</span></div>
+  <div class="content-scroll" id="main-scroll">
+    <div class="stack page-inner" style="margin:0 auto;">
+
+      <!-- ══════════════════════ 依赖页 ══════════════════════ -->
+      <div id="pg-deps" class="pv-page">
+
+        <!-- ── 状态 1：就绪（有组件）────────────────────────────── -->
+        <div class="pv-state pv-on" data-page="deps" data-state="ready">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary" id="dep-update-all-btn">下载并补齐组件</button>
+              <button class="btn btn-secondary">检查状态（不下载）</button>
+              <button class="btn btn-secondary">检查并补齐</button>
+              <button class="btn btn-secondary">重新扫描</button>
+              <button class="btn btn-secondary" title="导入离线依赖包（deps-bundle.zip，连不上 GitHub 时的应急包）；导入前会逐条校验清单与哈希">导入依赖包…</button>
+              <button class="btn btn-secondary btn-sm">去「下载」页</button>
+            </div>
+
+            <div style="display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:var(--sp-4);">
+              <div class="stat-tile">
+                <div class="stat-tile-num">5</div>
+                <div class="stat-tile-label">已就位组件</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-tile-num is-danger">2</div>
+                <div class="stat-tile-label">缺失组件</div>
+              </div>
+              <button class="stat-tile clickable">
+                <div class="stat-tile-num">—</div>
+                <div class="stat-tile-label">当前没有下载</div>
+              </button>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">
+                组件状态
+                <span class="card-badge">8 个组件 · 已就位 5</span>
+              </div>
+              <div class="card-body">
+                <div class="pv-list">
+                  <div class="dep-row" data-tone="success">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">XXMI 启动器</div>
+                      <div class="dep-row-sub">1.9.3</div>
+                    </div>
+                    <div class="dep-row-actions"><span class="badge badge-success">已安装</span></div>
+                  </div>
+                  <div class="dep-row" data-tone="success">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">XXMI 库</div>
+                      <div class="dep-row-sub">2.3.0</div>
+                    </div>
+                    <div class="dep-row-actions"><span class="badge badge-success">已安装</span></div>
+                  </div>
+                  <div class="dep-row" data-tone="success">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">EFMI 注入框架</div>
+                      <div class="dep-row-sub">1.4.2</div>
+                    </div>
+                    <div class="dep-row-actions"><span class="badge badge-success">已安装</span></div>
+                  </div>
+                  <div class="dep-row" data-tone="success">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">ReShade 运行时</div>
+                      <div class="dep-row-sub">6.3.1</div>
+                    </div>
+                    <div class="dep-row-actions"><span class="badge badge-success">已是最新</span></div>
+                  </div>
+                  <div class="dep-row" data-tone="danger">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">DLSS 原生库</div>
+                    </div>
+                    <div class="dep-row-actions">
+                      <button class="btn btn-primary btn-sm">更新到 310.2.1</button>
+                      <span class="badge badge-danger">缺失</span>
+                    </div>
+                  </div>
+                  <div class="dep-row" data-tone="muted">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">DLSS-NR（40 系显卡变体）</div>
+                    </div>
+                    <div class="dep-row-actions">
+                      <button class="btn btn-primary btn-sm">下载并启用</button>
+                      <span class="badge badge-muted">缺失（可选）</span>
+                    </div>
+                  </div>
+                  <div class="dep-row" data-tone="danger">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">Poser 姿势工具</div>
+                    </div>
+                    <div class="dep-row-actions"><span class="badge badge-danger">缺失</span></div>
+                  </div>
+                  <div class="dep-row" data-tone="success">
+                    <div class="dep-row-main">
+                      <div class="dep-row-name">终末地专用贴图包</div>
+                      <div class="dep-row-sub">1.0.7</div>
+                      <div class="dep-row-sub">目标目录：D:\Endfield\Mods（外部 XXMI）</div>
+                    </div>
+                    <div class="dep-row-actions"><span class="badge badge-success">已就位</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">被引用的依赖名</div>
+              <div class="card-body">
+                <div class="pv-required">
+                  <span class="badge badge-muted">d3d11.dll</span>
+                  <span class="badge badge-muted">d3dcompiler_47.dll</span>
+                  <span class="badge badge-muted">vulkan-1.dll</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 状态 2：就绪但清单为空 ───────────────────────────── -->
+        <div class="pv-state" data-page="deps" data-state="empty">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary" id="dep-update-all-btn-2">下载并补齐组件</button>
+              <button class="btn btn-secondary">检查状态（不下载）</button>
+              <button class="btn btn-secondary">检查并补齐</button>
+              <button class="btn btn-secondary">重新扫描</button>
+              <button class="btn btn-secondary">导入依赖包…</button>
+              <button class="btn btn-secondary btn-sm">去「下载」页</button>
+            </div>
+
+            <div style="display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:var(--sp-4);">
+              <div class="stat-tile"><div class="stat-tile-num">0</div><div class="stat-tile-label">已就位组件</div></div>
+              <div class="stat-tile"><div class="stat-tile-num">0</div><div class="stat-tile-label">缺失组件</div></div>
+              <button class="stat-tile clickable"><div class="stat-tile-num">—</div><div class="stat-tile-label">当前没有下载</div></button>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">组件状态<span class="card-badge">没有需要检查的组件</span></div>
+              <div class="card-body">
+                <div class="empty-state">
+                  <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24" class="empty-icon"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                  <div class="empty-title">没有需要检查的组件</div>
+                  <div class="empty-desc">点「重新扫描」重读一次；组件清单来自程序的依赖报告。</div>
+                  <button class="btn btn-secondary btn-sm">重新扫描</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 状态 3：读失败（可重试）─────────────────────────── -->
+        <div class="pv-state" data-page="deps" data-state="fail">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary" id="dep-update-all-btn-3">下载并补齐组件</button>
+              <button class="btn btn-secondary">检查状态（不下载）</button>
+              <button class="btn btn-secondary">检查并补齐</button>
+              <button class="btn btn-secondary">重新扫描</button>
+              <button class="btn btn-secondary">导入依赖包…</button>
+              <button class="btn btn-secondary btn-sm">去「下载」页</button>
+            </div>
+
+            <div style="display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:var(--sp-4);">
+              <div class="stat-tile"><div class="stat-tile-num">—</div><div class="stat-tile-label">已就位组件</div></div>
+              <div class="stat-tile"><div class="stat-tile-num">—</div><div class="stat-tile-label">缺失组件</div></div>
+              <button class="stat-tile clickable"><div class="stat-tile-num">—</div><div class="stat-tile-label">当前没有下载</div></button>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">组件状态<span class="card-badge">读取失败</span></div>
+              <div class="card-body">
+                <div class="empty-state">
+                  <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24" class="empty-icon pv-icon-danger"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+                  <div class="empty-title">读取组件状态失败</div>
+                  <div class="empty-desc">没有读到组件清单（后端没有回应）。点「重试」再读一次。</div>
+                  <button class="btn btn-secondary btn-sm">重试</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">被引用的依赖名</div>
+              <div class="card-body">
+                <div class="pv-required">
+                  <span class="badge badge-muted">d3d11.dll</span>
+                  <span class="badge badge-muted">d3dcompiler_47.dll</span>
+                  <span class="badge badge-muted">vulkan-1.dll</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 状态 4：进行中（后端任务在跑：按钮禁用 + 角标给百分比）── -->
+        <div class="pv-state" data-page="deps" data-state="running">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary" id="dep-update-all-btn-4">下载并补齐组件</button>
+              <button class="btn btn-secondary" disabled>检查状态（不下载）</button>
+              <button class="btn btn-secondary">检查并补齐</button>
+              <button class="btn btn-secondary">重新扫描</button>
+              <button class="btn btn-secondary">导入依赖包…</button>
+              <button class="btn btn-secondary btn-sm">去「下载」页</button>
+            </div>
+
+            <div style="display:grid;gap:var(--sp-3);grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:var(--sp-4);">
+              <div class="stat-tile"><div class="stat-tile-num">5</div><div class="stat-tile-label">已就位组件</div></div>
+              <div class="stat-tile"><div class="stat-tile-num is-danger">2</div><div class="stat-tile-label">缺失组件</div></div>
+              <button class="stat-tile clickable"><div class="stat-tile-num">1</div><div class="stat-tile-label">下载进行中 · 点此查看</div></button>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">组件状态<span class="card-badge">正在检查… 46%</span></div>
+              <div class="card-body">
+                <div class="pv-list">
+                  <div class="dep-row" data-tone="success">
+                    <div class="dep-row-main"><div class="dep-row-name">XXMI 启动器</div><div class="dep-row-sub">1.9.3</div></div>
+                    <div class="dep-row-actions"><span class="badge badge-success">已安装</span></div>
+                  </div>
+                  <div class="dep-row" data-tone="danger">
+                    <div class="dep-row-main"><div class="dep-row-name">DLSS 原生库</div></div>
+                    <div class="dep-row-actions">
+                      <button class="btn btn-primary btn-sm" disabled>更新到 310.2.1</button>
+                      <span class="badge badge-danger">缺失</span>
+                    </div>
+                  </div>
+                  <div class="dep-row" data-tone="muted">
+                    <div class="dep-row-main"><div class="dep-row-name">DLSS-NR（40 系显卡变体）</div></div>
+                    <div class="dep-row-actions">
+                      <button class="btn btn-primary btn-sm" disabled>下载并启用</button>
+                      <span class="badge badge-muted">缺失（可选）</span>
+                    </div>
+                  </div>
+                  <div class="dep-row" data-tone="danger">
+                    <div class="dep-row-main"><div class="dep-row-name">Poser 姿势工具</div></div>
+                    <div class="dep-row-actions"><span class="badge badge-danger">缺失</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ══════════════════════ 辅助页 ══════════════════════ -->
+      <div id="pg-assist" class="pv-page" style="display:none;">
+
+        <!-- ── 状态 1：就绪（按子类分组：壁纸大卡 + 功能性紧凑行）── -->
+        <div class="pv-state pv-on" data-page="assist" data-state="ready">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary">重新扫描</button>
+              <button class="btn btn-secondary">打开 Mod 文件夹</button>
+              <span class="pv-hint">把 .zip / .7z / .rar 拖到页面任意处即可导入。</span>
+            </div>
+
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">辅助 Mod<span class="card-badge">6 个 Mod</span></div>
+              <div class="card-body">
+                <p class="pv-intro">这里放的是<b>不绑角色</b>的 Mod —— 加载页/壁纸、隐藏 UI、去水印、公共前置资源（例如湿润效果修复、RabbitFX 这类别人依赖的东西）。它们不参与换装，所以不占「服装 Mod」里的角色分组。</p>
+
+                <!-- 壁纸类：大封面卡 -->
+                <div class="group-box">
+                  <div class="group-head">加载页与壁纸<span class="group-meta">2 个 Mod · 已启用 1</span></div>
+                  <div class="group-body">
+                    <div class="mod-card selected" aria-pressed="true">
+                      <div class="mod-cover pv-cover">
+                        <div data-cover-tone="blue"></div>
+                      </div>
+                      <div class="mod-info">
+                        <div class="mod-name">加载页壁纸 · 终末地 灰烬</div>
+                        <div class="mod-status-row"><span class="wallpaper-state" style="color:var(--accent)">已启用</span></div>
+                        <div class="wallpaper-foot">
+                          <button class="switch is-on" role="switch" aria-checked="true"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                          <button class="btn btn-ghost btn-mini" title="更多：分类 / 移到服装 Mod / 重命名 / 换预览图 / 移出库 / 彻底删除">⋯</button>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mod-card" aria-pressed="false">
+                      <div class="mod-cover pv-cover">
+                        <div data-cover-tone="slate"></div>
+                      </div>
+                      <div class="mod-info">
+                        <div class="mod-name">加载页壁纸 · 冷锻金属 4K</div>
+                        <div class="mod-status-row"><span class="wallpaper-state">未启用</span></div>
+                        <div class="wallpaper-foot">
+                          <button class="switch" role="switch" aria-checked="false"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                          <button class="btn btn-ghost btn-mini" title="更多：分类 / 移到服装 Mod / 重命名 / 换预览图 / 移出库 / 彻底删除">⋯</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 贴图替换类：紧凑行 -->
+                <div class="group-box">
+                  <div class="group-head">贴图替换类<span class="group-meta">1 个 Mod · 已启用 0</span></div>
+                  <div class="group-body pv-rows">
+                    <div class="assist-row">
+                      <span class="assist-thumb">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      </span>
+                      <span class="assist-name">饮料罐贴图替换</span>
+                      <span class="assist-row-right">
+                        <span class="assist-state">未启用</span>
+                        <button class="switch" role="switch" aria-checked="false"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                        <button class="btn btn-ghost btn-mini">⋯</button>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 界面功能类：一行已启用、一行未启用 -->
+                <div class="group-box">
+                  <div class="group-head">界面功能类<span class="group-meta">2 个 Mod · 已启用 1</span></div>
+                  <div class="group-body pv-rows">
+                    <div class="assist-row selected">
+                      <span class="assist-thumb">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      </span>
+                      <span class="assist-name">隐藏界面（战斗 HUD）</span>
+                      <span class="assist-row-right">
+                        <span class="assist-state">已启用</span>
+                        <button class="switch is-on" role="switch" aria-checked="true"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                        <button class="btn btn-ghost btn-mini">⋯</button>
+                      </span>
+                    </div>
+                    <div class="assist-row">
+                      <span class="assist-thumb">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      </span>
+                      <span class="assist-name">去水印与版权角标</span>
+                      <span class="assist-row-right">
+                        <span class="assist-state">未启用</span>
+                        <button class="switch" role="switch" aria-checked="false"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                        <button class="btn btn-ghost btn-mini">⋯</button>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="group-box">
+                  <div class="group-head">工具画质类<span class="group-meta">1 个 Mod · 已启用 0</span></div>
+                  <div class="group-body pv-rows">
+                    <div class="assist-row">
+                      <span class="assist-thumb">
+                        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+                      </span>
+                      <span class="assist-name">RabbitFX 画质增强</span>
+                      <span class="assist-row-right">
+                        <span class="assist-state">未启用</span>
+                        <button class="switch" role="switch" aria-checked="false"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                        <button class="btn btn-ghost btn-mini">⋯</button>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 状态 2：空（还没有辅助 Mod）──────────────────────── -->
+        <div class="pv-state" data-page="assist" data-state="empty">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary">重新扫描</button>
+              <button class="btn btn-secondary">打开 Mod 文件夹</button>
+              <span class="pv-hint">把 .zip / .7z / .rar 拖到页面任意处即可导入。</span>
+            </div>
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">辅助 Mod<span class="card-badge">0 个 Mod</span></div>
+              <div class="card-body">
+                <div class="empty-state">
+                  <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.3" viewBox="0 0 24 24" class="empty-icon"><path d="M14.7 6.3a4 4 0 01-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 015.4-5.4l-2.4 2.4 2.4 2.4 2.4-2.4z"/></svg>
+                  <div class="empty-title">这里还没有辅助 Mod</div>
+                  <div class="empty-desc">辅助 Mod 是"不绑角色"的工具类 Mod（例如公共前置资源）。</div>
+                  <div class="empty-desc">把 .zip / .7z / .rar 拖到窗口任意处即可导入，导入后会自动归类到这里。</div>
+                  <button class="btn btn-secondary btn-sm">重新扫描</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── 状态 3：⋯ 就地菜单展开（浮层，不居中）────────────── -->
+        <div class="pv-state" data-page="assist" data-state="menu">
+          <div class="pv-page">
+            <div class="pv-toolbar">
+              <button class="btn btn-primary">重新扫描</button>
+              <button class="btn btn-secondary">打开 Mod 文件夹</button>
+              <span class="pv-hint">把 .zip / .7z / .rar 拖到页面任意处即可导入。</span>
+            </div>
+            <div class="card" style="margin-top:var(--sp-4);">
+              <div class="card-head">辅助 Mod<span class="card-badge">6 个 Mod</span></div>
+              <div class="card-body">
+                <p class="pv-intro">这里放的是<b>不绑角色</b>的 Mod —— 加载页/壁纸、隐藏 UI、去水印、公共前置资源。</p>
+                <div class="group-box">
+                  <div class="group-head">加载页与壁纸<span class="group-meta">2 个 Mod · 已启用 1</span></div>
+                  <div class="group-body">
+                    <div class="mod-card selected" aria-pressed="true">
+                      <div class="mod-cover pv-cover"><div data-cover-tone="blue"></div></div>
+                      <div class="mod-info">
+                        <div class="mod-name">加载页壁纸 · 终末地 灰烬</div>
+                        <div class="mod-status-row"><span class="wallpaper-state" style="color:var(--accent)">已启用</span></div>
+                        <div class="wallpaper-foot">
+                          <button class="switch is-on" role="switch" aria-checked="true"><span class="switch-track"></span><span class="switch-knob"></span></button>
+                          <button class="btn btn-ghost btn-mini">⋯</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 就地菜单：定位在按钮右下方，圆角 r-lg、sh-lg、项高 34px -->
+                <div style="position:relative;height:266px;margin-top:var(--sp-3);">
+                  <div class="menu-popup" style="position:absolute;left:0;top:0;width:176px;">
+                    <button class="menu-item">更改分类…</button>
+                    <button class="menu-item">移到「服装 Mod」</button>
+                    <button class="menu-item">更新到最新版</button>
+                    <button class="menu-item">打开所在目录</button>
+                    <div class="menu-sep"></div>
+                    <button class="menu-item">重命名…</button>
+                    <button class="menu-item">更换预览图…</button>
+                    <div class="menu-sep"></div>
+                    <button class="menu-item danger">移出 辅助 Mod</button>
+                    <button class="menu-item danger" style="font-weight:600">彻底删除…</button>
+                  </div>
+                  <div style="position:absolute;left:200px;top:6px;font-size:var(--fs-sm);color:var(--text-muted);max-width:520px;line-height:1.7">
+                    提示：菜单紧贴「⋯」按钮就地弹出（下方放不下自动往上翻，四周至少留 8px），
+                    鼠标移出按钮或菜单 180ms 后收起，Esc / 点空白也收起。<br>
+                    「更新到最新版」只在触摸类 Mod（<code>is_touch</code>）出现；两条危险项红字，彻底删除更粗并排在最后。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div><!-- end page-inner / stack -->
+  </div><!-- end content-scroll -->
+</div><!-- end main-area -->
+
+</div><!-- end app-shell -->
+</div><!-- end app -->
+
+<script>
+// ── 预览控制（仅预览用，不进产品）─────────────────────────────────
+var currentPage = 'deps';
+var currentState = 'ready';
+
+function markGroup(id, active) {
+  var nodes = document.querySelectorAll(id + ' button');
+  for (var i = 0; i < nodes.length; i++) {
+    var hit = nodes[i].getAttribute('data-theme-key') === active
+      || nodes[i].getAttribute('data-page') === active
+      || nodes[i].getAttribute('data-state') === active
+      || nodes[i].id === 'pb-' + active
+      || nodes[i].id === 'pb-page-' + active;
+    nodes[i].className = nodes[i].className.replace(/ ?pb-active/, '') + (hit ? ' pb-active' : '');
+  }
+}
+
+function setTheme(name) {
+  document.documentElement.setAttribute('data-theme', name);
+  markGroup('#preview-bar', name);
+}
+
+function setAccent(name) {
+  document.documentElement.setAttribute('data-theme-accent', name);
+  markGroup('#preview-bar', name);
+}
+
+function applyState() {
+  var blocks = document.querySelectorAll('.pv-state');
+  for (var i = 0; i < blocks.length; i++) {
+    var on = blocks[i].getAttribute('data-page') === currentPage
+      && blocks[i].getAttribute('data-state') === currentState;
+    blocks[i].className = on ? 'pv-state pv-on' : 'pv-state';
+  }
+  var btn = document.querySelectorAll('#states-' + currentPage + ' button');
+  for (var k = 0; k < btn.length; k++) {
+    var active = btn[k].getAttribute('data-state') === currentState;
+    btn[k].className = 'pv-state-btn' + (active ? ' pb-active' : '');
+  }
+}
+
+function setState(name) {
+  currentState = name;
+  applyState();
+}
+
+function setPage(name) {
+  currentPage = name;
+  currentState = 'ready';
+  document.getElementById('pg-deps').style.display = name === 'deps' ? '' : 'none';
+  document.getElementById('pg-assist').style.display = name === 'assist' ? '' : 'none';
+  document.getElementById('page-title').textContent = name === 'deps' ? '依赖' : '辅助 Mod';
+  document.getElementById('nav-deps').className = name === 'deps' ? 'nav-item active' : 'nav-item';
+  document.getElementById('nav-assist').className = name === 'assist' ? 'nav-item active' : 'nav-item';
+  document.getElementById('nav-deps').setAttribute('aria-current', name === 'deps' ? 'page' : 'false');
+  document.getElementById('nav-assist').setAttribute('aria-current', name === 'assist' ? 'page' : 'false');
+  document.getElementById('states-deps').style.display = name === 'deps' ? '' : 'none';
+  document.getElementById('states-assist').style.display = name === 'assist' ? '' : 'none';
+  var pageBtns = document.querySelectorAll('#preview-bar button');
+  for (var i = 0; i < pageBtns.length; i++) {
+    var id = pageBtns[i].id;
+    if (id === 'pb-page-deps' || id === 'pb-page-assist') {
+      pageBtns[i].className = (id === 'pb-page-' + name) ? 'pb-active' : '';
+    }
+  }
+  applyState();
+}
+
+applyState();
+</script>
+</body>
+</html>

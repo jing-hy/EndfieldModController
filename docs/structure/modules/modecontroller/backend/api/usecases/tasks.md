@@ -11,8 +11,8 @@ description:
   en: >
       Mod 下载 / 组件更新 / 自更新 的阶段、进度聚合、取消与失效。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.306Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.477Z"
 fingerprint: 3507ef2f10d0efed6bc6e02338c8cda8afd151a867ccb400127fc0b7096daa83
 source:
   - path: "endfieldmodcontroller/usecases/session/tasks.py"

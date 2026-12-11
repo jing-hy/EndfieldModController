@@ -11,8 +11,8 @@ description:
   en: >
       The nine ports declared by the use-case layer; describes what the outside must provide, not how.
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.345Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.512Z"
 fingerprint: 3ec418536da40ddbccb93c11d7b7a23657277960a2e81db6902db74bc5df3f09
 source:
   - path: "endfieldmodcontroller/usecases/crash/ports.py"

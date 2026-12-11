@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>启动页设计稿 — 冷锻终末地</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   tokens (inline) —— 与 frontend/src/styles/tokens.css 同步
+   ═══════════════════════════════════════════════════ */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+  --r-sm:4px; --r-md:6px; --r-lg:10px;
+  --z-sticky:100; --z-overlay:200; --z-menu:300; --z-dialog:400; --z-toast:500;
+}
+
+:root,[data-theme="light"] {
+  --bg:#f0f1f3; --surface:#f8f9fa; --surface-2:#eceef1;
+  --border:#d2d5da; --border-strong:#b0b4bc;
+  --text:#1a1c20; --text-muted:#6b7280;
+  --accent:#2d6be4; --accent-hover:#1f57c8; --accent-soft:#e8effe;
+  --accent-contrast:#ffffff; --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a; --success:#0a7a46; --warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 10%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5; --log-text:#2a3340;
+  --scanline-color:transparent;
+  /* ── 启动页补充令牌（tokens.css 同步）── */
+  --log-line-error:var(--danger);
+  --log-line-warn:var(--warn);
+  --log-line-success:var(--success);
+  --log-line-active:var(--accent);
+  --log-line-normal:var(--log-text);
+  --gate-off-bg:color-mix(in srgb,var(--warn) 8%,transparent);
+  --gate-off-border:var(--warn);
+  --stage-text:var(--text-muted);
+  --lock-row-opacity:0.45;
+  --render-api-warn-text:var(--warn);
+  --render-api-warn-bg:color-mix(in srgb,var(--warn) 12%,transparent);
+  --render-api-warn-border:color-mix(in srgb,var(--warn) 35%,transparent);
+}
+[data-theme="dark"] {
+  --bg:#0c0d0f; --surface:#141618; --surface-2:#1e2024;
+  --border:#2a2d33; --border-strong:#3c4049;
+  --text:#dde1e8; --text-muted:#7a8294;
+  --accent:#4d8eff; --accent-hover:#6ba3ff; --accent-soft:#0d1e3d;
+  --accent-contrast:#040e22; --accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f; --success:#2ec87a; --warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e; --log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+  /* ── 启动页补充令牌（深色）── */
+  --gate-off-bg:color-mix(in srgb,var(--warn) 10%,transparent);
+  --lock-row-opacity:0.40;
+  --render-api-warn-bg:color-mix(in srgb,var(--warn) 10%,transparent);
+  --render-api-warn-border:color-mix(in srgb,var(--warn) 30%,transparent);
+}
+
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+
+/* ═══════════════════════════════════════════════════
+   base reset（与 scheme-a 同构）
+   ═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:var(--font-sans);
+  font-size:var(--fs-base);
+  color:var(--text);
+  background:var(--bg);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font-family:inherit;font-size:inherit;}
+a{color:inherit;text-decoration:none;}
+body::after{
+  content:"";pointer-events:none;position:fixed;inset:0;z-index:var(--z-sticky);
+  background:repeating-linear-gradient(to bottom,
+    transparent,transparent 2px,var(--scanline-color) 2px,var(--scanline-color) 3px);
+}
+
+/* ═══════════════════════════════════════════════════
+   共享组件（与 scheme-a/components.css 同构，仅列本页用到的）
+   ═══════════════════════════════════════════════════ */
+.page-title{font-size:var(--fs-xl);line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--text);}
+.page-inner{width:min(1180px,calc(100% - 48px));}
+
+.sidebar{width:208px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.sidebar-title{padding:0 var(--sp-3);height:48px;display:flex;align-items:center;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);border-bottom:1px solid var(--border);}
+.nav-list{flex:1;padding:var(--sp-2) 0;overflow-y:auto;}
+.nav-item{display:flex;align-items:center;gap:10px;height:36px;padding:0 var(--sp-3);margin:1px var(--sp-2);border-radius:var(--r-md);font-size:var(--fs-base);color:var(--text-muted);background:transparent;border:none;cursor:pointer;text-align:left;transition:background .12s,color .12s;user-select:none;width:calc(100% - var(--sp-4));}
+.nav-item:hover{background:var(--surface-2);color:var(--text);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
+.nav-badge{min-width:18px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--accent-contrast);font-size:10px;font-weight:700;line-height:16px;text-align:center;margin-left:auto;}
+.sidebar-footer{margin-top:auto;padding:var(--sp-2) 0;border-top:1px solid var(--border);}
+
+.topbar{height:56px;display:flex;align-items:center;padding:0 var(--sp-6);border-bottom:1px solid var(--border);background:var(--surface);flex:none;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-1);border-radius:var(--r-md);padding:6px 12px;font-size:var(--fs-base);font-family:var(--font-sans);line-height:20px;font-weight:500;border:1px solid transparent;cursor:pointer;user-select:none;transition:background .12s,border-color .12s,color .12s,box-shadow .12s;white-space:nowrap;}
+.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}
+.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text);}
+.btn-secondary:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface-2);}
+.btn-sm{padding:4px 10px;font-size:var(--fs-sm);line-height:18px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);padding:12px var(--sp-4);border-bottom:1px solid var(--border);font-size:var(--fs-lg);font-weight:650;color:var(--text);min-height:44px;}
+.card-badge{font-size:var(--fs-xs);font-weight:500;background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 7px;line-height:16px;letter-spacing:.03em;white-space:nowrap;}
+
+.badge{display:inline-flex;align-items:center;border-radius:var(--r-sm);padding:1px 7px;font-size:var(--fs-xs);font-weight:600;line-height:18px;white-space:nowrap;}
+.badge-accent{background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);}
+.badge-success{background:color-mix(in srgb,var(--success) 15%,transparent);color:var(--success);}
+.badge-warn{background:color-mix(in srgb,var(--warn) 20%,transparent);color:var(--warn);}
+.badge-danger{background:color-mix(in srgb,var(--danger) 14%,transparent);color:var(--danger);}
+.badge-muted{background:var(--surface-2);color:var(--text-muted);border:1px solid var(--border);}
+
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);padding:10px var(--sp-2);min-height:40px;border-radius:var(--r-md);cursor:pointer;transition:background .12s,opacity .12s;}
+.switch-row:hover{background:var(--surface-2);}
+.switch-row.has-sub{align-items:flex-start;min-height:60px;padding:12px var(--sp-2);}
+.switch-row-left{flex:1;min-width:0;}
+.switch-row-label{font-size:var(--fs-md);font-weight:500;color:var(--text);line-height:20px;}
+.switch-row.has-sub .switch-row-label{font-weight:600;}
+.switch-row-sub{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.55;margin-top:3px;}
+.switch-state{font-size:var(--fs-sm);color:var(--text-muted);white-space:nowrap;}
+.switch-row-right{display:flex;align-items:center;gap:var(--sp-2);flex:none;padding-top:1px;}
+
+.toggle{position:relative;display:inline-block;width:40px;height:22px;flex:none;cursor:pointer;}
+.toggle input{opacity:0;width:0;height:0;position:absolute;}
+.toggle-track{position:absolute;inset:0;border-radius:999px;background:var(--border-strong);transition:background .18s ease,opacity .18s ease;}
+.toggle input:checked+.toggle-track{background:var(--accent);}
+.toggle-knob{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:999px;background:var(--surface);box-shadow:var(--sh-sm);transition:left .18s ease;pointer-events:none;}
+.toggle input:checked~.toggle-knob{left:21px;}
+.toggle:focus-within .toggle-track{box-shadow:0 0 0 3px var(--accent-ring);}
+.toggle input:disabled+.toggle-track{opacity:.5;}
+
+.empty-state{display:grid;place-items:center;text-align:center;gap:var(--sp-2);padding:36px 20px;color:var(--text-muted);}
+
+#preview-bar{position:fixed;top:0;left:0;right:0;background:color-mix(in srgb,var(--surface) 95%,transparent);border-bottom:1px solid var(--border);backdrop-filter:blur(8px);z-index:calc(var(--z-toast) + 10);padding:6px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--text-muted);}
+#preview-bar .pb-label{font-weight:600;color:var(--text);font-size:11px;letter-spacing:.06em;text-transform:uppercase;}
+#preview-bar .pb-sep{width:1px;height:16px;background:var(--border);margin:0 2px;}
+#preview-bar button{padding:3px 9px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);cursor:pointer;font-size:11px;transition:background .1s,border-color .1s,color .1s;}
+#preview-bar button:hover{background:var(--surface);color:var(--text);}
+#preview-bar button.pb-active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600;}
+#app{padding-top:44px;height:100%;display:flex;overflow:hidden;}
+
+.app-shell{display:flex;height:100%;width:100%;overflow:hidden;}
+.main-area{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden;}
+.content-scroll{flex:1;overflow-y:auto;padding:var(--sp-5) var(--sp-6);}
+.stack > * + *{margin-top:var(--sp-5);}
+
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.btn:focus-visible,.switch-row:focus-visible,.nav-item:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* ═══════════════════════════════════════════════════
+   启动页组件（与 pages/launch/components.css 同步）
+   ═══════════════════════════════════════════════════ */
+
+/* 状态行 */
+.launch-status{display:flex;flex-direction:column;gap:var(--sp-1);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--border);}
+.launch-status-heading{font-size:var(--fs-base);font-weight:600;line-height:20px;color:var(--text);}
+.launch-status--ready   .launch-status-heading{color:var(--success);}
+.launch-status--running .launch-status-heading{color:var(--accent);}
+.launch-status--failed  .launch-status-heading{color:var(--danger);}
+.launch-status--live     .launch-status-heading{color:var(--accent);}
+.launch-status--waiting  .launch-status-heading{color:var(--text-muted);}
+.launch-status-sub{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.55;}
+
+/* 主操作行 */
+.launch-action-row{display:flex;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--border);}
+.launch-action-row--single #oneclick-launch-btn{flex:1;}
+.launch-action-row--dual #oneclick-launch-btn,
+.launch-action-row--dual #hot-reload-btn{flex:1;}
+#oneclick-launch-btn{height:36px;font-size:var(--fs-md);font-weight:700;letter-spacing:.01em;}
+#hot-reload-btn{height:36px;font-size:var(--fs-md);font-weight:600;}
+
+/* 启动阶段行（只在启动中出现） */
+.launch-stage{display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-4);font-size:var(--fs-sm);color:var(--stage-text);line-height:1.55;border-bottom:1px solid var(--border);min-height:32px;}
+.launch-stage-icon{flex:none;width:14px;height:14px;color:var(--accent);opacity:.75;}
+.spinning{animation:lc-spin .75s linear infinite;}
+@keyframes lc-spin{to{transform:rotate(360deg);}}
+
+/* 总闸强调行 */
+.switch-row--gate{background:var(--gate-off-bg);border-left:3px solid var(--gate-off-border);border-radius:0 var(--r-md) var(--r-md) 0;padding-left:calc(var(--sp-2) - 3px);}
+.switch-row--gate:hover{background:color-mix(in srgb,var(--warn) 14%,transparent);}
+.switch-row--gate .switch-row-label{display:flex;align-items:center;gap:var(--sp-1);}
+.gate-warn-icon{flex:none;color:var(--warn);font-size:var(--fs-md);line-height:1;}
+
+/* 被锁开关行 */
+.switch-row--locked{opacity:var(--lock-row-opacity);cursor:not-allowed;pointer-events:none;}
+.switch-row--locked:hover{background:transparent;}
+
+/* 开关处理中 */
+.switch-row--pending .toggle-track{opacity:.55;}
+.switch-row--pending .toggle{cursor:wait;}
+.switch-row--pending .toggle input{pointer-events:none;}
+
+/* 诊断工具行 */
+.tools-row{display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);}
+.tools-row-spacer{flex:1;min-width:var(--sp-2);}
+
+/* 渲染 API 警告标签 */
+.render-api-badge{display:inline-flex;align-items:center;gap:var(--sp-1);font-size:var(--fs-xs);font-weight:600;line-height:18px;padding:2px 8px;border-radius:var(--r-sm);color:var(--render-api-warn-text);background:var(--render-api-warn-bg);border:1px solid var(--render-api-warn-border);white-space:nowrap;}
+
+/* 日志卡 */
+.log-card-head{display:flex;align-items:center;gap:var(--sp-3);padding:10px var(--sp-4);border-bottom:1px solid var(--border);min-height:44px;}
+.log-card-title{font-size:var(--fs-lg);font-weight:650;color:var(--text);flex:none;}
+.log-card-status{font-size:var(--fs-sm);color:var(--text-muted);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.log-card-status--running{color:var(--accent);}
+.log-card-status--stopped{color:var(--text-muted);}
+.log-box-wrap{padding:var(--sp-3) var(--sp-4);}
+.log-box{font-family:var(--font-mono);font-size:12px;line-height:1.65;background:var(--log-bg);color:var(--log-text);border-radius:var(--r-lg);padding:10px 14px;overflow-y:auto;height:clamp(240px,36vh,420px);text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;}
+
+/* 日志行 */
+.log-line{display:block;color:var(--log-line-normal);white-space:pre-wrap;word-break:break-all;}
+.log-line--error{color:var(--log-line-error);}
+.log-line--warn{color:var(--log-line-warn);}
+.log-line--success{color:var(--log-line-success);}
+.log-line--active{color:var(--log-line-active);}
+
+/* 日志空态 */
+.log-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);height:clamp(240px,36vh,420px);background:var(--log-bg);border-radius:var(--r-lg);color:var(--text-muted);text-align:center;padding:var(--sp-5) var(--sp-4);}
+.log-empty-title{font-size:var(--fs-sm);font-weight:600;color:var(--text);margin-bottom:2px;}
+.log-empty-desc{font-size:var(--fs-sm);color:var(--text-muted);line-height:1.6;}
+
+/* 开关行之间的分隔线 */
+.switch-divider{height:1px;background:var(--border);margin:0 var(--sp-2);}
+</style>
+</head>
+<body>
+
+<!-- ══ 顶部预览控制栏（仅预览用，不进产品）══ -->
+<div id="preview-bar">
+  <span class="pb-label">预览控制</span>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">底色</span>
+  <button class="pb-active" id="pb-dark" onclick="setTheme('dark')">深色</button>
+  <button id="pb-light" onclick="setTheme('light')">浅色</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">强调色</span>
+  <button class="pb-active" id="pb-blue" onclick="setAccent('blue')">Blue</button>
+  <button id="pb-amber" onclick="setAccent('amber')">Amber</button>
+  <button id="pb-cyan" onclick="setAccent('cyan')">Cyan</button>
+  <button id="pb-violet" onclick="setAccent('violet')">Violet</button>
+  <button id="pb-emerald" onclick="setAccent('emerald')">Emerald</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">状态</span>
+  <button id="pb-st-waiting" onclick="setState('waiting')">等待状态</button>
+  <button class="pb-active" id="pb-st-ready" onclick="setState('ready')">就绪</button>
+  <button id="pb-st-running" onclick="setState('running')">启动中</button>
+  <button id="pb-st-hotreload" onclick="setState('hotreload')">热重载中</button>
+  <button id="pb-st-live" onclick="setState('live')">游戏在跑</button>
+  <button id="pb-st-failed" onclick="setState('failed')">启动失败</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">版本</span>
+  <button class="pb-active" id="pb-ed-full" onclick="setEdition('full')">完整</button>
+  <button id="pb-ed-lite" onclick="setEdition('lite')">轻量</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">总闸</span>
+  <button class="pb-active" id="pb-gate-off" onclick="setGate(false)">关</button>
+  <button id="pb-gate-on" onclick="setGate(true)">开</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">处理中</span>
+  <button class="pb-active" id="pb-pend-no" onclick="setPending(false)">无</button>
+  <button id="pb-pend-yes" onclick="setPending(true)">SBM 行</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">日志</span>
+  <button class="pb-active" id="pb-log-has" onclick="setLogEmpty(false)">有</button>
+  <button id="pb-log-empty" onclick="setLogEmpty(true)">空</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">渲染API</span>
+  <button class="pb-active" id="pb-api-vulkan" onclick="setRenderApi('vulkan')">Vulkan</button>
+  <button id="pb-api-none" onclick="setRenderApi('none')">隐藏</button>
+  <div class="pb-sep"></div>
+  <span class="pb-label" style="font-size:10px;">文案</span>
+  <button class="pb-active" id="pb-lang-zh" onclick="setLang('zh')">中文</button>
+  <button id="pb-lang-en" onclick="setLang('en')">English</button>
+</div>
+
+<div id="app">
+<div class="app-shell">
+
+<!-- ══ 侧栏（与 scheme-a 同构；启动页签为当前页）══ -->
+<nav class="sidebar">
+  <div class="sidebar-title">终末地 Mod 管理器</div>
+  <div class="nav-list">
+    <button class="nav-item" data-mc-id="tab:library">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h8M4 18h8"/></svg>
+      <span data-i18n="tab-library">服装 Mod</span>
+    </button>
+    <button class="nav-item" data-mc-id="tab:assistant">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
+      <span data-i18n="tab-assistant">辅助 Mod</span>
+    </button>
+    <button class="nav-item" data-mc-id="tab:store">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="tab-store">Mod 商城</span>
+    </button>
+    <button class="nav-item" data-mc-id="tab:download">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2v13m-5-5l5 5 5-5M3 20h18"/></svg>
+      <span data-i18n="tab-download">下载</span>
+      <span class="nav-badge">3</span>
+    </button>
+    <button class="nav-item" data-mc-id="tab:deps">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="tab-deps">依赖</span>
+    </button>
+    <button class="nav-item active" data-mc-id="tab:launch" aria-current="page">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      <span data-i18n="tab-launch">启动</span>
+    </button>
+  </div>
+  <div class="sidebar-footer">
+    <button class="nav-item">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+      <span data-i18n="check-update">检查程序更新</span>
+    </button>
+    <button class="nav-item" id="settings-btn" data-mc-id="settings:open">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span data-i18n="settings">设置</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ══ 主区域 ══ -->
+<div class="main-area">
+  <div class="topbar">
+    <span class="page-title" id="page-title">启动</span>
+  </div>
+
+  <div class="content-scroll" id="main-scroll">
+    <div class="stack page-inner" style="margin:0 auto;">
+
+      <!-- ── ① 启动控制 ── -->
+      <div class="card">
+        <div class="card-head">
+          <span data-i18n="launch-title">启动</span>
+          <span class="badge" id="launch-badge">就绪</span>
+        </div>
+
+        <!-- 状态行：本屏结论 + 下一步说明 -->
+        <div class="launch-status launch-status--ready" id="launch-status">
+          <div class="launch-status-heading" id="launch-status-heading">就绪 · 先跑初始化自检（缺什么补什么），再拉起 XXMI Launcher。</div>
+          <div class="launch-status-sub" id="launch-status-sub">点「一键启动」后这里会实时报告本次启动进行到哪一步。</div>
+        </div>
+
+        <!-- 主操作行：游戏没跑 = 单按钮满宽；游戏在跑 = 双按钮各半 -->
+        <div class="launch-action-row launch-action-row--single" id="launch-action-row">
+          <button class="btn btn-primary" id="oneclick-launch-btn">一键启动</button>
+          <button class="btn btn-secondary" id="hot-reload-btn" style="display:none;">热重载</button>
+        </div>
+
+        <!-- 启动阶段行：只在启动中且读得到 launch_stage.text 时占位 -->
+        <div class="launch-stage" id="launch-stage" style="display:none;">
+          <svg class="launch-stage-icon spinning" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12a9 9 0 11-6.22-8.56"/></svg>
+          <span id="launch-stage-text">正在重建 Mod 目录…</span>
+        </div>
+      </div>
+
+      <!-- ── ② 注入开关（8 行，顺序冻结；lite 版 5 行）── -->
+      <div class="card">
+        <div class="card-head">
+          <span data-i18n="inject-title">注入开关</span>
+          <span class="card-badge" id="inject-count-badge">8 项</span>
+        </div>
+        <div class="card-body" style="padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:2px;" id="inject-rows">
+          <!-- 行由脚本按状态渲染 -->
+        </div>
+      </div>
+
+      <!-- ── ③ 诊断与工具 ── -->
+      <div class="card">
+        <div class="card-head">
+          <span data-i18n="tools-title">诊断与工具</span>
+        </div>
+        <div class="tools-row">
+          <button class="btn btn-secondary" data-i18n="tool-sbm">启动插件界面（乳摇管理器）</button>
+          <button class="btn btn-secondary" data-i18n="tool-poser">打开摆姿页（Poser）</button>
+          <button class="btn btn-secondary" data-i18n="tool-repair">检查·修复完整性</button>
+          <button class="btn btn-secondary" data-i18n="tool-inject">检查游戏目录注入</button>
+          <div class="tools-row-spacer"></div>
+          <span class="render-api-badge" id="render-api-badge">
+            <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg>
+            <span id="render-api-text">上次启动渲染 API：Vulkan</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- ── ④ 运行日志（主角）── -->
+      <div class="card">
+        <div class="log-card-head">
+          <span class="log-card-title" data-i18n="log-title">运行日志</span>
+          <span class="log-card-status" id="log-card-status">实时跟随中</span>
+          <button class="btn btn-secondary btn-sm" data-i18n="log-clear">清空</button>
+        </div>
+        <div class="log-box-wrap">
+          <!-- 空态（日志为空时显示） -->
+          <div class="log-empty" id="log-empty" style="display:none;">
+            <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24" style="opacity:.5;color:var(--text-muted)"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="log-empty-title" data-i18n="log-empty-title">还没有启动日志</div>
+            <div class="log-empty-desc" data-i18n="log-empty-desc">点一键启动会在这里实时显示</div>
+          </div>
+          <!-- 日志框（按行渲染 + 行级着色） -->
+          <div class="log-box" id="log-box">
+            <span class="log-line log-line--success">[12:04:31] 自检完成：注入库就绪，随包组件齐全。</span>
+            <span class="log-line log-line--active">[12:04:32] 正在重建 Mod 目录（皮肤 6 / 辅助 2）…</span>
+            <span class="log-line log-line--normal">[12:04:33] ReShade 面板已挂载，等待游戏进程。</span>
+            <span class="log-line log-line--warn">[12:04:35] 警告：检测到 d3d12.dll 缺失签名，已自动备份并替换。</span>
+            <span class="log-line log-line--active">[12:04:36] 正在拉起 XXMI Launcher…</span>
+            <span class="log-line log-line--success">[12:04:40] 已完成：游戏进程 12044 存活，注入链闭合。</span>
+            <span class="log-line log-line--normal">[12:04:41] 轮询将在 60 秒后停止，日志保留现场。</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end stack / page-inner -->
+  </div><!-- end content-scroll -->
+</div><!-- end main-area -->
+
+</div><!-- end app-shell -->
+</div><!-- end app -->
+
+<script>
+/* ═══ 预览状态 ═══ */
+var st = {
+  theme:'dark', accent:'blue', state:'ready',
+  edition:'full', gate:false, pending:false,
+  logEmpty:false, renderApi:'vulkan', lang:'zh'
+};
+
+/* ── 文案表（zh / en，英文等长不破版的验证载体）── */
+var I18N = {
+  zh:{
+    'tab-library':'服装 Mod','tab-assistant':'辅助 Mod','tab-store':'Mod 商城',
+    'tab-download':'下载','tab-deps':'依赖','tab-launch':'启动',
+    'check-update':'检查程序更新','settings':'设置',
+    'page-title':'启动','launch-title':'启动','inject-title':'注入开关',
+    'tools-title':'诊断与工具','log-title':'运行日志','log-clear':'清空',
+    'log-empty-title':'还没有启动日志','log-empty-desc':'点一键启动会在这里实时显示',
+    'tool-sbm':'启动插件界面（乳摇管理器）','tool-poser':'打开摆姿页（Poser）',
+    'tool-repair':'检查·修复完整性','tool-inject':'检查游戏目录注入',
+    'launch-btn':'一键启动','launching-btn':'正在启动…',
+    'hot-reload-btn':'热重载','hot-reloading-btn':'热重载中…',
+    'state-on':'已开启','state-off':'已关闭','state-na':'不可用',
+    'api-vulkan':'上次启动渲染 API：Vulkan'
+  },
+  en:{
+    'tab-library':'Skins','tab-assistant':'Assist Mods','tab-store':'Store',
+    'tab-download':'Download','tab-deps':'Dependencies','tab-launch':'Launch',
+    'check-update':'Check for updates','settings':'Settings',
+    'page-title':'Launch','launch-title':'Launch','inject-title':'Injection switches',
+    'tools-title':'Diagnostics & tools','log-title':'Run log','log-clear':'Clear',
+    'log-empty-title':'No launch log yet','log-empty-desc':'Click One-click Launch and it will stream here',
+    'tool-sbm':'Open plugin UI (SB Manager)','tool-poser':'Open Poser page',
+    'tool-repair':'Check & repair integrity','tool-inject':'Check game-dir injection',
+    'launch-btn':'One-click Launch','launching-btn':'Launching…',
+    'hot-reload-btn':'Hot reload','hot-reloading-btn':'Hot reloading…',
+    'state-on':'On','state-off':'Off','state-na':'Unavailable',
+    'api-vulkan':'Last launch render API: Vulkan'
+  }
+};
+
+/* ── 徽章 / 状态行文案（按状态 + 语言）── */
+var STATE_TEXT = {
+  waiting:{ zh:{badge:'等待状态',badgeCls:'badge-muted',head:'正在读取启动环境…',sub:'读不到也不挡启动 —— 主按钮随时可以点。',status:'未开始'},
+             en:{badge:'Waiting',badgeCls:'badge-muted',head:'Reading launch environment…',sub:'You can still launch — the button stays clickable.',status:'Not started'} },
+  ready:  { zh:{badge:'就绪',badgeCls:'badge-success',head:'就绪 · 先跑初始化自检（缺什么补什么），再拉起 XXMI Launcher。',sub:'点「一键启动」后这里会实时报告本次启动进行到哪一步。',status:'未开始'},
+             en:{badge:'Ready',badgeCls:'badge-success',head:'Ready · self-check first (fill what is missing), then start XXMI Launcher.',sub:'Click One-click Launch; progress reports here in real time.',status:'Not started'} },
+  running:{ zh:{badge:'启动中',badgeCls:'badge-accent',head:'正在启动…',sub:'阶段：检查注入库 → 随包组件 → 重建 Mod 目录 → ReShade/面板 → 拉起 XXMI。',status:'实时跟随中',stage:'正在重建 Mod 目录…'},
+             en:{badge:'Launching',badgeCls:'badge-accent',head:'Launching…',sub:'Stages: inject libs → bundled parts → rebuild Mods dir → ReShade/panel → start XXMI.',status:'Following live',stage:'Rebuilding Mods directory…'} },
+  hotreload:{zh:{badge:'热重载中',badgeCls:'badge-accent',head:'热重载中…',sub:'不退出游戏，直接把改过的 Mod 重新挂上去。',status:'实时跟随中'},
+             en:{badge:'Hot reloading',badgeCls:'badge-accent',head:'Hot reloading…',sub:'Re-mount changed Mods without leaving the game.',status:'Following live'} },
+  live:   { zh:{badge:'游戏在跑',badgeCls:'badge-accent',head:'终末地正在运行。',sub:'改了 Mod？用「热重载」不用退出游戏。',status:'实时跟随中'},
+             en:{badge:'Game running',badgeCls:'badge-accent',head:'Endfield is running.',sub:'Changed a Mod? Use Hot reload — no need to quit.',status:'Following live'} },
+  failed: { zh:{badge:'启动失败',badgeCls:'badge-danger',head:'这次启动没成功，往下看日志。',sub:'红色那一行就是失败原因；修好后再点一次「一键启动」。',status:'已停止'},
+             en:{badge:'Launch failed',badgeCls:'badge-danger',head:'This launch did not succeed — see the log below.',sub:'The red line is the reason; fix it and launch again.',status:'Stopped'} }
+};
+
+/* ── 开关行数据（顺序冻结；lite 版去掉 reshade 组）── */
+var ROWS = [
+  { key:'gate',  gate:true,  defOn:false,
+    zh:{label:'禁用所有 ReShade 注入',sub:'总闸：开着的时候所有 ReShade 类开关（DLSS5 / 第一人称）都会被锁住；皮肤 Mod 不受影响。'},
+    en:{label:'Disable all ReShade injection',sub:'Master gate: while on, ReShade-dependent switches (DLSS5 / first-person) are locked; skins are unaffected.'} },
+  { key:'dlss',  dep:true,  defOn:true,
+    zh:{label:'DLSS5 神经渲染',sub:'依赖 ReShade 注入链；总闸开着时这一项点不动。'},
+    en:{label:'DLSS5 neural rendering',sub:'Depends on the ReShade chain; locked while the master gate is on.'} },
+  { key:'fpv',   dep:true,  defOn:false,
+    zh:{label:'第一人称视角',sub:'依赖 ReShade 注入链；总闸开着时这一项点不动。'},
+    en:{label:'First-person view',sub:'Depends on the ReShade chain; locked while the master gate is on.'} },
+  { key:'panel', defOn:true,
+    zh:{label:'统一面板',sub:'游戏内统一控制面板：改参数不用退游戏。'},
+    en:{label:'Unified panel',sub:'In-game unified panel: tweak settings without leaving.'} },
+  { key:'lockk', defOn:false,
+    zh:{label:'Mod 快捷键锁定',sub:'开启后 Mod 相关快捷键只响应管理器，不再透传给游戏。'},
+    en:{label:'Mod hotkey lock',sub:'Mod hotkeys go to the manager only, never to the game.'} },
+  { key:'skin',  defOn:true,
+    zh:{label:'皮肤 Mod',sub:'无专用接口，只写配置：开关落盘后由启动流程统一应用。'},
+    en:{label:'Skin Mods',sub:'No dedicated API — config only; applied by the launch flow.'} },
+  { key:'sbm',   defOn:true,
+    zh:{label:'ShakingBreastManager',sub:'拨动即装卸：装/卸代理与 plugin-sbm.dll，一次点击 = 一次后端动作。'},
+    en:{label:'ShakingBreastManager',sub:'Toggling installs/uninstalls the proxy and plugin-sbm.dll.'} },
+  { key:'poser', defOn:false,
+    zh:{label:'Endfield Poser',sub:'首次开启先装包，装完再翻开关；中途失败会回滚并弹窗。'},
+    en:{label:'Endfield Poser',sub:'First enable installs the package, then flips the switch; failures roll back.'} }
+];
+var rowState = {}; // key -> on/off（由脚本维护）
+ROWS.forEach(function(r){ rowState[r.key] = r.defOn; });
+
+/* ── 渲染开关行 ── */
+function renderRows(){
+  var wrap = document.getElementById('inject-rows');
+  wrap.innerHTML = '';
+  var L = st.lang;
+  var list = ROWS.filter(function(r){ return st.edition === 'full' || !r.gate && !r.dep; });
+  document.getElementById('inject-count-badge').textContent =
+    (st.edition === 'full' ? 8 : 5) + (L === 'zh' ? ' 项' : ' items');
+  list.forEach(function(r, idx){
+    if(idx > 0){
+      var div = document.createElement('div');
+      div.className = 'switch-divider';
+      wrap.appendChild(div);
+    }
+    var locked = !!r.dep && st.gate;
+    var pending = st.pending && r.key === 'sbm';
+    var on = rowState[r.key];
+    if(r.gate) on = st.gate;
+
+    var row = document.createElement('div');
+    row.className = 'switch-row has-sub'
+      + (r.gate ? ' switch-row--gate' : '')
+      + (locked ? ' switch-row--locked' : '')
+      + (pending ? ' switch-row--pending' : '');
+    row.setAttribute('tabindex','0');
+    if(locked) row.removeAttribute('tabindex');
+
+    var left = document.createElement('div');
+    left.className = 'switch-row-left';
+    var label = document.createElement('div');
+    label.className = 'switch-row-label';
+    if(r.gate){
+      var warn = document.createElement('span');
+      warn.className = 'gate-warn-icon';
+      warn.textContent = '⚠';
+      label.appendChild(warn);
+    }
+    var lspan = document.createElement('span');
+    lspan.textContent = r[L].label;
+    label.appendChild(lspan);
+    var sub = document.createElement('div');
+    sub.className = 'switch-row-sub';
+    sub.textContent = locked ? (L === 'zh'
+      ? '已锁定：总闸「禁用所有 ReShade 注入」开着，先关掉它才能动这里。'
+      : 'Locked: the master gate is on — turn it off first.')
+      : r[L].sub;
+    left.appendChild(label); left.appendChild(sub);
+
+    var right = document.createElement('div');
+    right.className = 'switch-row-right';
+    var state = document.createElement('span');
+    state.className = 'switch-state';
+    state.textContent = (L === 'zh' ? '已开启' : 'On');
+    var tg = document.createElement('label');
+    tg.className = 'toggle';
+    var input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = on;
+    input.setAttribute('role','switch');
+    input.setAttribute('aria-checked', on ? 'true' : 'false');
+    if(locked || pending) input.disabled = true;
+    if(pending){
+      input.setAttribute('aria-busy','true');
+      input.setAttribute('aria-disabled','true');
+    }
+    input.addEventListener('change', function(){
+      rowState[r.key] = input.checked;
+      if(r.gate) st.gate = input.checked;
+      syncButtons(); renderRows(); applyState();
+    });
+    tg.appendChild(input);
+    var tr = document.createElement('div'); tr.className = 'toggle-track';
+    var kn = document.createElement('div'); kn.className = 'toggle-knob';
+    tg.appendChild(tr); tg.appendChild(kn);
+    tg.addEventListener('click', function(e){ e.stopPropagation(); });
+    right.appendChild(state); right.appendChild(tg);
+
+    row.appendChild(left); row.appendChild(right);
+    row.addEventListener('click', function(){
+      if(locked || pending) return;
+      input.checked = !input.checked;
+      input.dispatchEvent(new Event('change'));
+    });
+    wrap.appendChild(row);
+  });
+}
+
+/* ── 主操作行布局 ── */
+function syncButtons(){
+  var row = document.getElementById('launch-action-row');
+  var mainBtn = document.getElementById('oneclick-launch-btn');
+  var hotBtn = document.getElementById('hot-reload-btn');
+  var L = st.lang, T = I18N[L];
+  var dual = (st.state === 'live' || st.state === 'hotreload');
+  row.className = 'launch-action-row ' + (dual ? 'launch-action-row--dual' : 'launch-action-row--single');
+  hotBtn.style.display = dual ? '' : 'none';
+
+  mainBtn.disabled = false;
+  mainBtn.textContent = T['launch-btn'];
+  if(st.state === 'running'){
+    mainBtn.disabled = true;
+    mainBtn.textContent = T['launching-btn'];
+  }
+  hotBtn.disabled = false;
+  hotBtn.textContent = T['hot-reload-btn'];
+  if(st.state === 'hotreload'){
+    hotBtn.disabled = true;
+    hotBtn.textContent = T['hot-reloading-btn'];
+  }
+}
+
+/* ── 状态应用 ── */
+function applyState(){
+  var S = STATE_TEXT[st.state][st.lang];
+  var badge = document.getElementById('launch-badge');
+  badge.textContent = S.badge;
+  badge.className = 'badge ' + S.badgeCls;
+
+  var statusEl = document.getElementById('launch-status');
+  statusEl.className = 'launch-status launch-status--' + st.state;
+  document.getElementById('launch-status-heading').textContent = S.head;
+  document.getElementById('launch-status-sub').textContent = S.sub;
+
+  var stage = document.getElementById('launch-stage');
+  if(st.state === 'running'){
+    stage.style.display = '';
+    document.getElementById('launch-stage-text').textContent = S.stage;
+  } else {
+    stage.style.display = 'none';
+  }
+
+  var logStatus = document.getElementById('log-card-status');
+  logStatus.textContent = st.logEmpty
+    ? (st.lang === 'zh' ? '未开始' : 'Not started')
+    : S.status;
+  logStatus.className = 'log-card-status'
+    + (st.state === 'running' || st.state === 'live' || st.state === 'hotreload'
+       ? ' log-card-status--running' : ' log-card-status--stopped');
+
+  document.getElementById('log-box').style.display = st.logEmpty ? 'none' : '';
+  document.getElementById('log-empty').style.display = st.logEmpty ? '' : 'none';
+
+  var api = document.getElementById('render-api-badge');
+  api.style.display = st.renderApi === 'vulkan' ? '' : 'none';
+  if(st.renderApi === 'vulkan'){
+    document.getElementById('render-api-text').textContent = I18N[st.lang]['api-vulkan'];
+  }
+
+  syncButtons();
+  applyLangStatic();
+}
+
+/* ── 静态文案（data-i18n）── */
+function applyLangStatic(){
+  var L = I18N[st.lang];
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k = el.getAttribute('data-i18n');
+    if(L[k]) el.textContent = L[k];
+  });
+}
+
+/* ── 预览控制 ── */
+function markActive(prefix, val){
+  document.querySelectorAll('#preview-bar button[id^="pb-'+prefix+'-"]').forEach(function(b){
+    b.classList.toggle('pb-active', b.id === 'pb-'+prefix+'-'+val);
+  });
+}
+function setTheme(t){ st.theme = t; document.documentElement.dataset.theme = t; markActive('dark',t); }
+function setAccent(a){
+  st.accent = a;
+  if(a === 'blue') delete document.documentElement.dataset.themeAccent;
+  else document.documentElement.dataset.themeAccent = a;
+  markActive('blue', a === 'blue' ? 'dark' : a); /* 占位，下面统一处理 */
+  ['blue','amber','cyan','violet','emerald'].forEach(function(x){
+    var b = document.getElementById('pb-'+x);
+    if(b) b.classList.toggle('pb-active', x===a);
+  });
+}
+function setState(s){ st.state = s; markActive('st', s); applyState(); }
+function setEdition(e){ st.edition = e; markActive('ed', e); renderRows(); }
+function setGate(g){ st.gate = g; markActive('gate', g ? 'on' : 'off'); renderRows(); }
+function setPending(p){ st.pending = p; markActive('pend', p ? 'yes' : 'no'); renderRows(); }
+function setLogEmpty(e){ st.logEmpty = e; markActive('log', e ? 'empty' : 'has'); applyState(); }
+function setRenderApi(v){ st.renderApi = v; markActive('api', v); applyState(); }
+function setLang(l){ st.lang = l; markActive('lang', l); renderRows(); applyState(); }
+
+/* ── 初始化 ── */
+renderRows();
+applyState();
+</script>
+</body>
+</html>

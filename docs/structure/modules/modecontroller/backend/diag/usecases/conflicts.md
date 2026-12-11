@@ -11,8 +11,8 @@ description:
   en: >
       自检冲突结论落盘与读回。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.319Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.488Z"
 fingerprint: 1e1039e45390a5874a18a79097f98dd8716ad193f0fe36cdb46c4a24eb96fbba
 source:
   - path: "endfieldmodcontroller/usecases/diag/conflicts.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Announcement consumption and desktop-root prompt.
       
-revision: 251a8481187e766978150c94bd25896cb432e748
-updated_at: "2026-12-11T15:16:14.748Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.578Z"
 fingerprint: bf37df4739529a93fb15d6ba9837f120aa7db5b66f84f1b20294d9373c2a38da
 source:
   - path: "frontend/src/viewmodels/useAnnouncements.ts"

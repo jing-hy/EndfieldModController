@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark" data-theme-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>商城页设计稿 — EMC 冷锻终末地</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components.css">
+<style>
+/* 预览专用布局 */
+.preview-wrap { padding: 0 0 60px; }
+.section-label {
+  font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  display: inline-block; padding: 2px 8px; border-radius: var(--r-sm);
+  margin: 24px 0 8px;
+}
+.section-wrap { padding: 0 var(--sp-4); }
+.store-shell {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--border); border-radius: var(--r-lg);
+  overflow: hidden; box-shadow: var(--sh-md);
+}
+/* 两栏高度固定让预览不占满全屏 */
+.two-col-preview { height: 520px; overflow: hidden; }
+.catbar-preview { height: 100%; overflow-y: auto; }
+.content-preview { height: 100%; overflow-y: auto; padding: var(--sp-3); }
+
+/* 扫描线覆盖在 body 上——覆盖掉 component.css 里 body::after 的 position:fixed（预览不需要全屏扫描）*/
+</style>
+</head>
+<body>
+<!-- ═══ 预览控制条 ═══ -->
+<div id="preview-bar">
+  <strong>主题</strong>
+  <button onclick="setTheme('dark')" id="btn-dark" class="pb-active">深色</button>
+  <button onclick="setTheme('light')" id="btn-light">浅色</button>
+  <div class="pb-sep"></div>
+  <strong>强调色</strong>
+  <button onclick="setAccent('blue')"    id="acc-blue"    class="pb-active">blue</button>
+  <button onclick="setAccent('amber')"   id="acc-amber">amber</button>
+  <button onclick="setAccent('cyan')"    id="acc-cyan">cyan</button>
+  <button onclick="setAccent('violet')"  id="acc-violet">violet</button>
+  <button onclick="setAccent('emerald')" id="acc-emerald">emerald</button>
+  <div class="pb-sep"></div>
+  <span style="font-size:var(--fs-xs);color:var(--text-muted)">↓ 向下滚动查看各状态分节</span>
+</div>
+
+<div class="preview-wrap">
+
+<!-- ═══════════════════════════════════════════════
+     § 1  列表 · 默认态（已就绪，有结果）
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§1 列表 · 默认态（已就绪）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" id="store-browse-box">
+  <!-- A. 商城卡头 -->
+  <div class="card-head" style="background:var(--surface);padding:12px 16px;border-bottom:1px solid var(--border);">
+    Mod 商城
+    <span class="card-badge">香蕉网 · 终末地 · 共 247 个 Mod</span>
+  </div>
+  <!-- A1. 工具栏（SPEC契约顺序：搜索→排序→R18×3→弹性空白→索引更新→一键更新）-->
+  <div class="toolbar">
+    <div class="search-box">
+      <input class="search-input" type="text" placeholder="搜名字或作者" value="">
+      <button class="search-btn">搜索</button>
+    </div>
+    <select class="sort-select">
+      <option>最近更新</option><option>最新发布</option>
+      <option>最多点赞</option><option>最多浏览</option>
+    </select>
+    <!-- R18 三档（SPEC契约：恰好3个button，选中带btn-primary）-->
+    <div class="seg-group flex gap-1">
+      <button class="btn btn-sm btn-primary">显示</button>
+      <button class="btn btn-sm btn-secondary">模糊</button>
+      <button class="btn btn-sm btn-secondary">隐藏</button>
+    </div>
+    <div class="toolbar-flex"></div>
+    <button class="btn btn-secondary btn-sm">索引更新</button>
+    <button class="btn btn-primary btn-sm">一键更新（3）</button>
+  </div>
+  <!-- A2. 状态行（SPEC契约：.text-xs.mt-2）-->
+  <div class="status-row text-xs mt-2">
+    <span>3 个可更新</span>
+    <span class="sep">·</span>
+    <span>1 个远端已找不到</span>
+    <span class="sep">·</span>
+    <span>已用本地索引</span>
+    <span class="sep">·</span>
+    <span>索引 247 个（x 分钟前更新）</span>
+    <span class="sep">·</span>
+    <span>顶部已检查（2 分钟前）</span>
+    <span class="sep">·</span>
+    <a class="link" href="#">刷新索引</a>
+  </div>
+  <!-- C. 两栏 -->
+  <div class="store-layout two-col-preview">
+    <!-- C1. 分类栏 198px -->
+    <div class="catbar catbar-preview">
+      <div class="catbar-head">分类</div>
+      <button class="cat-item active">全部 <span class="cat-count">247</span></button>
+      <button class="cat-item">皮肤 <span class="cat-count">182</span></button>
+      <button class="cat-item">UI <span class="cat-count">38</span></button>
+      <button class="cat-item">其它 <span class="cat-count">27</span></button>
+      <div class="catbar-sep"></div>
+      <div class="catbar-section">角色</div>
+      <button class="cat-item">银枝 <span class="cat-count">41</span></button>
+      <button class="cat-item">卡芙卡 <span class="cat-count">35</span></button>
+      <button class="cat-item">白露 <span class="cat-count">28</span></button>
+      <button class="cat-item">流萤 <span class="cat-count">24</span></button>
+      <button class="cat-item">希儿 <span class="cat-count">19</span></button>
+      <button class="cat-item">符玄 <span class="cat-count">17</span></button>
+      <button class="cat-item">寒鸦 <span class="cat-count">12</span></button>
+    </div>
+    <!-- C2. 内容区：网格 -->
+    <div class="content-preview">
+      <div class="tile-grid">
+
+        <!-- tile 1：有更新 + 已安装 -->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb1" data-thumb-tiny="tiny1" style="background:linear-gradient(135deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">「银枝」超写实全身皮肤 · 冬日连衣裙 · 2.4 版本高精度重制</div>
+            <div class="tile-meta">作者：Lumina3D<span class="sep">·</span>银枝</div>
+            <div class="tile-badges">
+              <span class="badge badge-warn">有更新</span>
+              <span class="badge badge-success">已安装</span>
+              <span class="badge badge-muted">v2.4.1</span>
+            </div>
+            <div class="tile-stats">
+              <span>👍 1,284</span><span>👁 32,047</span>
+            </div>
+            <div class="tile-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 2：已加入下载（禁用态）-->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb2" data-thumb-tiny="tiny2" style="background:linear-gradient(160deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">卡芙卡 · 战术黑甲全身替换 MOD</div>
+            <div class="tile-meta">作者：DarkForge<span class="sep">·</span>卡芙卡</div>
+            <div class="tile-badges">
+              <span class="badge badge-muted">v1.2.0</span>
+            </div>
+            <div class="tile-stats"><span>👍 876</span><span>👁 18,340</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-secondary btn-sm disabled" disabled style="flex:1">已加入下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 3：无文件（下载禁用）-->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb3" data-thumb-tiny="tiny3" style="background:linear-gradient(110deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">白露 · 春日浴衣替换</div>
+            <div class="tile-meta">作者：KimonoArt<span class="sep">·</span>白露</div>
+            <div class="tile-badges">
+              <span class="badge badge-danger">暂无文件</span>
+            </div>
+            <div class="tile-stats"><span>👍 432</span><span>👁 9,210</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-secondary btn-sm disabled" disabled style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 4：R18 模糊态 -->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb4" data-thumb-tiny="tiny4" style="background:linear-gradient(145deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="r18-blur-cover">
+              <span>🔞</span><span>R18 · 点开查看</span>
+            </div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">流萤 · 成人内容替换（R18）</div>
+            <div class="tile-meta">作者：NightArt<span class="sep">·</span>流萤</div>
+            <div class="tile-badges">
+              <span class="badge badge-muted">v3.0.0</span>
+            </div>
+            <div class="tile-stats"><span>👍 2,100</span><span>👁 55,000</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 5：R18 显示态（实心标签）-->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb5" data-thumb-tiny="tiny5" style="background:linear-gradient(130deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+            <span class="badge-r18">R18</span>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">希儿 · 轻薄泳装全身替换（R18 显示模式）</div>
+            <div class="tile-meta">作者：BeachMod<span class="sep">·</span>希儿</div>
+            <div class="tile-badges">
+              <span class="badge badge-success">已安装</span>
+              <span class="badge badge-muted">v2.1.0</span>
+            </div>
+            <div class="tile-stats"><span>👍 1,650</span><span>👁 44,500</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 6：普通 Mod，分类=皮肤 -->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb6" data-thumb-tiny="tiny6" style="background:linear-gradient(155deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">符玄 · 仙鹤纹礼服长裙</div>
+            <div class="tile-meta">作者：HanFuDesign<span class="sep">·</span>符玄</div>
+            <div class="tile-badges">
+              <span class="badge badge-accent">皮肤</span>
+              <span class="badge badge-muted">v1.0.3</span>
+            </div>
+            <div class="tile-stats"><span>👍 723</span><span>👁 14,200</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 7：UI 类 Mod -->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb7" data-thumb-tiny="tiny7" style="background:linear-gradient(170deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">HUD 极简重设计 · 无多余元素版</div>
+            <div class="tile-meta">作者：CleanUI<span class="sep">·</span>UI</div>
+            <div class="tile-badges">
+              <span class="badge badge-accent">UI</span>
+            </div>
+            <div class="tile-stats"><span>👍 410</span><span>👁 8,900</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- tile 8：有更新，无封面（封面未到时占位）-->
+        <div class="card tile">
+          <div class="tile-cover" data-thumb="thumb8" data-thumb-tiny="tiny8" style="background:linear-gradient(120deg,var(--cover-ph-a),var(--cover-ph-b))">
+            <div class="tile-cover-loading">加载中…</div>
+          </div>
+          <div class="tile-body">
+            <div class="tile-name">寒鸦 · 机械义肢材质精修</div>
+            <div class="tile-meta">作者：MetalFX<span class="sep">·</span>寒鸦</div>
+            <div class="tile-badges">
+              <span class="badge badge-warn">有更新</span>
+              <span class="badge badge-muted">v1.5.0</span>
+            </div>
+            <div class="tile-stats"><span>👍 285</span><span>👁 6,800</span></div>
+            <div class="tile-actions">
+              <button class="btn btn-primary btn-sm" style="flex:1">下载</button>
+              <button class="btn-ghost link-text">详情</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tile-grid -->
+
+      <!-- 哨兵行：正在加载更多 / 到底了 -->
+      <div class="sentinel-row">
+        <span class="text-muted text-xs">已经到底了（共 247 个）</span>
+      </div>
+
+    </div><!-- /content-preview -->
+  </div><!-- /store-layout -->
+</div><!-- /store-shell -->
+</div><!-- /section-wrap -->
+
+
+<!-- ═══════════════════════════════════════════════
+     § 2  首屏加载
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§2 首屏加载（还没有任何条目，列表在飞）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="height:320px;display:flex;flex-direction:column;align-items:center;justify-content:center">
+  <div class="loading-state">
+    <div class="loading-icon"></div>
+    <div class="loading-title">正在读取商城列表…</div>
+    <div class="loading-hint">列表出来后自动出现</div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 3  搜索无结果 / 筛选无结果 / 真空
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§3 空态 · 搜索无结果</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="height:300px;display:flex;align-items:center;justify-content:center">
+  <div class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8 8l6 6M14 8l-6 6"/>
+    </svg>
+    <div class="empty-title">没有匹配的 Mod</div>
+    <div class="empty-desc">关键字「明日方舟终末地装甲兵替换」没有命中任何条目</div>
+    <div class="empty-action">
+      <button class="btn btn-secondary btn-sm">清空搜索</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="section-wrap">
+  <div class="section-label">§4 空态 · 筛选无结果（分类「其它」0 条）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="height:300px;display:flex;align-items:center;justify-content:center">
+  <div class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="0"/><path d="M4 4v4M8 4v4"/>
+    </svg>
+    <div class="empty-title">这个分类下还没有 Mod</div>
+    <div class="empty-desc">当前选中的分类或角色下暂无内容</div>
+    <div class="empty-action">
+      <button class="btn btn-secondary btn-sm">回到全部</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="section-wrap">
+  <div class="section-label">§5 空态 · 真空（索引也没内容）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="height:300px;display:flex;align-items:center;justify-content:center">
+  <div class="empty-state">
+    <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>
+    </svg>
+    <div class="empty-title">商城还没读到内容</div>
+    <div class="empty-desc">本地索引为空，点「刷新索引」从香蕉网重新拉取目录</div>
+    <div class="empty-action">
+      <button class="btn btn-primary btn-sm">刷新索引</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 6  列表出错（错误卡）
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§6 列表出错（错误卡 · 可重试）</div>
+</div>
+<div class="section-wrap">
+<div class="error-card">
+  <div class="error-title">取不到商城列表</div>
+  <div class="error-body">后端说：请求超时，没有收到 gamebanana 的响应。</div>
+  <div class="error-hint">排查提示：用浏览器直接打开 gamebanana.com 看能不能访问；连不上时先开加速器，再点下面的重试。</div>
+  <div class="error-actions">
+    <button class="btn btn-primary btn-sm">重试</button>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 7  扫描进行中（两个按钮都禁用）
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§7 扫描进行中（工具栏两按钮禁用，状态行显示后端 message）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell">
+  <div class="toolbar" style="border-top:none">
+    <div class="search-box">
+      <input class="search-input" type="text" placeholder="搜名字或作者">
+      <button class="search-btn">搜索</button>
+    </div>
+    <select class="sort-select"><option>最近更新</option></select>
+    <div class="seg-group flex gap-1">
+      <button class="btn btn-sm btn-secondary">显示</button>
+      <button class="btn btn-sm btn-primary">模糊</button>
+      <button class="btn btn-sm btn-secondary">隐藏</button>
+    </div>
+    <div class="toolbar-flex"></div>
+    <button class="btn btn-secondary btn-sm disabled" disabled>更新中…</button>
+    <button class="btn btn-primary btn-sm disabled" disabled>一键更新</button>
+  </div>
+  <div class="status-row text-xs mt-2">
+    <span class="accent">正在扫描已下载 Mod 的可更新状态（3/247）…</span>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 8  顶部刷新排队 / 失败 / 新增 / 索引不完整
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§8 A2 状态行 · 排队 / 失败 / 新增 / 索引不完整</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell">
+  <div class="status-row text-xs mt-2" style="border-top:none">
+    <span>索引正在全量刷新，好后自动继续（第 2 次等待）</span>
+  </div>
+  <div class="status-row text-xs mt-2" style="border-top:none">
+    <span class="danger">顶部刷新失败：连不上香蕉网，开加速器后点「刷新索引」</span>
+    <span class="sep">·</span><a class="link" href="#">刷新索引</a>
+  </div>
+  <div class="status-row text-xs mt-2" style="border-top:none">
+    <span class="accent">顶部新增 6 个 Mod</span>
+  </div>
+  <div class="status-row text-xs mt-2" style="border-top:none">
+    <span class="danger">索引 189/247（不完整）</span>
+    <span class="sep">·</span><a class="link" href="#">刷新索引</a>
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 9  分类选中态（分类栏特写）
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§9 分类栏选中态（「皮肤」选中 · 「角色」小节可滚动）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="height:420px;display:flex;overflow:hidden">
+  <div class="catbar" style="width:var(--catbar-w);height:100%;overflow-y:auto">
+    <div class="catbar-head">分类</div>
+    <button class="cat-item">全部 <span class="cat-count">247</span></button>
+    <button class="cat-item active">皮肤 <span class="cat-count">182</span></button>
+    <button class="cat-item">UI <span class="cat-count">38</span></button>
+    <button class="cat-item">其它 <span class="cat-count">27</span></button>
+    <div class="catbar-sep"></div>
+    <div class="catbar-section">角色</div>
+    <button class="cat-item">银枝 <span class="cat-count">41</span></button>
+    <button class="cat-item">卡芙卡 <span class="cat-count">35</span></button>
+    <button class="cat-item">白露 <span class="cat-count">28</span></button>
+    <button class="cat-item">流萤 <span class="cat-count">24</span></button>
+    <button class="cat-item">希儿 <span class="cat-count">19</span></button>
+    <button class="cat-item">符玄 <span class="cat-count">17</span></button>
+    <button class="cat-item">寒鸦 <span class="cat-count">12</span></button>
+    <button class="cat-item">杰茜卡 <span class="cat-count">9</span></button>
+    <button class="cat-item">安洁 <span class="cat-count">7</span></button>
+    <button class="cat-item">凛冬 <span class="cat-count">5</span></button>
+  </div>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:var(--fs-sm)">
+    （右侧网格内容与 §1 相同，此处略）
+  </div>
+</div>
+</div>
+
+
+
+<!-- ═══════════════════════════════════════════════
+     § 10  详情 · 已就绪
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§10 详情 · 已就绪（页内视图，不是弹窗）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="padding:var(--sp-4)">
+  <!-- D. 返回条（SPEC契约：第一个button是「返回商城」，文案含「返回」）-->
+  <div class="back-bar">
+    <button class="back-btn">← 返回商城</button>
+    <div class="back-bar-title">「银枝」超写实全身皮肤 · 冬日连衣裙 · 2.4 版本高精度重制</div>
+    <div class="back-bar-badges">
+      <span class="badge badge-r18" style="position:static">R18</span>
+      <span class="badge badge-warn">有更新</span>
+      <span class="badge badge-success">已安装</span>
+    </div>
+    <div class="back-bar-actions">
+      <button class="btn btn-primary btn-sm">下载</button>
+      <a class="btn-ghost link-text" href="#" target="_blank">网页</a>
+    </div>
+  </div>
+
+  <!-- E. 预览图横排 -->
+  <div style="margin-bottom:var(--sp-4)">
+    <div style="font-size:var(--fs-xs);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:var(--sp-2)">预览图</div>
+    <div class="thumb-row">
+      <!-- 4 张缩略图格 [data-thumb]（SPEC契约）-->
+      <div class="thumb-cell" data-thumb="d1">
+        <div class="thumb-loading">加载中…</div>
+      </div>
+      <div class="thumb-cell" data-thumb="d2">
+        <div class="thumb-loading">加载中…</div>
+      </div>
+      <!-- 图没取回来（2 分钟无进展）-->
+      <div class="thumb-cell" data-thumb="d3">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+          <span style="font-size:var(--fs-xs);color:var(--text-muted)">图没取回来</span>
+          <a data-thumb="d3" class="cursor-pointer" style="cursor:pointer">· 重试</a>
+        </div>
+      </div>
+      <div class="thumb-cell" data-thumb="d4">
+        <div class="thumb-loading">加载中…</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- F. 信息卡 -->
+  <div class="card" style="margin-bottom:var(--sp-3)">
+    <div class="card-head">基本信息</div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-key">作者</div>
+        <div class="info-val">Lumina3D</div>
+        <div class="info-key">角色</div>
+        <div class="info-val">银枝</div>
+        <div class="info-key">分类</div>
+        <div class="info-val">皮肤</div>
+        <div class="info-key">版本</div>
+        <div class="info-val">v2.4.1</div>
+        <div class="info-key">发布</div>
+        <div class="info-val">2024-06-01</div>
+        <div class="info-key">最近更新</div>
+        <div class="info-val">2024-11-20</div>
+        <div class="info-key">点赞 · 浏览</div>
+        <div class="info-val">1,284 · 32,047</div>
+        <div class="info-key">总下载</div>
+        <div class="info-val">18,500</div>
+        <div class="info-key">许可</div>
+        <div class="info-val">个人非商业使用</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- G. 简介卡 -->
+  <div class="card" style="margin-bottom:var(--sp-3)">
+    <div class="card-head">简介</div>
+    <div class="card-body">
+      <div class="desc-summary">高精度 2.4 版本冬日连衣裙皮肤，包含全套骨骼绑定与贴图优化。</div>
+      <div class="desc-scroll">
+        <p>本 Mod 对银枝的原版冬日服装进行了全面重制，新增了布料物理模拟支持（需配合 EFMI 插件）。纹理分辨率从原版 1024 提升到 4096，支持 PBR 材质管线。与主要动作组（战斗/休息/剧情）均已完成适配测试，未发现穿模问题。如在新版本出现问题请在评论区反馈并附上版本号。</p>
+        <p style="margin-top:8px">⚠️ 本 Mod 包含 R18 内容，请在软件设置中选择显示后下载。作者不对由此产生的任何问题负责。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- H. 更新记录卡 -->
+  <div class="card" style="margin-bottom:var(--sp-3)">
+    <div class="card-head">更新记录</div>
+    <div class="card-body" style="padding:var(--sp-2) var(--sp-4)">
+      <div class="changelog-item">
+        <div class="changelog-meta">
+          <span class="changelog-ver">v2.4.1</span>
+          <span class="changelog-date">2024-11-20</span>
+        </div>
+        <div class="changelog-body">修复与 2.4 版本游戏的兼容性问题，调整了部分骨骼位移偏差。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-meta">
+          <span class="changelog-ver">v2.4.0</span>
+          <span class="changelog-date">2024-11-01</span>
+        </div>
+        <div class="changelog-body">升级贴图精度至 4096，新增布料物理支持，重做部分法线贴图。</div>
+      </div>
+      <div class="changelog-item">
+        <div class="changelog-meta">
+          <span class="changelog-ver">v1.0.0</span>
+          <span class="changelog-date">2024-06-01</span>
+        </div>
+        <div class="changelog-body">首发版本。</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- I. 文件卡 -->
+  <div class="card">
+    <div class="card-head">文件列表</div>
+    <div style="font-size:var(--fs-xs);color:var(--text-muted);padding:var(--sp-1) var(--sp-4)">
+      下载时按作者最新记录自动挑该下的文件
+    </div>
+    <div>
+      <div class="file-row">
+        <span class="badge badge-muted" style="flex-shrink:0">v2.4.1</span>
+        <span class="file-name">SilverBranch_WinterDress_v241.zip</span>
+        <span class="file-size">48.3 MB</span>
+        <span class="badge badge-success" style="flex-shrink:0">✓ 已扫描</span>
+      </div>
+      <div class="file-row">
+        <span class="badge badge-muted" style="flex-shrink:0">v2.4.0</span>
+        <span class="file-name">SilverBranch_WinterDress_v240.zip</span>
+        <span class="file-size">45.1 MB</span>
+        <span class="badge badge-muted" style="flex-shrink:0">已归档</span>
+      </div>
+      <div class="file-row">
+        <span class="badge badge-muted" style="flex-shrink:0">v1.0.0</span>
+        <span class="file-name">SilverBranch_WinterDress_v100.zip</span>
+        <span class="file-size">28.7 MB</span>
+        <span class="badge badge-muted" style="flex-shrink:0">已归档</span>
+      </div>
+    </div>
+  </div>
+</div><!-- /store-shell detail -->
+</div><!-- /section-wrap -->
+
+<!-- ═══════════════════════════════════════════════
+     § 11  详情 · 加载中
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§11 详情 · 加载中（返回条已有名称，正文一行提示）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="padding:var(--sp-4)">
+  <div class="back-bar">
+    <button class="back-btn">← 返回商城</button>
+    <div class="back-bar-title">卡芙卡 · 战术黑甲全身替换 MOD</div>
+    <div class="back-bar-actions">
+      <button class="btn btn-primary btn-sm" disabled>下载</button>
+    </div>
+  </div>
+  <div style="padding:var(--sp-5);text-align:center;color:var(--text-muted);font-size:var(--fs-sm)">
+    正在读取详情…
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 12  详情 · 出错（仍可返回/下载）
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§12 详情 · 出错（返回条仍在，danger 色错误句）</div>
+</div>
+<div class="section-wrap">
+<div class="store-shell" style="padding:var(--sp-4)">
+  <div class="back-bar">
+    <button class="back-btn">← 返回商城</button>
+    <div class="back-bar-title">白露 · 春日浴衣替换</div>
+    <div class="back-bar-actions">
+      <button class="btn btn-primary btn-sm">下载</button>
+    </div>
+  </div>
+  <div style="padding:var(--sp-4);color:var(--danger);font-size:var(--fs-sm)">
+    读取详情失败：连接香蕉网超时，请检查网络后刷新页面重试。
+  </div>
+</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     § 13  灯箱（全屏遮罩）
+     ═══════════════════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-label">§13 灯箱（点「打开灯箱」演示 · .z-50 契约）</div>
+</div>
+<div class="section-wrap" style="margin-bottom:var(--sp-4)">
+  <button class="btn btn-secondary btn-sm" onclick="document.getElementById('lb').style.display='flex'">打开灯箱演示</button>
+  <span style="font-size:var(--fs-xs);color:var(--text-muted);margin-left:8px">点遮罩任意处关闭</span>
+</div>
+
+<!-- 灯箱根节点（SPEC契约：带 .z-50）-->
+<div class="lightbox z-50" id="lb" style="display:none" onclick="this.style.display='none'">
+  <div class="lightbox-img-wrap" onclick="event.stopPropagation()">
+    <!-- 大图未到：展示 fail 态 -->
+    <div class="lightbox-fail">
+      这张大图取不回来
+      <div class="sub">（点任意处关闭）</div>
+    </div>
+  </div>
+</div>
+
+
+</div><!-- /preview-wrap -->
+
+<script>
+function setTheme(t){
+  document.documentElement.setAttribute('data-theme',t);
+  document.getElementById('btn-dark').classList.toggle('pb-active',t==='dark');
+  document.getElementById('btn-light').classList.toggle('pb-active',t==='light');
+}
+function setAccent(a){
+  document.documentElement.setAttribute('data-theme-accent',a);
+  ['blue','amber','cyan','violet','emerald'].forEach(x=>{
+    document.getElementById('acc-'+x).classList.toggle('pb-active',x===a);
+  });
+}
+</script>
+</body>
+</html>

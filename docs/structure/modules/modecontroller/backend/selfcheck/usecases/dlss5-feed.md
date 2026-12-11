@@ -11,8 +11,8 @@ description:
   en: >
       自带 DLSS 时停用喂帧、NRStyle 只读不改。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.353Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.519Z"
 fingerprint: 3182ff032a958f0a8126d11aef680be472d3710d588d64953aea2c42180cf325
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_feed.py"

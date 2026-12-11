@@ -11,8 +11,8 @@ description:
   en: >
       把领域声明的 28 个端口方法薄转发到 mods/*，零判断。
       
-revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.337Z"
+revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
+updated_at: "2026-12-11T16:07:17.504Z"
 fingerprint: 77f2a3ab0bbde8219c913307a60467d58fffeaa9e6e380e0c85678950e34c83b
 source:
   - path: "endfieldmodcontroller/adapters/library_ports.py"
