@@ -50,12 +50,19 @@ ALLOW = {
     "clickable", "is-clickable", "z-50", "text-muted", "switch-row", "has-sub",
     # 共享组件内部结构（Switch / Btn / Badge / ProgressBar / ModDownloadCard 等渲染出来的）
     "switch-track", "switch-knob", "btn-label", "progress-bar", "progress-fill", "progress-track",
+    # 启动页开关沿用主组件库的 .toggle/.toggle-track/.toggle-knob 结构
+    # （styles/components.css 已定义、design-ref 的 preview.html 也这么写，
+    #   只是设计稿 components.css 只补了 --pending 覆盖规则，没有重复定义 knob）
+    "toggle-knob",
     "mod-status-row", "mod-footer", "mod-meta", "mod-name", "nav-item", "page-title", "page-sub",
     "space-y-1", "space-y-2", "space-y-3", "gap-2", "gap-3", "mb-1", "mb-3", "mt-2", "mt-4", "w-full",
+    # 空态通用类：定义在共享 styles/components.css；下载页设计稿 preview.html 区块 8 也直接用
+    # （页面设计稿只放本页新增组件，不重复通用组件）。
+    "empty-title", "empty-desc",
 }
 
 #: 误匹配噪音（注释/示例文本里出现的片段，不是真类名）
-NOISE = {"css", "ts", "js", "html", "style_overlay_window", "vue", "json"}
+NOISE = {"css", "ts", "js", "html", "vue", "json", "py", "test", "style_overlay_window"}
 
 CLASS_RE = re.compile(r'\.([a-zA-Z][a-zA-Z0-9_-]+)')
 
@@ -91,20 +98,27 @@ def used_classes(page: str):
         for f in _files(target):
             files.append(str(f.relative_to(FRONTEND)))
             text = f.read_text(encoding="utf-8")
-            for m in re.finditer(r'class="([^"]*)"', text):
+            # 负向前瞻：:class 绑定里的 class= 不算静态类名
+            for m in re.finditer(r'(?<!:)class="([^"]*)"', text):
                 for c in m.group(1).split():
                     if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", c):
                         used.add(c)
             for m in re.finditer(r':class="([^"]*)"', text):
-                for c in re.findall(r"""['"]([a-zA-Z][a-zA-Z0-9_-]*)['"]""", m.group(1)):
-                    used.add(c)
+                expr = m.group(1).strip()
+                # :class="tone" —— 绑定变量，类名运行时才定，静态判不了，跳过
+                if re.fullmatch(r"[a-zA-Z_$][a-zA-Z0-9_$]*", expr):
+                    continue
+                for c in re.findall(r"""['"]([a-zA-Z][a-zA-Z0-9_-]*)['"]""", expr):
+                    if not c.endswith("-"):  # 'is-' + tone 这种动态拼接只取到半截，跳过
+                        used.add(c)
             if f.suffix == ".css":
-                used.update(CLASS_RE.findall(text))
+                # 样式文件里的选择器才算「用上」；注释里举例的类名不算（与 design_classes 同口径）
+                used.update(CLASS_RE.findall(_strip_comments(text)))
     return used, files
 
 
 def check(page: str, threshold: float) -> dict:
-    design = {c for c in design_classes(page) if len(c) > 2}
+    design = {c for c in design_classes(page) if len(c) > 1}
     used, files = used_classes(page)
     if not design:
         return {"page": page, "ok": False, "reason": "设计稿 components.css 不存在", "files": files}
