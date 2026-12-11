@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+"""面板的「该不该出现」判据（**纯函数，零 IO**）。
+
+两条判据各自回答一个问题：
+  * `overlay_ready` —— 游戏**稳定运行够久**了吗（太早出现会在加载界面被误触）；
+  * `evaluate_overlay_gate` —— 这一趟是不是**从管理器启动、且 XXMI 真注进去了**
+    （手动双击游戏 / 注入失败时，面板切档和发 F10 全是空转）。
+"""
+from __future__ import annotations
+
+from typing import Any
+
+# 游戏起来多久之后才建面板（学 Poser：它要等 GameAssembly 找到 + 约 9 秒 runtime ready
+# 才起 GUI。用户 2026-11-29：「学一下 poser，现在统一管理器出现太早了」——
+# 只在"进程刚出现"就建窗，加载界面阶段就按得开，观感太早）。
+#: 2026-11-29 用户：「20 秒太长了」→ 20 秒降到 10 秒（Poser 的 runtime ready 约 9 秒，
+#: 这个量级和它一致；再短就会在加载界面阶段就能呼出，又变回"出现太早"）。
+OVERLAY_READY_DELAY = 10.0
+
+
+def overlay_ready(running_since: float, now: float, delay: float = OVERLAY_READY_DELAY) -> bool:
+    """游戏连续运行够久了吗（`running_since` = 首次检测到运行的时刻，0 = 没在跑）。"""
+    if running_since <= 0:
+        return False
+    return (now - running_since) >= float(delay)
+
+
+def evaluate_overlay_gate(
+    *,
+    running: bool,
+    running_since: float,
+    now: float,
+    launch_intent_at: float,
+    xxmi_seen: bool,
+    injected: bool,
+    delay: float = OVERLAY_READY_DELAY,
+) -> dict[str, Any]:
+    """面板到底该不该出现（2026-12-04 用户要求：
+    「现在 emc 只要启动后看到有终末地，也不管有没有注入 xxmi、是不是 emc 启动的，就直接开统一管理器」）。
+
+    三个条件必须同时成立才建窗：
+      * 这一趟是**从管理器启动的**：点过一键启动、游戏在它之后才出现、
+        **启动时确实拉起过 XXMI**（2026-12-06：XXMI 拉起游戏后会自己退出，所以判据是
+        "本次启动期间见过它"，不是"此刻它还在跑" —— 后者会让面板永远不出现）；
+      * XXMI/EFMI **真的注进了进程**（有非系统目录的 d3d11.dll）—— 没注入时面板切档、发 F10 都是空转；
+      * 游戏已经稳定运行够久（沿用 OVERLAY_READY_DELAY，上轮「出现太早」的结论）。
+    返回 {"show": bool, "reason": str}；reason 是人话，调用方按变化去重后写日志。
+    """
+    if not running:
+        return {"show": False, "reason": "终末地没在运行"}
+    if running_since <= 0:
+        return {"show": False, "reason": "正在等终末地稳定运行"}
+    if (now - running_since) < float(delay):
+        return {"show": False, "reason": f"终末地刚启动，等够 {int(delay)} 秒再显示面板"}
+    if launch_intent_at <= 0:
+        return {"show": False, "reason": "这次不是从管理器启动的游戏（没有一键启动记录）"}
+    if running_since < launch_intent_at - 1.0:
+        return {"show": False, "reason": "游戏在点「一键启动」之前就已经在跑了"}
+    if not xxmi_seen:
+        return {"show": False, "reason": "本次启动没有拉起过 XXMI（不是从管理器启动的）"}
+    if not injected:
+        return {"show": False, "reason": "进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）"}
+    return {"show": True, "reason": "管理器启动 + XXMI 已注入"}
