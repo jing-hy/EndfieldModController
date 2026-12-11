@@ -1,0 +1,39 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 基础层（base）：全局元素与焦点环 ───────────────────────────────────────
+ * 只放"整个应用都成立"的规则；组件自己的样式一律进 components.css。
+ */
+
+/* 全局基础（取自产物：`html,body,#app` 撑满 + body 用令牌上色） */
+html,
+body,
+#app {
+  height: 100%;
+}
+
+/* 自定义背景图（设置 → 外观）：铺在页面底色之上、内容之下；不透明度可调。
+ * `#app` 抬一层，保证它盖在背景层之上（body 的底色仍然是兜底）。 */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: var(--ui-bg-image, none);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--ui-bg-opacity, 0);
+  pointer-events: none;
+  z-index: 0;
+}
+#app {
+  position: relative;
+  z-index: 1;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
