@@ -51,6 +51,8 @@ STATES = {
     "search": "",
     "failure": "&scenario=failure",
     # 启动页专用（默认夹具截不出「有日志 / 运行中 / 上次失败」这三个样子）
+    # 有真实数据的场景（依赖清单 / 商城列表 / 下载队列）
+    "rich": "&scenario=rich",
     "launch-running": "&scenario=launch-running",
     "launch-master": "&scenario=launch-master",
 }
