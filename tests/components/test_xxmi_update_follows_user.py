@@ -18,6 +18,9 @@ import json
 import pytest
 
 from endfieldmodcontroller import launcher, runtime_deps, updates
+from endfieldmodcontroller.builtin import archives as builtin_archives
+from endfieldmodcontroller.builtin import procs as builtin_procs
+from endfieldmodcontroller.usecases.builtin import plan as builtin_plan
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -119,9 +122,9 @@ def test_update_writes_into_his_copy_and_keeps_his_config(tmp_path, monkeypatch)
     config = _config(tmp_path, launcher_exe=str(exe))
     (root / "XXMI Launcher Config.json").write_text('{"user": true}', encoding="utf-8")
 
-    monkeypatch.setattr(runtime_deps, "xxmi_launcher_running", lambda: False)
+    monkeypatch.setattr(builtin_procs, "launcher_running", lambda: False)
     monkeypatch.setattr(
-        runtime_deps, "_resolve_builtin_asset",
+        builtin_plan, "resolve_builtin_asset",
         lambda *a, **k: ("http://example.invalid/x.zip", "v9.9.9", "x.zip", ""))
 
     def fake_extract(url, asset, target, *a, **k):
@@ -130,9 +133,13 @@ def test_update_writes_into_his_copy_and_keeps_his_config(tmp_path, monkeypatch)
         # 便携包里带的是**出厂默认配置** —— 绝不许覆盖用户那份
         (target / "XXMI Launcher Config.json").write_text('{"factory": true}', encoding="utf-8")
 
-    monkeypatch.setattr(runtime_deps, "_download_extract", fake_extract)
+    monkeypatch.setattr(builtin_archives, "install_archive", fake_extract)
     logs: list[str] = []
-    monkeypatch.setattr(launcher, "_append_log", lambda config, message: logs.append(str(message)))
+    from endfieldmodcontroller.launch import state as launch_state
+
+    # 打桩点打在**真正的实现模块**（`launcher` 是快照门面，它自己的 docstring 也是这么说的）。
+    monkeypatch.setattr(launch_state, "_append_log",
+                        lambda config, message: logs.append(str(message)))
 
     result = runtime_deps.ensure_xxmi(config, force=True)
 
@@ -146,9 +153,9 @@ def test_update_writes_into_his_copy_and_keeps_his_config(tmp_path, monkeypatch)
 def test_update_refuses_while_xxmi_is_running(tmp_path, monkeypatch):
     root, exe = _external_xxmi(tmp_path)
     config = _config(tmp_path, launcher_exe=str(exe))
-    monkeypatch.setattr(runtime_deps, "xxmi_launcher_running", lambda: True)
+    monkeypatch.setattr(builtin_procs, "launcher_running", lambda: True)
     monkeypatch.setattr(
-        runtime_deps, "_resolve_builtin_asset",
+        builtin_plan, "resolve_builtin_asset",
         lambda *a, **k: ("http://example.invalid/x.zip", "v9.9.9", "x.zip", ""))
 
     called = {"extract": False}
@@ -156,7 +163,7 @@ def test_update_refuses_while_xxmi_is_running(tmp_path, monkeypatch):
     def fake_extract(*a, **k):
         called["extract"] = True
 
-    monkeypatch.setattr(runtime_deps, "_download_extract", fake_extract)
+    monkeypatch.setattr(builtin_archives, "install_archive", fake_extract)
 
     with pytest.raises(RuntimeError, match="正在运行"):
         runtime_deps.ensure_xxmi(config, force=True)

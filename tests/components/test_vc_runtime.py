@@ -167,8 +167,9 @@ def test_ensure_all_treats_needs_install_as_ok_and_appends_vc():
     """
     import inspect
 
-    from endfieldmodcontroller import runtime_deps
+    from endfieldmodcontroller.usecases.builtin import orchestrate as builtin_orchestrate
 
-    src = inspect.getsource(runtime_deps.ensure_all)
+    # 实现搬到了用例层（卡 #34）：源码断言要打在那份**唯一的顺序**上，门面只是注入端口。
+    src = inspect.getsource(builtin_orchestrate.ensure_all)
     assert "needs_install" in src, "needs_install 没进 ok_status ⇒ 会被当失败重试 3 次"
-    assert "vc_runtime_result()" in src, "ensure_all 没把 VC 检查追加进结果"
+    assert "vc_runtime_result(" in src, "ensure_all 没把 VC 检查追加进结果"

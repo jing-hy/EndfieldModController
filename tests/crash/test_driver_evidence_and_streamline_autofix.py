@@ -19,6 +19,7 @@ import pathlib
 import pytest
 
 from endfieldmodcontroller import crashwatch, diagnostics, runtime_deps
+from endfieldmodcontroller.builtin import upstream as builtin_upstream
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -100,7 +101,7 @@ def test_streamline_downloads_when_game_manifest_is_broken(env, monkeypatch):
         called.append("asset")
         raise AssertionError("已走到下载路径（打桩拦住，证明 force 被判据提升了）")
 
-    monkeypatch.setattr(runtime_deps, "_streamline_asset", _asset)
+    monkeypatch.setattr(builtin_upstream, "streamline_asset", _asset)
 
     with pytest.raises(AssertionError):
         runtime_deps.ensure_streamline(config)
@@ -113,7 +114,7 @@ def test_streamline_still_does_not_download_without_evidence(env, monkeypatch):
     """
     config, _runtime, _tmp = env
     monkeypatch.setattr(crashwatch, "streamline_manifest_broken", lambda cfg: "")
-    monkeypatch.setattr(runtime_deps, "_streamline_asset",
+    monkeypatch.setattr(builtin_upstream, "streamline_asset",
                         lambda: (_ for _ in ()).throw(AssertionError("不该下载")))
 
     result = runtime_deps.ensure_streamline(config)
@@ -125,7 +126,7 @@ def test_streamline_forced_still_downloads(env, monkeypatch):
     """依赖页手动点（`force=True`）照旧真的下。"""
     config, _runtime, _tmp = env
     monkeypatch.setattr(crashwatch, "streamline_manifest_broken", lambda cfg: "")
-    monkeypatch.setattr(runtime_deps, "_streamline_asset",
+    monkeypatch.setattr(builtin_upstream, "streamline_asset",
                         lambda: (_ for _ in ()).throw(AssertionError("应当下载却没去下")))
 
     with pytest.raises(AssertionError):

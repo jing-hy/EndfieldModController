@@ -20,19 +20,24 @@ from __future__ import annotations
 
 def test_release_lookup_reports_progress(monkeypatch) -> None:
     """查上游最新版这一步必须**先报开始**、慢的时候再报用时（之前 41 秒零日志）。"""
+    import time
+
     from endfieldmodcontroller import offline_deps, runtime_deps
+    from endfieldmodcontroller.builtin import notes as builtin_notes
+    from endfieldmodcontroller.builtin import upstream as builtin_upstream
 
     notes: list[str] = []
-    monkeypatch.setattr(runtime_deps, "_note", lambda cfg, msg: notes.append(str(msg)))
+    # 打桩点跟着实现搬家：日志与"取上游最新版"都已经在接口层，门面那层只是注入端口。
+    monkeypatch.setattr(builtin_notes, "note", lambda cfg, msg: notes.append(str(msg)))
     monkeypatch.setattr(offline_deps, "resolve_offline", lambda cfg, key: None)
     clock = {"t": 1000.0}
-    monkeypatch.setattr(runtime_deps.time, "time", lambda: clock["t"])
+    monkeypatch.setattr(time, "time", lambda: clock["t"])
 
     def slow(*args, **kwargs):
         clock["t"] += 12.5
         return ("https://example.invalid/x.zip", "v9.9.9", "x.zip", "")
 
-    monkeypatch.setattr(runtime_deps, "_latest_release_asset", slow)
+    monkeypatch.setattr(builtin_upstream, "latest_release_asset", slow)
 
     out = runtime_deps._resolve_builtin_asset(None, "XXMI", "SpectrumQT/XXMI-Launcher", "xxmi")
     assert out[1] == "v9.9.9"
