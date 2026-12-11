@@ -90,7 +90,7 @@ def parse_sizes(raw):
     return sizes
 
 
-def shoot(html: Path, out: Path, states, themes, sizes) -> int:
+def shoot(html: Path, out: Path, states, themes, sizes, tabs=("",)) -> int:
     _, port = serve(html.parent)
     base_url = "http://127.0.0.1:%d/%s" % (port, html.name)
     out.mkdir(parents=True, exist_ok=True)
@@ -99,18 +99,22 @@ def shoot(html: Path, out: Path, states, themes, sizes) -> int:
         browser = pw.chromium.launch()
         for width, height in sizes:
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
-            for state in states:
-                suffix = STATES[state]
-                for theme, accent in themes:
-                    url = "%s?theme=%s&accent=%s%s" % (base_url, theme, accent, suffix)
-                    page.goto(url, wait_until="load")
-                    page.wait_for_selector("[data-mc-current-tab]", timeout=25000)
-                    if state == "search":
-                        page.locator('input[placeholder*="搜索"]').first.fill(SEARCH_TEXT)
-                    page.wait_for_timeout(700)
-                    name = "%s--%s--%s--%dx%d.png" % (state, theme, accent, width, height)
-                    page.screenshot(path=str(out / name))
-                    written += 1
+            for tab in tabs:
+                anchor = ("#" + tab) if tab else ""
+                for state in states:
+                    suffix = STATES[state]
+                    for theme, accent in themes:
+                        url = "%s?theme=%s&accent=%s%s%s" % (base_url, theme, accent, suffix, anchor)
+                        page.goto(url, wait_until="load")
+                        page.wait_for_selector("[data-mc-current-tab]", timeout=25000)
+                        # 搜索框只在 Mod 库页有；跨页批量截图时按页跳过，别让别的页超时
+                        if state == "search" and not tab:
+                            page.locator('input[placeholder*="搜索"]').first.fill(SEARCH_TEXT)
+                        page.wait_for_timeout(700)
+                        prefix = ("%s--" % tab) if tab else ""
+                        name = "%s%s--%s--%s--%dx%d.png" % (prefix, state, theme, accent, width, height)
+                        page.screenshot(path=str(out / name))
+                        written += 1
             page.close()
         browser.close()
     return written
@@ -123,6 +127,9 @@ def main() -> int:
     parser.add_argument("--states", default="default", help="逗号分隔：default,empty,characters,big,search,failure")
     parser.add_argument("--themes", default=None, help="逗号分隔：light/blue,dark/amber …（默认 10 套全跑）")
     parser.add_argument("--sizes", default=None, help="逗号分隔：1180x800,980x680")
+    parser.add_argument("--tabs", default=None,
+                        help="逗号分隔的页签深链：store,launch,downloads,dependencies,assist（默认只截 Mod 库；"
+                             "settings 会打开设置浮窗）")
     args = parser.parse_args()
 
     html = Path(args.html)
@@ -135,8 +142,9 @@ def main() -> int:
         print("未知状态：%s（可选：%s）" % (unknown, ", ".join(STATES)), file=sys.stderr)
         return 2
 
+    tabs = [t.strip() for t in args.tabs.split(",") if t.strip()] if args.tabs else [""]
     out = Path(args.out)
-    written = shoot(html, out, states, parse_themes(args.themes), parse_sizes(args.sizes))
+    written = shoot(html, out, states, parse_themes(args.themes), parse_sizes(args.sizes), tabs)
     print("OK：%d 张截图 → %s" % (written, out))
     return 0
 
