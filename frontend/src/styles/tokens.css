@@ -83,6 +83,8 @@
   --danger:  #c8282a;
   --success: #0a7a46;
   --warn:    #b86500;
+  /* 危险底色上的前景字（实心红标 / 危险动作主按钮）：深红底配白字 */
+  --danger-contrast: #ffffff;
 
   /* 遮罩（不写裸 rgba：用 color-mix 从纯黑混入）*/
   --overlay-mask: color-mix(in srgb, #000000 54%, transparent);
@@ -126,6 +128,8 @@
   --danger:  #f26d6f;
   --success: #2ec87a;
   --warn:    #f5a623;
+  /* 深色底的危险色是浅红，前景要用深色才读得出来 */
+  --danger-contrast: #2a0507;
 
   /* 遮罩 */
   --overlay-mask: color-mix(in srgb, #000000 72%, transparent);

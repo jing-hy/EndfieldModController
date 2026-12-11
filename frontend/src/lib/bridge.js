@@ -8,6 +8,7 @@
 // 新代码请直接用 `./bridge`（类型化 call + 端口注入），不要从这里 import。
 import {
   call as bridgeCall,
+  callQuiet as bridgeCallQuiet,
   bridgeReady as portReady,
   waitForBridge as portWait,
   reportFrontendError as portReport,
@@ -21,6 +22,9 @@ setBridgeErrorSink(async (message) => {
 });
 
 export const call = bridgeCall;
+
+/** 静默调用：失败不弹窗、原样抛（轮询类：3 秒一次的状态轮询失败是常态，弹窗会把用户淹掉）。 */
+export const callQuiet = bridgeCallQuiet;
 
 export function bridgeReady(method) {
   return portReady(method);
