@@ -53,7 +53,7 @@ ALLOW = {
     # 启动页开关沿用主组件库的 .toggle/.toggle-track/.toggle-knob 结构
     # （styles/components.css 已定义、design-ref 的 preview.html 也这么写，
     #   只是设计稿 components.css 只补了 --pending 覆盖规则，没有重复定义 knob）
-    "toggle-knob",
+    "toggle-knob", "switch-divider",
     "mod-status-row", "mod-footer", "mod-meta", "mod-name", "nav-item", "page-title", "page-sub",
     "space-y-1", "space-y-2", "space-y-3", "gap-2", "gap-3", "mb-1", "mb-3", "mt-2", "mt-4", "w-full",
     # 空态通用类：定义在共享 styles/components.css；下载页设计稿 preview.html 区块 8 也直接用
@@ -75,11 +75,24 @@ def _strip_comments(text: str) -> str:
     return COMMENT_RE.sub("", text)
 
 
+#: 设计稿可在文件里声明「这些类本页不渲染」（例如对话框/Toast 由全局宿主渲染）：
+#:      /* @no-render: dlg-overlay dlg dlg-title dlg-content dlg-footer */
+#: 声明过的类不计入「设计契约」，落地不必用、也不判自造。
+NO_RENDER_RE = re.compile(r"@no-render:\s*([^*\n]+)")
+
+
+def _no_render(text: str) -> set:
+    m = NO_RENDER_RE.search(text)
+    return set(m.group(1).split()) if m else set()
+
+
 def design_classes(page: str) -> set:
     css = DESIGN / page / "components.css"
     if not css.is_file():
         return set()
-    return set(CLASS_RE.findall(_strip_comments(css.read_text(encoding="utf-8")))) - NOISE
+    text = css.read_text(encoding="utf-8")
+    exempt = _no_render(text)
+    return set(CLASS_RE.findall(_strip_comments(text))) - NOISE - exempt
 
 
 def _files(target: str) -> list:

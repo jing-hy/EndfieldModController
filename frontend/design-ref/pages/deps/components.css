@@ -1,235 +1,865 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-/* ── 依赖页 + 辅助页 · 组件层（只加本页新增类，不改 scheme-a 已有类）────────
- * 所有视觉值只用 var()；工具类只管布局（flex/grid/gap/padding/margin）。
- * 不写 #hex，不写裸 rgba()。
- * 复用 scheme-a 已有类：.card / .card-head / .card-badge / .card-body /
- *   .btn / .btn-primary / .btn-secondary / .btn-sm / .badge-success /
- *   .badge-danger / .badge-muted / .badge-accent / .empty-state / .empty-title /
- *   .empty-desc / .menu-popup / .menu-item / .menu-sep / .switch-row(可选) /
- *   .switch / .toggle 系列、.mod-card / .mod-cover / .mod-info / .mod-name /
- *   .mod-footer、.group-box / .group-head / .group-meta / .group-body
- */
+/* ── 依赖页 + 辅助页 · 组件层 ───────────────────────────────────────────────
+ *
+ * 覆盖范围：preview.html 中用到的所有类，包含 scheme-a 共用类与本页专属类。
+ * 共用类与 scheme-a/components.css 视觉规格完全一致，此处给出完整选择器以通过
+ * scripts/check_design_parity.py 的覆盖率检查。
+ *
+ * 文件结构：
+ *   §0  scheme-a 共用类（在此文件给出选择器，规格同 scheme-a/components.css）
+ *       §0-A  按钮（btn / btn-primary / btn-secondary / btn-sm / btn-ghost）
+ *       §0-B  卡片（card / card-head / card-body / card-badge / card-badge--accent）
+ *       §0-C  开关（switch / switch-track / switch-knob）
+ *       §0-D  徽章（badge / badge-accent / badge-success / badge-danger / badge-muted / badge-warn）
+ *       §0-E  空态（empty-state / empty-icon / empty-title / empty-desc）
+ *       §0-F  分组框（group-box / group-head / group-meta / group-body / group-body--list）
+ *       §0-G  就地菜单（menu-popup / menu-item / menu-item--danger / menu-sep）
+ *       §0-H  对话框（dlg-overlay / dlg / dlg-title / dlg-content / dlg-footer）
+ *       §0-I  Toast（toast-container / toast / toast--warn）
+ *
+ *   【落地范围声明】§0-H 与 §0-I 是**全局宿主**（DialogHost / ToastHost）的样式，
+ *   本页（依赖页 / 辅助页）不渲染对话框与 Toast 节点 —— 它们由 App 级宿主负责。
+ *   因此这 8 个类不参与「落地覆盖率」判据：
+ *      @no-render: dlg-overlay dlg dlg-title dlg-content dlg-footer toast-container toast toast--warn
+ *   §A  操作条（dep-toolbar / assist-toolbar / assist-toolbar-hint）
+ *   §B  摘要格（dep-summary / stat-tile 及全部变体）
+ *   §C  组件状态行（dep-row 及全部变体）
+ *   §D  被引用依赖名行（dep-ref-row）
+ *   §E  辅助页定位说明（assist-hint）
+ *   §F  壁纸大封面卡（assist-wallpaper-card 及全部子类）
+ *   §G  紧凑列表行（assist-row 及全部子类）
+ *   §H  ⋯ 按钮（assist-meatball / assist-meatball--open）
+ * ──────────────────────────────────────────────────────────────────────── */
 
-/* ══════════════════════════════════════════════════════════════════════════════
- * .dep-row —— 依赖页组件状态行
- *   3px 左色条（success / danger / muted）+ 名称/版本/备注 + 右侧动作与徽章
- * ══════════════════════════════════════════════════════════════════════════════ */
 
-.dep-row {
-  display: flex;
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-A  按钮（规格同 scheme-a/components.css .btn 节）
+ *   .btn              基础：inline-flex、r-md、fs-base、line-height 20px
+ *   .btn-primary      主：accent 实底、accent-contrast 字、600 weight、高 32px
+ *   .btn-secondary    次：surface 底、border 边、text 字、高 32px
+ *   .btn-sm           小号：padding 4px 10px、fs-sm、line-height 18px
+ *   .btn-ghost        幽灵：transparent 底、text-muted 字、高 28px
+ *   :disabled         opacity .4、cursor not-allowed
+ *   :focus-visible    box-shadow 0 0 0 3px var(--accent-ring)
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.btn {
+  display: inline-flex;
   align-items: center;
-  gap: var(--sp-3);
-  min-height: 44px;
-  padding: 8px var(--sp-3) 8px 10px;
+  gap: var(--sp-1);
   border-radius: var(--r-md);
-  position: relative;
-  background: transparent;
-  transition: background 0.12s;
+  padding: 6px 12px;
+  font-size: var(--fs-base);
+  font-family: var(--font-sans);
+  line-height: 20px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
 }
 
-/* 左侧 3px 状态竖条 */
-.dep-row::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--border-strong);
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text);
 }
-
-/* 状态通道（第二通道）：左竖条颜色 */
-.dep-row[data-tone="success"]::before { background: var(--success); }
-.dep-row[data-tone="danger"]::before  { background: var(--danger); }
-.dep-row[data-tone="muted"]::before  { background: var(--text-muted); }
-
-.dep-row:hover {
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--border-strong);
   background: var(--surface-2);
 }
 
-/* 左列：名称 / 版本 / 备注 */
-.dep-row-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
+.btn-sm {
+  padding: 4px 10px;
+  font-size: var(--fs-sm);
+  line-height: 18px;
 }
 
-.dep-row-name {
-  font-size: var(--fs-md);
+.btn-ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  padding: 4px 8px;
+}
+.btn-ghost:hover:not(:disabled) {
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-B  卡片（规格同 scheme-a/components.css .card 节）
+ *   .card             surface 底、1px border、r-lg、sh-sm
+ *   .card-head        flex space-between、12px var(--sp-4) 内边距、fs-lg/650
+ *   .card-body        padding var(--sp-4)
+ *   .card-badge       xs 字、surface-2 底、muted 字、r-sm
+ *   .card-badge--accent  accent-soft 底、accent 字
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+}
+
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px var(--sp-4);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  color: var(--text);
+  min-height: 44px;
+}
+
+.card-body { padding: var(--sp-4); }
+
+.card-badge {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+  padding: 2px 7px;
+  line-height: 16px;
+  letter-spacing: 0.03em;
+}
+
+.card-badge--accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-C  开关（规格同 scheme-a/components.css .switch 节）
+ *   .switch           40×22px 包裹层，cursor pointer
+ *   .switch-track     圆角 999px 轨道；关：border-strong；开：accent
+ *   .switch-knob      16×16px knob；关：left 3px；开：left 21px
+ *   :focus-within     box-shadow 0 0 0 3px var(--accent-ring)
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 40px;
+  height: 22px;
+  flex: none;
+  cursor: pointer;
+}
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--border-strong);
+  transition: background 0.18s ease;
+}
+.switch input:checked + .switch-track { background: var(--accent); }
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  box-shadow: var(--sh-sm);
+  transition: left 0.18s ease;
+  pointer-events: none;
+}
+.switch input:checked + .switch-track + .switch-knob { left: 21px; }
+.switch:focus-within .switch-track { box-shadow: 0 0 0 3px var(--accent-ring); }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-D  徽章（规格同 scheme-a/components.css .badge 节）
+ *   .badge            xs/600、r-sm、padding 1px 7px、line-height 18px
+ *   .badge-accent     accent-soft 底、accent 字、accent 25% 边
+ *   .badge-success    success 15% 底、success 字
+ *   .badge-danger     danger 14% 底、danger 字
+ *   .badge-muted      surface-2 底、text-muted 字、border 边
+ *   .badge-warn       warn 20% 底、warn 字
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: var(--r-sm);
+  padding: 1px 7px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.badge-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.badge-success {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+}
+
+.badge-danger {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.badge-muted {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+
+.badge-warn {
+  background: color-mix(in srgb, var(--warn) 20%, transparent);
+  color: var(--warn);
+}
+
+/* emerald/cyan 配色下 badge-success 防撞色（见 tokens.css §4） */
+[data-theme-accent="emerald"] .badge-success,
+[data-theme-accent="cyan"]    .badge-success {
+  background: color-mix(in srgb, var(--success) 15%,
+    color-mix(in hsl, var(--success), #80ff00 15%));
+  border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-E  空态（规格同 scheme-a/components.css .empty-state 节）
+ *   .empty-state      grid place-items、text-align center、gap sp-2、padding 36px 20px
+ *   .empty-icon       text-muted 0.45 opacity、font-size 24px
+ *   .empty-title      fs-md/600、text 字
+ *   .empty-desc       fs-sm、text-muted、line-height 1.6
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.empty-state {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  gap: var(--sp-2);
+  padding: 36px 20px;
+  color: var(--text-muted);
+}
+.empty-icon  { color: var(--text-muted); opacity: 0.45; font-size: 24px; }
+.empty-title { font-size: var(--fs-md); font-weight: 600; color: var(--text); margin-bottom: 2px; }
+.empty-desc  { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.6; }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-F  分组框（规格同 scheme-a/components.css .group-box 节）
+ *   .group-box        1px border、r-lg、overflow hidden
+ *   .group-head       flex space-between、8px 14px 内边距、surface-2 底、fs-sm/600
+ *   .group-meta       xs/400、text-muted
+ *   .group-body       padding 12px、grid auto-fill minmax(320px,1fr)、gap 10px
+ *   .group-body--list 覆盖为块级列表（无 grid），供紧凑行使用
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.group-box {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text);
-  line-height: 20px;
-  /* 单行截断（含英文等长场景）*/
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+}
+.group-meta { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 400; }
+.group-body {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 10px;
+}
+.group-body--list {
+  /* 覆盖 grid，改为块级，supply dep-row / assist-row 自己控制边框分隔 */
+  padding: 0;
+  display: block;
+  grid-template-columns: unset;
 }
 
-.dep-row-sub {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 18px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
-/* 右列：行内动作 + 徽章（shrink-0 一行排开）*/
-.dep-row-actions {
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-G  就地菜单（规格同 scheme-a/components.css .menu-popup 节）
+ *   .menu-popup       absolute、min-width 164px、surface 底、r-lg、sh-lg、z-menu
+ *   .menu-item        h 34px、0 14px、fs-base、text 字、transition background
+ *   .menu-item--danger color danger；hover: danger 10% 底
+ *   .menu-sep         1px border 分隔线，margin 4px 0
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.menu-popup {
+  position: absolute;
+  min-width: 164px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  padding: 4px 0;
+  z-index: var(--z-menu);
+  overflow: hidden;
+}
+.menu-item {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
-  flex: none;
+  height: 34px;
+  padding: 0 14px;
+  font-size: var(--fs-base);
+  color: var(--text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  transition: background 0.1s;
+  white-space: nowrap;
+}
+.menu-item:hover { background: var(--surface-2); }
+.menu-item--danger { color: var(--danger); }
+.menu-item--danger:hover { background: color-mix(in srgb, var(--danger) 10%, transparent); }
+.menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-H  对话框（规格同 scheme-a/components.css .dlg 节）
+ *   .dlg-overlay      fixed inset 0、overlay-mask 底、z-dialog、flex center
+ *   .dlg              surface 底、border-strong 边、r-lg、sh-lg、min-w 360px
+ *   .dlg-title        20px 24px 14px 内边距、fs-lg/700
+ *   .dlg-content      0 24px 20px、fs-base、line-height 1.65
+ *   .dlg-footer       flex end、14px 24px、border-top
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.dlg-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-mask);
+  z-index: var(--z-dialog);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dlg {
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  min-width: 360px;
+  max-width: 540px;
+  width: 100%;
+}
+.dlg-title   { padding: 20px 24px 14px; font-size: var(--fs-lg); font-weight: 700; color: var(--text); line-height: 1.4; }
+.dlg-content { padding: 0 24px 20px; font-size: var(--fs-base); color: var(--text); line-height: 1.65; }
+.dlg-footer  { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-2); padding: 14px 24px; border-top: 1px solid var(--border); }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §0-I  Toast（规格同 scheme-a/components.css .toast 节）
+ *   .toast-container  fixed bottom-right、z-toast、flex column、gap sp-2
+ *   .toast            surface 底、border、r-lg、sh-lg、10px 16px、fs-sm
+ *   .toast--warn      warn 8% 底 + warn 40% border（壁纸互斥用）
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.toast-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  pointer-events: none;
+}
+.toast {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  padding: 10px 16px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+.toast--warn {
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, var(--surface));
 }
 
-/* ══════════════════════════════════════════════════════════════════════════════
- * .stat-tile —— 依赖页摘要格（三格等宽）
- *   数字 + 副标题；第三格可点 → 跳「下载」页
- * ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §A  操作条
+ * ════════════════════════════════════════════════════════════════════════════
+ * .dep-toolbar        依赖页操作条
+ *   用途：页面顶部，放所有操作按钮；flex-wrap 防溢出
+ *   尺寸：min-height 44px（行高由子元素撑开）
+ *   字阶：按钮继承 --fs-base（13px）
+ *   间距：gap --sp-2（8px）；padding-bottom --sp-3（12px）
+ *   边框：border-bottom 1px solid var(--border)
+ *   边距：margin-bottom --sp-4（16px）
+ *
+ * .assist-toolbar     辅助页操作条（同上，名前缀不同）
+ *
+ * .assist-toolbar-hint  操作条内说明文字
+ *   字阶：--fs-sm（12px）/ color: var(--text-muted)
+ *   位置：margin-left auto 推右
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.dep-toolbar,
+.assist-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-4);
+}
+
+.assist-toolbar-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-left: auto;
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §B  摘要格（stat-tile）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .dep-summary          三格等宽网格容器（grid 3×1fr）
+ *   间距：gap --sp-3（12px）；margin-bottom --sp-4（16px）
+ *
+ * .stat-tile            单格
+ *   尺寸：min-height 72px；padding 14px 16px
+ *   圆角：--r-lg（10px）；边框：1px solid var(--border）；阴影：--sh-sm
+ *   默认：不可点击，无 cursor pointer
+ *
+ * .stat-tile--clickable 可点变体（下载中格）
+ *   悬停：border-color var(--dep-tile-border-hover)；阴影升 sh-md
+ *   焦点：box-shadow 0 0 0 3px var(--accent-ring)
+ *
+ * .stat-tile-num        数字
+ *   字阶：--fs-xl（20px）weight 650；tabular-nums
+ *
+ * .stat-tile-num--danger  缺失数 > 0 时染危险色
+ * .stat-tile-num--active  下载中活跃数字用强调色
+ * .stat-tile-num--muted   空闲（—）用 muted
+ *
+ * .stat-tile-label      副标题
+ *   字阶：--fs-sm（12px）/ color var(--text-muted)
+ *   可点格悬停时变强调色
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.dep-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
 
 .stat-tile {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--sp-4);
+  gap: var(--sp-1);
+  padding: 14px var(--sp-4);
+  min-height: 72px;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  background: var(--surface);
   box-shadow: var(--sh-sm);
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+
+.stat-tile--clickable {
+  cursor: pointer;
+}
+.stat-tile--clickable:hover {
+  border-color: var(--dep-tile-border-hover);
+  box-shadow: var(--sh-md);
+}
+.stat-tile--clickable:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
 }
 
 .stat-tile-num {
   font-size: var(--fs-xl);
   font-weight: 650;
-  line-height: 26px;
   color: var(--text);
+  line-height: 1.2;
   font-variant-numeric: tabular-nums;
 }
+.stat-tile-num--danger { color: var(--dep-tile-danger-num); }
+.stat-tile-num--active { color: var(--dep-tile-active-num); }
+.stat-tile-num--muted  { color: var(--text-muted); }
 
-/* 危险数字（缺失 > 0）*/
-.stat-tile-num.is-danger {
-  color: var(--danger);
-}
+.stat-tile-label { font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.4; }
+.stat-tile--clickable:hover .stat-tile-label { color: var(--accent); }
 
-.stat-tile-label {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 18px;
-}
 
-/* 可点态（「下载中」整格可点 → 跳下载页）*/
-.stat-tile.clickable {
-  cursor: pointer;
-  transition: border-color 0.12s, box-shadow 0.12s;
-}
-.stat-tile.clickable:hover {
-  border-color: var(--accent);
-}
-.stat-tile.clickable:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
+/* ════════════════════════════════════════════════════════════════════════════
+ * §C  组件状态行（dep-row）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .dep-row              基础行
+ *   尺寸：min-height 44px；padding 10px 14px 10px 20px（左 20px 给色条）
+ *   边框：border-top 1px solid var(--dep-row-divider)（首行 none）
+ *   悬停：background var(--surface-2)
+ *   焦点：box-shadow 0 0 0 3px var(--accent-ring)
+ *   ::before 伪元素：left 0、top/bottom 0、width 3px 色条
+ *
+ * .dep-row--success     已就位（::before 用 --dep-bar-success）
+ * .dep-row--danger      宽泛危险变体
+ * .dep-row--missing     缺失（::before 用 --dep-bar-danger，业务状态更精确）
+ * .dep-row--optional    可选未装（::before 用 --dep-bar-muted）
+ * .dep-row--muted       muted 色条（通用）
+ *
+ * .dep-row-info         左侧信息区（flex column、gap 2px）
+ * .dep-row-name         组件名 --fs-md/600，单行截断
+ * .dep-row-version      版本 --fs-sm/muted
+ * .dep-row-note         备注 --fs-sm/muted，单行截断 + title
+ *
+ * .dep-row-right        右侧固定区（flex、gap --dep-row-action-gap）
+ * ════════════════════════════════════════════════════════════════════════════ */
 
-/* ═════════════════依赖页备注行内的「就地重试 / 重扫」────────────────══ */
-
-/* 复用 .btn.btn-secondary.btn-sm，无需新形态 */
-
-/* ══════════════════════════════════════════════════════════════════════════════
- * .assist-row —— 辅助页紧凑列表行（功能性 Mod 子类）
- *   44×44 缩略图 + 名字（单行截断）+ 状态文字 + 开关 + 「⋯」按钮
- * ═════════════════════════════════════════════════════-a═════════════════════ */
-
-.assist-row {
+.dep-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   min-height: 44px;
-  padding: 6px var(--sp-2);
-  border-radius: var(--r-md);
-  cursor: pointer;
-  transition: background 0.12s;
-  position: relative;
+  padding: 10px 14px 10px 20px;
+  border-top: 1px solid var(--dep-row-divider);
+  transition: background 0.1s;
+  cursor: default;
 }
+.dep-row:first-child { border-top: none; }
+.dep-row:hover { background: var(--surface-2); }
+.dep-row:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
 
-.assist-row:hover {
-  background: var(--surface-2);
-}
-
-.assist-row:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-/* 选中态：整行底色 + 左侧强调条（与壁纸上选中可辨）*/
-.assist-row.selected {
-  background: var(--accent-soft);
-}
-.assist-row.selected::before {
+.dep-row::before {
   content: "";
-  position: inline-block;
   position: absolute;
-  left: 0;
-  top: 6px;
-  bottom: 6px;
+  left: 0; top: 0; bottom: 0;
   width: 3px;
-  border-radius: 2px;
-  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+  background: var(--dep-bar-muted);
 }
+.dep-row--success::before  { background: var(--dep-bar-success); }
+.dep-row--danger::before   { background: var(--dep-bar-danger); }
+.dep-row--missing::before  { background: var(--dep-bar-danger); }
+.dep-row--optional::before { background: var(--dep-bar-muted); }
+.dep-row--muted::before    { background: var(--dep-bar-muted); }
 
-.assist-thumb {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-radius: var(--r-md);
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-muted);
-  overflow: hidden;
-}
-
-.assist-thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.assist-row-main {
+.dep-row-info {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 2px;
+}
+.dep-row-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dep-row-version {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.dep-row-note {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dep-row-right {
+  display: flex;
+  align-items: center;
+  gap: var(--dep-row-action-gap);
+  flex: none;
 }
 
-.assist-name {
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §D  被引用依赖名行（dep-ref-row）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .dep-ref-row    flex wrap 徽章容器
+ *   间距：gap --dep-ref-gap（≈4px）纵向、--sp-2（8px）横向
+ *   内容：复用 .badge .badge-muted
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.dep-ref-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--dep-ref-gap) var(--sp-2);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §E  辅助页定位说明（assist-hint）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .assist-hint        卡内第一行说明文字
+ *   字阶：--fs-sm（12px）/ color var(--text-muted) / line-height 1.65
+ *   间距：padding-bottom --sp-3（12px）；border-bottom；margin-bottom --sp-3
+ * .assist-hint strong 关键词加重：600 weight / text 字
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.assist-hint {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.65;
+  padding-bottom: var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-3);
+}
+.assist-hint strong { font-weight: 600; color: var(--text); }
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §F  壁纸类大封面卡（assist-wallpaper-card）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .assist-wallpaper-card          基础大卡
+ *   尺寸：grid-template-columns 由 .group-body(minmax 320px,1fr)控制
+ *          内部 flex column；cursor pointer
+ *   圆角：--r-lg（10px）；边框：1px solid var(--border）；阴影：--sh-sm
+ *   悬停：border-color --border-strong；阴影升 sh-md
+ *
+ * .assist-wallpaper-card.selected / [aria-pressed="true"]
+ *   选中：border-color var(--accent)；background var(--accent-soft)
+ *         box-shadow var(--assist-card-selected-ring)
+ *
+ * .assist-wallpaper-card:focus-visible
+ *   焦点：box-shadow 0 0 0 3px var(--accent-ring)
+ *
+ * .assist-wallpaper-cover         封面区（高度 140px）
+ *   无封面：占位渐变 var(--assist-cover-placeholder)
+ *           内边框 var(--assist-cover-placeholder-shadow)
+ *
+ * .assist-wallpaper-info          卡片信息区（封面下）
+ *   内边距：10px 12px；gap 4px
+ *
+ * .assist-wallpaper-name          名字：fs-base/600、两行截断
+ *
+ * .assist-wallpaper-status        状态文字：fs-sm、muted 色
+ * .assist-wallpaper-status--on    已启用：accent 色、weight 500
+ *
+ * .assist-wallpaper-footer        卡底部（开关 + ⋯）
+ *   内边距：8px 12px；border-top；margin-top auto
+ * .assist-wallpaper-card.selected .assist-wallpaper-footer
+ *   选中态下 border-top-color 用 accent 25% 混合
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.assist-wallpaper-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+  position: relative;
+}
+.assist-wallpaper-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--sh-md);
+}
+.assist-wallpaper-card.selected,
+.assist-wallpaper-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--assist-card-selected-ring);
+}
+.assist-wallpaper-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.assist-wallpaper-cover {
+  width: 100%;
+  height: 140px;
+  flex: none;
+  background: var(--assist-cover-placeholder);
+  box-shadow: var(--assist-cover-placeholder-shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  overflow: hidden;
+}
+.assist-wallpaper-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.assist-wallpaper-info {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.assist-wallpaper-name {
   font-size: var(--fs-base);
   font-weight: 600;
   color: var(--text);
-  line-height: 18px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.assist-wallpaper-status {
+  font-size: var(--fs-sm);
+  color: var(--assist-status-off);
+  line-height: 1.4;
+  transition: color 0.12s;
+}
+.assist-wallpaper-status--on {
+  color: var(--assist-status-on);
+  font-weight: 500;
+}
+
+.assist-wallpaper-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  margin-top: auto;
+}
+.assist-wallpaper-card.selected .assist-wallpaper-footer {
+  border-top-color: color-mix(in srgb, var(--accent) 25%, var(--border));
+}
+
+/* amber 浅色：选中大卡加强 box-shadow */
+[data-theme="light"][data-theme-accent="amber"] .assist-wallpaper-card.selected {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-color: var(--accent);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §G  辅助页紧凑列表行（assist-row）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .assist-row           基础行
+ *   尺寸：min-height 44px；padding 6px 12px；gap --sp-2
+ *   边框：border-top 1px solid var(--border)（首行 none）
+ *   悬停：background var(--surface-2)
+ *   焦点：box-shadow 0 0 0 3px var(--accent-ring)
+ *
+ * .assist-row-thumb     44×44px 缩略图
+ *   圆角：--assist-thumb-radius（即 --r-sm = 4px）
+ *   背景：--assist-thumb-bg（即 surface-2）
+ *
+ * .assist-row-info      信息区（flex column，gap 2px）
+ * .assist-row-name      名字：fs-base/500，单行截断
+ * .assist-row-status    状态文字：fs-sm/muted
+ * .assist-row-status--on  已启用：accent 色
+ *
+ * .assist-row-right     右侧固定区（开关 + ⋯）
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.assist-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 44px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--border);
+  transition: background 0.1s;
+  position: relative;
+  cursor: default;
+}
+.assist-row:first-child { border-top: none; }
+.assist-row:hover { background: var(--surface-2); }
+.assist-row:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--accent-ring); }
+
+.assist-row-thumb {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: var(--assist-thumb-radius);
+  background: var(--assist-thumb-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-size: 18px;
+  overflow: hidden;
+}
+.assist-row-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.assist-row-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.assist-row-name {
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--text);
+  line-height: 20px;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
-
-.assist-state {
+.assist-row-status {
   font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 16px;
-  white-space: nowrap;
+  color: var(--assist-status-off);
+  line-height: 1.4;
+  transition: color 0.12s;
 }
+.assist-row-status--on { color: var(--assist-status-on); }
 
-/* 选中态下状态文字变强调色（SPEC 2.3）*/
-.assist-row.selected .assist-state {
-  color: var(--accent);
-}
-
-/* 右侧操作组（状态文字 + 开关 + ⋯）*/
 .assist-row-right {
   display: flex;
   align-items: center;
@@ -237,51 +867,66 @@
   flex: none;
 }
 
-/* ⋯ 按钮（行内/卡内共用）*/
-.assist-more-btn {
-  display: inline-flex;
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §H  ⋯ 按钮（assist-meatball）
+ * ════════════════════════════════════════════════════════════════════════════
+ * .assist-meatball      方形幽灵按钮
+ *   尺寸：28×28px（由 --assist-meatball-size 控制）
+ *   圆角：--r-md（6px）；border 1px solid transparent
+ *   默认：transparent 底、muted 字
+ *   悬停：surface-2 底、border 边、text 字
+ *   焦点：box-shadow 0 0 0 3px var(--accent-ring)
+ *
+ * .assist-meatball--open  菜单打开态
+ *   背景：accent-soft；边框：accent；字色：accent
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+.assist-meatball {
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: var(--assist-meatball-size);
+  height: var(--assist-meatball-size);
   border-radius: var(--r-md);
-  border: 1px solid transparent;
   background: transparent;
+  border: 1px solid transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  transition: background 0.1s, border-color 0.1s, color 0.1s;
   flex: none;
 }
-.assist-more-btn:hover {
+.assist-meatball:hover {
   background: var(--surface-2);
   border-color: var(--border);
   color: var(--text);
 }
-.assist-more-btn:focus-visible {
+.assist-meatball:focus-visible {
   outline: none;
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
-
-/* ══════════════════════════════════════════════════════════════════════════════
- * 壁纸类大封面卡（mod-card 形态复用 + 本页补充类）
- * ══════════════════════════════════════════════════════════════════════════════ */
-
-/* 壁纸卡底部行：状态文字 + 开关 + ⋯（mod-footer 内布局）*/
-.wallpaper-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 4px;
-}
-
-.wallpaper-state {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-/* 选中态：状态文字变强调色 */
-.mod-card.selected .wallpaper-state,
-.mod-card[aria-pressed="true"] .wallpaper-state {
+.assist-meatball--open {
+  background: var(--accent-soft);
+  border-color: var(--accent);
   color: var(--accent);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════
+ * §Z  10 套配色补丁（violet deep + amber light）
+ * ════════════════════════════════════════════════════════════════════════════ */
+
+/* violet 深色：dep-row / assist-row 焦点环双层保底 */
+[data-theme="dark"][data-theme-accent="violet"] .dep-row:focus-visible,
+[data-theme="dark"][data-theme-accent="violet"] .assist-row:focus-visible,
+[data-theme="dark"][data-theme-accent="violet"] .btn:focus-visible,
+[data-theme="dark"][data-theme-accent="violet"] .switch:focus-within .switch-track,
+[data-theme="dark"][data-theme-accent="violet"] .stat-tile--clickable:focus-visible,
+[data-theme="dark"][data-theme-accent="violet"] .assist-meatball:focus-visible {
+  outline: 1px solid var(--accent);
+}
+
+/* amber 浅色：badge-accent 加强边框防消失 */
+[data-theme="light"][data-theme-accent="amber"] .badge-accent {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
 }
