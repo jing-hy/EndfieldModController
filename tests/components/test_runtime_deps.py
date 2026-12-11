@@ -8,6 +8,8 @@ import zipfile
 from pathlib import Path
 
 from endfieldmodcontroller import dependencies, runtime_deps
+from endfieldmodcontroller.builtin import archives as builtin_archives
+from endfieldmodcontroller.builtin import upstream as builtin_upstream
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -67,7 +69,7 @@ def env_runtime_deps():
 
 def test_ensure_builtin_runtime(env_runtime_deps) -> None:
     def fake_latest(repo, pattern, **kwargs):
-        # 签名与 runtime_deps._latest_release_asset 一致：第 4 项是 Release 资产的 sha256 digest。
+        # 签名与 builtin_upstream.latest_release_asset 一致：第 4 项是 Release 资产的 sha256 digest。
         # 2026-10-01 起多了 include_prerelease 关键字（Poser 上游只发预发布版，必须用它）。
         if repo == runtime_deps.XXMI_REPO:
             return env_runtime_deps.xxmi_zip.as_uri(), "v-test", "xxmi.zip", ""
@@ -102,35 +104,35 @@ def test_ensure_builtin_runtime(env_runtime_deps) -> None:
                 return asset["browser_download_url"]
         raise AssertionError(name)
 
-    original_latest = runtime_deps._latest_release_asset
-    original_extract = runtime_deps._download_extract
-    original_release = runtime_deps._release_info
-    original_asset = runtime_deps._asset_url
+    original_latest = builtin_upstream.latest_release_asset
+    original_extract = builtin_archives.install_archive
+    original_release = builtin_upstream.release_info
+    original_asset = builtin_upstream.asset_url
     # ★ Streamline（2026-10-06 加）：它**不走** `_latest_release_asset`（那会被
     #   `max(asset_sort_key)` 选到 aarch64 那份），而是自己挑资产 ⇒ 单独打桩，
     #   否则测试会去连真实 GitHub。
-    original_streamline = runtime_deps._streamline_asset
-    runtime_deps._streamline_asset = lambda: (
+    original_streamline = builtin_upstream.streamline_asset
+    builtin_upstream.streamline_asset = lambda: (
         (env_runtime_deps.xxmi_zip.parent / "streamline-fake.zip").as_uri(), "v-test", "efmi.zip", "")
     # 造"本地已就位" ⇒ _skip_online_check 直接返回"已是最新"，一次网络都不发
     streamline_dir = pathlib.Path(env_runtime_deps.config.runtime_path) / "streamline"
     streamline_dir.mkdir(parents=True, exist_ok=True)
     (streamline_dir / "nvngx_dlssg.dll").write_bytes(b"fake")
-    runtime_deps._latest_release_asset = fake_latest
-    runtime_deps._download_extract = fake_extract
-    runtime_deps._release_info = fake_release_info
-    runtime_deps._asset_url = fake_asset_url
+    builtin_upstream.latest_release_asset = fake_latest
+    builtin_archives.install_archive = fake_extract
+    builtin_upstream.release_info = fake_release_info
+    builtin_upstream.asset_url = fake_asset_url
     try:
         # ★ `force=True`：这是「用户在依赖页亲手点了下载」的语义（2026-11-28 起）。
         #   一键启动那条路（`force=False`）遇到"本地没有"**只报告、不下载**，
         #   由 test_missing_components_are_reported_not_downloaded 钉住。
         results = runtime_deps.ensure_all(env_runtime_deps.config, force=True)
     finally:
-        runtime_deps._latest_release_asset = original_latest
-        runtime_deps._download_extract = original_extract
-        runtime_deps._release_info = original_release
-        runtime_deps._asset_url = original_asset
-        runtime_deps._streamline_asset = original_streamline
+        builtin_upstream.latest_release_asset = original_latest
+        builtin_archives.install_archive = original_extract
+        builtin_upstream.release_info = original_release
+        builtin_upstream.asset_url = original_asset
+        builtin_upstream.streamline_asset = original_streamline
     # ⚠️ 2026-10-05 起：`ensure_all` 末尾会**追加一条 VC++ 运行库检查** —— 它**不是我们的
     # 组件**（不是解压包，得跑微软官方安装器），所以不进 `steps`，只在结果里报"要不要装"。
     # ★ 2026-10-06：`steps` 里多了 **Streamline**（多帧生成 6x 用的运行库，用户要求
@@ -188,16 +190,16 @@ def test_missing_components_are_reported_not_downloaded(env_runtime_deps) -> Non
         十几分钟不动，日志里是后端自己在下 58 MB 的 XXMI、接着又去查 XXMI-Libs 的上游。
         现在这条路径（`force=False`）只报 `update_available`，下载归「下载」页（`force=True`）。
         """
-    original_latest = runtime_deps._latest_release_asset
-    original_extract = runtime_deps._download_extract
-    original_release = runtime_deps._release_info
+    original_latest = builtin_upstream.latest_release_asset
+    original_extract = builtin_archives.install_archive
+    original_release = builtin_upstream.release_info
 
     def boom(*args, **kwargs):
         raise AssertionError("启动流程不该联网 / 下载")
 
-    runtime_deps._latest_release_asset = boom
-    runtime_deps._download_extract = boom
-    runtime_deps._release_info = boom
+    builtin_upstream.latest_release_asset = boom
+    builtin_archives.install_archive = boom
+    builtin_upstream.release_info = boom
     # ⚠️ **必须一起打桩**（2026-11-28 实测）：`ensure_streamline` 在 force=False 时仍会读
     #   宿主机的 `Player.log` 判断"Streamline manifest 是否坏"，一旦命中就把 force 改成 True
     #   并真的去下 263 MB 的 SDK —— 在开发机上这条测试因此要跑 **59~97 秒**（全是 SSL 下载）。
@@ -209,9 +211,9 @@ def test_missing_components_are_reported_not_downloaded(env_runtime_deps) -> Non
     try:
         results = runtime_deps.ensure_all(env_runtime_deps.config)
     finally:
-        runtime_deps._latest_release_asset = original_latest
-        runtime_deps._download_extract = original_extract
-        runtime_deps._release_info = original_release
+        builtin_upstream.latest_release_asset = original_latest
+        builtin_archives.install_archive = original_extract
+        builtin_upstream.release_info = original_release
         crashwatch.streamline_manifest_broken = original_broken
 
     by_key = {r.key: r for r in results}

@@ -24,6 +24,7 @@ from types import SimpleNamespace
 import pytest
 
 from endfieldmodcontroller import game_clean, poser, reshade_integration, runtime_deps, secondary_motion
+from endfieldmodcontroller.builtin import archives as builtin_archives
 from endfieldmodcontroller.config import AppConfig
 
 POSER_PROXY = b"MZ" + b"\x00" * 128 + b"[PROXY] plugins loaded via Endfield Poser proxy"
@@ -333,7 +334,7 @@ def test_ensure_poser_uses_release_list_and_win64_asset(env, monkeypatch):
     from endfieldmodcontroller import github
 
     monkeypatch.setattr(github, "releases_list", fake_releases_list)
-    monkeypatch.setattr(runtime_deps, "_download_extract", fake_download_extract)
+    monkeypatch.setattr(builtin_archives, "install_archive", fake_download_extract)
 
     # ⚠️ 必须 `force=True`：2026-10-03 起「自动更新依赖关着 + 本地已就位 ⇒ 不联网」
     # 是启动流程的既定行为（用户实测"一键启动 62 秒"就是被这个坑的），

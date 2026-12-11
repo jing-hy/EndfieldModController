@@ -21,6 +21,13 @@ import pytest
 
 from endfieldmodcontroller import api as A
 from endfieldmodcontroller import runtime_deps as R
+from endfieldmodcontroller.builtin import archives as builtin_archives
+from endfieldmodcontroller.builtin import files as builtin_files
+from endfieldmodcontroller.builtin import targets as builtin_targets
+from endfieldmodcontroller.builtin import upstream as builtin_upstream
+from endfieldmodcontroller.usecases.builtin import catalog as builtin_catalog
+from endfieldmodcontroller.usecases.builtin import install as builtin_install
+from endfieldmodcontroller.usecases.builtin import orchestrate as builtin_orchestrate
 
 
 def test_ensure_all_accepts_force() -> None:
@@ -39,16 +46,18 @@ def test_local_copy_short_circuits_the_online_check() -> None:
     → `23:37:59 builtin Poser: installed`）—— 而他的「自动更新依赖」是关着的。
     `ensure_xxmi` 早就有那条守卫，**其余三个（Libs / EFMI / Poser）都漏了**。
     """
-    for fn in (R.ensure_xxmi, R.ensure_xxmi_libs, R.ensure_efmi, R.ensure_poser):
+    # 判据搬进了用例层（卡 #34）：源码断言打在那四个安装器上，门面只是注入端口。
+    for fn in (builtin_install.ensure_xxmi, builtin_install.ensure_xxmi_libs,
+               builtin_install.ensure_efmi, builtin_install.ensure_poser):
         src = inspect.getsource(fn)
-        assert "_skip_online_check(" in src, (
+        assert "skip_online_check(" in src, (
             f"{fn.__name__} 缺「本地已就位就不联网」这条早退 —— "
             "关着自动更新的用户会在启动流程里被静默下载几十 MB")
 
 
 def test_ensure_all_passes_force_down() -> None:
     """★ `ensure_all` 要把 force 透传给每个组件，别只是收下不用。"""
-    src = inspect.getsource(R.ensure_all)
+    src = inspect.getsource(builtin_orchestrate.ensure_all)
     assert "force=force" in src, "ensure_all 没有把 force 透传给各 ensure_*"
 
 
@@ -74,13 +83,14 @@ def test_force_actually_bypasses_switch(monkeypatch, tmp_path: Path) -> None:
     from endfieldmodcontroller.config import AppConfig
 
     cfg = AppConfig.load(tmp_path / "config.json")
-    monkeypatch.setattr(R, "_auto_update_enabled", lambda _cfg: False)
-    monkeypatch.setattr(R, "_find_xxmi_exe", lambda _root: tmp_path / "XXMI Launcher.exe")
+    # 打桩点跟着实现搬家：判断 / 探测 / 取上游都已落到用例层与接口层。
+    monkeypatch.setattr(builtin_catalog, "auto_update_enabled", lambda _cfg: False)
+    monkeypatch.setattr(builtin_targets, "find_xxmi_exe", lambda _root: tmp_path / "XXMI Launcher.exe")
     (tmp_path / "XXMI Launcher.exe").write_bytes(b"MZ")
-    monkeypatch.setattr(R, "_read_marker", lambda _root: {"version": "v1.0.0"})
+    monkeypatch.setattr(builtin_files, "read_marker", lambda _root: {"version": "v1.0.0"})
 
     queried: list[str] = []
-    monkeypatch.setattr(R, "_latest_release_asset",
+    monkeypatch.setattr(builtin_upstream, "latest_release_asset",
                         lambda *a, **k: (queried.append("query"), ("http://x/y.zip", "v9.9.9", "y.zip", ""))[1])
 
     r1 = R.ensure_xxmi(cfg, force=False)
@@ -90,6 +100,6 @@ def test_force_actually_bypasses_switch(monkeypatch, tmp_path: Path) -> None:
     def _boom(*a, **k):
         raise RuntimeError("REACHED_DOWNLOAD")
 
-    monkeypatch.setattr(R, "_download_extract", _boom)
+    monkeypatch.setattr(builtin_archives, "install_archive", _boom)
     with pytest.raises(RuntimeError, match="REACHED_DOWNLOAD"):
         R.ensure_xxmi(cfg, force=True)

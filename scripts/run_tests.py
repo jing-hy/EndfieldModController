@@ -106,6 +106,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/rabbitfx.py",
         "endfieldmodcontroller/assets/", "endfieldmodcontroller/usecases/assets/",
         "endfieldmodcontroller/adapters/assets_ports.py",
+        # 内置组件（卡 #34）：清单/安装/校验拆成 builtin/ + usecases/builtin/ + 适配器
+        "endfieldmodcontroller/builtin/", "endfieldmodcontroller/usecases/builtin/",
+        "endfieldmodcontroller/adapters/builtin_ports.py",
     ),
     "downloads": (
         "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",

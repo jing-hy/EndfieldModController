@@ -16,6 +16,7 @@ from pathlib import Path
 import pytest
 
 from endfieldmodcontroller import offline_deps, runtime_deps
+from endfieldmodcontroller.builtin import upstream as builtin_upstream
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -115,7 +116,7 @@ def test_runtime_deps_prefers_offline_asset(env, monkeypatch):
     def _must_not_be_called(*args, **kwargs):
         raise AssertionError("离线包里已有该组件，不该再查上游 Release")
 
-    monkeypatch.setattr(runtime_deps, "_latest_release_asset", _must_not_be_called)
+    monkeypatch.setattr(builtin_upstream, "latest_release_asset", _must_not_be_called)
     source, version, asset_name, digest = runtime_deps._resolve_builtin_asset(
         env.config, "XXMI", runtime_deps.XXMI_REPO, runtime_deps.XXMI_ASSET_PATTERN)
     assert Path(source).is_file()
@@ -151,7 +152,7 @@ def test_poser_prefers_offline_and_never_queries_upstream(env, monkeypatch):
     def _must_not_be_called(*args, **kwargs):
         raise AssertionError("离线包里已有 Poser，不该再查上游（预发布列表接口）")
 
-    monkeypatch.setattr(runtime_deps, "_latest_release_asset", _must_not_be_called)
+    monkeypatch.setattr(builtin_upstream, "latest_release_asset", _must_not_be_called)
     source, version, asset_name, _digest = runtime_deps._resolve_builtin_asset(
         env.config, "Poser", runtime_deps.POSER_REPO, runtime_deps.POSER_ASSET_PATTERN,
         include_prerelease=True)
@@ -176,7 +177,7 @@ def test_streamline_installs_from_flat_offline_dlls(env, monkeypatch):
     def _must_not_download(*args, **kwargs):
         raise AssertionError("离线包里已有 Streamline，不该再下载 263 MB SDK")
 
-    monkeypatch.setattr(runtime_deps, "_streamline_asset", _must_not_download)
+    monkeypatch.setattr(builtin_upstream, "streamline_asset", _must_not_download)
     monkeypatch.setattr(runtime_deps, "crashwatch", None, raising=False)
     result = runtime_deps.ensure_streamline(env.config, force=True)
 

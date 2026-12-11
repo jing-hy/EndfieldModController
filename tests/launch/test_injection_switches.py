@@ -24,7 +24,9 @@ from pathlib import Path
 import pytest
 
 from endfieldmodcontroller import api as A
-from endfieldmodcontroller import initialize, poser, secondary_motion
+from endfieldmodcontroller import initialize, poser, runtime_deps, secondary_motion
+from endfieldmodcontroller.builtin import archives as builtin_archives
+from endfieldmodcontroller.builtin import upstream as builtin_upstream
 from endfieldmodcontroller.config import AppConfig
 
 
@@ -250,7 +252,7 @@ def test_ensure_poser_forced_bypasses_the_switch(tmp_path, monkeypatch):
     cfg.poser_injection = False
     monkeypatch.setattr(AppConfig, "poser_path", property(lambda self: tmp_path))
     calls: list[str] = []
-    monkeypatch.setattr(runtime_deps, "_latest_release_asset",
+    monkeypatch.setattr(builtin_upstream, "latest_release_asset",
                         lambda *a, **k: (calls.append("release"),
                                          ("http://example.invalid/x.zip", "9.9.9", "x.zip", ""))[1])
 
@@ -258,7 +260,7 @@ def test_ensure_poser_forced_bypasses_the_switch(tmp_path, monkeypatch):
         calls.append("download")
         raise RuntimeError("到此为止（测试不想真下载）")
 
-    monkeypatch.setattr(runtime_deps, "_download_extract", _fake_download)
+    monkeypatch.setattr(builtin_archives, "install_archive", _fake_download)
 
     with pytest.raises(RuntimeError):
         runtime_deps.ensure_poser(cfg, force=True)

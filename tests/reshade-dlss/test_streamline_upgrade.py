@@ -20,6 +20,8 @@ import pytest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2]))
 
 from endfieldmodcontroller import game_clean, reshade_integration, runtime_deps  # noqa: E402
+from endfieldmodcontroller.builtin import upstream as builtin_upstream  # noqa: E402
+from endfieldmodcontroller.usecases.builtin import orchestrate as builtin_orchestrate  # noqa: E402
 from endfieldmodcontroller.config import AppConfig  # noqa: E402
 
 
@@ -139,7 +141,7 @@ def test_streamline_is_in_the_dependency_steps():
     """★ 用户要求「把下载接进依赖列表」⇒ 它必须在 `ensure_all` 的 steps 里。"""
     import inspect
 
-    src = inspect.getsource(runtime_deps.ensure_all)
+    src = inspect.getsource(builtin_orchestrate.ensure_all)
     assert "ensure_streamline" in src, "Streamline 没接进依赖列表的 steps"
 
 
@@ -168,7 +170,7 @@ def test_one_click_launch_never_downloads_the_sdk(tmp_path, monkeypatch):
     from endfieldmodcontroller import crashwatch
 
     monkeypatch.setattr(crashwatch, "streamline_manifest_broken", lambda _cfg: "")
-    monkeypatch.setattr(runtime_deps, "_streamline_asset", _must_not_be_called)
+    monkeypatch.setattr(builtin_upstream, "streamline_asset", _must_not_be_called)
 
     result = runtime_deps.ensure_streamline(config)          # force 默认为 False
     assert result.status == "update_available", result
