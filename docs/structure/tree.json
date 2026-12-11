@@ -9,11 +9,11 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-11T14:59:39.066Z",
+    "compiled_at": "2026-12-11T15:03:18.089Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 470,
-      "leaf_count": 419,
+      "module_count": 478,
+      "leaf_count": 425,
       "api_count": 730,
       "dep_count": 963,
       "cross_tree_dep_count": 0,
@@ -47,7 +47,7 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 469,
+        "descendant_count": 477,
         "own_api_count": 0,
         "inherited_api_count": 730,
         "dep_out": 0,
@@ -31266,9 +31266,9 @@
           "end_line": 882
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.410Z",
-      "fingerprint": "22d9976705ea0057851e923d1c40cac8c81e99bb7ed715dc1db50d194a61bdf2",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.948Z",
+      "fingerprint": "ca526df7fa9bf6ddb2b91fcbdbfb07230f4848392e860a1d62a17a967f2f68cb",
       "deps": [
         {
           "kind": "call",
@@ -31389,7 +31389,7 @@
         }
       ],
       "aggregate": {
-        "descendant_count": 51,
+        "descendant_count": 59,
         "own_api_count": 0,
         "inherited_api_count": 44,
         "dep_out": 13,
@@ -32160,9 +32160,9 @@
           "end_line": 270
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.407Z",
-      "fingerprint": "22d9976705ea0057851e923d1c40cac8c81e99bb7ed715dc1db50d194a61bdf2",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.948Z",
+      "fingerprint": "ca526df7fa9bf6ddb2b91fcbdbfb07230f4848392e860a1d62a17a967f2f68cb",
       "apis": [
         {
           "protocol": "rpc",
@@ -32729,9 +32729,9 @@
           "path": "frontend/src/domain/modlib.ts"
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:59:24.509Z",
-      "fingerprint": "48fb83633314bb9f3fe63f1d652d6a89449ab7917462d086ce929ee5309618f4",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.949Z",
+      "fingerprint": "3456508b63a1be26dc0631f3fd58ef15e20a79d15016d85121a704a53f4e514a",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -33250,6 +33250,108 @@
         "dep_in": 0
       }
     },
+    "modecontroller.web.modlib-components": {
+      "uid": "b3000006",
+      "id": "modecontroller.web.modlib-components",
+      "parent": "modecontroller.web",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "Mod 库视图组件",
+        "en": "Mod Library Components"
+      },
+      "description": {
+        "zh": "Mod 库页的装配单元：Mod 卡与就地菜单。\n",
+        "en": "Mod library view components.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/modlib/ModCard.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.253Z",
+      "fingerprint": "3a618b28f3721227a5d7a31d70ee03e60d79686f19a7685b83a7d46575dba824",
+      "aggregate": {
+        "descendant_count": 2,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.modlib-components.item-menu": {
+      "uid": "b3000008",
+      "id": "modecontroller.web.modlib-components.item-menu",
+      "parent": "modecontroller.web.modlib-components",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "就地菜单",
+        "en": "Item Menu"
+      },
+      "description": {
+        "zh": "⋯ 菜单：只发动作名，定位由页面算。\n",
+        "en": "Context menu emitting action names.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/modlib/ItemMenu.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.253Z",
+      "fingerprint": "9d9e04e47bf47a76f2e31eebcdb3261a3c39bf9b3c0b2c2c28684ade5e06801b",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.modlib-components.mod-card": {
+      "uid": "b3000007",
+      "id": "modecontroller.web.modlib-components.mod-card",
+      "parent": "modecontroller.web.modlib-components",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "Mod 卡",
+        "en": "Mod Card"
+      },
+      "description": {
+        "zh": "一张 Mod：封面 / 名字 / 状态与分类徽章 / 条件徽章 / 重复标记 / 开关 / ⋯。\n",
+        "en": "One mod card.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/modlib/ModCard.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.253Z",
+      "fingerprint": "3a618b28f3721227a5d7a31d70ee03e60d79686f19a7685b83a7d46575dba824",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
     "modecontroller.web.mods-menu": {
       "uid": "b1d13006",
       "id": "modecontroller.web.mods-menu",
@@ -33274,9 +33376,9 @@
           "end_line": 857
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.411Z",
-      "fingerprint": "0c6aa2c433067c34da33515b957f80e896425ac97c3d40dd185e03f747b8dcd0",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.949Z",
+      "fingerprint": "9523aae02b6ec6fdbebcb2bf8756cb9aef1a3b68dc23a27b4fb93e9e20bced4e",
       "apis": [
         {
           "protocol": "rpc",
@@ -33376,9 +33478,9 @@
           "end_line": 857
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.411Z",
-      "fingerprint": "0c6aa2c433067c34da33515b957f80e896425ac97c3d40dd185e03f747b8dcd0",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.949Z",
+      "fingerprint": "9523aae02b6ec6fdbebcb2bf8756cb9aef1a3b68dc23a27b4fb93e9e20bced4e",
       "apis": [
         {
           "protocol": "rpc",
@@ -33505,6 +33607,176 @@
         "dep_in": 0
       }
     },
+    "modecontroller.web.shell": {
+      "uid": "b3000001",
+      "id": "modecontroller.web.shell",
+      "parent": "modecontroller.web",
+      "tree": "modecontroller",
+      "depth": 3,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "外壳布局组件",
+        "en": "Shell Layout"
+      },
+      "description": {
+        "zh": "侧栏 / 顶栏 / 启动遮罩 / 拖放层：只吃属性、只发事件，切页与轮询仍在外壳。\n",
+        "en": "Shell layout components; props in, events out.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/shell/SideBar.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.251Z",
+      "fingerprint": "18fa4b0b788bbf4513144dae2165403e8cb20adc5ad08c0b07fff2719dbcf9d5",
+      "aggregate": {
+        "descendant_count": 4,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.shell.boot-overlay": {
+      "uid": "b3000004",
+      "id": "modecontroller.web.shell.boot-overlay",
+      "parent": "modecontroller.web.shell",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "首屏加载遮罩",
+        "en": "Boot Overlay"
+      },
+      "description": {
+        "zh": "状态没到之前盖住界面；超过 12 秒给「先进界面」出口。\n",
+        "en": "Startup overlay with escape hatch.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/shell/BootOverlay.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.252Z",
+      "fingerprint": "5232ece8a23162d2c129dc30367e0766a835fa19d5db4f8a2fbc21f115543341",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.shell.drop-overlay": {
+      "uid": "b3000005",
+      "id": "modecontroller.web.shell.drop-overlay",
+      "parent": "modecontroller.web.shell",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "拖放提示层",
+        "en": "Drop Overlay"
+      },
+      "description": {
+        "zh": "松手即消失的导入提示。\n",
+        "en": "Drag and drop hint.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/shell/DropOverlay.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.252Z",
+      "fingerprint": "228f47bea6541492d4d6e76d6700fc17c4abeb4dff2e6c2dea6df38bcb8cf1a6",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.shell.side-bar": {
+      "uid": "b3000002",
+      "id": "modecontroller.web.shell.side-bar",
+      "parent": "modecontroller.web.shell",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "侧栏",
+        "en": "Side Bar"
+      },
+      "description": {
+        "zh": "页签导航 + 下载徽标 + 自更新 + 设置入口；根节点带 data-mc-current-tab。\n",
+        "en": "Sidebar navigation and entries.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/shell/SideBar.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.252Z",
+      "fingerprint": "18fa4b0b788bbf4513144dae2165403e8cb20adc5ad08c0b07fff2719dbcf9d5",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.shell.top-bar": {
+      "uid": "b3000003",
+      "id": "modecontroller.web.shell.top-bar",
+      "parent": "modecontroller.web.shell",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "ui"
+      ],
+      "name": {
+        "zh": "顶栏",
+        "en": "Top Bar"
+      },
+      "description": {
+        "zh": "只显示当前页标题。\n",
+        "en": "Current page title only.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/components/shell/TopBar.vue"
+        }
+      ],
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:02:55.252Z",
+      "fingerprint": "3293bde45792ccb8b99032a82722ad687561b22c3363d00ce49cc5adbc8e04a6",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
     "modecontroller.web.state": {
       "uid": "b1d13001",
       "id": "modecontroller.web.state",
@@ -33529,8 +33801,8 @@
           "end_line": 238
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.413Z",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.950Z",
       "fingerprint": "c8627de07f8ac5a55642b45a6906e2b7752c5a8604adfa959c0420017de5b532",
       "apis": [
         {
@@ -33737,9 +34009,9 @@
           "path": "frontend/src/styles/components.css"
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:59:24.509Z",
-      "fingerprint": "3ce107a0ef5bede9e69c8fbded555e77194c12c58f1e29c6e2bb3d06ac59425f",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.949Z",
+      "fingerprint": "0cdac2f041c2b14346bcb164687380ba4dc234420efdd356015f88419afa0ede",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -33806,8 +34078,8 @@
           "end_line": 199
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.414Z",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.950Z",
       "fingerprint": "d6c71a11f8f7e7c79c834d50a2707d09edbcc772873fa97485ffae1ab9299723",
       "apis": [
         {
@@ -33866,9 +34138,9 @@
           "end_line": 700
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.414Z",
-      "fingerprint": "74494f42e8a41d8993517913b4edde38779ca278571a982cd951b3bf5f8c2ba5",
+      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
+      "updated_at": "2026-12-11T15:03:07.950Z",
+      "fingerprint": "efac4158f991443f8110b65804a595b9ffecebf993a368d4aad01e715a5c4745",
       "apis": [
         {
           "protocol": "rpc",

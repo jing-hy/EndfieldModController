@@ -79,8 +79,8 @@
 | 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**工程化配置落地卡**：tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts` + mock adapter（设计系统见 #58） | `todo` |
 | 商城页 / `StorePage.vue` | 1034 | 分类栏 / 卡片网格 / 工具条分开；TS，照 #58 基准；完成后看图审 | `todo` |
 | 启动页 / `LaunchPage.vue` | 912 | 启动按钮 / 开关区 / 日志区分开；TS，照 #58 基准；完成后看图审 | `todo` |
-| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审。**进度（12-11）**：模板已按设计稿重排（.app-shell/.sidebar/.main-area/.topbar/.content-scroll），启动遮罩与拖放层独立成类；逻辑仍在外壳 script，待拆组件 + 视图模型 | `doing` |
-| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #58 的视觉规则说明；完成后看图审。**进度（12-11）**：模板按设计稿重排（.toolbar/.group-box/.mod-card/.char-cell/.back-bar/.menu-popup）；分组/过滤/勾选互斥已进领域层；去掉「生成控制器」与角色视图冗余开关；待拆子组件 + 视图模型 | `doing` |
+| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审。**进度（12-11）**：模板按设计稿重排；已拆成 SideBar / TopBar / BootOverlay / DropOverlay 四个只吃属性、只发事件的子组件；逻辑仍在外壳 script（轮询/公告/崩溃/引导），待抽视图模型 | `doing` |
+| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #58 的视觉规则说明；完成后看图审。**进度（12-11）**：模板按设计稿重排；已拆出 ModCard / ItemMenu 子组件，分类映射与分组/过滤/互斥进领域层；去掉「生成控制器」与角色视图冗余开关；待抽视图模型（封面队列/角色墙轮询/菜单编排） | `doing` |
 | 其余页面（DepsPage / DownloadsPage …） | — | 暂不拆 | `不拆` |
 
 ## 三、文档
