@@ -18,7 +18,6 @@ import Badge from "../components/ui/Badge.vue";
 import { Library } from "lucide-vue-next";
 import Btn from "../components/ui/Btn.vue";
 import Switch from "../components/ui/Switch.vue";
-import ConflictDialog from "../components/ConflictDialog.vue";
 // ⚠️⚠️ **2026-10-03 真因**：模板里一直写着 `<CharacterAssignDialog ref="assignRef" />`，
 // 但这个组件**从来没被 import 过** —— 于是 Vue 把那个标签当成"未知自定义元素"，
 // `assignRef.value` 拿到的是一个 **DOM 元素**（`<characterassigndialog>`）而不是组件实例，
@@ -47,7 +46,6 @@ const chars = ref([]);
 const assignRef = ref(null);   // 「更换归属」弹窗（带下拉，见 CharacterAssignDialog）           // 已知角色（用于"更换归属"）
 const keyword = ref("");          // 搜索（评审：Mod 一多，没搜索只能靠翻）
 // 冲突处理：生成控制器之后检查一次，有冲突就弹「每组一个下拉框」的窗
-const conflicts = ref(null);
 let timer = null, dlTimer = null;
 
 // ── 香蕉网**网站分类**（皮肤 / UI / 其它）────────────────────────────────────
@@ -418,53 +416,9 @@ async function menuAct(act, mod = null) {
 
 async function scan() { busy.value = true; try { await call("scan"); await refreshState();
     loadSettings(); } catch (e) {} finally { busy.value = false; } }
-async function prepare() {
-  busy.value = true;
-  try {
-    // ⚠️⚠️ **B11：被后端拒绝时不能静默**（2026-10-03 补回归）。
-    // staging 与 Mod 库重叠时后端**拒绝执行**并返回
-    // `{ok: false, blocked: "library_overlap", message: ...}`（保护用户的 Mod 库 ——
-    // 用户 2026-10-01 定下的硬规则）。0.9.5 拿到这个结构会弹「保护 Mod 库」说明框；
-    // 换代后这里**忽略返回值**、只在没冲突时给 toast ⇒ 点了没反应也不知道为什么。
-    const prep = await call("prepare");
-    if (prep && prep.ok === false) {
-      if (prep.blocked === "library_overlap") {
-        await showModalDialog({
-          title: t("为了保护你的 Mod 库，已停止生成"),
-          message: [
-            prep.message || t("暂存目录和 Mod 库重叠了。"),
-            "",
-            t("这个检查是故意的：暂存目录若落在 Mod 库里面，每次生成控制器都会清空暂存目录，")
-              + t("等于把你库里的 Mod 删掉。"),
-            "",
-            t("去「设置 → 工作区与 Mod 库」看一眼这两个路径，把它们分开就好。"),
-          ].join("\n"),
-          okText: t("知道了"), showCancel: false,
-        });
-      } else {
-        await showAlert(t("生成控制器失败"), prep.message || t("未知原因"));
-      }
-      return;
-    }
-    // prepare 会刷新 runtime\_state\mod_conflicts.json，紧接着读一次结论
-    const info = await call("conflict_groups");
-    const groups = (info && info.groups) || [];
-    if (groups.length) conflicts.value = groups;
-    else showToast(t("生成完毕，没有发现资源冲突。"), "success");
-  } catch (e) { /* call 已弹窗 */ } finally { busy.value = false; }
-}
-
-async function resolveConflicts(keep) {
-  conflicts.value = null;
-  try {
-    const r = await call("resolve_mod_conflicts", keep);
-    if (r && r.ok === false) await showAlert(t("处理失败"), r.message || t("未知原因"));
-    else showToast((r && r.message) || t("已处理冲突"), "success");
-    await refreshState();
-    loadSettings();
-  } catch (e) { /* call 已弹窗 */ }
-}
-
+// 2026-12-11 用户：不要在前端出现生成控制器（属于启动流程）。
+// 生成走 bootstrap.launch 的 stage_and_prepare；切开关 600ms 后自动 apply_selection。
+// 冲突由启动前提示与自检报告，前端不再算。
 
 // ⚠️ 2026-10-04 删掉 `speedText()`：它读的是一个**本文件从未定义**的 `dl.value`，
 // 完全是历史上那次 `modDownloadFinished is not defined` 的同型残留 —— 现在模板没引用它
@@ -539,27 +493,27 @@ watch(() => store.demoCovers, (val) => {
     <Card :title="t('皮肤 Mod')">
       <template #badge><Badge tone="muted">{{ t("总开关") }}</Badge></template>
       <div class="space-y-0.5">
-        <div class="switch-row" @click="saveSetting('efmi_injection', !settings.efmi_injection)">
-          <span class="min-w-0">
-            <span class="text-sm font-medium">{{ t("开启皮肤 Mod") }}</span>
-            <span class="block text-xs mt-0.5" style="color: var(--text-muted)">
+        <div class="switch-row has-sub" @click="saveSetting('efmi_injection', !settings.efmi_injection)">
+          <span class="switch-row-left">
+            <span class="switch-row-label">{{ t("开启皮肤 Mod") }}</span>
+            <span class="switch-row-sub">
               {{ t("关掉后一个皮肤都不加载（Mods 目录会被清空，随时可开回来）。") }}
               {{ t("⚠️ 这不是停掉 EFMI 注入 —— 实测那样终末地会直接拉不起来。") }}
             </span>
           </span>
-          <span class="flex items-center gap-2 shrink-0">
+          <span class="switch-row-right">
             <span class="switch-state">{{ settings.efmi_injection ? t("已开启") : t("已关闭") }}</span>
             <Switch :model-value="!!settings.efmi_injection" @update:model-value="(v) => saveSetting('efmi_injection', v)" />
           </span>
         </div>
-        <div class="switch-row" @click="saveSetting('allow_same_character_mods', !settings.allow_same_character_mods)">
-          <span class="min-w-0">
-            <span class="text-sm font-medium">{{ t("强行关闭角色 Mod 互斥") }}</span>
-            <span class="block text-xs mt-0.5" style="color: var(--text-muted)">
+        <div class="switch-row has-sub" @click="saveSetting('allow_same_character_mods', !settings.allow_same_character_mods)">
+          <span class="switch-row-left">
+            <span class="switch-row-label">{{ t("强行关闭角色 Mod 互斥") }}</span>
+            <span class="switch-row-sub">
               {{ t("开启后勾选一个 Mod 不会再把同角色的其它 Mod 自动取消。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 同角色两个 Mod 同时生效常常会让游戏崩，只在确认它们改的不是同一批资源时再打开。") }}
             </span>
           </span>
-          <span class="flex items-center gap-2 shrink-0">
+          <span class="switch-row-right">
             <span class="switch-state">{{ settings.allow_same_character_mods ? t("已开启") : t("已关闭") }}</span>
             <Switch :model-value="!!settings.allow_same_character_mods" @update:model-value="(v) => saveSetting('allow_same_character_mods', v)" />
           </span>
@@ -571,39 +525,16 @@ watch(() => store.demoCovers, (val) => {
          刚才是塞在「皮肤 Mod」卡里的，而那张卡管的是 EFMI / 互斥那些注入开关，
          Mod 库的显示方式跟它们不是一回事，混在一起反而找不到。 -->
     <Card :title="t('Mod 库视图')">
-      <div class="switch-row" @click="setCharacterView(!characterView)">
-        <span class="min-w-0">
-          <span class="text-sm font-medium">{{ t("角色视图") }}</span>
-          <span class="block text-xs mt-0.5" style="color: var(--text-muted)">
+      <div class="switch-row has-sub" @click="setCharacterView(!characterView)">
+        <span class="switch-row-left">
+          <span class="switch-row-label">{{ t("角色视图") }}</span>
+          <span class="switch-row-sub">
             {{ t("开启后：Mod 库先按") }}<b>{{ t("角色") }}</b>{{ t("排（头像 + 各自的 Mod 数），") }}<b>{{ t("点进去才是该角色的 Mod") }}</b>{{ t("。左边小图是列表的样子，右边是角色视图的样子。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 关着就是现在这样。") }}
           </span>
         </span>
-        <span class="flex items-center gap-2 shrink-0">
+        <span class="switch-row-right">
           <span class="switch-state">{{ characterView ? t("已开启") : t("已关闭") }}</span>
-          <!-- 图示滑块（用户 2026-10-07：「做成滑块里是样式展示 —— 划到左边是一个框然后一个
-               横杠，到右边是几个框」）：左=列表（一个框 + 一根横杠）、右=角色视图（四个小框），
-               当前那侧用主题色高亮。 -->
-          <span class="flex items-center gap-1.5 px-1.5 py-1 rounded-full"
-                :style="{ background: 'var(--surface-2)', border: '1px solid var(--border)' }">
-            <span class="flex items-center justify-center"
-                  :style="{ width: '24px', height: '18px', gap: '2px', borderRadius: '4px',
-                            border: characterView ? '1px solid var(--border)' : '1px solid var(--accent)',
-                            background: characterView ? 'transparent' : 'var(--accent-soft)' }">
-              <span :style="{ width: '9px', height: '8px', borderRadius: '2px',
-                              background: characterView ? 'var(--text-muted)' : 'var(--accent)' }"></span>
-              <span :style="{ width: '6px', height: '2px', borderRadius: '1px',
-                              background: characterView ? 'var(--text-muted)' : 'var(--accent)' }"></span>
-            </span>
-            <span class="grid"
-                  :style="{ gridTemplateColumns: 'repeat(2, 1fr)', gap: '2px',
-                            width: '24px', height: '18px', padding: '2px', borderRadius: '4px',
-                            border: characterView ? '1px solid var(--accent)' : '1px solid var(--border)',
-                            background: characterView ? 'var(--accent-soft)' : 'transparent' }">
-              <span v-for="n in 4" :key="n"
-                    :style="{ borderRadius: '1px',
-                              background: characterView ? 'var(--accent)' : 'var(--text-muted)' }"></span>
-            </span>
-          </span>
+          <!-- 2026-12-11 用户：角色视图有两个开关冗余 —— 只留一个能用的开关。 -->
         </span>
       </div>
     </Card>
@@ -618,76 +549,55 @@ watch(() => store.demoCovers, (val) => {
         <span class="text-xs" style="color: var(--text-muted)">{{ listBadge }}</span>
       </template>
 
-      <!-- 工具栏：生成控制器那些放这儿（角色列表那一层） -->
-      <div class="flex flex-wrap items-center gap-2">
-        <Btn variant="primary" @click="prepare" :disabled="busy">{{ t("生成控制器") }}</Btn>
+      <!-- 工具栏：控制器由启动流程生成（切开关也会自动同步），这里只留「重新扫描」 -->
+      <div class="toolbar">
         <Btn @click="scan" :disabled="busy">{{ t("重新扫描") }}</Btn>
-        <!-- ⚠️ **C3：库状态行**（2026-10-03 补回归）。0.9.5 有一行
-             「已发现 N 个 Mod，按角色分组显示」（`app.js:643`），换代后丢了 ——
-             用户不知道自己库里到底有多少个、也没法判断扫描有没有生效。 -->
-        <span class="text-xs self-center" style="color: var(--text-muted)">
-          <!-- 状态没到之前**不要**显示"已发现 0 个"——那会被读成"库是空的" -->
+        <span class="toolbar-status">
           <template v-if="store.ready">{{ t("已发现") }} {{ store.state.mods ? store.state.mods.length : 0 }} {{ t("个 Mod，按角色分组显示") }}</template>
           <template v-else>{{ t("正在读取 Mod 库…") }}</template>
         </span>
-        <span class="ml-auto flex items-center gap-2">
-          <input v-model="keyword" class="field" style="width: 220px" :placeholder="t('搜索 Mod / 角色…')" />
+        <span class="toolbar-search">
+          <input v-model="keyword" class="field" :placeholder="t('搜索 Mod / 角色…')" />
         </span>
       </div>
 
-      <!-- ① 角色墙（角色视图 + 还没点进去）-->
+      <!-- ① 角色墙（角色视图 + 还没点进去） -->
       <div v-if="characterView && !character" class="mt-3">
-      <!-- 角色表随 exe，**头像不随包**（2026-11-28）：进角色墙只用本地缓存的图，
-           缺的由下面这条提示 + 「去下载」按钮走下载中心的显式任务 —— 不在进页面时
-           偷偷联网（用户：「不应该每次启动都连接」）。 -->
-      <div v-if="avatarMissing > 0 && gallery.characters.length"
-           class="flex flex-wrap items-center gap-2 mb-2 text-sm" style="color: var(--warn)">
-        <span>{{ t("角色立绘还没下载") }}（{{ avatarMissing }} {{ t("张") }}）</span>
-        <Btn size="sm" @click="downloadAvatars">{{ t("去下载") }}</Btn>
+        <div v-if="avatarMissing > 0 && gallery.characters.length" class="badge badge-warn" style="margin-bottom: var(--sp-2)">
+          {{ t("角色立绘还没下载") }}（{{ avatarMissing }} {{ t("张") }}）
+          <Btn size="sm" @click="downloadAvatars">{{ t("去下载") }}</Btn>
+        </div>
+        <div v-if="!gallery.characters.length" class="switch-row-sub">
+          {{ t("正在读取角色表…") }}
+        </div>
+        <div v-else style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--sp-2);">
+          <button v-for="c in gallery.characters" :key="c.name" class="char-cell"
+                  :title="`${c.name}${c.codename ? ' · ' + c.codename : ''} · ${c.count} ${t('个 Mod')}`"
+                  @click="openCharacter(c.name)">
+            <img v-if="avatarSrc(c)" :src="avatarSrc(c)" class="char-avatar" alt="" style="object-fit: cover" />
+            <span v-else class="char-avatar" style="color: var(--accent); font-size: var(--fs-lg)">
+              {{ (c.name || "?").slice(0, 1) }}
+            </span>
+            <span class="char-name">{{ t(c.name) }}</span>
+            <span class="char-count">{{ c.count }} {{ t("个 Mod") }}</span>
+          </button>
+          <!-- 「其他」单列：认不出归属的都挂这儿，不硬塞给任何角色（硬塞会让互斥误判） -->
+          <button v-if="gallery.other && gallery.other.count" class="char-cell"
+                  :title="`${t('没认出角色归属的')} ${gallery.other.count} ${t('个 Mod —— 点进去看')}`"
+                  @click="openCharacter(OTHER_NAME)">
+            <span class="char-avatar" style="color: var(--text-muted); font-size: var(--fs-lg)">?</span>
+            <span class="char-name">{{ t("其他") }}</span>
+            <span class="char-count">{{ gallery.other.count }} {{ t("个 Mod") }}</span>
+          </button>
+        </div>
       </div>
-      <div v-if="!gallery.characters.length" class="text-sm" style="color: var(--text-muted)">
-        {{ t("正在读取角色表…") }}
-      </div>
-      <div v-else class="grid gap-3"
-           style="grid-template-columns: repeat(auto-fill, minmax(110px, 1fr))">
-        <button v-for="c in gallery.characters" :key="c.name"
-                class="rounded-lg border p-2 flex flex-col items-center gap-1.5"
-                style="border-color: var(--border)"
-                :title="`${c.name}${c.codename ? ' · ' + c.codename : ''} · ${c.count} ${t('个 Mod')}`"
-                @click="openCharacter(c.name)">
-          <img v-if="avatarSrc(c)" :src="avatarSrc(c)"
-               class="rounded-full object-cover" style="width: 56px; height: 56px" alt="" />
-          <span v-else class="rounded-full flex items-center justify-center text-lg"
-                style="width: 56px; height: 56px; background: var(--surface-2); color: var(--accent)">
-            {{ (c.name || "?").slice(0, 1) }}
-          </span>
-          <span class="text-xs truncate w-full text-center">{{ t(c.name) }}</span>
-          <span class="text-xs" style="color: var(--text-muted)">{{ c.count }} {{ t("个 Mod") }}</span>
-        </button>
-        <!-- 「其他」单列（用户 2026-10-07：「不是说单列一个其他角色吗」）：
-             认不出角色归属的 Mod 全都挂这儿，点进去就是它们 —— **不硬塞给任何角色**
-             （硬塞会让同角色互斥误判，也可能把别人的皮肤算到某个角色头上）。 -->
-        <button v-if="gallery.other && gallery.other.count"
-                class="rounded-lg border p-2 flex flex-col items-center gap-1.5"
-                style="border-color: var(--border)"
-                :title="`${t('没认出角色归属的')} ${gallery.other.count} ${t('个 Mod —— 点进去看，之后可以逐个指定')}`"
-                @click="openCharacter(OTHER_NAME)">
-          <span class="rounded-full flex items-center justify-center text-xl"
-                style="width: 56px; height: 56px; background: var(--surface-2); color: var(--text-muted)">?</span>
-          <span class="text-xs truncate w-full text-center">{{ t("其他") }}</span>
-          <span class="text-xs" style="color: var(--text-muted)">{{ gallery.other.count }} {{ t("个 Mod") }}</span>
-        </button>
-      </div>
-      </div>
-
-      <!-- ② 点进去之后：一条明确的回头路 + 这个角色的 Mod（**都在同一个卡片里**）-->
-      <div v-if="characterView && character" class="flex items-center gap-2 flex-wrap mt-3">
-        <Btn @click="backToCharacters">← {{ t("返回角色列表") }}</Btn>
-        <span class="text-xs" style="color: var(--text-muted)">
+      <!-- ② 点进去之后：一条明确的回头路 + 这个角色的 Mod（同一张卡片里） -->
+      <div v-if="characterView && character" class="back-bar">
+        <button class="back-bar-btn" @click="backToCharacters">← {{ t("返回角色列表") }}</button>
+        <span class="back-bar-hint">
           {{ t("下面是") }} {{ t(character) }} {{ t("的 Mod，操作（开关、⋯ 菜单、冲突提示）与列表视图完全一样") }}
         </span>
       </div>
-
       <!-- ③ 全量列表 / 某个角色的 Mod（内容按过滤条件走，渲染完全复用）-->
       <div v-if="!characterView || character">
       <!-- ★ **"还没读到" ≠ "库里没有"**（用户 2026-10-07：「我要一进去就能出，要是要等待，
@@ -711,80 +621,63 @@ watch(() => store.demoCovers, (val) => {
           <div>{{ t("如果你已经把 Mod 放进 服装 Mod目录了，点「重新扫描」。") }}</div>
         </template>
       </div>
-      <div v-else class="mt-3 space-y-4">
-        <div v-for="g in groups" :key="g.name" class="rounded-lg border p-3" style="border-color: var(--border)">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-semibold">{{ t(g.name) }}</h3>
-            <span class="text-xs" style="color: var(--text-muted)">{{ g.mods.length }} {{ t("个 Mod") }} · {{ t("已启用") }} {{ g.enabled }}</span>
+      <div v-else class="mt-3" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+        <div v-for="g in groups" :key="g.name" class="group-box">
+          <div class="group-head">
+            <span>{{ t(g.name) }}</span>
+            <span class="group-meta">{{ g.mods.length }} {{ t("个 Mod") }} · {{ t("已启用") }} {{ g.enabled }}</span>
           </div>
-          <!-- 紧凑横向列表（用真实库数据验证后改的）：
-               原来是「通栏组框 + 内部固定 168px 大卡片」—— 每个角色往往只有 1 个 Mod，
-               于是右侧 4/5 全空、卡片还很高，一屏只看得下 4 个。
-               改成一行一个 Mod：缩略图 + 名字 + 状态 + ⋯，一屏能看十几个。 -->
-          <!-- 组内网格 + 横向卡片（GPT-6 Astra 方案）：
-               原来是 40x40 的紧凑行 —— 只能看出"有个人"，看不出长裙/短裙、制服/礼服、
-               有没有披风长靴，等于图片白放。现在封面 120x140（服装要竖看全身，不裁正方形），
-               名字与状态放右侧；无封面也占同样尺寸，避免组内视觉节奏被破坏。 -->
-          <div class="grid gap-3" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr))">
+          <div class="group-body">
             <div v-for="m in g.mods" :key="m.id"
-                 class="relative flex gap-3 rounded-lg border p-2.5 cursor-pointer transition-colors"
-                 :style="{ borderColor: selected.has(String(m.id)) ? 'var(--accent)' : 'var(--border)',
-                           background: selected.has(String(m.id)) ? 'var(--accent-soft)' : 'var(--surface)' }"
+                 :class="['mod-card', { selected: selected.has(String(m.id)) }]"
+                 :aria-pressed="selected.has(String(m.id)) ? 'true' : 'false'"
                  @click="toggleMod(m)">
-              <span class="shrink-0 rounded-md overflow-hidden flex items-center justify-center"
-                    style="width: 120px; height: 140px; background: var(--surface-2)">
-                <img v-if="covers[m.id]" :src="covers[m.id]" class="w-full h-full object-cover" alt="" />
-                <span v-else class="flex flex-col items-center gap-1 empty-icon">
+              <div class="mod-cover">
+                <img v-if="covers[m.id]" :src="covers[m.id]" alt=""
+                     style="width: 100%; height: 100%; object-fit: cover" />
+                <span v-else style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted)">
                   <ImageOff :size="20" />
-                  <span class="text-xs">{{ t("无封面") }}</span>
+                  <span style="font-size: var(--fs-xs)">{{ t("无封面") }}</span>
                 </span>
-              </span>
-              <span class="min-w-0 flex-1 flex flex-col">
-                <span class="text-sm leading-5" style="display: -webkit-box; -webkit-line-clamp: 2;
-                      -webkit-box-orient: vertical; overflow: hidden" :title="m.name">{{ m.name }}</span>
-                <span class="mt-1.5 text-xs flex items-center gap-1.5 min-w-0"
-                      :style="{ color: selected.has(String(m.id)) ? 'var(--accent)' : 'var(--text-muted)' }">
-                  <span class="shrink-0">{{ selected.has(String(m.id)) ? t("已启用") : t("未启用") }}</span>
-                  <!-- **香蕉网网站分类徽章**（2026-10-04 用户要求「把 mod 在香蕉网中的分类接入管理器的分类」）。
-                       皮肤 / UI / 其它三个根分类里，只有 `Skins` 用强调色（它才是这个页面的主角），
-                       其余用中性色。**只在有值时显示** —— 不是从香蕉网下来的 Mod 没有这个信息，
-                       不留空占位，免得每张卡片都多一截没用的东西。 -->
-                  <span v-if="m.site_category_root" class="badge shrink-0 truncate"
-                        :style="m.site_category_root === 'Skins'
-                                 ? 'background: var(--accent-soft); color: var(--accent)'
-                                 : 'background: var(--surface-2); color: var(--text-muted)'"
-                        :title="`${t('香蕉网分类：')}${m.site_category}`">{{ siteRootLabel(m.site_category_root) }}</span>
+              </div>
+              <div class="mod-info">
+                <div class="mod-name" :title="m.name">{{ m.name }}</div>
+                <div class="mod-status-row">
+                  <span style="font-size: var(--fs-sm)"
+                        :style="{ color: selected.has(String(m.id)) ? 'var(--accent)' : 'var(--text-muted)' }">
+                    {{ selected.has(String(m.id)) ? t("已启用") : t("未启用") }}
+                  </span>
+                  <!-- 香蕉网分类徽章：只有 Skins 用强调色（它才是这页主角），其余中性；无值不占位 -->
+                  <span v-if="m.site_category_root"
+                        :class="['badge', m.site_category_root === 'Skins' ? 'badge-accent' : 'badge-muted']"
+                        :title="`${t('香蕉网分类：')}${m.site_category}`"
+                        style="max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
+                    {{ siteRootLabel(m.site_category_root) }}
+                  </span>
+                </div>
+                <!-- 归属不确定 / 类型待确认：黄标可点（.stop 防触发整卡切换）。
+                     ⚠️ 2026-12-11 校对后端：置信度字段真名是 char_confidence（旧代码读 confidence，判据永不生效）。 -->
+                <span v-if="!m.group || m.char_confidence === 'none' || m.char_confidence === 'low'"
+                      class="badge badge-cond" @click.stop="menuAct('assign', m)"
+                      :title="t('角色归属没认出来 —— 点这里选一个（识别错了会让同角色互斥失效，容易崩）')">
+                  {{ t("未识别 · 点此选角色") }}
                 </span>
-                <!-- ⚠️ 用户 2026-10-03：「现在没有之前那种**黄色的未识别的标记，可以点一下就切换的**」
-                     —— 旧版在角色识别不确定（low/none）时会在卡片上打一个黄色标记，点它直接进选角色。
-                     点击要 .stop，否则会先触发整卡的启用/停用。 -->
-                <span v-if="!m.group || m.confidence === 'none' || m.confidence === 'low'"
-                      class="badge mt-1 cursor-pointer" style="background: #f0b429; color: #3a2a00"
-                      :title="t('角色归属没认出来 —— 点这里选一个（识别错了会让同角色互斥失效，容易崩）')"
-                      @click.stop="menuAct('assign', m)">{{ t("未识别 · 点此选角色") }}</span>
-                <!-- 类型待确认（例如把壁纸/加载页包当成了角色皮肤）也放这里，点一下改归属 -->
-                <span v-else-if="m.kind === 'unknown'"
-                      class="badge mt-1 cursor-pointer" style="background: #f0b429; color: #3a2a00"
-                      :title="t('看不出这是哪一类 Mod，点此指定角色归属（或设为未分类）')"
-                      @click.stop="menuAct('assign', m)">{{ t("类型待确认") }}</span>
-              <!-- ⚠️ **C1：重复副本标记**（2026-10-03 补回归）。0.9.5 有
-                   `⚠ 与「X」内容相同（重复副本）`；后端 `mod.duplicate_of` 一直在算，
-                   而前端 grep 该字段 **0 命中** ⇒ 用户看不出哪些是重复的。 -->
-              <span v-if="m.duplicate_of" class="ml-1" style="color: var(--warn)"
-                    :title="`${t('与「')}${m.duplicate_of}${t('」内容相同（重复副本），留着会占空间')}`">⚠ {{ t("重复") }}</span>
-                <!-- 显式的启用开关（用户 2026-10-03 三次反馈"mod 开关还是没有"——
-                     之前只有一行状态文字 + 点整卡切换，看不出那是个开关）。 -->
-                <span class="mt-auto flex items-center justify-between gap-2">
+                <span v-else-if="m.kind === 'unknown'" class="badge badge-cond" @click.stop="menuAct('assign', m)"
+                      :title="t('看不出这是哪一类 Mod，点此指定角色归属（或设为未分类）')">
+                  {{ t("类型待确认") }}
+                </span>
+                <span v-if="m.duplicate_of" class="mod-dup"
+                      :title="`${t('与「')}${m.duplicate_of}${t('」内容相同（重复副本），留着会占空间')}`">⚠ {{ t("重复") }}</span>
+                <div class="mod-footer">
                   <Switch :model-value="selected.has(String(m.id))"
                           @update:model-value="() => toggleMod(m)" />
-                  <!-- ⚠️ **C2：⋯ 恢复"悬停即出"**（2026-10-03 补回归）。
-                       0.9.5 用 `mouseenter` 打开（`app.js:635`），用户当年明确要求过
-                       「**放上去就要出**」；换代后只剩 `@click`，要多点一次才出菜单。
-                       现在两个都留着：鼠标移上去就展开，点击仍然有效（触屏/键盘用户）。 -->
-                  <button class="btn btn-mini shrink-0" :title="t('更多：更改所属角色 / 重命名 / 换预览图 / 移出库 / 彻底删除')"
-                          @mouseenter="openMenu(m, $event)" @click="openMenu(m, $event)" @mouseleave="scheduleMenuClose()">⋯</button>
-                </span>
-              </span>
+                  <!-- ⋯ 悬停即出（用户 2026-10-03 要求），点击也出（触屏/键盘） -->
+                  <button class="btn btn-ghost btn-mini"
+                          :title="t('更多：更改所属角色 / 重命名 / 换预览图 / 移出库 / 彻底删除')"
+                          @mouseenter="openMenu(m, $event)" @click="openMenu(m, $event)"
+                          @mouseleave="scheduleMenuClose()">⋯</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -796,34 +689,30 @@ watch(() => store.demoCovers, (val) => {
     <!-- 2026-10-07：「mod 下载」卡片搬到「下载」页了（用户原话：「服装mod、辅助mod下面的
          **mod下载卡片挪到下载页**」）—— 发起下载与看进度现在都在同一页。 -->
 
-    <ConflictDialog v-if="conflicts" :groups="conflicts"
-                    @resolve="resolveConflicts" @cancel="conflicts = null" />
-
     <!-- ⋯ 就地小菜单（浮层，点空白处关闭） -->
     <div v-if="menu" class="fixed inset-0 z-40" @click="closeMenu" @mouseenter="scheduleMenuClose()"></div>
-    <div v-if="menu" ref="menuEl" class="fixed z-50 card py-1 shadow-lg"
-         style="min-width: 176px; max-height: calc(100vh - 16px); overflow-y: auto"
+    <div v-if="menu" ref="menuEl" class="menu-popup"
          :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @mouseenter="cancelMenuClose()" @mouseleave="scheduleMenuClose()">
-      <button class="w-full text-left px-3 py-1.5 text-sm" @click="menuAct('character')">{{ t("更改所属角色…") }}</button>
+      <button class="menu-item" @click="menuAct('character')">{{ t("更改所属角色…") }}</button>
       <!-- ⚠️ **不要再引用 `m`**（2026-10-03 修「点了更多页面就变纯白」）：
            `m` 只存在于 `menuAct()` 函数体内，**模板作用域里没有它** ——
            渲染这个浮层时会抛 `ReferenceError`，整页直接白掉。
            （服装页白、辅助页正常，因为辅助页是我照着新写的那份、没带这个错。）
            要用就用 `menu` —— 它带着 `id / name / kind`。 -->
-      <button v-if="menu.kind !== 'assist'" class="w-full text-left px-3 py-1.5 text-sm"
+      <button v-if="menu.kind !== 'assist'" class="menu-item"
               @click="menuAct('toAssist')">{{ t("移到「辅助 Mod」") }}</button>
-      <button v-else class="w-full text-left px-3 py-1.5 text-sm"
+      <button v-else class="menu-item"
               @click="menuAct('toSkin')">{{ t("移到「服装 Mod」") }}</button>
-      <button class="w-full text-left px-3 py-1.5 text-sm" @click="menuAct('open')">{{ t("打开所在目录") }}</button>
-      <div style="height:1px;background:var(--border)" class="my-1"></div>
-      <button class="w-full text-left px-3 py-1.5 text-sm" @click="menuAct('rename')">{{ t("重命名…") }}</button>
-      <button class="w-full text-left px-3 py-1.5 text-sm" @click="menuAct('cover')">{{ t("更换预览图…") }}</button>
-      <div style="height:1px;background:var(--border)" class="my-1"></div>
-      <button class="w-full text-left px-3 py-1.5 text-sm" style="color: var(--danger)"
+      <button class="menu-item" @click="menuAct('open')">{{ t("打开所在目录") }}</button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" @click="menuAct('rename')">{{ t("重命名…") }}</button>
+      <button class="menu-item" @click="menuAct('cover')">{{ t("更换预览图…") }}</button>
+      <div class="menu-sep"></div>
+      <button class="menu-item" style="color: var(--danger)"
               @click="menuAct('delete')">{{ t("移出 服装 Mod") }}</button>
       <!-- ⚠️ 彻底删除（真删、恢复不了）：红字 + 更重一点的字体，且排在最后一个
            —— 危险动作不能放在顺手能点到的主位（用户定的 UI 准则）。 -->
-      <button class="w-full text-left px-3 py-1.5 text-sm"
+      <button class="menu-item"
               style="color: var(--danger); font-weight: 600"
               @click="menuAct('purge')">{{ t("彻底删除…") }}</button>
     </div>

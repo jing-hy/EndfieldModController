@@ -761,105 +761,72 @@ window.addEventListener("pagehide", clearAnnounceTimers);
 </script>
 
 <template>
-  <div class="flex h-full">
-    <!-- ★ 首屏加载页（见 script 里的 `bootStuck`）：状态没到之前盖住界面，
-         免得用户把「还没读到」看成「库是空的」。主色跟着主题走，不闪默认色。 -->
-    <div v-if="!store.ready"
-         class="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3"
-         style="background: var(--bg)">
-      <div class="text-base font-semibold" style="color: var(--text)">{{ t("终末地 Mod 管理器") }}</div>
-      <div class="text-sm" style="color: var(--text-muted)">
-        {{ bootStuck ? t("读取时间比平时长（可能正在扫描较大的 Mod 库）…") : bootPhase + "…" }}
-      </div>
-      <div class="text-xs" style="color: var(--text-muted)">
+  <div class="app-shell">
+    <!-- 首屏加载页：状态没到之前盖住界面（主色跟着主题走，不闪默认色） -->
+    <div v-if="!store.ready" class="boot-overlay">
+      <div class="boot-title">{{ t("终末地 Mod 管理器") }}</div>
+      <div class="boot-sub">{{ bootStuck ? t("读取时间比平时长（可能正在扫描较大的 Mod 库）…") : bootPhase + "…" }}</div>
+      <div class="boot-hint">
         {{ bootStuck
           ? t("列表读完会自动出现，也可以先进入界面。")
           : t("已等待") + " " + bootElapsed.toFixed(1) + " " + t("秒（首次启动会久一点）") }}
       </div>
-      <button v-if="bootStuck" @click="enterAnyway"
-              class="px-4 py-1.5 rounded text-sm"
-              style="background: var(--accent); color: var(--accent-contrast)">
-        {{ t("先进界面") }}
-      </button>
+      <button v-if="bootStuck" class="btn btn-primary btn-sm" @click="enterAnyway">{{ t("先进界面") }}</button>
     </div>
-    <!-- data-mc-current-tab：无障碍 / 自动化通道靠它回报"现在在哪个页面"
-         （2026-11-17 用户要求：允许 AI 操作界面）。 -->
-    <aside class="w-52 shrink-0 flex flex-col border-r"
-           :data-mc-current-tab="store.tab"
-           style="background: var(--surface); border-color: var(--border)">
-      <div class="h-12 px-4 flex items-center text-sm font-semibold border-b" style="border-color: var(--border)">
-        {{ t("终末地 Mod 管理器") }}
-      </div>
-      <nav class="flex-1 p-2 space-y-0.5">
+
+    <!-- 侧栏：data-mc-current-tab 供无障碍/自动化通道回报"现在在哪一页" -->
+    <nav class="sidebar" :data-mc-current-tab="store.tab">
+      <div class="sidebar-title">{{ t("终末地 Mod 管理器") }}</div>
+      <div class="nav-list">
         <!-- data-mc-id 形如 tab:library：AI 用 GET /state 拿到它就能直接切换页面 -->
         <!-- ⚠️ v-for 的别名不能叫 t：它会遮蔽 i18n 的 t() 函数（2026-11-28 白屏事故）。 -->
         <button v-for="tab in tabs" :key="tab.id" @click="goTab(tab.id)"
+          :class="['nav-item', { active: store.tab === tab.id }]"
           :data-mc-id="'tab:' + tab.id"
-          class="w-full flex items-center gap-2.5 px-3 py-2 rounded text-left transition-colors"
-          :style="store.tab === tab.id
-            ? { background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: 500 }
-            : { color: 'var(--text-muted)' }">
+          :aria-current="store.tab === tab.id ? 'page' : undefined">
           <component :is="tab.icon" :size="16" />
-          <span class="text-sm flex-1">{{ t(tab.name) }}</span>
-          <!-- 下载徽标 —— 就是用户要的那个「动态」（2026-10-07：「看商城不用下一个就跳转一次，
-               **但是要有动态**」）。只在真有活跃下载时出现；数字来自 store.activeDownloads，
-               由下方每 2 秒一次的 `pollDownloads()` 统一刷新（商城/下载页读同一份）。 -->
-          <span v-if="tab.id === 'downloads' && store.activeDownloads > 0"
-                class="text-xs px-1.5 rounded-full"
-                style="background: var(--accent); color: var(--accent-contrast)">
+          <span class="nav-label">{{ t(tab.name) }}</span>
+          <!-- 下载徽标：只在真有活跃下载时出现（2 秒轮询，商城/下载页读同一份数字） -->
+          <span v-if="tab.id === 'downloads' && store.activeDownloads > 0" class="nav-badge">
             {{ store.activeDownloads }}
           </span>
         </button>
-      </nav>
-      <!-- 自更新入口（左侧导航下面、设置按钮上面） -->
-      <div class="p-1.5 border-t" style="border-color: var(--border)">
-        <UpdateBadge />
       </div>
-      <!-- 设置入口（2026-11-28）：固定在侧栏最底部，点开应用内浮窗；主题色已搬进设置 -->
-      <div class="p-2 border-t" style="border-color: var(--border)">
-        <button id="settings-btn" data-mc-id="settings:open" @click="openSettings()"
-          class="w-full flex items-center gap-2.5 px-3 py-2 rounded text-sm"
-          style="color: var(--text-muted)">
+      <div class="sidebar-footer">
+        <!-- 自更新入口（导航下面、设置按钮上面） -->
+        <UpdateBadge />
+        <!-- 设置入口：固定在侧栏最底部，点开应用内浮窗 -->
+        <button id="settings-btn" data-mc-id="settings:open" class="nav-item" @click="openSettings()">
           <Settings :size="16" />
-          <span class="text-sm">{{ t("设置") }}</span>
+          <span class="nav-label">{{ t("设置") }}</span>
         </button>
       </div>
-    </aside>
+    </nav>
 
-    <main id="main-scroll" class="flex-1 min-w-0 overflow-auto">
-      <!-- ⚠️ 2026-10-04 删掉「公告条」这一块：公告改成**弹窗**之后（用户点破
-           「公告要的是弹窗，不是顶部那条卡片」），`notices` 再也没有被赋过值 ——
-           模板留着也不会渲染，但它内部那个 `<a :href>` 是**唯一没走 open_external** 的
-           远端链接（真被填上时点击行为与其他链接不一致）。死代码连同 `dismissNotices`
-           一起删除。 -->
-      <header class="h-14 px-6 flex items-center justify-between border-b sticky top-0 z-10"
-              style="background: var(--surface); border-color: var(--border)">
-        <div>
-          <h1 class="page-title">{{ t(currentName) }}</h1>
-        </div>
-        <!-- 版本号与更新入口统一放在左侧栏底部（顶栏不再重复显示） -->
-      </header>
-      <div class="px-6 py-5">
-        <div class="page-inner">
-          <!-- ⚠️ 必须 KeepAlive（2026-11-28 用户要求）：切到别的标签再回商城，
-             详情页/滚动位置/正在加载的请求都要还在，不能一回来就跳回主页。
-             DownloadsPage 也靠它保住"本次已入库"的显示。 -->
-        <KeepAlive v-if="currentPage">
-          <component :is="currentPage" />
-        </KeepAlive>
-          <div v-else class="card p-6 text-sm" style="color: var(--text-muted)">
-            「{{ t(currentName) }}」{{ t("还在迁移中（新前端逐页搬，这一页暂时用旧界面）。") }}
+    <div class="main-area">
+      <div class="topbar">
+        <span class="page-title">{{ t(currentName) }}</span>
+      </div>
+      <div id="main-scroll" class="content-scroll">
+        <div class="page-inner stack">
+          <!-- ⚠️ 必须 KeepAlive：切到别的标签再回商城，详情页/滚动位置/正在加载的请求都要还在 -->
+          <KeepAlive v-if="currentPage">
+            <component :is="currentPage" />
+          </KeepAlive>
+          <div v-else class="card">
+            <div class="card-body" style="color: var(--text-muted)">
+              「{{ t(currentName) }}」{{ t("还在迁移中（新前端逐页搬，这一页暂时用旧界面）。") }}
+            </div>
           </div>
         </div>
       </div>
-    </main>
+    </div>
 
     <!-- 拖放提示层：松手即消失，职责只是"告诉你松手就能导入" -->
-    <div v-if="dragging" class="fixed inset-0 z-[70] flex items-center justify-center"
-         style="background: rgba(0,0,0,.35)">
-      <div class="card px-6 py-4 text-center shadow-lg">
-        <div class="font-medium">{{ t("松手即可导入 Mod") }}</div>
-        <div class="text-xs mt-1" style="color: var(--text-muted)">{{ t("支持 .zip / .7z / .rar（进度显示在顶部提示条）") }}</div>
+    <div v-if="dragging" class="drop-overlay">
+      <div class="card" style="padding: var(--sp-4) var(--sp-6); text-align: center;">
+        <div class="switch-row-label">{{ t("松手即可导入 Mod") }}</div>
+        <div class="switch-row-sub" style="margin-top: var(--sp-1)">{{ t("支持 .zip / .7z / .rar（进度显示在顶部提示条）") }}</div>
       </div>
     </div>
 
@@ -869,9 +836,7 @@ window.addEventListener("pagehide", clearAnnounceTimers);
     <!-- 新手引导：挖孔高亮 + 气泡 -->
     <OnboardingTour v-model="tourVisible" :steps="TOUR_STEPS" @finish="finishTour" />
 
-    <!-- ⚠️ 必须接 `open-link`：DialogHost 会 emit 它，但这里以前是裸的 `<DialogHost />`
-         ⇒ 弹窗/公告里的链接**点了没有任何反应**（用户定的规矩是"点击网址直接打开"）。 -->
-    <!-- 设置浮窗（z-40：必须低于 DialogHost / Toast / 引导，弹窗才能盖在它上面） -->
+    <!-- ⚠️ 必须接 open-link：DialogHost 会 emit 它（"点击网址直接打开"这条规矩） -->
     <SettingsDialog />
     <DialogHost @open-link="(url) => openExternal(url)" />
     <ToastHost />

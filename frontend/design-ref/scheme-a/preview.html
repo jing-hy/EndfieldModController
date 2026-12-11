@@ -523,18 +523,11 @@ body::after{
           <div class="switch-row has-sub">
             <div class="switch-row-left">
               <div class="switch-row-label">角色视图</div>
-              <div class="switch-row-sub">开启后：Mod 库先按角色排（头像 + 各自的 Mod 数），点进去才是该角色的 Mod。左边小图是列表的样子，右边是角色视图的样子。默认关闭 —— 关着就是现在这样。</div>
+              <div class="switch-row-sub">开启后：Mod 库先按<b>角色</b>排（头像 + 各自的 Mod 数），<b>点进去才是该角色的 Mod</b>。<b>默认关闭</b> —— 关着就是现在这样。</div>
             </div>
             <div class="switch-row-right">
               <span class="switch-state" id="sw3-state">已关闭</span>
-              <div class="view-toggle" style="margin-right:4px;">
-                <button class="view-toggle-btn active" id="vt-list" onclick="setViewToggle('list')" title="列表视图">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="4" rx="1"/><rect x="3" y="10" width="18" height="4" rx="1"/><rect x="3" y="16" width="18" height="4" rx="1"/></svg>
-                </button>
-                <button class="view-toggle-btn" id="vt-chars" onclick="setViewToggle('chars')" title="角色视图">
-                  <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
-                </button>
-              </div>
+              <!-- 图示滑块已移除（产品要求：两个开关太冗余，只留一个能用的开关） -->
               <label class="toggle" onclick="event.stopPropagation()">
                 <input type="checkbox" id="sw3" onchange="updateSwitchState('sw3')">
                 <div class="toggle-track"></div>
@@ -553,12 +546,8 @@ body::after{
         </div>
         <div class="card-body" style="padding-top:0;">
 
-          <!-- 工具栏 -->
+          <!-- 工具栏：「生成控制器」已移除（产品要求：生成是启动的一个步骤，不让用户手动触发） -->
           <div class="toolbar">
-            <button class="btn btn-primary">
-              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-              生成控制器
-            </button>
             <button class="btn btn-secondary">
               <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
               重新扫描

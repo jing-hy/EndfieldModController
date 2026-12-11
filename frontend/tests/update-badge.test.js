@@ -62,8 +62,9 @@ const mountBadge = async () => {
 
 const button = () => wrapper.find("button");
 // 高亮是一个**状态**（强调色淡底 + 强调色文字），不是文案。
-const isHighlighted = () => String(button().attributes("style") || "").includes("--accent-soft");
-const progressBar = () => wrapper.find(".h-0\\.5");
+// 2026-12-11：高亮从"内联 style 里塞 accent-soft"改成导航项统一类 .active（与侧栏其它项一致）。
+const isHighlighted = () => button().classes().includes("active");
+const progressBar = () => wrapper.find(".sidebar-update-progress");
 const methodsCalled = () => h.calls.map(([method]) => method);
 
 /** 点一下徽章走完"确认 → 开始下载 → 立刻轮询一次进度"的流程。 */
@@ -131,7 +132,7 @@ describe("徽标的状态跟着更新状态走", () => {
     await startDownload({ running: true, app_update: true, percent: 42, speed_bps: 2048 });
 
     expect(progressBar().exists()).toBe(true);
-    expect(wrapper.find(".h-0\\.5 div").attributes("style")).toContain("42%");
+    expect(wrapper.find(".sidebar-update-progress div").attributes("style")).toContain("42%");
     expect(store.tab).toBe("downloads");
     expect(methodsCalled()).toContain("get_dependency_progress");
   });

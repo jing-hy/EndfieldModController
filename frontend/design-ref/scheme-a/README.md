@@ -300,3 +300,17 @@ border 1px solid var(--border) · background var(--surface-2) · font-size fs-sm
 ### badge-accent 防消失
 `.badge-accent` 加 `border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent)`，
 防止 amber/violet 等配色下选中卡片背景与 badge 背景撞色导致徽章消失。
+
+---
+
+## 本轮修订（v3）
+
+### 移除「生成控制器」按钮
+工具栏只保留「重新扫描」+状态文字+搜索框三件套。
+生成/注入是启动流程的内部步骤（`bootstrap.launch()` 自动走 `stage_and_prepare`），
+用户手动触发没有意义，从设计稿中删除。
+
+### 移除角色视图「图示滑块」（`.view-toggle`）
+原「已关闭/已开启」文字 + 图示滑块 + 开关三件组缩减为「状态文字 + 开关」两件。
+图示滑块被用户判定为"看起来像第二个开关"，只保留一个能用的真开关即可。
+说明文字中"左边小图是列表的样子，右边是角色视图的样子"的引用同步删除。

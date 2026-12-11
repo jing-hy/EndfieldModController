@@ -247,14 +247,13 @@ function onClick() {
 </script>
 
 <template>
-  <button class="w-full flex items-center gap-2.5 px-3 py-2 rounded text-sm text-left"
-          :style="(latest || pending)
-            ? { background: 'var(--accent-soft)', color: 'var(--accent)', fontWeight: 500 }
-            : { color: 'var(--text-muted)' }"
+  <!-- 2026-12-11：类名与侧栏其它项统一（.nav-item），否则这一项的文字比「设置」偏左/偏上；
+       有新版或待安装时用 .active（强调色），不再用内联样式覆盖令牌。 -->
+  <button :class="['nav-item', { active: latest || pending }]"
           :title="note || t('点击检查程序更新')"
           @click="onClick">
     <component :is="icon()" :size="16" class="shrink-0" />
-    <span class="min-w-0 truncate">
+    <span class="nav-label min-w-0 truncate">
       <!-- ⚠️ **下载中要看到百分比**（2026-10-03 用户：「安装日志不动、没速度、条在走」）——
            原来下载期间这里还是显示 "v当前 → v新版"，看不出正在下多少。 -->
       <template v-if="dlTimer && dlIsAppUpdate">{{ t("下载中") }} {{ dlPercent }}%<template v-if="dlSpeed > 0"> · {{ humanSize(dlSpeed) }}/s</template></template>
@@ -265,8 +264,7 @@ function onClick() {
     </span>
   </button>
   <!-- 下载中的细进度条（压在徽章底部）：让"还在动"这件事一眼可见 -->
-  <div v-if="dlTimer && dlIsAppUpdate" class="h-0.5 rounded-full overflow-hidden mx-1"
-       style="background: var(--surface-2)">
-    <div class="h-full transition-all" :style="{ width: dlPercent + '%', background: 'var(--accent)' }"></div>
+  <div v-if="dlTimer && dlIsAppUpdate" class="sidebar-update-progress">
+    <div :style="{ width: dlPercent + '%' }"></div>
   </div>
 </template>
