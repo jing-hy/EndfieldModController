@@ -11,8 +11,8 @@ description:
   en: >
       Places this machine's chosen runtime as the target file (the single landing point): bundled variants through volume decompression, downloaded plain dlls through a copy, recording the variant and architectures on success. One-click start, startup self-check and integrity repair call only this.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.693Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.985Z"
 fingerprint: baf4408d9394eebeb40236d8b4fb00cebd062f8265acd980ddc800d69d61cc05
 source:
   - path: "endfieldmodcontroller/usecases/assets/install.py"

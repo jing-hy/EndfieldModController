@@ -11,8 +11,8 @@ description:
   en: >
       The single public entry: builds the seven ports, hands work to the use cases, and keeps pre-merge names so five callers and five test files keep working.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.705Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.998Z"
 fingerprint: aca88766a2f418d813e6074342e1bf23ae375466464e905255df0a34a277c1d8
 source:
   - path: "endfieldmodcontroller/dlss5_fetcher.py"

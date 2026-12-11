@@ -11,9 +11,9 @@ description:
   en: >
       Option row with swatch or dot.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.778Z"
-fingerprint: 747aa7377d8fa0abb801cc9592991cebaae27ab9a835788a4ddf670534641921
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.098Z"
+fingerprint: 40b3f32efa19d8f7e6adfceaf29a4af3e6a8af11462f34f9b0676797c25deed1
 source:
   - path: "frontend/src/components/settings/SettingsOptionRow.vue"
 apis: []

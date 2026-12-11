@@ -2,6 +2,7 @@
 <script setup>
 // 开关行：**整行可点**（只有右侧 40×22 能点到，用户容易点空）+ 右侧「已开启 / 已关闭」。
 // 只吃属性、只发事件：不读配置、不写配置（写值走视图模型的唯一保存管线）。
+// 结构与类名照设计稿 preview.html 的 .switch-row（双行版加 .has-sub）；样式在 settings.css。
 import { t } from "../../lib/i18n.js";
 import Switch from "../ui/Switch.vue";
 
@@ -20,25 +21,14 @@ function toggle() {
 </script>
 
 <template>
-  <div class="switch-row" :class="{ 'has-sub': !!hint }" :title="hint" @click="toggle">
-    <span class="switch-row-left">
-      <span class="switch-row-label">{{ label }}</span>
-      <span v-if="hint" class="switch-row-sub">{{ hint }}</span>
-    </span>
-    <span class="switch-row-right">
+  <div class="switch-row" :class="{ 'has-sub': !!hint }" :title="hint" tabindex="0" @click="toggle">
+    <div class="switch-row-left">
+      <div class="switch-row-label">{{ label }}</div>
+      <div v-if="hint" class="switch-row-sub">{{ hint }}</div>
+    </div>
+    <div class="switch-row-right">
       <span class="switch-state">{{ modelValue ? t("已开启") : t("已关闭") }}</span>
       <Switch :model-value="modelValue" @update:model-value="(value) => emit('update', value)" />
-    </span>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.switch-row {
-  align-items: flex-start;
-  padding: var(--sp-3) var(--sp-2);
-  gap: var(--sp-4);
-}
-.switch-row-right {
-  padding-top: 2px;
-}
-</style>

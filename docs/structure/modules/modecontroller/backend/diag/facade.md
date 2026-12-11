@@ -11,8 +11,8 @@ description:
   en: >
       调用方与测试按 diagnostics.X 取用；只剩 re-export 与端口注入。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.700Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.993Z"
 fingerprint: 1de071aeae3661159a53b969fe97caf56a884c410f7cca9bcca4069e431c9621
 source:
   - path: "endfieldmodcontroller/diagnostics.py"

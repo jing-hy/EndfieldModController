@@ -4,6 +4,9 @@
 //
 // 这个文件只做**装配**：把视图模型的数据交给 8 个分区子组件，把它们的 emit 转成动作。
 // 判断在 domain/settings，编排在 viewmodels/useSettings，保存顺序也只有那一份。
+//
+// 结构照设计稿：一段 <section> 一个分组，8 段**直接**是浮窗里 .settings-content 的子节点
+// （设计稿的 .settings-content > section + section 靠这个层级给分组间距），所以这里不套外层 div。
 import { computed } from "vue";
 import { t } from "../lib/i18n.js";
 import { settings } from "../lib/settings.js";
@@ -47,98 +50,87 @@ const channels = computed(() => updateChannelOptions(t));
 </script>
 
 <template>
-  <div class="settings-page">
-    <SettingsGeneralSection
-      :values="settings"
-      :lite="isLite"
-      :language="language"
-      :lang-options="langOptions"
-      :retention-options="retention"
-      @save="save"
-      @language="changeLang"
-      @clear-logs="act('clear-logs')"
-    />
+  <SettingsGeneralSection
+    :values="settings"
+    :lite="isLite"
+    :language="language"
+    :lang-options="langOptions"
+    :retention-options="retention"
+    @save="save"
+    @language="changeLang"
+    @clear-logs="act('clear-logs')"
+  />
 
-    <SettingsAppearanceSection
-      :values="settings"
-      :theme="themeBase"
-      :accent="themeAccent"
-      :theme-bases="themeBases"
-      :theme-accents="themeAccents"
-      :background-url="backgroundUrl"
-      @save="save"
-      @theme-base="changeThemeBase"
-      @theme-accent="changeThemeAccent"
-      @choose-background="chooseBackground"
-      @clear-background="clearBackgroundImage"
-    />
+  <SettingsAppearanceSection
+    :values="settings"
+    :theme="themeBase"
+    :accent="themeAccent"
+    :theme-bases="themeBases"
+    :theme-accents="themeAccents"
+    :background-url="backgroundUrl"
+    @save="save"
+    @theme-base="changeThemeBase"
+    @theme-accent="changeThemeAccent"
+    @choose-background="chooseBackground"
+    @clear-background="clearBackgroundImage"
+  />
 
-    <SettingsPathsSection
-      :values="settings"
-      :paths="paths"
-      :run-dirs="runDirs"
-      :lite="isLite"
-      :builtin-runtime="builtinRuntime"
-      :data-root="paths.controller"
-      :config-data-root="String(settings.data_root || '')"
-      :backup-dir-note="backupDirNote"
-      :injection-options="injections"
-      @save="save"
-      @browse="browsePath"
-      @act="act"
-    />
+  <SettingsPathsSection
+    :values="settings"
+    :paths="paths"
+    :run-dirs="runDirs"
+    :lite="isLite"
+    :builtin-runtime="builtinRuntime"
+    :data-root="paths.controller"
+    :config-data-root="String(settings.data_root || '')"
+    :backup-dir-note="backupDirNote"
+    :injection-options="injections"
+    @save="save"
+    @browse="browsePath"
+    @act="act"
+  />
 
-    <SettingsDownloadsSection
-      :values="settings"
-      :download="download"
-      :mirrors-read="mirrorsRead"
-      :boost-options="boosts"
-      :line-options="lines"
-      @save="save"
-      @pick-mirror="pickMirror"
-      @clear-lines="clearDownloadLines"
-    />
+  <SettingsDownloadsSection
+    :values="settings"
+    :download="download"
+    :mirrors-read="mirrorsRead"
+    :boost-options="boosts"
+    :line-options="lines"
+    @save="save"
+    @pick-mirror="pickMirror"
+    @clear-lines="clearDownloadLines"
+  />
 
-    <SettingsWebServerSection
-      :values="settings"
-      :running="uiApiRunning"
-      :url="uiApiUrl"
-      :token-file="uiApiTokenFile"
-      @toggle="toggleUiApi"
-      @port="setUiPort"
-    />
+  <SettingsWebServerSection
+    :values="settings"
+    :running="uiApiRunning"
+    :url="uiApiUrl"
+    :token-file="uiApiTokenFile"
+    @toggle="toggleUiApi"
+    @port="setUiPort"
+  />
 
-    <SettingsMaintenanceSection
-      :values="settings"
-      :status="status"
-      :lite="isLite"
-      :game-original-line="gameOriginalLine"
-      :legacy-backup="legacyBackup"
-      :channel-options="channels"
-      @save="save"
-      @act="act"
-    />
+  <SettingsMaintenanceSection
+    :values="settings"
+    :status="status"
+    :lite="isLite"
+    :game-original-line="gameOriginalLine"
+    :legacy-backup="legacyBackup"
+    :channel-options="channels"
+    @save="save"
+    @act="act"
+  />
 
-    <SettingsDebugSection
-      :info="debugInfo"
-      :probe-text="probeText"
-      :probe-busy="probeBusy"
-      :probes="probes"
-      :idle-text="probeIdle"
-      @probe="probe"
-      @open="openDebugPath"
-      @clear-logs="act('clear-logs')"
-    />
+  <SettingsDebugSection
+    :info="debugInfo"
+    :probe-text="probeText"
+    :probe-busy="probeBusy"
+    :probes="probes"
+    :idle-text="probeIdle"
+    @probe="probe"
+    @open="openDebugPath"
+    @clear-logs="act('clear-logs')"
+  />
 
-    <SettingsAboutSection :version-line="versionLine" @act="act" />
-  </div>
+  <SettingsAboutSection :version-line="versionLine" @act="act" />
 </template>
-
-<style scoped>
-.settings-page {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--sp-6) + var(--sp-2));
-  padding-bottom: var(--sp-6);
-}
-</style>

@@ -11,8 +11,8 @@ description:
   en: >
       The one configuration object: 86 persisted fields (library/runtime/staging/game paths plus dozens of switches, comments carrying their meaning), the asdict contract, the dirty flag, one-argument private migration compatibility, and every public entry kept from before the split. Rules and IO moved down; this file delegates and wires.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.697Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.990Z"
 fingerprint: 7b64c5f49fe5eefc103835921d41886689ddd67fefa9d0f943475ac376f9986b
 source:
   - path: "endfieldmodcontroller/config.py"

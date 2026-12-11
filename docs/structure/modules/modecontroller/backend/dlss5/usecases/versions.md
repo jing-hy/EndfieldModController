@@ -11,8 +11,8 @@ description:
   en: >
       Fetch upstream, compare with what is installed, emit the report whose fields are the update page contract.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.706Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.000Z"
 fingerprint: 7d9693d0d336c95b5ffaef7b0da0b728e7c955ddf25aeb01b09fce0cdbda83ae
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/versions.py"

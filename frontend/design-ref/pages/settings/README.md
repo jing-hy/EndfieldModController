@@ -183,3 +183,39 @@ preview.html 顶部控制栏提供以下切换：
 - emerald/cyan light 下 `.badge-success` 叠加 `color-mix(in srgb, #80ff00 15%, …)` 偏移色相（已在令牌中实现）  
 - badge-success 额外加 `outline: 1px solid` 轮廓线（已在 tokens.css 中实现）  
 - 长期方案：emerald/cyan 配色下 badge-success 改用图标（✓）代替纯填色区分
+
+
+---
+
+## 落地补充类（2026-12-12 返工记录）
+
+落地方（设置页 / 设置浮窗 / 说明层）**没有新增任何类名**：模板只使用本设计稿 components.css
+定义的类 + 共享组件库类（btn/card/field/badge/switch/switch-row…）+ 已入库的布局工具类。
+
+### 落地补充规则（不新增类名，改的是"设计稿写在行内 style 的等价物"）
+
+| 规则 | 出处 |
+| --- | --- |
+| `.settings-nav-footer .settings-nav-item { width: 100% }` | preview.html 给 `.settings-nav-item` 的 `width: calc(100% - var(--sp-2))`（底部「说明」按钮在非 flex 父容器里需要它才撑满） |
+| `.settings-content > section > .card { margin-bottom: var(--sp-3) }` | preview.html 每张卡的行内 `style="margin-bottom: var(--sp-3)"` |
+| `button.mirror-item { width:100%; text-align:left; font-family: var(--font-sans) }` | 设计稿的 `.mirror-item` 是 `div`；落地改用 `button` 保住键盘可达（Enter / 空格），把 button 的默认值复位 |
+| `.bg-thumb > img { width:100%; height:100%; object-fit:cover }` | 背景缩略图要放真图；设计稿的 `.bg-thumb` 是空槽 |
+| `.settings-content hr { … }` | preview.html 的 `.divider`；落地用 `<hr>` 表达分隔线 |
+| `.probe-log { background/color/font-family/border-radius/padding/overflow/white-space/word-break }` | 设计稿注释写明 `.probe-log` 「extends .log-box」，但 `.log-box` 是共享层类、不在本页设计类表里（判据也不算），所以把它那几条基础声明等价落在 `.probe-log` 上 |
+| `.about-card pre / code / kbd / a / b { … }` | 说明层里的行内代码 / 快捷键 / 链接（设计稿预览里是行内 style 与共享 `.kbd` 类）；落地改用元素选择器，不新增类名 |
+
+卡内块间距按设计稿 `stack-2 / stack-3` / `.flex-row` 的值，以行内 `var(--sp-*)` 写在模板上
+（这几个工具类不在本页设计类表内）。
+
+### 未落地的设计类（4 个，判据里仍算"未用"）
+
+| 类 | 为什么不落地 |
+| --- | --- |
+| `.result-dlg` / `.result-dlg-body` | 结果弹窗的宿主是全局 DialogHost（`.card` + `.dlg-body`），不在本页作用域；本页改用它们就等于改「维护操作结果怎么弹」这条既有交互 |
+| `.toast-success` / `.toast-danger` | 提示的宿主是全局 ToastHost；本页不内联 toast。（`.toast-progress` 已用：探针查询中挂在日志框上表达"进行中"） |
+
+### 设计稿预览稿自身的一处漏写（供设计方修）
+
+`preview.html` 的内联样式**没有** `.settings-nav-icon { width:16px; height:16px }`（components.css 里有），
+所以直接打开预览稿时左栏图标是 svg 原始尺寸（巨大方块）。落地按 components.css 走 16px，
+因此"预览稿截图 vs 落地截图"在左栏图标上会不一致 —— 那是预览稿的问题，不是落地偏差。

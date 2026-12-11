@@ -11,8 +11,8 @@ description:
   en: >
       Rail highlight, scroll sync, focus return.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.784Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.106Z"
 fingerprint: c15786a8730f7913d9dc411eabefecbd30addb439fa38f667e9d9db205208f2a
 source:
   - path: "frontend/src/viewmodels/useSettingsDialog.ts"

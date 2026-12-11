@@ -222,3 +222,54 @@ light/emerald、dark/emerald **十套全部截图过一遍**，结论：
 | 2 | **§1 默认态的网格塌成单列**（`.content-preview` 没吃到 flex 份额 ⇒ 网格被压到 402px，一屏一根柱子） | `.content-preview` 补 `flex: 1 1 0; min-width: 0` ⇒ 3 列（956px） |
 | 3 | 两栏固定高度 520px，3 列下只能看到一行半 | 抬到 620px（仍固定高度，不占满屏） |
 | 4 | 状态行里留着占位符“x 分钟前更新” | 换成“25 分钟前更新” |
+
+---
+
+## 六、2026-12-12 返工：按稿重铺（**本节结论取代 §5.2 的保留差异表**）
+
+上一轮落地是"各人自己拼的"（覆盖率 12%：设计类没用上 95 个、自造 81 个）。
+本轮把**样式整份搬**进 `src/styles/pages/store.css`（= 本目录 `components.css` 第 2–21 节原样），
+模板类名照 `preview.html` 重铺，视图模型与领域层一行未动。
+
+**验收数据**：`python scripts/check_design_parity.py --page store` → 覆盖率 **95%**（102/108）、自造类 **0**。
+
+### 6.1 落地补充类（自造类 = 0，这里只列"允许的例外"实际用了哪几个）
+
+| 类 | 用在哪 | 依据 |
+|---|---|---|
+| `space-y-4` | 页面根容器（卡片之间留白） | 布局工具类（tailwind，其它页同款） |
+| `flex-col` | 详情「预览图」标题 + 横滚容器、占位重试块 | 布局工具类（tailwind） |
+| `cursor-pointer` | 详情预览图"图没取回来 · 重试"入口 | SPEC 结构契约要求 `[data-thumb] a.cursor-pointer` |
+| `ml-auto` / `flex-1` / `items-center` / `gap-1` / `gap-2` / `text-xs` / `text-sm` / `text-muted` / `mt-2` | 见 `preview.html` 对应节点 | 设计稿 §21 定义的通用工具类 |
+
+无自造类；有 3 处**行内 style**（都是 `preview.html` 自己用的写法，不是新造类名）：
+分类栏 `max-height: max(420px, calc(100vh - 320px))`（SPEC 要求"角色小节可滚动、max-height 随窗口"，
+设计稿把高度交给外层容器）、详情"预览图"小标题的字距与大小写、详情加载中/出错两行说明的内边距与颜色。
+
+### 6.2 没落地的 5 个设计类（设计稿有、本页无落点）
+
+| 类 | 原因 |
+|---|---|
+| `#preview-bar` 里的 `pb-active` / `pb-sep` | 静态稿自己的演示开关（主题/强调色切换），真实工程不渲染这个节点 |
+| `org` / `w3` | `.sort-select` 的下拉箭头是 data URI SVG，里面 `xmlns='http://www.w3.org/2000/svg'` 被类名正则误当成两个类名 |
+| `btn-danger` | 本页所有"危险"信息都用 `.badge-danger`（暂无文件）与 `.error-card` 表达，没有危险**按钮**；该修饰符留给其它页 |
+
+`btn-mini` 已落地（tile 的「详情」与详情页的「网页」两个次要动作，见 6.3-④）。
+
+### 6.3 与 preview.html 的有意差异（4 处）
+
+| # | 稿里 | 落地 | 为什么 |
+|---|---|---|---|
+| ① | 分类栏与网格在**同一张**面板里（`.store-shell` 包住 head/toolbar/status/layout） | 商城卡（`#store-browse-box`）只放 head/toolbar/status；两栏是它的**兄弟** | 硬契约：`#store-browse-box` 里**最后两个 button 必须是「索引更新 / 一键更新」**（用例按位置取）。分类栏条目也是 button，并进卡里就会把它们顶走 |
+| ② | 详情「基本信息」把**许可**排在键值格里 | 许可单独一行，上面挂设计稿 §18 的 `.divider` | 许可是元信息不是基本信息；分隔线是设计系统里为"分段"准备的件 |
+| ③ | 卡片标题写「基本信息 / 文件列表」 | 沿用既有 i18n 键「信息 / 文件」 | 不改文案（既有英文词典已覆盖这两个键）。键名沿用带全角冒号的既有键（`作者：`…） |
+| ④ | tile「详情」与详情页「网页」是 `btn-ghost link-text` | `btn btn-ghost btn-mini link-text` | 两个都是"次要文字动作"，用设计稿的 `btn-mini` 尺寸修饰符让它比主按钮矮一档；不新造类名 |
+
+另：为灯箱的 `.lightbox-fail .sub` 结构与「预览图」小标题，新增了 4 个**本页专属**英文词条
+（`lib/i18n/en/zz-store.js`：预览图 / 这张大图取不回来 / 大图加载中… /（点任意处关闭）），中文渲染文案未变。
+
+### 6.4 结构契约（沿用，未动）
+
+`#store-browse-box` / `[data-thumb]` + `[data-thumb-tiny]` / `[data-thumb] > div` 占位 /
+`[data-thumb] a.cursor-pointer` 重试 / `.flex.gap-1 > button` 三档 / `.text-xs.mt-2` 状态行 /
+`.z-50` 灯箱 / `.card [data-thumb]`。页内详情、下载不进二级菜单、分类栏不做抽屉 —— 全部照旧。

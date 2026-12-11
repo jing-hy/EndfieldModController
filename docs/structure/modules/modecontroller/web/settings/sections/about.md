@@ -11,9 +11,9 @@ description:
   en: >
       Version and environment summary.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.779Z"
-fingerprint: 1e9cbe4d2c6594e3048d178a1494034ad4875a7a1fe96adf4daf9b571d1b6669
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.098Z"
+fingerprint: fd083230beff9978c4ba5d4e4cb1918e6204e0930b92623a5a37e581936722ea
 source:
   - path: "frontend/src/components/settings/SettingsAboutSection.vue"
 apis: []

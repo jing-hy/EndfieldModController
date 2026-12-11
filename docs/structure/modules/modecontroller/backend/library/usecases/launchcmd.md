@@ -11,8 +11,8 @@ description:
   en: >
       XXMI 启动命令与 ReShade 环境变量。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.719Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.016Z"
 fingerprint: f477d883c3c010b6c141b10c49c6964ef25677b35cfae17eca1bc160772cec16
 source:
   - path: "endfieldmodcontroller/usecases/library/launchcmd.py"

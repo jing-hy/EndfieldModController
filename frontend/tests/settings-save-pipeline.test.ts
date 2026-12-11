@@ -119,15 +119,17 @@ describe("设置页保存管线（视图模型里唯一一份）", () => {
     await flush();
     mocks.calls.length = 0;
 
-    const retentionRow = wrapper.findAll(".row").find((row) => row.text().includes("保留天数"));
+    // 行定位随之换成设计稿的 .path-row / 端口数字输入框（2026-12-12 设置页按设计稿重排：
+    // 原实现自造的 .row 已不存在）。断言本身没变：还是看落盘时值有没有被归一。
+    const retentionRow = wrapper.findAll(".path-row").find((row) => row.text().includes("保留天数"));
     expect(retentionRow, "没找到「保留天数」").toBeTruthy();
     await retentionRow!.find("select").setValue("30");
     await flush();
     expect(saveCalls().at(-1)?.[1]).toEqual({ log_retention_days: 30 });
 
-    const portRow = wrapper.findAll(".row").find((row) => row.text().includes("端口"));
-    expect(portRow, "没找到「端口」").toBeTruthy();
-    await portRow!.find("input").setValue("99999");
+    const portRow = wrapper.find('input[type="number"]');
+    expect(portRow.exists(), "没找到「端口」").toBeTruthy();
+    await portRow.setValue("99999");
     await flush();
     expect(saveCalls().at(-1)?.[1]).toEqual({ ui_api_port: 65535 });
     wrapper.unmount();

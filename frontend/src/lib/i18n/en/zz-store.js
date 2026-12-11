@@ -18,4 +18,9 @@ export default {
   "暂无文件": "No files",
   "按上面的提示重试一次；要是浏览器也打不开，就开一下加速器/VPN。":
     "Retry as the hint above says; if a browser can't open the site either, turn on your accelerator/VPN.",
+  // 返工补：设计稿 §§10–13 的新分节标题与灯箱两段（原本是整句，拆成主句 + 小字副句）
+  "预览图": "Preview images",
+  "这张大图取不回来": "Couldn't load this image",
+  "大图加载中…": "Loading full image…",
+  "（点任意处关闭）": "(click anywhere to close)",
 };

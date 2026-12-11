@@ -11,9 +11,9 @@ description:
   en: >
       Select row with display fallback.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.779Z"
-fingerprint: 094e3447377125b90977b8252ef7ff2406e8a72bc9ebded1a860d70a712c0523
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.098Z"
+fingerprint: a52bbef5e3fa2020050e3d221c3f18538e1734d49badab87c72e7a93da87239f
 source:
   - path: "frontend/src/components/settings/SettingsRowSelect.vue"
 apis: []

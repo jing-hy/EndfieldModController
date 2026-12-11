@@ -5,7 +5,9 @@
 // 层级（不许改）：**「下载并补齐组件」是唯一主操作**，其余一律次按钮；
 // 窄窗口换行，不许把任何一个入口藏进二级菜单。`id="dep-update-all-btn"` 是新手引导
 // 第一步的高亮落点，改名即打回。
-import Btn from "../ui/Btn.vue";
+//
+// 模板照设计稿 `design-ref/pages/deps/preview.html` 的 `.dep-toolbar` 区块：
+// 按钮顺序、类名（btn / btn-primary / btn-secondary / btn-sm）与设计稿一致。
 import { t } from "../../lib/i18n.js";
 
 defineProps({
@@ -16,29 +18,30 @@ const emit = defineEmits(["rescan", "check", "dryrun", "start", "import-bundle",
 </script>
 
 <template>
-  <div class="deps-toolbar">
-    <Btn id="dep-update-all-btn" variant="primary" :disabled="busy" @click="emit('start')">
+  <div class="dep-toolbar" role="toolbar" aria-label="依赖页操作">
+    <button id="dep-update-all-btn" class="btn btn-primary" :disabled="busy" @click="emit('start')">
       {{ t("下载并补齐组件") }}
-    </Btn>
-    <Btn :disabled="busy || running" @click="emit('dryrun')">{{ t("检查状态（不下载）") }}</Btn>
-    <Btn :disabled="busy" @click="emit('check')">{{ t("检查并补齐") }}</Btn>
-    <Btn :disabled="busy" @click="emit('rescan')">{{ t("重新扫描") }}</Btn>
-    <Btn
+    </button>
+    <button type="button" class="btn btn-secondary" :disabled="busy" @click="emit('rescan')">
+      {{ t("重新扫描") }}
+    </button>
+    <button type="button" class="btn btn-secondary" :disabled="busy" @click="emit('check')">
+      {{ t("检查并补齐") }}
+    </button>
+    <button type="button" class="btn btn-secondary" :disabled="busy || running" @click="emit('dryrun')">
+      {{ t("检查状态（不下载）") }}
+    </button>
+    <button
+      type="button"
+      class="btn btn-secondary"
       :disabled="busy"
       :title="t('导入离线依赖包（deps-bundle.zip，连不上 GitHub 时的应急包）；导入前会逐条校验清单与哈希')"
       @click="emit('import-bundle')"
     >
       {{ t("导入依赖包…") }}
-    </Btn>
-    <Btn size="sm" @click="emit('downloads')">{{ t("去「下载」页") }}</Btn>
+    </button>
+    <button type="button" class="btn btn-secondary btn-sm" @click="emit('downloads')">
+      {{ t("去「下载」页") }}
+    </button>
   </div>
 </template>
-
-<style scoped>
-.deps-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2);
-}
-</style>

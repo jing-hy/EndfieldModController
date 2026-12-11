@@ -11,8 +11,8 @@ description:
   en: >
       Frontend entry: main.js mount plus the inline theme script in index.html (prevents a flash of the default colour).
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.769Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.080Z"
 fingerprint: caa7aefcd8dd081464644f72ee7a0ae920d30bfb510e39c813e732c9116ba2a5
 source:
   - path: "frontend/index.html"

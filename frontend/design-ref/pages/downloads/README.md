@@ -195,3 +195,27 @@ cyan × light 同理（cyan accent 与 success 的绿色调差也不足 20°）�
    用边框线型强调状态意义，与填色型的 badge-accent 形成"有边框 vs 无边框"的形式区分。
 2. 或由工程层将「已入库」改用 `badge-muted`（中性色），仅保留视觉对比，
    在分类徽章上保留 badge-accent，避免两者同色。
+
+---
+
+## 落地补充类（2026-12-12 返工，落地方登记）
+
+落地样式 = 本目录 `components.css` 整份复制到 `frontend/src/styles/pages/downloads.css`
+（本目录没有单独的 `tokens.css`，9 个新增令牌从 `preview.html` 的「本页新增令牌」一节抄进该文件顶部）。
+**除下面登记的三条，页面里没有任何自造类名。**
+
+| 名称 | 类别 | 为什么需要 | 归属 |
+|------|------|-----------|------|
+| `empty-title` | 通用类（已在共享 `styles/components.css` 定义） | 区块 8 空态的标准标题行；本目录 `preview.html` 直接引用它 | 已补进 `scripts/check_design_parity.py` 的 ALLOW 白名单 |
+| `empty-desc` | 同上 | 区块 8 空态的两段说明文字 | 同上 |
+
+两处**实现层与预览稿写法不同、渲染结果一致**的地方（不算新类）：
+
+1. `.dl-cond-row` 补了 `align-items: flex-start`：本目录 `components.css` 漏写、`preview.html`
+   有；缺它 `.dl-stall-hint` 会被 flex 列容器拉成整行，与 README「提示条」的规格不符。
+2. 依赖日志的每一行落地用 `div`（预览稿用 `span` + `.log-box` 的 `white-space: pre-wrap`
+   靠源码换行断行）；类名与层级不变，SFC 模板里没有源码换行可依赖，用块级行等价呈现。
+
+预览稿里的 `cov-blue / cov-warm / cov-green / cov-violet`（假封面配色）没有落地：
+它们只存在于 `preview.html`、不在 `components.css` 的类集里，且是静态样例数据；
+落地封面走 `item.cover_data` 的 `<img>`，无图时用 `.dl-cover` 自带的占位渐变。

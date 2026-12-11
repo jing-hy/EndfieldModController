@@ -11,8 +11,8 @@ description:
   en: >
       Full index and incremental refresh: per-page retries without fail-fast, merge-on-incomplete with complete=False, a 24 h versus 10 min TTL, and one shared read-modify-write lock.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.734Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.036Z"
 fingerprint: d6733e0566a5d999700c231e9a8cdb30031144cd4a8f39cd5dbe13b278fc6ac0
 source:
   - path: "endfieldmodcontroller/usecases/store/index.py"

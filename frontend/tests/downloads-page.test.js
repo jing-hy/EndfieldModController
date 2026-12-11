@@ -150,7 +150,7 @@ describe("下载页：状态与出错", () => {
     const wrapper = mountPage();
     await flushPromises();
 
-    expect(wrapper.find('[data-dl-card="queue"] .q-warn').exists()).toBe(true);
+    expect(wrapper.find('[data-dl-card="queue"] .dl-stall-hint').exists()).toBe(true);
     wrapper.unmount();
   });
 

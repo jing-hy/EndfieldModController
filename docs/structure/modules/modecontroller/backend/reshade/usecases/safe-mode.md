@@ -11,8 +11,8 @@ description:
   en: >
       Anti-cheat safe mode: record the original state, park proxies, swap to d3d12, adopt the dll, edit global apps, then put it back exactly.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.727Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.028Z"
 fingerprint: 511d41fa2afd2822174f9296fdb975e86975ca11067dd8d83765dd1061393e53
 source:
   - path: "endfieldmodcontroller/usecases/reshade/safe_mode.py"

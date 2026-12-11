@@ -11,8 +11,8 @@ description:
   en: >
       Engine x driver matrix, duplicate providers, evaluate crashes inside the NR runtime, on-off flapping.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.721Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.019Z"
 fingerprint: 57e88a4f1b75979e7a01861cc9a7911281776e431be89ada2e77d55936da1a21
 source:
   - path: "endfieldmodcontroller/crash/nr.py"

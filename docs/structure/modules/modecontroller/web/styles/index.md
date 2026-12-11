@@ -11,8 +11,8 @@ description:
   en: >
       Token, base and component layers.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.782Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.102Z"
 fingerprint: 79765a8ca2b807495ecbaf2016fb8362ca42e5603cd2615c701a2dea7f64a1d2
 source:
   - path: "frontend/src/styles/tokens.css"

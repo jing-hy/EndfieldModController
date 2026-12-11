@@ -11,8 +11,8 @@ description:
   en: >
       Queue sections, progress wording, stall rules.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.773Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.087Z"
 fingerprint: faba2af9a2dd6aed83ab23a8da14a1625fe15ed91e6ebc427444b5db662f98da
 source:
   - path: "frontend/src/domain/downloads.ts"

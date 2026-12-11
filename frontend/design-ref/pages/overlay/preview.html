@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- 覆盖层（统一面板）设计稿 — 冷锻终末地
+     使用：双击直接在浏览器打开。用顶部控制条切换底色、强调色、状态。
+     真机说明：整窗被 Win32 LWA_ALPHA 压到约 82% 透明度，后面是游戏画面；
+              设计稿里面板底色是不透明的，视觉上与真机一致。
+-->
+<html lang="zh-Hans" data-theme="dark" data-theme-accent="blue">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>覆盖层设计稿 — 冷锻终末地</title>
+<style>
+/* ═══════════════════════════════════════════════════
+   tokens (inline) —— 与 tokens.css 同步
+   ═══════════════════════════════════════════════════ */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+  --r-sm:4px; --r-md:6px; --r-lg:10px;
+  --z-sticky:100; --z-overlay:200; --z-menu:300; --z-dialog:400; --z-toast:500;
+}
+:root,[data-theme="light"]{
+  --bg:#f0f1f3;--surface:#f8f9fa;--surface-2:#eceef1;
+  --border:#d2d5da;--border-strong:#b0b4bc;
+  --text:#1a1c20;--text-muted:#6b7280;
+  --accent:#2d6be4;--accent-hover:#1f57c8;--accent-soft:#e8effe;
+  --accent-contrast:#ffffff;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a;--success:#0a7a46;--warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 10%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5;--log-text:#2a3340;
+  --scanline-color:transparent;
+  --ov-panel-bg:#f0f1f3;
+  --ov-row-bg-hover:color-mix(in srgb,var(--surface-2) 60%,transparent);
+  --ov-row-busy-opacity:0.45;--ov-row-disabled-opacity:0.42;
+  --ov-dot-ok:var(--success);--ov-dot-idle:var(--text-muted);--ov-dot-busy:var(--warn);
+  --ov-badge-slot:var(--surface-2);--ov-badge-slot-text:var(--text-muted);
+  --ov-reload-hint-bg:color-mix(in srgb,var(--warn) 10%,transparent);
+  --ov-reload-hint-border:color-mix(in srgb,var(--warn) 40%,transparent);
+  --ov-toast-bg:var(--surface);--ov-intro-overlay:var(--surface);
+}
+[data-theme="dark"]{
+  --bg:#0c0d0f;--surface:#141618;--surface-2:#1e2024;
+  --border:#2a2d33;--border-strong:#3c4049;
+  --text:#dde1e8;--text-muted:#7a8294;
+  --accent:#4d8eff;--accent-hover:#6ba3ff;--accent-soft:#0d1e3d;
+  --accent-contrast:#040e22;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f;--success:#2ec87a;--warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e;--log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+  --ov-panel-bg:#0c0d0f;
+  --ov-row-bg-hover:color-mix(in srgb,var(--surface-2) 70%,transparent);
+  --ov-row-busy-opacity:0.40;--ov-row-disabled-opacity:0.38;
+  --ov-dot-ok:var(--success);--ov-dot-idle:var(--text-muted);--ov-dot-busy:var(--warn);
+  --ov-badge-slot:var(--surface-2);--ov-badge-slot-text:var(--text-muted);
+  --ov-reload-hint-bg:color-mix(in srgb,var(--warn) 12%,transparent);
+  --ov-reload-hint-border:color-mix(in srgb,var(--warn) 35%,transparent);
+  --ov-toast-bg:var(--surface-2);--ov-intro-overlay:var(--surface);
+}
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+
+/* ═══════════════════════════════════════════════════
+   base reset
+   ═══════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:auto;}
+body{
+  font-family:var(--font-sans);font-size:var(--fs-base);
+  color:var(--text);background:var(--bg);line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button,input{font-family:inherit;font-size:inherit;}
+a{color:inherit;text-decoration:none;}
+
+/* ═══════════════════════════════════════════════════
+   控制条（设计稿专用）
+   ═══════════════════════════════════════════════════ */
+.ctrl-bar{
+  position:sticky;top:0;z-index:999;
+  background:color-mix(in srgb,var(--surface) 95%,transparent);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--border);
+  padding:8px 16px;
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  font-size:var(--fs-xs);color:var(--text-muted);
+}
+.ctrl-bar label{display:flex;align-items:center;gap:5px;cursor:pointer;}
+.ctrl-bar select,.ctrl-bar button{
+  height:24px;padding:0 8px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--surface-2);
+  color:var(--text);font-size:var(--fs-xs);cursor:pointer;
+  transition:border-color .12s;
+}
+.ctrl-bar select:hover,.ctrl-bar button:hover{border-color:var(--border-strong);}
+.ctrl-bar button.active{background:var(--accent-soft);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent);}
+.ctrl-sep{width:1px;height:16px;background:var(--border);flex:none;}
+
+/* ═══════════════════════════════════════════════════
+   设计稿布局：三列尺寸对照（384×700 / 420×560 / 520×700）
+   ═══════════════════════════════════════════════════ */
+.preview-stage{
+  display:flex;gap:24px;align-items:flex-start;
+  padding:20px 24px 32px;flex-wrap:wrap;
+}
+.preview-col{display:flex;flex-direction:column;gap:4px;align-items:flex-start;}
+.preview-label{
+  font-size:var(--fs-xs);color:var(--text-muted);
+  margin-bottom:4px;letter-spacing:.04em;
+}
+/* 面板容器（模拟窗口底色） */
+.panel-frame{
+  background:var(--ov-panel-bg);
+  border-radius:20px;
+  box-shadow:var(--sh-lg);
+  overflow:hidden;
+  flex:none;
+  position:relative;
+}
+
+/* ═══════════════════════════════════════════════════
+   components (inline) —— 与 components.css 同步
+   ═══════════════════════════════════════════════════ */
+.ov{display:flex;flex-direction:column;width:100%;height:100%;border-radius:20px;overflow:hidden;background:transparent;position:relative;font-family:var(--font-sans);font-size:var(--fs-base);color:var(--text);}
+.ov::after{content:"";pointer-events:none;position:absolute;inset:0;z-index:var(--z-sticky);border-radius:20px;background:repeating-linear-gradient(to bottom,transparent,transparent 2px,var(--scanline-color) 2px,var(--scanline-color) 3px);}
+
+/* 首次使用 */
+.ov-intro{position:absolute;inset:0;z-index:var(--z-dialog);background:var(--ov-intro-overlay);display:flex;flex-direction:column;border-radius:20px;overflow:hidden;}
+.ov-intro-title{font-size:var(--fs-lg);font-weight:700;color:var(--text);padding:var(--sp-4) var(--sp-4) var(--sp-2);border-bottom:1px solid var(--border);flex:none;}
+.ov-intro-scroll{flex:1;overflow-y:auto;padding:var(--sp-3) var(--sp-4);display:flex;flex-direction:column;gap:var(--sp-2);}
+.ov-intro-h{font-size:var(--fs-sm);font-weight:700;color:var(--text-muted);letter-spacing:.06em;text-transform:uppercase;margin-top:var(--sp-2);}
+.ov-intro-p{font-size:var(--fs-base);color:var(--text);line-height:1.6;}
+.ov-intro-foot{flex:none;padding:var(--sp-3) var(--sp-4);border-top:1px solid var(--border);}
+.ov-intro-ok{display:flex;align-items:center;justify-content:center;width:100%;height:36px;background:var(--accent);color:var(--accent-contrast);border:1px solid var(--accent);border-radius:var(--r-md);font-size:var(--fs-base);font-weight:600;font-family:var(--font-sans);cursor:pointer;transition:background .12s,border-color .12s;white-space:nowrap;}
+.ov-intro-ok:hover{background:var(--accent-hover);border-color:var(--accent-hover);}
+
+/* 标题栏 */
+.ov-head{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3);height:44px;flex:none;border-bottom:1px solid var(--border);background:var(--surface);cursor:grab;user-select:none;}
+.ov-title{font-size:var(--fs-lg);font-weight:700;color:var(--text);display:flex;align-items:center;gap:var(--sp-1);flex:none;}
+.ov-count{font-size:var(--fs-xs);font-weight:500;background:var(--accent-soft);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:var(--r-sm);padding:2px 7px;line-height:16px;letter-spacing:.03em;}
+.ov-state{display:flex;align-items:center;gap:5px;font-size:var(--fs-xs);color:var(--text-muted);margin-left:auto;white-space:nowrap;}
+.ov-dot{width:7px;height:7px;border-radius:50%;background:var(--ov-dot-idle);flex:none;display:inline-block;transition:background .2s;}
+.ov-state.ok .ov-dot{background:var(--ov-dot-ok);}
+.ov-state.idle .ov-dot{background:var(--ov-dot-idle);}
+.ov-state.busy .ov-dot{background:var(--ov-dot-busy);}
+.ov-icon{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 8px;border-radius:var(--r-sm);border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:var(--fs-xs);font-weight:500;cursor:pointer;flex:none;transition:background .12s,border-color .12s,color .12s;user-select:none;}
+.ov-icon:hover{background:var(--surface);border-color:var(--border-strong);color:var(--text);}
+.ov-icon:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+
+/* 重载提示条 */
+.ov-reload-hint{flex:none;padding:6px var(--sp-3);font-size:var(--fs-xs);font-weight:600;color:var(--warn);background:var(--ov-reload-hint-bg);border-bottom:1px solid var(--ov-reload-hint-border);text-align:center;letter-spacing:.02em;line-height:1.5;}
+
+/* 主体滚动区 */
+.ov-body{flex:1;overflow-y:auto;padding:var(--sp-2) var(--sp-3);display:flex;flex-direction:column;gap:var(--sp-2);min-height:0;}
+.ov-body::-webkit-scrollbar{width:4px;}
+.ov-body::-webkit-scrollbar-track{background:transparent;}
+.ov-body::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--border-strong) 60%,transparent);border-radius:2px;}
+.ov-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);padding:36px 20px;text-align:center;font-size:var(--fs-base);color:var(--text-muted);min-height:100px;line-height:1.6;}
+.ov-fatal{color:var(--danger);font-size:var(--fs-base);}
+.ov-muted{color:var(--text-muted);font-size:var(--fs-sm);}
+
+/* Mod 卡片 */
+.ov-card{display:flex;flex-direction:column;gap:3px;padding:var(--sp-2) var(--sp-3);background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-sm);cursor:pointer;text-align:left;font-family:var(--font-sans);transition:border-color .12s,background .12s,box-shadow .12s;width:100%;min-width:0;}
+.ov-card:hover{border-color:var(--accent);background:var(--accent-soft);box-shadow:var(--sh-md);}
+.ov-card:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);border-color:var(--accent);}
+[data-theme="light"][data-theme-accent="amber"] .ov-card:hover,[data-theme="light"][data-theme-accent="amber"] .ov-card:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent),var(--sh-md);}
+.ov-card-name{font-size:var(--fs-md);font-weight:600;color:var(--text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ov-card-meta{font-size:var(--fs-xs);color:var(--text-muted);line-height:1.4;}
+.ov-card-preview{font-size:var(--fs-xs);color:var(--text-muted);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* 返回行 / Mod 头 */
+.ov-back-bar{display:flex;align-items:center;justify-content:space-between;padding:4px 0 var(--sp-2);border-bottom:1px solid var(--border);margin-bottom:var(--sp-2);flex:none;}
+.ov-back{display:inline-flex;align-items:center;gap:var(--sp-1);height:28px;padding:0 10px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text-muted);font-size:var(--fs-sm);font-weight:500;cursor:pointer;font-family:var(--font-sans);transition:background .12s,border-color .12s,color .12s;white-space:nowrap;}
+.ov-back:hover{background:var(--surface);border-color:var(--border-strong);color:var(--text);}
+.ov-back:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.ov-back-count{font-size:var(--fs-xs);color:var(--text-muted);}
+.ov-mod-head{padding:var(--sp-2) 0;border-bottom:1px solid var(--border);margin-bottom:var(--sp-1);}
+.ov-mod-name{font-size:var(--fs-md);font-weight:700;color:var(--text);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ov-mod-char{font-size:var(--fs-xs);color:var(--text-muted);margin-top:2px;display:block;}
+
+/* 动作行 */
+.ov-row{display:flex;align-items:center;gap:var(--sp-2);padding:7px var(--sp-2);min-height:40px;border-radius:var(--r-md);border:1px solid transparent;background:transparent;cursor:pointer;text-align:left;width:100%;font-family:var(--font-sans);transition:background .1s,border-color .1s;position:relative;}
+.ov-row:hover:not(:disabled):not(.disabled){background:var(--surface-2);border-color:var(--border);}
+.ov-row:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.ov-row.disabled,.ov-row:disabled{opacity:var(--ov-row-disabled-opacity);cursor:not-allowed;}
+.ov-row[aria-busy="true"]{opacity:var(--ov-row-busy-opacity);pointer-events:none;}
+.ov-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.ov-label{font-size:var(--fs-base);font-weight:500;color:var(--text);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ov-sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.ov-key{display:inline-block;padding:0 5px;border-radius:var(--r-sm);border:1px solid var(--border-strong);background:var(--surface-2);font-family:var(--font-mono);font-size:var(--fs-xs);line-height:16px;box-shadow:0 1px 0 var(--border-strong);color:var(--text);white-space:nowrap;}
+.ov-sub-name{font-size:var(--fs-xs);color:var(--text-muted);line-height:16px;}
+.ov-cond{font-size:var(--fs-xs);color:var(--warn);line-height:16px;}
+.ov-value{display:inline-flex;align-items:center;flex:none;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:1px 7px;border-radius:var(--r-sm);font-size:var(--fs-xs);font-weight:600;line-height:18px;background:var(--ov-badge-slot);color:var(--ov-badge-slot-text);border:1px solid var(--border);}
+.ov-value.ov-muted{background:transparent;border-color:transparent;color:var(--text-muted);font-weight:400;}
+
+/* 底部状态栏 */
+.ov-foot{flex:none;display:flex;align-items:center;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3);border-top:1px solid var(--border);background:var(--surface);min-height:40px;}
+.ov-reload{display:inline-flex;align-items:center;height:28px;padding:0 var(--sp-3);border-radius:var(--r-md);border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-size:var(--fs-sm);font-weight:500;font-family:var(--font-sans);cursor:pointer;transition:background .12s,border-color .12s;white-space:nowrap;flex:none;}
+.ov-reload:hover:not(:disabled){border-color:var(--border-strong);background:var(--surface);}
+.ov-reload:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
+.ov-reload:disabled{opacity:0.4;cursor:not-allowed;}
+.ov-hint{font-size:var(--fs-xs);color:var(--text-muted);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-left:auto;}
+
+/* Toast */
+.ov-toast{position:absolute;bottom:46px;left:var(--sp-3);right:var(--sp-3);background:var(--ov-toast-bg);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--sh-lg);padding:8px 14px;font-size:var(--fs-sm);color:var(--text);z-index:var(--z-toast);line-height:1.5;pointer-events:none;}
+.ov-toast.success{border-color:color-mix(in srgb,var(--success) 40%,transparent);color:var(--success);background:color-mix(in srgb,var(--success) 10%,var(--ov-toast-bg));}
+.ov-toast.danger{border-color:color-mix(in srgb,var(--danger) 40%,transparent);color:var(--danger);background:color-mix(in srgb,var(--danger) 10%,var(--ov-toast-bg));}
+
+/* 节标题（设计稿专用） */
+.section-title{
+  font-size:var(--fs-sm);font-weight:700;color:var(--text-muted);
+  letter-spacing:.08em;text-transform:uppercase;
+  padding:16px 0 6px;border-bottom:1px solid var(--border);
+  margin-bottom:12px;
+}
+.sections-wrap{padding:0 24px 48px;}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     控制条
+     ══════════════════════════════════════════════════════════ -->
+<div class="ctrl-bar" id="ctrl">
+  <label>底色
+    <select id="sel-theme" onchange="setTheme(this.value)">
+      <option value="dark" selected>深色 dark</option>
+      <option value="light">浅色 light</option>
+    </select>
+  </label>
+  <div class="ctrl-sep"></div>
+  <label>强调色
+    <select id="sel-accent" onchange="setAccent(this.value)">
+      <option value="blue" selected>blue</option>
+      <option value="amber">amber</option>
+      <option value="cyan">cyan</option>
+      <option value="violet">violet</option>
+      <option value="emerald">emerald</option>
+    </select>
+  </label>
+  <div class="ctrl-sep"></div>
+  <span>状态</span>
+  <button onclick="showState('loading')" id="btn-loading">加载中</button>
+  <button onclick="showState('list')" id="btn-list" class="active">一级列表</button>
+  <button onclick="showState('detail')" id="btn-detail">二级动作</button>
+  <button onclick="showState('empty')" id="btn-empty">就绪-空</button>
+  <button onclick="showState('error')" id="btn-error">出错</button>
+  <button onclick="showState('reloading')" id="btn-reloading">重载中</button>
+  <button onclick="showState('intro')" id="btn-intro">首次使用</button>
+  <button onclick="showState('disconnected')" id="btn-disconnected">未连接</button>
+  <button onclick="showState('toast')" id="btn-toast">Toast</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     三尺寸对照框
+     ══════════════════════════════════════════════════════════ -->
+<div class="preview-stage" id="stage">
+  <!-- 384×700（默认） -->
+  <div class="preview-col">
+    <div class="preview-label">384×700（默认）</div>
+    <div class="panel-frame" style="width:384px;height:700px;">
+      <div class="ov" id="panel-a"></div>
+    </div>
+  </div>
+  <!-- 420×560 -->
+  <div class="preview-col">
+    <div class="preview-label">420×560</div>
+    <div class="panel-frame" style="width:420px;height:560px;">
+      <div class="ov" id="panel-b"></div>
+    </div>
+  </div>
+  <!-- 520×700 -->
+  <div class="preview-col">
+    <div class="preview-label">520×700</div>
+    <div class="panel-frame" style="width:520px;height:700px;">
+      <div class="ov" id="panel-c"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     状态 HTML 模板
+     ══════════════════════════════════════════════════════════ -->
+
+<!-- === 状态1：加载中 === -->
+<template id="tpl-loading">
+  <header class="ov-head">
+    <div class="ov-title">统一面板</div>
+    <div class="ov-state idle"><span class="ov-dot"></span>连接中</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <div class="ov-empty">正在读取动作清单…</div>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload" disabled>重载</button>
+    <span class="ov-hint">游戏未运行 · 改动下次启动生效</span>
+  </footer>
+</template>
+
+<!-- === 状态2：一级 Mod 卡片列表 === -->
+<template id="tpl-list">
+  <header class="ov-head">
+    <div class="ov-title">统一面板 <span class="ov-count">8 项可切换</span></div>
+    <div class="ov-state ok"><span class="ov-dot"></span>已连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <button class="ov-card">
+      <span class="ov-card-name">波提丝·Qiyana 皮肤 · 经典款</span>
+      <span class="ov-card-meta">波提丝 · 3/3 项可切换</span>
+      <span class="ov-card-preview">标准 · 冬日限定 …</span>
+    </button>
+    <button class="ov-card">
+      <span class="ov-card-name">卡芙卡 · 伊甸园之意 全套外观</span>
+      <span class="ov-card-meta">卡芙卡 · 2/4 项可切换</span>
+      <span class="ov-card-preview">原版服 · 活动服</span>
+    </button>
+    <button class="ov-card">
+      <span class="ov-card-name">银狼 · 像素风替换 Mod</span>
+      <span class="ov-card-meta">银狼 · 1/2 项可切换</span>
+      <span class="ov-card-preview">像素 8bit</span>
+    </button>
+    <button class="ov-card">
+      <span class="ov-card-name">夜间视觉后处理包 Reset configuration</span>
+      <span class="ov-card-meta">（通用）· 2/2 项可切换</span>
+      <span class="ov-card-preview">夜视绿 · 冷白</span>
+    </button>
+    <button class="ov-card">
+      <span class="ov-card-name">折纸剑姬 · 原创动作替换</span>
+      <span class="ov-card-meta">折纸剑姬 · 0/3 项可切换</span>
+      <span class="ov-card-preview">剑舞-甲 · 剑舞-乙 …</span>
+    </button>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload">重载</button>
+    <span class="ov-hint">游戏运行中 · Ctrl+Alt+F9</span>
+  </footer>
+</template>
+
+<!-- === 状态3：二级动作行列表 === -->
+<template id="tpl-detail">
+  <header class="ov-head">
+    <div class="ov-title">统一面板 <span class="ov-count">3 项可切换</span></div>
+    <div class="ov-state ok"><span class="ov-dot"></span>已连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <div class="ov-back-bar">
+      <button class="ov-back">‹ 返回 Mod 列表</button>
+      <span class="ov-back-count">共 7 项</span>
+    </div>
+    <div class="ov-mod-head">
+      <span class="ov-mod-name">波提丝·Qiyana 皮肤 · 经典款</span>
+      <span class="ov-mod-char">角色：波提丝</span>
+    </div>
+    <!-- 当前档位行 × 3 -->
+    <button class="ov-row">
+      <div class="ov-row-main">
+        <span class="ov-label">服装外观</span>
+        <div class="ov-sub"><span class="ov-key">F1</span><span class="ov-sub-name">Outfit</span></div>
+      </div>
+      <span class="ov-value">经典银</span>
+    </button>
+    <button class="ov-row">
+      <div class="ov-row-main">
+        <span class="ov-label">武器外观</span>
+        <div class="ov-sub"><span class="ov-key">F2</span><span class="ov-sub-name">Weapon</span></div>
+      </div>
+      <span class="ov-value">原版</span>
+    </button>
+    <button class="ov-row">
+      <div class="ov-row-main">
+        <span class="ov-label">发色替换</span>
+        <div class="ov-sub"><span class="ov-sub-name">HairColor</span><span class="ov-cond">需 ReShade</span></div>
+      </div>
+      <span class="ov-value">未记录</span>
+    </button>
+    <!-- 进行中行（aria-busy） -->
+    <button class="ov-row" aria-busy="true">
+      <div class="ov-row-main">
+        <span class="ov-label">特效替换</span>
+        <div class="ov-sub"><span class="ov-key">F3</span></div>
+      </div>
+      <span class="ov-value">绯红</span>
+    </button>
+    <!-- 灰行 × 2 -->
+    <button class="ov-row disabled" disabled>
+      <div class="ov-row-main">
+        <span class="ov-label">按下即复位</span>
+        <div class="ov-sub"><span class="ov-sub-name">PressReset</span></div>
+      </div>
+      <span class="ov-value ov-muted">需按游戏内键</span>
+    </button>
+    <button class="ov-row disabled" disabled>
+      <div class="ov-row-main">
+        <span class="ov-label">版本锁定选项</span>
+        <div class="ov-sub"><span class="ov-sub-name">VersionLock</span></div>
+      </div>
+      <span class="ov-value ov-muted">Mod 不支持</span>
+    </button>
+    <!-- 键位行 -->
+    <button class="ov-row">
+      <div class="ov-row-main">
+        <span class="ov-label">循环切换快捷键</span>
+        <div class="ov-sub"><span class="ov-key">Alt+1</span><span class="ov-sub-name">CycleAll</span></div>
+      </div>
+      <span class="ov-value">档位 2</span>
+    </button>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload">重载</button>
+    <span class="ov-hint">游戏运行中 · Ctrl+Alt+F9</span>
+  </footer>
+</template>
+
+<!-- === 状态4：就绪-空 === -->
+<template id="tpl-empty">
+  <header class="ov-head">
+    <div class="ov-title">统一面板</div>
+    <div class="ov-state ok"><span class="ov-dot"></span>已连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <div class="ov-empty">
+      这个角色还没有可切换的动作。<br>
+      <span class="ov-muted">先在管理器里准备好 Mod，再回到游戏。</span>
+    </div>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload">重载</button>
+    <span class="ov-hint">游戏运行中 · Ctrl+Alt+F9</span>
+  </footer>
+</template>
+
+<!-- === 状态5：出错 === -->
+<template id="tpl-error">
+  <header class="ov-head">
+    <div class="ov-title">统一面板</div>
+    <div class="ov-state idle"><span class="ov-dot"></span>未连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <div class="ov-empty ov-fatal">
+      无法读取动作清单：控制器文件已损坏或版本不兼容。<br>
+      <span class="ov-muted" style="color:var(--text-muted)">点右上「收起」再呼出一次试试；还不行就回管理器重新生成控制器。</span>
+    </div>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload" disabled>重载</button>
+    <span class="ov-hint">游戏未运行 · 改动下次启动生效</span>
+  </footer>
+</template>
+
+<!-- === 状态6：重载中 === -->
+<template id="tpl-reloading">
+  <header class="ov-head">
+    <div class="ov-title">统一面板 <span class="ov-count">5 项可切换</span></div>
+    <div class="ov-state busy"><span class="ov-dot"></span>重载中</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <div class="ov-reload-hint">正在重载 —— 请松开 Alt 键</div>
+  <main class="ov-body">
+    <button class="ov-card">
+      <span class="ov-card-name">波提丝·Qiyana 皮肤 · 经典款</span>
+      <span class="ov-card-meta">波提丝 · 3/3 项可切换</span>
+      <span class="ov-card-preview">标准 · 冬日限定 …</span>
+    </button>
+    <button class="ov-card">
+      <span class="ov-card-name">卡芙卡 · 伊甸园之意 全套外观</span>
+      <span class="ov-card-meta">卡芙卡 · 2/4 项可切换</span>
+      <span class="ov-card-preview">原版服 · 活动服</span>
+    </button>
+    <button class="ov-card">
+      <span class="ov-card-name">夜间视觉后处理包</span>
+      <span class="ov-card-meta">（通用）· 2/2 项可切换</span>
+      <span class="ov-card-preview">夜视绿 · 冷白</span>
+    </button>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload" disabled>重载中…</button>
+    <span class="ov-hint">游戏运行中 · Ctrl+Alt+F9</span>
+  </footer>
+</template>
+
+<!-- === 状态7：首次使用 === -->
+<template id="tpl-intro">
+  <header class="ov-head">
+    <div class="ov-title">统一面板</div>
+    <div class="ov-state ok"><span class="ov-dot"></span>已连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body" style="visibility:hidden;pointer-events:none;"></main>
+  <footer class="ov-foot" style="visibility:hidden;"></footer>
+  <!-- 首次说明覆盖整块 -->
+  <div class="ov-intro">
+    <div class="ov-intro-title">首次使用 · 统一面板</div>
+    <div class="ov-intro-scroll">
+      <p class="ov-intro-h">免责声明</p>
+      <p class="ov-intro-p">· 这是第三方 Mod 管理工具的游戏内面板，与游戏官方、Mod 作者均无关联。</p>
+      <p class="ov-intro-p">· Mod 由第三方作者提供，请自行确认来源与许可；使用 Mod 的风险由你自行承担。</p>
+      <p class="ov-intro-p">· 请勿用 Mod 破坏游戏公平（例如把付费内容替换成免费、或加入作弊功能）。</p>
+      <p class="ov-intro-h">怎么用</p>
+      <p class="ov-intro-p">· 游戏内按 Ctrl+Alt+F9 呼出 / 收起面板（不需要 ReShade 注入）。</p>
+      <p class="ov-intro-p">· 面板按 Mod 分组，一行就是一个档位，点一下切到下一档。</p>
+      <p class="ov-intro-p">· 切换后面板会让游戏重载一次配置，大约 1 秒生效；连点多下会合并成一次。</p>
+      <p class="ov-intro-p">· 灰掉的行表示这个选项不能从面板改（例如"按下即复位"），要在游戏里按 Mod 自己的键。</p>
+      <p class="ov-intro-p">· 面板不抢游戏焦点：开着的时候你还能继续走、转视角。</p>
+    </div>
+    <div class="ov-intro-foot">
+      <button class="ov-intro-ok">我知道了，开始使用</button>
+    </div>
+  </div>
+</template>
+
+<!-- === 状态8：未连接 === -->
+<template id="tpl-disconnected">
+  <header class="ov-head">
+    <div class="ov-title">统一面板</div>
+    <div class="ov-state idle"><span class="ov-dot"></span>未连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <div class="ov-empty">正在等待游戏启动…</div>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload" disabled>重载</button>
+    <span class="ov-hint">游戏未运行 · 改动下次启动生效</span>
+  </footer>
+</template>
+
+<!-- === 状态9：Toast 展示（三色） === -->
+<template id="tpl-toast">
+  <header class="ov-head">
+    <div class="ov-title">统一面板 <span class="ov-count">3 项可切换</span></div>
+    <div class="ov-state ok"><span class="ov-dot"></span>已连接</div>
+    <button class="ov-icon">收起 ×</button>
+  </header>
+  <main class="ov-body">
+    <button class="ov-card">
+      <span class="ov-card-name">波提丝·Qiyana 皮肤</span>
+      <span class="ov-card-meta">波提丝 · 2/2 项可切换</span>
+      <span class="ov-card-preview">经典银 · 冬日限定</span>
+    </button>
+  </main>
+  <footer class="ov-foot">
+    <button class="ov-reload">重载</button>
+    <span class="ov-hint">游戏运行中 · Ctrl+Alt+F9</span>
+  </footer>
+  <!-- 三种 Toast（设计稿并排展示） -->
+  <div class="ov-toast success" style="bottom:52px;">✓ 已切换：经典银 → 冬日限定</div>
+</template>
+
+<!-- Toast 附加展示区（静态在面板下方列出三种） -->
+<div class="sections-wrap" id="toast-samples" style="display:none;">
+  <div class="section-title">Toast 三色调（静态展示）</div>
+  <div style="display:flex;flex-direction:column;gap:8px;max-width:360px;">
+    <div class="ov-toast success" style="position:static;bottom:auto;left:auto;right:auto;">✓ 已切换：经典银 → 冬日限定</div>
+    <div class="ov-toast danger" style="position:static;bottom:auto;left:auto;right:auto;">✗ 切换失败：后端超时，请重试</div>
+    <div class="ov-toast neutral" style="position:static;bottom:auto;left:auto;right:auto;">已保存；终末地没在运行，下次启动时生效</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     切换脚本
+     ══════════════════════════════════════════════════════════ -->
+<script>
+const PANELS = ['panel-a','panel-b','panel-c'];
+const BTNS = ['loading','list','detail','empty','error','reloading','intro','disconnected','toast'];
+
+function setTheme(v){
+  document.documentElement.setAttribute('data-theme', v);
+}
+function setAccent(v){
+  document.documentElement.setAttribute('data-theme-accent', v);
+}
+
+function cloneTpl(id){
+  const tpl = document.getElementById('tpl-' + id);
+  if(!tpl) return document.createDocumentFragment();
+  return tpl.content.cloneNode(true);
+}
+
+function showState(state){
+  BTNS.forEach(b => {
+    document.getElementById('btn-' + b).classList.toggle('active', b === state);
+  });
+  PANELS.forEach(pid => {
+    const panel = document.getElementById(pid);
+    panel.innerHTML = '';
+    panel.appendChild(cloneTpl(state));
+  });
+  // Toast 附加展示区
+  const toastSamples = document.getElementById('toast-samples');
+  toastSamples.style.display = state === 'toast' ? 'block' : 'none';
+}
+
+// 初始状态
+showState('list');
+</script>
+</body>
+</html>

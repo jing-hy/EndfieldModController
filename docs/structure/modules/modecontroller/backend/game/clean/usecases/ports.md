@@ -11,8 +11,8 @@ description:
   en: >
       The five facts cleaning needs from outside: files and manifests, game folder and injection judgement, original baseline, processes, edition. Shapes only; the log sink stays the caller's callback.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.710Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.005Z"
 fingerprint: 0952b631d03df1f2f279a1673e6ce6a24717ff0153dcf6a3f01d29048e44297f
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/ports.py"

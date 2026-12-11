@@ -1,20 +1,19 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// Mod 商城页（2026-10-07 新增，2026-12-11 按第一基准页重做）。
+// Mod 商城页（2026-10-07 新增，2026-12-11 第一基准页，2026-12-12 严格照设计稿返工）。
 //
 // 用户原话（2026-10-07 两轮）：「可以看看 jasm 是怎么做的，然后匹配现在 emc 的 ui 和接入下载功能」
 // 「mod 批量扫描、一键更新」「看商城不用下一个就跳转一次，但是要有动态」
 // 「显示详情可以不要用弹窗，直接在页面显示」「搜索输入框太长」「r18 应该是显示、模糊、隐藏三档」。
-// ⇒ 排布照 JASM（左侧分类栏 + 右侧网格 + 页内详情），样式一律用 EMC 自己的令牌与组件。
 //
+// ⚠️ 视觉与结构以 design-ref/pages/store/preview.html 为准，类名一个都别自己发明：
+//    样式整份在 styles/pages/store.css（= 设计稿 components.css），这里只负责接线。
 // 分层：本文件只装配模板（吃属性、发事件）；
 // 该显示什么、按什么顺序调（轮询 / 攒批 / 恢复滚动）在 viewmodels/useStore；
 // 筛/排/格式化/图片该画哪一档在 domain/store（纯函数，有用例）。
 import { t } from "../lib/i18n.js";
-import { Library } from "lucide-vue-next";
+import { Library, LayoutList, Search } from "lucide-vue-next";
 import { detailThumbUrlOf, fileSizeLabel, formatDay, lightboxBigOf } from "../domain/store";
-import Btn from "../components/ui/Btn.vue";
-import Card from "../components/ui/Card.vue";
 import StoreDetailView from "../components/store/StoreDetailView.vue";
 import StoreLightbox from "../components/store/StoreLightbox.vue";
 import StoreRail from "../components/store/StoreRail.vue";
@@ -26,7 +25,7 @@ const vm = useStore();
 
 const {
   // 列表
-  items, hasMore, loading, loadingMore, total, errorText, listSrc, setSentinel,
+  items, hasMore, loading, loadingMore, total, errorText, setSentinel,
   // 筛选
   query, category, character, sort, nsfwMode, NSFW_MODES, SORTS,
   pickCategory, pickCharacter, resetFilters, clearSearch, setNsfw, reload, setQuery, setSort, runSearch,
@@ -41,12 +40,13 @@ const {
   download, openPage, refreshIndex, updateAll,
   // 小问句
   isBlurred, showsR18Tag, isQueuedOf, canDownload,
+  listSrc,
 } = vm;
 </script>
 
 <template>
-  <div class="space-y-4">
-    <!-- ══════════ 详情（页内视图，不用弹窗）══════════ -->
+  <div class="space-y-4" data-page="store">
+    <!-- ══════════ 详情（页内视图，不是弹窗）══════════ -->
     <StoreDetailView
       v-if="detail"
       :detail="detail"
@@ -65,15 +65,18 @@ const {
       @retry-images="retryDetailImages"
     />
 
-    <!-- ══════════ 列表视图（左侧分类栏 + 右侧网格）══════════ -->
+    <!-- ══════════ 列表视图（左分类栏 + 右网格）══════════ -->
     <template v-else>
-      <!-- id 是引导第 2 步的落点，也是自动化找"商城那张卡"的锚点：改名即打回 -->
-      <Card id="store-browse-box" :title="t('Mod 商城')">
-        <template #badge>
-          <span class="store-card-badge">
+      <!-- A. 商城大卡（设计稿 §1）。id 是引导第 2 步的落点，也是自动化找"商城那张卡"的锚点：改名即打回。
+           ⚠️ 这张卡里**最后两个 button 必须是「索引更新 / 一键更新」**（用例按位置取）；
+           分类栏因此放在卡外（设计稿把两栏并进同一面板，但契约优先，见 design-ref README §6）。 -->
+      <section id="store-browse-box" class="card">
+        <div class="card-head">
+          {{ t("Mod 商城") }}
+          <span class="card-badge ml-auto">
             {{ t("香蕉网 · 终末地") }}{{ total ? " · " + total + " " + t("个 Mod") : "" }}
           </span>
-        </template>
+        </div>
 
         <StoreToolbar
           :query="query"
@@ -92,49 +95,51 @@ const {
           @update-all="updateAll()"
         />
 
-        <!-- 索引状态**必须说清楚**：条数 / 多久以前 / 完整不完整 / 这次顶部刷没刷成功 ——
-             「数字对不上」「Mod 消失了」时，用户看这一行就能判断是不是索引的问题。
-             段与段之间的分隔符由这里加（第一段前面不加，否则行首会挂一个孤零零的「·」）。 -->
-        <div v-if="statusParts.length" class="text-xs mt-2 store-status">
+        <!-- A2. 状态行（SPEC 契约：.text-xs.mt-2）—— 索引必须说清楚：条数 / 多久以前 /
+             完整不完整 / 这次顶部刷没刷成功。「数字对不上」「Mod 消失了」时用户看这一行就能判断。
+             段与段之间的「·」由这里加（第一段前面不加，否则行首会挂一个孤零零的点）。 -->
+        <div v-if="statusParts.length" class="status-row text-xs mt-2">
           <template v-for="(part, index) in statusParts" :key="index">
-            <span v-if="index > 0 && !part.glue" class="store-status-sep">·</span>
-            <span :class="{ 'store-status-accent': part.tone === 'accent', 'store-status-danger': part.tone === 'danger' }">{{ part.text }}</span>
+            <span v-if="index > 0 && !part.glue" class="sep">·</span>
+            <span :class="{ accent: part.tone === 'accent', danger: part.tone === 'danger' }">{{ part.text }}</span>
           </template>
-          <a class="store-status-link" :class="{ 'is-disabled': scan.running }" @click="refreshIndex">
-            {{ t("刷新索引") }}
-          </a>
+          <a class="link" @click="scan.running ? null : refreshIndex()">{{ t("刷新索引") }}</a>
         </div>
-      </Card>
+      </section>
 
-      <!-- 出错时整块换成一张"危险底色"的卡：标题 + 后端原话 + 排查提示 + 重试。
+      <!-- B. 错误卡（设计稿 §6）：危险描边 + 后端原话 + 排查提示 + 重试。
            不要只用一行红字贴在卡片里 —— 那与"空态"看起来没区别。 -->
-      <div v-if="errorText" class="store-error-card">
-        <div class="store-error-title">{{ t("商城数据没取到") }}</div>
-        <div class="store-error-body">{{ errorText }}</div>
-        <div class="store-error-hint">
+      <div v-if="errorText" class="error-card">
+        <div class="error-title">{{ t("商城数据没取到") }}</div>
+        <div class="error-body">{{ errorText }}</div>
+        <div class="error-hint">
           {{ t("先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN 再点重试。") }}
         </div>
-        <div class="store-error-actions"><Btn variant="primary" @click="reload">{{ t("重试") }}</Btn></div>
+        <div class="error-actions">
+          <button class="btn btn-primary btn-sm" @click="reload">{{ t("重试") }}</button>
+        </div>
       </div>
 
-      <div class="store-cols">
-        <!-- 左：分类 + 角色（JASM 也是这个排布；EMC 里用现有 Card） -->
-        <Card :title="t('分类')" class="store-rail-card">
-          <StoreRail
-            :total="catalogTotal"
-            :roots="rootRows"
-            :characters="characterRows"
-            :category="category"
-            :character="character"
-            @pick-all="resetFilters"
-            @pick-category="pickCategory"
-            @pick-character="pickCharacter"
-          />
-        </Card>
+      <!-- C. 两栏（左 198px 分类栏 + 右自适应网格） -->
+      <div class="store-layout">
+        <!-- C1. 分类栏：角色小节跟着窗口高度滚（SPEC：「可滚动，max-height 随窗口」）。
+             设计稿把高度交给外层容器，落地这里用行内 max-height 给同样的效果，
+             不为它单造一个类名（见 design-ref README §6）。 -->
+        <StoreRail
+          style="max-height: max(420px, calc(100vh - 320px))"
+          :total="catalogTotal"
+          :roots="rootRows"
+          :characters="characterRows"
+          :category="category"
+          :character="character"
+          @pick-all="resetFilters"
+          @pick-category="pickCategory"
+          @pick-character="pickCharacter"
+        />
 
-        <!-- 右：网格 / 空态 -->
-        <div class="store-main">
-          <div v-if="items.length" class="store-grid">
+        <!-- C2. 内容区（三态：网格 / 首屏加载 / 空态；出错只留错误卡上的「重试」） -->
+        <div class="content-area">
+          <div v-if="items.length" class="tile-grid">
             <StoreTile
               v-for="item in items"
               :key="item.id"
@@ -149,167 +154,73 @@ const {
             />
           </div>
 
-          <!-- 空态分五种：还在读 / 搜索没匹配 / 筛选没匹配 / 目录真的空 / 列表出错
-               （混用会让人以为 Mod 丢了；出错时动作只留错误卡上那一个「重试」） -->
-          <Card v-else>
+          <!-- 首屏加载（设计稿 §2）：还没有任何条目 + 列表还在飞 -->
+          <div v-else-if="emptyKind === 'loading'" class="card">
+            <div class="loading-state">
+              <div class="loading-icon"></div>
+              <div class="loading-title">{{ t("正在读取商城列表…") }}</div>
+              <div class="loading-hint">{{ t("列表出来后自动出现") }}</div>
+            </div>
+          </div>
+
+          <!-- 空态三型（设计稿 §3）：搜索没匹配 / 筛选没匹配 / 目录真的空
+               （出错时内容区留空 —— 上面那张错误卡已经给了「重试」，别再塞第二个主意） -->
+          <div v-else-if="emptyKind === 'search' || emptyKind === 'filter' || emptyKind === 'vacuum'" class="card">
             <div class="empty-state">
-              <Library v-if="emptyKind !== 'error'" :size="30" class="empty-icon" />
-              <template v-if="emptyKind === 'error'">
-                <div class="empty-title">{{ t("列表没读到") }}</div>
-                <div class="empty-desc">{{ t("按上面的提示重试一次；要是浏览器也打不开，就开一下加速器/VPN。") }}</div>
-              </template>
-              <template v-else-if="emptyKind === 'loading'">
-                <div class="empty-title">{{ t("正在读取商城列表…") }}</div>
-                <div class="empty-desc">{{ t("列表读完后会自动出现（首次进商城要读一遍本地索引）。") }}</div>
-              </template>
-              <template v-else-if="emptyKind === 'search'">
+              <Search v-if="emptyKind === 'search'" class="empty-icon" />
+              <LayoutList v-else-if="emptyKind === 'filter'" class="empty-icon" />
+              <Library v-else class="empty-icon" />
+              <template v-if="emptyKind === 'search'">
                 <div class="empty-title">{{ t("没有匹配的 Mod") }}</div>
                 <div class="empty-desc">
                   {{ t("当前搜索「") }}{{ query }}{{ t("」没有结果。换个关键字，或者清空搜索框看全部。") }}
                 </div>
-                <div class="store-empty-action"><Btn size="sm" @click="clearSearch">{{ t("清空搜索") }}</Btn></div>
+                <div class="empty-action">
+                  <button class="btn btn-secondary btn-sm" @click="clearSearch">{{ t("清空搜索") }}</button>
+                </div>
               </template>
               <template v-else-if="emptyKind === 'filter'">
                 <div class="empty-title">{{ t("这个分类下还没有 Mod") }}</div>
                 <div class="empty-desc">{{ t("换一个分类或角色看看，也可以回到「全部」。") }}</div>
-                <div class="store-empty-action"><Btn size="sm" @click="resetFilters">{{ t("回到全部") }}</Btn></div>
+                <div class="empty-action">
+                  <button class="btn btn-secondary btn-sm" @click="resetFilters">{{ t("回到全部") }}</button>
+                </div>
               </template>
               <template v-else>
                 <div class="empty-title">{{ t("商城还没读到内容") }}</div>
                 <div class="empty-desc">
                   {{ t("先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN，再点下面的按钮。") }}
                 </div>
-                <div class="store-empty-action">
-                  <Btn size="sm" :disabled="scan.running" @click="refreshIndex">{{ t("刷新索引") }}</Btn>
+                <div class="empty-action">
+                  <button class="btn btn-primary btn-sm" :disabled="scan.running" @click="refreshIndex">
+                    {{ t("刷新索引") }}
+                  </button>
                 </div>
               </template>
             </div>
-          </Card>
-
-          <!-- 哨兵：滚到这儿自动加载下一页（用户 2026-10-07：「划到最下面自动往下加载，而不是靠我手点」） -->
-          <div v-if="items.length" :ref="setSentinel" class="store-sentinel">
-            <span v-if="loadingMore" class="store-sentinel-text">{{ t("正在加载更多…") }}</span>
-            <span v-else-if="!hasMore" class="store-sentinel-text">
-              {{ t("已经到底了") }}{{ t("（") }}{{ t("共") }} {{ items.length }} {{ t("个") }}{{ t("）") }}
-            </span>
-            <span v-else class="store-sentinel-text">{{ t("往下滑自动加载") }}</span>
           </div>
-          <div v-else-if="loading" class="store-sentinel">
-            <span class="store-sentinel-text">{{ t("正在加载更多…") }}</span>
+
+          <!-- 哨兵行（设计稿 §9 底部）：滚到这儿自动加载下一页
+               （用户 2026-10-07：「划到最下面自动往下加载，而不是靠我手点」） -->
+          <div v-if="items.length" :ref="setSentinel" class="sentinel-row">
+            <span class="text-muted text-xs">
+              <template v-if="loadingMore">{{ t("正在加载更多…") }}</template>
+              <template v-else-if="!hasMore">
+                {{ t("已经到底了") }}{{ t("（") }}{{ t("共") }} {{ items.length }} {{ t("个") }}{{ t("）") }}
+              </template>
+              <template v-else>{{ t("往下滑自动加载") }}</template>
+            </span>
+          </div>
+          <div v-else-if="loading" class="sentinel-row">
+            <span class="text-muted text-xs">{{ t("正在加载更多…") }}</span>
           </div>
         </div>
       </div>
     </template>
 
+    <!-- J. 灯箱 -->
     <StoreLightbox v-if="lightbox" :src="lightboxSrc" :slow="lightboxSlow" @close="closeLightbox" />
   </div>
 </template>
 
-<style scoped>
-.store-card-badge {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-}
-/* 状态行是这张卡的"页脚条"：与工具栏之间用一条分隔线断开（与设计稿 .status-row 一致） */
-.store-status {
-  color: var(--text-muted);
-  line-height: 1.7;
-  margin-top: var(--sp-2);
-  padding-top: var(--sp-2);
-  border-top: 1px solid var(--border);
-}
-.store-status-sep {
-  margin: 0 var(--sp-1);
-  opacity: 0.6;
-}
-.store-status-accent {
-  color: var(--accent);
-}
-.store-status-danger {
-  color: var(--danger);
-}
-.store-status-link {
-  margin-left: var(--sp-2);
-  padding-left: var(--sp-2);
-  border-left: 1px solid var(--border);
-  color: var(--accent);
-  cursor: pointer;
-}
-.store-status-link:hover {
-  color: var(--accent-hover);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.store-status-link.is-disabled {
-  opacity: 0.4;
-  pointer-events: none;
-}
-/* 错误卡：危险色描边 + 极淡危险底（设计稿 .error-card），一眼能与空态分开 */
-.store-error-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-2);
-  padding: var(--sp-4) var(--sp-5);
-  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
-  border-radius: var(--r-lg);
-  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
-}
-.store-error-title {
-  font-size: var(--fs-md);
-  font-weight: 700;
-  color: var(--danger);
-}
-.store-error-body {
-  font-size: var(--fs-base);
-  color: var(--text);
-  line-height: 1.6;
-}
-.store-error-hint {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 1.5;
-}
-.store-error-actions {
-  display: flex;
-  gap: var(--sp-2);
-  margin-top: var(--sp-1);
-}
-.store-cols {
-  display: flex;
-  gap: var(--sp-4);
-  align-items: flex-start;
-}
-.store-rail-card {
-  width: 198px;
-  flex: none;
-}
-.store-main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-3);
-}
-.store-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--sp-3);
-}
-.store-empty-action {
-  margin-top: var(--sp-1);
-}
-/* 哨兵行是内容区的收尾条（设计稿 .sentinel-row）：一条细线 + 居中一句 */
-.store-sentinel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: var(--sp-3) var(--sp-4);
-  border-top: 1px solid var(--border);
-}
-.store-sentinel-text {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  letter-spacing: 0.02em;
-}
-</style>
+<style src="../styles/pages/store.css"></style>

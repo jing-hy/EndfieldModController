@@ -1,0 +1,876 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 商城页落地样式（lane store · 2026-12-12 返工）────────────────────────────
+ * 本文件 = 设计稿 `design-ref/pages/store/components.css` 的规则原样整份搬入
+ * （第 2–21 节：按钮 / 卡片 / 工具栏 / R18 三档 / 状态行 / 两栏 / tile / 哨兵 /
+ *  空态 / 首屏加载 / 错误卡 / 返回条 / 预览图格 / 信息键值 / 文件卡 / 灯箱 /
+ *  分隔线 / 更新记录 / 简介 / 通用工具）。
+ *
+ * 只做了两件事（都写在 `design-ref/pages/store/README.md` §6「落地补充类」里）：
+ *   ① 顶部补上设计稿新增的 6 个令牌（值取自 preview.html 内联的 tokens 段）；
+ *   ② **不搬**设计稿第 0 节（* reset / html,body / body::after 扫描线）与第 1 节
+ *      （#preview-bar 预览控制条）：前者是静态稿"单文件自给"用的全局重置，
+ *      真实工程已有 styles/base.css + tailwind preflight 承担，重复一份会把扫描线
+ *      抬到 z-index 9999 压住对话框；后者是静态稿自己的演示开关，工程不渲染。
+ *
+ * 视觉值全部 var()，不写裸 hex / rgba；改外观请改设计稿，别在这里改。
+ */
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 0. 本页新增令牌（设计稿 tokens.css 相对 scheme-a 的全部差异）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+/* R18 实心标签 / 危险主按钮在 --danger 底上的字色。浅色 danger 深 → 白字；深色 danger 亮 → 近黑字。 */
+:root,
+[data-theme="light"] {
+  --danger-contrast: #ffffff;
+}
+[data-theme="dark"] {
+  --danger-contrast: #2a0507;
+}
+
+/* 封面与预览图占位渐变（占位全部走这对渐变端，随主题自动联动）。 */
+:root {
+  --cover-ph-a: color-mix(in srgb, var(--surface-2) 60%, var(--border));
+  --cover-ph-b: var(--surface);
+}
+
+/* 商城页版面尺寸（SPEC 里的数字）。 */
+:root {
+  --catbar-w: 198px;   /* 左侧分类栏固定宽 */
+  --grid-min: 280px;   /* tile 网格最小列宽 */
+  --thumb-w:  200px;   /* 详情预览图格宽（16:9 ⇒ 200×112）*/
+  --thumb-h:  112px;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 2. 通用按钮（延伸 scheme-a）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.btn {
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  border-radius: var(--r-md);
+  padding: 6px 12px;
+  font-size: var(--fs-base);
+  font-family: var(--font-sans);
+  line-height: 20px;
+  font-weight: 500;
+  border: 1px solid transparent;
+  cursor: pointer; user-select: none;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, box-shadow 0.12s;
+  white-space: nowrap; text-decoration: none;
+}
+.btn:disabled,
+.btn.disabled {
+  opacity: 0.4; cursor: not-allowed; pointer-events: none;
+}
+.btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+/* 主按钮 */
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+/* 次按钮 */
+/* ⚠️ 本页设计稿把次按钮做成了 surface-2 底（共享层是 surface）。
+   只在本页生效：页面根有 data-page="store"，否则会把这套值覆盖到其它页面上。 */
+[data-page="store"] .btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border-color: var(--border);
+}
+[data-page="store"] .btn-secondary:hover:not(:disabled) { background: var(--surface); border-color: var(--border-strong); }
+/* 幽灵按钮 / 文字链 */
+.btn-ghost {
+  background: transparent;
+  color: var(--accent);
+  border-color: transparent;
+  padding: 4px 8px; height: 28px;
+}
+.btn-ghost:hover:not(:disabled) { background: var(--accent-soft); }
+/* 危险按钮 */
+.btn-danger {
+  background: var(--surface-2);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+.btn-danger:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+/* sm 尺寸修饰符 */
+.btn.btn-sm { padding: 5px 10px; height: 28px; font-size: var(--fs-sm); }
+/* mini 尺寸修饰符 */
+.btn.btn-mini { padding: 2px 7px; height: 22px; font-size: var(--fs-xs); }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 3. 卡片
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.card {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--sh-sm);
+}
+.card-head {
+  padding: var(--sp-3) var(--sp-4);
+  display: flex; align-items: center; gap: var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-lg);
+  font-weight: 650;
+  color: var(--text);
+}
+.card-body { padding: var(--sp-4); }
+/* 角标 */
+.card-badge {
+  font-size: var(--fs-xs);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-radius: var(--r-sm);
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 4. 工具栏（A1）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.toolbar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--border);
+}
+.toolbar-flex { flex: 1 1 auto; }
+
+/* 搜索框 */
+.search-box {
+  width: 190px;
+  height: 32px;
+  display: flex; align-items: center;
+}
+.search-input {
+  width: 100%; height: 32px;
+  padding: 6px 10px; padding-right: 32px;
+  border-radius: var(--r-md) 0 0 var(--r-md);
+  border: 1px solid var(--border);
+  border-right: none;
+  background: var(--surface);
+  font-size: var(--fs-base);
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.12s, box-shadow 0.12s;
+}
+.search-input::placeholder { color: var(--text-muted); }
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+  z-index: 1; position: relative;
+}
+.search-btn {
+  height: 32px; padding: 0 10px;
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  transition: background 0.12s, border-color 0.12s;
+}
+.search-btn:hover { background: var(--surface); border-color: var(--border-strong); }
+
+/* 排序下拉 */
+.sort-select {
+  height: 32px; padding: 0 8px; padding-right: 24px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  outline: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237a8294'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 7px center;
+  transition: border-color 0.12s;
+}
+.sort-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-ring); }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 5. R18 三档分段按钮（SPEC 契约：恰好 3 个 button，选中带 btn-primary）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.seg-group {
+  display: flex; gap: 1px;
+  background: var(--border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+.seg-group .btn {
+  border-radius: 0;
+  border: none;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  height: 32px; padding: 0 10px;
+  font-weight: 500;
+}
+.seg-group .btn:first-child { border-radius: var(--r-md) 0 0 var(--r-md); }
+.seg-group .btn:last-child  { border-radius: 0 var(--r-md) var(--r-md) 0; }
+.seg-group .btn:hover:not(.btn-primary):not(:disabled) { background: var(--surface); }
+.seg-group .btn.btn-primary {
+  background: var(--accent);
+  color: var(--accent-contrast);
+  font-weight: 600;
+  z-index: 1;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 6. 状态行（A2）— .text-xs.mt-2 是 SPEC 契约的结构选择器
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.status-row {
+  display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-4);
+  font-size: var(--fs-xs);    /* text-xs */
+  margin-top: var(--sp-2);    /* mt-2 */
+  color: var(--text-muted);
+  border-top: 1px solid var(--border);
+  min-height: 32px;
+  line-height: 1.5;
+}
+.status-row .sep {
+  color: var(--border-strong);
+}
+/* 强调色消息（顶部新增 N 个）*/
+.status-row .accent { color: var(--accent); font-weight: 600; }
+/* 危险色消息（索引不完整 / 刷新失败）*/
+.status-row .danger { color: var(--danger); font-weight: 600; }
+/* 文字链（刷新索引）*/
+.status-row .link {
+  color: var(--accent); cursor: pointer;
+  text-decoration: underline; text-decoration-style: dotted;
+}
+.status-row .link:hover { text-decoration-style: solid; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 7. 两栏布局（左分类栏 + 右内容区）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.store-layout {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  overflow: hidden;
+}
+
+/* 左：分类栏（C1）*/
+.catbar {
+  width: var(--catbar-w);       /* 198px 固定 */
+  flex: none;
+  border-right: 1px solid var(--border);
+  background: var(--surface);
+  display: flex; flex-direction: column;
+  overflow-y: auto;
+  /* max-height 由外层容器控制，这里只给声明 */
+  min-height: 0;
+}
+
+.catbar-head {
+  padding: var(--sp-2) var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+/* 分类条目 */
+.cat-item {
+  display: flex; align-items: center;
+  gap: var(--sp-1);
+  height: 36px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  cursor: pointer;
+  border: none; background: transparent;
+  border-radius: 0;
+  text-align: left; width: 100%;
+  transition: background 0.1s, color 0.1s;
+  /* 左侧 2px 选中指示条 */
+  border-left: 2px solid transparent;
+}
+.cat-item:hover {
+  background: var(--surface-2);
+  color: var(--text);
+}
+.cat-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+  border-left-color: var(--accent);
+  /* amber/violet 浅色下 accent-soft 对比度不足：加 border-left 双保底，
+     同时加 outline-offset 应对白底截图视觉融合，见 README.md §三 */
+}
+.cat-item:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+/* 条数徽标 */
+.cat-count {
+  margin-left: auto;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  min-width: 20px; text-align: right;
+}
+/* 分隔线 */
+.catbar-sep {
+  height: 1px;
+  background: var(--border);
+  margin: var(--sp-1) 0;
+}
+/* 「角色」小节标题 */
+.catbar-section {
+  padding: var(--sp-2) var(--sp-3) var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* 右：内容区 */
+.content-area {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-y: auto;
+  padding: var(--sp-4);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 8. 商城 tile（网格单元，SPEC 契约：根节点带 .card；封面带 data-thumb）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+/* 网格容器 */
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--grid-min), 1fr)); /* ≥ 280px */
+  gap: var(--sp-4);
+}
+
+/* tile 根节点（.card 已给 border/radius/bg/shadow）*/
+.tile {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.tile:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--sh-md);
+}
+
+/* 封面区（16:9）— [data-thumb] 节点，SPEC 结构契约 */
+.tile-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  position: relative;
+  background: linear-gradient(135deg, var(--cover-ph-a) 0%, var(--cover-ph-b) 100%);
+  box-shadow: inset 0 0 0 1px var(--border); /* 浅色底下防封面与卡片融合 */
+  overflow: hidden;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+/* 封面图（真实图像落地后 img 覆盖占位渐变）*/
+.tile-cover img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* 封面未到 · 占位文字 */
+.tile-cover-loading {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  pointer-events: none;
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* R18 实心标签（右上角，显示模式：badge-r18-visible；红底白字）*/
+.badge-r18 {
+  position: absolute; top: var(--sp-1); right: var(--sp-1);
+  background: var(--danger);
+  color: var(--danger-contrast);
+  font-size: var(--fs-xs); font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--r-sm);
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+  /* 确保压住任何强调色封面角部颜色：danger 语义独立于 accent */
+  z-index: 2;
+}
+
+/* R18 模糊覆盖层（blur 模式）*/
+.r18-blur-cover {
+  position: absolute; inset: 0;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--fs-xs);
+  color: var(--text);
+  gap: var(--sp-1);
+  cursor: pointer;
+  z-index: 1;
+  /* 半透明遮底，防模糊后底色漏出来太突兀 */
+  background: color-mix(in srgb, var(--surface) 40%, transparent);
+}
+
+/* tile 文字区 */
+.tile-body {
+  padding: var(--sp-2) var(--sp-3) var(--sp-3);
+  display: flex; flex-direction: column; gap: var(--sp-1);
+  flex: 1 1 auto;
+}
+
+/* 名称（2行截断）*/
+.tile-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+  /* 2 行截断 */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  cursor: pointer;
+  min-height: calc(var(--fs-md) * 1.4 * 2); /* 保高，防截断后卡片高度跳变 */
+}
+.tile-name:hover { color: var(--accent); }
+
+/* 作者·角色行 */
+.tile-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tile-meta .sep { margin: 0 3px; }
+
+/* 徽章行 */
+.tile-badges {
+  display: flex; flex-wrap: wrap; gap: var(--sp-1);
+  margin-top: 2px;
+}
+
+/* 徽章基础 */
+.badge {
+  display: inline-flex; align-items: center;
+  font-size: var(--fs-xs); font-weight: 600; line-height: 18px;
+  border-radius: var(--r-sm); padding: 1px 7px;
+}
+.badge-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+  /* amber/violet 浅色下 accent-soft 几乎看不出徽章边界：加细边框 */
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.badge-success {
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+  color: var(--success);
+  border: 1px solid color-mix(in srgb, var(--success) 20%, transparent);
+}
+/* emerald × light 下 badge-success 与 badge-accent 防撞色：
+   badge-success 增加左侧 2px 实心指示条区分 */
+[data-theme="light"][data-theme-accent="emerald"] .badge-success {
+  border-left-width: 3px;
+}
+.badge-warn {
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+  color: var(--warn);
+  border: 1px solid color-mix(in srgb, var(--warn) 22%, transparent);
+}
+.badge-muted {
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.badge-danger {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 20%, transparent);
+}
+
+/* 统计行（点赞 / 浏览）*/
+.tile-stats {
+  display: flex; gap: var(--sp-3);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: auto;
+  padding-top: var(--sp-1);
+}
+
+/* 动作行（下载 + 详情文字链）*/
+.tile-actions {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--border);
+  margin-top: var(--sp-1);
+}
+/* 文字链（详情）*/
+.link-text {
+  font-size: var(--fs-sm);
+  color: var(--accent);
+  cursor: pointer;
+  background: none; border: none;
+  padding: 0;
+  line-height: 20px;
+}
+.link-text:hover { text-decoration: underline; }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 9. 哨兵行（内容区底部）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.sentinel-row {
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--sp-5) var(--sp-4);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  gap: var(--sp-2);
+  border-top: 1px solid var(--border);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 10. 空态变体（搜索无结果 / 筛选无结果 / 真空）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+/* 本页空态比共享层更松（48px + 纵向排列）：同样只在本页生效 */
+[data-page="store"] .empty-state {
+  padding: 48px var(--sp-5);
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--sp-2);
+}
+/* 空态图标 */
+.empty-icon {
+  width: 40px; height: 40px;
+  color: var(--text-muted);
+  opacity: 0.45;
+  margin-bottom: var(--sp-1);
+}
+.empty-title {
+  font-size: var(--fs-md); font-weight: 600;
+  color: var(--text);
+}
+.empty-desc {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  max-width: 320px;
+}
+/* 空态动作（清空搜索 / 回到全部 / 刷新索引）*/
+.empty-action {
+  margin-top: var(--sp-2);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 11. 首屏加载占位（内容区 · 首次拉取未完成）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.loading-state {
+  padding: 48px var(--sp-5);
+  display: flex; flex-direction: column; align-items: center;
+  gap: var(--sp-2); text-align: center;
+}
+.loading-icon {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  /* 在静态稿里直接显示静止态；真实工程加 animation: spin 1s linear infinite */
+}
+.loading-title {
+  font-size: var(--fs-md); font-weight: 600; color: var(--text);
+}
+.loading-hint {
+  font-size: var(--fs-sm); color: var(--text-muted);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 12. 错误卡（B）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.error-card {
+  border-radius: var(--r-lg);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--border));
+  background: color-mix(in srgb, var(--danger) 6%, var(--surface));
+  padding: var(--sp-4) var(--sp-5);
+  display: flex; flex-direction: column; gap: var(--sp-2);
+}
+.error-title {
+  font-size: var(--fs-md); font-weight: 700; color: var(--danger);
+}
+.error-body {
+  font-size: var(--fs-base); color: var(--text); line-height: 1.6;
+}
+.error-hint {
+  font-size: var(--fs-sm); color: var(--text-muted); line-height: 1.5;
+}
+.error-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-1); }
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 13. 返回条（D）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.back-bar {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: var(--sp-2) 0 10px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-3);
+}
+.back-btn {
+  height: 28px; padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  display: inline-flex; align-items: center; gap: var(--sp-1);
+  transition: background 0.12s, border-color 0.12s;
+}
+.back-btn:hover { background: var(--surface); border-color: var(--border-strong); }
+.back-btn:focus-visible {
+  outline: 1px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+/* 返回条右端：下载主按钮 + 网页文字链 */
+.back-bar-actions {
+  margin-left: auto;
+  display: flex; align-items: center; gap: var(--sp-2);
+}
+/* 返回条中间：mod 名 + 徽章 */
+.back-bar-title {
+  font-size: var(--fs-base); font-weight: 600;
+  color: var(--text);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  max-width: 400px;
+}
+.back-bar-badges {
+  display: flex; align-items: center; gap: var(--sp-1);
+  flex-shrink: 0;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 14. 详情预览图格（E）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.thumb-row {
+  display: flex; gap: var(--sp-2);
+  overflow-x: auto;
+  padding-bottom: var(--sp-2);
+  /* 不要 scrollbar track 颜色写死；依赖系统滚动条样式 */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+/* 单格 [data-thumb]（SPEC 契约）*/
+.thumb-cell {
+  flex: none;
+  width: var(--thumb-w);    /* 200px */
+  height: var(--thumb-h);   /* 112px，16:9 */
+  border-radius: var(--r-md);
+  background: linear-gradient(135deg, var(--cover-ph-a) 0%, var(--cover-ph-b) 100%);
+  box-shadow: inset 0 0 0 1px var(--border);
+  overflow: hidden;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: box-shadow 0.12s, border-color 0.12s;
+}
+.thumb-cell:hover {
+  box-shadow: inset 0 0 0 1px var(--accent), var(--sh-sm);
+}
+.thumb-cell img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+}
+/* 占位文字（SPEC 契约：占位块必须是 [data-thumb] 的直接子 div）*/
+.thumb-loading {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  pointer-events: none;
+  text-align: center; padding: var(--sp-2);
+}
+/* 重试入口（SPEC 契约：[data-thumb] a + cursor-pointer）*/
+.thumb-cell a {
+  font-size: var(--fs-xs);
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: underline; text-decoration-style: dotted;
+  text-align: center;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 15. 信息键值行（F）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.info-grid {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  row-gap: 6px;
+  font-size: var(--fs-sm);
+}
+.info-key {
+  color: var(--text-muted);
+  font-weight: 500;
+  align-self: start;
+  padding-top: 1px;
+}
+.info-val {
+  color: var(--text);
+  word-break: break-word;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 16. 文件卡条目（I）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.file-row {
+  display: flex; align-items: center; gap: var(--sp-2);
+  padding: 7px var(--sp-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--fs-sm);
+}
+.file-row:last-child { border-bottom: none; }
+.file-row:hover { background: var(--surface-2); }
+.file-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-size { color: var(--text-muted); white-space: nowrap; }
+.file-hint {
+  font-size: var(--fs-xs); color: var(--text-muted);
+  padding: var(--sp-1) var(--sp-3) var(--sp-2);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 17. 灯箱（J，SPEC 契约：根节点带 .z-50）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.lightbox {
+  position: fixed; inset: 0;
+  background: var(--overlay-mask);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;   /* .z-50 */
+  cursor: zoom-out;
+}
+.lightbox-img-wrap {
+  position: relative;
+  max-width: min(90vw, 1200px);
+  max-height: 85vh;
+  display: flex; align-items: center; justify-content: center;
+}
+.lightbox-img-wrap img {
+  max-width: 100%; max-height: 85vh;
+  display: block;
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  /* 防止图片点击冒泡到遮罩关闭 */
+  cursor: default;
+}
+.lightbox-fail {
+  font-size: var(--fs-base);
+  color: var(--text);
+  background: var(--surface);
+  padding: var(--sp-5);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  box-shadow: var(--sh-lg);
+  text-align: center;
+  max-width: 320px;
+}
+.lightbox-fail .sub {
+  font-size: var(--fs-sm); color: var(--text-muted); margin-top: var(--sp-1);
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 18. 分隔线
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.divider {
+  height: 1px;
+  background: var(--border);
+  margin: var(--sp-3) 0;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 19. 更新记录条目（H）
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.changelog-item {
+  padding: var(--sp-2) 0;
+  border-bottom: 1px solid var(--border);
+  display: flex; gap: var(--sp-3); align-items: flex-start;
+}
+.changelog-item:last-child { border-bottom: none; }
+.changelog-meta {
+  display: flex; flex-direction: column; gap: 2px;
+  flex: none; width: 90px;
+}
+.changelog-ver {
+  font-size: var(--fs-xs); font-weight: 700;
+  color: var(--accent);
+}
+.changelog-date {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.changelog-body {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.6;
+  flex: 1 1 auto; min-width: 0;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 20. 简介正文区（G）max-height + scroll
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+.desc-scroll {
+  max-height: 260px;
+  overflow-y: auto;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.65;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+.desc-summary {
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  margin-bottom: var(--sp-2);
+  font-style: italic;
+}
+
+/* ═════════════════════════════════════════════════════════════════════════════
+ * 21. 通用工具
+ * ═════════════════════════════════════════════════════════════════════════════ */
+
+/* 细字体辅助 */
+.text-xs    { font-size: var(--fs-xs); }
+.text-sm    { font-size: var(--fs-sm); }
+.text-muted { color: var(--text-muted); }
+.mt-2       { margin-top: var(--sp-2); }
+.flex       { display: flex; }
+.gap-1      { gap: var(--sp-1); }
+.gap-2      { gap: var(--sp-2); }
+.items-center { align-items: center; }
+.flex-1     { flex: 1 1 auto; min-width: 0; }
+.ml-auto    { margin-left: auto; }

@@ -11,8 +11,8 @@ description:
   en: >
       注入链配置、它自己的注入现场、EFMI 字段。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.704Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.998Z"
 fingerprint: 8b305814880caac4bc8941f68428f2b62c146ff06e3e63b248b92e796c44fd73
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_xxmi.py"

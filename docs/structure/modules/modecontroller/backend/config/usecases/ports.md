@@ -11,8 +11,8 @@ description:
   en: >
       The four Protocols this layer declares: files (tolerant read, atomic write, quarantine, empty-shell scan, library-overlap test), layout (built-in XXMI, jiggle source), detect (four probes and their cache), environment (Lite, GPU scope, case folding). The interface layer implements them and the composition root injects them.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.698Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.991Z"
 fingerprint: fac8ca8eb7a12e63ad97851ee320a334879df19c829fd3d2b2a93f00bd6a74c2
 source:
   - path: "endfieldmodcontroller/usecases/config/ports.py"

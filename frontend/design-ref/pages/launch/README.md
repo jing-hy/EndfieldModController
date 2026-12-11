@@ -282,3 +282,24 @@ preview.html 通过顶部控制条暴露以下可切换状态，**覆盖 SPEC �
 3. **日志空态高度固定与 log-box 等高**：两者都用 `clamp(240px,36vh,420px)`，
    确保切换「有日志/无日志」时卡片总高度不跳变；
    如果后续调整日志框高度，空态高度必须同步修改。
+
+---
+
+## 落地补充类（2026-12-12 返工落地登记）
+
+`components.css` 里没定义、但 `preview.html` 的 DOM / 内联样式里确实用到的两条。
+落地照 preview 逐字使用（样式同样逐字进 `frontend/src/styles/pages/launch.css`）：
+
+| 类名 | 出处 | 为什么必须用它 |
+| --- | --- | --- |
+| `toggle-knob` | preview.html 开关行脚本里的 `<div class="toggle-knob">`；样式在共享 `styles/components.css` | 本文件只补了 `.switch-row--pending .toggle-track` 这类覆盖规则，开关本体（`.toggle` / `-track` / `-knob`）来自主组件库，落地必须沿用同一份结构 |
+| `switch-divider` | preview.html 内联样式「开关行之间的分隔线」 | 行间 1px 分隔线只有 preview 里有这条规则，components.css 漏了；不落地则 8 行粘成一片 |
+
+### 与 design-ref 的已知差异（落地时无法一致，理由在右）
+
+| 差异 | 理由 |
+| --- | --- |
+| 注入开关卡头没有「8 项 / 5 项」计数徽章 | 要加就得新增一条计数文案（中文「N 项」/ 英文「N items」），而 SPEC ② 的卡头只写了「标题」。**加不加请维护者定**：一行 `card-badge` + 一条 i18n 即可。 |
+| 状态行标题 / 副标题、日志状态文字的**字面**与 preview 不同 | 这些文案来自 `domain/launch.ts`（已冻结且有用例）；落地不许改文案，结构与类名一致。 |
+| 渲染 API 标签在窄宽下会换到第二行 | 标签宽度随 domain 给的文案长度变（本机文案比 preview 长），`.tools-row` 是 `flex-wrap: wrap`，属设计稿既定行为。 |
+| 卡片竖向间距 16px（`space-y-4`）而非 20px（`.stack`） | `stack` 不在本页 components.css 里，且它由外壳 `App.vue` 的 `.page-inner stack` 统一提供；其它页面也是 `space-y-4`，本页不单独破例。 |

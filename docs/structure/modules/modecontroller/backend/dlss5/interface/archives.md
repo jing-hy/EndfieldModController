@@ -11,8 +11,8 @@ description:
   en: >
       Finds members by file name rather than fixed paths, reads them, and streams large ones out. Upstream layouts drift, so name matching is deliberate.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.705Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.998Z"
 fingerprint: 957c2081a361b392a9157c4d2f52aed0e8a84b264382e8c3c1d05718b70b6b8d
 source:
   - path: "endfieldmodcontroller/dlss5/archives.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Both zip judgements live on the doing side: extraction only accepts entries under assets/ and rejects traversal; the entry-by-entry check only verifies that every declared file or volume is actually present. Whether to import is decided by the use case.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.691Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.983Z"
 fingerprint: e0d9bbf1afca257dfe18b7104b45c2c7268fb79bfa7f253e79397579efc560ab
 source:
   - path: "endfieldmodcontroller/assets/archives.py"

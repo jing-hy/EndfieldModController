@@ -11,8 +11,8 @@ description:
   en: >
       Whether the add-on exited by itself or was killed, and whether the process sits on a CRT error dialog.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.720Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.017Z"
 fingerprint: ea15582e6eac74f20c6376aac6d5d73f44e88de79d1a111c47830d6da6a3d6c0
 source:
   - path: "endfieldmodcontroller/crash/addon_log.py"

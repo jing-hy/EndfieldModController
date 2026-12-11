@@ -11,9 +11,9 @@ description:
   en: >
       Items finished this session.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.774Z"
-fingerprint: 7ce7705dd7bea04e5bd880da60236de1a187ffb4ba5eeb37ce5f106c6d7cde60
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.090Z"
+fingerprint: ba3183d575df5d24d4abbfb7700ad9e70a376b8640c5c652202b5e8f284aa4e0
 source:
   - path: "frontend/src/components/downloads/DownloadedCard.vue"
 apis: []

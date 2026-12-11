@@ -11,9 +11,9 @@ description:
   en: >
       Detail probes and state dumps.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.779Z"
-fingerprint: e31c7c2b56983488e550d951a89382485aca9eb6b8bc7126a4958eec698e0839
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.099Z"
+fingerprint: 6242b4fefaa58e1569a30b4c96ef7f95d86b93634e3363b92d8903268956a513
 source:
   - path: "frontend/src/components/settings/SettingsDebugSection.vue"
 apis: []

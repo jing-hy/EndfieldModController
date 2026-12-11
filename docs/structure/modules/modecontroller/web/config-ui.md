@@ -11,9 +11,9 @@ description:
   en: >
       The settings dialog sections and fields, each writing config directly. The maintenance section holds the update-channel dropdown and the update check.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.771Z"
-fingerprint: 4198c205eeed3bbf69c2dd4312dd4b2c260e756867cb2c351c8a3a07fdbc7198
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.083Z"
+fingerprint: 3d4ca0b518a33e6a5baf2e3a442dfa5dc42cb3409bc36ef0392969bedb5bb766
 source:
   - path: "frontend/src/pages/SettingsPage.vue"
     line: 1

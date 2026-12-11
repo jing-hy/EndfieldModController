@@ -20,7 +20,10 @@
  *   【落地范围声明】§0-H 与 §0-I 是**全局宿主**（DialogHost / ToastHost）的样式，
  *   本页（依赖页 / 辅助页）不渲染对话框与 Toast 节点 —— 它们由 App 级宿主负责。
  *   因此这 8 个类不参与「落地覆盖率」判据：
- *      @no-render: dlg-overlay dlg dlg-title dlg-content dlg-footer toast-container toast toast--warn
+ *      @no-render: dlg-overlay dlg dlg-title dlg-content dlg-footer toast-container toast toast--warn btn-ghost
+ *
+ *   `btn-ghost` 同理：两页没有任何幽灵按钮（操作条只有 primary/secondary），
+ *   且 README 明确禁止把 `.assist-meatball` 换成 btn-ghost，故不参与覆盖率判据。
  *   §A  操作条（dep-toolbar / assist-toolbar / assist-toolbar-hint）
  *   §B  摘要格（dep-summary / stat-tile 及全部变体）
  *   §C  组件状态行（dep-row 及全部变体）

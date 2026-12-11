@@ -11,8 +11,8 @@ description:
   en: >
       The plug-in's own CRASH RECORDED entries plus the injection snapshot at crash time.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.721Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.019Z"
 fingerprint: bcdd1c92251bf9d8934fa1826cea5dc9b9a56b675e66298bb8b6e0f573be4a16
 source:
   - path: "endfieldmodcontroller/crash/dlss5_record.py"

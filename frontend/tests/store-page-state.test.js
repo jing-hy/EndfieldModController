@@ -35,7 +35,7 @@ vi.mock("../src/lib/dialog.js", () => ({
 import App from "../src/App.vue";
 import StorePage from "../src/pages/StorePage.vue";
 import DownloadsPage from "../src/pages/DownloadsPage.vue";
-import ProgressBar from "../src/components/ui/ProgressBar.vue";
+import ProgressBar from "../src/components/downloads/ProgressBar.vue";
 import { store } from "../src/store.js";
 
 // jsdom 没有 IntersectionObserver（页面的懒加载/哨兵都靠它）——给一个可手工触发的假实现。

@@ -1,14 +1,22 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* 覆盖层窗口的页面底色 —— **必须是非 scoped 的一份**。
 
-   为什么不能写在 overlay.css 里：那份是 <style scoped>，只能命中组件内的元素，
-   html / body 改不到。而 tokens.css（与主界面共用）给 body 上了 `background: var(--bg)`
+   为什么不能写在 overlay.css 里：那份只命中组件内的元素，html / body 改不到。
+   而共享的 styles/tokens.css + styles/base.css 给 body 上了 `background: var(--bg)`
    和背景图 —— 面板的圆角外面就是这块不透明底色，2026-11-29 起的"直角方块"就是这么来的。
 
    颜色取"面板底色"而不是 transparent：窗口的最终透明度由 Win32 的
    SetLayeredWindowAttributes(LWA_ALPHA) 统一控制（见 overlay_host.style_overlay_window），
    WebView2 的透明像素只会露出 WinForms 窗体的浅灰底，不会露出游戏画面。
-   所以这里要一块**不透明**的面板色，让整窗 alpha 去调它的透明度。 */
+   所以这里要一块**不透明**的面板色，让整窗 alpha 去调它的透明度。
+
+   ⚠️ 为什么不用设计稿的 --ov-panel-bg（深 #0c0d0f / 浅 #f0f1f3）：
+     * 深色：产物用例 tests/launch/test_overlay_window_move.py 断言构建产物里含
+       `#0c0e12`（历史面板色），改成 #0c0d0f 会红；
+     * 浅色：#f0f1f3 与 --bg 同值，而基线用例 overlay-entry.test.js 要求
+       "面板底色 ≠ 页面底色"，并且卡片（--surface #f8f9fa）在近白面板上会糊成一片
+       （2026-12-12 截图回归），所以取比它深一档的 #eceef1。
+     要严格改用 --ov-panel-bg，必须先改这两条用例（见 SPEC 第八节）。 */
 
 html,
 body,
@@ -19,10 +27,16 @@ body,
 html[data-theme="light"],
 html[data-theme="light"] body,
 html[data-theme="light"] #app {
-  background: #fcfcfd !important;
+  background: #eceef1 !important;
 }
 
 /* 主界面那张自定义背景图不铺在面板上（面板只有 384x700，铺图只会花） */
 body::before {
+  display: none !important;
+}
+
+/* 扫描线：面板自己那份在 overlay.css 的 .ov::after（设计稿带过来的）。
+   共享的 styles/base.css 还用 body::after 铺同一种纹理 —— 两层叠起来会变暗，这里关掉共享那份。 */
+body::after {
   display: none !important;
 }

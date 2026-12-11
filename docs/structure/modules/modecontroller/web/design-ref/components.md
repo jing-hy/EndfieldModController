@@ -11,8 +11,8 @@ description:
   en: >
       Design component layer.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.772Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.084Z"
 fingerprint: 2e088d24b96a4a0d54cceeeaa183a0c06a94e2876690391aa8d03ea81650f563
 source:
   - path: "frontend/design-ref/scheme-a/components.css"

@@ -183,7 +183,7 @@ describe("一键启动：先门禁、再 launch、最后跟日志", () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain("启动失败");
-    expect(wrapper.find(".launch-badge").text()).toContain("启动失败");
+    expect(wrapper.find(".badge").text()).toContain("启动失败");
     expect(launchButton(wrapper).attributes("disabled")).toBeUndefined();
     wrapper.unmount();
   });
@@ -204,10 +204,11 @@ describe("运行日志：按行渲染并着色（长时间盯着看靠它找重�
     await flushPromises();
     await flushPromises();
 
-    expect(wrapper.findAll(".launch-log-line")).toHaveLength(3);
-    expect(wrapper.find(".launch-log-line.is-busy").exists()).toBe(true);
-    expect(wrapper.find(".launch-log-line.is-error").exists()).toBe(true);
-    expect(wrapper.find(".launch-log-line.is-ok").exists()).toBe(true);
+    // 语气类名照设计稿：log-line + log-line--active / --error / --success
+    expect(wrapper.findAll(".log-line")).toHaveLength(3);
+    expect(wrapper.find(".log-line--active").exists()).toBe(true);
+    expect(wrapper.find(".log-line--error").exists()).toBe(true);
+    expect(wrapper.find(".log-line--success").exists()).toBe(true);
     wrapper.unmount();
   });
 });

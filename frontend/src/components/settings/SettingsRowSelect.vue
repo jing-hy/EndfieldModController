@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 一行"标签 + 下拉"。空值也给一条明确选项（否则空白会让人以为是坏了）。
+// 一行路径：标签 + 下拉（设计稿的 .select-field）。空值也给一条明确选项（否则空白会让人以为是坏了）。
 import { t } from "../../lib/i18n.js";
 
 const props = defineProps({
@@ -35,30 +35,14 @@ function displayValue() {
 </script>
 
 <template>
-  <div class="row" :title="hint">
-    <span class="row-label">{{ label }}</span>
-    <select class="field row-select" :value="displayValue()" @change="emit('update', $event.target.value)">
-      <option v-if="autoOption && !hasEmpty()" value="">{{ t("自动（按当前网络决定）") }}</option>
-      <option v-for="option in options" :key="String(option.value)" :value="String(option.value)">{{ option.label }}</option>
-    </select>
+  <div class="path-row" :title="hint">
+    <span class="path-label">{{ label }}</span>
+    <div class="path-value-wrap">
+      <select class="select-field" style="width: 220px" :value="displayValue()"
+              @change="emit('update', $event.target.value)">
+        <option v-if="autoOption && !hasEmpty()" value="">{{ t("自动（按当前网络决定）") }}</option>
+        <option v-for="option in options" :key="String(option.value)" :value="String(option.value)">{{ option.label }}</option>
+      </select>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-1) 0;
-}
-.row-label {
-  width: 176px;
-  flex: none;
-  font-size: var(--fs-base);
-  color: var(--text);
-}
-.row-select {
-  flex: 1;
-  min-width: 0;
-}
-</style>

@@ -11,8 +11,8 @@ description:
   en: >
       暂存与库源完整性检查。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.732Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.032Z"
 fingerprint: f5f86c8f058ed03e93745b347bb0f02d11d0c44c24df35a19a20ed8c4558389b
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/staging.py"

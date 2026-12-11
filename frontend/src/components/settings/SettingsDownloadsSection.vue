@@ -1,10 +1,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
 // 下载：代理 / 加速 / 线路 / GitHub 镜像源 / 线路状况。
+// 结构照设计稿 preview.html 的 §4：镜像源是单选列表 .mirror-item（实心点 .mirror-dot），
+// 线路状况是 .line-badges 徽章组；读不到镜像表用 .block-warning，加载中是 .mirror-loading。
 import { t } from "../../lib/i18n.js";
 import Card from "../ui/Card.vue";
 import Btn from "../ui/Btn.vue";
-import Badge from "../ui/Badge.vue";
 import SettingsSection from "./SettingsSection.vue";
 import SettingsRowInput from "./SettingsRowInput.vue";
 import SettingsRowSelect from "./SettingsRowSelect.vue";
@@ -21,152 +22,85 @@ const emit = defineEmits(["save", "pick-mirror", "clear-lines"]);
 function set(key, value) {
   emit("save", key, value);
 }
+
+/** 徽章文案：「线路 — 状态（失败 N 次）」。*/
+function lineText(line) {
+  const fails = line.fails ? "（" + t("失败") + " " + line.fails + " " + t("次") + "）" : "";
+  return line.name + " — " + line.status + fails;
+}
+
+/** 镜像源是否选中（设计稿 .mirror-item.selected）*/
+function isSelected(name, selected) {
+  return name === selected;
+}
 </script>
 
 <template>
   <SettingsSection id="downloads" :title="t('下载')">
     <Card :title="t('下载与网络')">
-      <SettingsRowInput :label="t('下载代理')" :placeholder="t('留空即自动（环境变量 → 系统代理 → 直连）')" :model-value="String(values.download_proxy ?? '')" @update="(v) => set('download_proxy', v)" />
-      <SettingsRowSelect :label="t('下载加速')" :options="boostOptions" :auto-option="false" :model-value="String(values.download_boost ?? '')" @update="(v) => set('download_boost', v)" />
-      <SettingsRowSelect :label="t('下载线路')" :options="lineOptions" :auto-option="false" :model-value="String(values.download_line ?? '')" @update="(v) => set('download_line', v)" />
+      <div style="display: flex; flex-direction: column; gap: var(--sp-3)">
+        <SettingsRowInput :label="t('下载代理')" :placeholder="t('留空即自动（环境变量 → 系统代理 → 直连）')" :model-value="String(values.download_proxy ?? '')" @update="(v) => set('download_proxy', v)" />
+        <SettingsRowSelect :label="t('下载加速')" :options="boostOptions" :auto-option="false" :model-value="String(values.download_boost ?? '')" @update="(v) => set('download_boost', v)" />
+        <SettingsRowSelect :label="t('下载线路')" :options="lineOptions" :auto-option="false" :model-value="String(values.download_line ?? '')" @update="(v) => set('download_line', v)" />
 
-      <div class="block" role="radiogroup" :aria-label="t('GitHub 镜像源')">
-        <div class="block-head">{{ t("GitHub 镜像源（下载走哪一条；速度是上次实测，选「自动」就会自己挑快的）") }}</div>
-        <button
-          v-for="mirror in download.mirrors"
-          :key="mirror.name || 'auto'"
-          type="button"
-          role="radio"
-          :aria-checked="String(download.selected === mirror.name)"
-          class="mirror"
-          :class="{ on: download.selected === mirror.name }"
-          @click="emit('pick-mirror', mirror.name)"
-        >
-          <span class="mirror-dot" aria-hidden="true"></span>
-          <span class="mirror-label">{{ mirror.label }}</span>
-          <span v-if="mirror.url" class="mirror-url">{{ mirror.url }}</span>
-          <span class="mirror-hint">{{ mirror.hint }}</span>
-        </button>
-        <!-- 读不到镜像表 = 失败态，必须显眼（灰字容易被当成"这里本来就没东西"）：
-             失败给警告色侧边框块，加载中才是安静的一行灰字。 -->
-        <div v-if="!download.mirrors.length" class="mirror-state" :class="{ warn: mirrorsRead }">
-          <template v-if="mirrorsRead">
-            {{ t("（读不到镜像表 —— 稍后重试；不影响下载，下载器会按「自动」自己挑线路）") }}
-          </template>
-          <template v-else>{{ t("正在读取镜像表…") }}</template>
-        </div>
-      </div>
+        <hr />
 
-      <div class="lines">
-        <div class="lines-head">
-          <span class="hint">
-            {{ t("线路状况") }}{{ download.lastLine ? "　" + t("上次下载：") + download.lastLine : t("（暂无记录，下次下载后会显示实测速度）") }}
-          </span>
-          <Btn v-if="download.lines.length" size="sm" @click="emit('clear-lines')">{{ t("清除线路记录") }}</Btn>
+        <!-- GitHub 镜像源 -->
+        <div>
+          <div class="text-muted text-xs" style="margin-bottom: var(--sp-2)">
+            {{ t("GitHub 镜像源（下载走哪一条；速度是上次实测，选「自动」就会自己挑快的）") }}
+          </div>
+          <div class="mirror-list" role="radiogroup" :aria-label="t('GitHub 镜像源')">
+            <button
+              v-for="mirror in download.mirrors"
+              :key="mirror.name || 'auto'"
+              type="button"
+              role="radio"
+              :aria-checked="String(download.selected === mirror.name)"
+              class="mirror-item"
+              :class="isSelected(mirror.name, download.selected) ? 'selected' : ''"
+              @click="emit('pick-mirror', mirror.name)"
+            >
+              <span class="mirror-dot" aria-hidden="true"></span>
+              <div class="mirror-info">
+                <div class="mirror-name">{{ mirror.label }}</div>
+                <div v-if="mirror.url" class="mirror-url">{{ mirror.url }}</div>
+              </div>
+              <span class="mirror-last">{{ mirror.hint }}</span>
+            </button>
+          </div>
+          <!-- 读不到镜像表 = 失败态，必须显眼（灰字容易被当成"这里本来就没东西"）：
+               失败给警告色侧边框块，加载中才是安静的一行灰字。 -->
+          <div v-if="!download.mirrors.length">
+            <div v-if="mirrorsRead" class="block-warning">
+              {{ t("（读不到镜像表 —— 稍后重试；不影响下载，下载器会按「自动」自己挑线路）") }}
+            </div>
+            <div v-else class="mirror-loading">{{ t("正在读取镜像表…") }}</div>
+          </div>
         </div>
-        <div v-if="download.lines.length" class="line-badges">
-          <Badge v-for="line in download.lines" :key="line.name" :tone="line.tone">
-            {{ line.name }} {{ line.status }}<template v-if="line.fails">（{{ t("失败") }} {{ line.fails }} {{ t("次") }}）</template>
-          </Badge>
+
+        <hr />
+
+        <!-- 线路状况 -->
+        <div>
+          <div class="text-muted text-xs" style="margin-bottom: var(--sp-1)">{{ t("线路状况") }}</div>
+          <div class="text-xs" style="margin-bottom: var(--sp-1)">
+            {{ download.lastLine ? t("上次下载：") + download.lastLine : t("（暂无记录，下次下载后会显示实测速度）") }}
+          </div>
+          <!-- 线路徽章：已封锁 / 有速度 / 可用 / 未测速（设计稿的四个 .badge-line-* 变体） -->
+          <div v-if="download.lines.length" class="line-badges">
+            <template v-for="line in download.lines" :key="line.name">
+              <span v-if="line.tone === 'danger'" class="badge-line-blocked">{{ lineText(line) }}</span>
+              <span v-else-if="line.tone === 'success'" class="badge-line-ok">{{ lineText(line) }}</span>
+              <span v-else-if="line.tone === 'warning'" class="badge-line-available">{{ lineText(line) }}</span>
+              <span v-else class="badge-line-untested">{{ lineText(line) }}</span>
+            </template>
+          </div>
+          <div v-if="download.lines.length" class="mt-3">
+            <Btn size="sm" @click="emit('clear-lines')">{{ t("清除线路记录") }}</Btn>
+          </div>
         </div>
       </div>
     </Card>
   </SettingsSection>
 </template>
-
-<style scoped>
-.hint {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 1.55;
-}
-.block {
-  padding-top: var(--sp-2);
-}
-.block-head {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  padding-bottom: var(--sp-1);
-  line-height: 1.55;
-}
-.mirror {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  width: 100%;
-  padding: 6px var(--sp-2);
-  border: none;
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--text-muted);
-  font-size: var(--fs-base);
-  text-align: left;
-  cursor: pointer;
-  transition: background 0.12s, color 0.12s;
-}
-.mirror:hover {
-  background: var(--surface-2);
-}
-.mirror.on {
-  background: var(--accent-soft);
-  color: var(--accent);
-}
-.mirror-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 999px;
-  border: 1.5px solid currentColor;
-}
-.mirror.on .mirror-dot {
-  background: var(--accent);
-}
-.mirror-label {
-  flex: none;
-  font-weight: 500;
-}
-.mirror-url {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fs-xs);
-  opacity: 0.7;
-}
-.mirror-hint {
-  margin-left: auto;
-  flex: none;
-  font-size: var(--fs-xs);
-  opacity: 0.75;
-}
-.mirror-state {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 1.55;
-  padding: 6px var(--sp-2);
-  border-radius: var(--r-md);
-}
-.mirror-state.warn {
-  color: var(--warn);
-  background: color-mix(in srgb, var(--warn) 10%, transparent);
-  border-left: 3px solid var(--warn);
-  padding: 8px 10px;
-}
-.lines {
-  padding-top: var(--sp-2);
-  border-top: 1px solid var(--border);
-  margin-top: var(--sp-2);
-}
-.lines-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-2);
-}
-.line-badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding-top: var(--sp-1);
-}
-</style>

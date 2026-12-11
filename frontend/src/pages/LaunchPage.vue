@@ -6,6 +6,9 @@
 // 判断在 `domain/launch.ts`（开关锁 / 按钮布局 / 状态行 / 日志行着色 / 预警取值），
 // 编排与副作用（门禁顺序、轮询、弹窗、跳页）在 `viewmodels/useLaunch.ts`。
 //
+// 视觉与结构照 design-ref/pages/launch/preview.html：样式整份搬进
+// `styles/pages/launch.css`（选择器带 [data-page="launch"] 前缀，根节点带这个属性）。
+//
 // ⚠️ 锚点不许改名：`#oneclick-launch-btn`（新手引导第三步的高亮落点）、`#hot-reload-btn`，
 //    以及 `role=switch` 的开关（用例按它找元素）。
 import { useLaunch } from "../viewmodels/useLaunch";
@@ -22,7 +25,7 @@ const {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-4" data-page="launch">
     <!-- ① 启动控制：主操作唯一且第一眼可见（游戏在跑时右侧多一个「热重载」） -->
     <LaunchControlCard
       :status="status"
@@ -48,3 +51,5 @@ const {
     <LaunchLogCard :text="logText" :badge="logBadge" @clear="clearLaunchLog" />
   </div>
 </template>
+
+<style src="../styles/pages/launch.css"></style>

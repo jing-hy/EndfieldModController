@@ -11,9 +11,9 @@ description:
   en: >
       Log display (Vue): pure-black log box fed by dependency progress polling.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.776Z"
-fingerprint: 112c4108ac9fc5b99f6d19a5082e2ee042d022217a3f5f313c3b433eb16aef1e
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.093Z"
+fingerprint: 436699fa9a94203fec1c40143e5930235f8785f475e201992802968dd6f7bc6b
 source:
   - path: "frontend/src/lib/autoscroll.js"
     line: 1

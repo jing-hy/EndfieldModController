@@ -11,9 +11,9 @@ description:
   en: >
       One component row.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.771Z"
-fingerprint: 145078f2db2740c17be47a8ba11503fb5815f61217b414fe51cd1ecee2f5f0c3
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.083Z"
+fingerprint: 000bb20fa000cc8828d7404954544f0eb23ed1cbfa5dd0d5802270ef4d254802
 source:
   - path: "frontend/src/components/deps/DepRow.vue"
 apis: []

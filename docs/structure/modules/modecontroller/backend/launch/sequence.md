@@ -11,8 +11,8 @@ description:
   en: >
       The launch sequence itself.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.716Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.012Z"
 fingerprint: 97a3fe012832a626ae773b6a6b48e09cf370f8e4f25e970cdd80812ff6ea687a
 source:
   - path: "endfieldmodcontroller/launch/sequence.py"

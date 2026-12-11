@@ -1,10 +1,12 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 一行"标签 + 输入框（+ 可选浏览按钮）"。change 才发事件：输入过程中不打扰用户。
+// 一行路径：标签 + 值（只读时是 .path-value.path-readonly，可编辑时是 .field）+ 可选「浏览」。
+// 结构照设计稿 preview.html 的 .path-row；change 才发事件：输入过程中不打扰用户。
+import { computed } from "vue";
 import Btn from "../ui/Btn.vue";
 import { t } from "../../lib/i18n.js";
 
-defineProps({
+const props = defineProps({
   label: { type: String, default: "" },
   hint: { type: String, default: "" },
   placeholder: { type: String, default: "" },
@@ -14,41 +16,27 @@ defineProps({
   browse: { type: Boolean, default: false },
 });
 const emit = defineEmits(["update", "browse"]);
+
+/** 行提示：禁用时说清"为什么改不了"，否则用调用方给的说明 */
+const rowTitle = computed(() => (props.disabled ? t("使用内置 XXMI/EFMI 时由程序自动管理") : props.hint));
 </script>
 
 <template>
-  <div class="row" :class="{ 'is-disabled': disabled }" :title="disabled ? t('使用内置 XXMI/EFMI 时由程序自动管理') : hint">
-    <span class="row-label">{{ label }}</span>
-    <input
-      class="field row-input"
-      :value="modelValue"
-      :placeholder="placeholder"
-      :readonly="readonly"
-      :disabled="disabled"
-      @change="emit('update', $event.target.value)"
-    />
-    <Btn v-if="browse" size="sm" :disabled="disabled || readonly" @click="emit('browse')">{{ t("浏览") }}</Btn>
+  <div class="path-row" :class="disabled ? 'disabled' : ''" :title="rowTitle">
+    <span class="path-label">{{ label }}</span>
+    <div class="path-value-wrap">
+      <span v-if="readonly" class="path-value path-readonly">{{ modelValue || placeholder }}</span>
+      <template v-else>
+        <input
+          class="field"
+          style="flex: 1; min-width: 0"
+          :value="modelValue"
+          :placeholder="placeholder"
+          :disabled="disabled"
+          @change="emit('update', $event.target.value)"
+        />
+        <Btn v-if="browse" size="sm" :disabled="disabled" @click="emit('browse')">{{ t("浏览") }}</Btn>
+      </template>
+    </div>
   </div>
 </template>
-
-<style scoped>
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-1) 0;
-}
-.row.is-disabled {
-  opacity: 0.5;
-}
-.row-label {
-  width: 176px;
-  flex: none;
-  font-size: var(--fs-base);
-  color: var(--text);
-}
-.row-input {
-  flex: 1;
-  min-width: 0;
-}
-</style>

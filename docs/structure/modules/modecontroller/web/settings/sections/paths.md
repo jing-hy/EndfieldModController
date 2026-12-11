@@ -11,9 +11,9 @@ description:
   en: >
       Workspace, game, component and runtime paths.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.780Z"
-fingerprint: f885741eba2bbe4122f0dfec7ff8e7d5ff3e9d720d1026b0a9addaf390e3f67b
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.099Z"
+fingerprint: f044e78a4125631b6fbc53e82c56c27ee9a184c838fb02e0a519f2275def9fb5
 source:
   - path: "frontend/src/components/settings/SettingsPathsSection.vue"
 apis: []

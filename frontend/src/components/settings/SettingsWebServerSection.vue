@@ -1,8 +1,10 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
 // Web 服务：本机 UI 自动化 API（开关 + 端口 + 运行状态）。
+// 结构照设计稿 preview.html 的 §5：开关行 + 端口行 + 内嵌状态卡（.maint-status-row 三行）+ 一句说明。
 import { t } from "../../lib/i18n.js";
 import Card from "../ui/Card.vue";
+import Badge from "../ui/Badge.vue";
 import SettingsSection from "./SettingsSection.vue";
 import SettingsRowSwitch from "./SettingsRowSwitch.vue";
 
@@ -18,79 +20,53 @@ const emit = defineEmits(["toggle", "port"]);
 <template>
   <SettingsSection id="webserver" :title="t('Web 服务')">
     <Card :title="t('本机 Web 服务（UI 自动化 API）')">
-      <SettingsRowSwitch
-        :label="t('启用本机 Web 服务')"
-        :hint="t('默认关闭。开启后只绑 127.0.0.1，脚本 / AI 可以通过它切换页面、点开关、滚列表（接口说明见 docs/ui-automation.md）。')"
-        :model-value="!!values.ui_api_enabled"
-        @update="emit('toggle')"
-      />
-      <div class="row">
-        <span class="row-label">{{ t("端口") }}</span>
-        <input
-          class="field row-input"
-          type="number"
-          min="0"
-          max="65535"
-          :value="values.ui_api_port ?? 0"
-          @change="emit('port', $event.target.value)"
+      <div style="display: flex; flex-direction: column; gap: var(--sp-3)">
+        <SettingsRowSwitch
+          :label="t('启用本机 Web 服务')"
+          :hint="t('默认关闭。开启后只绑 127.0.0.1，脚本 / AI 可以通过它切换页面、点开关、滚列表（接口说明见 docs/ui-automation.md）。')"
+          :model-value="!!values.ui_api_enabled"
+          @update="emit('toggle')"
         />
-        <span class="hint">{{ t("0 = 每次启动随机") }}</span>
-      </div>
-      <div class="status">
-        <div>
-          {{ t("状态：") }}<b :class="running ? 'ok' : 'idle'">{{ running ? t("运行中") : t("未运行") }}</b>
-          <template v-if="url"> · {{ t("地址") }} <code>{{ url }}</code></template>
+
+        <!-- 端口 -->
+        <div style="display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap">
+          <span class="text-muted text-xs" style="min-width: 40px">{{ t("端口") }}</span>
+          <input
+            class="field"
+            style="width: 100px"
+            type="number"
+            min="0"
+            max="65535"
+            :value="values.ui_api_port ?? 0"
+            @change="emit('port', $event.target.value)"
+          />
+          <span class="text-muted text-xs">{{ t("0 = 每次启动随机") }}</span>
         </div>
-        <div v-if="tokenFile">{{ t("token 文件：") }}<code>{{ tokenFile }}</code></div>
-        <div>{{ t("开关 / 端口改完") }}<b>{{ t("立即生效") }}</b>{{ t("，不需要重启程序；启动失败只会留一行日志，不影响界面。") }}</div>
+
+        <!-- 状态区（内嵌一张淡底色卡，与设计稿一致） -->
+        <div class="card" style="background: var(--surface-2)">
+          <div class="card-body">
+            <div class="maint-status-row">
+              <span class="maint-status-name">{{ t("状态") }}</span>
+              <span class="maint-status-val">
+                <Badge :tone="running ? 'success' : 'muted'">{{ running ? t("运行中") : t("未运行") }}</Badge>
+              </span>
+            </div>
+            <div v-if="url" class="maint-status-row">
+              <span class="maint-status-name">{{ t("地址") }}</span>
+              <span class="maint-status-val">{{ url }}</span>
+            </div>
+            <div v-if="tokenFile" class="maint-status-row">
+              <span class="maint-status-name">{{ t("token 文件：") }}</span>
+              <span class="maint-status-val">{{ tokenFile }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="text-muted text-xs" style="line-height: 1.75">
+          {{ t("开关 / 端口改完") }}<b>{{ t("立即生效") }}</b>{{ t("，不需要重启程序；启动失败只会留一行日志，不影响界面。") }}
+        </div>
       </div>
     </Card>
   </SettingsSection>
 </template>
-
-<style scoped>
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-1) 0;
-}
-.row-label {
-  width: 176px;
-  flex: none;
-  font-size: var(--fs-base);
-  color: var(--text);
-}
-.row-input {
-  flex: 1;
-  min-width: 0;
-}
-.hint {
-  flex: none;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.status {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-1);
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  padding-top: var(--sp-2);
-  line-height: 1.6;
-}
-.status code {
-  font-family: var(--font-mono);
-  color: var(--text);
-}
-.status b.ok {
-  color: var(--success);
-}
-.status b.idle {
-  color: var(--text-muted);
-}
-.status b {
-  font-weight: 600;
-  color: var(--text);
-}
-</style>

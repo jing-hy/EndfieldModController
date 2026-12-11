@@ -11,8 +11,8 @@ description:
   en: >
       把领域层的 note/warn 转成一次日志调用。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.718Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.014Z"
 fingerprint: 7e67f7730306ec6c853bf157e7f222d2c1127f015d42f844f6383bc958155cbd
 source:
   - path: "endfieldmodcontroller/mods/log.py"

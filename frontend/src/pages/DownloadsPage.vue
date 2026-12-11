@@ -41,9 +41,8 @@ const {
 </script>
 
 <template>
-  <div class="dl-page">
-    <!-- 粘网址下载（用户 2026-10-07：从「服装 Mod / 辅助 Mod」页搬到这里）。
-         卡片 id 仍是 mod-download-box —— 它是这条路的功能标识，别改。 -->
+  <!-- 粘网址下载（用户 2026-10-07：从「服装 Mod / 辅助 Mod」页搬到这里）。
+       卡片 id 仍是 mod-download-box —— 它是这条路的功能标识，别改。 -->
     <ModDownloadCard
       :value="draft"
       :busy="starting"
@@ -113,6 +112,8 @@ const {
     <!-- 空态：说清"这里会出现什么"，而不是一片空白 -->
     <Card v-if="nothing" :title="t('还没有下载任务')">
       <div class="empty-state">
+        <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24" style="opacity:.4;color:var(--text-muted)"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
+        <div class="empty-title">{{ t("还没有下载任务") }}</div>
         <div class="empty-desc">
           {{ t("这里会显示所有下载：在「服装 Mod / 辅助 Mod」页粘贴网址、或在「Mod 商城」里点下载，") }}
           {{ t("任务都会出现在这儿；点「一键启动」时补齐依赖组件的下载也在这儿。") }}
@@ -122,14 +123,7 @@ const {
         </div>
       </div>
     </Card>
-  </div>
 </template>
 
-<style scoped>
-/* 页面只负责纵向排布：视觉全在组件类与令牌里 */
-.dl-page {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-4);
-}
-</style>
+<!-- 本页样式 = 设计稿 components.css 整份搬入（styles/pages/downloads.css） -->
+<style src="../styles/pages/downloads.css"></style>

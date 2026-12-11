@@ -138,7 +138,8 @@ describe("辅助页：开关与壁纸互斥", () => {
     store.config = ASSIST_STATE.config;
     const wrapper = mount(AssistPage, { global: { stubs: { CharacterAssignDialog: true } } });
     await flush();
-    const tiles = wrapper.findAll(".mod-card");
+    // 壁纸大卡的类名随设计稿改名（.mod-card → .assist-wallpaper-card，见 design-ref/pages/deps/README.md）
+    const tiles = wrapper.findAll(".assist-wallpaper-card");
     expect(tiles.length).toBe(2);
     await tiles[1].trigger("click");
     await flush();

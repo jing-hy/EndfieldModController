@@ -11,9 +11,9 @@ description:
   en: >
       Switch rows with master emphasis and locked rows.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.776Z"
-fingerprint: c28475a5a3a3cf381420684c68cfaea25f23490ee6c122513093d9545c9393cc
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.092Z"
+fingerprint: cce0bfb80560d76265700c975cc93451675f7f55e106b15b28a1843f91f23081
 source:
   - path: "frontend/src/components/launch/InjectionSwitchCard.vue"
 apis: []

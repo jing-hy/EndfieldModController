@@ -11,8 +11,8 @@ description:
   en: >
       Type declarations for the JS store.
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.774Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:04.089Z"
 fingerprint: 4dcafe46c32246eef8966b8e42f164758c6aa065a0cdff7ba4d33d9bc02caf4f
 source:
   - path: "frontend/src/store.d.ts"

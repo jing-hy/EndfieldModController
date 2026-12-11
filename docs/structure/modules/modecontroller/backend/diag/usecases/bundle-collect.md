@@ -11,8 +11,8 @@ description:
   en: >
       往 zip 放什么、每项怎么留痕。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.701Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.995Z"
 fingerprint: eecc791057374741470d8a9bca19faf2601922b0688e7a7f53a32f7fb8051fc3
 source:
   - path: "endfieldmodcontroller/usecases/diag/bundle_collect.py"

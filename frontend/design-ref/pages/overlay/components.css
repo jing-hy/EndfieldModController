@@ -1,0 +1,659 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 覆盖层专用组件类 ─────────────────────────────────────────────────────────
+ * 所有视觉值只用 var()；不写 #hex，不写裸 rgba()。
+ * 阴影用 --sh-*，透明色用 color-mix(in srgb, var(--x) N%, transparent)。
+ * 组件尺寸、圆角、字重与 scheme-a 对齐（卡片/徽章/按钮/空态同一套语汇）。
+ */
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 面板根（.ov）
+ * 真机：html/body 有不透明底，.ov 本身透明；整窗被 Win32 LWA_ALPHA 压 82%。
+ * 设计稿：给一个模拟容器包住它，模拟不透明面板底。
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov {
+  /* 面板根，锚点不可改 */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: 20px; /* 对齐 Windows 窗口圆角 */
+  overflow: hidden;
+  background: transparent; /* 底色由 html/body 承载 */
+  position: relative;
+  font-family: var(--font-sans);
+  font-size: var(--fs-base);
+  color: var(--text);
+  /* 扫描线覆盖层（深色下） */
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 首次使用说明（.ov-intro）—— 覆盖整块面板
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-intro {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--ov-intro-overlay);
+  display: flex;
+  flex-direction: column;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.ov-intro-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+  padding: var(--sp-4) var(--sp-4) var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  flex: none;
+}
+
+.ov-intro-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-3) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ov-intro-h {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-top: var(--sp-2);
+}
+
+.ov-intro-p {
+  font-size: var(--fs-base);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+.ov-intro-foot {
+  flex: none;
+  padding: var(--sp-3) var(--sp-4);
+  border-top: 1px solid var(--border);
+}
+
+.ov-intro-ok {
+  /* 主按钮，同 .btn.btn-primary，宽度撑满 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 36px;
+  background: var(--accent);
+  color: var(--accent-contrast);
+  border: 1px solid var(--accent);
+  border-radius: var(--r-md);
+  font-size: var(--fs-base);
+  font-weight: 600;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  white-space: nowrap;
+}
+
+.ov-intro-ok:hover:not(:disabled) {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.ov-intro-ok:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 标题栏（.ov-head）—— 拖动热区
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-head {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 0 var(--sp-3);
+  height: 44px;
+  flex: none;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  cursor: grab;
+  user-select: none;
+}
+
+.ov-head:active {
+  cursor: grabbing;
+}
+
+.ov-title {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+  flex: none;
+}
+
+/* 角标「N 项可切换」—— 同 .card-badge */
+.ov-count {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-radius: var(--r-sm);
+  padding: 2px 7px;
+  line-height: 16px;
+  letter-spacing: 0.03em;
+}
+
+/* 状态区（点+文字）居中撑满 */
+.ov-state {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.ov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ov-dot-idle);
+  flex: none;
+  display: inline-block;
+  transition: background 0.2s;
+}
+
+.ov-state.ok .ov-dot   { background: var(--ov-dot-ok); }
+.ov-state.idle .ov-dot { background: var(--ov-dot-idle); }
+.ov-state.busy .ov-dot { background: var(--ov-dot-busy); }
+
+/* 收起按钮（.ov-icon）—— 锚点不可改；不被当作拖区 */
+.ov-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  cursor: pointer;
+  flex: none;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  user-select: none;
+}
+
+.ov-icon:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ov-icon:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 重载提示条（③）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-reload-hint {
+  flex: none;
+  padding: 6px var(--sp-3);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--warn);
+  background: var(--ov-reload-hint-bg);
+  border-bottom: 1px solid var(--ov-reload-hint-border);
+  text-align: center;
+  letter-spacing: 0.02em;
+  line-height: 1.5;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 主体滚动区（.ov-body）—— 锚点不可改；滚动区不算拖区
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--sp-2) var(--sp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  /* 阻止事件冒泡到父级拖动逻辑 */
+  min-height: 0;
+}
+
+/* 细滚动条 */
+.ov-body::-webkit-scrollbar { width: 4px; }
+.ov-body::-webkit-scrollbar-track { background: transparent; }
+.ov-body::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--border-strong) 60%, transparent);
+  border-radius: 2px;
+}
+
+/* ── 加载 / 空态 / 出错 ───────────────────────────────────────────────────── */
+
+.ov-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 36px 20px;
+  text-align: center;
+  font-size: var(--fs-base);
+  color: var(--text-muted);
+  min-height: 100px;
+  line-height: 1.6;
+}
+
+.ov-fatal {
+  color: var(--danger);
+  font-size: var(--fs-base);
+}
+
+.ov-muted {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * Mod 卡片（一级，.ov-card）
+ * 对齐 scheme-a .card：surface 底 + border 边框 + sh-sm 阴影
+ * 悬停：accent 边 + accent-soft 底（同 .mod-card.selected 语汇）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-card {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--sp-2) var(--sp-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-sm);
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-sans);
+  transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
+  width: 100%;
+  min-width: 0;
+}
+
+.ov-card:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: var(--sh-md);
+}
+
+.ov-card:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+  border-color: var(--accent);
+}
+
+/* amber × light 补强：accent-soft 淡底在白底上对比度不足，加边框加深 */
+[data-theme="light"][data-theme-accent="amber"] .ov-card:hover,
+[data-theme="light"][data-theme-accent="amber"] .ov-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent), var(--sh-md);
+}
+
+.ov-card-name {
+  font-size: var(--fs-md);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-card-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.ov-card-preview {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 返回行（二级顶部）
+ * 对齐 scheme-a .back-bar 语汇
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-back-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 0 var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-2);
+  flex: none;
+}
+
+/* 返回按钮 —— 同 .back-bar-btn */
+.ov-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+  white-space: nowrap;
+}
+
+.ov-back:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.ov-back:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.ov-back-count {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+/* Mod 头部（Mod 名 + 角色名） */
+.ov-mod-head {
+  padding: var(--sp-2) 0 var(--sp-2);
+  border-bottom: 1px solid var(--border);
+  margin-bottom: var(--sp-1);
+}
+
+.ov-mod-name {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--text);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ov-mod-char {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  margin-top: 2px;
+  display: block;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 动作行（.ov-row）—— 二级列表
+ * 对齐 scheme-a .switch-row 语汇；整行可点
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 7px var(--sp-2);
+  min-height: 40px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  font-family: var(--font-sans);
+  transition: background 0.1s, border-color 0.1s;
+  position: relative;
+}
+
+.ov-row:hover:not(:disabled):not(.disabled) {
+  background: var(--surface-2);
+  border-color: var(--border);
+}
+
+.ov-row:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* 灰行（不可切换） */
+.ov-row.disabled,
+.ov-row:disabled {
+  opacity: var(--ov-row-disabled-opacity);
+  cursor: not-allowed;
+}
+
+/* 进行中态 */
+.ov-row[aria-busy="true"] {
+  opacity: var(--ov-row-busy-opacity);
+  pointer-events: none;
+}
+
+/* 左侧主体 */
+.ov-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ov-label {
+  font-size: var(--fs-base);
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 副行（键位 + 原名 + 条件） */
+.ov-sub {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-height: 0;
+}
+
+/* 键位徽章 —— 同 .kbd */
+.ov-key {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 16px;
+  box-shadow: 0 1px 0 var(--border-strong);
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.ov-sub-name {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 16px;
+}
+
+/* 条件小字 */
+.ov-cond {
+  font-size: var(--fs-xs);
+  color: var(--warn);
+  line-height: 16px;
+}
+
+/* 右侧档位徽章 / 灰行原因 —— 对齐 .badge + .badge-muted */
+.ov-value {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 7px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  line-height: 18px;
+  background: var(--ov-badge-slot);
+  color: var(--ov-badge-slot-text);
+  border: 1px solid var(--border);
+}
+
+.ov-value.ov-muted {
+  background: transparent;
+  border-color: transparent;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 底部状态栏（.ov-foot）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  min-height: 40px;
+}
+
+/* 重载按钮（.ov-reload）—— 锚点不可改；同次按钮语汇 */
+.ov-reload {
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 var(--sp-3);
+  border-radius: var(--r-md);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  font-family: var(--font-sans);
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+  white-space: nowrap;
+  flex: none;
+}
+
+.ov-reload:hover:not(:disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.ov-reload:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.ov-reload:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* 右侧游戏状态 + 热键文字 */
+.ov-hint {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 就地 Toast（.ov-toast）—— 浮在底部状态栏之上
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov-toast {
+  position: absolute;
+  bottom: 46px; /* 底部状态栏高度之上 */
+  left: var(--sp-3);
+  right: var(--sp-3);
+  background: var(--ov-toast-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-lg);
+  padding: 8px 14px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  z-index: var(--z-toast);
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.ov-toast.success {
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, var(--ov-toast-bg));
+}
+
+.ov-toast.danger {
+  border-color: color-mix(in srgb, var(--danger) 40%, transparent);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--ov-toast-bg));
+}
+
+.ov-toast.neutral {
+  /* 默认样式，无额外修改 */
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 扫描线（深色下装饰）
+ * ══════════════════════════════════════════════════════════════════════════════ */
+
+.ov::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-sticky);
+  border-radius: 20px;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent, transparent 2px,
+    var(--scanline-color) 2px, var(--scanline-color) 3px
+  );
+}

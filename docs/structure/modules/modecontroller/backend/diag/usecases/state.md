@@ -11,8 +11,8 @@ description:
   en: >
       会话 id、写日志锁、监视线程、最近启动时刻、环境报告缓存。
       
-revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
-updated_at: "2026-12-11T16:20:35.704Z"
+revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
+updated_at: "2026-12-11T17:07:03.997Z"
 fingerprint: 7ea00b894ccc9fc10992e5db12287ad19c77d833568d6f1a0bcba72c6a652c51
 source:
   - path: "endfieldmodcontroller/usecases/diag/state.py"
