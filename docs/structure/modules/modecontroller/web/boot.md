@@ -12,7 +12,7 @@ description:
       Frontend entry: main.js mount plus the inline theme script in index.html (prevents a flash of the default colour).
       
 revision: f130f4a7dab2cc937758100308c5abe34cf371f5
-updated_at: "2026-12-11T14:57:46.403Z"
+updated_at: "2026-12-11T15:16:36.948Z"
 fingerprint: caa7aefcd8dd081464644f72ee7a0ae920d30bfb510e39c813e732c9116ba2a5
 source:
   - path: "frontend/index.html"
@@ -54,8 +54,8 @@ deps:
     to: modecontroller.web
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.web.crash-poll
-    label: {zh: "导入并使用", en: "Imports and uses"}
+    to: modecontroller.web.viewmodels.use-crash-watch
+    label: {zh: "启动崩溃轮询", en: "Starts crash watch"}
   - kind: reference
     to: modecontroller.web.tour
     label: {zh: "导入并使用", en: "Imports and uses"}

@@ -9,18 +9,18 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-11T15:03:18.089Z",
+    "compiled_at": "2026-12-11T15:16:52.643Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 478,
-      "leaf_count": 425,
+      "module_count": 484,
+      "leaf_count": 431,
       "api_count": 730,
       "dep_count": 963,
       "cross_tree_dep_count": 0,
       "max_depth": 6,
       "layout_count": 38,
       "planned_count": 0,
-      "deprecated_count": 5,
+      "deprecated_count": 8,
       "policy_rule_count": 2,
       "change_count": 5,
       "open_change_count": 0
@@ -47,7 +47,7 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 477,
+        "descendant_count": 483,
         "own_api_count": 0,
         "inherited_api_count": 730,
         "dep_out": 0,
@@ -31266,9 +31266,9 @@
           "end_line": 882
         }
       ],
-      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
-      "updated_at": "2026-12-11T15:03:07.948Z",
-      "fingerprint": "ca526df7fa9bf6ddb2b91fcbdbfb07230f4848392e860a1d62a17a967f2f68cb",
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:22.062Z",
+      "fingerprint": "38f4bac16e37428d8c224f5738a9f27b9884862e9ea2bc5f359a73b43c5993e1",
       "deps": [
         {
           "kind": "call",
@@ -31389,7 +31389,7 @@
         }
       ],
       "aggregate": {
-        "descendant_count": 59,
+        "descendant_count": 65,
         "own_api_count": 0,
         "inherited_api_count": 44,
         "dep_out": 13,
@@ -31426,7 +31426,7 @@
         }
       ],
       "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:57:46.403Z",
+      "updated_at": "2026-12-11T15:16:36.948Z",
       "fingerprint": "caa7aefcd8dd081464644f72ee7a0ae920d30bfb510e39c813e732c9116ba2a5",
       "apis": [
         {
@@ -31469,10 +31469,10 @@
         },
         {
           "kind": "reference",
-          "to": "modecontroller.web.crash-poll",
+          "to": "modecontroller.web.viewmodels.use-crash-watch",
           "label": {
-            "zh": "导入并使用",
-            "en": "Imports and uses"
+            "zh": "启动崩溃轮询",
+            "en": "Starts crash watch"
           },
           "cross_tree": false
         },
@@ -31937,9 +31937,9 @@
           "path": "frontend/tsconfig.json"
         }
       ],
-      "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
-      "updated_at": "2026-12-11T14:59:24.509Z",
-      "fingerprint": "8ebdf4f020159824391feb2c57724bd9dbae6b75d29a446c8124eab500d4c924",
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:22.062Z",
+      "fingerprint": "31ed8eb48e5822ba06b5996c9aa4bbdfb6d428275fbf90e524996fe279577b28",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -32142,6 +32142,8 @@
       "parent": "modecontroller.web",
       "tree": "modecontroller",
       "depth": 3,
+      "state": "deprecated",
+      "replacement": "modecontroller.web.viewmodels.use-crash-watch",
       "tags": [
         "crash"
       ],
@@ -32160,9 +32162,9 @@
           "end_line": 270
         }
       ],
-      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
-      "updated_at": "2026-12-11T15:03:07.948Z",
-      "fingerprint": "ca526df7fa9bf6ddb2b91fcbdbfb07230f4848392e860a1d62a17a967f2f68cb",
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:26.093Z",
+      "fingerprint": "38f4bac16e37428d8c224f5738a9f27b9884862e9ea2bc5f359a73b43c5993e1",
       "apis": [
         {
           "protocol": "rpc",
@@ -32188,7 +32190,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 1
+        "dep_in": 0
       }
     },
     "modecontroller.web.deps": {
@@ -32597,7 +32599,7 @@
       "updated_at": "2026-12-11T14:57:46.409Z",
       "fingerprint": "c572a9964fdede4d330475365b1d93081c4db5d0b569f9c3664772dee9eca91e",
       "aggregate": {
-        "descendant_count": 6,
+        "descendant_count": 8,
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 0,
@@ -32630,6 +32632,40 @@
       "revision": "f130f4a7dab2cc937758100308c5abe34cf371f5",
       "updated_at": "2026-12-11T14:59:24.509Z",
       "fingerprint": "b89d91ca77cc529ed8382fc0babfb123b672e61c0d508ae5009a21d77f915dba",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.domain.dialog-types": {
+      "uid": "b4000006",
+      "id": "modecontroller.web.domain.dialog-types",
+      "parent": "modecontroller.web.domain",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "types"
+      ],
+      "name": {
+        "zh": "对话框类型声明",
+        "en": "Dialog Types"
+      },
+      "description": {
+        "zh": "dialog.js 的选项与返回值声明。\n",
+        "en": "Type declarations for dialogs.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/lib/dialog.d.ts"
+        }
+      ],
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:14.748Z",
+      "fingerprint": "5a8c75cf2a3420dafbd356f98059ba3a84d3fc6640987747f80a4724718134d2",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -32732,6 +32768,40 @@
       "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
       "updated_at": "2026-12-11T15:03:07.949Z",
       "fingerprint": "3456508b63a1be26dc0631f3fd58ef15e20a79d15016d85121a704a53f4e514a",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.domain.store-types": {
+      "uid": "b4000005",
+      "id": "modecontroller.web.domain.store-types",
+      "parent": "modecontroller.web.domain",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "types"
+      ],
+      "name": {
+        "zh": "状态类型声明",
+        "en": "Store Types"
+      },
+      "description": {
+        "zh": "store.js 的形状声明：TS 侧安全访问全局状态。\n",
+        "en": "Type declarations for the JS store.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/store.d.ts"
+        }
+      ],
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:14.748Z",
+      "fingerprint": "4dcafe46c32246eef8966b8e42f164758c6aa065a0cdff7ba4d33d9bc02caf4f",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -33358,6 +33428,8 @@
       "parent": "modecontroller.web",
       "tree": "modecontroller",
       "depth": 3,
+      "state": "deprecated",
+      "replacement": "modecontroller.web.modlib-components.item-menu",
       "tags": [
         "actions"
       ],
@@ -33376,9 +33448,9 @@
           "end_line": 857
         }
       ],
-      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
-      "updated_at": "2026-12-11T15:03:07.949Z",
-      "fingerprint": "9523aae02b6ec6fdbebcb2bf8756cb9aef1a3b68dc23a27b4fb93e9e20bced4e",
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:26.093Z",
+      "fingerprint": "54f9e96939771179fb284b7872e6b31cea5355a0ad7cf288458ce221b6c5f3f8",
       "apis": [
         {
           "protocol": "rpc",
@@ -33460,6 +33532,8 @@
       "parent": "modecontroller.web",
       "tree": "modecontroller",
       "depth": 3,
+      "state": "deprecated",
+      "replacement": "modecontroller.web.modlib-components.mod-card",
       "tags": [
         "render"
       ],
@@ -33478,9 +33552,9 @@
           "end_line": 857
         }
       ],
-      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
-      "updated_at": "2026-12-11T15:03:07.949Z",
-      "fingerprint": "9523aae02b6ec6fdbebcb2bf8756cb9aef1a3b68dc23a27b4fb93e9e20bced4e",
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:26.094Z",
+      "fingerprint": "54f9e96939771179fb284b7872e6b31cea5355a0ad7cf288458ce221b6c5f3f8",
       "apis": [
         {
           "protocol": "rpc",
@@ -34138,9 +34212,9 @@
           "end_line": 700
         }
       ],
-      "revision": "1c3679d647cd6e2bedbba51ee4ce49368216df60",
-      "updated_at": "2026-12-11T15:03:07.950Z",
-      "fingerprint": "efac4158f991443f8110b65804a595b9ffecebf993a368d4aad01e715a5c4745",
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:26.094Z",
+      "fingerprint": "dff2557a847c2184c53fd66681542f15bfb7b7a33f28fa653181eeadaf643ee9",
       "apis": [
         {
           "protocol": "rpc",
@@ -34283,7 +34357,143 @@
       "updated_at": "2026-12-11T14:57:46.414Z",
       "fingerprint": "7eb16a9c650a2f0192241029ec437d3416b72282d2f4b040ab68e9e6f4821f6b",
       "aggregate": {
-        "descendant_count": 1,
+        "descendant_count": 5,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.viewmodels.use-announcements": {
+      "uid": "b4000002",
+      "id": "modecontroller.web.viewmodels.use-announcements",
+      "parent": "modecontroller.web.viewmodels",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "viewmodel"
+      ],
+      "name": {
+        "zh": "公告与桌面提醒",
+        "en": "Announcements VM"
+      },
+      "description": {
+        "zh": "公告消费（幂等、挂在每次状态刷新上）与「程序在桌面运行」提醒。\n",
+        "en": "Announcement consumption and desktop-root prompt.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/viewmodels/useAnnouncements.ts"
+        }
+      ],
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:14.748Z",
+      "fingerprint": "bf37df4739529a93fb15d6ba9837f120aa7db5b66f84f1b20294d9373c2a38da",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.viewmodels.use-crash-watch": {
+      "uid": "b4000004",
+      "id": "modecontroller.web.viewmodels.use-crash-watch",
+      "parent": "modecontroller.web.viewmodels",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "viewmodel"
+      ],
+      "name": {
+        "zh": "崩溃与注入提醒",
+        "en": "Crash Watch VM"
+      },
+      "description": {
+        "zh": "崩溃轮询、异常退出取证弹窗、注入缺失提醒、强力修复。\n",
+        "en": "Crash polling, exit evidence dialogs, injection notices, strong repair.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/viewmodels/useCrashWatch.ts"
+        }
+      ],
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:14.748Z",
+      "fingerprint": "8bfde4ab909fbc5b84d8101c7d474f555734f0db5ce904bf129e15288adb66aa",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 1
+      }
+    },
+    "modecontroller.web.viewmodels.use-downloads-badge": {
+      "uid": "b4000003",
+      "id": "modecontroller.web.viewmodels.use-downloads-badge",
+      "parent": "modecontroller.web.viewmodels",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "viewmodel"
+      ],
+      "name": {
+        "zh": "下载徽标轮询",
+        "en": "Downloads Badge VM"
+      },
+      "description": {
+        "zh": "2 秒问一次轻量接口；失败静默、没有端口就跳过。\n",
+        "en": "Polls the lightweight download counter.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/viewmodels/useDownloadsBadge.ts"
+        }
+      ],
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:14.748Z",
+      "fingerprint": "232b847a66823520a1791a83a19dde2fa3c96461bf2985fe55ed35514d74d89d",
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
+      }
+    },
+    "modecontroller.web.viewmodels.use-mod-library": {
+      "uid": "b4000001",
+      "id": "modecontroller.web.viewmodels.use-mod-library",
+      "parent": "modecontroller.web.viewmodels",
+      "tree": "modecontroller",
+      "depth": 4,
+      "tags": [
+        "frontend",
+        "viewmodel"
+      ],
+      "name": {
+        "zh": "Mod 库视图模型",
+        "en": "Mod Library VM"
+      },
+      "description": {
+        "zh": "这一屏显示什么、动作怎么走：封面串行队列、角色墙轮询、⋯ 菜单定位与动作编排；判断调领域层。\n",
+        "en": "Mod library view model: cover queue, character polling, menu orchestration.\n"
+      },
+      "source": [
+        {
+          "path": "frontend/src/viewmodels/useModLibrary.ts"
+        }
+      ],
+      "revision": "251a8481187e766978150c94bd25896cb432e748",
+      "updated_at": "2026-12-11T15:16:14.747Z",
+      "fingerprint": "35a8c77db54b2fcd75eac6328a3814554689e2bdae0de764b2d23f23eca2d404",
+      "aggregate": {
+        "descendant_count": 0,
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 0,
@@ -44265,16 +44475,6 @@
     },
     {
       "from": "modecontroller.web.boot",
-      "to": "modecontroller.web.crash-poll",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "导入并使用",
-        "en": "Imports and uses"
-      }
-    },
-    {
-      "from": "modecontroller.web.boot",
       "to": "modecontroller.web.theme",
       "kind": "reference",
       "cross_tree": false,
@@ -44301,6 +44501,16 @@
       "label": {
         "zh": "导入并使用",
         "en": "Imports and uses"
+      }
+    },
+    {
+      "from": "modecontroller.web.boot",
+      "to": "modecontroller.web.viewmodels.use-crash-watch",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "启动崩溃轮询",
+        "en": "Starts crash watch"
       }
     },
     {

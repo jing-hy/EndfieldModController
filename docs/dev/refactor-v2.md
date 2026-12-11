@@ -79,8 +79,8 @@
 | 设置页 / `SettingsPage.vue` | 1440 | 按分区拆子组件（通用/外观/路径/下载/Web/维护/调试）；**工程化配置落地卡**：tsconfig / vue-tsc / ESLint / Prettier / `bridge.d.ts` + mock adapter（设计系统见 #58） | `todo` |
 | 商城页 / `StorePage.vue` | 1034 | 分类栏 / 卡片网格 / 工具条分开；TS，照 #58 基准；完成后看图审 | `todo` |
 | 启动页 / `LaunchPage.vue` | 912 | 启动按钮 / 开关区 / 日志区分开；TS，照 #58 基准；完成后看图审 | `todo` |
-| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审。**进度（12-11）**：模板按设计稿重排；已拆成 SideBar / TopBar / BootOverlay / DropOverlay 四个只吃属性、只发事件的子组件；逻辑仍在外壳 script（轮询/公告/崩溃/引导），待抽视图模型 | `doing` |
-| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #58 的视觉规则说明；完成后看图审。**进度（12-11）**：模板按设计稿重排；已拆出 ModCard / ItemMenu 子组件，分类映射与分组/过滤/互斥进领域层；去掉「生成控制器」与角色视图冗余开关；待抽视图模型（封面队列/角色墙轮询/菜单编排） | `doing` |
+| 主界面骨架 / `App.vue` | 882 | 布局 / 页签 / 宿主分开；TS，照 #58 基准；完成后看图审。**（12-11 完成）**：模板按设计稿重排；拆成 SideBar / TopBar / BootOverlay / DropOverlay；公告、下载徽标、崩溃与注入提醒抽成三个视图模型；启动顺序仍只在外壳一处 | `done` |
+| Mod 库页 / `ModLibraryPage.vue` | 857 | 分区 / 卡片 / 选择逻辑分开；TS，并作为**复杂页样板**（封面懒加载 / 选择批量 / 弹窗 / 右键菜单），写法回填 #58 的视觉规则说明；完成后看图审。**（12-11 完成）**：模板按设计稿重排；拆出 ModCard / ItemMenu；分组/过滤/互斥/分类标签进领域层；页面逻辑抽成 useModLibrary（封面串行队列 / 角色墙轮询 / 菜单定位与动作）；去掉「生成控制器」与角色视图冗余开关 | `done` |
 | 其余页面（DepsPage / DownloadsPage …） | — | 暂不拆 | `不拆` |
 
 ## 三、文档
@@ -191,6 +191,20 @@
 | 不接真实桥接 | design-ref 的 preview.html 是静态页；主工程样式层不含任何桥接代码 |
 | 验收 | 10 套配色 × 5 状态截图（`_tmp/ui-shots/`，不入库）；主工程 `vitest` 188 通过、两套产物构建正常 |
 | 规则沉淀 | 设计方只做静态页面、不改主工程代码；子代理不许对 git 做写操作；子代理异常退出就继续（写进 `emc-refactor` skill） |
+
+### 主界面骨架 + Mod 库页（2026-12-11，两张卡同一批交付）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | 视图（App.vue / ModLibraryPage.vue 只装配）→ 视图模型（useAnnouncements / useDownloadsBadge / useCrashWatch / useModLibrary）→ 领域（domain/announce、format、menu-placement、modlib、theme、types）→ 端口（lib/bridge：BridgePort + pywebview/mock + 组合根）。ESLint 拦「视图/视图模型 import 端口实现」「领域 import vue/lib」，`tests/architecture/test_frontend_bridge_boundary.py` 拦裸 `window.pywebview` |
+| ② 编排唯一 | 封面串行队列、⋯ 菜单定位与动作、公告消费、下载徽标轮询、崩溃轮询各只有一处（都在视图模型）；启动顺序只在外壳 `onMounted` 一处；主题归一与白名单只在 `domain/theme` |
+| ③ 领域不摸 OS | 前端领域层是纯函数（无 DOM / 无 Node API）；主题白名单、分组过滤、菜单几何、单位格式化都可直接单测 |
+| ④ 端口由领域声明 | `lib/bridge/ports.ts` 声明 BridgePort（ready / waitReady / invoke / reportError），真实实现 pywebview、模拟实现夹具，组合根按编译期常量 `__UI_DEMO__` 选；方法名类型由后端接口层生成（188 个） |
+| ⑤ 边界有测试 | 前端 188 条（领域纯函数 24 条边界、导航 2、引导落点 4、菜单动作 19、自更新 9、加载态 7、KeepAlive 5 …）；架构守护：桥接边界、桥接类型漂移、主题白名单三处一致 |
+| 规模 | 外壳 script 31.7k → 18.6k 字符（崩溃 266 行、公告 90 行、徽标 30 行搬出，未计后续继续精简）；Mod 库页 script 38.7k → 9.9k 字符 |
+| 产品调整 | 前端移除「生成控制器」（生成走启动 `stage_and_prepare` + 切开关 600ms `apply_selection`）；角色视图去掉冗余图示滑块；卡片黄标判据改 `m.char_confidence`（原 `confidence` 后端没有，判据永不生效） |
+| 视觉 | 照 `frontend/design-ref/scheme-a` 落地；设计稿 `<style>` 的页面骨架层原样搬进 `styles/components.css`（不再自己拼）；10 套配色 × 5 状态截图在 `_tmp/ui-shots/landed-full`（不入库） |
+| 遗留 | `useCrashWatch.ts` 是从 App.vue 原样搬迁（后端返回是 dict[str, Any]），逐处类型化留待下轮；启动/导航/拖放仍在外壳 `onMounted`（属外壳编排，单一位置） |
 ### 组件与资产、配置与路径、Mod 商城与下载队列、游戏目录审计与还原（#30–#33）
 
 - 组件与资产：专用回归 135 项通过，覆盖清单来源、展开顺序、互斥、原子落位及门面。架构守护反向验证 3 项。
