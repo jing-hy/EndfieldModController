@@ -14,19 +14,17 @@ from . import lock as _lock
 from . import ports as _ports
 
 
-def run(ports: _ports.Ports, api: Any, session: Any) -> None:
+def run(ports: _ports.Ports, api: Any, overlay_service: Any = None) -> None:
     """关窗后的收尾（本函数不返回：最后一步是硬退出）。"""
     try:
         ports.automation.stop()
     except Exception:  # noqa: BLE001
         pass
     try:
-        # 先叫停监督线程（否则它可能在退出途中又去建窗）
-        session.stop.set()
-        if session.host is not None:
-            session.host.stop()
-        if session.api is not None:
-            session.api.shutdown()
+        # 先叫停监督线程、再销毁面板窗口（顺序在覆盖层域的 service.shutdown 里，
+        # 那里是唯一一处：漏掉任何一步都会让 GUI 循环不退出、锁不释放）。
+        if overlay_service is not None:
+            overlay_service.shutdown()
     except Exception:  # noqa: BLE001
         pass
     try:

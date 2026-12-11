@@ -21,7 +21,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import diagnostics, edition, launcher, overlay_api, overlay_host, startup_trace
+from .. import diagnostics, edition, launcher, overlay_host, startup_trace
 from .. import ui_automation, watchsample
 from ..config import AppConfig
 from ..shell import desktop as _desktop
@@ -259,50 +259,17 @@ class AutomationAdapter:
 
 
 class OverlayAdapter:
-    """临时缝：直接转发现有 `overlay_host` / `overlay_api` 的符号（等覆盖层域分层后替换）。"""
+    """覆盖层域的组合根：只构造服务（建窗 / 门禁 / 热键都在覆盖层域内，见卡 #39）。"""
+
+    def available(self) -> bool:
+        return overlay_host.overlay_html_path().is_file()
 
     def html_path(self) -> Any:
         return overlay_host.overlay_html_path()
 
-    def html_ready(self) -> bool:
-        return overlay_host.overlay_html_path().is_file()
-
-    def default_hotkey(self) -> str:
-        return overlay_host.DEFAULT_HOTKEY
-
-    def panel_alpha(self) -> float:
-        return overlay_host._PANEL_ALPHA
-
-    def panel_alpha_light(self) -> float:
-        return overlay_host._PANEL_ALPHA_LIGHT
-
-    def create_api(self, api: Any, *, hotkey: str, scale: float) -> Any:
-        return overlay_api.OverlayApi(api, hotkey=hotkey, scale=scale)
-
-    def create_host(self, window: Any, *, hotkey: str, alpha: float, scale: float,
-                    log: Callable[[str], None],
-                    on_moved: Callable[[int, int], None]) -> Any:
-        return overlay_host.OverlayHost(
-            window, hotkey=hotkey, alpha=alpha, scale=scale, log=log, on_moved=on_moved,
-        )
-
-    def ready(self, running_since: float, now: float) -> bool:
-        return overlay_host.overlay_ready(running_since, now)
-
-    def injected_in_process(self, pid: int) -> bool:
-        return overlay_host.injected_in_process(pid)
-
-    def evaluate_gate(self, *, running: bool, running_since: float, now: float,
-                      launch_intent_at: float, xxmi_seen: bool,
-                      injected: bool) -> dict[str, Any]:
-        return overlay_host.evaluate_overlay_gate(
-            running=running,
-            running_since=running_since,
-            now=now,
-            launch_intent_at=launch_intent_at,
-            xxmi_seen=xxmi_seen,
-            injected=injected,
-        )
+    def create_service(self, config: Any, api: Any, *,
+                       log: Callable[[str], None]) -> Any:
+        return overlay_host.create_service(config, _webview.webview, api, log=log)
 
 
 class LaunchAdapter:

@@ -274,16 +274,22 @@ def test_facade_reexports_the_old_names_as_the_same_objects():
         "门面缺了可调用入口"
 
 
-def test_overlay_sections_are_moved_not_rewritten():
-    """覆盖层四段是**原样搬家**：旧名必须还在（注释里的互相引用因此不用改写）。
+def test_overlay_orchestration_lives_only_in_overlay_domain():
+    """覆盖层编排只有一处（卡 #39 收口）：外壳这边只剩"构造"与"关窗"两件事。
 
-    卡 #38 只搬不动语义；覆盖层域自己的分层与接线归 #39，主控合并后统一改名。
+    待命 / 建窗 / 监督 / 就绪 / 关窗收尾全部搬进了 `usecases/overlay/service.py`；
+    外壳若还留着旧的四段，就是第二份编排（顺序一旦分叉，面板与主窗会互相踩）。
     """
-    wanted = ("standby", "_overlay_create", "_overlay_supervisor", "_overlay_ready",
-              "_on_closing_handler", "OverlaySession")
-    missing = sorted(name for name in wanted
+    moved = ("_overlay_create", "_overlay_supervisor", "_overlay_ready",
+             "_on_closing_handler", "OverlaySession")
+    left = sorted(name for name in moved if hasattr(uc_overlay, name))
+    assert not left, "外壳里还留着覆盖层编排（顺序必须只在覆盖层域一处）：%s" % left
+    missing = sorted(name for name in ("standby", "on_closing")
                      if not callable(getattr(uc_overlay, name, None)))
-    assert not missing, "覆盖层的入口改名了（本卡只做原样搬家）：%s" % missing
+    assert not missing, "覆盖层接线缺了入口：%s" % missing
+    from endfieldmodcontroller.usecases.overlay import service as overlay_service_module
+    for name in ("start", "shutdown", "status"):
+        assert callable(getattr(overlay_service_module.OverlayService, name, None)),             "覆盖层服务少了 %s（外壳只按这三个方法接线）" % name
 
 
 # ─────────────── ④ 顺序：启动与关窗（用假端口实测）───────────────
@@ -343,7 +349,7 @@ def _startup_ports(marks: list[str]) -> object:
         environment={"is_lite": lambda: False},
         temp={"drop_leaked_env": lambda: [], "cleanup_stale_mei_dirs": lambda: []},
         trace={"mark": lambda name: marks.append(name)},
-        overlay={"html_ready": lambda: False, "html_path": lambda: Path("panel.html")},
+        overlay={"available": lambda: False, "html_path": lambda: Path("panel.html")},
         runtime={"new_event": lambda: _Event([]), "hard_exit": lambda code: None},
     )
 
@@ -376,38 +382,39 @@ def test_startup_keeps_the_one_and_only_order():
     assert marks == ["entry", "api", "window"], "时间线的三点顺序变了：%s" % marks
 
 
-def test_closing_stops_supervisor_and_panel_before_exit():
-    """★ 关主窗：先停监督线程 → 销毁面板窗口 → 停宿主（否则 GUI 循环不退出、锁不释放）。"""
+def test_closing_stops_the_overlay_service_before_exit():
+    """★ 关主窗：先让覆盖层服务收尾（停监督线程 + 销毁面板窗口），再允许关闭。
+
+    收尾顺序本身在 `usecases/overlay/service.py`（那里有它自己的测试）；
+    这里只钉"外壳必须调它、且必须允许关闭"。
+    """
     log: list[str] = []
 
-    class _Window:
-        def destroy(self) -> None:
-            log.append("panel.destroy")
+    class _Service:
+        def shutdown(self) -> None:
+            log.append("service.shutdown")
 
-    class _Host:
-        def stop(self) -> None:
-            log.append("host.stop")
-
-    ports = fake_app_ports(runtime={"new_event": lambda: _Event(log)})
-    session = uc_overlay.OverlaySession(ports)
-    session.window = _Window()
-    session.host = _Host()
-
-    handler = uc_overlay._on_closing_handler(session)
+    handler = uc_overlay.on_closing(_Service())
     assert handler() is True, "closing 必须返回 True —— 返回 False 反而让 × 变成『点了没反应』"
-    assert log == ["stop.set", "panel.destroy", "host.stop"], "关窗顺序变了：%s" % log
-    assert session.window is None, "面板窗口句柄必须清掉（否则下次不会再建）"
+    assert log == ["service.shutdown"], "关窗没让覆盖层停干净：%s" % log
+    # 面板关掉 / 产物缺失（没有服务）时，主窗也必须关得掉
+    assert uc_overlay.on_closing(None)() is True
 
 
 def test_shutdown_releases_lock_before_hard_exit():
-    """退出顺序：停监督线程 → 停接口 → 还锁 → 硬退出。"""
+    """退出顺序：覆盖层收尾 → 停接口 → 还锁 → 硬退出。"""
     ports = fake_app_ports(runtime={"hard_exit": lambda code: None})
     api = _Api()
-    session = uc_overlay.OverlaySession(ports)
+    log: list[str] = []
 
-    uc_shutdown.run(ports, api, session)
+    class _Service:
+        def shutdown(self) -> None:
+            log.append("service.shutdown")
+
+    uc_shutdown.run(ports, api, _Service())
 
     order = ports.order
+    assert log == ["service.shutdown"], "覆盖层没在退出时收尾：%s" % log
     assert api.shut, "接口没收到 shutdown"
     assert order.index("automation.stop") < order.index("runtime.hard_exit")
     assert order.index("instance.read_lock") < order.index("runtime.hard_exit"), \

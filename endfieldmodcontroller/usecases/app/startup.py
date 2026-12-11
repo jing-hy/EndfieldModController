@@ -5,7 +5,7 @@
 ⚠️ 这里的**步骤顺序不能重排**（错一步就会复现真实事故）：
    * 搬迁必须赶在**抢单实例锁、建窗口之前** —— 搬成功了本进程就直接收工；
    * 抢锁必须在建窗之前 —— 否则两个实例都会先弹出窗口再互相退出；
-   * 覆盖层只**待命**、不建窗 —— 建窗在 `overlay_wiring.supervisor` 里等游戏起来。
+   * 覆盖层只**待命**、不建窗 —— 建窗在覆盖层域的 `service` 里等游戏起来。
 每一步都单独吞异常（`# noqa: BLE001`）：任何一项失败都不许挡住用户开程序。
 """
 from __future__ import annotations
@@ -107,8 +107,8 @@ def run(ports: _ports.Ports, argv: list[str] | None = None) -> int:
     )
 
     # ── 统一面板（外部覆盖层，2026-11-29）─────────────────────────────────────
-    # 待命段的全部注释与顺序见 `usecases/app/overlay_wiring.standby`（原样搬家）。
-    session = _overlay.standby(ports, api)
+    # 待命只**构造服务**（不建窗）；生命周期编排在 `usecases/overlay/service.py` 一处。
+    overlay_service = _overlay.standby(ports, api)
 
     _trace.mark(ports, "window")
 
@@ -152,14 +152,15 @@ def run(ports: _ports.Ports, argv: list[str] | None = None) -> int:
         except Exception:  # noqa: BLE001
             pass
 
-    # ⚠️ 关窗口的语义与两版卡死的来龙去脉见 `overlay_wiring._on_closing_handler` 上方的注释。
-    ports.webview.attach_closing(window, _overlay._on_closing_handler(session))
+    # ⚠️ 关窗口的语义与两版卡死的来龙去脉见 `overlay_wiring.on_closing` 的注释。
+    ports.webview.attach_closing(window, _overlay.on_closing(overlay_service))
 
-    if session.host is not None:
-        ports.webview.start(lambda: _overlay._overlay_ready(session, ports, api))
+    if overlay_service is not None:
+        # GUI 起来之后再启动监督线程（与拆包前 `_overlay_ready` 的时机一致）
+        ports.webview.start(overlay_service.start)
     else:
         ports.webview.start()
     # 关闭窗口后必须真的退出：后台还可能有下载/监控类工作线程，
     # 用 os._exit 兜底，避免 pythonw 变成关不掉的僵尸进程（占着端口）。
-    _shutdown.run(ports, api, session)
+    _shutdown.run(ports, api, overlay_service)
     return 0

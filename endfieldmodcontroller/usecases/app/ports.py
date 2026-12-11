@@ -154,31 +154,18 @@ class Automation(Protocol):
 
 
 class Overlay(Protocol):
-    """临时缝：直接转发现有 `overlay_host` / `overlay_api` 的符号（等覆盖层域分层后替换）。"""
+    """覆盖层域的组合根：只暴露"能不能用"与"构造服务"。
+
+    建窗、门禁、热键、显隐全部在覆盖层域内部（`usecases/overlay/`），外壳这边不认识
+    那些细节 —— 它只知道"给我一个能 start / shutdown / status 的对象"。
+    """
+
+    def available(self) -> bool: ...
 
     def html_path(self) -> Any: ...
 
-    def html_ready(self) -> bool: ...
-
-    def default_hotkey(self) -> str: ...
-
-    def panel_alpha(self) -> float: ...
-
-    def panel_alpha_light(self) -> float: ...
-
-    def create_api(self, api: Any, *, hotkey: str, scale: float) -> Any: ...
-
-    def create_host(self, window: Any, *, hotkey: str, alpha: float, scale: float,
-                    log: Callable[[str], None],
-                    on_moved: Callable[[int, int], None]) -> Any: ...
-
-    def ready(self, running_since: float, now: float) -> bool: ...
-
-    def injected_in_process(self, pid: int) -> bool: ...
-
-    def evaluate_gate(self, *, running: bool, running_since: float, now: float,
-                      launch_intent_at: float, xxmi_seen: bool,
-                      injected: bool) -> dict[str, Any]: ...
+    def create_service(self, config: Any, api: Any, *,
+                       log: Callable[[str], None]) -> Any: ...
 
 
 class Launch(Protocol):
