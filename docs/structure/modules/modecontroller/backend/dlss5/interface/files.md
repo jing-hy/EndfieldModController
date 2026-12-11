@@ -11,8 +11,8 @@ description:
   en: >
       Reads and writes the per-component version marker, atomic writes that skip identical content, millisecond-stamped backups, temp dirs and staging names.
       
-revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:39.679Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.323Z"
 fingerprint: cf98261f226fcd3004a04352274a64cc639fa0a2030f029e27a3ac2899fb560b
 source:
   - path: "endfieldmodcontroller/dlss5/files.py"
@@ -24,22 +24,28 @@ apis:
     description:
       zh: >
           读各组件的已装版本标记。
+          
       en: >
           Reads the per-component installed-version marker.
+          
   - protocol: rpc
     path: "write_marker"
     description:
       zh: >
           记录某组件装到了哪个版本。
+          
       en: >
           Records which version a component was installed at.
+          
   - protocol: rpc
     path: "write_atomic"
     description:
       zh: >
           原子写入；内容一致就不写也不备份。
+          
       en: >
           Atomic write; identical content is neither rewritten nor backed up.
+          
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.interface.constants

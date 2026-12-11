@@ -7,10 +7,12 @@ name: {zh: "事件与阶段", en: "Events and Phases"}
 description:
   zh: >
       事件日志、异常、系统信息、环境摘要、启动阶段。
+      
   en: >
       事件日志、异常、系统信息、环境摘要、启动阶段。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.320Z"
 fingerprint: 63e61f26522f82db80236ce32d43cf65a4f2bd716608ace6fe72917f2162f71d
 source:
   - path: "endfieldmodcontroller/usecases/diag/events.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 log_event
+          
       en: >
           Public entry log_event
+          
   - protocol: rpc
     path: "log_exception"
     description:
       zh: >
           对外接口 log_exception
+          
       en: >
           Public entry log_exception
+          
   - protocol: rpc
     path: "log_ini_section"
     description:
       zh: >
           对外接口 log_ini_section
+          
       en: >
           Public entry log_ini_section
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

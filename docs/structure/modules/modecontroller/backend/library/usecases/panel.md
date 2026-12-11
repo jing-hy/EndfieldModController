@@ -7,10 +7,12 @@ name: {zh: "面板遥控", en: "Panel Remote Control"}
 description:
   zh: >
       MC_Panel 段落注入、条件→开关映射、面板列表写入。
+      
   en: >
       MC_Panel 段落注入、条件→开关映射、面板列表写入。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.340Z"
 fingerprint: c01a8bcac299c27cf7f8f2e1b3fff7f5346c65e24432751dd6971f90d8ac42ec
 source:
   - path: "endfieldmodcontroller/usecases/library/panel.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 panel_list_section
+          
       en: >
           Public entry panel_list_section
+          
   - protocol: rpc
     path: "condition_switches"
     description:
       zh: >
           对外接口 condition_switches
+          
       en: >
           Public entry condition_switches
+          
   - protocol: rpc
     path: "next_step_lines"
     description:
       zh: >
           对外接口 next_step_lines
+          
       en: >
           Public entry next_step_lines
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.mods.constants

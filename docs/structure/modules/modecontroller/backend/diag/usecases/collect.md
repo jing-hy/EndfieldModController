@@ -7,10 +7,12 @@ name: {zh: "采集留痕", en: "Capture Manifest"}
 description:
   zh: >
       采集清单条目与本次运行写过没有。
+      
   en: >
       采集清单条目与本次运行写过没有。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.319Z"
 fingerprint: aa742a9fb27a8b6599730af9f6ba64ab1be2defba425c7dbdd2dd7acf1dd73f8
 source:
   - path: "endfieldmodcontroller/usecases/diag/collect.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 new_manifest
+          
       en: >
           Public entry new_manifest
+          
   - protocol: rpc
     path: "manifest_add"
     description:
       zh: >
           对外接口 manifest_add
+          
       en: >
           Public entry manifest_add
+          
   - protocol: rpc
     path: "is_fresh"
     description:
       zh: >
           对外接口 is_fresh
+          
       en: >
           Public entry is_fresh
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

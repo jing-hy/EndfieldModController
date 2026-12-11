@@ -11,8 +11,8 @@ description:
   en: >
       Checks the offline bundle first, then picks one of two download channels (cached vs report-returning). The two are not interchangeable.
       
-revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:50.070Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.323Z"
 fingerprint: ba71dcb5d2899d2109912e4d92862c46e9e000a0556252d2a9f1721641a44d91
 source:
   - path: "endfieldmodcontroller/dlss5/sources.py"
@@ -24,15 +24,19 @@ apis:
     description:
       zh: >
           带缓存的下载通道（失败抛 OSError）。
+          
       en: >
           Cached download channel; raises OSError on failure.
+          
   - protocol: rpc
     path: "download_with_report"
     description:
       zh: >
           返回下载报告的通道（大文件）。
+          
       en: >
           Download channel that returns a report, for large files.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download

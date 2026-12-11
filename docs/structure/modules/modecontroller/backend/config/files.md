@@ -11,8 +11,8 @@ description:
   en: >
       Three hard rules for persisting config: tolerant decoding (an ANSI save must not stop startup), atomic writes (a half-written JSON is re-read as corrupt and reset), and quarantining a broken file with a timestamp (or every start fails the same way). Also the empty-shell scan used to spot a data root left with only empty folders.
       
-revision: de29b0d247ea505bdfd2941186b02136b763491b
-updated_at: "2026-12-08T16:46:45.542Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.313Z"
 fingerprint: f9454c2a68675f8d40374ed97f39dbafe3c725fda21a37b70e2566d1aa303318
 source:
   - path: "endfieldmodcontroller/config_files.py"

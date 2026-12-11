@@ -7,10 +7,12 @@ name: {zh: "热键分配", en: "Hotkey Allocation"}
 description:
   zh: >
       F23 锁定、按选择打补丁与还原（顺序只在这里）。
+      
   en: >
       F23 锁定、按选择打补丁与还原（顺序只在这里）。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.340Z"
 fingerprint: ed41b7757f416f9b0bf3da0c93147ff192b46ba51eea2d3b148178b27510bf2e
 source:
   - path: "endfieldmodcontroller/usecases/library/hotkeys.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 hotkey_for_mod
+          
       en: >
           Public entry hotkey_for_mod
+          
   - protocol: rpc
     path: "patch_mod_hotkeys"
     description:
       zh: >
           对外接口 patch_mod_hotkeys
+          
       en: >
           Public entry patch_mod_hotkeys
+          
   - protocol: rpc
     path: "restore_mod_hotkeys"
     description:
       zh: >
           对外接口 restore_mod_hotkeys
+          
       en: >
           Public entry restore_mod_hotkeys
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.mods.constants

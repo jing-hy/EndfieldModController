@@ -11,8 +11,8 @@ description:
   en: >
       Installs integration files from a manifest and removes exactly those: backups carry a content hash, the manifest survives failures, our files are never taken for originals.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.842Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.350Z"
 fingerprint: 121589ee55b8172aaed726c03a021a94e0af42af517010b13e7eedcd22bb24d7
 source:
   - path: "endfieldmodcontroller/usecases/reshade/deploy.py"
@@ -24,15 +24,19 @@ apis:
     description:
       zh: >
           按清单安装集成文件，卸载才能精确。
+          
       en: >
           Install the integration files from a manifest so removal is exact.
+          
   - protocol: rpc
     path: "reshade_integration.remove_existing_reshade"
     description:
       zh: >
           只删我们装的那些，用户自己的原样不动。
+          
       en: >
           Remove exactly the files we installed, leaving the user's own alone.
+          
 deps:
   - kind: call
     to: modecontroller.backend.reshade.usecases.detect

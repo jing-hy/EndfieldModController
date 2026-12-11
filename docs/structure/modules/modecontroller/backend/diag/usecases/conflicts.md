@@ -7,10 +7,12 @@ name: {zh: "启动冲突", en: "Launch Conflicts"}
 description:
   zh: >
       自检冲突结论落盘与读回。
+      
   en: >
       自检冲突结论落盘与读回。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.319Z"
 fingerprint: 1e1039e45390a5874a18a79097f98dd8716ad193f0fe36cdb46c4a24eb96fbba
 source:
   - path: "endfieldmodcontroller/usecases/diag/conflicts.py"
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 record_mod_conflicts
+          
       en: >
           Public entry record_mod_conflicts
+          
   - protocol: rpc
     path: "read_mod_conflicts"
     description:
       zh: >
           对外接口 read_mod_conflicts
+          
       en: >
           Public entry read_mod_conflicts
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

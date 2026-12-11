@@ -7,10 +7,12 @@ name: {zh: "端口声明", en: "Port Declarations"}
 description:
   zh: >
       Files / Ini / Characters / Patches / Observe 五组 Protocol。
+      
   en: >
       Files / Ini / Characters / Patches / Observe 五组 Protocol。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.341Z"
 fingerprint: 12c8347dba9e08a150eda561858d9a7af1869ae074c1986c37eec2d976290300
 source:
   - path: "endfieldmodcontroller/usecases/library/ports.py"
@@ -22,20 +24,26 @@ apis:
     description:
       zh: >
           对外接口 Files
+          
       en: >
           Public entry Files
+          
   - protocol: rpc
     path: "Ini"
     description:
       zh: >
           对外接口 Ini
+          
       en: >
           Public entry Ini
+          
   - protocol: rpc
     path: "Characters"
     description:
       zh: >
           对外接口 Characters
+          
       en: >
           Public entry Characters
+          
 ---

@@ -11,8 +11,8 @@ description:
   en: >
       Protocols for the five capabilities (Http / Files / Images / Aliases / Tasks): the use cases know only the shape; the interface layer implements it and the composition root injects it.
       
-revision: de29b0d247ea505bdfd2941186b02136b763491b
-updated_at: "2026-12-08T16:14:48.031Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.359Z"
 fingerprint: 045e6f3e67d725c699ef2fc0b7f7b98bde24ffe711cf736dc26b00dc0e134cea
 source:
   - path: "endfieldmodcontroller/usecases/store/ports.py"

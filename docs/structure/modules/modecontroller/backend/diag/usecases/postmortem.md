@@ -7,10 +7,12 @@ name: {zh: "退出后取证", en: "Postmortem"}
 description:
   zh: >
       正常退出不打包、异常退出才取证并出包。
+      
   en: >
       正常退出不打包、异常退出才取证并出包。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.321Z"
 fingerprint: d84894a20a7e4d93970b31eb186092677d945479a5e22ac65367d3bad03ed3f7
 source:
   - path: "endfieldmodcontroller/usecases/diag/postmortem.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 try_capture
+          
       en: >
           Public entry try_capture
+          
   - protocol: rpc
     path: "record_trace_phase"
     description:
       zh: >
           对外接口 record_trace_phase
+          
       en: >
           Public entry record_trace_phase
+          
   - protocol: rpc
     path: "capture_postmortem"
     description:
       zh: >
           对外接口 capture_postmortem
+          
       en: >
           Public entry capture_postmortem
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.collect

@@ -11,8 +11,8 @@ description:
   en: >
       Three-line forwarder: writes through the caller's callback when given, silent otherwise. Lives here so use cases need not import the interface layer.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.230Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.327Z"
 fingerprint: 4357835771760adf386080b4fb56de5cc91d2392ed802819b8ff8cfe85e7f342
 source:
   - path: "endfieldmodcontroller/usecases/net/log.py"

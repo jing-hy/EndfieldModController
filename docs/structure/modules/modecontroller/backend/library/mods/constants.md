@@ -7,10 +7,12 @@ name: {zh: "常量与数据表", en: "Constants and Tables"}
 description:
   zh: >
       Mod 分类/辅助/壁纸/贴图/服装/触摸的判定词表，控制器与面板的协议常量，默认依赖表。
+      
   en: >
       Mod 分类/辅助/壁纸/贴图/服装/触摸的判定词表，控制器与面板的协议常量，默认依赖表。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.338Z"
 fingerprint: 0d555e83dddf6d5cd4cedbb2bc85bd450c5ab230290dd0bf73f40658f595234b
 source:
   - path: "endfieldmodcontroller/mods/constants.py"

@@ -11,9 +11,9 @@ description:
   en: >
       Mod library page (Vue): skin-mod toggles, URL download card, and the grouped mod list with selection, mutual exclusion, lazy covers and the conflict dialog.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.295Z"
-fingerprint: 6c6948dd1379cbfb6fb8558b40b95688911bfbc9857fe35b9acf1ab1befe8654
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.411Z"
+fingerprint: 0c6aa2c433067c34da33515b957f80e896425ac97c3d40dd185e03f747b8dcd0
 source:
   - path: "frontend/src/pages/ModLibraryPage.vue"
     line: 1

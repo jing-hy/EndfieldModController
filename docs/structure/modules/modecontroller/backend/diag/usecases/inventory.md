@@ -7,10 +7,12 @@ name: {zh: "游戏目录清单", en: "Game Inventory"}
 description:
   zh: >
       proxy 归属/原版备份/plugin/本次写过没有。
+      
   en: >
       proxy 归属/原版备份/plugin/本次写过没有。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.320Z"
 fingerprint: a502e06fa1b8f514f8005d90b1898752a7b46cc45b0cbbc257179af3e341586c
 source:
   - path: "endfieldmodcontroller/usecases/diag/inventory.py"
@@ -22,8 +24,10 @@ apis:
     description:
       zh: >
           对外接口 game_dir_inventory_text
+          
       en: >
           Public entry game_dir_inventory_text
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.collect

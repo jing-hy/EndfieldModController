@@ -7,10 +7,12 @@ name: {zh: "DLSS5 feed 与 NRStyle", en: "DLSS5 Feed"}
 description:
   zh: >
       自带 DLSS 时停用喂帧、NRStyle 只读不改。
+      
   en: >
       自带 DLSS 时停用喂帧、NRStyle 只读不改。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.353Z"
 fingerprint: 3182ff032a958f0a8126d11aef680be472d3710d588d64953aea2c42180cf325
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_feed.py"
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 check_dlss5_feed_redundant
+          
       en: >
           Public entry check_dlss5_feed_redundant
+          
   - protocol: rpc
     path: "selfcheck.dlss5feed.checkdlss5nrstyle"
     description:
       zh: >
           对外接口 check_dlss5_nrstyle
+          
       en: >
           Public entry check_dlss5_nrstyle
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.iface.constants

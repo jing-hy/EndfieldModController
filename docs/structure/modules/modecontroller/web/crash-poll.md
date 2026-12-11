@@ -11,9 +11,9 @@ description:
   en: >
       Frontend error reporting (Vue): window error and unhandledrejection are forwarded to the backend log.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.293Z"
-fingerprint: c7eb7a6aa636de67d2749ebe12a62b37816f5ec681b275f62c6e1372693f39be
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.407Z"
+fingerprint: 22d9976705ea0057851e923d1c40cac8c81e99bb7ed715dc1db50d194a61bdf2
 source:
   - path: "frontend/src/App.vue"
     line: 137

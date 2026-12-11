@@ -11,8 +11,8 @@ description:
   en: >
       Pure ini rules: parse and render Apps=, set [STYLE] Font= only when empty, read the first-person switch, restore disabled names.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.841Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.350Z"
 fingerprint: 98cf8ebf93a8997d65c86be0ce78d7b3d442e49b5e25883c1a8d6f7d985905c7
 source:
   - path: "endfieldmodcontroller/usecases/reshade/ini_rules.py"

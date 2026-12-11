@@ -7,10 +7,12 @@ name: {zh: "Mod 冲突", en: "Mod Conflicts"}
 description:
   zh: >
       同名资源与互斥 Mod 的冲突汇总。
+      
   en: >
       同名资源与互斥 Mod 的冲突汇总。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.354Z"
 fingerprint: 8c3ba133225b9e9b0cd033f345ddb3c47c5848f0a1fafad698558fbaf16fba68
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/mods.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 resource_ids
+          
       en: >
           Public entry resource_ids
+          
   - protocol: rpc
     path: "selfcheck.mods.conflictsummary"
     description:
       zh: >
           对外接口 conflict_summary
+          
       en: >
           Public entry conflict_summary
+          
   - protocol: rpc
     path: "selfcheck.mods.checkmodconflicts"
     description:
       zh: >
           对外接口 check_mod_conflicts
+          
       en: >
           Public entry check_mod_conflicts
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.iface.constants

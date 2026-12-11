@@ -11,8 +11,8 @@ description:
   en: >
       Uses Windows Restart Manager to find which process holds a game-folder file, so restore can name the process to close.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.231Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.331Z"
 fingerprint: 9b8fc648a101ec91790a799c9428b2e4773953d517f48c781820ca0c2cf3d8d0
 source:
   - path: "endfieldmodcontroller/winlocks.py"

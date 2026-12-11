@@ -11,8 +11,8 @@ description:
   en: >
       Walks the game folder in a fixed order across ten kinds of positions, applies the judgement to each, de-duplicates and reports. Also a hash-free snapshot used to diff what was re-deployed after a purge. Read-only.
       
-revision: de29b0d247ea505bdfd2941186b02136b763491b
-updated_at: "2026-12-08T16:40:02.366Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.330Z"
 fingerprint: ec7819c5da67dd5379ab854f2d3c1b3ef401ad3ced24dcd63b245f0dddcadf7e
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/scan.py"

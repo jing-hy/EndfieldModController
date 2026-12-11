@@ -7,10 +7,12 @@ name: {zh: "异常类型", en: "Error Types"}
 description:
   zh: >
       Mod 库的异常族：路径越界、ini 解析失败。
+      
   en: >
       Mod 库的异常族：路径越界、ini 解析失败。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.338Z"
 fingerprint: ad142b78bf56b2139ec92e3288e6d94987f368b252a9cfa259aa5747ab93cd8c
 source:
   - path: "endfieldmodcontroller/mods/errors.py"
@@ -22,20 +24,26 @@ apis:
     description:
       zh: >
           对外接口 EndfieldModControllerError
+          
       en: >
           Public entry EndfieldModControllerError
+          
   - protocol: rpc
     path: "PathGuardError"
     description:
       zh: >
           对外接口 PathGuardError
+          
       en: >
           Public entry PathGuardError
+          
   - protocol: rpc
     path: "IniParseError"
     description:
       zh: >
           对外接口 IniParseError
+          
       en: >
           Public entry IniParseError
+          
 ---

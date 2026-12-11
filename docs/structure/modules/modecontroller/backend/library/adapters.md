@@ -7,10 +7,12 @@ name: {zh: "端口实现", en: "Port Implementation"}
 description:
   zh: >
       把领域声明的 28 个端口方法薄转发到 mods/*，零判断。
+      
   en: >
       把领域声明的 28 个端口方法薄转发到 mods/*，零判断。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.337Z"
 fingerprint: 77f2a3ab0bbde8219c913307a60467d58fffeaa9e6e380e0c85678950e34c83b
 source:
   - path: "endfieldmodcontroller/adapters/library_ports.py"

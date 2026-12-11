@@ -7,10 +7,12 @@ name: {zh: "运行库自检", en: "Runtime Libraries"}
 description:
   zh: >
       VC++ 只报不改、游戏目录 DLSS 运行库。
+      
   en: >
       VC++ 只报不改、游戏目录 DLSS 运行库。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.355Z"
 fingerprint: eb07ae0b36877b4f7d37e1c0ac21648258f6c98140eb96e5cdec31b001e19ec7
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/runtime_libs.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 vc_runtime_outdated
+          
       en: >
           Public entry vc_runtime_outdated
+          
   - protocol: rpc
     path: "selfcheck.runtimelibs.vcruntimesummary"
     description:
       zh: >
           对外接口 vc_runtime_summary
+          
       en: >
           Public entry vc_runtime_summary
+          
   - protocol: rpc
     path: "selfcheck.runtimelibs.checkvcruntime"
     description:
       zh: >
           对外接口 check_vc_runtime
+          
       en: >
           Public entry check_vc_runtime
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.iface.constants

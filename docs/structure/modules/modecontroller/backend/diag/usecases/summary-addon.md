@@ -7,10 +7,12 @@ name: {zh: "证据摘要·addon", en: "Addon Summary"}
 description:
   zh: >
       ReShade add-on 加载结果、面板 addon 日志。
+      
   en: >
       ReShade add-on 加载结果、面板 addon 日志。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.321Z"
 fingerprint: 63cd27e3dbc8d3f040f1f75eb2eb3542fee00fb9849de0835f671e2a8efb89f9
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_addon.py"
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 reshade_addon_summary
+          
       en: >
           Public entry reshade_addon_summary
+          
   - protocol: rpc
     path: "addon_log_summary"
     description:
       zh: >
           对外接口 addon_log_summary
+          
       en: >
           Public entry addon_log_summary
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.iface.constants

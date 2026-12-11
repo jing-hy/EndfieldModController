@@ -7,10 +7,12 @@ name: {zh: "启动命令与环境", en: "Launch Command and Env"}
 description:
   zh: >
       XXMI 启动命令与 ReShade 环境变量。
+      
   en: >
       XXMI 启动命令与 ReShade 环境变量。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.340Z"
 fingerprint: f477d883c3c010b6c141b10c49c6964ef25677b35cfae17eca1bc160772cec16
 source:
   - path: "endfieldmodcontroller/usecases/library/launchcmd.py"
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 build_xxmi_launch_command
+          
       en: >
           Public entry build_xxmi_launch_command
+          
   - protocol: rpc
     path: "build_reshade_launch_env"
     description:
       zh: >
           对外接口 build_reshade_launch_env
+          
       en: >
           Public entry build_reshade_launch_env
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.usecases.ports

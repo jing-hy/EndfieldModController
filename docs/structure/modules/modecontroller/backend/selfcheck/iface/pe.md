@@ -7,10 +7,12 @@ name: {zh: "PE 探测", en: "PE Probe"}
 description:
   zh: >
       PE 导入表里有没有某个 DLL 名。
+      
   en: >
       PE 导入表里有没有某个 DLL 名。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.352Z"
 fingerprint: 60ccb6bf78c580044cf9fa5f6a28454e1e789f58903d2be39a32c7c62e921a09
 source:
   - path: "endfieldmodcontroller/selfcheck/pe.py"
@@ -22,13 +24,17 @@ apis:
     description:
       zh: >
           对外接口 imports_name_bytes
+          
       en: >
           Public entry imports_name_bytes
+          
   - protocol: rpc
     path: "selfcheck.pe.importsname"
     description:
       zh: >
           对外接口 imports_name
+          
       en: >
           Public entry imports_name
+          
 ---

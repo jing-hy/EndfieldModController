@@ -7,10 +7,12 @@ name: {zh: "文件与封面", en: "Files and Covers"}
 description:
   zh: >
       目录遍历、图片识别、封面挑选、Mod 指纹、路径守卫。
+      
   en: >
       目录遍历、图片识别、封面挑选、Mod 指纹、路径守卫。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.338Z"
 fingerprint: e9bf182180c452bf62a659dee0a5121bd52046ecb33fb4466d1b8d125f44f9a2
 source:
   - path: "endfieldmodcontroller/mods/files.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 PathGuard
+          
       en: >
           Public entry PathGuard
+          
   - protocol: rpc
     path: "has_any_ini"
     description:
       zh: >
           对外接口 has_any_ini
+          
       en: >
           Public entry has_any_ini
+          
   - protocol: rpc
     path: "direct_ini"
     description:
       zh: >
           对外接口 direct_ini
+          
       en: >
           Public entry direct_ini
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.mods.constants

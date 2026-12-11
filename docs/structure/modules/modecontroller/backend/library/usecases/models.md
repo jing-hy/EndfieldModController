@@ -7,10 +7,12 @@ name: {zh: "数据记录", en: "Models"}
 description:
   zh: >
       Action、ModInfo、PatchRecord 等纯数据记录。
+      
   en: >
       Action、ModInfo、PatchRecord 等纯数据记录。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.340Z"
 fingerprint: 8f733a767b519703538a4c7eb6ee5748db3fbc8603e9d060329cc9fbc0ea2f80
 source:
   - path: "endfieldmodcontroller/usecases/library/models.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 Action
+          
       en: >
           Public entry Action
+          
   - protocol: rpc
     path: "ModInfo"
     description:
       zh: >
           对外接口 ModInfo
+          
       en: >
           Public entry ModInfo
+          
   - protocol: rpc
     path: "PatchRecord"
     description:
       zh: >
           对外接口 PatchRecord
+          
       en: >
           Public entry PatchRecord
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.usecases.classify

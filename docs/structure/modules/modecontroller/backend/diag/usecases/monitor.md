@@ -7,10 +7,12 @@ name: {zh: "游戏进程监视", en: "Process Monitor"}
 description:
   zh: >
       开始/停止/超时、退出判定顺序、退出码解释。
+      
   en: >
       开始/停止/超时、退出判定顺序、退出码解释。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.320Z"
 fingerprint: b89b4d193aabc349448dfc4a54797c31e604e6a0b338fe19f1535b9a7fc8b768
 source:
   - path: "endfieldmodcontroller/usecases/diag/monitor.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 gone_reason
+          
       en: >
           Public entry gone_reason
+          
   - protocol: rpc
     path: "after_game_exit"
     description:
       zh: >
           对外接口 after_game_exit
+          
       en: >
           Public entry after_game_exit
+          
   - protocol: rpc
     path: "monitor_process"
     description:
       zh: >
           对外接口 monitor_process
+          
       en: >
           Public entry monitor_process
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.iface.constants

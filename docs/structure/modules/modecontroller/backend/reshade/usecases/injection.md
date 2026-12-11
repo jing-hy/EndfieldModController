@@ -11,8 +11,8 @@ description:
   en: >
       Classifies what is injected into the game folder (our loader, OptiScaler, the game's own DLSS, a replaced system module) and disables/restores by class, renaming rather than deleting.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.843Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.350Z"
 fingerprint: c49d2a8055e2b4d2e8782bf18c36f819fc1da5a0819570356d40b3d54d62caa4
 source:
   - path: "endfieldmodcontroller/usecases/reshade/injection.py"
@@ -24,29 +24,37 @@ apis:
     description:
       zh: >
           列清游戏目录里被注入了什么并分类。
+          
       en: >
           List what is injected into the game folder, classified.
+          
   - protocol: rpc
     path: "reshade_integration.disable_game_dir_injections"
     description:
       zh: >
           按类选择性停用，而不是一删了之。
+          
       en: >
           Disable one injection class selectively rather than nuking everything.
+          
   - protocol: rpc
     path: "reshade_integration.optiscaler_present"
     description:
       zh: >
           装了 OptiScaler 吗（它会截获所有 NGX 调用）。
+          
       en: >
           Is OptiScaler present (it intercepts every NGX call).
+          
   - protocol: rpc
     path: "reshade_integration.native_dlss_present"
     description:
       zh: >
           游戏自带原生 DLSS 吗（是的话喂帧组件该退位）。
+          
       en: >
           Does the game ship its own native DLSS (then our feed add-on should stand down).
+          
 deps:
   - kind: call
     to: modecontroller.backend.reshade.usecases.detect

@@ -7,10 +7,12 @@ name: {zh: "日志文件", en: "Log Files"}
 description:
   zh: >
       会话/每日/启动日志路径、追加写、轮转与清理原语。
+      
   en: >
       会话/每日/启动日志路径、追加写、轮转与清理原语。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.318Z"
 fingerprint: c13d7d6bb9cee83d15c3c024b942f53768e702571c1c6f146c8d062ed468a6e6
 source:
   - path: "endfieldmodcontroller/diag/log_files.py"
@@ -22,20 +24,26 @@ apis:
     description:
       zh: >
           对外接口 append_line
+          
       en: >
           Public entry append_line
+          
   - protocol: rpc
     path: "diag.log_files.write_text"
     description:
       zh: >
           对外接口 write_text
+          
       en: >
           Public entry write_text
+          
   - protocol: rpc
     path: "read_lines"
     description:
       zh: >
           对外接口 read_lines
+          
       en: >
           Public entry read_lines
+          
 ---

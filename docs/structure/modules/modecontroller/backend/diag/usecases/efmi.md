@@ -7,10 +7,12 @@ name: {zh: "EFMI 状态", en: "EFMI State"}
 description:
   zh: >
       user ini / staging / loader 三路独立兜底。
+      
   en: >
       user ini / staging / loader 三路独立兜底。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.320Z"
 fingerprint: bdb88204ec068d32665d54e5fb315c6e6e5d45c080c19f0019b4ffa1076d6dff
 source:
   - path: "endfieldmodcontroller/usecases/diag/efmi.py"
@@ -22,8 +24,10 @@ apis:
     description:
       zh: >
           对外接口 log_efmi_state
+          
       en: >
           Public entry log_efmi_state
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.collect

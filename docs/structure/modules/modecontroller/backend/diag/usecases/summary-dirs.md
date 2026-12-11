@@ -7,10 +7,12 @@ name: {zh: "证据摘要·目录", en: "Dirs Summary"}
 description:
   zh: >
       目录清单、同名 addon 重复、DLSS5 目录、目录错位。
+      
   en: >
       目录清单、同名 addon 重复、DLSS5 目录、目录错位。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.321Z"
 fingerprint: c2bff545a90c8844c8401d21b87c96af8be1290b7f3c9fdfc9806d470b10d1db
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_dirs.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 dir_listing
+          
       en: >
           Public entry dir_listing
+          
   - protocol: rpc
     path: "addon_duplicate_report"
     description:
       zh: >
           对外接口 addon_duplicate_report
+          
       en: >
           Public entry addon_duplicate_report
+          
   - protocol: rpc
     path: "dlss5_dir_summary"
     description:
       zh: >
           对外接口 dlss5_dir_summary
+          
       en: >
           Public entry dlss5_dir_summary
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

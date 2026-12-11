@@ -7,10 +7,12 @@ name: {zh: "随包资产", en: "Bundled Assets"}
 description:
   zh: >
       随包资产展开与组件版本一致性。
+      
   en: >
       随包资产展开与组件版本一致性。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.353Z"
 fingerprint: 06941412bef1619e550b90a27c79cec8d53468a56ee564a52308df9de2dfa4c7
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/assets.py"
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 check_bundled_assets
+          
       en: >
           Public entry check_bundled_assets
+          
   - protocol: rpc
     path: "selfcheck.assets.checkbundledversions"
     description:
       zh: >
           对外接口 check_bundled_versions
+          
       en: >
           Public entry check_bundled_versions
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.usecases.report

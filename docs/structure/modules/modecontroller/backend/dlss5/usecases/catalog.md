@@ -11,8 +11,8 @@ description:
   en: >
       The single catalog of the three online components shared by the deps page, self-check and one-click update, plus the optional runtime variant and target path arithmetic.
       
-revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:39.679Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.324Z"
 fingerprint: bdd5eb4fc405c538b7e4e705e38cf67652a949b7d554cb69bbdb2b6979bf09d2
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/catalog.py"
@@ -24,15 +24,19 @@ apis:
     description:
       zh: >
           按本机显卡给出可选运行库组件。
+          
       en: >
           Returns the optional runtime component for this GPU, if any.
+          
   - protocol: rpc
     path: "variant_target"
     description:
       zh: >
           变体的落点路径。
+          
       en: >
           Target path for a runtime variant.
+          
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.usecases.ports

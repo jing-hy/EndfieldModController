@@ -7,10 +7,12 @@ name: {zh: "图形栈事实", en: "Graphics Stack"}
 description:
   zh: >
       系统模块与游戏原版对照、驱动模块、进程内 NVIDIA 模块。
+      
   en: >
       系统模块与游戏原版对照、驱动模块、进程内 NVIDIA 模块。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.320Z"
 fingerprint: 970efad8a5e4a9d069e59c67a426bfcbb92e585317170b10629d6b190d52aa3e
 source:
   - path: "endfieldmodcontroller/usecases/diag/graphics.py"
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 file_facts_text
+          
       en: >
           Public entry file_facts_text
+          
   - protocol: rpc
     path: "graphics_stack_report"
     description:
       zh: >
           对外接口 graphics_stack_report
+          
       en: >
           Public entry graphics_stack_report
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.iface.constants

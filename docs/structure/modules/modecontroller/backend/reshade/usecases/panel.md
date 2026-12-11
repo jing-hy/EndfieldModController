@@ -11,8 +11,8 @@ description:
   en: >
       Our own in-game panel: whether the base gets injected, where the panel may land, whether it can work, legacy clean-up, deploy.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.842Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.351Z"
 fingerprint: ae477e63e1d1550f38fd9bbc67dca246c7af40b961c18e92fcfd30a02aa7017f
 source:
   - path: "endfieldmodcontroller/usecases/reshade/panel.py"
@@ -24,22 +24,28 @@ apis:
     description:
       zh: >
           把统一面板装进 ReShade 真的会扫的那个目录。
+          
       en: >
           Deploy the unified panel into the directory ReShade actually scans.
+          
   - protocol: rpc
     path: "reshade_integration.panel_status"
     description:
       zh: >
           面板现状：它在哪、字体装了没、这次能不能用。
+          
       en: >
           Panel status: where it lives, whether the font is installed, whether it can work this time.
+          
   - protocol: rpc
     path: "reshade_integration.cleanup_legacy_panels"
     description:
       zh: >
           退役旧位置的面板（否则会被加载两次）。
+          
       en: >
           Retire panel copies left in old locations (they would load twice).
+          
 deps:
   - kind: call
     to: modecontroller.backend.reshade.usecases.detect

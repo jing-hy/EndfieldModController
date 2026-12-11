@@ -7,10 +7,12 @@ name: {zh: "环境报告", en: "Environment Report"}
 description:
   zh: >
       事件日志/反作弊/安全软件/驱动/转储/版本/进程。
+      
   en: >
       事件日志/反作弊/安全软件/驱动/转储/版本/进程。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.320Z"
 fingerprint: aa2c6c4787bc829e422b694038c7b27685007339251c3ac76377cb104eabbe58
 source:
   - path: "endfieldmodcontroller/usecases/diag/environment.py"
@@ -22,8 +24,10 @@ apis:
     description:
       zh: >
           对外接口 collect_environment_report
+          
       en: >
           Public entry collect_environment_report
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

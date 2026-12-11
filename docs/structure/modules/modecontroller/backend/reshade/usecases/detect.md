@@ -11,8 +11,8 @@ description:
   en: >
       Finds the real game folder (config, XXMI effective, official launcher, XXMI log, last-resort scan), detects the render API, recognises an existing ReShade.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.842Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.350Z"
 fingerprint: ed9ce891af8f02c1a7ac7dbf1392c5097314b6136cfe659cb618df694c7c6b8b
 source:
   - path: "endfieldmodcontroller/usecases/reshade/detect.py"
@@ -24,22 +24,28 @@ apis:
     description:
       zh: >
           找出真正的游戏目录：配置、XXMI 生效目录、启动器推断、日志与扫盘。
+          
       en: >
           Find the real game folder: config, XXMI effective dir, launcher hint, logs, scan.
+          
   - protocol: rpc
     path: "reshade_integration.detect_render_api"
     description:
       zh: >
           判出游戏实际用的渲染 API。
+          
       en: >
           Detect which render API the game actually uses.
+          
   - protocol: rpc
     path: "reshade_integration.detect_existing_reshade"
     description:
       zh: >
           识别已有的 ReShade，而不是与它硬碰。
+          
       en: >
           Detect an already-installed ReShade instead of fighting it.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.reshade.interface.constants

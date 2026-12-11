@@ -11,8 +11,8 @@ description:
   en: >
       The one place that orders disk to memory: build defaults when missing, quarantine and rebuild when unreadable, filter unknown keys, run the migration chain, self-heal the data root, refill blanks, top up with a shallow probe, save, clear the dirty flag. Each ordering rule has its failure written beside it.
       
-revision: de29b0d247ea505bdfd2941186b02136b763491b
-updated_at: "2026-12-08T16:46:45.543Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.314Z"
 fingerprint: 47f11fd2b88ab4948cd14fad230c513d9f95af6081b1d765a52a2e69a467e7a3
 source:
   - path: "endfieldmodcontroller/usecases/config/load.py"

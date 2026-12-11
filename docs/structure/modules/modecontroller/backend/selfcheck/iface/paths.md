@@ -7,10 +7,12 @@ name: {zh: "路径定位", en: "Path Resolution"}
 description:
   zh: >
       游戏/运行/ReShade 目录定位。
+      
   en: >
       游戏/运行/ReShade 目录定位。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.352Z"
 fingerprint: 13888f6164ee346cfeecf4ef6e0dcb97f782bcbec3a98168c892c462074fb9da
 source:
   - path: "endfieldmodcontroller/selfcheck/paths.py"
@@ -22,20 +24,26 @@ apis:
     description:
       zh: >
           对外接口 project_root
+          
       en: >
           Public entry project_root
+          
   - protocol: rpc
     path: "selfcheck.paths.dlss5dir"
     description:
       zh: >
           对外接口 dlss5_dir
+          
       en: >
           Public entry dlss5_dir
+          
   - protocol: rpc
     path: "selfcheck.paths.dlss5ini"
     description:
       zh: >
           对外接口 dlss5_ini
+          
       en: >
           Public entry dlss5_ini
+          
 ---

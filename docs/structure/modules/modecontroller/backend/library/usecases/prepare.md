@@ -7,10 +7,12 @@ name: {zh: "运行时准备", en: "Runtime Preparation"}
 description:
   zh: >
       扫描→打补丁→生成→体检的一步到底顺序。
+      
   en: >
       扫描→打补丁→生成→体检的一步到底顺序。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.341Z"
 fingerprint: 9261dd67d57248a0eeff372a607f2e1f13f2e03107271dbaa016c248639fb81b
 source:
   - path: "endfieldmodcontroller/usecases/library/prepare.py"
@@ -22,8 +24,10 @@ apis:
     description:
       zh: >
           对外接口 prepare_runtime
+          
       en: >
           Public entry prepare_runtime
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.usecases.controller

@@ -11,8 +11,8 @@ description:
   en: >
       The only public entry: builds the five ports, hands work to the use cases, and keeps pre-split names and constants so the API layer, avatar downloads and tests keep working. The shared image server, six-slot gate and index lock are re-exported as the same objects.
       
-revision: de29b0d247ea505bdfd2941186b02136b763491b
-updated_at: "2026-12-08T16:14:48.030Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.357Z"
 fingerprint: 559cd61068faa2cf13e1acc4072b6de61da1bcbc1f7437a518620cad2e0bc260
 source:
   - path: "endfieldmodcontroller/modstore.py"

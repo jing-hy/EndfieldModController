@@ -7,10 +7,12 @@ name: {zh: "依赖检查", en: "Dependency Check"}
 description:
   zh: >
       默认依赖表、需要的依赖名汇总与缺失判定。
+      
   en: >
       默认依赖表、需要的依赖名汇总与缺失判定。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:42:40.329Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.340Z"
 fingerprint: e2dfee9793fb881c79a318f7bbae55e5b3393b0a30978195e07cdfbc722ce4ca
 source:
   - path: "endfieldmodcontroller/usecases/library/deps.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 dependency_key_of
+          
       en: >
           Public entry dependency_key_of
+          
   - protocol: rpc
     path: "collect_required_dependency_names"
     description:
       zh: >
           对外接口 collect_required_dependency_names
+          
       en: >
           Public entry collect_required_dependency_names
+          
   - protocol: rpc
     path: "check_dependencies"
     description:
       zh: >
           对外接口 check_dependencies
+          
       en: >
           Public entry check_dependencies
+          
 deps:
   - kind: call
     to: modecontroller.backend.library.mods.constants

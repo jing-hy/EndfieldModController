@@ -7,10 +7,12 @@ name: {zh: "商城索引任务", en: "Store Index Tasks"}
 description:
   zh: >
       该不该拉、进度、结束文案。
+      
   en: >
       该不该拉、进度、结束文案。
-revision: b7adfb7d60257c58444f9a44463e50dd4817980d
-updated_at: "2026-12-10T17:29:54.695Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.305Z"
 fingerprint: 96d13e91fc837978cd157c91562f4466f25105f33acb7e79ec4ada7359b8fc96
 source:
   - path: "endfieldmodcontroller/usecases/session/index_tasks.py"
@@ -22,20 +24,26 @@ apis:
     description:
       zh: >
           对外接口 installed_source_ok
+          
       en: >
           Public entry installed_source_ok
+          
   - protocol: rpc
     path: "session.index_tasks.installed_time"
     description:
       zh: >
           对外接口 installed_time
+          
       en: >
           Public entry installed_time
+          
   - protocol: rpc
     path: "session.index_tasks.index_action"
     description:
       zh: >
           对外接口 index_action
+          
       en: >
           Public entry index_action
+          
 ---

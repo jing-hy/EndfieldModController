@@ -7,10 +7,12 @@ name: {zh: "脚本执行", en: "Shell"}
 description:
   zh: >
       PowerShell 运行与超时（永远不抛）。
+      
   en: >
       PowerShell 运行与超时（永远不抛）。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.318Z"
 fingerprint: cc1aa6d264621a82c279e4beb51e8912e1106997c068e823b972bb144a771dbc
 source:
   - path: "endfieldmodcontroller/diag/shell.py"
@@ -22,6 +24,8 @@ apis:
     description:
       zh: >
           对外接口 powershell
+          
       en: >
           Public entry powershell
+          
 ---

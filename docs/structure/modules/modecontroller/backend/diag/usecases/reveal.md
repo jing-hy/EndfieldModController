@@ -7,10 +7,12 @@ name: {zh: "打开放行", en: "Reveal Guard"}
 description:
   zh: >
       只允许本程序目录与游戏目录、不执行任何文件。
+      
   en: >
       只允许本程序目录与游戏目录、不执行任何文件。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.321Z"
 fingerprint: 2004acad00ce9747b51138ec46b1b3405b24457a9977314f6fae580b7c172b02
 source:
   - path: "endfieldmodcontroller/usecases/diag/reveal.py"
@@ -22,8 +24,10 @@ apis:
     description:
       zh: >
           对外接口 open_target
+          
       en: >
           Public entry open_target
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

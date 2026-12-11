@@ -11,8 +11,8 @@ description:
   en: >
       Where the bundled add-on lives, the system font folder, ProgramData, the System32 module, XXMI config and logs, bounded scanning. Answers where, never whether.
       
-revision: 6e70e0b56e3ebd51f5ee81e6fd6dad2b02b05e70
-updated_at: "2026-12-07T14:07:54.840Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.350Z"
 fingerprint: b3818214fbf66012f37e307a66e1aab39f0fd69a85af6a2164a8cc3e0cec8ba1
 source:
   - path: "endfieldmodcontroller/reshade/layout.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           随包的自研面板 addon 在哪（发布版也命中）。
+          
       en: >
           Where the bundled panel add-on lives (hits in frozen builds too).
+          
 deps:
   - kind: reference
     to: modecontroller.backend.reshade.interface.constants

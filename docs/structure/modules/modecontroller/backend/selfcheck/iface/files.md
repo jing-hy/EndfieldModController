@@ -7,10 +7,12 @@ name: {zh: "文件与素材", en: "Files and Assets"}
 description:
   zh: >
       素材来源、找文件/找插件、带备份的解压。
+      
   en: >
       素材来源、找文件/找插件、带备份的解压。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.352Z"
 fingerprint: fed82414f7141b1be12e9997cb8619fd187bbd6d62fe696ad0241e81b748b349
 source:
   - path: "endfieldmodcontroller/selfcheck/files.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 is_file
+          
       en: >
           Public entry is_file
+          
   - protocol: rpc
     path: "selfcheck.files.isdir"
     description:
       zh: >
           对外接口 is_dir
+          
       en: >
           Public entry is_dir
+          
   - protocol: rpc
     path: "selfcheck.files.statsize"
     description:
       zh: >
           对外接口 stat_size
+          
       en: >
           Public entry stat_size
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.iface.constants

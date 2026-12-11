@@ -7,10 +7,12 @@ name: {zh: "DLSS5 运行条件", en: "DLSS5 Runtime"}
 description:
   zh: >
       显卡支持、NR 架构、NGX 消费者、NR 绑定。
+      
   en: >
       显卡支持、NR 架构、NGX 消费者、NR 绑定。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.353Z"
 fingerprint: a2754b2ace5df48082b4dcd6112cf1d7dfaaf8866f63687a00ecf49c57f1a062
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_runtime.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 check_dlss5_gpu_support
+          
       en: >
           Public entry check_dlss5_gpu_support
+          
   - protocol: rpc
     path: "selfcheck.dlss5runtime.checkdlssnrarch"
     description:
       zh: >
           对外接口 check_dlssnr_arch
+          
       en: >
           Public entry check_dlssnr_arch
+          
   - protocol: rpc
     path: "selfcheck.dlss5runtime.checkdlss5ngxconsumer"
     description:
       zh: >
           对外接口 check_dlss5_ngx_consumer
+          
       en: >
           Public entry check_dlss5_ngx_consumer
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.usecases.report

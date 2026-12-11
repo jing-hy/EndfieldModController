@@ -7,10 +7,12 @@ name: {zh: "证据摘要·注入", en: "Injection Summary"}
 description:
   zh: >
       游戏目录注入、NGX 消费者、缺哪个 DLL、注入时间线。
+      
   en: >
       游戏目录注入、NGX 消费者、缺哪个 DLL、注入时间线。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.322Z"
 fingerprint: df5faee63e27086e9359bacd8b7ca603fb143be9ef84ca7b041fb277dd0b557b
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_inject.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 game_injection_summary
+          
       en: >
           Public entry game_injection_summary
+          
   - protocol: rpc
     path: "ngx_consumer_summary"
     description:
       zh: >
           对外接口 ngx_consumer_summary
+          
       en: >
           Public entry ngx_consumer_summary
+          
   - protocol: rpc
     path: "pe_deps_summary"
     description:
       zh: >
           对外接口 pe_deps_summary
+          
       en: >
           Public entry pe_deps_summary
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.ports

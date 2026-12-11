@@ -11,8 +11,8 @@ description:
   en: >
       Local read-only image server plus one long-lived connection per thread plus a process-wide six-slot gate. A failed image leaves nothing behind; no server means an empty base and a data-URI fallback.
       
-revision: de29b0d247ea505bdfd2941186b02136b763491b
-updated_at: "2026-12-08T16:14:48.031Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.358Z"
 fingerprint: d3652a852e848160b51a5a3771b3934596821a24855639b953e03dc0459a5558
 source:
   - path: "endfieldmodcontroller/store/images.py"

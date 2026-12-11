@@ -7,10 +7,12 @@ name: {zh: "诊断包归档", en: "Bundle Archive"}
 description:
   zh: >
       打开 zip、超限收尾并注明、写文本条目。
+      
   en: >
       打开 zip、超限收尾并注明、写文本条目。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
+      
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.317Z"
 fingerprint: 6664613c339ffc5486781580c01bf437dad5ea2770e8eb3cac656ef16fcbd422
 source:
   - path: "endfieldmodcontroller/diag/archive.py"
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 open_archive
+          
       en: >
           Public entry open_archive
+          
   - protocol: rpc
     path: "safe_write"
     description:
       zh: >
           对外接口 safe_write
+          
       en: >
           Public entry safe_write
+          
   - protocol: rpc
     path: "diag.archive.write_text"
     description:
       zh: >
           对外接口 write_text
+          
       en: >
           Public entry write_text
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.iface.constants

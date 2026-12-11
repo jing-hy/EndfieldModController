@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarders from every port method to crash/*; zero decisions.
       
-revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
-updated_at: "2026-12-06T14:01:51.243Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.341Z"
 fingerprint: 3314d0ac04fef4d4d2de3fe2349b3cfbf23544362eae51dbf484dc7d87837112
 source:
   - path: "endfieldmodcontroller/adapters/crash_ports.py"

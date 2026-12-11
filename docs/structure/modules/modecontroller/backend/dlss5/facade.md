@@ -11,8 +11,8 @@ description:
   en: >
       The single public entry: builds the seven ports, hands work to the use cases, and keeps pre-merge names so five callers and five test files keep working.
       
-revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:07:38.881Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.322Z"
 fingerprint: aca88766a2f418d813e6074342e1bf23ae375466464e905255df0a34a277c1d8
 source:
   - path: "endfieldmodcontroller/dlss5_fetcher.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           安装单个组件（门面保留的公开入口）。
+          
       en: >
           Installs one component (the facade's public entry).
+          
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.usecases

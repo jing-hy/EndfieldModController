@@ -11,8 +11,8 @@ description:
   en: >
       ReShade homepage version (tolerates 500 and falls back to a built-in baseline), GitHub releases and commits, installed exe version.
       
-revision: 193cf88231ac4ae15456380727a9760696d86823
-updated_at: "2026-12-06T16:00:39.679Z"
+revision: f130f4a7dab2cc937758100308c5abe34cf371f5
+updated_at: "2026-12-11T14:57:46.323Z"
 fingerprint: fbbeb91c26b8450d996685809e1792e194c500e193a3eec9f10e62f51c2a9495
 source:
   - path: "endfieldmodcontroller/dlss5/upstream.py"
@@ -24,36 +24,46 @@ apis:
     description:
       zh: >
           ReShade 安装器版本号（容忍 500、退内置基线）。
+          
       en: >
           ReShade installer version, tolerating 500 and falling back to the built-in baseline.
+          
   - protocol: rpc
     path: "latest_release"
     description:
       zh: >
           GitHub 最新 release。
+          
       en: >
           Latest GitHub release.
+          
   - protocol: rpc
     path: "latest_commit"
     description:
       zh: >
           GitHub 默认分支最新提交。
+          
       en: >
           Latest commit on the repo's default branch.
+          
   - protocol: rpc
     path: "release_by_tag"
     description:
       zh: >
           按 tag 精确取 release。
+          
       en: >
           Gets a release by exact tag.
+          
   - protocol: rpc
     path: "file_version"
     description:
       zh: >
           读已装文件的版本资源。
+          
       en: >
           Reads the version resource of an installed file.
+          
 deps:
   - kind: call
     to: modecontroller.backend.components.download
