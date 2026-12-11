@@ -9,6 +9,8 @@ import {
 } from "./store.js";
 import { waitForBridge, reportFrontendError } from "./lib/bridge.js";
 import { currentPort } from "./lib/bridge/index";
+import { useAnnouncements } from "./viewmodels/useAnnouncements";
+import { useDownloadsBadge } from "./viewmodels/useDownloadsBadge";
 import { t } from "./lib/i18n.js";
 import { loadSettings } from "./lib/settings.js";
 import { dragHasFiles, importDroppedFile } from "./lib/importMod.js";
@@ -53,6 +55,10 @@ const tabs = [
 // 主题仍只有 `store.theme` 一个真源，切换走 `setTheme()`。
 // 版本号与更新入口统一在左侧栏的 UpdateBadge 里（顶栏不再显示，这里也就没有 versionText 了）
 // 拖放导入：提示层**松开鼠标就消失**（用户要求「应该是释放就消失」），拖拽计数避免子元素抖动
+// 公告消费与下载徽标轮询交给视图模型（可单测、不与模板耦合）。
+const { maybeShowAnnouncements, maybePromptDesktopRoot, refreshThenShowAnnouncements } = useAnnouncements();
+const badge = useDownloadsBadge();
+
 const dragging = ref(false);
 // ⚠️ 原来这里还有一个 `notices` 公告条 ref（以及模板里那块卡片）——公告改成**弹窗**之后
 // 它再也没有被赋过值，属于死代码，2026-10-04 一并删除（见 `maybeShowAnnouncements`）。
@@ -83,20 +89,6 @@ function enterAnyway() {
   // 先放行也别放弃取数：再补一次（成功后会覆盖空列表）
   refreshState().catch(() => {});
 }
-// ── 下载徽标轮询（2026-10-07）────────────────────────────────────────────────
-// 用户原话：「看商城不用下一个就跳转一次，**但是要有动态**」。那个"动态"由这里供给：
-// 每 2 秒问一次**专用轻量接口** `downloads_active_count`（它只回数字与速度，
-// 不像 `downloads_snapshot` 那样构造整份清单 + 封面 data URI）。
-// 失败**静默**保持上一次的数字 —— 徽标不该因为一次网络抖动弹窗打断用户。
-let downloadTimer = null;
-async function pollDownloads() {
-  if (!currentPort()) return;   // 预览页 / 浏览器直开时没有桥（端口由组合根决定）
-  try {
-    const result = await call("downloads_active_count");
-    store.activeDownloads = Number((result && result.active) || 0);
-  } catch (e) { /* 忽略：下次轮询再说 */ }
-}
-
 // 自定义背景图（设置 → 外观）：配置里的图片转成 file:// URL 设到根节点变量上，
 // 由 tokens.css 的 body::before 显示；透明度 0-100 → 0-1。
 function applyUiBackground() {
@@ -133,8 +125,7 @@ onMounted(() => {
   bootTicker = setInterval(() => {
     bootElapsed.value = Math.round((Date.now() - bootStartedAt) / 100) / 10;
   }, 100);
-  pollDownloads();
-  downloadTimer = setInterval(pollDownloads, 2000);
+  badge.start();
 });
 
 // ── 终末地异常退出的**弹窗**（用户 2026-10-03：「我需要崩溃的弹窗」）──────────
@@ -407,76 +398,6 @@ async function forceRepair() {
   showToast(result.message || t("强力修复完成，正在跳到下载页重新下载…"), "success");
   store.autoStartDeps = true;
   store.tab = "downloads";   // 2026-10-07：下载统一去「下载」页
-}
-
-// 公告消费（**幂等**）：后端公告由后台线程拉取，且要等首屏就绪（最多 15 秒）才请求，
-// 所以"启动那一刻读一次"必然读到空 —— 这正是 2026-09-30 记录、2026-10-03 仍然存在的 bug
-// （用户：「公告好像没出来」）。定式：做成幂等函数、挂在数据刷新点上，再留启动后定时兜底。
-const shownNoticeKeys = new Set();
-// ⚠️ 关键：**先重新拉一次 state 再消费**。`store.state` 只是"上一次 get_state 的快照"，
-// 而公告是后端**后台线程**稍后才填进去的（实测：启动 13:50:28 拉 state 时还是空的，
-// 13:50:32 后端才拿到 1 条）—— 只重读本地快照的话，永远读的是那份空数据。
-// 用户 2026-10-03 连续两轮反馈「还是没弹」，根因就在这里。
-function refreshThenShowAnnouncements() {
-  // **不要 await**：刷新失败或悬挂时，消费必须照常跑（用当前快照试一次）。
-  // 反过来也一样 —— 消费（可能弹窗）绝不阻塞状态刷新。
-  refreshState().catch(() => {}).finally(() => { maybeShowAnnouncements(); maybePromptDesktopRoot(); });
-  maybeShowAnnouncements();       // 先用现有快照试一次，立即执行
-  maybePromptDesktopRoot();       // 桌面运行提醒同理：先试一次，刷完再试一次（幂等）
-}
-
-async function maybeShowAnnouncements() {
-  const list = normalizeAnnouncements(store.state && store.state.announcements);
-  const fresh = list.filter((n) => !shownNoticeKeys.has(n.key));
-  if (!fresh.length) return;
-  fresh.forEach((n) => shownNoticeKeys.add(n.key));
-
-  // ⚠️ 2026-10-03 用户点破：公告要的是**弹窗**，不是顶部那条卡片。
-  // （`alerts.json` 自己的说明就写着「管理器启动后**弹**一次、看完即记已读」——一直是弹窗语义，
-  //  是我把它实现成了顶部公告条，于是用户连着几轮说"没弹"，我却在一直查"数据没到"。）
-  // 多条公告**逐条弹**，一条一个框（用户定的规矩：一个弹窗只做一件事）。
-  for (const item of fresh) {
-    try {
-      await showModalDialog({
-        title: item.title || t("公告"),
-        message: item.body || "",
-        okText: t("知道了"),
-        showCancel: false,
-        link: item.link ? { url: item.link, text: item.link } : null,
-      });
-    } catch (e) { /* 弹窗失败不该影响启动 */ }
-  }
-  // 提示里若还有 URL，交给系统浏览器打开（与"能点的网址不另外配按钮"一致）
-  try {
-    // 记已读：下次启动不再弹（后端会把这些 id 从公告列表里摘掉）
-    await call("announcements_seen", fresh.map((n) => n.key));
-  } catch (e) { /* 记不上也不影响本次显示 */ }
-}
-
-// 「程序放在桌面运行」的处理（用户 2026-10-26 改定）：
-// 后端在启动最早期就把 exe 搬到 D 盘（没有 D 盘就用 C 盘）并在那儿重启，桌面只留一个快捷方式 ——
-// 所以正常情况下这张框**根本不该出现**；只有搬不动（D / C 都写不进去）时，才在这里说一句。
-let desktopRootAsked = false;
-async function maybePromptDesktopRoot() {
-  if (desktopRootAsked) return;
-  const info = store.state && store.state.desktop_root;
-  if (!info || !info.relocate_failed) return;
-  desktopRootAsked = true;
-  try {
-    await showModalDialog({
-      title: t("没搬成：程序还在桌面"),
-      message: [
-        t("这个 exe 在桌面运行，而它的 config.json、runtime、assets 都会生成在 exe 旁边 —— 也就是全部铺在桌面。"),
-        "",
-        t("本来应该自动搬到磁盘根目录再启动，这次没搬成：") + (info.relocate_reason || t("原因未知")),
-        "",
-        t("可以手动把整个程序文件夹挪到 D:\\EndfieldModController（没有 D 盘就用 C:\\EndfieldModController），"),
-        t("再启动里面的 exe；桌面上留一个快捷方式就行。"),
-      ].join("\n"),
-      okText: t("知道了"),
-      showCancel: false,
-    });
-  } catch (e) { /* 弹窗失败不该影响启动 */ }
 }
 
 // 打开外部链接（弹窗里的网址点了直接开，与"能点的网址不另外配按钮"一致）
@@ -752,7 +673,7 @@ announceTimers.push(setInterval(() => {
 function clearAnnounceTimers() {
   stopBootTicker();
   if (bootFallbackTimer) { clearTimeout(bootFallbackTimer); bootFallbackTimer = null; }
-  if (downloadTimer) { clearInterval(downloadTimer); downloadTimer = null; }
+  badge.stop();
   if (crashTimer) { clearInterval(crashTimer); crashTimer = null; }
   crashKickTimers.forEach((t) => clearTimeout(t));
   crashKickTimers.length = 0;

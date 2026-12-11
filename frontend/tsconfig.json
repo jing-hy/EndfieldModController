@@ -5,6 +5,9 @@
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "strict": true,
+    // 允许从 TypeScript 导入仍在 JS 里的基础设施（store / i18n / dialog 等）：
+    // 只做类型推断，不检查 JS 内部（checkJs 关闭）——旧文件逐步迁移到 TS。
+    "allowJs": true,
     "noImplicitOverride": true,
     "noFallthroughCasesInSwitch": true,
     "noUnusedLocals": true,
