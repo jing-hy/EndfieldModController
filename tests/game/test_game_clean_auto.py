@@ -188,7 +188,7 @@ def test_original_matching_baseline_is_not_treated_as_proxy(env):
     assert proxies == [], f"与基线一致的原版被当成 proxy 了: {proxies}"
 
 
-def test_with_baseline_the_module_is_restored(env):
+def test_with_baseline_the_module_is_restored(env, monkeypatch):
     """有**可信基线**时才还原：净化移走 proxy 后，放回的是基线里那份原版。"""
     from endfieldmodcontroller import game_original
 
@@ -198,6 +198,11 @@ def test_with_baseline_the_module_is_restored(env):
     proxy.write_bytes(genuine)
     assert game_original.capture(config, reason="manual")["ok"] is True
 
+    def _fake_download(cfg, relpath, *, timeout=120, log=None, expected_size=0):
+        (game / relpath).write_bytes(genuine)
+        return {"ok": True, "path": str(game / relpath), "message": "ok"}
+
+    monkeypatch.setattr(game_original, "download_official_file", _fake_download)
     proxy.write_bytes(b"[LOADER] started" + b"\x00" * 2048)
     result = game_clean.auto_clean_before_launch(config)
 

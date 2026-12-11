@@ -129,11 +129,12 @@ def test_status_reports_official_fields(env):
     assert state["files"] == []
 
 
-def test_status_flags_legacy_backup(env):
-    """旧的本地副本还在时 status 要提示（设置页据此显示「清理旧本地备份」）。"""
+def test_capture_keeps_no_local_file_copy(env):
+    """2026-12-11（用户要求）：本地不再保存任何官方文件副本，只记指纹。"""
     cfg, game = env
-    game_original.capture(cfg, reason="manual")
-    assert game_original.status(cfg)["legacy_backup"] is True
+    assert game_original.capture(cfg, reason="manual")["ok"] is True
+    assert not game_original.files_dir(cfg).is_dir(), "不许再留本地官方副本"
+    assert game_original.status(cfg)["legacy_backup"] is False
 
 
 def test_import_official_reads_anchors_back(env, tmp_path):
@@ -155,7 +156,7 @@ def test_restore_module_requires_baseline(env):
     assert not (game / "d3dcompiler_47.dll").exists()
 
 
-def test_restore_module_from_baseline(env):
+def test_restore_module_from_baseline(env, monkeypatch):
     """还原写回之后，清单里这条的 **mtime 也要跟着同步**（2026-12-04 用户指出）。
 
     内容没变（sha256 已核），但 EMC 写回会换掉文件时间；清单停在采集那一刻就会让
@@ -173,6 +174,11 @@ def test_restore_module_from_baseline(env):
     recorded["mtime"] = 1
     fsutil.write_json(game_original.manifest_path(cfg), before)
 
+    def _fake_download(config, relpath, *, timeout=120, log=None, expected_size=0):
+        (game / relpath).write_bytes(original)
+        return {"ok": True, "path": str(game / relpath), "message": "ok"}
+
+    monkeypatch.setattr(game_original, "download_official_file", _fake_download)
     (game / "d3dcompiler_47.dll").write_bytes(b"broken")
     result = game_original.restore_module(cfg, "d3dcompiler_47.dll")
 
@@ -228,7 +234,7 @@ def test_policy_migration_keeps_user_value(tmp_path: Path):
     assert cfg.secondary_motion_dll == "D:/mine/sbm.dll"
 
 
-def test_restore_module_restores_to_subdirectory(env):
+def test_restore_module_restores_to_subdirectory(env, monkeypatch):
     """★ 2026-12-06：按**完整相对路径**还原 —— 子目录里的模块要放回子目录。
 
     现场：净化移走 CefView/vulkan-1.dll 后，还原只传文件名，基线里找不到（基线只记
@@ -246,9 +252,13 @@ def test_restore_module_restores_to_subdirectory(env):
     cef.mkdir()
     (cef / "vulkan-1.dll").write_bytes(original)
     digest = hashlib.sha256(original).hexdigest()
-    backup = game_original.files_dir(cfg) / "CefView" / "vulkan-1.dll"
-    backup.parent.mkdir(parents=True, exist_ok=True)
-    backup.write_bytes(original)
+    def _fake_download(config, relpath, *, timeout=120, log=None, expected_size=0):
+        path = game / relpath
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(original)
+        return {"ok": True, "path": str(path), "message": "ok"}
+
+    monkeypatch.setattr(game_original, "download_official_file", _fake_download)
     fsutil.write_json(game_original.manifest_path(cfg), {
         "schema": 1,
         "files": [{"relative": "CefView/vulkan-1.dll", "size": len(original),

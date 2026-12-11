@@ -137,9 +137,13 @@ def test_removed_subdir_module_is_restored_back_to_subdir(env, monkeypatch):
     cef.mkdir()
     (cef / "d3dcompiler_47.dll").write_bytes(original)
     digest = hashlib.sha256(original).hexdigest()
-    backup = game_original.files_dir(config) / "CefView" / "d3dcompiler_47.dll"
-    backup.parent.mkdir(parents=True, exist_ok=True)
-    backup.write_bytes(original)
+    def _fake_download(cfg, relpath, *, timeout=120, log=None, expected_size=0):
+        path = game / relpath
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(original)
+        return {"ok": True, "path": str(path), "message": "ok"}
+
+    monkeypatch.setattr(game_original, "download_official_file", _fake_download)
     fsutil.write_json(game_original.manifest_path(config), {
         "schema": 1,
         "files": [{"relative": "CefView/d3dcompiler_47.dll", "size": len(original),

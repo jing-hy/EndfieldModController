@@ -304,24 +304,15 @@ def capture(config: AppConfig, *, reason: str = "manual", log: Log = None) -> di
     root = base_dir(config)
     try:
         root.mkdir(parents=True, exist_ok=True)
-        target_files = files_dir(config)
-        target_files.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         return {"ok": False, "state": "write_failed",
                 "message": f"建基线目录失败: {exc}", "files": []}
 
     _rotate_prev(config)
 
-    # 先落文件副本（复制成功后再写清单 —— 清单指向不存在的文件比没有清单更糟）
-    for entry in entries:
-        source = game / str(entry["relative"])
-        dest = target_files / str(entry["relative"])
-        try:
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(source, dest)
-        except OSError as exc:
-            return {"ok": False, "state": "copy_failed",
-                    "message": f"复制 {entry['relative']} 失败: {exc}", "files": []}
+    # 2026-12-11（用户要求）：**本地不再保存任何官方文件副本** —— 只记指纹（size/sha256/mtime）；
+    # 要还原时按官方下载基址联网取（`download_official_file`）。原先这里会把游戏目录的受管
+    # 文件整份复制到 `files/`，那是「本地官方备份」，现在不再保留。
 
     official = read_official(config) or {}
     manifest = {
@@ -345,7 +336,7 @@ def capture(config: AppConfig, *, reason: str = "manual", log: Log = None) -> di
 
     _log(log, f"原版基线已{'刷新' if reason == 'game_update' else '采集'}：{len(entries)} 个文件 → {root}")
     return {"ok": True, "state": "captured", "reason": reason,
-            "message": f"已备份 {len(entries)} 个系统模块到 {root}",
+            "message": f"已记录 {len(entries)} 个系统模块的基线指纹（不保存文件副本）",
             "files": entries, "skipped": [], "missing": missing,
             "anchors": manifest["anchors"]}
 
@@ -624,20 +615,21 @@ def restore_module(config: AppConfig, relative: str, *, log: Log = None) -> dict
                   if str(item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted), None)
     if entry is None:
         return {"ok": False, "message": f"基线里没有 {relative}（它可能是用户没备份过的模块）"}
-    source = _file_entry(config, entry)
-    if not source.is_file():
-        return {"ok": False, "message": f"基线里的 {relative} 副本不见了（删过？）"}
-    digest = _sha256(source)
-    if not digest or digest != entry.get("sha256"):
-        return {"ok": False, "message": f"基线里的 {relative} 与其清单指纹对不上，拒绝还原（基线可能被改过）"}
-    target = game / str(entry.get("relative") or relative)
-    try:
-        # 子目录还原（CefView/x.dll）要先把目录建回来：净化搬走后目录可能已空/被删。
-        target.parent.mkdir(parents=True, exist_ok=True)
-        fsutil.write_bytes_atomic(target, source.read_bytes())
-    except OSError as exc:
-        return {"ok": False, "message": f"还原 {relative} 失败（文件被占用？）: {exc}"}
-    _log(log, f"已用基线还原 {relative}（{target.stat().st_size:,} B）")
+    # 2026-12-11（用户要求）：不再从本地 `files/` 副本还原 —— 一律按官方下载基址联网取，
+    # 下载后仍用清单里的 sha256 校验（防串味/半截文件）。
+    relative_path = str(entry.get("relative") or relative)
+    digest = str(entry.get("sha256") or "")
+    got = download_official_file(config, relative_path, log=log,
+                                 expected_size=int(entry.get("size") or 0))
+    if not got.get("ok"):
+        return {"ok": False, "message": got.get("message") or f"下载 {relative} 失败"}
+    target = game / relative_path
+    if digest:
+        actual = _sha256(target)
+        if actual != digest:
+            return {"ok": False,
+                    "message": f"官方下载的 {relative} 与基线指纹不一致（拒绝使用）"}
+    _log(log, f"已从官方补回 {relative}（{target.stat().st_size:,} B）")
     # ★ 2026-12-04（用户指出「EMC 改完之后你也没保存 md5」）：写回之后**把清单里这条的
     #   实际 mtime 同步过去**。内容没变（上面已核过 sha256），变的只是文件时间；
     #   不同步的话，清单还停在"采集那一刻"，`status` / 诊断里"与游戏目录一致"这句话

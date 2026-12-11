@@ -85,16 +85,3 @@ def test_mod_library_lookalike_is_still_rejected(tmp_path: Path) -> None:
     (library / "d3d11.dll").write_bytes(b"mod dll")
     assert launcher._efmi_folder_is_sane(library, xxmi_root) is False
 
-def test_proxy_backup_never_fakes_game_original(tmp_path: Path) -> None:
-    """没有 `.bak` 且本体已是 proxy ⇒ 返回 None，**不拿 System32 冒充游戏原版**。
-
-    2026-11-28 实测：`d3dcompiler_47.dll` 游戏原版 4,524,496 B / System32 版 4,669,440 B；
-    `vulkan-1.dll` 游戏原版 831,488 B / System32 版 1,730,096 B —— 根本不是同一个文件。
-    以前这里"缺 .bak 就从 System32 拷一份"，结果 `.bak` 变成系统版、之后"还原"永远
-    还原不出游戏原本那份（本机 `.bak` 现在就是这样）。
-    """
-    game = tmp_path / "game"
-    game.mkdir()
-    (game / "vulkan-1.dll").write_bytes(b"[LOADER] started " + b"x" * 1024)
-    assert secondary_motion.ensure_proxy_backup(game, "vulkan-1.dll") is None
-    assert not (game / "vulkan-1.dll.bak").is_file(), "不许凭空造一份假的游戏原版"

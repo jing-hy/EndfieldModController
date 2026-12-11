@@ -87,11 +87,9 @@ def restore_system_module(ports: Ports, config: Any, game_dir: Path, relative: s
                            log: Logger) -> dict[str, Any] | None:
     """proxy 移走后，把**游戏原版**放回游戏目录（只认可信基线）。
 
-    ★ 2026-12-02 改：旧实现是「有 `.bak` 就用 `.bak`，没有就从 System32 复制」。
-      现场证明两条都不安全 —— 故障机的 `.bak` 是 **System32 版**（1,695,280 B），
-      放回游戏目录后游戏照样起不来；而 System32 那份根本不是游戏自带的模块。
-      现在唯一可信来源是 `game_original` 基线（还原时逐字节校验 sha256），
-      基线不可用就**什么都不补**，并明确告诉用户走官方校验。
+    ★ 2026-12-11（用户要求）：本地不再保存任何官方文件副本，唯一来源是**官方 CDN**。
+      基线只记指纹（sha256/size），`restore_module` 下载后逐字节校验；
+      下载失败就**什么都不补**，并明确告诉用户走官方启动器校验/修复。
     """
     try:
         # ★ 2026-12-06：传**完整相对路径**（CefView/x.dll 之类）。原来只传文件名，
@@ -100,7 +98,7 @@ def restore_system_module(ports: Ports, config: Any, game_dir: Path, relative: s
     except Exception as exc:  # noqa: BLE001
         restored = {"ok": False, "message": f"读原版基线失败: {exc}"}
     if restored.get("ok"):
-        return {"name": relative, "source": "baseline",
+        return {"name": relative, "source": "official_cdn",
                 "sha256": restored.get("sha256") or ""}
     _log(log, f"⚠ {relative}: 没有可信的游戏原版基线 —— **不补任何文件**"
               f"（System32 版不是游戏原版）。{restored.get('message') or ''}")

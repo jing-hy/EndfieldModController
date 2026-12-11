@@ -256,25 +256,6 @@ def _fake_system32(tmp_path: Path, name: str, *, size: int = 300_000) -> Path:
     return root
 
 
-def test_ensure_proxy_backup_never_copies_system_module(tmp_path: Path, monkeypatch):
-    """**不许**拿 System32 的同名文件冒充"游戏原版"（2026-11-28 用户口径）。
-
-    实测两者不是同一个文件：`d3dcompiler_47.dll` 游戏原版 4,524,496 B / System32 4,669,440 B；
-    `vulkan-1.dll` 游戏原版 831,488 B / System32 1,730,096 B。旧逻辑在 `.bak` 缺失时从
-    System32 拷一份，于是 `.bak` 变系统版 ⇒ 之后装 proxy 时见 `.bak` 已存在就不再备份本体
-    ⇒ **游戏自带那份被永久覆盖**，此后"还原"永远还原不出游戏原本的文件。
-    """
-    game = tmp_path / "game"
-    game.mkdir()
-    _write_proxy(game / "d3dcompiler_47.dll")
-    monkeypatch.setenv("SystemRoot", str(_fake_system32(tmp_path, "d3dcompiler_47.dll")))
-
-    backup = secondary_motion.ensure_proxy_backup(game, "d3dcompiler_47.dll", None)
-
-    assert backup is None, "没有游戏原版就返回 None，不要造一份假的"
-    assert not (game / "d3dcompiler_47.dll.bak").is_file()
-
-
 def test_remove_injection_keeps_proxy_when_no_backup_available(tmp_path: Path, monkeypatch):
     """红线回归：**没有原版可放回时，绝不允许把 proxy 删掉**。"""
     config, game, _runtime = _make_config(tmp_path, staging=tmp_path / "Mods")
@@ -283,6 +264,8 @@ def test_remove_injection_keeps_proxy_when_no_backup_available(tmp_path: Path, m
     _write_proxy(proxy)
     monkeypatch.setenv("SystemRoot", str(_fake_system32(tmp_path, "something_else.dll")))  # 拿不到原版
 
+    monkeypatch.setattr(secondary_motion, "_download_official",
+                        lambda cfg, name, log=None: {"ok": False, "message": "no network"})
     result = secondary_motion.remove_injection(config, log=None)
 
     assert proxy.is_file(), "拿不到原版还删 proxy ⇒ 游戏目录永久缺这个系统模块"
@@ -297,6 +280,8 @@ def test_remove_injection_keeps_proxy_when_no_game_original(tmp_path: Path, monk
     _write_proxy(proxy)
     monkeypatch.setenv("SystemRoot", str(_fake_system32(tmp_path, "d3dcompiler_47.dll")))
 
+    monkeypatch.setattr(secondary_motion, "_download_official",
+                        lambda cfg, name, log=None: {"ok": False, "message": "no network"})
     result = secondary_motion.remove_injection(config, log=None)
 
     assert proxy.is_file(), "拿不到游戏原版就不许删 proxy（删了游戏起不来）"

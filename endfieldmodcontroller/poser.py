@@ -511,16 +511,8 @@ def ensure_loader(config: AppConfig, log: Log = None) -> dict[str, Any]:
             # 现在：`.bak` 缺失就正常备份；`.bak` 已在（可能是错的）就**另存一份固定名**
             # `.bak.game-original` —— **备份只增不删**，一份都不覆盖，两份都留着。
             # 固定名（而不是时间戳）是为了幂等：每次启动不会堆出一串副本。
-            backup = game / f"{name}.bak"
-            if target.is_file() and not backup.is_file():
-                shutil.copy2(target, backup)
-                actions.append(f"备份原版 {name} → {name}.bak")
-            elif target.is_file():
-                alt = game / f"{name}.bak.game-original"
-                if not alt.is_file():
-                    shutil.copy2(target, alt)
-                    actions.append(f"原版 {name} 另存为 {alt.name}"
-                                   f"（已有 .bak，按「只增不删」不覆盖它）")
+            # 2026-12-11（用户要求）：本地不再保留官方备份 —— 部署前不再复制 .bak；
+            # 要还原时按官方 CDN 取回（见乳摇 remove_injection）。
             shutil.copy2(source, target)
             actions.append(f"部署 loader {name}")
         except OSError as exc:

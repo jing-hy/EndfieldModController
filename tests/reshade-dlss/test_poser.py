@@ -366,8 +366,8 @@ def test_web_status_degrades_quietly(env, monkeypatch):
 
 
 # --------------------------------------------------------------- loader 自补（2026-10-03 用户实测）
-def test_ensure_loader_replaces_system_copy_and_keeps_backup(env):
-    """游戏目录里是**系统原版**（几 MB）时：备份原版 → 放我们包里的 proxy。"""
+def test_ensure_loader_replaces_system_copy_without_keeping_backup(env):
+    """2026-12-11（用户要求）：本地不再保留官方备份 —— 直接铺 proxy，不复制 .bak。"""
     system = _write(env.game / "d3dcompiler_47.dll", SYSTEM_DLL)
     assert reshade_integration.looks_like_loader_proxy(system) is False
 
@@ -376,8 +376,7 @@ def test_ensure_loader_replaces_system_copy_and_keeps_backup(env):
     assert result["ok"], result
     target = env.game / "d3dcompiler_47.dll"
     assert reshade_integration.looks_like_loader_proxy(target) is True, "proxy 必须被放进去"
-    backup = env.game / "d3dcompiler_47.dll.bak"
-    assert backup.is_file() and backup.stat().st_size == SYSTEM_DLL.__len__(), "原版要留备份"
+    assert not (env.game / "d3dcompiler_47.dll.bak").exists(), "不再保留官方备份"
     assert any("部署 loader d3dcompiler_47.dll" in a for a in result["actions"])
 
 

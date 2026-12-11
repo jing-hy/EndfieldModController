@@ -4,12 +4,12 @@
 这个第三方工具靠替换游戏目录里的两个 proxy DLL 注入自己的 loader，再由 loader
 加载 ``plugin\\sbm.dll``：
 
-    d3dcompiler_47.dll  (proxy, 十几 KB)  +  d3dcompiler_47.dll.bak  (原版)
-    vulkan-1.dll        (proxy, 几十 KB)  +  vulkan-1.dll.bak        (原版)
+    d3dcompiler_47.dll  (proxy, 十几 KB)
+    vulkan-1.dll        (proxy, 几十 KB)
     plugin\\sbm.dll     (插件本体, 由 loader 加载)
 
 本模块只做四件事：报状态、缺了就补齐、一键卸掉、启动它自己的 Manager.exe。
-所有写入都是可回滚的（原版一律留 ``.bak``）。
+本地**不留**官方文件副本（2026-12-11 用户要求）：需要还原时按官方 CDN 取回。
 """
 from __future__ import annotations
 
@@ -54,61 +54,15 @@ def _is_proxy(path: Path) -> bool:
     except OSError:
         return False
 
-def _baseline_sha256(config: AppConfig | None, name: str) -> str:
-    """基线里该文件的原版 sha256（没有基线 / 读不出来 → 空串）。"""
-    if config is None:
-        return ""
+def _download_official(config: AppConfig, name: str,
+                      log: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """按官方 CDN 取回受管系统模块（本地不再保存任何官方副本）。"""
     try:
         from . import game_original
 
-        manifest = game_original.read_manifest(config)
-    except Exception:  # noqa: BLE001
-        return ""
-    for entry in (manifest or {}).get("files") or []:
-        if str(entry.get("relative") or "").lower() == name.lower():
-            return str(entry.get("sha256") or "").lower()
-    return ""
-def _sha256_of(path: Path) -> str:
-    try:
-        from . import fsutil
-
-        return fsutil.sha256_file(path).lower()
-    except OSError:
-        return ""
-
-
-def ensure_proxy_backup(game: Path, name: str,
-                         log: Callable[[str], None] | None = None,
-                         *, config: AppConfig | None = None) -> Path | None:
-    """确保 `<game>\\<name>.bak` 里有一份**能证明是游戏原版**的副本，返回它。
-    ★ 2026-12-02 重写：判据从「≥200 KB 就是原版」改成「**与 `game_original` 基线的
-      sha256 一致**」。现场教训：故障机的 `vulkan-1.dll.bak` 是 1,695,280 B 的
-      **System32 版**（与 System32 逐字节相同），照旧判据会被当成真原版放回去，
-      游戏照样起不来；而 `.bak` 存在与否、大小多少，都证明不了它是游戏自带那份。
-    返回 None 的语义没变：调用方**保留现状、不删 proxy**，并提示走官方校验。
-    """
-    backup = game / f"{name}.bak"
-    expected = _baseline_sha256(config, name)
-    if not expected:
-        _log(log, f"{name}: 没有可信的原版基线（或基线里没有它）—— "
-                  f"不认定 {backup.name} 是原版；要还原请用官方启动器的「校验/修复游戏文件」")
-        return None
-    try:
-        if backup.is_file() and _sha256_of(backup) == expected:
-            return backup
-    except OSError:
-        pass
-    target = game / name
-    try:
-        if target.is_file() and _sha256_of(target) == expected:
-            shutil.copy2(target, backup)
-            _log(log, f"已备份游戏原版 {name} → {backup.name}（{backup.stat().st_size:,} B）")
-            return backup
-    except OSError as exc:
-        _log(log, f"⚠ 备份 {name} 失败: {exc}")
-        return None
-    _log(log, f"{name}: 游戏目录里没有与基线一致的原版副本 —— **不拿 System32 / proxy 冒充原版**")
-    return None
+        return game_original.download_official_file(config, name, log=log)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "message": str(exc)}
 
 
 def _other_plugin_dlls(game: Path) -> list[str]:
@@ -534,14 +488,8 @@ def ensure_injection(config: AppConfig, log: Callable[[str], None] | None = None
             continue
         if _is_proxy(target):
             continue
-        if target.is_file():
-            backup = game / f"{name}.bak"
-            if not backup.is_file():
-                shutil.copy2(target, backup)
-                actions.append(f"备份原版 {name} -> {name}.bak")
-        elif (game / f"{name}.bak").is_file():
-            # 原版已在 .bak，直接放 proxy
-            pass
+        # 2026-12-11（用户要求）：本地不再保留官方备份 —— 部署 proxy 前不再复制 .bak；
+        # 要还原时按官方 CDN 取回（见 remove_injection）。
         try:
             shutil.copy2(source, target)
             actions.append(f"安装注入 {name}")
@@ -731,31 +679,30 @@ def remove_injection(config: AppConfig, log: Callable[[str], None] | None = None
         # 现在：先把 `.bak` 补齐（System32 里就有现成的原版），补不到就
         # **保留注入不动**并如实报出来。
         if not backup.is_file():
-            if ensure_proxy_backup(game, name, log, config=config) is None:
+            # 2026-12-11（用户要求）：本地不再保留任何官方备份 —— 缺 .bak 时直接从官方 CDN 取回原版。
+            got = _download_official(config, name, log)
+            if not got.get("ok"):
                 warnings.append(
-                    f"{name}: 没有原版备份（{backup.name}）且在系统里找不到同名原版 —— "
-                    f"**保留注入不动**（删了就没法还原、游戏可能起不来；"
-                    f"确实要还原请先手动留一份该文件的副本）"
+                    f"{name}: 没有本地原版副本，且从官方 CDN 取回失败 —— "
+                    f"**保留注入不动**（删了游戏可能起不来）：{got.get('message') or ''}"
                 )
                 continue
-        try:
-            from . import fsutil
+            target = Path(got.get("path") or target)
+            actions.append(f"从官方 CDN 取回 {name}")
+        else:
+            try:
+                from . import fsutil
 
-            # ★ 2026-12-04：**内容已经一致就别重写**。
-            #   原实现无条件 write_bytes_atomic ⇒ 只要游戏目录里还有 .bak、乳摇开关是关的，
-            #   每次「一键启动」都会把 d3dcompiler_47.dll 原样重写一遍：内容不变、mtime 却变。
-            #   交接里那条「启动后该文件 mtime 会变（内容不变）」的根因就是它（launch.log 里
-            #   "已备份游戏原版 … → .bak" + "还原原版 …" 两行，时间戳与该文件 mtime 精确同秒）。
-            payload = backup.read_bytes()
-            current = target.read_bytes() if target.is_file() else b""
-            if current == payload:
-                actions.append(f"{name}: 已是原版内容，跳过写回")
+                payload = backup.read_bytes()
+                current = target.read_bytes() if target.is_file() else b""
+                if current == payload:
+                    actions.append(f"{name}: 已是原版内容，跳过写回")
+                    continue
+                fsutil.write_bytes_atomic(target, payload)
+                actions.append(f"还原原版 {name}")
+            except OSError as exc:
+                warnings.append(f"还原 {name} 失败（这次不删注入，保持游戏可用）: {exc}")
                 continue
-            fsutil.write_bytes_atomic(target, payload)
-            actions.append(f"还原原版 {name}")
-        except OSError as exc:
-            warnings.append(f"还原 {name} 失败（这次不删注入，保持游戏可用）: {exc}")
-            continue
         try:
             if _is_proxy(target):
                 target.unlink()
