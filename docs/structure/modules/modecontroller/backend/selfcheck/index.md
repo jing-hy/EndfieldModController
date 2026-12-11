@@ -7,8 +7,10 @@ name: {zh: "自检与完整性", en: "Self-Check & Integrity"}
 description:
   zh: >
       自检与完整性：每项自检的判定与自修顺序，统一编排只在一处。
+      
   en: >
       Self-check and integrity with a single orchestration.
+      
 revision: c8070fcd34ad82a914cda01e2401d5c3e7d47036
 updated_at: "2026-12-10T15:44:35.336Z"
 fingerprint: 69cca5bea85f42bc02e155f685bb97a858e22d0d34fe2d0a324480a72dbd692d
@@ -33,7 +35,7 @@ deps:
     to: modecontroller.backend.components.rabbitfx
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.shell.overlay-host
+    to: modecontroller.backend.overlay.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.assets-runtime.usecases.expand

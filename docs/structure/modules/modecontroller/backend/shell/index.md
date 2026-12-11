@@ -11,9 +11,9 @@ description:
   en: >
       Process entry points and the pywebview shell: one-instance guard, stale _MEI temp-dir cleanup, window creation with an early static loading screen, bind js_api, run the webview loop; plus the --cli entry for headless smoke tests.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.033Z"
-fingerprint: 6d15dd6ce001d6c99f70d843e176418bc649b51b21ae66c19360be2f3fb579ab
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:20:31.534Z"
+fingerprint: 3b3a8689072508fbbb57efec4b1328ecfc986fac4f76409fc9d554fea922e31e
 source:
   - path: "endfieldmodcontroller/app.py"
     line: 1
@@ -56,7 +56,7 @@ deps:
     to: modecontroller.backend.api.inject-guard
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.shell.main
+    to: modecontroller.backend.shell.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: reference
     to: modecontroller.backend.api.plugins

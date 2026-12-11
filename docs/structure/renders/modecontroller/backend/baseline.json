@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.baseline",
+  "updated_at": "2026-12-11T18:17:35.483Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "从上往下读：门面与适配器是入口；用例层回答“基线长什么样、现在对不对、怎么修”；接口层负责真的读写文件与联网。想知道某个文件为什么被判非原版，先看官方比对，再看探测怎么认定 proxy。",
+    "en": "Read top-down: facade and adapters are the entry; the use cases answer what vanilla looks like, whether it is right now and how to repair; the interface layer really reads files and talks upstream. To see why a file was judged non-vanilla, read the official comparison first, then how detection identifies a proxy."
+  },
+  "order": [
+    "modecontroller.backend.baseline.facade",
+    "modecontroller.backend.baseline.adapters",
+    "modecontroller.backend.baseline.usecases",
+    "modecontroller.backend.baseline.interface"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与注入",
+        "en": "Entry and injection"
+      },
+      "children": [
+        "modecontroller.backend.baseline.facade",
+        "modecontroller.backend.baseline.adapters"
+      ]
+    },
+    {
+      "id": "decide",
+      "title": {
+        "zh": "判断与顺序",
+        "en": "Decisions and sequencing"
+      },
+      "children": [
+        "modecontroller.backend.baseline.usecases"
+      ]
+    },
+    {
+      "id": "act",
+      "title": {
+        "zh": "动手",
+        "en": "Mechanics"
+      },
+      "children": [
+        "modecontroller.backend.baseline.interface"
+      ]
+    }
+  ]
+}

@@ -11,8 +11,8 @@ description:
   en: >
       目录清单、同名 addon 重复、DLSS5 目录、目录错位。
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.997Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.336Z"
 fingerprint: c2bff545a90c8844c8401d21b87c96af8be1290b7f3c9fdfc9806d470b10d1db
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_dirs.py"

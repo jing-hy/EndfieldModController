@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.baseline.interface",
+  "updated_at": "2026-12-11T18:17:35.756Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "常量是共同底座；文件、上游、快照各自独立；探测建在常量与文件上。",
+    "en": "Constants are the shared base; files, upstream and snapshot stand alone; detection sits on constants and files."
+  },
+  "order": [
+    "modecontroller.backend.baseline.interface.constants",
+    "modecontroller.backend.baseline.interface.files",
+    "modecontroller.backend.baseline.interface.upstream",
+    "modecontroller.backend.baseline.interface.detect",
+    "modecontroller.backend.baseline.interface.snapshot"
+  ]
+}

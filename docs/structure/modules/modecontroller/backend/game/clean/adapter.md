@@ -11,8 +11,8 @@ description:
   en: >
       Thinly forwards the five ports declared by the use-case layer: files and manifests, game folder and injection judgement (ReShade card), original baseline (game_original), processes, edition. No decisions; parameters and exceptions match the pre-split code.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.004Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.345Z"
 fingerprint: ebd49595882d8ec6cbc53eca2be3564f17f15c660b521606a5f4e35004a3dce6
 source:
   - path: "endfieldmodcontroller/adapters/gameclean_ports.py"
@@ -27,7 +27,7 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "游戏目录与注入判定", en: "Game dir & injections"}
   - kind: call
-    to: modecontroller.backend.game.game-original
+    to: modecontroller.backend.baseline.facade
     label: {zh: "原版基线", en: "Original baseline"}
   - kind: call
     to: modecontroller.backend.config.edition

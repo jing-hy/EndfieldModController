@@ -11,8 +11,8 @@ description:
   en: >
       The in-game overlay frontend: its own single-file build plus dedicated styles. The page background lives in the non-scoped base.css (tokens.css paints an opaque body that would square off the corners); the whole panel drags except the .ov-body scroller and buttons. Mod groups with one row per action; unsupported actions grey out with a reason; failures stay inside the panel.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.096Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.467Z"
 fingerprint: 69f468d941ce22f5c901b90cf833d01452fd014fee0be9e0822992d0a574f729
 source:
   - path: "frontend/overlay.html"
@@ -38,7 +38,7 @@ source:
     end_line: 547
 deps:
   - kind: call
-    to: modecontroller.backend.shell.overlay-host
+    to: modecontroller.backend.overlay.facade
     label: {zh: "调覆盖层 js_api", en: "Calls the overlay js_api"}
   - kind: reference
     to: modecontroller.web.theme

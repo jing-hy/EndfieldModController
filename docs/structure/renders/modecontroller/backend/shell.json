@@ -1,12 +1,63 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.shell",
-  "updated_at": "2026-12-06T02:39:15.788Z",
-  "mode": "layers",
+  "updated_at": "2026-12-11T18:20:36.832Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "从上往下读：门面与适配器是入口；用例层回答“能不能再开一个、先做什么后做什么、怎么退干净”；接口层只碰系统（锁文件、窗口、临时目录、桌面）。想知道为什么点了没反应，先看单实例判定，再看退出是否把锁还了。",
+    "en": "Read top-down: facade and adapters are the entry; the use cases answer whether a second instance may start, what runs in what order and how to exit cleanly; the interface layer only touches the OS (lock file, windows, temp dir, desktop). To debug 'clicked and nothing happened', read the single-instance decision first, then whether shutdown returned the lock."
+  },
   "order": [
-    "modecontroller.backend.shell.main",
+    "modecontroller.backend.shell.facade",
+    "modecontroller.backend.shell.adapters",
+    "modecontroller.backend.shell.usecases",
+    "modecontroller.backend.shell.interface",
     "modecontroller.backend.shell.cli",
-    "modecontroller.backend.shell.ui-automation",
-    "modecontroller.backend.shell.overlay-host"
+    "modecontroller.backend.shell.ui-automation"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与注入",
+        "en": "Entry and injection"
+      },
+      "children": [
+        "modecontroller.backend.shell.facade",
+        "modecontroller.backend.shell.adapters"
+      ]
+    },
+    {
+      "id": "decide",
+      "title": {
+        "zh": "判断与顺序",
+        "en": "Decisions and sequencing"
+      },
+      "children": [
+        "modecontroller.backend.shell.usecases"
+      ]
+    },
+    {
+      "id": "act",
+      "title": {
+        "zh": "动手",
+        "en": "Mechanics"
+      },
+      "children": [
+        "modecontroller.backend.shell.interface"
+      ]
+    },
+    {
+      "id": "aux",
+      "title": {
+        "zh": "其它入口",
+        "en": "Other entries"
+      },
+      "children": [
+        "modecontroller.backend.shell.cli",
+        "modecontroller.backend.shell.ui-automation"
+      ]
+    }
   ]
 }

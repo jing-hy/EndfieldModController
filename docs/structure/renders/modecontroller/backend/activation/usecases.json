@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.activation.usecases",
+  "updated_at": "2026-12-11T18:07:56.962Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "先端口与报告模型（形状），再四个纯判断（护栏 / 依赖 / 激活集 / 默认档位），然后是手动收编、清理、指纹，最后 stage 把它们串成唯一顺序。",
+    "en": "Ports and the report model first (shapes), then four decision modules (guard, dependency, active set, defaults), then manual adoption, cleanup and fingerprints, and finally stage which sequences all of them in one place."
+  },
+  "order": [
+    "modecontroller.backend.activation.usecases.ports",
+    "modecontroller.backend.activation.usecases.models",
+    "modecontroller.backend.activation.usecases.guard",
+    "modecontroller.backend.activation.usecases.dependency",
+    "modecontroller.backend.activation.usecases.active-set",
+    "modecontroller.backend.activation.usecases.defaults",
+    "modecontroller.backend.activation.usecases.manual",
+    "modecontroller.backend.activation.usecases.cleanup",
+    "modecontroller.backend.activation.usecases.fingerprint",
+    "modecontroller.backend.activation.usecases.stage"
+  ]
+}

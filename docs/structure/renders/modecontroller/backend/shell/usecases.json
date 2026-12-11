@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.shell.usecases",
+  "updated_at": "2026-12-11T18:20:37.357Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "先端口；判锁 → 启动顺序 → 退出顺序；覆盖层接线与时间线打点是两条旁路。启动与退出的步骤顺序各只有这一处。",
+    "en": "Ports first; then the lock decision, startup order and shutdown order; overlay wiring and timeline marks are two side paths. Startup and shutdown ordering each exist in exactly one place."
+  },
+  "order": [
+    "modecontroller.backend.shell.usecases.ports",
+    "modecontroller.backend.shell.usecases.lock",
+    "modecontroller.backend.shell.usecases.startup",
+    "modecontroller.backend.shell.usecases.shutdown",
+    "modecontroller.backend.shell.usecases.overlay-wiring",
+    "modecontroller.backend.shell.usecases.trace"
+  ]
+}

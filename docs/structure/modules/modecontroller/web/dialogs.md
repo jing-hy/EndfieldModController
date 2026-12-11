@@ -11,8 +11,8 @@ description:
   en: >
       Imperative dialogs and toasts (Vue) keeping the legacy API so business code could move over unchanged.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.085Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.454Z"
 fingerprint: a27c0dc1f827177d11367da051ffa0ba5830dac0a453e671253cc8afb336b64e
 source:
   - path: "frontend/src/lib/dialog.js"

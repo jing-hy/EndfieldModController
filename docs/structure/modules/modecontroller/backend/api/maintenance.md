@@ -11,8 +11,8 @@ description:
   en: >
       Repairing things: the integrity check / repair pair, the whole-config rollback entry, and the jiggle-physics data sync status. Per-mod fix/rollback was removed on 2026-11-27.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.979Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.316Z"
 fingerprint: 9500bdf0499c68af121358d76e49ef723ac567ad339b91a1c8ac287da39b0837
 source:
   - path: "endfieldmodcontroller/api/mixins/maintenance.py"
@@ -60,6 +60,6 @@ deps:
     to: modecontroller.backend.reshade.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.activation.stage
-    label: {zh: "调用其函数", en: "Calls its functions"}
+    to: modecontroller.backend.activation.usecases.cleanup
+    label: {zh: "调用", en: "Calls"}
 ---

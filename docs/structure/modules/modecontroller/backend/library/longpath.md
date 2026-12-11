@@ -10,8 +10,8 @@ description:
   en: >
       Windows long-path (>260) support: prefixes paths with \\?\ and predicts before extraction which entries would overflow MAX_PATH.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.013Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.355Z"
 fingerprint: 6ecd295ad45e7685ca99bee2d71999809c548fbaceb0f7d096aa79e44c307dbf
 source:
   - path: "endfieldmodcontroller/longpath.py"

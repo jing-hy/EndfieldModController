@@ -11,8 +11,8 @@ description:
   en: >
       How many bytes per read (this is the pause latency), the stall window, thread count, speed math, and discarding unflushed bytes before a retry.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.001Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.341Z"
 fingerprint: b51aea915e4ab9fa8afba73e86cbceb1a3b0a24dc80def4802ce22c418753f56
 source:
   - path: "endfieldmodcontroller/net/pacing.py"

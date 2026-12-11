@@ -1,0 +1,29 @@
+---
+uid: 60b90ab1
+id: modecontroller.backend.overlay.interface.win32
+parent: modecontroller.backend.overlay.interface
+tags: [overlay, win32]
+name: {zh: "Win32 句柄与签名", en: "Win32 Handles & Signatures"}
+description:
+  zh: >
+      user32 / gdi32 的函数签名与句柄只建一次、全模块复用；集中声明本域用到的常量与结构体。
+      
+  en: >
+      user32 / gdi32 的函数签名与句柄只建一次、全模块复用；集中声明本域用到的常量与结构体。
+      
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.371Z"
+fingerprint: a6e7bca393d5c623ca17073d72196462f55de992606d60b7edadc10cef990ce8
+source:
+  - path: "endfieldmodcontroller/overlay/win32.py"
+apis:
+  - protocol: rpc
+    path: "overlay.win32.user32"
+    description:
+      zh: >
+          user32 函数表（一次建好）
+          
+      en: >
+          user32 function table, built once
+          
+---

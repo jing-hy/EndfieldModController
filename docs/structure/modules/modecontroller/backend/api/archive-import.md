@@ -11,8 +11,8 @@ description:
   en: >
       Getting a dropped archive into the library: chunked receive for big files (so WebView2 does not choke on a huge base64 payload), one-shot receive for small ones, extract, adopt and identify, then report which character it landed on and whether the user must confirm.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.977Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.314Z"
 fingerprint: 404e59cc66bdabaf0528d58056c5b49296d863f1fbc4cab328f39e723f084936
 source:
   - path: "endfieldmodcontroller/api/mixins/archive_import.py"
@@ -66,6 +66,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.activation.manual-import
-    label: {zh: "收编进库", en: "Adopts into library"}
+    to: modecontroller.backend.activation.usecases.manual
+    label: {zh: "调用", en: "Calls"}
 ---

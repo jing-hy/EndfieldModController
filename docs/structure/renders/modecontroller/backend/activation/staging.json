@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.activation.staging",
+  "updated_at": "2026-12-11T18:07:56.702Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "三个原语各一件事：文件（复制/删除/指纹）、ini（文本编辑与热键落盘）、探针（确认 ini 真被加载）。",
+    "en": "Three primitives, one job each: files (copy/remove/fingerprint), ini (text edits and hotkey writes) and probe (proof the ini was really loaded)."
+  },
+  "order": [
+    "modecontroller.backend.activation.staging.files",
+    "modecontroller.backend.activation.staging.ini",
+    "modecontroller.backend.activation.staging.probe"
+  ]
+}

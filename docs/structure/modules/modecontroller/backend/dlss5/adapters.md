@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding for the seven ports: one line per method, no decisions, via module attributes so interface-layer patches keep working.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.998Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.336Z"
 fingerprint: 54f8ef788cac6c7094dd7f183d3e990114e6a9de8c8a046355cfe64da9879162
 source:
   - path: "endfieldmodcontroller/adapters/dlss5_ports.py"

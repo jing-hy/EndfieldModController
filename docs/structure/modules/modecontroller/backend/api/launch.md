@@ -11,8 +11,8 @@ description:
   en: >
       The whole path that brings the game up: staging, pre-launch preview, and the entry points for the official UI / migoto loader / game itself, plus forced shutdown and running-state probes. A real launch records a monotonic timestamp (api._launch_intent_at) so the overlay gate can tell whether this game run was started by us.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.978Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.316Z"
 fingerprint: 2dc49af622e10ea2d27927f98e917f1e7ff7e73909c3cdc89a956b826afa56f1
 source:
   - path: "endfieldmodcontroller/api/mixins/launch.py"
@@ -81,9 +81,6 @@ deps:
     to: modecontroller.backend.launch.sequence
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.activation.plan-deps
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
     to: modecontroller.backend.launch.dlss5-targets
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
@@ -96,6 +93,9 @@ deps:
     to: modecontroller.backend.game.jiggle-efmi
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.activation.stage
-    label: {zh: "调用其函数", en: "Calls its functions"}
+    to: modecontroller.backend.activation.facade
+    label: {zh: "调用", en: "Calls"}
+  - kind: call
+    to: modecontroller.backend.activation.usecases.dependency
+    label: {zh: "调用", en: "Calls"}
 ---

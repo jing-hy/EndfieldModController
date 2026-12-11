@@ -11,8 +11,8 @@ description:
   en: >
       Thinly forwards every port method to the interface layer (requests, cache IO, images, aliases, background threads) with no decisions; patch points therefore stay in the interface layer.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.034Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.385Z"
 fingerprint: 8208ae4557f38ed32b84742ca38b72a47694d0c0fe22e585b9bac5679830de6f
 source:
   - path: "endfieldmodcontroller/adapters/store_ports.py"

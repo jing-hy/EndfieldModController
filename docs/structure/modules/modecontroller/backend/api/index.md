@@ -11,8 +11,8 @@ description:
   en: >
       The only door the UI has into the backend: one class carrying dozens of js_api methods — mod-library read/import, dependency manifest and install progress, one-click launch and preview, settings and theme, self-check and repair, crash/diagnostic bundles, announcements and alerts. Construction must stay fast; heavy work goes to background threads with progress polling.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.978Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.315Z"
 fingerprint: e94f2930017fb9db079217e52bdaae6510f94d6cde1a3981e626d8deac416771
 source:
   - path: "endfieldmodcontroller/api/__init__.py"
@@ -62,7 +62,7 @@ deps:
     to: modecontroller.backend.upkeep.antivirus
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.game-original
+    to: modecontroller.backend.baseline.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.store.facade
@@ -149,7 +149,7 @@ deps:
     to: modecontroller.backend.game.file-locks
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.shell.overlay-host
+    to: modecontroller.backend.overlay.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.library.archive-check
@@ -198,9 +198,6 @@ deps:
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.upkeep.component-updates
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.activation.stage
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.github
@@ -256,4 +253,7 @@ deps:
   - kind: call
     to: modecontroller.backend.api.ui-automation
     label: {zh: "组合此 mixin", en: "composes this mixin"}
+  - kind: call
+    to: modecontroller.backend.activation.facade
+    label: {zh: "调用", en: "Calls"}
 ---

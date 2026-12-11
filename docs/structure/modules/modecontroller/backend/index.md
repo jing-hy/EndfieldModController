@@ -11,9 +11,9 @@ description:
   en: >
       The endfieldmodcontroller/ package: all business logic — config and paths, mod-library scanning, activation staging, one-click launch and injection maintenance, startup self-check, component download, game-dir cleaning, ReShade/Poser/jiggle integration, crash watch and diagnostics, self-update and announcements. The UI reaches it only through pywebview js_api.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.008Z"
-fingerprint: 9bde802d24fafb0e14ad58da5ad8a35fb5d5bc717d0d403b6f9641fe254aa9cb
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.350Z"
+fingerprint: 0f50261033b1b59a182c274a9ea4155fd68aeb323b306ce023d06e011758cbaa
 source:
   - path: "endfieldmodcontroller/__init__.py"
     line: 1

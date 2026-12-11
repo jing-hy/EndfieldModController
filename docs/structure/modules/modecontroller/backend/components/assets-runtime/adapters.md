@@ -11,8 +11,8 @@ description:
   en: >
       Thinly forwards every port declared by the use cases to the interface layer with no judgement; build_ports() lives here, and the single in-process serial lock is created exactly once here (recreating it would let two startup paths expand the same asset concurrently).
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.983Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.321Z"
 fingerprint: 53182eaf70782fb1d07dcb82888074c1acd8390ef28078f3300c99b0da062bf1
 source:
   - path: "endfieldmodcontroller/adapters/assets_ports.py"

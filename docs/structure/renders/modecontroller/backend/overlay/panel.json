@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.overlay.panel",
+  "updated_at": "2026-12-11T18:06:10.500Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "从端口往下：清单 → 视图 → 档位状态 → 切档写入；节流与重载是两条旁路；api 是最外那层 js_api 实现，把上面几块串起来。点一次按钮就是这条链走一遍。",
+    "en": "Top-down from the ports: manifest, views, option state, advance; throttling and reload are two side paths; api is the outermost js_api implementation that ties them together. One tap walks this chain once."
+  },
+  "order": [
+    "modecontroller.backend.overlay.panel.ports",
+    "modecontroller.backend.overlay.panel.views",
+    "modecontroller.backend.overlay.panel.state",
+    "modecontroller.backend.overlay.panel.apply",
+    "modecontroller.backend.overlay.panel.throttle",
+    "modecontroller.backend.overlay.panel.reload",
+    "modecontroller.backend.overlay.panel.api"
+  ]
+}

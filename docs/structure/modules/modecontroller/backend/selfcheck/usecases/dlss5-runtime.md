@@ -11,8 +11,8 @@ description:
   en: >
       显卡支持、NR 架构、NGX 消费者、NR 绑定。
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.031Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.381Z"
 fingerprint: a2754b2ace5df48082b4dcd6112cf1d7dfaaf8866f63687a00ecf49c57f1a062
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_runtime.py"

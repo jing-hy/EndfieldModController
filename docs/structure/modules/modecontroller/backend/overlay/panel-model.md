@@ -1,7 +1,7 @@
 ---
 uid: 7c41e0a2
-id: modecontroller.backend.library.panel-model
-parent: modecontroller.backend.library
+id: modecontroller.backend.overlay.panel-model
+parent: modecontroller.backend.overlay
 tags: [panel, overlay, actions]
 name: {zh: "面板动作模型", en: "Panel Action Model"}
 description:
@@ -11,19 +11,13 @@ description:
   en: >
       Turns each actions.json entry into one clickable item and computes its next option: cycle advances to the next candidate value, toggle flips it, writing into d3dx_user.ini while the caller triggers an F10 reload. This is the whole basis for an external panel being able to change options — synthetic input is swallowed in Endfield (see addon.vkey-inject), so persisted variables plus reload are the only official path.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.015Z"
-fingerprint: a4d0fd8b6aa9966e6e1ea8255b7f544bd0cab6eeab79d71705448e676dd14c6f
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.371Z"
+fingerprint: c1b49d12ddf45547a21a748e7a78ec6dfaba84f0c8b913faa942fc1ee0080cf6
 source:
   - path: "endfieldmodcontroller/panel_model.py"
-    line: 152
-    end_line: 165
-  - path: "endfieldmodcontroller/panel_model.py"
-    line: 211
-    end_line: 259
-  - path: "endfieldmodcontroller/panel_model.py"
-    line: 287
-    end_line: 314
+    line: 1
+    end_line: 77
 apis:
   - protocol: rpc
     path: "load_views"
@@ -54,6 +48,12 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.library.usecases.uservars
-    label: {zh: "写 d3dx_user.ini 的持久变量", en: "Writes d3dx_user.ini values"}
+    to: modecontroller.backend.overlay.panel.views
+    label: {zh: "动作视图", en: "Action views"}
+  - kind: call
+    to: modecontroller.backend.overlay.panel.throttle
+    label: {zh: "点击节流", en: "Tap throttle"}
+  - kind: call
+    to: modecontroller.backend.overlay.adapters
+    label: {zh: "取端口", en: "Gets ports"}
 ---

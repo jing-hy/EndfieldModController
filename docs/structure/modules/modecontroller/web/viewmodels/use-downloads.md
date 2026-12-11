@@ -11,8 +11,8 @@ description:
   en: >
       Snapshot polling, serialised controls.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.105Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.479Z"
 fingerprint: a772b4eaef3fc130909d6e0c394412d92f70542ba7941ac7989318e8bfd0cde1
 source:
   - path: "frontend/src/viewmodels/useDownloads.ts"

@@ -11,8 +11,8 @@ description:
   en: >
       VC++ 只报不改、游戏目录 DLSS 运行库。
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.032Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.383Z"
 fingerprint: eb07ae0b36877b4f7d37e1c0ac21648258f6c98140eb96e5cdec31b001e19ec7
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/runtime_libs.py"

@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.overlay",
+  "updated_at": "2026-12-11T18:06:09.736Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "从上往下读：左边是入口与注入（门面拿服务、适配器把端口接上、js_api 与动作模型两个兼容面），中间是窗口宿主（该不该显示、贴哪、怎么显隐），右边是面板动作（点了之后写什么、怎么重载）。想知道“面板为什么没出来”，先看窗口宿主的门禁，再看接口层怎么问系统。",
+    "en": "Read left to right: entry and injection (the facade builds the service, adapters wire the ports, plus the js_api and action-model compatibility faces), then the window host (whether to appear, where to dock, how to show), then the panel actions (what a tap writes and how a reload is queued). To debug 'the panel never appeared', read the host gate first, then how the interface layer asks the OS."
+  },
+  "order": [
+    "modecontroller.backend.overlay.facade",
+    "modecontroller.backend.overlay.adapters",
+    "modecontroller.backend.overlay.overlay-api",
+    "modecontroller.backend.overlay.panel-model",
+    "modecontroller.backend.overlay.interface",
+    "modecontroller.backend.overlay.usecases",
+    "modecontroller.backend.overlay.panel"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与注入",
+        "en": "Entry and injection"
+      },
+      "children": [
+        "modecontroller.backend.overlay.facade",
+        "modecontroller.backend.overlay.adapters",
+        "modecontroller.backend.overlay.overlay-api",
+        "modecontroller.backend.overlay.panel-model"
+      ]
+    },
+    {
+      "id": "host",
+      "title": {
+        "zh": "窗口宿主",
+        "en": "Window host"
+      },
+      "children": [
+        "modecontroller.backend.overlay.interface",
+        "modecontroller.backend.overlay.usecases"
+      ]
+    },
+    {
+      "id": "actions",
+      "title": {
+        "zh": "面板动作",
+        "en": "Panel actions"
+      },
+      "children": [
+        "modecontroller.backend.overlay.panel"
+      ]
+    }
+  ]
+}

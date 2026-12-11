@@ -1,41 +1,23 @@
 ---
 uid: b1d1000d
-id: modecontroller.backend.game.game-original
-parent: modecontroller.backend.game
+id: modecontroller.backend.baseline.facade
+parent: modecontroller.backend.baseline
 tags: [baseline, integrity]
 name: {zh: "游戏原版基线", en: "Game Original Baseline"}
 description:
   zh: >
-      以官方接口为唯一真源的游戏文件完整性模块：GET /api/game/get_latest 拉官方基线（版本 + game_files_md5 + 单文件下载基址），对候选文件发 HEAD 比大小生成修复计划（官方有则下载补回、官方无则移走），启动前只做离线的锚点比对。本地备份副本（files/ + manifest.json）已废弃。
+      对外唯一面：把采集/刷新、状态与只读核对、官方清单导入与比对、修复计划与还原、候选与快照原样 re-export，并注入端口。调用方（接口层、启动、自检、游戏目录审计）从这里取。
       
   en: >
-      Game-file integrity with the official API as the single source of truth: pull the official baseline (version, game_files_md5, per-file download base) from GET /api/game/get_latest, HEAD each candidate to plan repairs (download when official has it, remove when it does not), and do an offline anchor check before launch. Local backup copies are deprecated.
+      The single public face: re-exports capture/refresh, status and the read-only preflight, official manifest import and comparison, repair plan and restore, candidates and snapshot, and injects the ports. Callers (API layer, launch, self-check, game-clean audit) come here.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.007Z"
-fingerprint: 3ec70d0d0c809fa8dea8cc235b2b84dfa0b76d66d98eab9636b8d9ec211d302f
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.319Z"
+fingerprint: 676d811ddc70bfec873fbc9796294f60cc4e705b213dd5325902b3b3b2dfedae
 source:
   - path: "endfieldmodcontroller/game_original.py"
-    line: 417
-    end_line: 473
-  - path: "endfieldmodcontroller/game_original.py"
-    line: 514
-    end_line: 557
-  - path: "endfieldmodcontroller/game_original.py"
-    line: 560
-    end_line: 603
-  - path: "endfieldmodcontroller/game_original.py"
-    line: 735
-    end_line: 800
-  - path: "endfieldmodcontroller/game_original.py"
-    line: 876
-    end_line: 1032
-  - path: "endfieldmodcontroller/game_original.py"
-    line: 1035
-    end_line: 1071
-  - path: "endfieldmodcontroller/game_original.py"
-    line: 1074
-    end_line: 1097
+    line: 1
+    end_line: 234
 apis:
   - protocol: rpc
     path: "game_original.fetch_official"

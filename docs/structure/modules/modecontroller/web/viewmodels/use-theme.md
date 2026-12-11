@@ -11,8 +11,8 @@ description:
   en: >
       Reads stored theme and applies it to the document.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.106Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.481Z"
 fingerprint: 7eb16a9c650a2f0192241029ec437d3416b72282d2f4b040ab68e9e6f4821f6b
 source:
   - path: "frontend/src/viewmodels/useTheme.ts"

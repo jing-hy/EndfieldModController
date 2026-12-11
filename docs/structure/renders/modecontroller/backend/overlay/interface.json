@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.overlay.interface",
+  "updated_at": "2026-12-11T18:06:09.986Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "六个模块各管一类系统调用：句柄与签名是共同底座，屏幕、窗口、热键都建在它上面；页面定位与进程采样彼此独立。这里不判断该不该显示。",
+    "en": "Six modules, one class of system call each: handles and signatures are the shared base under screen, window and hotkey; page location and process sampling stand alone. Nothing here decides whether the panel should appear."
+  },
+  "order": [
+    "modecontroller.backend.overlay.interface.win32",
+    "modecontroller.backend.overlay.interface.screen",
+    "modecontroller.backend.overlay.interface.window",
+    "modecontroller.backend.overlay.interface.hotkey",
+    "modecontroller.backend.overlay.interface.html",
+    "modecontroller.backend.overlay.interface.process"
+  ]
+}

@@ -11,8 +11,8 @@ description:
   en: >
       读文本、哈希、安全文件名、TSV 单元格、稳定 id、变量名归一。
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.015Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.357Z"
 fingerprint: 2b0e3cadcc3fb5bc169485bc47529317e6faf09cee144c78d075a17b9ff0035d
 source:
   - path: "endfieldmodcontroller/mods/text.py"

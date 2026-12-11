@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.overlay.usecases",
+  "updated_at": "2026-12-11T18:06:10.232Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "先读端口（这里声明需要哪些能力），再看四个纯判断：外观档位、贴边几何、热键文本、显隐门禁；最后是宿主状态机与用它们的服务编排。顺序只写在 service 一处。",
+    "en": "Start with the ports (what capabilities are needed), then the pure decisions: appearance, geometry, hotkey text, and the show gate; last come the host state machine and the service that sequences it. The order is written in exactly one place: service."
+  },
+  "order": [
+    "modecontroller.backend.overlay.usecases.ports",
+    "modecontroller.backend.overlay.usecases.style",
+    "modecontroller.backend.overlay.usecases.geometry",
+    "modecontroller.backend.overlay.usecases.hotkey",
+    "modecontroller.backend.overlay.usecases.gate",
+    "modecontroller.backend.overlay.usecases.host",
+    "modecontroller.backend.overlay.usecases.service"
+  ]
+}

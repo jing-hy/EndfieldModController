@@ -11,8 +11,8 @@ description:
   en: >
       XXMI configuration reads and writes.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.012Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.354Z"
 fingerprint: efc0bd7a250ec26047e603e298f1a50bf45964981d46bad67bf8a83e0dec28ed
 source:
   - path: "endfieldmodcontroller/launch/xxmi_config.py"

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.game",
-  "updated_at": "2026-12-08T16:39:42.859Z",
+  "updated_at": "2026-12-11T18:17:41.003Z",
   "mode": "groups",
   "max_columns": 3,
   "reading": {
@@ -10,7 +10,6 @@
   },
   "order": [
     "modecontroller.backend.game.clean",
-    "modecontroller.backend.game.game-original",
     "modecontroller.backend.game.pso-cache",
     "modecontroller.backend.game.file-locks",
     "modecontroller.backend.game.poser",
@@ -36,7 +35,6 @@
         "en": "Baseline & Safe Ops"
       },
       "children": [
-        "modecontroller.backend.game.game-original",
         "modecontroller.backend.game.pso-cache",
         "modecontroller.backend.game.file-locks"
       ]
@@ -54,5 +52,6 @@
         "modecontroller.backend.game.dll-injector"
       ]
     }
-  ]
+  ],
+  "edge_hints": []
 }

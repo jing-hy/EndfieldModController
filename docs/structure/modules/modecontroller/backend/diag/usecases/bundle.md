@@ -11,8 +11,8 @@ description:
   en: >
       唯一编排：采集清单 → 各段摘要 → 打包 zip。
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.995Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.333Z"
 fingerprint: e44ad4e377de384bbbf8133ec5080259d6d35a138a972bb60266cbc0b86f90b0
 source:
   - path: "endfieldmodcontroller/usecases/diag/bundle.py"

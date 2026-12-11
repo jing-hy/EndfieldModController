@@ -11,8 +11,8 @@ description:
   en: >
       扫描→打补丁→生成→体检的一步到底顺序。
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.016Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.360Z"
 fingerprint: 9261dd67d57248a0eeff372a607f2e1f13f2e03107271dbaa016c248639fb81b
 source:
   - path: "endfieldmodcontroller/usecases/library/prepare.py"

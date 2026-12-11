@@ -11,8 +11,8 @@ description:
   en: >
       The two public errors: unreachable (tell the user to check the VPN) and bad request (never retry). Raised by the interface layer, imported as pure data by the use cases.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.034Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.386Z"
 fingerprint: 54e8eb90550176ab80b362d5f8e63595694261ff23ebd2196b66fd6d107cdd27
 source:
   - path: "endfieldmodcontroller/store/errors.py"

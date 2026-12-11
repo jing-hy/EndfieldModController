@@ -11,8 +11,8 @@ description:
   en: >
       Assembles the panel from ten components only.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:09:09.343Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.467Z"
 fingerprint: bfe34f6e430d9e4a2a679af8eddc202088e6fce901b9c72f7f061ea8b0ecfdce
 source:
   - path: "frontend/src/overlay/OverlayApp.vue"

@@ -11,8 +11,8 @@ description:
   en: >
       Panel body: loads `actions.tsv`, groups by character then mod, draws every entry as a button (one click = press that mod own key), sent through in-process key injection; shows the injection / hits / sent line. Keeps the F13..F24 sequencer but no longer calls it. NOTE 2026-11-29: the unified panel now defaults to an external overlay (`backend.shell.overlay-host`); this add-on is only deployed with `panel_backend="reshade"`.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:03.975Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.311Z"
 fingerprint: 7e4bf6c06c90452fe5ed8659515576ff632a5e9b16c977dad375db10648d06ec
 source:
   - path: "reshade_addon/src/endfieldmodcontroller_addon.cpp"

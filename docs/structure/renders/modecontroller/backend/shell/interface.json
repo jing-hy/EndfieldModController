@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.shell.interface",
+  "updated_at": "2026-12-11T18:20:37.091Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "六个文件各碰一类系统调用：路径、单实例原语、临时目录、窗口、桌面搬迁、进程运行时。它们之间没有调用关系。",
+    "en": "Six files each touch one class of system call: paths, single-instance primitives, temp dirs, windows, desktop relocation and process runtime. None calls another."
+  },
+  "order": [
+    "modecontroller.backend.shell.interface.paths",
+    "modecontroller.backend.shell.interface.single-instance",
+    "modecontroller.backend.shell.interface.temp",
+    "modecontroller.backend.shell.interface.webview",
+    "modecontroller.backend.shell.interface.desktop",
+    "modecontroller.backend.shell.interface.runtime"
+  ]
+}

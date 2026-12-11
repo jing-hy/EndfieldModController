@@ -1,17 +1,50 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.activation",
-  "updated_at": "2026-10-02T07:47:46.942Z",
-  "mode": "layers",
+  "updated_at": "2026-12-11T18:07:56.442Z",
+  "mode": "groups",
+  "max_columns": 3,
   "reading": {
-    "zh": "严格按顺序的五步：先由护栏拒绍不安全的目录布局，再规划依赖（每个只要一份），然后解出最终激活集（同角色互斥），顺带收编手动放的 Mod，**最后**才写中转树。",
-    "en": "Five steps in strict order: the guard refuses unsafe layouts first, then dependencies are planned (one copy each), then the active set is resolved (same-character exclusivity), hand-placed mods are adopted, and only then is the staging tree written."
+    "zh": "从上往下读：门面与适配器是入口（谁在调、端口从哪来）；用例层回答“哪些 Mod 会生效、清谁不清谁、这次要不要重拷”；接口层只负责真的去复制、写 ini、落指纹。想知道某个 Mod 为什么没生效，先看激活集解析，再看 stage 的跳过判据。",
+    "en": "Read top-down: the facade and adapters are the entry (who calls, where ports come from); the use cases answer which mods will be active, what may be cleaned and whether copying can be skipped; the interface layer only does the copying, ini writing and fingerprint bookkeeping. To debug a mod that did not take effect, start with active-set resolution, then the skip rules in stage."
   },
   "order": [
-    "modecontroller.backend.activation.guard",
-    "modecontroller.backend.activation.plan-deps",
-    "modecontroller.backend.activation.resolve",
-    "modecontroller.backend.activation.manual-import",
-    "modecontroller.backend.activation.stage"
+    "modecontroller.backend.activation.facade",
+    "modecontroller.backend.activation.adapters",
+    "modecontroller.backend.activation.usecases",
+    "modecontroller.backend.activation.staging"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与注入",
+        "en": "Entry and injection"
+      },
+      "children": [
+        "modecontroller.backend.activation.facade",
+        "modecontroller.backend.activation.adapters"
+      ]
+    },
+    {
+      "id": "decide",
+      "title": {
+        "zh": "判断与顺序",
+        "en": "Decisions and sequencing"
+      },
+      "children": [
+        "modecontroller.backend.activation.usecases"
+      ]
+    },
+    {
+      "id": "act",
+      "title": {
+        "zh": "动手",
+        "en": "Mechanics"
+      },
+      "children": [
+        "modecontroller.backend.activation.staging"
+      ]
+    }
   ]
 }

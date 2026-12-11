@@ -1,32 +1,23 @@
 ---
 uid: b1d12009
-id: modecontroller.backend.shell.main
+id: modecontroller.backend.shell.facade
 parent: modecontroller.backend.shell
 tags: [entry]
 name: {zh: "主入口", en: "Main Entry"}
 description:
   zh: >
-      把程序拉起来：拒绝第二个实例、清掉会堆在 temp 里的 _MEI 解压残留，后端就绪前先用一张静态加载页把窗口显示出来，再把控制权交给 pywebview。 ⚠️ 单实例判据 2026-10-03 升级：锁里的 PID 活着 **且**（进程指纹（exe 路径 + 创建时间）对得上 **或** 屏幕上真有我们的窗口）才算“已有实例”，否则视为陈旧锁 / PID 被复用并**直接接管** —— 旧判据只看 PID 存活，PID 被 Windows 复用后会永久误判成“已在运行”并静默退出（反馈者原话「关掉管理器，显示要管理员权限，然后就没反应了」）。真的还有一个实例时，会把那个窗口拉到最前面；退出时把锁还回去。
+      对外唯一面：只做组合根（注入 14 组端口）与旧名兼容（测试与脚本按 app.xxx 打桩/取用的那些原名，逐一转发到接口层同一对象）。启动、退出、锁的真实顺序都在用例层。
       
   en: >
-      Start the program: refuse a second instance, clean stale _MEI folders in temp, show a static splash before the backend is ready, hand control to pywebview. The single-instance test needs the PID alive AND (process fingerprint matched OR one of our windows on screen); otherwise the lock is stale and is taken over. A real running instance gets its window brought to the front; the lock is released on exit.
+      The only public face: composition root (injects the 14 port groups) plus compatibility aliases for the old names tests and scripts patch or read as app.xxx, each forwarding to the same interface-layer object. The real startup, shutdown and lock ordering lives in the use cases.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:07:04.033Z"
-fingerprint: 3596d27e90e55cb46a2d591e120016132004dce1d3f761d4fac01cb58cd0d1e6
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:20:31.535Z"
+fingerprint: ddf76610029118229f9a2e6dcff22783f5f9a0374135b07dcb3a49105f6d3253
 source:
   - path: "endfieldmodcontroller/app.py"
-    line: 246
-    end_line: 261
-  - path: "endfieldmodcontroller/app.py"
-    line: 294
-    end_line: 349
-  - path: "endfieldmodcontroller/app.py"
-    line: 383
-    end_line: 429
-  - path: "endfieldmodcontroller/app.py"
-    line: 432
-    end_line: 926
+    line: 1
+    end_line: 128
 apis:
   - protocol: rpc
     path: "app.main"
@@ -72,7 +63,7 @@ deps:
     to: modecontroller.backend.config.model
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.shell.overlay-host
+    to: modecontroller.backend.overlay.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.shell.ui-automation

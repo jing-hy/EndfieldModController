@@ -11,8 +11,8 @@ description:
   en: >
       Independent entry: mount and pre-apply theme from localStorage.
       
-revision: a5f2d0586bacc080ee0a94133671c18e38eb57c1
-updated_at: "2026-12-11T17:09:08.479Z"
+revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
+updated_at: "2026-12-11T18:17:41.466Z"
 fingerprint: 125c6f49e1cde3900f4ac06ff1e33f876b0dcb7458ff08a559f6f7847ec479d8
 source:
   - path: "frontend/src/overlay/main.js"

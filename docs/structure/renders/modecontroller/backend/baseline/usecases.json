@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.baseline.usecases",
+  "updated_at": "2026-12-11T18:17:36.048Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "先端口与路径口径，再锚点；然后官方比对与采集；status 是只读核对，repair 才动手；候选清单是最外层查询。",
+    "en": "Ports and path conventions first, then anchors; next the official comparison and capture; status is the read-only check and repair is the one that acts; candidates is the outermost query."
+  },
+  "order": [
+    "modecontroller.backend.baseline.usecases.ports",
+    "modecontroller.backend.baseline.usecases.paths",
+    "modecontroller.backend.baseline.usecases.anchors",
+    "modecontroller.backend.baseline.usecases.candidates",
+    "modecontroller.backend.baseline.usecases.official",
+    "modecontroller.backend.baseline.usecases.capture",
+    "modecontroller.backend.baseline.usecases.status",
+    "modecontroller.backend.baseline.usecases.repair"
+  ]
+}
