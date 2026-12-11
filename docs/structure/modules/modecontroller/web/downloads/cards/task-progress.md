@@ -11,8 +11,8 @@ description:
   en: >
       Shared progress block.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:33.524Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.775Z"
 fingerprint: 667f8112ecece871da4a316dadceb8b149f3b98a9dd9fe972836241b4831bfb4
 source:
   - path: "frontend/src/components/downloads/TaskProgressCard.vue"

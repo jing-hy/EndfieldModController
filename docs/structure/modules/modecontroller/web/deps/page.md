@@ -11,8 +11,8 @@ description:
   en: >
       Assembles toolbar, tiles, card.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:26.120Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.772Z"
 fingerprint: 568787cdd298522f5d3343bd69ae461c2ec1945692d667ca50350c44cee4bd28
 source:
   - path: "frontend/src/pages/DepsPage.vue"

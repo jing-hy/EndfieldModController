@@ -11,8 +11,8 @@ description:
   en: >
       addon 日志名、退出码常量、游戏原版参考大小。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.487Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.701Z"
 fingerprint: 108c8dde377a279c8779348bc23056e6185ff82e3d479af11757751771b00e2e
 source:
   - path: "endfieldmodcontroller/diag/constants.py"

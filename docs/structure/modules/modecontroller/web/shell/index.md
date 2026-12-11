@@ -11,8 +11,8 @@ description:
   en: >
       Shell layout components; props in, events out.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.574Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.780Z"
 fingerprint: 18fa4b0b788bbf4513144dae2165403e8cb20adc5ad08c0b07fff2719dbcf9d5
 source:
   - path: "frontend/src/components/shell/SideBar.vue"

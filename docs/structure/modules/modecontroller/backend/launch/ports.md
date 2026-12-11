@@ -11,8 +11,8 @@ description:
   en: >
       Protocols declared by the use case: processes, environment, files, third-party components and observation.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.503Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.715Z"
 fingerprint: bacc50d2901b9c255c6e10a8aca80d2ec9b137509e2235a9d6917e916ffbe183
 source:
   - path: "endfieldmodcontroller/usecases/ports.py"

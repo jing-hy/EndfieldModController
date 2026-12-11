@@ -97,7 +97,7 @@ const {
          内容按"角色墙 / 某个角色的 Mod / 全量列表"三态切换，不再各占一张卡。 -->
     <Card :title="listTitle">
       <template #badge>
-        <span class="text-xs" style="color: var(--text-muted)">{{ listBadge }}</span>
+        <span class="text-xs text-muted">{{ listBadge }}</span>
       </template>
 
       <!-- 工具栏：控制器由启动流程生成（切开关也会自动同步），这里只留「重新扫描」 -->
@@ -114,19 +114,19 @@ const {
 
       <!-- ① 角色墙（角色视图 + 还没点进去） -->
       <div v-if="characterView && !character" class="mt-3">
-        <div v-if="avatarMissing > 0 && gallery.characters.length" class="badge badge-warn" style="margin-bottom: var(--sp-2)">
+        <div v-if="avatarMissing > 0 && gallery.characters.length" class="badge badge-warn mb-2">
           {{ t("角色立绘还没下载") }}（{{ avatarMissing }} {{ t("张") }}）
           <Btn size="sm" @click="downloadAvatars">{{ t("去下载") }}</Btn>
         </div>
         <div v-if="!gallery.characters.length" class="switch-row-sub">
           {{ t("正在读取角色表…") }}
         </div>
-        <div v-else style="display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: var(--sp-2);">
+        <div v-else class="char-grid">
           <button v-for="c in gallery.characters" :key="c.name" class="char-cell"
                   :title="`${c.name}${c.codename ? ' · ' + c.codename : ''} · ${c.count} ${t('个 Mod')}`"
                   @click="openCharacter(c.name)">
-            <img v-if="avatarSrc(c)" :src="avatarSrc(c)" class="char-avatar" alt="" style="object-fit: cover" />
-            <span v-else class="char-avatar" style="color: var(--accent); font-size: var(--fs-lg)">
+            <img v-if="avatarSrc(c)" :src="avatarSrc(c)" class="char-avatar" alt="" />
+            <span v-else class="char-avatar is-letter">
               {{ (c.name || "?").slice(0, 1) }}
             </span>
             <span class="char-name">{{ t(c.name) }}</span>
@@ -136,7 +136,7 @@ const {
           <button v-if="gallery.other && gallery.other.count" class="char-cell"
                   :title="`${t('没认出角色归属的')} ${gallery.other.count} ${t('个 Mod —— 点进去看')}`"
                   @click="openCharacter(OTHER_NAME)">
-            <span class="char-avatar" style="color: var(--text-muted); font-size: var(--fs-lg)">?</span>
+            <span class="char-avatar is-letter is-muted">?</span>
             <span class="char-name">{{ t("其他") }}</span>
             <span class="char-count">{{ gallery.other.count }} {{ t("个 Mod") }}</span>
           </button>
@@ -172,7 +172,7 @@ const {
           <div>{{ t("如果你已经把 Mod 放进 服装 Mod目录了，点「重新扫描」。") }}</div>
         </template>
       </div>
-      <div v-else class="mt-3" style="display: flex; flex-direction: column; gap: var(--sp-4);">
+      <div v-else class="mt-3 flex flex-col gap-4">
         <div v-for="g in groups" :key="g.name" class="group-box">
           <div class="group-head">
             <span>{{ t(g.name) }}</span>

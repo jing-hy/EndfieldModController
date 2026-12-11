@@ -11,8 +11,8 @@ description:
   en: >
       How a manifest relative path is labelled (sub-directories keep their name), where the backup area lives, where the manifest and files folder are. No IO at all.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.499Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.710Z"
 fingerprint: 49c87ac2dbc6f87e4a0fe6894182a35820ac5630702ee34ec2a6d1ff65f86fe7
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/paths.py"

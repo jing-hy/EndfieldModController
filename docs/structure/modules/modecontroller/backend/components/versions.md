@@ -10,8 +10,8 @@ description:
   en: >
       Reads the bundled version table, compares it with installed components and lists what is out of date; purely local, and an absent table simply yields an empty list.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.483Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.696Z"
 fingerprint: da1347b28d8085cd30b7f5908e5a75560e5beed1c3f40621dfef85b9c80b682d
 source:
   - path: "endfieldmodcontroller/component_versions.py"

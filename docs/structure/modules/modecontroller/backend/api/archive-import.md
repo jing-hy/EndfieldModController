@@ -11,8 +11,8 @@ description:
   en: >
       Getting a dropped archive into the library: chunked receive for big files (so WebView2 does not choke on a huge base64 payload), one-shot receive for small ones, extract, adopt and identify, then report which character it landed on and whether the user must confirm.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.472Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.685Z"
 fingerprint: 404e59cc66bdabaf0528d58056c5b49296d863f1fbc4cab328f39e723f084936
 source:
   - path: "endfieldmodcontroller/api/mixins/archive_import.py"

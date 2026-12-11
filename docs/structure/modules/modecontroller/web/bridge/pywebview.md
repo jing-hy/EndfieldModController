@@ -11,8 +11,8 @@ description:
   en: >
       Real pywebview implementation.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.563Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.770Z"
 fingerprint: e1de751be5350553f0874f50e9319fd60d9b168da558eef7db2f021f684c42f9
 source:
   - path: "frontend/src/lib/bridge/pywebview.ts"

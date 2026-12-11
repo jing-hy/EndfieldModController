@@ -11,8 +11,8 @@ description:
   en: >
       Path rules without IO: resolve relative vs absolute, is-it-inside-the-root, split an old data-root absolute path into (tail, suspected root), and normalise before storing (relative inside the root, untouched outside). One copy of each rule; the path properties delegate here.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.484Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.698Z"
 fingerprint: d30d305855ef269a69c3d3c6728b0b180e4ab563815593cea9004916759a5fa8
 source:
   - path: "endfieldmodcontroller/config_paths.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Toned log lines with follow-the-tail behaviour.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:19.333Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.776Z"
 fingerprint: e1fe7c055727d6a3af0df465bff6112eeb4bbff53b882b4511010d197e7a88b4
 source:
   - path: "frontend/src/components/launch/LaunchLogCard.vue"

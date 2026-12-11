@@ -11,8 +11,8 @@ description:
   en: >
       ReShade homepage version (tolerates 500 and falls back to a built-in baseline), GitHub releases and commits, installed exe version.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.493Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.705Z"
 fingerprint: fbbeb91c26b8450d996685809e1792e194c500e193a3eec9f10e62f51c2a9495
 source:
   - path: "endfieldmodcontroller/dlss5/upstream.py"

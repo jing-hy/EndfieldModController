@@ -11,8 +11,8 @@ description:
   en: >
       technique 与运动矢量来源。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.520Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.730Z"
 fingerprint: e6c2ce3c12812bce0294ba5c5a0af81e2a5bf3bce1bef9532567874c919e4589
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_preset.py"

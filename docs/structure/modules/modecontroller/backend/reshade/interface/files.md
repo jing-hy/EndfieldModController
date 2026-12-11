@@ -11,8 +11,8 @@ description:
   en: >
       Read, write, copy, rename, delete, list, hash, unique backup names, manifest JSON. All four manifests share one semantic.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.516Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.726Z"
 fingerprint: ae4cfb3eec7d0ed3822260e1827b8609bb183bb0946b7aab4c292093484dbc19
 source:
   - path: "endfieldmodcontroller/reshade/files.py"

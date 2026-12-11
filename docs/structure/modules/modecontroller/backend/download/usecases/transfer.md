@@ -11,8 +11,8 @@ description:
   en: >
       Runs one download end to end: serialises the same target file, walks the line order, books failures per kind (cert / rate limit / DNS), and falls back to a single direct connection at the end.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.498Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.709Z"
 fingerprint: c792f7aacd887717c0381a5c73ec333f3d003bf75482649059334d26756da517
 source:
   - path: "endfieldmodcontroller/usecases/net/transfer.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Overlay, columns, footer.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:24.848Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.778Z"
 fingerprint: 4a0c4548998d97057632711c9eedf58dcce4d642152396e6d32b49a32cdc3cc3
 source:
   - path: "frontend/src/components/SettingsDialog.vue"

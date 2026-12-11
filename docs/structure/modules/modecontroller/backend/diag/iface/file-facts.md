@@ -11,8 +11,8 @@ description:
   en: >
       大小/时间/哈希、尾部读、目录清单、ini 段截取。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.487Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.701Z"
 fingerprint: f1f6dd2f3fe210154015b7f1d609ae19e96bd04820cbc15dfc4825f5a7a39d91
 source:
   - path: "endfieldmodcontroller/diag/file_facts.py"

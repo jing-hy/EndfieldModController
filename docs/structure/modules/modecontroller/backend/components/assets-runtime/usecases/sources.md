@@ -11,8 +11,8 @@ description:
   en: >
       The source rules: merge candidate roots entry by entry (higher priority first, first occurrence wins) while each entry keeps its own root; every group must have a source before assets count as complete; retired NR addons are filtered out before expansion. The Lite edition expands nothing.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.481Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.693Z"
 fingerprint: df226e9c3a1a0648a2c9cfb71292ddceb15ab78166c15147e0881034d52d2606
 source:
   - path: "endfieldmodcontroller/usecases/assets/sources.py"

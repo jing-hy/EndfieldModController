@@ -11,8 +11,8 @@ description:
   en: >
       只允许本程序目录与游戏目录、不执行任何文件。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.490Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.704Z"
 fingerprint: 2004acad00ce9747b51138ec46b1b3405b24457a9977314f6fae580b7c172b02
 source:
   - path: "endfieldmodcontroller/usecases/diag/reveal.py"

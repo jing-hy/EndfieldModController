@@ -11,8 +11,8 @@ description:
   en: >
       Per-file repair status.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:33.940Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.775Z"
 fingerprint: 65124635917185a60bbe614b358e0f2a134e3f4664a1b17dbb9344d813d21741
 source:
   - path: "frontend/src/components/downloads/OfficialRepairCard.vue"

@@ -11,8 +11,8 @@ description:
   en: >
       EFMI d3dx.ini global keys and early-include correction.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.502Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.714Z"
 fingerprint: dba550cb3c8a28c5f8be16a8026b260ae36a4c43f34aac108a4470f274d60d95
 source:
   - path: "endfieldmodcontroller/launch/efmi_globals.py"

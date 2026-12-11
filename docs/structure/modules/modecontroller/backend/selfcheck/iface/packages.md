@@ -11,8 +11,8 @@ description:
   en: >
       可下载名与组件键映射。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.518Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.728Z"
 fingerprint: 2a4f97a9d3823398f3fd1d65bc8a64dc62a7b60a8563b5b434a218b26df772a9
 source:
   - path: "endfieldmodcontroller/selfcheck/packages.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Logs and bundles from the UI: read / clear the launch log, read the controller log, export a diagnostic bundle, and the frontend error sink that keeps UI crashes out of the void.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.473Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.686Z"
 fingerprint: 90db0a480a238f649367999fa5a56e6146848de165a4ba8ee614f5a9f26a3bdd
 source:
   - path: "endfieldmodcontroller/api/mixins/logs.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Fills speed and elapsed time into the report and stores it as the last result for the UI speed card. No pass/fail judgement.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.497Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.709Z"
 fingerprint: c99f953ec1fa453d6e27e9cb740722d89a0dc6bd9a7b2f2052393b503ef1fa8f
 source:
   - path: "endfieldmodcontroller/usecases/net/settle.py"

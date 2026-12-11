@@ -11,8 +11,8 @@ description:
   en: >
       The external carrier for the unified panel: a translucent, rounded, top-most window kept out of the taskbar (LWA_ALPHA sets opacity, SetWindowRgn rounds corners; the whole panel drags), a global hotkey, foreground returned after the first show. Creation is gated: only when launched by the manager and EFMI's d3d11.dll is truly injected. Also exposes a minimal js_api (bootstrap / apply_action / reload / status / close) and coalesces F10 reloads.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.522Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.732Z"
 fingerprint: 7c02e8d233c1448e79cf78bd169b91b1bc42d78976c9f5eba0f11190084a7f7a
 source:
   - path: "endfieldmodcontroller/overlay_host.py"

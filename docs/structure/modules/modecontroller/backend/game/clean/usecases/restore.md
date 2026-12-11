@@ -11,8 +11,8 @@ description:
   en: >
       Put the game folder back from a manifest (only clean / libs sources, delete a system module only when its proxy is restorable, targets must stay inside the game folder), plus the backup-only entry used before replacing runtime libraries.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.499Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.711Z"
 fingerprint: 8975ab2b5398861fd81f19fee9e332ba6235dd1812e1554ed1704603cb82144b
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/restore.py"

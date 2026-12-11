@@ -11,8 +11,8 @@ description:
   en: >
       Files / Ini / Characters / Patches / Observe 五组 Protocol。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.508Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.719Z"
 fingerprint: 12c8347dba9e08a150eda561858d9a7af1869ae074c1986c37eec2d976290300
 source:
   - path: "endfieldmodcontroller/usecases/library/ports.py"

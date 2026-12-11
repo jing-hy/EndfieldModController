@@ -780,6 +780,25 @@
  * 角色头像格（角色墙）
  * ══════════════════════════════════════════════════════════════════════════════ */
 
+/* 角色墙网格（自适应最小 110px；末尾「其他」单列） */
+.char-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--sp-2);
+}
+
+/* 首字占位（没有立绘时用角色名第一个字顶上） */
+.char-avatar.is-letter {
+  font-size: var(--fs-lg);
+  color: var(--accent);
+}
+.char-avatar.is-letter.is-muted {
+  color: var(--text-muted);
+}
+img.char-avatar {
+  object-fit: cover;
+}
+
 .char-cell {
   display: flex;
   flex-direction: column;
@@ -1038,20 +1057,24 @@
 
 
 /* ══════════════════════════════════════════════════════════════════════════
- * 兼容旧页面（还没重写的页面仍在用；每重写一页就删掉对应条目）
+ * 正式组件（2026-12-12：所有页面已重写完毕，"兼容旧页面"段已清空）
+ *
+ * 下面这几类是**新页面在用的正式类**，不再是谁的兼容垫片：
+ *   · 日志卡 —— 启动页的运行日志卡
+ *   · 页面骨架 —— 外壳的标题与内容宽度
+ *   · 弹窗正文 —— 确认/输入弹窗里的等宽正文与可点路径
  * ══════════════════════════════════════════════════════════════════════════ */
 
-/* 依赖页 / 商城页的两栏布局 */
-.two-col { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); }
+/* 通用工具：弱化文字（等价 style="color: var(--text-muted)"，别再往模板里写内联色值） */
+.text-muted { color: var(--text-muted); }
 
-/* 旧日志卡（依赖页、下载页、启动页） */
+/* 日志卡（启动页） */
 .log-card { border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
 .log-card-head { min-height: 42px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid var(--border); font-weight: 600; font-size: var(--fs-md); }
 .log-empty { min-height: 96px; display: grid; place-items: center; color: var(--text-muted); font-size: var(--fs-base); padding: 12px; }
 
-/* 页面骨架（各页共用的标题 / 副标题 / 内容宽度） */
+/* 页面骨架（外壳） */
 .page-title { font-size: var(--fs-xl); line-height: 28px; font-weight: 650; letter-spacing: -0.01em; }
-.page-sub { margin-top: 2px; font-size: var(--fs-sm); color: var(--text-muted); }
 .page-inner { width: min(1180px, calc(100% - 48px)); }
 
 /* 旧对话框正文里的等宽字体块与链接 */

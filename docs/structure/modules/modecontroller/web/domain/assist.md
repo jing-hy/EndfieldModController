@@ -11,8 +11,8 @@ description:
   en: >
       Assist filtering and wallpaper exclusion.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:29.325Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.773Z"
 fingerprint: 67f30d343b36e76c3dc8dad25cbe3a5eff45ca44f88b602dcf8f50e2ad3086a6
 source:
   - path: "frontend/src/domain/assist.ts"

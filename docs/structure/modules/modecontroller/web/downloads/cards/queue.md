@@ -11,8 +11,8 @@ description:
   en: >
       Controls plus queue items.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:31.875Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.775Z"
 fingerprint: d74e0d37fbecb7d3350029df15bea8a6c8009a456ea14ade3d607f2df31f219e
 source:
   - path: "frontend/src/components/downloads/QueueCard.vue"

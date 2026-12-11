@@ -11,8 +11,8 @@ description:
   en: >
       把领域声明的 89 个端口方法薄转发到 selfcheck/* 与各域门面，零判断。
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:07:17.517Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.727Z"
 fingerprint: 036eb7cd487001d1b971657c8b86d451bb910ab4a442027f54fde3728345967a
 source:
   - path: "endfieldmodcontroller/adapters/selfcheck_ports.py"

@@ -11,8 +11,8 @@ description:
   en: >
       One queue item.
       
-revision: 1598ae7d0966c726505adaa1068ae2787ba394f6
-updated_at: "2026-12-11T16:09:32.285Z"
+revision: f98f9f0b527bf46e11a3fbf55c975ee608e557e5
+updated_at: "2026-12-11T16:20:35.775Z"
 fingerprint: a495c831b4aa6a478fadf192a06e08532c5f943836dc28d2b77736b2416fb7d0
 source:
   - path: "frontend/src/components/downloads/QueueItem.vue"
