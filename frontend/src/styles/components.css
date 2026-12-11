@@ -1410,16 +1410,9 @@ body::after{
 .group-meta{font-size:var(--fs-xs);color:var(--text-muted);font-weight:400;}
 .group-body{padding:10px 10px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;}
 
-/* 自更新入口的下载细进度条（在侧栏底部那一项下面） */
-.sidebar-update-progress {
-  height: 2px;
-  margin: 0 var(--sp-3);
-  border-radius: 999px;
-  overflow: hidden;
-  background: var(--surface-2);
-}
-.sidebar-update-progress > div {
-  height: 100%;
-  background: var(--accent);
-  transition: width 0.2s ease;
+/* 就地菜单的点击遮罩（点空白处关闭菜单；要压在菜单下面一层） */
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-menu) - 1);
 }

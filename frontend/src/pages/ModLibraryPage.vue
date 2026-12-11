@@ -12,6 +12,8 @@ import { settings, saveSetting } from "../lib/settings.js";
 import { humanSize } from "../lib/util.js";
 import { placeMenu } from "../lib/floatingMenu.js";
 import Card from "../components/ui/Card.vue";
+import ModCard from "../components/modlib/ModCard.vue";
+import ItemMenu from "../components/modlib/ItemMenu.vue";
 // ⚠️ 与 CharacterAssignDialog 同一类漏网：模板 `<template #badge><Badge …>` 用到了它，
 // 但这里从来没 import（依赖页 / 设置页都有）⇒ 「皮肤 Mod 总开关」那个角标一直渲染不出来。
 import Badge from "../components/ui/Badge.vue";
@@ -54,11 +56,7 @@ let timer = null, dlTimer = null;
 // `moddl.gamebanana_category`），写进这个 Mod 自己的 `mod.meta.json`，扫描时带出来。
 // ⚠️ **只认实测到的三个根分类**（终末地全量 695 个 Mod 100% 都带分类，根只有这三个）；
 // 别的分类 id 原样显示 —— 宁可不翻译，也不能猜错。
-const SITE_ROOT_LABELS = { Skins: "皮肤", UI: "UI", "Other/Misc": "其它" };
-function siteRootLabel(root) {
-  const label = SITE_ROOT_LABELS[root];
-  return label ? t(label) : String(root || "");
-}
+// 分类映射与站点标签在领域层（domain/modlib 的 siteRootLabel），这里不再写第二份。
 
 // ⚠️ 选中状态的真源是 **`config.selected_mods`**（后端 `get_state()` 顶层**没有**
 // `selected` 这个键）。这里原来读的是 `store.state.selected` ⇒ 永远是空集合，
@@ -264,7 +262,7 @@ function scheduleApplyToStaging() {
   }, 600);
 }
 
-const menuEl = ref(null);        // 菜单根节点：用来**实测**尺寸（不再靠估计高度）
+const menuCmp = ref(null);       // 菜单组件实例：`menuCmp.value.el` 用来**实测**尺寸
 
 async function openMenu(mod, event) {
   event.stopPropagation();
@@ -279,7 +277,7 @@ async function openMenu(mod, event) {
     id: String(mod.id), name: mod.name, kind: String(mod.kind || ""), x: first.x, y: first.y,
   };
   await nextTick();
-  const el = menuEl.value;
+  const el = menuCmp.value && menuCmp.value.el;
   if (!el || !menu.value || menu.value.id !== String(mod.id)) return;
   const pos = placeMenu(
     box,
@@ -628,57 +626,17 @@ watch(() => store.demoCovers, (val) => {
             <span class="group-meta">{{ g.mods.length }} {{ t("个 Mod") }} · {{ t("已启用") }} {{ g.enabled }}</span>
           </div>
           <div class="group-body">
-            <div v-for="m in g.mods" :key="m.id"
-                 :class="['mod-card', { selected: selected.has(String(m.id)) }]"
-                 :aria-pressed="selected.has(String(m.id)) ? 'true' : 'false'"
-                 @click="toggleMod(m)">
-              <div class="mod-cover">
-                <img v-if="covers[m.id]" :src="covers[m.id]" alt=""
-                     style="width: 100%; height: 100%; object-fit: cover" />
-                <span v-else style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted)">
-                  <ImageOff :size="20" />
-                  <span style="font-size: var(--fs-xs)">{{ t("无封面") }}</span>
-                </span>
-              </div>
-              <div class="mod-info">
-                <div class="mod-name" :title="m.name">{{ m.name }}</div>
-                <div class="mod-status-row">
-                  <span style="font-size: var(--fs-sm)"
-                        :style="{ color: selected.has(String(m.id)) ? 'var(--accent)' : 'var(--text-muted)' }">
-                    {{ selected.has(String(m.id)) ? t("已启用") : t("未启用") }}
-                  </span>
-                  <!-- 香蕉网分类徽章：只有 Skins 用强调色（它才是这页主角），其余中性；无值不占位 -->
-                  <span v-if="m.site_category_root"
-                        :class="['badge', m.site_category_root === 'Skins' ? 'badge-accent' : 'badge-muted']"
-                        :title="`${t('香蕉网分类：')}${m.site_category}`"
-                        style="max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
-                    {{ siteRootLabel(m.site_category_root) }}
-                  </span>
-                </div>
-                <!-- 归属不确定 / 类型待确认：黄标可点（.stop 防触发整卡切换）。
-                     ⚠️ 2026-12-11 校对后端：置信度字段真名是 char_confidence（旧代码读 confidence，判据永不生效）。 -->
-                <span v-if="!m.group || m.char_confidence === 'none' || m.char_confidence === 'low'"
-                      class="badge badge-cond" @click.stop="menuAct('assign', m)"
-                      :title="t('角色归属没认出来 —— 点这里选一个（识别错了会让同角色互斥失效，容易崩）')">
-                  {{ t("未识别 · 点此选角色") }}
-                </span>
-                <span v-else-if="m.kind === 'unknown'" class="badge badge-cond" @click.stop="menuAct('assign', m)"
-                      :title="t('看不出这是哪一类 Mod，点此指定角色归属（或设为未分类）')">
-                  {{ t("类型待确认") }}
-                </span>
-                <span v-if="m.duplicate_of" class="mod-dup"
-                      :title="`${t('与「')}${m.duplicate_of}${t('」内容相同（重复副本），留着会占空间')}`">⚠ {{ t("重复") }}</span>
-                <div class="mod-footer">
-                  <Switch :model-value="selected.has(String(m.id))"
-                          @update:model-value="() => toggleMod(m)" />
-                  <!-- ⋯ 悬停即出（用户 2026-10-03 要求），点击也出（触屏/键盘） -->
-                  <button class="btn btn-ghost btn-mini"
-                          :title="t('更多：更改所属角色 / 重命名 / 换预览图 / 移出库 / 彻底删除')"
-                          @mouseenter="openMenu(m, $event)" @click="openMenu(m, $event)"
-                          @mouseleave="scheduleMenuClose()">⋯</button>
-                </div>
-              </div>
-            </div>
+            <ModCard
+              v-for="m in g.mods"
+              :key="m.id"
+              :mod="m"
+              :cover="covers[m.id] || ''"
+              :selected="selected.has(String(m.id))"
+              @toggle="toggleMod(m)"
+              @menu="openMenu(m, $event)"
+              @menu-away="scheduleMenuClose()"
+              @assign="menuAct('assign', m)"
+            />
           </div>
         </div>
       </div>
@@ -689,32 +647,16 @@ watch(() => store.demoCovers, (val) => {
     <!-- 2026-10-07：「mod 下载」卡片搬到「下载」页了（用户原话：「服装mod、辅助mod下面的
          **mod下载卡片挪到下载页**」）—— 发起下载与看进度现在都在同一页。 -->
 
-    <!-- ⋯ 就地小菜单（浮层，点空白处关闭） -->
-    <div v-if="menu" class="fixed inset-0 z-40" @click="closeMenu" @mouseenter="scheduleMenuClose()"></div>
-    <div v-if="menu" ref="menuEl" class="menu-popup"
-         :style="{ left: menu.x + 'px', top: menu.y + 'px' }" @mouseenter="cancelMenuClose()" @mouseleave="scheduleMenuClose()">
-      <button class="menu-item" @click="menuAct('character')">{{ t("更改所属角色…") }}</button>
-      <!-- ⚠️ **不要再引用 `m`**（2026-10-03 修「点了更多页面就变纯白」）：
-           `m` 只存在于 `menuAct()` 函数体内，**模板作用域里没有它** ——
-           渲染这个浮层时会抛 `ReferenceError`，整页直接白掉。
-           （服装页白、辅助页正常，因为辅助页是我照着新写的那份、没带这个错。）
-           要用就用 `menu` —— 它带着 `id / name / kind`。 -->
-      <button v-if="menu.kind !== 'assist'" class="menu-item"
-              @click="menuAct('toAssist')">{{ t("移到「辅助 Mod」") }}</button>
-      <button v-else class="menu-item"
-              @click="menuAct('toSkin')">{{ t("移到「服装 Mod」") }}</button>
-      <button class="menu-item" @click="menuAct('open')">{{ t("打开所在目录") }}</button>
-      <div class="menu-sep"></div>
-      <button class="menu-item" @click="menuAct('rename')">{{ t("重命名…") }}</button>
-      <button class="menu-item" @click="menuAct('cover')">{{ t("更换预览图…") }}</button>
-      <div class="menu-sep"></div>
-      <button class="menu-item" style="color: var(--danger)"
-              @click="menuAct('delete')">{{ t("移出 服装 Mod") }}</button>
-      <!-- ⚠️ 彻底删除（真删、恢复不了）：红字 + 更重一点的字体，且排在最后一个
-           —— 危险动作不能放在顺手能点到的主位（用户定的 UI 准则）。 -->
-      <button class="menu-item"
-              style="color: var(--danger); font-weight: 600"
-              @click="menuAct('purge')">{{ t("彻底删除…") }}</button>
-    </div>
+    <!-- 就地菜单（浮层，点空白处关闭）：定位在页面算（按钮矩形 + 实测尺寸） -->
+    <div v-if="menu" class="menu-backdrop" @click="closeMenu" @mouseenter="scheduleMenuClose()"></div>
+    <ItemMenu
+      v-if="menu"
+      ref="menuCmp"
+      :menu="menu"
+      @act="(name) => menuAct(name)"
+      @close="closeMenu()"
+      @hover-in="cancelMenuClose()"
+      @hover-out="scheduleMenuClose()"
+    />
   </div>
 </template>

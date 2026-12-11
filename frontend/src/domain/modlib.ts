@@ -127,3 +127,15 @@ export function selectedIds(config: { selected_mods?: unknown } | undefined): Se
   const raw = config && Array.isArray(config.selected_mods) ? config.selected_mods : [];
   return new Set(raw.map(String));
 }
+/** 香蕉网根分类 → 显示名（只认实测到的三个根；别的原样显示，宁可不翻译也不猜错）。 */
+export const SITE_ROOT_LABELS: Readonly<Record<string, string>> = {
+  Skins: "皮肤",
+  UI: "UI",
+  "Other/Misc": "其它",
+};
+
+/** 分类根名转成界面要显示的键（未知分类原样返回）。 */
+export function siteRootLabel(root: unknown): string {
+  const key = String(root || "");
+  return SITE_ROOT_LABELS[key] ?? key;
+}

@@ -13,10 +13,13 @@ import { t } from "./lib/i18n.js";
 import { loadSettings } from "./lib/settings.js";
 import { dragHasFiles, importDroppedFile } from "./lib/importMod.js";
 import { normalizeAnnouncements } from "./lib/announce.js";
-import UpdateBadge from "./components/UpdateBadge.vue";
 import { showModalDialog, showToast } from "./lib/dialog.js";
 import { call } from "./lib/bridge.js";
 import DialogHost from "./components/DialogHost.vue";
+import BootOverlay from "./components/shell/BootOverlay.vue";
+import DropOverlay from "./components/shell/DropOverlay.vue";
+import SideBar from "./components/shell/SideBar.vue";
+import TopBar from "./components/shell/TopBar.vue";
 import OnboardingTour from "./components/OnboardingTour.vue";
 import CharacterPickerDialog from "./components/CharacterPickerDialog.vue";
 import ToastHost from "./components/ToastHost.vue";
@@ -763,50 +766,25 @@ window.addEventListener("pagehide", clearAnnounceTimers);
 <template>
   <div class="app-shell">
     <!-- 首屏加载页：状态没到之前盖住界面（主色跟着主题走，不闪默认色） -->
-    <div v-if="!store.ready" class="boot-overlay">
-      <div class="boot-title">{{ t("终末地 Mod 管理器") }}</div>
-      <div class="boot-sub">{{ bootStuck ? t("读取时间比平时长（可能正在扫描较大的 Mod 库）…") : bootPhase + "…" }}</div>
-      <div class="boot-hint">
-        {{ bootStuck
-          ? t("列表读完会自动出现，也可以先进入界面。")
-          : t("已等待") + " " + bootElapsed.toFixed(1) + " " + t("秒（首次启动会久一点）") }}
-      </div>
-      <button v-if="bootStuck" class="btn btn-primary btn-sm" @click="enterAnyway">{{ t("先进界面") }}</button>
-    </div>
+    <BootOverlay
+      v-if="!store.ready"
+      :stuck="bootStuck"
+      :phase="bootPhase"
+      :elapsed="bootElapsed"
+      @enter="enterAnyway"
+    />
 
-    <!-- 侧栏：data-mc-current-tab 供无障碍/自动化通道回报"现在在哪一页" -->
-    <nav class="sidebar" :data-mc-current-tab="store.tab">
-      <div class="sidebar-title">{{ t("终末地 Mod 管理器") }}</div>
-      <div class="nav-list">
-        <!-- data-mc-id 形如 tab:library：AI 用 GET /state 拿到它就能直接切换页面 -->
-        <!-- ⚠️ v-for 的别名不能叫 t：它会遮蔽 i18n 的 t() 函数（2026-11-28 白屏事故）。 -->
-        <button v-for="tab in tabs" :key="tab.id" @click="goTab(tab.id)"
-          :class="['nav-item', { active: store.tab === tab.id }]"
-          :data-mc-id="'tab:' + tab.id"
-          :aria-current="store.tab === tab.id ? 'page' : undefined">
-          <component :is="tab.icon" :size="16" />
-          <span class="nav-label">{{ t(tab.name) }}</span>
-          <!-- 下载徽标：只在真有活跃下载时出现（2 秒轮询，商城/下载页读同一份数字） -->
-          <span v-if="tab.id === 'downloads' && store.activeDownloads > 0" class="nav-badge">
-            {{ store.activeDownloads }}
-          </span>
-        </button>
-      </div>
-      <div class="sidebar-footer">
-        <!-- 自更新入口（导航下面、设置按钮上面） -->
-        <UpdateBadge />
-        <!-- 设置入口：固定在侧栏最底部，点开应用内浮窗 -->
-        <button id="settings-btn" data-mc-id="settings:open" class="nav-item" @click="openSettings()">
-          <Settings :size="16" />
-          <span class="nav-label">{{ t("设置") }}</span>
-        </button>
-      </div>
-    </nav>
+    <!-- 侧栏：页签 + 下载徽标 + 自更新入口 + 设置入口（data-mc-current-tab 在它根节点上） -->
+    <SideBar
+      :tabs="tabs"
+      :current="store.tab"
+      :active-downloads="store.activeDownloads"
+      @navigate="goTab"
+      @settings="openSettings()"
+    />
 
     <div class="main-area">
-      <div class="topbar">
-        <span class="page-title">{{ t(currentName) }}</span>
-      </div>
+      <TopBar :title="t(currentName)" />
       <div id="main-scroll" class="content-scroll">
         <div class="page-inner stack">
           <!-- ⚠️ 必须 KeepAlive：切到别的标签再回商城，详情页/滚动位置/正在加载的请求都要还在 -->
@@ -822,21 +800,12 @@ window.addEventListener("pagehide", clearAnnounceTimers);
       </div>
     </div>
 
-    <!-- 拖放提示层：松手即消失，职责只是"告诉你松手就能导入" -->
-    <div v-if="dragging" class="drop-overlay">
-      <div class="card" style="padding: var(--sp-4) var(--sp-6); text-align: center;">
-        <div class="switch-row-label">{{ t("松手即可导入 Mod") }}</div>
-        <div class="switch-row-sub" style="margin-top: var(--sp-1)">{{ t("支持 .zip / .7z / .rar（进度显示在顶部提示条）") }}</div>
-      </div>
-    </div>
+    <!-- 拖放提示层：松手即消失 -->
+    <DropOverlay v-if="dragging" />
 
-    <!-- 角色归属待确认：预识别不确定时让用户选（识别错会让同角色互斥失效） -->
+    <!-- 角色归属待确认 / 新手引导 / 设置浮窗 / 对话框 / 提示 -->
     <CharacterPickerDialog ref="pickerRef" />
-
-    <!-- 新手引导：挖孔高亮 + 气泡 -->
     <OnboardingTour v-model="tourVisible" :steps="TOUR_STEPS" @finish="finishTour" />
-
-    <!-- ⚠️ 必须接 open-link：DialogHost 会 emit 它（"点击网址直接打开"这条规矩） -->
     <SettingsDialog />
     <DialogHost @open-link="(url) => openExternal(url)" />
     <ToastHost />
