@@ -98,6 +98,7 @@ def shoot(html: Path, out: Path, states, themes, sizes, tabs=("",)) -> int:
     base_url = "http://127.0.0.1:%d/%s" % (port, html.name)
     out.mkdir(parents=True, exist_ok=True)
     written = 0
+    shot_seq = 0
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         for width, height in sizes:
@@ -107,7 +108,11 @@ def shoot(html: Path, out: Path, states, themes, sizes, tabs=("",)) -> int:
                 for state in states:
                     suffix = STATES[state]
                     for theme, accent in themes:
-                        url = "%s?theme=%s&accent=%s%s%s" % (base_url, theme, accent, suffix, anchor)
+                        # ⚠️ 每张图都要换一个 query 值：只有 hash 不同的 URL 属于**同文档导航**，
+                        #    浏览器不会重新加载 ⇒ 页面停在上一张的 tab 上（踩过：6 张图全是启动页）。
+                        shot_seq += 1
+                        url = "%s?theme=%s&accent=%s&_shot=%d%s%s" % (
+                            base_url, theme, accent, shot_seq, suffix, anchor)
                         page.goto(url, wait_until="load")
                         page.wait_for_selector("[data-mc-current-tab]", timeout=25000)
                         # 搜索框只在 Mod 库页有；跨页批量截图时按页跳过，别让别的页超时
