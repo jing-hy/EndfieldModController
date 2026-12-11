@@ -17,7 +17,10 @@ from pathlib import Path
 import pytest
 
 from endfieldmodcontroller import game_original
+from endfieldmodcontroller.baseline import upstream as iface_upstream
 from endfieldmodcontroller.config import AppConfig
+from endfieldmodcontroller.usecases.baseline import anchors as uc_anchors
+from endfieldmodcontroller.usecases.baseline import paths as uc_paths
 
 
 class _FakeResponse:
@@ -58,14 +61,16 @@ def env(tmp_path, monkeypatch):
     game.mkdir()
     (base / "game_original").mkdir(parents=True)
 
-    monkeypatch.setattr(game_original, "base_dir", lambda config: base)
-    monkeypatch.setattr(game_original, "official_path",
+    # 2026-12-12（卡 #35 拆包）：路径与锚点的判据住进了用例层，**打桩要打在运行时
+    # 真正取用的符号上**（门面只是 re-export 的同一个对象，打在门面上不会生效）。
+    monkeypatch.setattr(uc_paths, "base_dir", lambda config: base)
+    monkeypatch.setattr(uc_paths, "official_path",
                         lambda config: base / "game_original" / "official.json")
-    monkeypatch.setattr(game_original, "files_dir",
+    monkeypatch.setattr(uc_paths, "files_dir",
                         lambda config: base / "game_original" / "files")
-    monkeypatch.setattr(game_original, "game_dir", lambda config: game)
-    monkeypatch.setattr(game_original, "anchors",
-                        lambda g: {"game_files": {"present": True, "md5": "local-md5"}})
+    monkeypatch.setattr(uc_paths, "game_dir", lambda *_a, **_k: game)
+    monkeypatch.setattr(uc_anchors, "anchors",
+                        lambda *_a, **_k: {"game_files": {"present": True, "md5": "local-md5"}})
     # 统一把净化扫描换成空结果：这些用例只测「官方核对」，不测 audit 本身
     monkeypatch.setattr("endfieldmodcontroller.game_clean.audit",
                         lambda config, log=None: {"ok": True, "findings": []})
@@ -84,7 +89,8 @@ def test_fetch_official_writes_record(env, monkeypatch):
         },
     }).encode()
     opener = _FakeOpener(lambda url: (payload, {}))
-    monkeypatch.setattr(game_original, "_official_opener", lambda: opener)
+    # 打桩打在接口层原语上（门面的 _official_opener 只是同一个对象的 re-export）
+    monkeypatch.setattr(iface_upstream, "_official_opener", lambda: opener)
 
     result = game_original.fetch_official(config)
 
@@ -175,7 +181,7 @@ def test_download_official_file_rejects_short_payload(env, monkeypatch):
         def open(self, url, timeout=None):
             return _FakeResponse(b"short")
 
-    monkeypatch.setattr(game_original, "_official_opener", lambda: _Opener())
+    monkeypatch.setattr(iface_upstream, "_official_opener", lambda: _Opener())
     result = game_original.download_official_file(
         config, "d3dcompiler_47.dll", expected_size=100)
 

@@ -138,6 +138,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/pso_cache.py",
         "endfieldmodcontroller/gameclean/", "endfieldmodcontroller/usecases/gameclean/",
         "endfieldmodcontroller/adapters/gameclean_ports.py",
+        "endfieldmodcontroller/baseline/", "endfieldmodcontroller/usecases/baseline/",
+        "endfieldmodcontroller/adapters/baseline_ports.py",
     ),
     "selfupdate": (
         "endfieldmodcontroller/selfupdate.py", "endfieldmodcontroller/updates.py",
