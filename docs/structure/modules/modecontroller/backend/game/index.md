@@ -11,8 +11,8 @@ description:
   en: >
       Everything that touches the game folder itself: audit/clean/restore has its own sub-tree (see "Game Folder Audit, Clean & Restore"), plus installing/removing the Poser posing plugin through its own deploy.ps1, injecting the jiggle-physics dll, and glueing ReShade (base dll + addons + preset) into the launch chain.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.348Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.348Z"
 fingerprint: b1dee9bd3e94b8121b48e7d9eec4a38161263f48a9e3ecc5d4f62394fbea6914
 source:
   - path: "endfieldmodcontroller/poser.py"
@@ -29,7 +29,7 @@ deps:
     to: modecontroller.backend.config.detect
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.components.builtin
+    to: modecontroller.backend.builtin.facade
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.reshade.facade

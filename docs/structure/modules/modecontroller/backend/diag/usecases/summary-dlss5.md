@@ -11,8 +11,8 @@ description:
   en: >
       运行库指纹、NR 出帧判据、shader 清单。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.336Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.338Z"
 fingerprint: c0e6facb648c602ff2754bd384d743a9ea2153925a8361a961bc406f8d2ab111
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_dlss5.py"

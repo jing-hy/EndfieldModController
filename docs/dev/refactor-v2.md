@@ -51,7 +51,7 @@
 | 配置与路径 / `config.py` | 1618 → 6 个接口模块 + `usecases/config/` 8 + `adapters/config_ports.py` + 门面 718 | 模型、路径、迁移、读写与发现分开；消除乳摇反向依赖 | `done` |
 | Mod 商城与下载队列 / `modstore.py` | 1356 → `store/` 5 + `usecases/store/` 9 + `adapters/store_ports.py` + 门面 191 | 目录/分类/详情/索引/图片各自单一职责；复用既有下载队列 | `done` |
 | 游戏目录审计与还原 / `game_clean.py` | 1297 → `gameclean/` 3 + `usecases/gameclean/` 10 + `adapters/gameclean_ports.py` + 门面 236 | 审计、净化、备份与还原分开；旧清单与打桩入口兼容 | `done` |
-| 内置组件 / `runtime_deps.py` | 1192 | 清单 / 安装 / 校验分开（`builtin/` + `usecases/builtin/` + 适配器 + 门面；并行中） | `doing` |
+| 内置组件 / `runtime_deps.py` | 1192 → `builtin/` 9 + `usecases/builtin/` 7 + `adapters/builtin_ports.py` + 门面 188 | 清单 / 安装 / 校验分开；`ensure_all` 顺序与组件清单一处，Streamline 只取九个 dll | `done` |
 | 游戏原版基线 / `game_original.py` | 1089 → `baseline/` 6 + `usecases/baseline/` 8 + `adapters/baseline_ports.py` + 门面 234 | 基线 / 校验 / 修复分开；采集与刷新、只读核对、修复与落位各一处 | `done` |
 | 激活与中转 / `activation.py` | 1052 → `staging/` 3 + `usecases/activation/` 11 + `adapters/activation_ports.py` + 门面 175 | 解析 / 规划 / staging 分开；stage 顺序只在一处，库安全护栏与双指纹各有归属 | `done` |
 | 乳摇物理插件 / `secondary_motion.py` | 991 | 状态 / 注入 / 数据同步分开（待盘） | `todo` |
@@ -147,21 +147,21 @@
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
 
-### 后端五卡第一批：覆盖层面板 / 外壳与入口 / 激活与中转 / 游戏原版基线（#39 #38 #36 #35，2026-12-12）
+### 后端五卡：内置组件 / 游戏原版基线 / 激活与中转 / 外壳与入口 / 覆盖层面板（#34 #35 #36 #38 #39，2026-12-12）
 
-> 五路并行（经许可），第五路「内置组件 #34」仍在进行，完成后再补本表；本段只记已完成四卡。
+> 五路并行（经许可例外）：内置组件 / 游戏原版基线 / 激活与中转 / 外壳与入口 / 游戏内覆盖层面板，各在独立 worktree 分支；主控负责审 diff、合并、接线、结构树与构建。
 
 | 判据 | 证据 |
 | --- | --- |
 | ① 分层单向 | 四域各一套 AST 守护全绿（覆盖层 14 / 外壳 15 / 激活 13 / 基线 21 条）：接口层不 import 用例层与适配器、包内无环、用例层只认识纯数据与同层兄弟；主控另做全量静态扫描 —— `usecases/overlay`、`usecases/panel`、`usecases/app`、`usecases/activation`、`usecases/baseline` 的 `os/subprocess/winreg/urllib/ctypes/webview` 导入 **0 处**，`overlay/`、`staging/`、`shell/`、`baseline/` 的反向 import **0 处** |
-| ② 编排唯一 | 覆盖层生命周期只在 `usecases/overlay/service.py`（入口文件只剩构造与关窗，主控收口后守护钉住“旧四段不许长回来”）；启动顺序只在 `usecases/app/startup.py`、退出顺序只在 `shutdown.py`；`stage_and_prepare` 顺序只在 `usecases/activation/stage.py`；基线的采集 / 只读核对 / 修复各一处 |
-| ③ 领域不摸 OS | 见 ① 的 0 处导入；覆盖层两个用例包连 `ctypes` 都没有（Win32 全在 `overlay/`） |
-| ④ 端口由领域声明 | 覆盖层 6 端口 32 方法（含面板子域 4 端口 6 方法）、外壳 14 端口 56 方法、激活 4 端口、基线 5 端口 27 方法；适配器一律零判断薄转发，组合根由门面 `build_ports()` 注入 |
-| ⑤ 边界有测试 | 四域守护 63 条 + 新增行为用例（覆盖层服务、激活用例）；**反向验证 9 条各自变红一次并还原**：覆盖层（用例层塞 `import os` / 接口层反向 import / 删 `Windows.hide`）、外壳（锁塞 `import os`）、激活（`guard` 塞 `import os` → 2 条红、`staging/files` 反塞 usecases → 1 条红）、基线（3 条） |
-| 规模 | 覆盖层 923+361+335 → 182/44/77 门面；外壳 930 → 128；激活 1052 → 175；基线 1089 → 234。单文件最大 367 行（测试）、产品代码最大 350 行（`stage.py`） |
-| 回归 | 后端全量 **2076 passed**（重构前 2030）、前端 vitest **317 passed**；四域专项组（architecture/misc/launch/activation/game）677 与 688 两轮全绿 |
-| 结构树 | 新增 4 个域容器 + 79 个节点：覆盖层独立成域（窗口宿主 / 面板动作两块，门面与 js_api 各自节点），外壳补接口层/用例层/适配器/门面，激活删掉 5 个“同一文件行区间”旧节点后按分层重建，基线从游戏域叶子晋升独立域；入边全部改指新门面（含 `changes/` 里的旧 id）；`validate` **0 error**，警告 **272 条与重构前持平**（都是既有噪音） |
-| 提交 | `4272a6d2` 覆盖层分层 + `224f0cdc` 激活分层 + `d7a6c53b` 外壳分层 + `99da23b1` 基线分层 + `d726179f` 入口接到覆盖层服务（覆盖层编排只剩一处）+ 四个 merge 提交 |
+| ② 编排唯一 | 覆盖层生命周期只在 `usecases/overlay/service.py`（入口文件只剩构造与关窗，主控收口后守护钉住“旧四段不许长回来”）；启动顺序只在 `usecases/app/startup.py`、退出顺序只在 `shutdown.py`；`stage_and_prepare` 顺序只在 `usecases/activation/stage.py`；基线的采集 / 只读核对 / 修复各一处；内置组件的 `ensure_all` 顺序与组件清单各一处 |
+| ③ 领域不摸 OS | 见 ① 的 0 处导入；覆盖层两个用例包连 `ctypes` 都没有（Win32 全在 `overlay/`）；内置组件的网络与进程原语全在 `builtin/` |
+| ④ 端口由领域声明 | 覆盖层 6 端口 32 方法（含面板子域 4 端口 6 方法）、外壳 14 端口 56 方法、激活 4 端口、基线 5 端口 27 方法、内置组件 11 端口 43 方法；适配器一律零判断薄转发，组合根由门面 `build_ports()` 注入 |
+| ⑤ 边界有测试 | 五域守护 75 条 + 新增行为用例（覆盖层服务、激活用例）；**反向验证 12 条各自变红一次并还原**：覆盖层（塞 `import os` / 反向 import / 删 `Windows.hide`）、外壳（锁塞 `import os`）、激活（`guard` 塞 `import os` → 2 条红、`staging/files` 反塞 usecases → 1 条红）、基线（3 条）、内置组件（`plan` 塞 `import os` / `files` 反塞 usecases / 删 `ArchivesAdapter.merge_tree`） |
+| 规模 | 覆盖层 923+361+335 → 182/44/77 门面；外壳 930 → 128；激活 1052 → 175；基线 1089 → 234；内置组件 1192 → 188。产品代码单文件最大 350 行（激活 `stage.py`），无一超过 700 行阈值 |
+| 回归 | 后端全量 **2109 passed**（重构前 2030，新增 79 条守护与用例）、前端 vitest **317 passed**；五域专项组（architecture/misc/launch/activation/game/components）逐轮全绿 |
+| 结构树 | 新增 5 个域容器 + 97 个节点：覆盖层独立成域（窗口宿主 / 面板动作两块），内置组件与游戏原版基线从叶子晋升独立域，外壳补接口层/用例层/适配器/门面，激活删掉 5 个“同一文件行区间”旧节点后按分层重建；入边全部改指新门面（含 `changes/` 里的旧 id）；`validate` **0 error**（641 → 660 模块 / 561 叶子 / 808 API / 1128 依赖 / 深度 6），警告 **272 条与重构前持平**（都是既有噪音） |
+| 提交 | `4272a6d2` 覆盖层 + `224f0cdc` 激活 + `d7a6c53b` 外壳 + `99da23b1` 基线 + `de669246` 内置组件 + `d726179f` 入口接到覆盖层服务（覆盖层编排只剩一处）+ 五个 merge 提交 |
 | 顺带修的既有断线 | 入口从未把 `on_shown` 接到 `OverlayApi.note_panel_shown` ⇒ `open_seq` 永不递增、「呼出就重读档位」实际只在首屏生效；新服务把它接上并有测试钉住 |
 
 ### 前端第二基准轮（7 个页面，2026-12-12，卡 #46–#48 / #59–#62）

@@ -10,8 +10,8 @@ description:
   en: >
       Bundles, expands and upgrades RabbitFX (a 6 KB shared shader library) from assets/rabbitfx into the Mod library's _deps during the startup self-check.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.327Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.327Z"
 fingerprint: a5b21ae573bba9cca434689950b1833222f7a387b6abb6f1ee4df7b9f681591e
 source:
   - path: "endfieldmodcontroller/rabbitfx.py"

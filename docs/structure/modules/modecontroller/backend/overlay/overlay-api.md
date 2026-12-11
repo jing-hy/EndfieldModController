@@ -11,8 +11,8 @@ description:
   en: >
       挂在覆盖层窗口上的 js_api 薄门面：方法名与拆包前一字不差（前端在调），内部全部转给面板动作子域；重载合并器与热重载入口仍从这里取。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.371Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.365Z"
 fingerprint: bd4402f75be5f56b4a1f62f8044bfd4df66431019aa235b04f48c1d75e26d183
 source:
   - path: "endfieldmodcontroller/overlay_api.py"

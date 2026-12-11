@@ -11,8 +11,8 @@ description:
   en: >
       Tokens plus full design rules for both pages.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.475Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.439Z"
 fingerprint: bc4636b9582a17bee04208db2ea1dd60ae01d8714dc8e78d0e85c765f6782280
 source:
   - path: "frontend/src/styles/pages/deps.css"

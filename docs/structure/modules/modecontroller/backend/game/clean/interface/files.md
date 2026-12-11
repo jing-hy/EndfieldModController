@@ -11,8 +11,8 @@ description:
   en: >
       Read, write, copy, move aside, list, hash, unique sibling names, manifest JSON. Hashing and manifests go through fsutil instead of private copies.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.346Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.346Z"
 fingerprint: 9a985dd6c53c8e6512222f190aa27b067ef0edcb3225ebea510dbf5bbf6f5e92
 source:
   - path: "endfieldmodcontroller/gameclean/files.py"

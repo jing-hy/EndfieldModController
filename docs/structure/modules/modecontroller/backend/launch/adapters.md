@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarders implementing every declared port method onto existing modules; no business decisions.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.350Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.349Z"
 fingerprint: 6c9f3427103fccf0cf74ef6722c8ef3b59a5603c01ce3c13eb95623cabf02988
 source:
   - path: "endfieldmodcontroller/adapters/launch_ports.py"
@@ -54,7 +54,7 @@ deps:
     to: modecontroller.backend.selfcheck.integrity
     label: {zh: "完整性检查与修复", en: "Integrity check and repair"}
   - kind: call
-    to: modecontroller.backend.components.builtin
+    to: modecontroller.backend.builtin.facade
     label: {zh: "内置组件自愈", en: "Built-in component healing"}
   - kind: call
     to: modecontroller.backend.components.install

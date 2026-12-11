@@ -11,8 +11,8 @@ description:
   en: >
       官方清单索引、覆盖度、逐文件比对（ok / mismatch / not_covered / official_unknown）、导入。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.320Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.318Z"
 fingerprint: 369ba87eafc3e7912847f1205851f20c74ba9d62577be5a21741fea49746cea0
 source:
   - path: "endfieldmodcontroller/usecases/baseline/official.py"

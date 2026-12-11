@@ -11,8 +11,8 @@ description:
   en: >
       The dependency page's backend: status report, batch install/update with progress polling, per-component versions, and the specialised installers for the DLSS5 runtime and the feeder add-on.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.315Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.311Z"
 fingerprint: faa2e140dd6a266b4778499f8f0a2db89c63fc5e2b68eae0ed083ccee5b488b0
 source:
   - path: "endfieldmodcontroller/api/mixins/deps.py"
@@ -87,6 +87,6 @@ deps:
     to: modecontroller.backend.components.assets-runtime.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.builtin
+    to: modecontroller.backend.builtin.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

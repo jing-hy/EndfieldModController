@@ -11,8 +11,8 @@ description:
   en: >
       Constructor, config hot-reload, window and shared helpers.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.314Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.311Z"
 fingerprint: 09a4397e690a9e77f2f4a9e882d62535fc290cc31f1aeef2b5e91633228b6cd5
 source:
   - path: "endfieldmodcontroller/api/mixins/core.py"

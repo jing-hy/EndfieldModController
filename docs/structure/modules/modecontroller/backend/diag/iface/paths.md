@@ -11,8 +11,8 @@ description:
   en: >
       runtime/logs/会话/每日/启动/冲突台账路径与系统目录。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.332Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.334Z"
 fingerprint: 1039b53bcd5a55d42a87bbe0bd4007bd1dcb53991898286fe8edbf1f64248f45
 source:
   - path: "endfieldmodcontroller/diag/paths.py"

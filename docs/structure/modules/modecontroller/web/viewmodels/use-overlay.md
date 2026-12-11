@@ -11,8 +11,8 @@ description:
   en: >
       Bootstrap, apply flow, drag vs click, intro, inline errors.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.480Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.443Z"
 fingerprint: 2b54666c456972e1a063b808e6960198e5ae264f5c6b3775dfe32e53f00bbb80
 source:
   - path: "frontend/src/viewmodels/useOverlay.ts"

@@ -11,8 +11,8 @@ description:
   en: >
       唯一一份退出链路：覆盖层收尾 → 接口收尾 → 还锁 → 硬退出。还锁必须在 os._exit 之前显式做。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:20:31.536Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.376Z"
 fingerprint: 23a8cdd777fcdaba0babc954ee8de8c098375b4be2fee6fb659655e5b1c3f72a
 source:
   - path: "endfieldmodcontroller/usecases/app/shutdown.py"

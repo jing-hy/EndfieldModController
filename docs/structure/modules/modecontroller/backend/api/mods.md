@@ -11,8 +11,8 @@ description:
   en: >
       Browse and edit the library from the UI: rescan, fetch a mod's cover image, show its detail sheet, reassign its character or kind, remove it from the library, and list the characters the program knows plus those still waiting for confirmation.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.316Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.313Z"
 fingerprint: e9f9bc02d03f968b29bbf87abf0bf9e42e7f7d7f7d62fb87a62ffc07029fc696
 source:
   - path: "endfieldmodcontroller/api/mixins/mods.py"

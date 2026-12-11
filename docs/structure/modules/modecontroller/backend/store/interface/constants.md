@@ -11,8 +11,8 @@ description:
   en: >
       GameBanana endpoints, page caps, TTLs, the schema version, the detail field whitelist, NSFW criteria, thumbnail tiers and the global image concurrency: pure measured data.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.385Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.377Z"
 fingerprint: 819d650a6f17358a2e61d63446b8bf8073ad18626bacea9c160222c0054fcd5b
 source:
   - path: "endfieldmodcontroller/store/constants.py"

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.builtin.interface",
+  "updated_at": "2026-12-11T18:26:39.944Z",
+  "mode": "grid",
+  "max_columns": 3,
+  "reading": {
+    "zh": "常量是共同底座；文件与压缩包是一条链（marker → 解包合并）；上游、离线、进程、目录、VC++、日志各自独立。",
+    "en": "Constants are the shared base; files and archives form one chain (marker then unpack and merge); upstream, offline, process, targets, VC++ and logging stand alone."
+  },
+  "order": [
+    "modecontroller.backend.builtin.interface.constants",
+    "modecontroller.backend.builtin.interface.files",
+    "modecontroller.backend.builtin.interface.archives",
+    "modecontroller.backend.builtin.interface.upstream",
+    "modecontroller.backend.builtin.interface.offline",
+    "modecontroller.backend.builtin.interface.procs",
+    "modecontroller.backend.builtin.interface.targets",
+    "modecontroller.backend.builtin.interface.vcruntime",
+    "modecontroller.backend.builtin.interface.notes"
+  ]
+}

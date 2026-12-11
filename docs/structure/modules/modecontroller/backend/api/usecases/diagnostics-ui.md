@@ -11,8 +11,8 @@ description:
   en: >
       日志尾部、导出、修复请求、更新进度的界面侧编排。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.318Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.315Z"
 fingerprint: ea643518282201e83c03a62429cecea1558f9f0554e4272f11da048108bce271
 source:
   - path: "endfieldmodcontroller/usecases/session/diagnostics_ui.py"

@@ -11,8 +11,8 @@ description:
   en: >
       One-line forwarder: writes through the callback when present.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.341Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.341Z"
 fingerprint: eff8d0dc493446bf12c8b0edfc12a12f5a86ff7ab1354dbe4a50c0a41e27aaca
 source:
   - path: "endfieldmodcontroller/net/log.py"

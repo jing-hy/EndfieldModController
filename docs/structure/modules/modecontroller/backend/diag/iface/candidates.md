@@ -11,8 +11,8 @@ description:
   en: >
       Player.log / Unity 崩溃 / WER / dump / ReShade / EFMI / addon 日志的落点扫描。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.332Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.334Z"
 fingerprint: ad0540e9aadcd0670e0cbf5c1e9f60b3590c9de2e78559f176ab4952d004c3b3
 source:
   - path: "endfieldmodcontroller/diag/candidates.py"

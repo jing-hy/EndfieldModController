@@ -11,8 +11,8 @@ description:
   en: >
       Pure-data constants shared by every asset module: group/manifest names, chunk size, temp suffix, hashing thresholds, DLSS5 runtime variant order and fatbin magic, retired NR addon names, bundle and disabled-dir names. No IO, no logic.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.322Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.323Z"
 fingerprint: cb48070afc26c9f25ae44ec7f9921656af0470e3da04a0dad19967931af447b1
 source:
   - path: "endfieldmodcontroller/assets/constants.py"

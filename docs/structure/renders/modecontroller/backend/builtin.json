@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.builtin",
+  "updated_at": "2026-12-11T18:26:39.676Z",
+  "mode": "groups",
+  "max_columns": 3,
+  "reading": {
+    "zh": "从上往下读：门面与适配器是入口；用例层回答“装哪个、还要不要更新、按什么顺序”；接口层负责真的去下载、解包、落位、探测。想知道依赖页为什么显示缺文件，先看清单与目标根，再看接口层怎么读 marker。",
+    "en": "Read top-down: facade and adapters are the entry; the use cases answer which component, whether an update is due and in what order; the interface layer really downloads, unpacks, places and probes. To see why the deps page reports a missing file, read the catalog and target roots first, then how the interface layer reads the marker."
+  },
+  "order": [
+    "modecontroller.backend.builtin.facade",
+    "modecontroller.backend.builtin.adapters",
+    "modecontroller.backend.builtin.usecases",
+    "modecontroller.backend.builtin.interface"
+  ],
+  "groups": [
+    {
+      "id": "entry",
+      "title": {
+        "zh": "入口与注入",
+        "en": "Entry and injection"
+      },
+      "children": [
+        "modecontroller.backend.builtin.facade",
+        "modecontroller.backend.builtin.adapters"
+      ]
+    },
+    {
+      "id": "decide",
+      "title": {
+        "zh": "判断与顺序",
+        "en": "Decisions and sequencing"
+      },
+      "children": [
+        "modecontroller.backend.builtin.usecases"
+      ]
+    },
+    {
+      "id": "act",
+      "title": {
+        "zh": "动手",
+        "en": "Mechanics"
+      },
+      "children": [
+        "modecontroller.backend.builtin.interface"
+      ]
+    }
+  ]
+}

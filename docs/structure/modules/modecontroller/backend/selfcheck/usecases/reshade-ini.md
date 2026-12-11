@@ -11,8 +11,8 @@ description:
   en: >
       缺项重建、中文语言、MV provider、NR 延后到相机 hook。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.382Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.373Z"
 fingerprint: 05b52cd52991a275c82cc12e4f58362f631c9b8fc5c78ec7d9681f68338cd27b
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/reshade_ini.py"

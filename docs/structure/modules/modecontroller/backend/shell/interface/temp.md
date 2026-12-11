@@ -11,8 +11,8 @@ description:
   en: >
       清掉 %TEMP% 里上次没删掉的 _MEI* 目录，并摘掉 onefile 塞进本进程的环境变量（一处修全部）。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:20:31.535Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.375Z"
 fingerprint: 6532f838e398b17becc93cbd37fd1114638d89457811599b0a0a161c1f6f0023
 source:
   - path: "endfieldmodcontroller/shell/temp.py"

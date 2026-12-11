@@ -11,8 +11,8 @@ description:
   en: >
       Pure frontend helpers: announcement normalisation, size/time formatting, menu placement, mod grouping and selection exclusivity, theme whitelist.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.456Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.425Z"
 fingerprint: c572a9964fdede4d330475365b1d93081c4db5d0b569f9c3664772dee9eca91e
 source:
   - path: "frontend/src/domain/types.ts"

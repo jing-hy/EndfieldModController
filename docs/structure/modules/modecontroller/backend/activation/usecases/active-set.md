@@ -11,8 +11,8 @@ description:
   en: >
       定出最终真正会加载的那一套：筛出非依赖候选、同角色互斥（开关关了就都留）、依赖只在被引用时激活，产出完整报告。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.313Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.309Z"
 fingerprint: 5fd0d96897a6c935aa6d37cac479308b3b5d126a2a9bddb50e2e789bdb8b8a63
 source:
   - path: "endfieldmodcontroller/usecases/activation/active_set.py"

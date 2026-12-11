@@ -11,8 +11,8 @@ description:
   en: >
       读 game_files / verify_files 的 size + md5 作为“游戏版本变没变”的锚点，不存在记 absent。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.320Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.318Z"
 fingerprint: ce3846e505770119915dc61d23ad49ad80d7e8210f6df15c42b6b7edbe76e703
 source:
   - path: "endfieldmodcontroller/usecases/baseline/anchors.py"

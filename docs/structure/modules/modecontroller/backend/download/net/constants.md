@@ -11,8 +11,8 @@ description:
   en: >
       Thresholds, default line table, the download report, cancellation and HTTP-status errors, magic bytes, and the mirrorable host list. No IO.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.340Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.341Z"
 fingerprint: 40ef95a4b97493660ed99e81a1d559c2c5c4e269ea6f808c6ed5658d8de40297
 source:
   - path: "endfieldmodcontroller/net/constants.py"

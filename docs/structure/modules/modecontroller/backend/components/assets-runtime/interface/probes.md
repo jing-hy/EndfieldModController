@@ -11,8 +11,8 @@ description:
   en: >
       Reads the CUDA architectures declared by a DLL's fatbin records (heuristic magic/header scan, no disassembly) to answer whether this runtime can run on this machine. Which runtime suits which GPU is decided elsewhere.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.322Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.323Z"
 fingerprint: 954ec3e6a51a81e30043d7c1b3cadc9bf7363d7936c8f4bbb67cf92ffbb3b0a4
 source:
   - path: "endfieldmodcontroller/assets/probes.py"

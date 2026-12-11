@@ -11,8 +11,8 @@ description:
   en: >
       Polls the lightweight download counter.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.479Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.442Z"
 fingerprint: 232b847a66823520a1791a83a19dde2fa3c96461bf2985fe55ed35514d74d89d
 source:
   - path: "frontend/src/viewmodels/useDownloadsBadge.ts"

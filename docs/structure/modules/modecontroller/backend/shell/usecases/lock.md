@@ -11,8 +11,8 @@ description:
   en: >
       锁里那个 PID 是不是还活着（同指纹 / PID 被复用 / 窗口还在），残骸就接管并写一行说明；退出时内容还是自己的才删。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:20:31.536Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.376Z"
 fingerprint: 39aa595f2124a0f072d94d3ca0c8dd54ce39f6a22c1cf80e72742367192338ab
 source:
   - path: "endfieldmodcontroller/usecases/app/lock.py"

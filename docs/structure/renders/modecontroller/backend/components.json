@@ -1,13 +1,12 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.components",
-  "updated_at": "2026-12-08T16:40:55.016Z",
+  "updated_at": "2026-12-11T18:26:13.189Z",
   "order": [
     "modecontroller.backend.components.assets-runtime",
     "modecontroller.backend.components.manifest",
     "modecontroller.backend.components.download",
     "modecontroller.backend.components.install",
-    "modecontroller.backend.components.builtin",
     "modecontroller.backend.components.github",
     "modecontroller.backend.components.offline-deps",
     "modecontroller.backend.components.rabbitfx",

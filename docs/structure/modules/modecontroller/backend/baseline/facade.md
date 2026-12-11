@@ -11,8 +11,8 @@ description:
   en: >
       The single public face: re-exports capture/refresh, status and the read-only preflight, official manifest import and comparison, repair plan and restore, candidates and snapshot, and injects the ports. Callers (API layer, launch, self-check, game-clean audit) come here.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.319Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.317Z"
 fingerprint: 676d811ddc70bfec873fbc9796294f60cc4e705b213dd5325902b3b3b2dfedae
 source:
   - path: "endfieldmodcontroller/game_original.py"

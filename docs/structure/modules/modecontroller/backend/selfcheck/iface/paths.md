@@ -11,8 +11,8 @@ description:
   en: >
       游戏/运行/ReShade 目录定位。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.379Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.371Z"
 fingerprint: 13888f6164ee346cfeecf4ef6e0dcb97f782bcbec3a98168c892c462074fb9da
 source:
   - path: "endfieldmodcontroller/selfcheck/paths.py"

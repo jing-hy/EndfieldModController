@@ -11,8 +11,8 @@ description:
   en: >
       One mod in detail: slim field whitelist, fallback to the full profile page when it drifts, files sorted by time, has_files re-judged from _aFiles, four image tiers (never 100px for detail).
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.387Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.378Z"
 fingerprint: 4b8d8f1bd07f6916772d1baeb5e382c47478638b55bb76eec1a0f9643e06ead9
 source:
   - path: "endfieldmodcontroller/usecases/store/detail.py"

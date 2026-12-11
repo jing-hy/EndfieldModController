@@ -11,8 +11,8 @@ description:
   en: >
       把基线域声明的每个端口方法逐个薄转发到接口层与既有门面（ReShade 卡的游戏目录/代理判定、fsutil），零判断。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.319Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.317Z"
 fingerprint: 55269273382587bc3d80f62a6d6ecff88dc2d1f31de2d4a9c0862a0fb3bc05ad
 source:
   - path: "endfieldmodcontroller/adapters/baseline_ports.py"

@@ -11,8 +11,8 @@ description:
   en: >
       ini 文本编辑：清掉控制流、读命名空间、按规则改写热键。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.313Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.309Z"
 fingerprint: 4ebee6fafd4455ecb404932068ca3293c1ac6a95f3f5ae13c825b0a996303847
 source:
   - path: "endfieldmodcontroller/staging/ini.py"

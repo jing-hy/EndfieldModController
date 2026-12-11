@@ -11,8 +11,8 @@ description:
   en: >
       Short in-panel toast.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.465Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.432Z"
 fingerprint: bd6e61d11907a1fe2c5a68f4ebeff784e3d6fa00f45e5dc05884a1901ed8bb45
 source:
   - path: "frontend/src/overlay/components/OverlayToast.vue"

@@ -11,8 +11,8 @@ description:
   en: >
       Keeping things healthy over time: trashing user-removed mods, mirroring the library, checking and applying program self-updates, and fetching remote announcements that can gate a launch.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.390Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.380Z"
 fingerprint: 186e221bf69a964ab6d243e366539eae8bc57d99e9ebde6e2f53cc2857f89c4d
 source:
   - path: "endfieldmodcontroller/modlib.py"
@@ -38,7 +38,7 @@ deps:
     to: modecontroller.backend.config.version
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.components.builtin
+    to: modecontroller.backend.builtin.facade
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
     to: modecontroller.backend.components.rabbitfx

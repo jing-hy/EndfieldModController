@@ -13,8 +13,8 @@ description:
   en: >
       Historical compatibility anchor; implementation moved to asset-runtime use cases.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.321Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.322Z"
 fingerprint: 58c4cd57e7787bcd71d8a51593152c0bf03f303a7c458cd9e1999d5464a2512a
 source:
   - path: "endfieldmodcontroller/usecases/assets/expand.py"

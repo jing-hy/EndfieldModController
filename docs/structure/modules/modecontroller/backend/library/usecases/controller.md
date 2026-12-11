@@ -11,8 +11,8 @@ description:
   en: >
       controller.ini + actions.tsv + lint 的唯一生成顺序。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.358Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.356Z"
 fingerprint: ce25328bb01e8de01e79154d21ef08efdd4595eb5d14ee2ace51892c055d3f54
 source:
   - path: "endfieldmodcontroller/usecases/library/controller.py"

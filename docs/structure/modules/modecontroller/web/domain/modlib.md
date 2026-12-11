@@ -11,8 +11,8 @@ description:
   en: >
       Grouping, filtering, selection exclusivity.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.456Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.426Z"
 fingerprint: 3456508b63a1be26dc0631f3fd58ef15e20a79d15016d85121a704a53f4e514a
 source:
   - path: "frontend/src/domain/modlib.ts"

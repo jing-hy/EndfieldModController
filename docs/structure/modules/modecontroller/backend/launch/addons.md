@@ -11,8 +11,8 @@ description:
   en: >
       Add-on parking/enabling, panel and feed switches, panel hotkey parsing.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.350Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.350Z"
 fingerprint: d7bf00ef4ab9defd128da829eaf7744a3fb9ce54d648535385b56380f6f8bda7
 source:
   - path: "endfieldmodcontroller/launch/addons.py"

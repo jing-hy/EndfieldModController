@@ -11,8 +11,8 @@ description:
   en: >
       Install sequencing for the ReShade base, the feeder, iMMERSE and the runtime variant: offline or upstream check, early exit when current, download and unpack, verify, atomic replace, marker write.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.338Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.340Z"
 fingerprint: e12c8e881cae221a3b644932de2ccb5d6d91c1c4368f9bd8d05fdfbca77bee2b
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/install.py"

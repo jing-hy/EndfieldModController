@@ -11,8 +11,8 @@ description:
   en: >
       Where the bundled add-on lives, the system font folder, ProgramData, the System32 module, XXMI config and logs, bounded scanning. Answers where, never whether.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.375Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.368Z"
 fingerprint: b3818214fbf66012f37e307a66e1aab39f0fd69a85af6a2164a8cc3e0cec8ba1
 source:
   - path: "endfieldmodcontroller/reshade/layout.py"

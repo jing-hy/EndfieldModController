@@ -11,8 +11,8 @@ description:
   en: >
       Parameters and normalisation for the three listing endpoints: Mod/Index pages only (never sorts), Subfeed is the only sortable one but fixed at 15, Search must use _idGameRow and a non-empty query.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.387Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.378Z"
 fingerprint: 77c1afc5332aa943c4acf3ae25c18df0616925d321d424b9c4605048528ba204
 source:
   - path: "endfieldmodcontroller/usecases/store/catalog.py"

@@ -11,8 +11,8 @@ description:
   en: >
       把面板贴到显示器工作区右侧并算出位置与尺寸；坐标钳在虚拟屏幕内，算飞了用户看到的就是“一拖就没了”。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.373Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.367Z"
 fingerprint: 4304c287b05949c5ad04e7ffde6aaf9b116211df3ae20f858affdd94506dc503
 source:
   - path: "endfieldmodcontroller/usecases/overlay/geometry.py"

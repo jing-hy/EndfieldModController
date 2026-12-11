@@ -11,8 +11,8 @@ description:
   en: >
       Title, count, state dot, close.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.464Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.431Z"
 fingerprint: 080319220c4ded06f321515db476c4603f9f8aea25bacc51a644151a58aef9c1
 source:
   - path: "frontend/src/overlay/components/OverlayHeader.vue"

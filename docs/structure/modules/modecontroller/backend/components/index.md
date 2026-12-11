@@ -11,9 +11,9 @@ description:
   en: >
       Getting and keeping the runtime's third-party pieces: read the editable dependencies.json manifest, download (with retry and line switching), verify sha256, extract zip/7z/rar via 7-Zip or Windows bsdtar, install into _deps, and keep the built-in XXMI / Libraries / EFMI / Poser / DLSS5-feeder components in place.
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.326Z"
-fingerprint: 7d3069a09613eb1aa2ac677fc4b47bfae329a55924ccdc6a22a62bc3f00ee2d5
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.327Z"
+fingerprint: dbe0ebffb89cdcb2cf6918b5f2605d2115e10828ebeb10e214c0b7db23ffb32d
 source:
   - path: "endfieldmodcontroller/dependencies.py"
     line: 1
@@ -59,7 +59,7 @@ deps:
     to: modecontroller.backend.download
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.builtin
+    to: modecontroller.backend.builtin.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.launch.dlss5-targets

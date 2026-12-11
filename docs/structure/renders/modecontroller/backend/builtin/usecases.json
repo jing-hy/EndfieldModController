@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.builtin.usecases",
+  "updated_at": "2026-12-11T18:26:40.224Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "先端口；清单与选型是判断底座；四个安装器与 Streamline 各自装自己那份；orchestrate 是唯一顺序；report 只读。",
+    "en": "Ports first; catalog and selection are the decision base; the four installers and Streamline each install their own piece; orchestrate holds the only ordering; report is read-only."
+  },
+  "order": [
+    "modecontroller.backend.builtin.usecases.ports",
+    "modecontroller.backend.builtin.usecases.catalog",
+    "modecontroller.backend.builtin.usecases.plan",
+    "modecontroller.backend.builtin.usecases.install",
+    "modecontroller.backend.builtin.usecases.streamline",
+    "modecontroller.backend.builtin.usecases.orchestrate",
+    "modecontroller.backend.builtin.usecases.report"
+  ]
+}

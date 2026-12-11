@@ -11,8 +11,8 @@ description:
   en: >
       决定注入成不成立的那批文件与进程各记一行。
       
-revision: 5f7f5be9a4deb55d1e5d8899ae349350d9553b12
-updated_at: "2026-12-11T18:17:41.335Z"
+revision: 4ce986fcd2689694a0f73f0015ccea681c940674
+updated_at: "2026-12-11T18:26:43.337Z"
 fingerprint: 7b3203f152b44b6edff910bb934ef86cd11dfad166cb0d6954819c49c3c5b4e5
 source:
   - path: "endfieldmodcontroller/usecases/diag/snapshot.py"
