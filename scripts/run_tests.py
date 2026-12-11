@@ -68,6 +68,10 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/ini_lint.py", "endfieldmodcontroller/hotkey_hints.py",
         "endfieldmodcontroller/usecases/errors.py", "endfieldmodcontroller/usecases/ports.py",
         "endfieldmodcontroller/usecases/__init__.py",
+        # 覆盖层（游戏内面板，卡 #39）：窗口 / 定位 / 输入拆成三层之后的新落点
+        "endfieldmodcontroller/overlay/", "endfieldmodcontroller/usecases/overlay/",
+        "endfieldmodcontroller/usecases/panel/",
+        "endfieldmodcontroller/adapters/overlay_ports.py",
     ),
     "crash": (
         "endfieldmodcontroller/crash/", "endfieldmodcontroller/usecases/crash/",
