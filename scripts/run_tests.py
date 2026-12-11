@@ -90,7 +90,11 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/modbackup.py", "endfieldmodcontroller/character_sync.py",
         "endfieldmodcontroller/character_avatars.py",
     ),
-    "activation": ("endfieldmodcontroller/activation.py",),
+    "activation": (
+        "endfieldmodcontroller/activation.py", "endfieldmodcontroller/staging/",
+        "endfieldmodcontroller/usecases/activation/",
+        "endfieldmodcontroller/adapters/activation_ports.py",
+    ),
     "components": (
         "endfieldmodcontroller/dependencies.py", "endfieldmodcontroller/runtime_deps.py",
         "endfieldmodcontroller/runtime_assets.py", "endfieldmodcontroller/component_versions.py",
