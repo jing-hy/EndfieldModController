@@ -161,6 +161,11 @@ GROUPS: dict[str, tuple[str, ...]] = {
         # 前端接口层的会话用例包与端口适配器：所有 mixin 共用，改动牵动全部界面入口
         "endfieldmodcontroller/usecases/session/",
         "endfieldmodcontroller/adapters/session_ports.py",
+        # 外壳与入口（卡 #38）：窗口 / 绑定 / 事件拆成 接口层 shell/ + 领域 usecases/app/
+        # + 适配器 app_ports.py；门面 app.py 仍是对外入口
+        "endfieldmodcontroller/shell/",
+        "endfieldmodcontroller/usecases/app/",
+        "endfieldmodcontroller/adapters/app_ports.py",
     ),
 }
 
