@@ -21,6 +21,7 @@ vi.mock("../src/lib/announce.js", () => ({ normalizeAnnouncements: () => [] }));
 vi.mock("../src/lib/dialog.js", () => ({ showModalDialog: vi.fn(), showToast: vi.fn() }));
 
 import App from "../src/App.vue";
+import { setBridgePort } from "../src/lib/bridge/index";
 import { startUiAutomation, stopUiAutomation } from "../src/lib/uiAutomation.js";
 import { store } from "../src/store.js";
 
@@ -57,6 +58,22 @@ const flush = async (rounds = 20) => {
   for (let i = 0; i < rounds; i += 1) await Promise.resolve();
 };
 
+/**
+ * 注入一个假端口（2026-12-11 起代码只经桥接端口说话，不再直接摸 window.pywebview）。
+ * `impl` 收到 (method, args)，返回值就是后端的返回值。
+ */
+const installPort = (impl) => {
+  const port = {
+    live: true,
+    ready: () => true,
+    waitReady: async () => true,
+    invoke: vi.fn(async (method, args) => impl(method, args)),
+    reportError: () => {},
+  };
+  setBridgePort(port);
+  return port;
+};
+
 beforeEach(() => {
   installLayout();
   document.body.innerHTML = "";
@@ -64,6 +81,7 @@ beforeEach(() => {
 
 afterEach(() => {
   stopUiAutomation();
+  setBridgePort(null);
   vi.useRealTimers();
   if (restoreLayout) restoreLayout();
   restoreLayout = null;
@@ -80,7 +98,7 @@ describe("通道入口", () => {
 
     vi.useFakeTimers();
     const poll = vi.fn(async () => ({ commands: [] }));
-    window.pywebview.api = { ui_automation_poll: poll };
+    installPort((method) => (method === "ui_automation_poll" ? poll() : {}));
     startUiAutomation();
     startUiAutomation();
     await vi.advanceTimersByTimeAsync(300);
@@ -198,20 +216,26 @@ describe("前后端闭环（后端排队 → 前端取走执行 → 回传结果
     let clicks = 0;
     document.querySelector("button").addEventListener("click", () => { clicks += 1; });
     const results = [];
-    window.pywebview.api = {
-      ui_automation_poll: vi.fn(async () => ({
-        commands: [
-          { id: "c1", kind: "snapshot", payload: {} },
-          { id: "c2", kind: "act", payload: { id: '[data-mc-id="tab:settings"]', action: "click" } },
-        ],
-      })),
-      ui_automation_result: vi.fn(async (id, json) => { results.push([id, JSON.parse(json)]); }),
-    };
+    const port = installPort(async (method, args) => {
+      if (method === "ui_automation_poll") {
+        return {
+          commands: [
+            { id: "c1", kind: "snapshot", payload: {} },
+            { id: "c2", kind: "act", payload: { id: '[data-mc-id="tab:settings"]', action: "click" } },
+          ],
+        };
+      }
+      if (method === "ui_automation_result") {
+        results.push([args[0], JSON.parse(String(args[1]))]);
+        return {};
+      }
+      return {};
+    });
 
     startUiAutomation();
     await vi.advanceTimersByTimeAsync(300);
 
-    expect(window.pywebview.api.ui_automation_poll).toHaveBeenCalledTimes(1);
+    expect(port.invoke.mock.calls.filter(([m]) => m === "ui_automation_poll")).toHaveLength(1);
     expect(results.map(([id]) => id)).toEqual(["c1", "c2"]);
     expect(results[0][1]).toMatchObject({ ok: true, tab: "launch" });
     expect(results[0][1].elements[0].id).toBe('[data-mc-id="tab:settings"]');
@@ -223,17 +247,19 @@ describe("前后端闭环（后端排队 → 前端取走执行 → 回传结果
     vi.useFakeTimers();
     const results = [];
     let fail = true;
-    const poll = vi.fn(async () => {
-      if (fail) throw new Error("bridge gone");
-      return { commands: [{ id: "c3", kind: "teleport", payload: {} }] };
-    });
-    window.pywebview.api = {
-      ui_automation_poll: poll,
-      ui_automation_result: vi.fn(async (id, json) => {
-        results.push(JSON.parse(json));
+    let pollCount = 0;
+    installPort(async (method, args) => {
+      if (method === "ui_automation_poll") {
+        pollCount += 1;
+        if (fail) throw new Error("bridge gone");
+        return { commands: [{ id: "c3", kind: "teleport", payload: {} }] };
+      }
+      if (method === "ui_automation_result") {
+        results.push(JSON.parse(String(args[1])));
         throw new Error("timeout");       // 后端已超时：回传失败
-      }),
-    };
+      }
+      return {};
+    });
 
     startUiAutomation();
     await vi.advanceTimersByTimeAsync(300);      // 这一轮桥抛错
@@ -241,7 +267,7 @@ describe("前后端闭环（后端排队 → 前端取走执行 → 回传结果
     await vi.advanceTimersByTimeAsync(300);      // 下一轮照旧
     await vi.advanceTimersByTimeAsync(300);      // 回传失败也不影响再下一轮
 
-    expect(poll).toHaveBeenCalledTimes(3);
+    expect(pollCount).toBe(3);
     // 每轮都如实回传"不认识的指令"，且 ok 一律是 false（不能当成功）
     expect(results.map((payload) => payload.ok)).toEqual([false, false]);
   });

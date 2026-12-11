@@ -118,6 +118,24 @@ export async function call<R = unknown>(method: ApiMethod, ...args: unknown[]): 
   }
 }
 
+/**
+ * 静默调用：失败**不**弹窗、原样抛给调用方。
+ *
+ * 给轮询类调用用（界面自动化每 300ms 一次、崩溃轮询每 3 秒一次）：这类调用失败是常态
+ * （桥刚起、窗口正在关），弹窗会把用户淹掉，调用方自己决定记不记日志。
+ */
+export async function callQuiet<R = unknown>(
+  method: ApiMethod,
+  ...args: unknown[]
+): Promise<R> {
+  const port = await ensureBridge();
+  if (!port.ready(method)) {
+    const ok = await port.waitReady(method, READY_TIMEOUT_MS);
+    if (!ok) throw new Error(`PyWebview API is not ready（缺方法 ${method}）`);
+  }
+  return port.invoke<R>(method, args);
+}
+
 /** 把前端异常报给后端日志（桥不可用时静默丢弃）。 */
 export function reportFrontendError(kind: string, message: unknown): void {
   const port = currentPort();

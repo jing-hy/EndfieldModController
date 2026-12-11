@@ -8,6 +8,7 @@ import {
   store, refreshState, PAGE_IDS, onStateRefreshed, openSettings, showAbout,
 } from "./store.js";
 import { waitForBridge, reportFrontendError } from "./lib/bridge.js";
+import { currentPort } from "./lib/bridge/index";
 import { t } from "./lib/i18n.js";
 import { loadSettings } from "./lib/settings.js";
 import { dragHasFiles, importDroppedFile } from "./lib/importMod.js";
@@ -86,7 +87,7 @@ function enterAnyway() {
 // 失败**静默**保持上一次的数字 —— 徽标不该因为一次网络抖动弹窗打断用户。
 let downloadTimer = null;
 async function pollDownloads() {
-  if (!(window.pywebview && window.pywebview.api)) return;   // 预览页 / 浏览器直开时没有桥
+  if (!currentPort()) return;   // 预览页 / 浏览器直开时没有桥（端口由组合根决定）
   try {
     const result = await call("downloads_active_count");
     store.activeDownloads = Number((result && result.active) || 0);
@@ -200,7 +201,7 @@ async function pollCrash() {
   // ⚠️ 没有 pywebview 桥时直接跳过（2026-10-04 修）：`#preview` / `?demo=1` / 直接
   // 用浏览器打开这个页面时没有桥，而 `call()` 内部会 `waitForBridge` **等满 15 秒**
   // 才抛错 —— 每 3 秒一次、每次挂 15 秒，预览页/截图环境控制台会持续刷错误。
-  if (!(window.pywebview && window.pywebview.api)) return;
+  if (!currentPort()) return;
   crashPolling = true;
   try {
     const r = await call("crash_bundle_status");

@@ -93,6 +93,12 @@ export function createMockPort(scenario: MockScenario): BridgePort {
         return { watch: false, fresh: false, latest: "" };
       case "ui_ready":
         return { ok: true };
+      // 界面自动化通道：演示版没有后端队列，永远空表（否则每 300ms 报一次错）。
+      case "ui_automation_poll":
+        return { commands: [] };
+      case "ui_automation_result":
+      case "ui_automation_status":
+        return { ok: true };
       case "open_path_in_explorer":
         return { ok: true };
       case "download_character_avatars":

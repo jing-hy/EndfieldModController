@@ -14,6 +14,7 @@
 // ⚠️ 这里的任何异常都必须**吞掉**：无障碍通道坏掉绝不能把界面拖下水，也不能弹窗。
 
 import { t } from "./i18n.js";
+import { callQuiet, currentPort } from "./bridge/index";
 
 const POLL_MS = 300;
 const MAX_ELEMENTS = 400;
@@ -256,22 +257,21 @@ let running = false;
 async function tick() {
   if (!running) return;
   try {
-    const api = window.pywebview && window.pywebview.api;
-    if (api && typeof api.ui_automation_poll === "function") {
-      const response = await api.ui_automation_poll();
-      const commands = (response && response.commands) || [];
-      for (const command of commands) {
-        let payload;
-        try {
-          payload = execute(command);
-        } catch (e) {
-          payload = { ok: false, message: String(e && e.message ? e.message : e) };
-        }
-        try {
-          await api.ui_automation_result(command.id, JSON.stringify(payload));
-        } catch (e) {
-          /* 回传失败等于后端超时，它会自己报超时，这里不用弹窗 */
-        }
+    // 走桥接端口（静默调用）：这里每 300ms 一次，失败弹窗会把用户淹掉。
+    if (!currentPort()) return;
+    const response = await callQuiet("ui_automation_poll");
+    const commands = (response && response.commands) || [];
+    for (const command of commands) {
+      let payload;
+      try {
+        payload = execute(command);
+      } catch (e) {
+        payload = { ok: false, message: String(e && e.message ? e.message : e) };
+      }
+      try {
+        await callQuiet("ui_automation_result", command.id, JSON.stringify(payload));
+      } catch (e) {
+        /* 回传失败等于后端超时，它会自己报超时，这里不用弹窗 */
       }
     }
   } catch (e) {
