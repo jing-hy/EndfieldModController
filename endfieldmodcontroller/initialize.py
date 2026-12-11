@@ -281,16 +281,6 @@ def _check_game_path(config: Any, report: Report,
     return _uc_game_dir.check_game_path(_build_ports(), config, report, log)
 
 
-def _check_proxy_backups(config: Any, report: Report,
-                         log: Callable[[str], None] | None) -> None:
-    """loader proxy 的原版备份（判定在 `usecases/selfcheck/game_dir.py`）。"""
-    return _uc_game_dir.check_proxy_backups(_build_ports(), config, report, log)
-
-
-def _check_system_modules_not_hijacked(config: Any, report: Report,
-                                       log: Callable[[str], None] | None) -> None:
-    """系统模块有没有被 loader proxy 顶替（判定在 `usecases/selfcheck/game_dir.py`）。"""
-    return _uc_game_dir.check_system_modules_not_hijacked(_build_ports(), config, report, log)
 
 
 def _check_bundled_versions(config: Any, report: Report,
@@ -319,8 +309,8 @@ __all__ = [
     "_check_dlss5_shaders", "_check_dlssnr_arch", "_check_game_libs", "_check_game_path",
     "_check_hotkey_panel", "_check_jiggle_efmi", "_check_mod_conflicts",
     "_check_panel_hotkey_conflicts", "_check_panel_protocol_lint", "_check_poser",
-    "_check_proxy_backups", "_check_reshade_ini", "_check_secondary_motion",
-    "_check_staging", "_check_system_modules_not_hijacked", "_check_vc_runtime",
+    "_check_reshade_ini", "_check_secondary_motion",
+    "_check_staging", "_check_vc_runtime",
     "_component_key_for_file", "_default_path_for", "_downloadable_names",
     "_effect_relative_path", "_ensure_chinese_language", "_ensure_mv_provider",
     "_extractall_with_backup", "_find_file", "_find_plugin", "_jiggle_corrupt_detail",

@@ -265,8 +265,6 @@ def test_facade_wrappers_inject_ports():
         "_check_secondary_motion": "components",
         "_check_jiggle_efmi": "components",
         "_check_game_path": "game_dir",
-        "_check_proxy_backups": "game_dir",
-        "_check_system_modules_not_hijacked": "game_dir",
         "ensure_all": "orchestrate",
     }
     assert set(entries) <= wrappers, (
@@ -304,8 +302,6 @@ def test_facade_wrappers_inject_ports():
         "_check_secondary_motion": "check_secondary_motion",
         "_check_jiggle_efmi": "check_jiggle_efmi",
         "_check_game_path": "check_game_path",
-        "_check_proxy_backups": "check_proxy_backups",
-        "_check_system_modules_not_hijacked": "check_system_modules_not_hijacked",
         "ensure_all": "ensure_all",
     }
     missing = sorted("%s(%s)" % (w, f) for w, f in names.items() if f not in known)
@@ -341,8 +337,8 @@ _check_dlss5_feed_redundant _check_dlss5_gpu_support _check_dlss5_ngx_consumer
 _check_dlss5_nr_binding _check_dlss5_nrstyle _check_dlss5_preset _check_dlss5_shaders
 _check_dlssnr_arch _check_game_libs _check_game_path _check_hotkey_panel
 _check_jiggle_efmi _check_mod_conflicts _check_panel_hotkey_conflicts
-_check_panel_protocol_lint _check_poser _check_proxy_backups _check_reshade_ini
-_check_secondary_motion _check_staging _check_system_modules_not_hijacked
+_check_panel_protocol_lint _check_poser _check_reshade_ini
+_check_secondary_motion _check_staging
 _check_vc_runtime _component_key_for_file _default_path_for _downloadable_names
 _effect_relative_path _ensure_chinese_language _ensure_mv_provider
 _extractall_with_backup _find_file _find_plugin _jiggle_corrupt_detail _jiggle_detail

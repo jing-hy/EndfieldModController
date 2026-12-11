@@ -96,14 +96,8 @@ def ensure_all(ports: _ports.Ports, config: Any,
     # EndfieldJiggle（触摸形变 Mod）：与上面两个**没有 loader 归属纠缠**（它不写游戏目录、
     # 不用 proxy），放在最后只是让"游戏目录侧"的三项连在一起。
     _components.check_jiggle_efmi(ports, config, report, log)
-    # 两个 loader 都在位之后再查"原版备份在不在"（proxy 是它们铺的）：
-    # 缺 `.bak` 时**自动从 System32 补**，补不到就明确告诉用户"先别点还原"。
-    _game_dir.check_proxy_backups(ports, config, report, log)
-    # ★ 再查一次"proxy 顶替系统模块"这件事**本身**（2026-10-07 加）：
-    #   `check_proxy_backups` 只保证"proxy 有 `.bak`、可安全还原"——proxy 在位时它照样
-    #   报 OK；而可用配方要求这两个文件是**游戏原版**，顶替状态下游戏根本进不去。
-    #   这一项就是"界面全绿、游戏却起不来"的兜底，必须排在两个 loader 之后。
-    _game_dir.check_system_modules_not_hijacked(ports, config, report, log)
+    # 2026-12-11 下线：不再要求「proxy 有 .bak 原版备份」，也不再报「系统模块被顶替」——
+    # 原版游戏文件走官方启动器的「校验 / 修复」（联网）获取，本地 .bak 不是前置条件。
 
     # ⚠️⚠️ **本函数展开过资产 ⇒ 最后必须按开关把所有 addon 与面板归位一次**（必须放最后）。
     # 为什么非要在最后：本函数**第 1 步** `check_bundled_assets` 会把随包 addon

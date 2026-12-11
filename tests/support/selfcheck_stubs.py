@@ -51,8 +51,6 @@ SELFCHECK_CHECKS: tuple[tuple[Any, str], ...] = (
     (_components, "check_secondary_motion"),
     (_staging, "check_staging"),
     (_mods, "check_mod_conflicts"),
-    (_game_dir, "check_proxy_backups"),
-    (_game_dir, "check_system_modules_not_hijacked"),
 )
 
 

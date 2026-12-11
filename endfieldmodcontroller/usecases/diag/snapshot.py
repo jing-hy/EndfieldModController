@@ -100,18 +100,7 @@ def log_runtime_snapshot(ports: Ports, config: Any, game_dir: Path | None = None
                 log_event(ports, config, "游戏目录注入审计失败", level="WARN",
                           category="snapshot", error=str(exc))
             else:
-                for item in audit.get("suspicious", []):
-                    log_event(
-                        ports,
-                        config,
-                        "游戏目录存在第三方注入 DLL（会污染所有崩溃报告）",
-                        level="WARN",
-                        category="snapshot",
-                        kind=item.get("kind"),
-                        path=item.get("path"),
-                        size=item.get("size"),
-                        backup=item.get("backup"),
-                    )
+                # 2026-12-11：不再把「游戏目录有 proxy DLL」当污染报——注入现在就是这条路径。
                 for item in audit.get("disabled", []):
                     log_event(
                         ports,

@@ -305,44 +305,6 @@ def test_remove_injection_keeps_proxy_when_no_game_original(tmp_path: Path, monk
     assert result["warnings"]
 
 
-def test_self_check_reports_missing_proxy_backup(tmp_path: Path, monkeypatch):
-    """缺游戏原版备份时自检要报出来（`ok=False`），并指向"用官方启动器校验文件"。
-
-    2026-11-28：不再"自动补 .bak" —— 市面上能拿到的只有 System32 的同名文件，
-    它不是游戏原版（大小都不同），补上去等于把假备份固化。
-    """
-    config, game, _runtime = _make_config(tmp_path, staging=tmp_path / "Mods")
-    (game / "plugin").mkdir(parents=True)
-    _write_proxy(game / "d3dcompiler_47.dll")
-    _write_proxy(game / "vulkan-1.dll")
-    monkeypatch.setenv("SystemRoot", str(_fake_system32(tmp_path, "d3dcompiler_47.dll")))
-    root = Path(__import__("os").environ["SystemRoot"])
-    (root / "System32" / "vulkan-1.dll").write_bytes(b"MZ" + b"\x00" * 300_000)
-
-    report = initialize.Report()
-    initialize._check_proxy_backups(config, report, None)
-
-    checks = {item["key"]: item for item in report.to_dict()["checks"]}
-    assert checks["game_dir:proxy_backup"]["ok"] is False
-    assert "校验" in str(checks["game_dir:proxy_backup"].get("message") or "")
-    assert not (game / "d3dcompiler_47.dll.bak").is_file(), "不许造假的游戏原版"
-    assert not (game / "vulkan-1.dll.bak").is_file()
-
-
-def test_self_check_warns_when_backup_cannot_be_fixed(tmp_path: Path, monkeypatch):
-    config, game, _runtime = _make_config(tmp_path, staging=tmp_path / "Mods")
-    (game / "plugin").mkdir(parents=True)
-    _write_proxy(game / "d3dcompiler_47.dll")
-    monkeypatch.setenv("SystemRoot", str(_fake_system32(tmp_path, "nothing.dll")))
-
-    report = initialize.Report()
-    initialize._check_proxy_backups(config, report, None)
-
-    checks = {item["key"]: item for item in report.to_dict()["checks"]}
-    check = checks["game_dir:proxy_backup"]
-    assert check["ok"] is False and check["manual"] is True
-    assert "还原" in check["message"]
-
 
 def test_end_to_end_matches_real_feedback_shape(tmp_path: Path, monkeypatch):
     """复刻 2026-10-04 那份反馈包的形状，验证新包能回答"当时回答不了"的问题。
