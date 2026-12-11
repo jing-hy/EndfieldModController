@@ -134,7 +134,7 @@
 | 9 | 出图/类型生成工具链的可移植性 | `ui_demo_build` / `ui_shots` 依赖本机 node + playwright 浏览器；`gen_bridge_types` 依赖后端源码路径 | 换机器（或干净 clone）能否复现；不能就写清前置条件到文档，或降级为可选脚本 |
 | 10 | 设计稿的发布边界 | `frontend/design-ref/` 已入库（约 120 KB），是设计参考、不参与构建 | 确认 release 打包范围不含它（或明确保留），并在文档里写清用途，避免以后被当成构建输入 |
 | 11 | 设计方交付的 preview.html 可能「看着正常、切不动」 | 设置页那份交付时内联脚本有语法错误（示例数据写成单引号跨真实换行），5 个切换函数全没定义；每轮的 preview 都必须真渲染一遍再验收 | 接手新设计稿时先 `node --check` / 真开一次，把切换按钮点一遍 |
-| 12 | 演示夹具与真实页面差距大 | 商城 / 依赖 / 下载三个 lane 都要另写注入假端口的脚本来截「有数据」的图；`ui_shots --tabs` 出来的多是空态 | 夹具补 `dependency_report` / `mod_store_*` / `downloads_snapshot` 三类数据，让回归图能覆盖真实行 |
+| 12 | 演示夹具与真实页面差距大 | 商城 / 依赖 / 下载三个 lane 都要另写注入假端口的脚本来截「有数据」的图 | **已补（2026-12-12）**：夹具加 `?scenario=rich`（依赖清单 5 条 / 商城 3 条含分类计数 / 下载队列 2 项），`ui_shots --states rich` 可直接截真实行 |
 | 13 | 设计稿新增令牌未收编 | 设置 / 下载 / 商城三份设计稿各提了自己的新令牌（进度高、封面宽、停滞底），落地全在页面 scoped 里用既有阶梯凑 | 决定哪些进 `tokens.css`、哪些永久留在页面，别两边各写一份 |
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
@@ -151,6 +151,8 @@
 | 结构树 | `validate` **0 error**；前端新增 66 个节点（领域 6 / 视图模型 8 / 页面装配 6 / 组件容器 9 / 组件 35），页面与视图模型补了依赖边；旧的「一页一叶子」4 个节点晋升为容器 |
 | 视觉 | 6 页 × 深/浅两套底色出图（`_tmp/shots/landed`）；10 套配色由各 lane 自查 + 主控复核。设计稿在 `frontend/design-ref/pages/<页>/`（4 页设计方交、依赖页由落地方代补），不参与构建 |
 | 构建 | `web/dist/index.html` 569 KB、`overlay.html` 118 KB 已刷新；`build_release.py --no-push` 通过，版本推进到 **2.0.0-beta.20**，两版离线包已出（组件版本表 XXMI-Libs 表 v1.4.5 / 上游 v1.4.6 过期，本轮按离线构建参数跳过，发版前需更新表 + 重打离线包） |
+
+**Mod 库页技术债收口（2026-12-12）**：`styles/components.css` 的「兼容旧页面」段已清空——无消费者的 `.two-col` / `.page-sub` 删除，仍被外壳与启动页日志卡使用的类改归正式段；Mod 库页 7 处内联 `style` 全部改成类（新增 `.char-grid` / `.char-avatar.is-letter` / `.text-muted`）；结构树 3 个 `deprecated` 节点（库渲染 / 单 Mod 操作 / 崩溃轮询）删除并把外壳容器的依赖边改指新节点，渲染布局同步清理。
 
 **主控补齐的共享设施**：`dialog.d.ts`（进度提示 / holdSeconds / 确认与错误框）；`lib/bridge.js` 补 `callQuiet`（轮询失败不再弹窗）；`.btn-danger` 描边随危险色；`tokens.css` 补 `--danger-contrast`；演示夹具补启动页三态场景；`ui_shots` 支持 `--tabs` 并修掉「只有 hash 不同 ⇒ 浏览器不重载」的截图 bug。
 
