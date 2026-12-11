@@ -7,11 +7,13 @@ name: {zh: "游戏目录", en: "Game Directory"}
 description:
   zh: >
       路径自愈、系统模块被顶替、proxy 原版备份。
+      
   en: >
       路径自愈、系统模块被顶替、proxy 原版备份。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:42.133Z"
-fingerprint: 11d64e29f0479609181ac1da111c99f2fd7a0b05ef0ede162c3a8430babdc2d8
+      
+revision: fa2daeddae65f6d895d15e37638926d54fbf40bd
+updated_at: "2026-12-11T13:15:16.156Z"
+fingerprint: 4b9f6be2c4ac6e9b4fa89f05270a501c7cf16bd496a71c2489065d97273f2f84
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/game_dir.py"
     line: 1
@@ -22,22 +24,28 @@ apis:
     description:
       zh: >
           对外接口 check_game_path
+          
       en: >
           Public entry check_game_path
+          
   - protocol: rpc
     path: "selfcheck.gamedir.loaderproxies"
     description:
       zh: >
           对外接口 loader_proxies
+          
       en: >
           Public entry loader_proxies
+          
   - protocol: rpc
     path: "selfcheck.gamedir.checkproxybackups"
     description:
       zh: >
           对外接口 check_proxy_backups
+          
       en: >
           Public entry check_proxy_backups
+          
 deps:
   - kind: call
     to: modecontroller.backend.selfcheck.usecases.report

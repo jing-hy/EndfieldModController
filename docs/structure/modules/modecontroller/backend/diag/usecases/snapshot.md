@@ -7,11 +7,13 @@ name: {zh: "运行时快照", en: "Runtime Snapshot"}
 description:
   zh: >
       决定注入成不成立的那批文件与进程各记一行。
+      
   en: >
       决定注入成不成立的那批文件与进程各记一行。
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:44:02.410Z"
-fingerprint: 932908c8e5199af21b2cfb792fdbbab909e61cfdd5b16e0c4b1446af5edaebaf
+      
+revision: fa2daeddae65f6d895d15e37638926d54fbf40bd
+updated_at: "2026-12-11T13:15:16.154Z"
+fingerprint: 7b3203f152b44b6edff910bb934ef86cd11dfad166cb0d6954819c49c3c5b4e5
 source:
   - path: "endfieldmodcontroller/usecases/diag/snapshot.py"
     line: 1
@@ -22,15 +24,19 @@ apis:
     description:
       zh: >
           对外接口 is_reshade_artifact
+          
       en: >
           Public entry is_reshade_artifact
+          
   - protocol: rpc
     path: "log_runtime_snapshot"
     description:
       zh: >
           对外接口 log_runtime_snapshot
+          
       en: >
           Public entry log_runtime_snapshot
+          
 deps:
   - kind: call
     to: modecontroller.backend.diag.usecases.events

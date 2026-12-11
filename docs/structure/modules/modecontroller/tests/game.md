@@ -11,9 +11,9 @@ description:
   en: >
       Clean and restore (backup-based, content-level), vanilla baselines, system-module hijacking, integrity self-check, shader cache cleanup.
       
-revision: 8fa1c0ae91ef31b2be74f1cf07b32b3cb9ba6cb7
-updated_at: "2026-12-10T15:45:08.498Z"
-fingerprint: c2b41c199c354c975ae29097de48d7bb202702e3f88ef6441714f7ccce644bde
+revision: fa2daeddae65f6d895d15e37638926d54fbf40bd
+updated_at: "2026-12-11T13:15:16.161Z"
+fingerprint: 0c6780a312b4d032ac332def143f3f367bb701e85a8f01361971ada5d7d982de
 source:
   - path: "tests/game/test_baseline_repair.py"
   - path: "tests/game/test_clean_and_backup_judgements.py"
@@ -29,7 +29,6 @@ source:
   - path: "tests/game/test_pso_cache.py"
   - path: "tests/game/test_restore_blockers.py"
   - path: "tests/game/test_restore_vanilla_switches.py"
-  - path: "tests/game/test_system_module_hijack.py"
   - path: "tests/game/test_gameclean_usecases.py"
 apis: []
 deps:
