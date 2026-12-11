@@ -18,13 +18,10 @@ from .ports import Logger, Ports
 from . import bundle as _bundle
 from . import verdict as _verdict
 from . import advice as _advice
-from . import launch_failures as _launch_failures
 from . import evidence as _evidence
-from . import report as _report
+from . import launch_failures as _launch_failures
 from . import report as _report
 from . import verdict as _verdict
-from . import advice as _advice
-from . import launch_failures as _launch_failures
 from . import watch_state as _watch_state
 
 
@@ -53,7 +50,8 @@ def arm_runtime_watch(ports: Ports, config: AppConfig, pid: int, *,
         # 「这局没带上 ReShade / Mod」提醒的计时起点就在这儿。命令行传下去是为了区分
         # "从官方启动器进的"还是"XXMI 注入了但没进进程"—— 两种给用户的话不一样。
         ports.samples.arm_game_start(config, pid, command_line=command_line, log=emit)
-        ports.samples.record_phase(config, phase="game-started", pid=pid, log=emit)
+        ports.samples.record_phase(config, phase="game-started", pid=pid,
+                                   note="游戏启动", log=emit)
     except Exception as exc:  # noqa: BLE001 —— 取证失败绝不能打断跟踪
         emit(f"注入时间线: 记录失败（忽略）: {exc}")
     return state
@@ -83,6 +81,7 @@ def poll_runtime_watch(ports: Ports, config: AppConfig, pid: int, state: dict[st
         # 采样路径怎么组（Lite 跳过、ReShade 用生效那份）在接口层 crash/samples.py 里
         # （2026-10-06 修：必须用生效那份 ReShade.log，否则 `reshade_lines` 恒为 0）。
         entry = ports.samples.sample(
+            config,
             pid,
             known_modules=state.get("known") or set(),
         )
