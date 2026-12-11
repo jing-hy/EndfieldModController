@@ -30,6 +30,12 @@ import CharacterAssignDialog from "../components/CharacterAssignDialog.vue";
 import { Check, ImageOff } from "lucide-vue-next";
 import { showAlert, showModalDialog, showToast } from "../lib/dialog.js";
 import { setStatus } from "../lib/status.js";
+import {
+  groupLibraryMods,
+  OTHER_GROUP_NAME,
+  selectedIds,
+  toggleSelection,
+} from "../domain/modlib";
 
 const urls = ref("");
 // 封面缓存在 store 里（跨页面存活）—— 见 store.js 的注释
@@ -59,9 +65,7 @@ function siteRootLabel(root) {
 // ⚠️ 选中状态的真源是 **`config.selected_mods`**（后端 `get_state()` 顶层**没有**
 // `selected` 这个键）。这里原来读的是 `store.state.selected` ⇒ 永远是空集合，
 // 于是"点开关保存成功、界面却纹丝不动"（用户 2026-10-03 反馈「mod 的开关按了没反应」）。
-const selected = computed(
-  () => new Set((((store.state.config || {}).selected_mods) || []).map(String)),
-);
+const selected = computed(() => selectedIds(store.state.config));
 // ── 角色视图（用户 2026-10-07：「第一页展示所有角色（包括头像，可以从官网拉），
 //    然后点进去是他自己的 mod」）──────────────────────────────────────────────
 // 是一个**开关**（`config.library_character_view`），默认关 = 现在这样。
@@ -144,7 +148,7 @@ function openCharacter(name) {
 
 // 「其他」= 认不出角色归属的那些（用户 2026-10-07：「不是说单列一个其他角色吗」）。
 // 它和其他角色**平级**地摆在角色墙里，点进去就能看到它们 —— 而不是只留一句说明文字。
-const OTHER_NAME = "其他";
+const OTHER_NAME = OTHER_GROUP_NAME;
 const otherIds = computed(
   () => new Set(((gallery.value.other || {}).mods || []).map((m) => String(m.id))),
 );
@@ -193,34 +197,15 @@ watch(keyword, (text) => {
   if (String(text || "").trim()) character.value = "";
 });
 
-const groups = computed(() => {
-  const g = {};
-  const kw = keyword.value.trim().toLowerCase();
-  for (const mod of store.state.mods || []) {
-    if (kw && !String(mod.name || "").toLowerCase().includes(kw)
-        && !String(mod.conflict_group || mod.group || "").toLowerCase().includes(kw)) continue;
-    const key = String(mod.conflict_group || mod.group || "");
-    if (key === "_deps" || mod.kind === "dependency" || mod.kind === "tool") continue;
-    if (mod.kind === "assist") continue;
-    // 角色墙选中的那个角色 ⇒ 这张列表只留他的（"点进去是他自己的 mod"）；
-    // 选「其他」时按**后端给的 id 名单**匹配 —— 因为那些 Mod 的分组名五花八门，
-    // 不能拿"其他"去比分组名。
-    if (character.value === OTHER_NAME) {
-      if (!otherIds.value.has(String(mod.id))) continue;
-    } else if (character.value
-               && String(mod.conflict_group || mod.group || "") !== character.value) {
-      continue;
-    }
-    const name = mod.conflict_group || mod.group || t("未分类");
-    (g[name] ||= []).push(mod);
-  }
-  return Object.keys(g).sort((a, b) => String(a).localeCompare(String(b), "zh-Hans-CN"))
-    .map((name) => ({
-      name,
-      mods: g[name],
-      enabled: g[name].filter((m) => selected.value.has(String(m.id))).length,
-    }));
-});
+// 分组 / 过滤 / 排序的规则在领域层（domain/modlib.ts，可单测）；这里只把当前视图条件丢进去。
+// 角色墙选中的角色只留他的 Mod；选「其他」时按后端给的 id 名单匹配（不能拿分组名去比）。
+const groups = computed(() =>
+  groupLibraryMods(store.state.mods || [], selected.value, {
+    keyword: keyword.value,
+    character: character.value,
+    otherIds: otherIds.value,
+  }),
+);
 
 async function loadCover(id) {
   if (covers.value[id]) return;
@@ -237,21 +222,11 @@ async function loadCover(id) {
 }
 
 async function toggleMod(mod) {
-  const ids = new Set(selected.value);
-  const id = String(mod.id);
-  if (ids.has(id)) ids.delete(id);
-  else {
-    ids.add(id);
-    // 同角色互斥：除非用户在设置里明确关掉了互斥
-    if (!settings.allow_same_character_mods) {
-      for (const other of store.state.mods || []) {
-        if (String(other.id) !== id && (other.conflict_group || other.group) &&
-            (other.conflict_group || other.group) === (mod.conflict_group || mod.group)) {
-          ids.delete(String(other.id));
-        }
-      }
-    }
-  }
+  // 勾选与同角色互斥的规则在领域层（domain/modlib.ts 的 toggleSelection）。
+  const next = toggleSelection(Array.from(selected.value), mod, store.state.mods || [], {
+    allowSameCharacter: !!settings.allow_same_character_mods,
+  });
+  const ids = new Set(next);
   try {
     // ⚠️ 这里**不要**调 `refreshState()`：那会全量重拉 `get_state()`（重新扫描整个 服装 Mod），
     //    每次点开关都要等它跑完 —— 用户 2026-10-03 反馈「mod 的按钮反应怎么这么慢，
