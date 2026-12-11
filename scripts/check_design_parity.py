@@ -1,0 +1,136 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: AGPL-3.0-only
+"""设计稿与落地页的**类名一致性**检查（2026-12-12 定）。
+
+为什么要有它：设计方（Sonnet）产出 design-ref/pages/<页>/components.css，落地方只接线、
+不该另起一套类名与 DOM 结构。历史教训：五个页面各写一套，观感看着像、实际处处不一致。
+
+判据（per page）：
+  * 设计稿定义的类，落地必须用上（覆盖率 ≥ --threshold，默认 95%）；
+  * 落地出现的类，必须在设计稿里定义过，或命中 --allow 白名单（布局/组件库/工具类）。
+用法：
+  python scripts/check_design_parity.py                    # 全部页面，报告
+  python scripts/check_design_parity.py --page store       # 单页
+  python scripts/check_design_parity.py --strict           # 不达标退出 1（给门禁）
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FRONTEND = ROOT / "frontend"
+DESIGN = FRONTEND / "design-ref" / "pages"
+
+TARGETS = {
+    "launch": ["src/pages/LaunchPage.vue", "src/components/launch"],
+    "store": ["src/pages/StorePage.vue", "src/components/store"],
+    "settings": [
+        "src/pages/SettingsPage.vue", "src/pages/AboutPage.vue",
+        "src/components/SettingsDialog.vue", "src/components/settings",
+    ],
+    "deps": [
+        "src/pages/DepsPage.vue", "src/pages/AssistPage.vue",
+        "src/components/deps", "src/components/assist",
+    ],
+    "downloads": ["src/pages/DownloadsPage.vue", "src/components/ModDownloadCard.vue", "src/components/downloads"],
+    "overlay": ["src/overlay"],
+}
+
+ALLOW = {
+    "card", "card-head", "card-body", "card-badge", "btn", "btn-primary", "btn-secondary",
+    "btn-ghost", "btn-danger", "btn-sm", "btn-mini", "badge", "badge-accent", "badge-success",
+    "badge-warn", "badge-danger", "badge-muted", "switch", "switch-row", "switch-row-left",
+    "switch-row-right", "switch-row-label", "switch-row-sub", "switch-state", "toggle", "toggle-track",
+    "field", "empty-state", "empty-icon", "toolbar", "toolbar-status", "toolbar-search",
+    "space-y-4", "space-y-0.5", "mt-3", "mb-2", "flex", "flex-col", "gap-1", "gap-4", "grid", "text-xs",
+    "cursor-pointer", "is-on", "is-off", "active", "disabled", "busy", "danger", "warn", "muted",
+    "clickable", "is-clickable", "z-50", "text-muted", "switch-row", "has-sub",
+}
+
+#: 误匹配噪音（注释/示例文本里出现的片段，不是真类名）
+NOISE = {"css", "ts", "js", "html", "style_overlay_window", "vue", "json"}
+
+CLASS_RE = re.compile(r'\.([a-zA-Z][a-zA-Z0-9_-]+)')
+
+
+def design_classes(page: str) -> set:
+    css = DESIGN / page / "components.css"
+    if not css.is_file():
+        return set()
+    return set(CLASS_RE.findall(css.read_text(encoding="utf-8"))) - NOISE
+
+
+def _files(target: str) -> list:
+    p = FRONTEND / target
+    if p.is_file():
+        return [p]
+    if p.is_dir():
+        return sorted(p.rglob("*.vue")) + sorted(p.rglob("*.css"))
+    return []
+
+
+def used_classes(page: str):
+    used = set()
+    files = []
+    for target in TARGETS[page]:
+        for f in _files(target):
+            files.append(str(f.relative_to(FRONTEND)))
+            text = f.read_text(encoding="utf-8")
+            for m in re.finditer(r'class="([^"]*)"', text):
+                for c in m.group(1).split():
+                    if re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_-]*", c):
+                        used.add(c)
+            for m in re.finditer(r':class="([^"]*)"', text):
+                for c in re.findall(r"""['"]([a-zA-Z][a-zA-Z0-9_-]*)['"]""", m.group(1)):
+                    used.add(c)
+            if f.suffix == ".css":
+                used.update(CLASS_RE.findall(text))
+    return used, files
+
+
+def check(page: str, threshold: float) -> dict:
+    design = {c for c in design_classes(page) if len(c) > 2}
+    used, files = used_classes(page)
+    if not design:
+        return {"page": page, "ok": False, "reason": "设计稿 components.css 不存在", "files": files}
+    missing = sorted(design - used)
+    extra = sorted(c for c in (used - design) if c not in ALLOW)
+    cover = (len(design) - len(missing)) / len(design)
+    return {
+        "page": page, "ok": cover >= threshold and not extra,
+        "cover": cover, "missing": missing, "extra": extra, "files": files,
+    }
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="设计稿与落地页的类名一致性检查")
+    ap.add_argument("--page", action="append", default=[])
+    ap.add_argument("--threshold", type=float, default=0.95)
+    ap.add_argument("--strict", action="store_true")
+    args = ap.parse_args()
+    pages = args.page or list(TARGETS)
+    bad = 0
+    for page in pages:
+        r = check(page, args.threshold)
+        if "reason" in r:
+            print("[" + page + "] " + r["reason"])
+            bad += 1
+            continue
+        mark = "OK " if r["ok"] else "FAIL"
+        print("[" + mark + "] " + page + ": 设计类覆盖率 "
+              + format(r["cover"] * 100, ".0f") + "%"
+              + "（未用 " + str(len(r["missing"])) + "，自造 " + str(len(r["extra"])) + "）")
+        if r["missing"]:
+            print("       设计稿有、落地没用: " + ", ".join(r["missing"][:24]))
+        if r["extra"]:
+            print("       落地自造: " + ", ".join(r["extra"][:24]))
+        if not r["ok"]:
+            bad += 1
+    return 1 if (args.strict and bad) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
