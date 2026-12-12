@@ -11,9 +11,9 @@ description:
   en: >
       The remote announcement channel: decode the contents response, normalise entries, drop expired ones, gate each entry by the local version (so an announcement for one version stops bothering everyone else), and run the safe-mode action a critical alert can demand.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.704Z"
-fingerprint: 61e4200c51fc3ae4d81a51771336215e914c075a1dfca97f280e9d86b226f1d7
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.571Z"
+fingerprint: c8b815913a384bc56e89be8d5709df02c94ceef26f657e031c283d9adc4d3390
 source:
   - path: "endfieldmodcontroller/alerts.py"
     line: 260

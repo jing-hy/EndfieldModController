@@ -11,8 +11,8 @@ description:
   en: >
       Game folder, tool folder, injection target, plugin data root (the folder above the injected DLL) and manager settings.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.685Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.555Z"
 fingerprint: d7664e2278b736ff4ec723447653e19679c9817c636dc2bd0a874f7e72935298
 source:
   - path: "endfieldmodcontroller/sbm/layout.py"

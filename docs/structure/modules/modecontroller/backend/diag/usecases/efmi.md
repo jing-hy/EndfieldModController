@@ -11,8 +11,8 @@ description:
   en: >
       user ini / staging / loader 三路独立兜底。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.639Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.498Z"
 fingerprint: bdb88204ec068d32665d54e5fb315c6e6e5d45c080c19f0019b4ffa1076d6dff
 source:
   - path: "endfieldmodcontroller/usecases/diag/efmi.py"

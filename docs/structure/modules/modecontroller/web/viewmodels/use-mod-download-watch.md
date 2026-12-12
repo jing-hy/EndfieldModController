@@ -11,9 +11,9 @@ description:
   en: >
       Edge notifications for download states.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.791Z"
-fingerprint: b0b8edb801fdb197239094ad0368b9a2f0e7664eb106ce4c79a03703bef1b489
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.646Z"
+fingerprint: dd9ef344389d2d7f121f3d8dd7afc5b1930a7faae9a19d91778fd9bb824493f9
 source:
   - path: "frontend/src/viewmodels/useModDownloadWatch.ts"
 apis: []

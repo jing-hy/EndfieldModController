@@ -11,8 +11,8 @@ description:
   en: >
       Update folder name, cache TTL, channel list and payload naming.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.608Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.464Z"
 fingerprint: ebeaab49dff85ba6a55edcb53d5feb4b35a9b5176b7f846a3bfb30b5b64cd58d
 source:
   - path: "endfieldmodcontroller/appupdate/constants.py"
@@ -23,6 +23,8 @@ apis:
     description:
       zh: >
           UPDATE_DIR_NAME
+          
       en: >
           UPDATE_DIR_NAME
+          
 ---

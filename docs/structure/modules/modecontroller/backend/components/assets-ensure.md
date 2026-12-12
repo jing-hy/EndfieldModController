@@ -2,8 +2,8 @@
 uid: a30b1002
 id: modecontroller.backend.components.assets-ensure
 parent: modecontroller.backend.components
-replacement: modecontroller.backend.components.assets-runtime.usecases.expand
 state: deprecated
+replacement: modecontroller.backend.components.assets-runtime.usecases.expand
 tags: [legacy, issue30]
 name: {zh: "旧资产展开锚点（已迁移）", en: "Legacy Migrated Anchor"}
 description:
@@ -13,9 +13,9 @@ description:
   en: >
       Historical compatibility anchor; implementation moved to asset-runtime use cases.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.620Z"
-fingerprint: 58c4cd57e7787bcd71d8a51593152c0bf03f303a7c458cd9e1999d5464a2512a
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.475Z"
+fingerprint: 84b6602cd16600ccac6ff05df58bbe01449e23e74d0e59f5c21a24da44dad0f3
 source:
   - path: "endfieldmodcontroller/usecases/assets/expand.py"
 apis: []

@@ -11,9 +11,9 @@ description:
   en: >
       Level-two detail with back bar.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.777Z"
-fingerprint: a6ea046f17fa0f0c60139a29340ceda371314cafdc13008273c626d1c5103b08
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.633Z"
+fingerprint: 9375e8ab4ef0024daf94e97018c0e61c70ca94ee3f3ebae9e3af91b10577c1fe
 source:
   - path: "frontend/src/overlay/components/OverlayModDetail.vue"
 apis: []

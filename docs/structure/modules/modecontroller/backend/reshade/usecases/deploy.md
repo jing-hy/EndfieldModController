@@ -11,8 +11,8 @@ description:
   en: >
       Installs integration files from a manifest and removes exactly those: backups carry a content hash, the manifest survives failures, our files are never taken for originals.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.681Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.552Z"
 fingerprint: 121589ee55b8172aaed726c03a021a94e0af42af517010b13e7eedcd22bb24d7
 source:
   - path: "endfieldmodcontroller/usecases/reshade/deploy.py"

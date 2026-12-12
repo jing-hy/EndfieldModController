@@ -11,9 +11,9 @@ description:
   en: >
       Assist mod tile.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.756Z"
-fingerprint: 1e53c356a719ae2898c38e91f232be1c0fe62830a4ac10667b13fdef5b7a0103
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.620Z"
+fingerprint: fd11c56979de554bcc8b3c3e11b8886c8ff2adeff84a05d99e5372bb7c94c940
 source:
   - path: "frontend/src/components/assist/AssistTile.vue"
 apis: []

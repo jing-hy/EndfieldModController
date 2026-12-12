@@ -11,8 +11,8 @@ description:
   en: >
       Sidebar navigation and entries.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.785Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.640Z"
 fingerprint: 18fa4b0b788bbf4513144dae2165403e8cb20adc5ad08c0b07fff2719dbcf9d5
 source:
   - path: "frontend/src/components/shell/SideBar.vue"

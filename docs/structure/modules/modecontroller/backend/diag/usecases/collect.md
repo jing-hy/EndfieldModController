@@ -11,8 +11,8 @@ description:
   en: >
       采集清单条目与本次运行写过没有。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.638Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.498Z"
 fingerprint: aa742a9fb27a8b6599730af9f6ba64ab1be2defba425c7dbdd2dd7acf1dd73f8
 source:
   - path: "endfieldmodcontroller/usecases/diag/collect.py"

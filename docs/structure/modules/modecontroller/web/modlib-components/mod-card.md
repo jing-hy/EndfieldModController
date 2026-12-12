@@ -11,9 +11,9 @@ description:
   en: >
       One mod card.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.776Z"
-fingerprint: 3a618b28f3721227a5d7a31d70ee03e60d79686f19a7685b83a7d46575dba824
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.631Z"
+fingerprint: 01ed90fae489505e80879771272896eda069d4224bbd62c6f66e0a44a128b2da
 source:
   - path: "frontend/src/components/modlib/ModCard.vue"
 apis: []

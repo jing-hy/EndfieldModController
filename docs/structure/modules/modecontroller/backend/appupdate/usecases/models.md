@@ -11,8 +11,8 @@ description:
   en: >
       Pure data shapes for check results and the install record.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.610Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.467Z"
 fingerprint: f48874774e728f5e7a9feabc747d8b49eab5539d9b423dad0a7c89c16bf9e8a4
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/models.py"
@@ -23,6 +23,8 @@ apis:
     description:
       zh: >
           PayloadIdentity
+          
       en: >
           PayloadIdentity
+          
 ---

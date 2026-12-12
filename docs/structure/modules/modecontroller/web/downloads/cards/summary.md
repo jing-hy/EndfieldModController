@@ -11,9 +11,9 @@ description:
   en: >
       Four summary tiles.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.773Z"
-fingerprint: c089011672f08c9f1a1de5c5ae04c6620e4db4a3bab64f56176a3df99d526b38
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.629Z"
+fingerprint: 6732865d075ceac1ed1c0091875a414e211f0633d09a5a9eeb8264e735908194
 source:
   - path: "frontend/src/components/downloads/DownloadSummaryCard.vue"
 apis: []

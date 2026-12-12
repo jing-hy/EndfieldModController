@@ -11,9 +11,9 @@ description:
   en: >
       Anti-cheat safe mode and d3d12 proxy switching.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.658Z"
-fingerprint: d5c71765e84289e7f1e2b4c4ab1e3d7d44508196edcfaa2e89536ec4c0c0403d
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.522Z"
+fingerprint: c658bd5ed1c31f8cb224625aedc08c721c323d3be395336eb8a3c5c8e23759f8
 source:
   - path: "endfieldmodcontroller/launch/safe_mode.py"
     line: 1

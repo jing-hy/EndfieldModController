@@ -11,9 +11,9 @@ description:
   en: >
       Sends one apiv11 request: identifying UA, serialised with a ≥200 ms gap, tolerant of 400 bodies, and translates a refused parameter versus an unreachable host into two error kinds.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.700Z"
-fingerprint: 5ae907edf41fd246da498673b036d5b58d02f596e0e10ff9e7f15cad98580a2c
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.568Z"
+fingerprint: 074dac501e07f2cac1c64fced75ab0a1c477cb431bd573971242bb211a4609da
 source:
   - path: "endfieldmodcontroller/store/http.py"
     line: 1

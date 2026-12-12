@@ -11,8 +11,8 @@ description:
   en: >
       proxy 归属/原版备份/plugin/本次写过没有。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.639Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.499Z"
 fingerprint: a502e06fa1b8f514f8005d90b1898752a7b46cc45b0cbbc257179af3e341586c
 source:
   - path: "endfieldmodcontroller/usecases/diag/inventory.py"

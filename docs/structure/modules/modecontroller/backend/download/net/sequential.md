@@ -11,9 +11,9 @@ description:
   en: >
       Sequential read from offset, streaming progress, per-second cancellation checks, and declaring the line dead when nothing arrives within the window.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.647Z"
-fingerprint: 321c6fff72bbc5b242d3a065806799811af1df375a2aae21110e185bfa9a6d8c
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.508Z"
+fingerprint: f4285040fa4376e60a9b38b4d786e2cb0d78150c8a1dac63a51c5510ee9bab24
 source:
   - path: "endfieldmodcontroller/net/sequential.py"
     line: 1

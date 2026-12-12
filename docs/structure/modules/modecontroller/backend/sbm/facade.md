@@ -11,8 +11,8 @@ description:
   en: >
       Re-exports and injection only; every legacy public name (including the _assets_root / _tool_dir / _download_official stub points) is kept.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.684Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.554Z"
 fingerprint: d868c3120074909219b1c07e2e3166f88f0ed53d7165705f10a426e2d3cff40c
 source:
   - path: "endfieldmodcontroller/secondary_motion.py"

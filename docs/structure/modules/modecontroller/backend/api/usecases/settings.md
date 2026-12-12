@@ -11,9 +11,9 @@ description:
   en: >
       校验 → 迁移 → 落盘 → 广播的唯一顺序。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.608Z"
-fingerprint: ffeedf4d94ab7fd5eccc8f1383b9164d14ddcf0dcd90a50aa487384ad3d5a750
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.463Z"
+fingerprint: a44af3290afbf56d4715e1620d83cef6adb4a5a0f184e29d8f7058df6a41d790
 source:
   - path: "endfieldmodcontroller/usecases/session/settings.py"
     line: 1

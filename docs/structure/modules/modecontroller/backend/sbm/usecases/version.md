@@ -11,8 +11,8 @@ description:
   en: >
       Priority among folder name, version.txt and tool-pack version.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.687Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.557Z"
 fingerprint: ca7788b8ad28a4ba345cda8641f21961f6b11e695dbcbb337efbca4797df059d
 source:
   - path: "endfieldmodcontroller/usecases/sbm/version.py"

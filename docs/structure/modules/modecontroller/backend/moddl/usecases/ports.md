@@ -11,8 +11,8 @@ description:
   en: >
       Seven Protocols for files, download, sniffing, sidecars, HTTP, GameBanana and observation.
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:22:55.328Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.535Z"
 fingerprint: a5b410a6af3239fa68562aad377c908fb2ec30fd0880791df05975774ea804ea
 source:
   - path: "endfieldmodcontroller/usecases/moddl/ports.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Downloads through the multi-line engine with sha256.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.608Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.464Z"
 fingerprint: cf7e14bcc2834f7a277a1098149aeb1e20eefb592e486a2f116549528ab846d9
 source:
   - path: "endfieldmodcontroller/appupdate/download.py"

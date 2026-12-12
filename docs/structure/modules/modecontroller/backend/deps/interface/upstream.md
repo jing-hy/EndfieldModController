@@ -11,8 +11,8 @@ description:
   en: >
       Pick the GameBanana file to install (main file first, examples and tools excluded) and pick GitHub assets.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.635Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.492Z"
 fingerprint: 75fca9d779d8522a061c68f960f251b15c5846637e9c5417e7a69d3dfef9aa8e
 source:
   - path: "endfieldmodcontroller/deps/upstream.py"

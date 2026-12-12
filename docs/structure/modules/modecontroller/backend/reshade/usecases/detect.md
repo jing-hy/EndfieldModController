@@ -11,8 +11,8 @@ description:
   en: >
       Finds the real game folder (config, XXMI effective, official launcher, XXMI log, last-resort scan), detects the render API, recognises an existing ReShade.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.681Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.552Z"
 fingerprint: ed9ce891af8f02c1a7ac7dbf1392c5097314b6136cfe659cb618df694c7c6b8b
 source:
   - path: "endfieldmodcontroller/usecases/reshade/detect.py"

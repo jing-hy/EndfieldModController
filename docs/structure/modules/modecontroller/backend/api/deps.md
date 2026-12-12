@@ -11,9 +11,9 @@ description:
   en: >
       The dependency page's backend: status report, batch install/update with progress polling, per-component versions, and the specialised installers for the DLSS5 runtime and the feeder add-on.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.604Z"
-fingerprint: c134f6f95917a5989b61d81efb40129129b3610afc1e1ffd69a344a26e3274b9
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.458Z"
+fingerprint: 632a3a5ad4b9e46a74efe8391a6b0c88b5f74d6591bc5bcb58e8908b3c98fcce
 source:
   - path: "endfieldmodcontroller/api/mixins/deps.py"
     line: 1

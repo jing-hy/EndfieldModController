@@ -12,9 +12,9 @@ description:
   en: >
       Fetch raw ProfilePage and Updates payloads plus the cover image.
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:21:53.929Z"
-fingerprint: pending
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.532Z"
+fingerprint: 4fa7ac8a8daf7150b9ecfc36ed1f895dee99053ca9860e7e011d226fb6bff91c
 source:
   - path: "endfieldmodcontroller/moddownload/gamebanana.py"
     line: 1

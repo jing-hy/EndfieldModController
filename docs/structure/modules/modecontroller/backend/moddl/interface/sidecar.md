@@ -12,9 +12,9 @@ description:
   en: >
       Write a human-readable download-info sidecar into the mod folder.
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:21:53.929Z"
-fingerprint: pending
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.533Z"
+fingerprint: 02847bcd91d937585d27c466ddd51cd095189a81fa9f7168fe3dc91454b679f6
 source:
   - path: "endfieldmodcontroller/moddownload/sidecar.py"
     line: 1

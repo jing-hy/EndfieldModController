@@ -11,8 +11,8 @@ description:
   en: >
       Indexes the current library into two lookups (GameBanana id / normalized name) to decide installed / update-available; id first, name fallback, and no update verdict without a known local time.
       
-revision: ba25faff386a2e782de9a5920aaef53c9a298a53
-updated_at: "2026-12-12T05:02:24.372Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.570Z"
 fingerprint: 061bafa094f7a1dd708d0415dcb8e76aa84a7bbb3bb8852c7b50835ec903473d
 source:
   - path: "endfieldmodcontroller/usecases/store/installed.py"

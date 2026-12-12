@@ -11,9 +11,9 @@ description:
   en: >
       Base and accent themes, background image.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.782Z"
-fingerprint: 3c9f6e05f371f3131d1f7a424275b97bebf1c0f891b6e9442fb7bce47b16e4f1
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.638Z"
+fingerprint: eadfe152556bfca1700b8a6f66dcb90507c5e7a4be7d3d35b8fd7d8ea80469c8
 source:
   - path: "frontend/src/components/settings/SettingsAppearanceSection.vue"
 apis: []

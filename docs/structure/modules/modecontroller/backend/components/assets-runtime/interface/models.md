@@ -11,8 +11,8 @@ description:
   en: >
       Pure data crossing layer boundaries: one asset's result (AssetResult), one runtime's selection verdict (DlssnrChoice), and the progress callback type. Dataclasses and aliases only; no IO, no logic.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.620Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.477Z"
 fingerprint: 1a5a4b39fa3c31d40045b713a63fd81a5b5d5f734bdb8f161b2e46d447bf9c25
 source:
   - path: "endfieldmodcontroller/assets/models.py"
@@ -24,6 +24,8 @@ apis:
     description:
       zh: >
           AssetResult
+          
       en: >
           AssetResult
+          
 ---

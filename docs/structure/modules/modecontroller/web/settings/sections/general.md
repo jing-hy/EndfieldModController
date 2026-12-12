@@ -11,9 +11,9 @@ description:
   en: >
       Language, launch behaviour, log retention.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.783Z"
-fingerprint: 463ff4f997f51a66470025b22f7ec9e623d25ab4294dc3b6ee1682647e8fb63f
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.639Z"
+fingerprint: dbdf0621f238b83b54107da3fa5b9a0228d2c4b7e5185be4efd3555af372bdb2
 source:
   - path: "frontend/src/components/settings/SettingsGeneralSection.vue"
 apis: []

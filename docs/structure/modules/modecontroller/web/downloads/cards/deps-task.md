@@ -11,9 +11,9 @@ description:
   en: >
       Component task progress and log.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.771Z"
-fingerprint: c78f985b6912d3319eea3ee6cdb857915ea9a8c9913224ab22fbdcd6887c206e
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.628Z"
+fingerprint: 04f3e11f92d7cad8b61b052673ee2bb03b7b51fb32aafabf2a61eaaba16ffbbc
 source:
   - path: "frontend/src/components/downloads/DepsTaskCard.vue"
 apis: []

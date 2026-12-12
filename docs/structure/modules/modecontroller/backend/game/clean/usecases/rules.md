@@ -11,9 +11,9 @@ description:
   en: >
       What counts as third-party and what must stay: the three-level judgement (official snapshot, trusted local baseline, content markers), user-config exemption, plugin item classification, ReShade content check, backup variant names, backup kind and ordering. All pure functions.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.653Z"
-fingerprint: d7a40ca6747371eb7d9ec9bbc6936e0985307e86d34f2a245f792fccc9f00a42
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.513Z"
+fingerprint: c350b02d6c16e3ecf0d6cd58b9f502b0629382477bf3a464318db66a892fe1bc
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/rules.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           KEEP
+          
       en: >
           KEEP
+          
 deps:
   - kind: reference
     to: modecontroller.backend.game.clean.interface.constants

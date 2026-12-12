@@ -11,8 +11,8 @@ description:
   en: >
       Token table, component specs, palette risks.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.765Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.625Z"
 fingerprint: 9afd87bb3817fc5bb4db1ceaa12e3e5f90d2742b9996e89203fd60bf32663612
 source:
   - path: "frontend/design-ref/scheme-a/README.md"

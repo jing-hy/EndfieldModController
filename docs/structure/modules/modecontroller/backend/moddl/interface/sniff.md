@@ -12,9 +12,9 @@ description:
   en: >
       Detect RAR4/RAR5/ZIP/7z/gz from the header and only rename the suffix.
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:21:53.929Z"
-fingerprint: pending
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.533Z"
+fingerprint: 8c15ee85b341892510ed3aba9343b0c494256caad9bfcfcb502c92e443944c5b
 source:
   - path: "endfieldmodcontroller/moddownload/sniff.py"
     line: 1

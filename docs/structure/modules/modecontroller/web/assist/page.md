@@ -11,9 +11,9 @@ description:
   en: >
       Assembles toolbar, card, menu.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.757Z"
-fingerprint: be7e1bb227e85902ccb2eb1122302422fcf2d72730bc2e752363d871f00b884e
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.620Z"
+fingerprint: fdb1bdcd162b1d4ca9304dab5097c9d3ca3b1795584da84e083667d53c81d789
 source:
   - path: "frontend/src/pages/AssistPage.vue"
 apis: []

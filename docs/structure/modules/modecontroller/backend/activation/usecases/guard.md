@@ -11,9 +11,9 @@ description:
   en: >
       staging 与用户的 Mod 库任何形式重叠（相同/包含）就拒绝执行，一个文件都不动；清理前同样要过这道闸。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.602Z"
-fingerprint: 3b737fd39ad11084651430f4110696d2d62cab344ce31e45460e5635a660b0c3
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.456Z"
+fingerprint: adca0c2f8e1d29d1b2c3f4103037876b5a29b33f06bf4b06528a308603ea08f5
 source:
   - path: "endfieldmodcontroller/usecases/activation/guard.py"
 apis:

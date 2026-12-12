@@ -11,9 +11,9 @@ description:
   en: >
       Reads the ReShade.ini the game actually loads: the panel CJK font (backup first, never overwrite a user choice) and the first-person switch.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.683Z"
-fingerprint: a1a21161bf489cd61677767bddc33063fc1e927efacc071799f7e1401cd8ef28
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.553Z"
+fingerprint: f2f139370bd85286bec8353de9a3937df79b4f5ddc10e9063324a186b2e3ff9f
 source:
   - path: "endfieldmodcontroller/usecases/reshade/reshade_ini.py"
     line: 1

@@ -11,9 +11,9 @@ description:
   en: >
       覆盖层 js_api 的实现体：首屏数据、切档、重载、状态行、拖动、首次说明、重扫、收起。失败只落成面板内一行提示，绝不弹系统框（会穿透游戏画面）。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.676Z"
-fingerprint: 4579a7fb95be22b1767c1ed0107e937a8868004dada44e1ceca72fdeddb31151
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.548Z"
+fingerprint: 1eb62a69101a9324d091d4e6c2fef4ea41af5e083f686b6a36ad3c721943f210
 source:
   - path: "endfieldmodcontroller/usecases/panel/api.py"
 apis:

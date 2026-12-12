@@ -11,8 +11,8 @@ description:
   en: >
       Thinly forwards the four ports declared by the use-case layer: files, layout, machine environment, logging. No decisions; parameters and exceptions match the pre-split code.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.679Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.550Z"
 fingerprint: 8d2608d26dd8b02e6025bc5ddf6b6b21db7b255c738164d44fc6e8a9600de8ee
 source:
   - path: "endfieldmodcontroller/adapters/reshade_ports.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           ReShadePorts
+          
       en: >
           ReShadePorts
+          
 deps:
   - kind: reference
     to: modecontroller.backend.reshade.interface.files

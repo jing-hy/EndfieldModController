@@ -11,8 +11,8 @@ description:
   en: >
       Re-exports and injection only; all 23 shared primitives such as _http_get and extract_archive keep their names because eight domains call them.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.633Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.491Z"
 fingerprint: 123e891323d998bf7f787649f069baa45fff7d18baf5c90f7cead0d74ee76b46
 source:
   - path: "endfieldmodcontroller/dependencies.py"

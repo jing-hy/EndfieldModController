@@ -11,8 +11,8 @@ description:
   en: >
       读注册表里的 VC++ 版本与版本比较。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.689Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.559Z"
 fingerprint: 6361ef51c444a74d7a785cdd386d1892cd96bcbcc170922c177c72e9c58835da
 source:
   - path: "endfieldmodcontroller/selfcheck/runtime.py"

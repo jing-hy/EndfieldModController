@@ -11,8 +11,8 @@ description:
   en: >
       窗口宿主的显隐与拖动状态机：绑定迟到的窗口、首次显示后把前台还给游戏、拖动时钳住坐标、记住用户拖到的位置。只通过端口动窗口。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.678Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.549Z"
 fingerprint: 970b378188619b14637c67bb108ac1162914464530e15e969885965208588910
 source:
   - path: "endfieldmodcontroller/usecases/overlay/host.py"

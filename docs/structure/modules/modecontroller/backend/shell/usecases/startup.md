@@ -11,8 +11,8 @@ description:
   en: >
       唯一一份启动链路：时间线 → 数据根搬迁 → 抢锁 → 命令行分流 → 环境清理 → 建窗 → 覆盖层待命 → 后台任务 → 就绪。步骤顺序不能重排（错一步会复现真实事故）。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.697Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.566Z"
 fingerprint: 66fa1062ad617ae4e3aee69d154cbfc181f97e8f8d108d07e9d798f59f8499f4
 source:
   - path: "endfieldmodcontroller/usecases/app/startup.py"

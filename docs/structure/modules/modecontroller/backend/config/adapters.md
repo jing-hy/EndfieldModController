@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding of the four ports declared by the usecases (files/layout/detect/environment) to the interface layer, with no rules. The facade may swap the built-in XXMI lookup and the four detectors for closures that read the facade's current attributes, because three existing tests stub config.builtin_xxmi_launcher and bypassing it touches the real built-in XXMI.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.626Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.485Z"
 fingerprint: 7d7d23f80bc8735b66005a9b4776964f312aca0f7252c35a6c98ea25c7f18dfd
 source:
   - path: "endfieldmodcontroller/adapters/config_ports.py"

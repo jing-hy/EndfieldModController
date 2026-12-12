@@ -11,9 +11,9 @@ description:
   en: >
       Character data, presets and runtime config; instantiate manager templates; pre-seed the manager settings with the game folder.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.686Z"
-fingerprint: 46ea84cd0c4e836a6e05e4a38d611a05c8407016b465dd7e20e04a55eb6ceedf
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.556Z"
+fingerprint: 339065007fc35a4b3dcda1936b02cd406ceb54a5badd5e2fb48b0ca841caba92
 source:
   - path: "endfieldmodcontroller/usecases/sbm/data.py"
     line: 1

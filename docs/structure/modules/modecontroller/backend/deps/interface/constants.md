@@ -11,8 +11,8 @@ description:
   en: >
       Timeout, user agent, manifest file name, source marker name and the non-mod description words.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.634Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.491Z"
 fingerprint: 3c3e70b1fb534fea3cace304713b0d01ecbac1f71628a36db5680f80213ea9ab
 source:
   - path: "endfieldmodcontroller/deps/constants.py"
@@ -23,6 +23,8 @@ apis:
     description:
       zh: >
           DEFAULT_TIMEOUT
+          
       en: >
           DEFAULT_TIMEOUT
+          
 ---

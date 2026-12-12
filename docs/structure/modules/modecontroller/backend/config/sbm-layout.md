@@ -11,8 +11,8 @@ description:
   en: >
       Where the jiggle payloads live, how the deploy sources are ordered, and pick-the-first-existing — shared with the jiggle module. It exists because the config migration must ask whether the plugin is available, which used to need a function-local import of secondary_motion; the two modules imported each other and only a deferred import hid it. Now the cycle is gone and there is one copy.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.628Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.487Z"
 fingerprint: f0ecabcb126a1dc9affab18400573f4edf15816002350b493c3a32ee6eab7a7d
 source:
   - path: "endfieldmodcontroller/sbm_sources.py"

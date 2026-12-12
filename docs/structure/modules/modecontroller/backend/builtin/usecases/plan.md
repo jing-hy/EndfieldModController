@@ -11,8 +11,8 @@ description:
   en: >
       离线优先还是上游优先、挑哪个资产、包里只要哪几个成员。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.619Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.474Z"
 fingerprint: 4bf69cba8eca125394a114230643ef27e1a5768dd81d6889b09bf940f7aaa3f8
 source:
   - path: "endfieldmodcontroller/usecases/builtin/plan.py"

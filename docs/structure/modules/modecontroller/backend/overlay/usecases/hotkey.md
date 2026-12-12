@@ -11,8 +11,8 @@ description:
   en: >
       把 Ctrl+Alt+F9 解析成修饰键加虚拟键，也能还原成人读文本；解析不了返回 None，由调用方走备用组合而不静默。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.678Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.549Z"
 fingerprint: 052d9383120c96ae3ed38d6ad84cace680ec1b1023bcc4b790c6e927994dea90
 source:
   - path: "endfieldmodcontroller/usecases/overlay/hotkey.py"

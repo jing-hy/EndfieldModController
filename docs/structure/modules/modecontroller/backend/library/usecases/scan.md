@@ -11,8 +11,8 @@ description:
   en: >
       遍历库把目录变成 Mod 条目：三种布局、穿透单层包裹、按指纹标重复。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.666Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.530Z"
 fingerprint: 8a2d6f192f54084d8dbd1cb31f385ed4d670687a1300f5407e475d4d011d962f
 source:
   - path: "endfieldmodcontroller/usecases/library/scan.py"

@@ -11,9 +11,9 @@ description:
   en: >
       Re-expands bundled components that deviate from the baseline: keeps one .bak-before-baseline-restore before overwriting and refuses to overwrite when the backup fails; the runtime is re-selected by this machine's architectures. Online components such as the feeder are not repaired here.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.622Z"
-fingerprint: 5e0d58ad3141c5c8237bc6e58ae44cf431bb4efdf9d0536e26ff21b6e08b97ed
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.479Z"
+fingerprint: 417571b64943d1f41447cc109ca82c715721aa60a9776c16ef950e52cd748d59
 source:
   - path: "endfieldmodcontroller/usecases/assets/repair.py"
     line: 1

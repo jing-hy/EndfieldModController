@@ -11,9 +11,9 @@ description:
   en: >
       R18 tiers, paging, counts (pure).
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.771Z"
-fingerprint: bc356f5c24d1a73886fec352200e30f0d73d58204341ede0f806d8f7b80d3a6b
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.627Z"
+fingerprint: 0812d37b8d6ad7ab9b592f59bfd23f22fee00db176183a3294a7f4a0cf2dd646
 source:
   - path: "frontend/src/domain/store.ts"
 apis: []

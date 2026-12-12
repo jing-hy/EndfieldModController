@@ -11,8 +11,8 @@ description:
   en: >
       Per-screen view models: state derivation and actions.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.789Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.645Z"
 fingerprint: 7eb16a9c650a2f0192241029ec437d3416b72282d2f4b040ab68e9e6f4821f6b
 source:
   - path: "frontend/src/viewmodels/useTheme.ts"

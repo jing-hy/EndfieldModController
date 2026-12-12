@@ -11,9 +11,9 @@ description:
   en: >
       What to do and in which order: state verdicts, the single deploy entry, the single injection sequence, uninstall guards, manager and tool-pack.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.686Z"
-fingerprint: ae069e17f9bccb0767e18c204d20e97fc84b87879a03ee05ac7076152da5aa6f
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.556Z"
+fingerprint: 9ba0d007252c36d6e9262cbdcf75714326e8f5b05e5c2d14fd28f9613aab1b3a
 source:
   - path: "endfieldmodcontroller/usecases/sbm/ports.py"
     line: 1

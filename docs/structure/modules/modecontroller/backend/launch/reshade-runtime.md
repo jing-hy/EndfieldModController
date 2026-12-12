@@ -11,9 +11,9 @@ description:
   en: >
       ReShade runtime and effective ini synchronisation.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.658Z"
-fingerprint: 4d5e8a1b8384f0f95d8ff1d63bc7db4de3cec08d3f574d253ea06fd1d925d657
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.522Z"
+fingerprint: 561d32d82bf0245ac4dd30d291e60f313bffce08f3efa0b0fd24d97f93d085ac
 source:
   - path: "endfieldmodcontroller/launch/reshade_runtime.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           FILL_IF_ABSENT_KEYS
+          
       en: >
           FILL_IF_ABSENT_KEYS
+          
 deps:
   - kind: call
     to: modecontroller.backend.launch.state

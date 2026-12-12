@@ -11,9 +11,9 @@ description:
   en: >
       缓存代际、首启、总闸一致性、选择裁剪、配置热重载。
       
-revision: ba25faff386a2e782de9a5920aaef53c9a298a53
-updated_at: "2026-12-12T05:02:24.370Z"
-fingerprint: 9eba514edeae8420e7f58ad4c4dc8d387764c4313d028cd36def4f77ef3cf39d
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.463Z"
+fingerprint: 6105808a793afbc24313dd572f259d5f44b942c582bb1b4114211588c63e0f14
 source:
   - path: "endfieldmodcontroller/usecases/session/state.py"
     line: 1

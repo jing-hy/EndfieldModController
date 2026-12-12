@@ -11,8 +11,8 @@ description:
   en: >
       The sidecar that records finished blocks: its presence means unfinished, clearing it means complete, plus wiping every resume artefact of a target.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.647Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.508Z"
 fingerprint: c6528281726f11ea2940487af1dded744f27185602e896a35d39d3b6d87747bf
 source:
   - path: "endfieldmodcontroller/net/parts.py"

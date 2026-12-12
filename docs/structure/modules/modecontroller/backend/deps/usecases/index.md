@@ -11,8 +11,8 @@ description:
   en: >
       Per-item verdicts, single update, batch update with retries, missing selection, the dependency report and the safe-placement verdict.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.635Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.493Z"
 fingerprint: 2dc47fc664c24d262edad8f990caf6c4c462e474c391a17c67f987890b425d5d
 source:
   - path: "endfieldmodcontroller/usecases/deps/ports.py"

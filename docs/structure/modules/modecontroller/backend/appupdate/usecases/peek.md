@@ -11,8 +11,8 @@ description:
   en: >
       First-screen peek reads only the disk cache.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.611Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.468Z"
 fingerprint: b1ab62c568d5e8f7af0dc0cb9cdd03270561cdf60a114c4e7bcf3364ff438439
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/peek.py"

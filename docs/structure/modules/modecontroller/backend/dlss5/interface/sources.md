@@ -11,8 +11,8 @@ description:
   en: >
       Checks the offline bundle first, then picks one of two download channels (cached vs report-returning). The two are not interchangeable.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.642Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.504Z"
 fingerprint: 587a7b77f3e15718432abd67a218090a7c25e38c470048d8f4016c93af9be1b8
 source:
   - path: "endfieldmodcontroller/dlss5/sources.py"

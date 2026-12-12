@@ -11,9 +11,9 @@ description:
   en: >
       Path input row with optional browse.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.781Z"
-fingerprint: 6f17e3dba363f16498d9a96caa71231e2db7eb19bb22080192863c781122207a
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.637Z"
+fingerprint: 41347427721254c987b9f62c275678be72b91c12bf27d5ebf3c4fcab1842b1c2
 source:
   - path: "frontend/src/components/settings/SettingsRowInput.vue"
 apis: []

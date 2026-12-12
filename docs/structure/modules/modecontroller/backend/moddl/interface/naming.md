@@ -12,9 +12,9 @@ description:
   en: >
       URL拆解、唯一命名、建目录。
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:21:53.929Z"
-fingerprint: pending
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.533Z"
+fingerprint: 79d4a95989f15cfb82a9326d25a93d574fb1c7bdc46aa8822f1768892302bbde
 source:
   - path: "endfieldmodcontroller/moddownload/naming.py"
     line: 1

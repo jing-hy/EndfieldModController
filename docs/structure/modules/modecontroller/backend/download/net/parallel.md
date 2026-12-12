@@ -11,9 +11,9 @@ description:
   en: >
       A shared chunk queue: longest-first, block-level resume, multi-line grabbing with eviction, a monotonic progress high-water mark, and line switching per retry.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.647Z"
-fingerprint: 0e2d8c1b56cdc072ef6ba904e55378635eeb9dc8b52542e2fa91642763c6be44
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.508Z"
+fingerprint: ee916185711385c5759375ed34711432d42478c187cf133e9db8a452fee43d97
 source:
   - path: "endfieldmodcontroller/net/parallel.py"
     line: 1

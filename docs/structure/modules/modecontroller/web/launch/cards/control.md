@@ -11,8 +11,8 @@ description:
   en: >
       Status, primary action, stage chip.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.774Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.630Z"
 fingerprint: 476eb816568caff89eec241e46ce6a78b8635eb338f71cd605ac6e7e723fd58f
 source:
   - path: "frontend/src/components/launch/LaunchControlCard.vue"

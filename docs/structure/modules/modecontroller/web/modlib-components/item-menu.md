@@ -11,9 +11,9 @@ description:
   en: >
       Context menu emitting action names.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.775Z"
-fingerprint: 9d9e04e47bf47a76f2e31eebcdb3261a3c39bf9b3c0b2c2c28684ade5e06801b
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.631Z"
+fingerprint: bf9d2519db85c1000f873a4fc654ddf5d9cb4af2f993ffc3b5891289835939b7
 source:
   - path: "frontend/src/components/modlib/ItemMenu.vue"
 apis: []

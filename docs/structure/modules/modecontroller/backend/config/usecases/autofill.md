@@ -11,8 +11,8 @@ description:
   en: >
       Making leave-blank-actually-automatic: fill key paths from built-in components (shallow is milliseconds, deep may scan, and deep once delayed the window to 9.8s), and refill empty strings from the dataclass defaults (an empty path resolves to the data root itself). Lite never fills ReShade-side fields.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.628Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.487Z"
 fingerprint: c6f589b49a598431179e808bdabd2c644dd3e89640569cdd772f63439f84333b
 source:
   - path: "endfieldmodcontroller/usecases/config/autofill.py"

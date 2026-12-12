@@ -11,8 +11,8 @@ description:
   en: >
       随包资产展开与组件版本一致性。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.690Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.560Z"
 fingerprint: 06941412bef1619e550b90a27c79cec8d53468a56ee564a52308df9de2dfa4c7
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/assets.py"

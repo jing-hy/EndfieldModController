@@ -11,8 +11,8 @@ description:
   en: >
       Unpacks a tool pack and descends to the folder holding the manager exe.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.684Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.554Z"
 fingerprint: bdb6f93f58963d09f71a854ffcec758215ba37b3d6f8b420e6d709a0f65695ae
 source:
   - path: "endfieldmodcontroller/sbm/archives.py"

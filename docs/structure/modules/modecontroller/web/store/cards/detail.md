@@ -11,9 +11,9 @@ description:
   en: >
       Back bar, previews, info blocks.
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:22:33.382Z"
-fingerprint: dcb5b90980f96cec0d3e06ce79db31623c24499aa301a25665512698b37c2959
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.640Z"
+fingerprint: 23ecd59b6716fcb760c7ec5d3864743bef8ff6d94d44c975968acb702c1edb24
 source:
   - path: "frontend/src/components/store/StoreDetailView.vue"
 apis: []

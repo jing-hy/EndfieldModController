@@ -11,8 +11,8 @@ description:
   en: >
       组件清单只在这一处（display 名、离线键、目标根归属），“要不要下载 / 自动更新关着就不发网络”的判据也在这。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.618Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.474Z"
 fingerprint: 74f52eea83e3597220029d4e8840541c44856e72e04a791c3a8cf503e33cad4e
 source:
   - path: "endfieldmodcontroller/usecases/builtin/catalog.py"

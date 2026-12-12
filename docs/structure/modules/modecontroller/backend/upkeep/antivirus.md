@@ -10,9 +10,9 @@ description:
   en: >
       Works with Windows Defender: reports which file it quarantined, adds the right folders to exclusions, and restores from quarantine. Defender only; other AVs expose no scriptable exclusion API.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.704Z"
-fingerprint: 905480dec0b14d886b67e78720e6a1749b412de2c01c9c77d8cfbc1de8d8b280
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.571Z"
+fingerprint: a2d65014b1d2b52fcaea3c2ce61df7249a2e495cd6d9b7e5cdb3ef42b0a86a58
 source:
   - path: "endfieldmodcontroller/antivirus.py"
     line: 1

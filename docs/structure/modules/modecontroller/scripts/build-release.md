@@ -11,9 +11,9 @@ description:
   en: >
       One command for the whole build: test builds first advance the version to <latest release + 1>-beta.N (index counted here and written back to version.py), then check version rules, bundled component table and deps bundle, rebuild the exe, optionally build a fake-old, archive and sync to modtest. Release builds must pass --release and a plain version.
       
-revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
-updated_at: "2026-12-12T04:22:33.358Z"
-fingerprint: 4884187929d2330096858f7b278763440ea61930723b128963fc246b4c8fe381
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.572Z"
+fingerprint: 16068abc6dcf91063de7e5b7527190857771d7582242b434dd72b285120d8865
 source:
   - path: "scripts/build_release.py"
     line: 1

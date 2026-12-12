@@ -11,8 +11,8 @@ description:
   en: >
       TypeScript mirrors of backend payloads.
       
-revision: 2d840498ead029240c7d525a105b86e3b07d9c45
-updated_at: "2026-12-12T03:08:29.887Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.628Z"
 fingerprint: b122bb2d3ed3d907f44059a9b7059287d8ae9d22750a369d07a274cc3f64d024
 source:
   - path: "frontend/src/domain/types.ts"

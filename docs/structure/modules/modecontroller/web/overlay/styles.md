@@ -11,8 +11,8 @@ description:
   en: >
       Overlay tokens and all .ov-* rules from the design.
       
-revision: ba25faff386a2e782de9a5920aaef53c9a298a53
-updated_at: "2026-12-12T05:02:37.631Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.636Z"
 fingerprint: 1f668e199af2fa3331b9ab5b6c0954271023a7542612ee0344d09949231f34bc
 source:
   - path: "frontend/src/overlay/overlay.css"

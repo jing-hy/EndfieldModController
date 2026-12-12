@@ -11,8 +11,8 @@ description:
   en: >
       Multi-line downloader (probe / line ordering / pieces / progress / pause / cancel / lock), download center, Mod download tasks. IO-heavy, so always run serially.
       
-revision: ba25faff386a2e782de9a5920aaef53c9a298a53
-updated_at: "2026-12-12T05:02:24.383Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.591Z"
 fingerprint: f69c325009d763cf8cb706cdbd56b697c70d929ebfd12d83299c8f29f9b6efcc
 source:
   - path: "tests/downloads/test_download_center.py"

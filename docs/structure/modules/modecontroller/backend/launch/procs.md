@@ -11,9 +11,9 @@ description:
   en: >
       Process layer: detect, kill, multi-instance checks.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.657Z"
-fingerprint: 12ef94eceb42b5026d84063c4ca80147ada9405aa8d401f67efcd58d5dc34773
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.522Z"
+fingerprint: 5de15c704dd060529bf72a9d0498d53c256914adcba7df77f0c55e71e660a1a1
 source:
   - path: "endfieldmodcontroller/launch/procs.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           GRYPHLINK_LAUNCHER_IMAGE
+          
       en: >
           GRYPHLINK_LAUNCHER_IMAGE
+          
 deps:
   - kind: call
     to: modecontroller.backend.launch.errors

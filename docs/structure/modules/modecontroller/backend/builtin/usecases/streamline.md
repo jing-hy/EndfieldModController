@@ -11,9 +11,9 @@ description:
   en: >
       下载 SDK 但**只取 bin\x64 那九个 dll**（不落地 263 MB 全套），再写进游戏目录（先备份、可还原）。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.619Z"
-fingerprint: 893bcb5e7800e45925cd22cde14c9023113d6c71301c78d7fba44716ddd864a6
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.475Z"
+fingerprint: 555813ed4637aabb535c245ce4cc24150459ece45edd17f55abb1027d9538629
 source:
   - path: "endfieldmodcontroller/usecases/builtin/streamline.py"
 apis:

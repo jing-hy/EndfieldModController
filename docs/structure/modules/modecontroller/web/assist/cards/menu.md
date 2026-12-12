@@ -11,9 +11,9 @@ description:
   en: >
       In-place menu.
       
-revision: 2d840498ead029240c7d525a105b86e3b07d9c45
-updated_at: "2026-12-12T03:08:29.887Z"
-fingerprint: 705034f08bceb0f34c3e58241c6b1a5675bcfe5221f5d794f25cecca96b88386
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.619Z"
+fingerprint: e07c29e4fb9c764d613fffaa4426e1741dda8bd00df9ce34d3e69ae06a15df43
 source:
   - path: "frontend/src/components/assist/AssistMenu.vue"
 apis: []

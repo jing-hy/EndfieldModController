@@ -11,8 +11,8 @@ description:
   en: >
       Single instance and process locks, zombie reclamation, file-watch prompts, alerts, antivirus detection, UI automation, elevation hints.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.746Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.609Z"
 fingerprint: b5c6913483832131565cc7131d2a5b7e4de966fd065c85057fe2f259d1329646
 source:
   - path: "tests/misc/test_alerts.py"
@@ -31,8 +31,10 @@ apis:
     description:
       zh: >
           _Env_AlertsTests
+          
       en: >
           _Env_AlertsTests
+          
 deps:
   - kind: reference
     to: modecontroller.backend.shell

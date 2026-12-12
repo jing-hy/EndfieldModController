@@ -11,8 +11,8 @@ description:
   en: >
       Read the PE file-version resource; self-check and DLSS5 reuse this single copy.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.624Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.483Z"
 fingerprint: d6a646fbf2cfe30a33092b7f1de6ec51171ef3807cca3e2893f92df6ee8937c4
 source:
   - path: "endfieldmodcontroller/componentupdate/pe.py"

@@ -11,9 +11,9 @@ description:
   en: >
       Cover queue, menu placement.
       
-revision: 2d840498ead029240c7d525a105b86e3b07d9c45
-updated_at: "2026-12-12T03:08:29.888Z"
-fingerprint: ab67a0fbf86931df54045286359797d98ab8a047206dc8e1865ca96e13e38a77
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.645Z"
+fingerprint: 5ac98701929d59430ea2b2cafc73f72a1f1d48de41be4e67df24f05956be8e48
 source:
   - path: "frontend/src/viewmodels/useAssist.ts"
 apis: []

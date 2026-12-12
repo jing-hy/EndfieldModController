@@ -11,9 +11,9 @@ description:
   en: >
       zip and tar via the standard library, 7z and rar via an external tool, tolerating a non-zero exit when content was already extracted.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.633Z"
-fingerprint: 625a61f9b5a3bb6625562374b94089937ec4d04163749c6c18bb2221fa301823
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.491Z"
+fingerprint: 60b54e35993bd62c4345f4be017906e7430a3c5c98e866cc6d7b6b563cf1acce
 source:
   - path: "endfieldmodcontroller/deps/archive.py"
     line: 1

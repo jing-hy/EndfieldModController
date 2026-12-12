@@ -11,8 +11,8 @@ description:
   en: >
       Cover, name, switchable count.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.777Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.633Z"
 fingerprint: 683300f40e666f8dd8501ee5a032b4eed38b6508b6235bbf3f90a7de17cb6173
 source:
   - path: "frontend/src/overlay/components/OverlayModCard.vue"

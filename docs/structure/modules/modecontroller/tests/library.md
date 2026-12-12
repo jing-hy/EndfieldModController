@@ -11,8 +11,8 @@ description:
   en: >
       Library scan and layout, character recognition, import (zip / long paths / dedupe / auto-adopt), backups and library-safety guards, assist-Mod and garment classification, selection sync.
       
-revision: ba25faff386a2e782de9a5920aaef53c9a298a53
-updated_at: "2026-12-12T05:02:24.389Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.607Z"
 fingerprint: 28f3cc20156d89571fad4c5f2a9dce7edee357e83ad1b6e3e5248a3ddf17b8d6
 source:
   - path: "tests/library/test_archive_check.py"

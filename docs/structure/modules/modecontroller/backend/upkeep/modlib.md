@@ -11,9 +11,9 @@ description:
   en: >
       Moves user-removed mods from the library into runtime\backups\mod-trash (never a real delete, recoverable by hand). Since 2026-11-27 it no longer contains any mod-repair or rollback logic.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.705Z"
-fingerprint: 07a0ba0c9b94190b8498d469e737883452aae54b8cd286a7e5f84ec68de58ac9
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.571Z"
+fingerprint: 91c96aa4a69f905b10f80562420434e819001d0a83fd2d9a0722e197d5c9716c
 source:
   - path: "endfieldmodcontroller/modlib.py"
     line: 43

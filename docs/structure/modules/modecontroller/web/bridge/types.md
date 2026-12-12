@@ -11,8 +11,8 @@ description:
   en: >
       Generated method names.
       
-revision: 2d840498ead029240c7d525a105b86e3b07d9c45
-updated_at: "2026-12-12T03:08:29.887Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.622Z"
 fingerprint: 07ee54142388d1b2bff424c8bc1f8324b82e3fefaecdc97a3823f6d33dfeee8e
 source:
   - path: "frontend/src/lib/bridge/types.gen.ts"

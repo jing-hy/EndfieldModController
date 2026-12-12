@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarders from every port method to crash/*; zero decisions.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.667Z"
+revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
+updated_at: "2026-12-12T06:22:09.536Z"
 fingerprint: 3314d0ac04fef4d4d2de3fe2349b3cfbf23544362eae51dbf484dc7d87837112
 source:
   - path: "endfieldmodcontroller/adapters/crash_ports.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           CrashPorts
+          
       en: >
           CrashPorts
+          
 deps:
   - kind: call
     to: modecontroller.backend.observe.crash-wer
