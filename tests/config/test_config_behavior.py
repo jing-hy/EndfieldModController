@@ -85,12 +85,19 @@ def test_auto_detect_secondary_motion_patch_is_effective(tmp_path, monkeypatch):
 
 
 def test_legacy_one_argument_migration_signature(tmp_path):
-    cfg = AppConfig(runtime_dir=str(tmp_path / "runtime"))
+    """一参私有兼容 + 本卡新语义：`secondary_motion_dll` **退役**（一次性清空并打标记）。
+
+    卡 #37 之后乳摇只剩「控制器直接注入」一条路，部署落点固定是
+    `<游戏目录>/plugin/sbm.dll`，不再需要"往哪放"的开关 ⇒ 第一次加载清空历史值。
+    """
+    cfg = AppConfig(runtime_dir=str(tmp_path / "runtime"), secondary_motion_dll="D:/mine/sbm.dll")
     (tmp_path / "assets" / "secondary_motion" / "plugin").mkdir(parents=True)
     (tmp_path / "assets" / "secondary_motion" / "plugin" / "sbm.dll").write_bytes(b"SBM")
     cfg._config_path = str(tmp_path / "config.json")
     assert config._apply_secondary_motion_policy(cfg) is True
-    assert cfg.secondary_motion_dll == "sbm/sbm.dll"
+    assert cfg.secondary_motion_dll == ""
+    assert cfg.secondary_motion_dll_policy_applied is True
+    # 幂等：第二次调用不再改任何东西
     assert config._apply_secondary_motion_policy(cfg) is False
 
 

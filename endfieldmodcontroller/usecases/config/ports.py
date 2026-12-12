@@ -48,11 +48,9 @@ class Files(Protocol):
 
 
 class Layout(Protocol):
-    """我们的包与第三方布局：内置 XXMI 在哪、乳摇注入源里到底有没有插件本体。"""
+    """我们的包与第三方布局：内置 XXMI 在哪。"""
 
     def builtin_xxmi_launcher(self, builtin_runtime_root: Any) -> Path | None: ...
-
-    def sbm_injection_source(self, *, data_root: Any, tool_dir: Any) -> bool: ...
 
     def project_root(self) -> Path: ...
 

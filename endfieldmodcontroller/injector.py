@@ -25,7 +25,10 @@ MEM_RESERVE = 0x2000
 PAGE_READWRITE = 0x04
 INFINITE = 0xFFFFFFFF
 TH32CS_SNAPPROCESS = 0x00000002
+TH32CS_SNAPMODULE = 0x00000008
+TH32CS_SNAPMODULE32 = 0x00000010
 MEM_RELEASE = 0x8000
+MAX_MODULE_NAME32 = 255
 
 
 class InjectorError(RuntimeError):
@@ -44,6 +47,21 @@ class PROCESSENTRY32W(ctypes.Structure):
         ("pcPriClassBase", ctypes.c_long),
         ("dwFlags", wt.DWORD),
         ("szExeFile", wt.WCHAR * 260),
+    ]
+
+
+class MODULEENTRY32W(ctypes.Structure):
+    _fields_ = [
+        ("dwSize", wt.DWORD),
+        ("th32ModuleID", wt.DWORD),
+        ("th32ProcessID", wt.DWORD),
+        ("GlblcntUsage", wt.DWORD),
+        ("ProccntUsage", wt.DWORD),
+        ("modBaseAddr", ctypes.POINTER(ctypes.c_byte)),
+        ("modBaseSize", wt.DWORD),
+        ("hModule", wt.HMODULE),
+        ("szModule", wt.WCHAR * (MAX_MODULE_NAME32 + 1)),
+        ("szExePath", wt.WCHAR * 260),
     ]
 
 
@@ -88,8 +106,24 @@ def _kernel32():
     lib.WaitForSingleObject.restype = wt.DWORD
     lib.GetExitCodeThread.argtypes = [wt.HANDLE, ctypes.POINTER(wt.DWORD)]
     lib.GetExitCodeThread.restype = wt.BOOL
+    _bind_module_snapshot(lib)
     _KERNEL32 = lib
     return lib
+
+
+_MODULE_SNAPSHOT_BOUND = False
+
+
+def _bind_module_snapshot(lib) -> None:
+    """绑定模块快照三项（`list_loaded_modules` 用；与进程快照同一套签名纪律）。"""
+    global _MODULE_SNAPSHOT_BOUND
+    if _MODULE_SNAPSHOT_BOUND:
+        return
+    lib.Module32FirstW.argtypes = [wt.HANDLE, ctypes.POINTER(MODULEENTRY32W)]
+    lib.Module32FirstW.restype = wt.BOOL
+    lib.Module32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(MODULEENTRY32W)]
+    lib.Module32NextW.restype = wt.BOOL
+    _MODULE_SNAPSHOT_BOUND = True
 
 
 def is_windows() -> bool:
@@ -116,6 +150,41 @@ def find_process_id(process_name: str) -> int:
                 return 0
     finally:
         kernel32.CloseHandle(snapshot)
+
+
+def list_loaded_modules(pid: int) -> list[str]:
+    """枚举**目标进程**里已加载模块的文件名（只读，不改既有注入行为）。
+
+    为什么需要：乳摇（sbm.dll）是 IL2CPP 插件，必须等进程里出现 `GameAssembly.dll`
+    之后才能注入（否则插件解析不到 il2cpp 符号会 DISABLED_SAFE 且不重试）；注入前还要
+    判"进程里是不是已经有 sbm.dll"来跳过重复注入。
+
+    实现走 kernel32 的模块快照（TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32）：
+    权限不足 / 进程刚退出 / 位数不匹配时返回空列表 —— 由调用方决定"读不到就不判"，
+    绝不在这里抛异常（取证与注入判断都不该被采样失败反噬）。
+    """
+    if not is_windows():
+        return []
+    kernel32 = _kernel32()
+    _bind_module_snapshot(kernel32)
+    snapshot = kernel32.CreateToolhelp32Snapshot(
+        wt.DWORD(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32), wt.DWORD(int(pid)))
+    if not snapshot or int(snapshot) == -1:
+        return []
+    names: list[str] = []
+    try:
+        entry = MODULEENTRY32W()
+        entry.dwSize = ctypes.sizeof(entry)
+        if not kernel32.Module32FirstW(snapshot, ctypes.byref(entry)):
+            return []
+        while True:
+            if entry.szModule:
+                names.append(str(entry.szModule))
+            if not kernel32.Module32NextW(snapshot, ctypes.byref(entry)):
+                break
+    finally:
+        kernel32.CloseHandle(snapshot)
+    return names
 
 
 def inject_dll(pid: int, dll_path: Path) -> None:

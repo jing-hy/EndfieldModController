@@ -122,32 +122,20 @@ def apply_gpu_defaults(ports: Any, config: Any) -> bool:
 
 
 def apply_secondary_motion_policy(ports: Any, config: Any) -> bool:
-    r"""把乳摇从「proxy 顶替游戏 DLL」切到「XXMI 注入库注入」（一次性迁移）。
+    r"""`secondary_motion_dll` **退役**：一次性把历史值清空并打标记（2026-12-12 卡 #37）。
 
-    ★ 2026-12-02 用户拍板（原话：「切割」）：游戏目录里的 `d3dcompiler_47.dll` /
-      `vulkan-1.dll` 被 loader proxy 顶替，是 2026-11-29 那串崩溃的现场条件；改成由
-      XXMI 的 `extra_libraries` 在进程启动时注入 `sbm.dll` 后，游戏目录一个文件都不动。
+    为什么退役：乳摇只剩「控制器直接注入」一条路 —— 部署永远把 `sbm.dll` 放到
+    `<游戏目录>/plugin/sbm.dll`，不再有「游戏目录 loader proxy」与「XXMI 注入库」两种形态，
+    也就不需要一个"往哪放"的开关。字段**保留读兼容**（老 config.json 里还带着它）；
+    第一次加载时清空并置标记，此后再也不碰。
 
-    只做一次（`secondary_motion_dll_policy_applied`）：
-      * 用户自己填过路径 ⇒ 只置标记、**不动**他的选择；
-      * 注入源里还没有 `plugin\sbm.dll` ⇒ **不填、也不置标记**（下次加载再试；这与
-        `apply_gpu_defaults`「探测失败一个字都不改」同一口径）；
-      * 迁移之后再清空该字段 ⇒ 标记已 True，值不会被改回来 —— 回退是用户的显式选择。
-
-    ⚠️ 判据经 `ports.layout.sbm_injection_source`（纯布局原语 `sbm_sources`）：这里**不再**
-    `from . import secondary_motion` —— 那是为压环而藏的环（乳摇要 `AppConfig`、配置要
-    乳摇的布局），现在两边共用 `sbm_sources`，环已消除。
+    与旧语义的差别（读这段注释的人请注意）：以前的迁移是"有注入源就填成 `sbm/sbm.dll`"，
+    现在是"**无条件清空**"——因为没有任何值能让乳摇走另一条路。
     """
     if getattr(config, "secondary_motion_dll_policy_applied", False):
         return False
-    if str(getattr(config, "secondary_motion_dll", "") or "").strip():
-        config.secondary_motion_dll_policy_applied = True
-        return True
-    available = ports.layout.sbm_injection_source(
-        data_root=config.base_dir, tool_dir=config.secondary_motion_tool_dir)
-    if not available:
-        return False
-    config.secondary_motion_dll = "sbm/sbm.dll"
+    del ports  # 判据不再需要探测注入源：退役后没有任何分支依赖它
+    config.secondary_motion_dll = ""
     config.secondary_motion_dll_policy_applied = True
     return True
 

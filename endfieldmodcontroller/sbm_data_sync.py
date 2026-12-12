@@ -199,8 +199,8 @@ def _targets(config: AppConfig, relative: tuple[str, ...]) -> list[Path]:
     game = secondary_motion.game_dir(config)
     if game is not None:
         out.append(Path(game) / "SecondaryMotion" / Path(*relative))
-    out.append(secondary_motion._assets_root(config) / "secondary_motion" / Path(*relative))
-    tool = secondary_motion._tool_dir(config)
+    out.append(secondary_motion.assets_root(config) / "secondary_motion" / Path(*relative))
+    tool = secondary_motion.tool_dir(config)
     if tool is not None:
         out.append(Path(tool) / Path(*relative))
     if meipass_path is None:
@@ -293,8 +293,6 @@ def sync(
 
 def status(config: AppConfig) -> dict[str, Any]:
     """给界面/日志用的一行状态：本地有几个角色、上次检查什么时候、来源是谁。"""
-    from . import secondary_motion
-
     cache = _read_json(state_path(config))
     targets = _targets(config, ("data", "characters.default.json"))
     counts: dict[str, int] = {}

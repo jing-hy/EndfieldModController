@@ -233,12 +233,23 @@ class Components(Protocol):
 
     def secondary_motion_status(self, config: Any) -> dict[str, Any]: ...
 
+    def secondary_motion_describe(self, config: Any) -> dict[str, Any]:
+        """`{ok, message, actions}`：判据与三级文案只在乳摇用例层写一处。"""
+        ...
+
     def secondary_motion_remove(self, config: Any, *,
                                 log: Logger | None = None) -> dict[str, Any]: ...
 
     def secondary_motion_ensure(self, config: Any, *,
                                 log: Logger | None = None) -> dict[str, Any]: ...
 
+    def secondary_motion_inject_once(self, config: Any, *,
+                                     log: Logger | None = None) -> dict[str, Any]:
+        """游戏已在跑且 IL2CPP 就绪时**同步注入一次**（自检用：不等进程、不睡眠）。
+
+        返回 `{"attempted": bool, "outcome": dict}`；`attempted=False` = 游戏没跑 / 还没就绪。
+        """
+        ...
     def jiggle_ensure_in_library(self, config: Any, *,
                                  log: Logger | None = None) -> dict[str, Any]: ...
 

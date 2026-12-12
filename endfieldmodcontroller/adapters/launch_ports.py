@@ -288,6 +288,12 @@ class ObserveAdapter:
                               timeout: float) -> None:
         diagnostics.start_process_monitor(config, game_dir=game_dir, timeout=timeout)
 
+    def start_secondary_motion_injection(self, config: AppConfig,
+                                         log: Callable[[str], None]) -> None:
+        from .. import secondary_motion
+
+        secondary_motion.start_injection(config, log=log)
+
     def start_crash_watch(self, config: AppConfig, log: Logger) -> None:
         from .. import crashwatch
 

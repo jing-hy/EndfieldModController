@@ -158,6 +158,14 @@ class Observe(Protocol):
     def start_process_monitor(self, config: AppConfig, game_dir: Path | None,
                               timeout: float) -> None: ...
 
+    def start_secondary_motion_injection(self, config: AppConfig, log: Logger) -> None:
+        """乳摇（sbm.dll）由控制器直接注入：后台等待游戏进程与 IL2CPP，再远程线程 LoadLibraryW。
+
+        与 `start_process_monitor` 同一处启动（拉起 XXMI 之后），**不阻塞启动**：
+        注入失败/超时只记日志与状态，绝不拦启动、不弹框。
+        """
+        ...
+
     def start_crash_watch(self, config: AppConfig, log: Logger) -> None: ...
 
 

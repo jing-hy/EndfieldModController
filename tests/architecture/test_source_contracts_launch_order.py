@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import re
 
 from endfieldmodcontroller.usecases import bootstrap as bootstrap_uc
 
@@ -37,3 +38,27 @@ def test_jiggle_enters_the_library_before_staging():
     assert "stage_and_prepare" in order, "一键启动不再建 staging"
     assert order.index("ensure_jiggle_in_library") < order.index("stage_and_prepare"), (
         "Jiggle 必须在 stage 之前进库，当前顺序：" + " → ".join(order))
+
+
+def test_secondary_motion_injection_starts_after_xxmi_spawn():
+    """乳摇（sbm.dll）由控制器直接注入（2026-12-12 卡 #37）：必须在**拉起 XXMI 之后**才开始
+    后台等待游戏进程与 IL2CPP —— 早于 spawn 就等于在等一个还没起来的进程。
+
+    它必须与 `start_process_monitor` 同一处（不新增第三个启动点），且**在 spawn 之后**。
+    """
+    source = inspect.getsource(bootstrap_uc.launch)
+    assert "start_secondary_motion_injection" in source, "一键启动不再启动乳摇注入"
+    spawn_at = source.index("ports.processes.spawn(")
+    assert source.count("start_secondary_motion_injection") == 2, (
+        "乳摇注入必须在两处启动：拉起 XXMI 之后 + XXMI 已在运行直接 return 之前")
+    # 拉起 XXMI **之后**（spawn 调用之后）必须有一次启动 —— 早于它就是在等还没起来的进程
+    after_spawn = source[spawn_at:].count("start_secondary_motion_injection")
+    assert after_spawn >= 1, "乳摇注入必须在拉起 XXMI 之后启动"
+    # 而且必须**紧跟在 `start_process_monitor` 之后**（同一处，不新增第三个启动点）；
+    # 两者之间允许注释与空行，但不许夹着别的调用。
+    pairs = re.findall(
+        r"start_process_monitor\(config, game_dir, 1800\.0\)\n"
+        r"(?:\s*(?:#[^\n]*)?\n)*"
+        r"\s*ports\.observe\.start_secondary_motion_injection\(", source)
+    assert len(pairs) == 2, (
+        "乳摇注入没紧跟 start_process_monitor（两处都要），实际匹配 %d 处" % len(pairs))

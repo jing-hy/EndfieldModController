@@ -215,23 +215,30 @@ def test_secondary_motion_switches_to_extra_library(tmp_path: Path, monkeypatch)
     assert secondary_motion.status(cfg)["mode"] == "extra_library"
 
 
-def test_policy_migration_fills_dll_once(tmp_path: Path, monkeypatch):
+def test_policy_migration_retires_dll_setting_once(tmp_path: Path, monkeypatch):
+    """★ 2026-12-12（卡 #37）：`secondary_motion_dll` **退役** —— 一次性清空并打标记。
+
+    乳摇只剩「控制器直接注入」一条路，部署落点固定是 `<游戏目录>/plugin/sbm.dll`，
+    不再需要"往哪放"的开关（旧值是 `sbm/sbm.dll` 还是别的都不再有意义）。
+    """
     cfg = _config(tmp_path, tmp_path)
     assets = tmp_path / "assets" / "secondary_motion" / "plugin"
     assets.mkdir(parents=True)
     (assets / "sbm.dll").write_bytes(b"SBM")
     assert config_mod._apply_secondary_motion_policy(cfg) is True
-    assert cfg.secondary_motion_dll == "sbm/sbm.dll"
+    assert cfg.secondary_motion_dll == ""
     assert cfg.secondary_motion_dll_policy_applied is True
     # 幂等：第二次调用不再改任何东西
     assert config_mod._apply_secondary_motion_policy(cfg) is False
 
 
-def test_policy_migration_keeps_user_value(tmp_path: Path):
+def test_policy_migration_clears_user_value_too(tmp_path: Path):
+    """退役字段**连用户填过的值也一起清空**：新形态下它不再影响任何行为。"""
     cfg = _config(tmp_path, tmp_path)
     cfg.secondary_motion_dll = "D:/mine/sbm.dll"
     assert config_mod._apply_secondary_motion_policy(cfg) is True
-    assert cfg.secondary_motion_dll == "D:/mine/sbm.dll"
+    assert cfg.secondary_motion_dll == ""
+    assert cfg.secondary_motion_dll_policy_applied is True
 
 
 def test_restore_module_restores_to_subdirectory(env, monkeypatch):
