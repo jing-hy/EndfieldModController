@@ -339,7 +339,10 @@ export function useDownloads() {
       }
       if (result && Number(result.resumed) === 0 && act === "resume") {
         showToast(t("没有可继续的任务"), "info");
-      } else {
+      } else if (act !== "pause") {
+        // ⚠️ 暂停**不弹提示**（2026-12-12 用户：「下载页暂停不应该专门弹窗」）：
+        // 它是常规操作，按下后卡片当场变成「已暂停 + 继续」，再飘一条提示只是噪音。
+        // 失败仍然弹（上一分支）；终止/继续/清除保留提示 —— 它们的后果不是一眼可见。
         showToast(t(DONE_TEXT[act]), act === "cancel" ? "warning" : "success");
       }
     } catch {

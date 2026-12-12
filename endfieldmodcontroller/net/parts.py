@@ -53,26 +53,45 @@ def discard_partial(dest: Path) -> list[Path]:
     return removed
 
 
-def _load_parts(dest: Path, size: int) -> set[tuple[int, int]]:
+def _load_parts(dest: Path, size: int) -> tuple[set[tuple[int, int]], dict[int, int]]:
+    """读回 (已完成块, {块起点: 已写到第几个字节})。
+
+    ⚠️ 2026-12-12（用户报「暂停后再继续，进度条又从零开始」）：只记「整块下完」时，
+    块最小 2 MiB、块内已读到的字节**只存在内存里** ⇒ 暂停一次就白读一整块，
+    续传起点退回上一个整块（对几 MB 的文件等于 0）。现在暂停时把块内已写的那一段
+    也落盘并记进 `partial`，续传从它后面接着下，进度也接着走。
+    """
     try:
         data = json.loads(_parts_path(dest).read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
-        return set()
+        return set(), {}
     if not isinstance(data, dict) or int(data.get("total") or 0) != size:
-        return set()
+        return set(), {}
     spans: set[tuple[int, int]] = set()
     for item in data.get("done") or []:
         try:
             spans.add((int(item[0]), int(item[1])))
         except (TypeError, ValueError, IndexError):
             continue
-    return spans
+    partial: dict[int, int] = {}
+    for item in data.get("partial") or []:
+        try:
+            start_at, written_end = int(item[0]), int(item[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if 0 <= start_at <= written_end:
+            partial[start_at] = written_end
+    return spans, partial
 
 
-def _save_parts(dest: Path, size: int, spans: set[tuple[int, int]]) -> None:
+def _save_parts(dest: Path, size: int, spans: set[tuple[int, int]],
+                partial: dict[int, int] | None = None) -> None:
+    """写 sidecar：`done` 是整块，`partial` 是「块起点 → 已写到哪」的成对区间。"""
+    payload: dict[str, object] = {"total": size, "done": sorted(spans)}
+    if partial:
+        payload["partial"] = sorted([int(at), int(written)] for at, written in partial.items())
     try:
-        _parts_path(dest).write_text(
-            json.dumps({"total": size, "done": sorted(spans)}), encoding="utf-8", newline="\n")
+        _parts_path(dest).write_text(json.dumps(payload), encoding="utf-8", newline="\n")
     except OSError:
         pass
 

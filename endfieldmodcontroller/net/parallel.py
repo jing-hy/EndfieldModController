@@ -68,7 +68,7 @@ def _download_parallel(
     piece_chunk = max(CHUNK_BYTES, -(-size // max(1, threads * PIECES_PER_THREAD)))
     piece_chunk = max(piece_chunk, -(-size // MAX_PIECES))
     spans = [(pos, min(pos + piece_chunk - 1, size - 1)) for pos in range(0, size, piece_chunk)]
-    done_spans = _parts._load_parts(dest, size)
+    done_spans, partial_spans = _parts._load_parts(dest, size)
     # ⚠️⚠️ **sidecar 不能盲信**（2026-10-04 审计发现的**数据损坏**级坑）。
     #
     # sidecar 只说"这些块下好了"，但工作文件可能已经被删/被截断过（上一次失败清理只删了
@@ -87,7 +87,7 @@ def _download_parallel(
             actual_size = 0
         if actual_size < size:
             done_spans = {(a, b) for a, b in done_spans if b < actual_size}
-    if not done_spans and start > 0:
+    if not done_spans and not partial_spans and start > 0:
         done_spans = {(a, b) for a, b in spans if b < start}
     # **长块优先**：对应 PCL 的"寻找最大碎片"——先让大块开跑，
     # 避免收尾时剩一个大块、其它线程都在空转（那是最典型的"最后 5% 特别慢"）。
@@ -95,8 +95,13 @@ def _download_parallel(
                   key=lambda sp: sp[1] - sp[0], reverse=True)
 
     lock = threading.Lock()
+    written_partial = {span: partial_spans[span[0]] for span in spans
+                       if span[0] in partial_spans and span not in done_spans}
     state = {
-        "n": sum(b - a + 1 for a, b in done_spans),      # **已完成**（断点续传判定用）
+        # **已完成**：整块 + 未完成块里已经落盘的那一段（续传就从这后面接着下）
+        "n": sum(b - a + 1 for a, b in done_spans)
+        + sum(int(end_at) - span[0] + 1 for span, end_at in written_partial.items()),
+        "written_partial": written_partial,
         # ⚠️ `live` = **已接收但还没落盘的字节**，只用于进度上报（2026-10-03）。
         # 不分这两个量的话，"边下边报"会把同一份字节算两次（读到时加一次、落盘时又加一次）。
         "live": 0,
@@ -107,7 +112,7 @@ def _download_parallel(
     }
     if not dest.exists():
         dest.touch()
-    _parts._save_parts(dest, size, done_spans)
+    _parts._save_parts(dest, size, done_spans, {s[0]: e for s, e in written_partial.items()})
     if progress:
         progress(min(state["n"], size), size)
     if done_spans:
@@ -135,8 +140,40 @@ def _download_parallel(
         except ValueError:
             return target
 
+    def _flush_partial(span: tuple[int, int], from_offset: int, data: bytes) -> None:
+        """暂停/取消时把**块内已经读到**的那一段先落盘，并记进 `partial`。
+
+        为什么要有：块是 2 MiB 起、块内数据原来只存在内存里 ⇒ 点一次暂停就白读一整块，
+        续传起点退回上一个整块（几 MB 的文件等于从头来），进度条也跟着回零。
+        """
+        if not data:
+            return
+        try:
+            with open(dest, "r+b") as fh:
+                fh.seek(from_offset)
+                fh.write(data)
+        except (OSError, ValueError):
+            return
+        with lock:
+            end_at = from_offset + len(data) - 1
+            state["written_partial"][span] = max(state["written_partial"].get(span, -1), end_at)
+            _parts._save_parts(dest, size, done_spans,
+                               {s[0]: e for s, e in state["written_partial"].items()})
+
     def fetch(span: tuple[int, int]) -> None:
         begin, end = span
+        # 续传：这一块上次已经写入到哪了？从它后面接着读。
+        with lock:
+            written_to = state["written_partial"].get(span)
+        if written_to is not None and written_to >= begin:
+            begin = min(end + 1, written_to + 1)
+        if begin > end:                     # 上次其实已经写满这一块
+            with lock:
+                done_spans.add(span)
+                state["written_partial"].pop(span, None)
+                _parts._save_parts(dest, size, done_spans,
+                                   {s[0]: e for s, e in state["written_partial"].items()})
+            return
         last_error: Exception | None = None
         for attempt in range(4):
             # ⚠️ 每次重试都从零记「本轮读了多少 / 花了多久」—— 窗口与进度都只认这两个数
@@ -243,16 +280,25 @@ def _download_parallel(
                                       name=dest.name)) from exc
                 with lock:
                     done_spans.add(span)
+                    state["written_partial"].pop(span, None)
                     state["n"] += len(data)
                     # 这块的"已接收"已经并入 `n`，从 live 里扣掉（否则同一份字节算两次）
                     state["live"] = max(0, state["live"] - len(data))
-                    _parts._save_parts(dest, size, done_spans)   # 每块都落盘，断电也不白下
+                    # 每块都落盘，断电也不白下
+                    _parts._save_parts(dest, size, done_spans,
+                                       {s[0]: e for s, e in state["written_partial"].items()})
                     if progress:
                         _cur = min(state["n"] + state["live"], size)
                         if _cur > state["reported"]:
                             state["reported"] = _cur
                         progress(state["reported"], size)
                 return
+            except Cancelled:
+                # 用户点了暂停 / 终止：这一块已经读到的字节先落盘，下次从它后面接着下。
+                # （不落盘 = 白白丢掉一整块：块最小 2 MiB，几 MB 的 Mod 就是"从头来"。）
+                if "buf" in locals():
+                    _flush_partial(span, begin, bytes(buf))
+                raise
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
                 if isinstance(exc, urllib.error.HTTPError):
                     exc.close()      # 带文件体：不关会漏句柄（ResourceWarning）

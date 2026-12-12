@@ -314,7 +314,11 @@ def attempt_line(
                 max_seconds=BOOST_TRIAL_SECONDS, cancel=cancel,
                 alt_urls=alt_urls,
                 expected_mbps=float(report.probe_mbps or 0.0))          # 试用窗口：到点不再提交新块
-            done_now = sum(b - a + 1 for a, b in ports.files.load_parts(work, size))
+            # 已完成块 + 未完成块里已落盘的那一段 —— 试用窗口结束时**真实**下到了多少
+            _done_spans, _written_partial = ports.files.load_parts(work, size)
+            done_now = (sum(b - a + 1 for a, b in _done_spans)
+                        + sum(int(end_at) - start_at + 1
+                              for start_at, end_at in _written_partial.items()))
             if size and done_now < size and done_now > written:
                 boost_mbps = ports.pacing.mbps(done_now - written, max(time.time() - trial_started, 1e-6))
                 if boost_mbps < report.probe_mbps * BOOST_KEEP_RATIO:
