@@ -32,6 +32,7 @@ from endfieldmodcontroller.usecases.crash import ports as crash_ports
 from endfieldmodcontroller.usecases.deps import ports as deps_ports
 from endfieldmodcontroller.usecases.diag import ports as diag_ports
 from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
+from endfieldmodcontroller.usecases.moddl import ports as moddl_ports
 from endfieldmodcontroller.usecases.reshade import ports as reshade_ports
 from endfieldmodcontroller.usecases.sbm import ports as sbm_ports
 from endfieldmodcontroller.usecases.store import ports as store_ports
@@ -194,6 +195,16 @@ def fake_deps_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     return _make_ports(deps_ports.Ports, "Deps", _Recorder(), **overrides_by_group)
 
 
+def fake_moddl_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """Mod 下载的一整组假端口（7 个端口，见 `usecases/moddl/ports.py`）。
+
+    用法：`fake_moddl_ports(naming={"url_parts": lambda url: ("https", "h", "/x.zip")})`
+    —— "只收 http/https""无后缀直链按内容补后缀""下载失败清续传产物"这些判断可以直接测，
+    既不联网、也不碰真实磁盘。
+    """
+    return _make_ports(moddl_ports.Ports, "Moddl", _Recorder(), **overrides_by_group)
+
+
 def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     """诊断域的一整组假端口（6 个端口，见 `usecases/diag/ports.py`）。
 
@@ -215,4 +226,4 @@ def fake_sbm_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
 
 __all__ = ["fake_appupdate_ports", "fake_componentupdate_ports", "fake_crash_ports",
            "fake_deps_ports", "fake_diag_ports", "fake_dlss5_ports", "fake_launch_ports",
-           "fake_reshade_ports", "fake_sbm_ports", "fake_store_ports"]
+           "fake_moddl_ports", "fake_reshade_ports", "fake_sbm_ports", "fake_store_ports"]
