@@ -143,7 +143,10 @@
  * 4. 工具栏（A1）
  * ═════════════════════════════════════════════════════════════════════════════ */
 
-.toolbar {
+/* ⚠️ 必须带 [data-page="store"]：共享 styles/components.css 里还有一份给 Mod 库页用的 .toolbar
+   （padding: 10px 0），同名且后加载 ⇒ 会把这里的左右 16px 内边距吃掉，
+   表现就是「搜索框贴最左、一键更新贴最右」。 */
+[data-page="store"] .toolbar {
   display: flex; align-items: center; flex-wrap: wrap; gap: var(--sp-2);
   padding: var(--sp-3) var(--sp-4);
   border-bottom: 1px solid var(--border);
