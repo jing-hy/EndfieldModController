@@ -15,11 +15,11 @@ r"""触摸形变 Mod（EndfieldJiggle）：**识别 + 归一 + 本地收编**，
 3. **本地收编**：老版本留下的 `<runtime>/jiggle_efmi/_payload/EndfieldJiggleEFMI`
    与旧版直接铺在 EFMI Mods 顶层的那份 → **无网络**搬进库（先复制成功再移除来源）。
 
-界线（见 `usecases/library/ports.py`）：**"看"在这里直接做**（`is_dir` / `iterdir` /
-`rglob` 这类只读查询），**读写文件内容与整棵目录树的搬动一律走端口**
-（`files.load_sidecar` / `write_text` / `make_dirs` / `library_conflict` /
-`copy_tree` / `remove_tree`，`ini.read_text`）。所以本文件里没有 `open()`，
-也没有 `import os` / `shutil`。
+界线（见 `usecases/library/ports.py`）：**凡是碰文件系统的动作都走端口** ——
+"有没有、列一层"（`files.is_dir` / `is_file` / `exists` / `children`）与
+读写、搬树一样是"怎么动手"（`files.load_sidecar` / `write_text` / `make_dirs` /
+`library_conflict` / `copy_tree` / `remove_tree`，`ini.read_text`）。
+所以本文件里没有 `open()`，也没有 `import os` / `shutil`。
 
 ⚠️ 上游许可（GPL-3.0-only）只在文档里说明，本模块**不下载、不缓存、不随包分发**它。
 """
@@ -68,18 +68,18 @@ def _log(log: Log, message: str) -> None:
 # ---------------------------------------------------------------- 识别与定位
 def is_touch(ports: Ports, path: Path | None, rel_parts: tuple[str, ...] | list[str] = ()) -> bool:
     """这个目录是不是触摸形变 Mod（判据只在 `classify.is_touch_mod` 一处）。"""
-    return _classify.is_touch_mod(path, tuple(rel_parts))
+    return _classify.is_touch_mod(ports, path, tuple(rel_parts))
 
 
 def find_in_library(ports: Ports, library_root: Path) -> Path | None:
     """在 Mod 库里找触摸 Mod（用户可能改过目录名 ⇒ 用判据认，不认死名字）。"""
     root = Path(library_root)
     try:
-        children = sorted(root.iterdir())
+        children = ports.files.children(root)
     except OSError:
         return None
     for child in children:
-        if not child.is_dir() or child.name.startswith(("_", ".")):
+        if not ports.files.is_dir(child) or child.name.startswith(("_", ".")):
             continue
         if is_touch(ports, child, (child.name,)):
             return child
@@ -106,7 +106,7 @@ def version_from_dirname(path: Path) -> str:
 def version_from_ini(ports: Ports, mod_dir: Path) -> str:
     """ini 首部注释里的版本号（读不到就返回空串，不猜）。"""
     ini = Path(mod_dir) / TOUCH_INI_NAME
-    if not ini.is_file():
+    if not ports.files.is_file(ini):
         return ""
     try:
         text = ports.ini.read_text(ini)
@@ -203,7 +203,7 @@ def _adopt(ports: Ports, source: Path, library_root: Path, *, log: Log = None) -
         return {"ok": False, "skipped": True, "reason": "library-guard",
                 "message": msg("library.adopt_blocked", source=source, reason=guard)}
     target = Path(library_root) / MOD_DIR_NAME
-    if target.exists():
+    if ports.files.exists(target):
         target = Path(library_root) / f"{MOD_DIR_NAME}_imported"
     try:
         ports.files.make_dirs(target.parent)
@@ -243,7 +243,7 @@ def ensure_in_library(ports: Ports, config: Any, log: Log = None) -> dict[str, A
         # EFMI 是 include_recursive，两份同 namespace 会互相打架（与 staging 的语义一致：
         # Mods 顶层是控制器地盘，用户要的那份在库里）。
         stale = legacy_staging_dir(config)
-        if Path(stale).is_dir() and not ports.files.library_conflict(library_root, stale):
+        if ports.files.is_dir(stale) and not ports.files.library_conflict(library_root, stale):
             try:
                 ports.files.remove_tree(stale)
                 changed = True
@@ -255,7 +255,7 @@ def ensure_in_library(ports: Ports, config: Any, log: Log = None) -> dict[str, A
                 "message": msg("library.jiggle_in_library")}
 
     for source in (legacy_payload_dir(config), legacy_staging_dir(config)):
-        if not Path(source).is_dir():
+        if not ports.files.is_dir(source):
             continue
         if not is_touch(ports, source, (Path(source).name,)):
             continue

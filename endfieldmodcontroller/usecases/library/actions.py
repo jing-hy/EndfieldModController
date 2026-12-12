@@ -36,7 +36,7 @@ from .ports import Ports
 def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Action]:
     """Extract user-facing actions from every .ini inside *mod_dir*."""
     actions: list[Action] = []
-    if not mod_dir.is_dir():
+    if not ports.files.is_dir(mod_dir):
         return actions
     mod_id = stable_id(str(mod_dir.resolve()), mod_dir.name)
     for ini_path in ports.ini.list_files(mod_dir):
@@ -55,7 +55,7 @@ def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Acti
             "rabbitfx" in line.lower() and not line.strip().startswith(";")
             for line in ini_lines
         )
-        ini_rel = str(ini_path.relative_to(mod_dir)).replace("\\", "/")
+        ini_rel = ports.files.rel_path(ini_path, mod_dir)
         namespace = parse_namespace(text) or _namespace_from_ini_path(ini_path, mods_root)
         _, sections = split_ini(text)
         for sec in sections:

@@ -163,7 +163,6 @@ from .usecases.library.classify import (  # noqa: F401
     fold_name,
     guess_mod_description,
     is_loading_page,
-    is_touch_mod,
     looks_like_wallpaper,
     site_category_character,
 )
@@ -305,6 +304,11 @@ def _make_mod_info(*args: Any, **kwargs: Any) -> ModInfo:
 def infer_kind_and_group(*args: Any, **kwargs: Any) -> tuple[str, str]:
     """这个 Mod 属于哪一类、归哪一组（判据在 `usecases/library/classify.py`）。"""
     return _uc_classify.infer_kind_and_group(_ports(), *args, **kwargs)
+
+
+def is_touch_mod(*args: Any, **kwargs: Any) -> bool:
+    """是不是触摸形变 Mod（名字特征词 + 一层目录探测；探测经端口）。"""
+    return _uc_classify.is_touch_mod(_ports(), *args, **kwargs)
 
 
 def is_dependency_package(*args: Any, **kwargs: Any) -> bool:

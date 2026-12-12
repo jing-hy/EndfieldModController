@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import overlay_api, overlay_host, panel_model
@@ -39,6 +40,10 @@ from endfieldmodcontroller.usecases.panel import ports as uc_panel_ports
 from endfieldmodcontroller.usecases.panel import state as uc_panel_state
 from endfieldmodcontroller.usecases.panel import throttle as uc_throttle
 from endfieldmodcontroller.usecases.panel import views as uc_panel_views
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 IFACE = PKG / "overlay"
@@ -171,6 +176,15 @@ def test_usecases_do_not_touch_os():
             if bad or _calls_plain_open(tree):
                 offenders.append("%s: %s" % (path.name, sorted(bad) or ["open()"]))
     assert not offenders, "用例层出现 OS 依赖（应当由端口提供）：\n  " + "\n  ".join(offenders)
+
+
+def test_usecases_do_not_touch_the_filesystem_directly():
+    """两个用例层目录都只经端口碰文件系统（面板动作的直连 = 第二份实现）。
+
+    判据抽在 `_fs_guard.py`（#65 推广到各域时共用同一条）。
+    """
+    assert_no_direct_fs_calls(UC, "覆盖层")
+    assert_no_direct_fs_calls(PANEL, "面板动作")
 
 
 def test_usecases_only_touch_siblings_and_data_models():

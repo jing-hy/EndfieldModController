@@ -61,7 +61,8 @@ def collect_required_dependency_names(ports: Ports, mods: Sequence[ModInfo]) -> 
 def check_dependencies(ports: Ports, library_root: Path, mods: Sequence[ModInfo]) -> dict[str, Any]:
     """Return a simple dependency status report without performing network I/O."""
     deps_dir = library_root / "_deps"
-    present = {p.name.lower(): str(p) for p in deps_dir.iterdir() if p.is_dir()} if deps_dir.is_dir() else {}
+    present = ({p.name.lower(): str(p) for p in ports.files.subdirs(deps_dir)}
+               if ports.files.is_dir(deps_dir) else {})
     required = collect_required_dependency_names(ports, mods)
     return {
         "required": required,

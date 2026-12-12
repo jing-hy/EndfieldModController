@@ -198,6 +198,44 @@ def load_sidecar(path: Path) -> dict[str, Any]:
     return {}
 
 
+# ── 只读探测（"有没有、列一层"也在接口层做：用例层只说要看什么）──────────────
+
+
+def is_dir(path: Path) -> bool:
+    """是不是目录（不存在 / 无权限 ⇒ False）。"""
+    return Path(path).is_dir()
+
+
+def is_file(path: Path) -> bool:
+    """是不是文件（不存在 / 无权限 ⇒ False）。"""
+    return Path(path).is_file()
+
+
+def exists(path: Path) -> bool:
+    """这个路径存不存在（文件或目录都算）。"""
+    return Path(path).exists()
+
+
+def subdirs(path: Path) -> list[Path]:
+    """列**一层**子目录（名字排序；列不出来时照旧抛 OSError，由用例层决定）。"""
+    return sorted(p for p in Path(path).iterdir() if p.is_dir())
+
+
+def children(path: Path) -> list[Path]:
+    """列**一层**全部子项（文件 + 目录，名字排序）。"""
+    return sorted(Path(path).iterdir())
+
+
+def glob_children(directory: Path, pattern: str) -> list[Path]:
+    """按通配符列**一层**（例如 `*/EndfieldJiggle.ini`）；不递归。"""
+    return sorted(Path(directory).glob(pattern))
+
+
+def rel_path(path: Path, root: Path) -> str:
+    """相对路径的**正斜杠**写法（补丁记录 / 动作清单里用同一套分隔符）。"""
+    return Path(path).relative_to(Path(root)).as_posix()
+
+
 # ── 用例层要的"整棵树"事实（一次遍历，避免领域层自己 rglob 到磁盘）────────────
 
 

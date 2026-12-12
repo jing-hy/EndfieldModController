@@ -6,7 +6,8 @@
 1. **一个文件一个模块、单文件有上限** —— 以前 `core.py` 2513 行 / 88 个顶层定义，
    结构树上的「模块」只是行号区间，评审与单测都落不到文件上；
 2. **领域不摸 OS** —— `usecases/library/` 里没有 `os / subprocess / winreg / urllib`，
-   也没有 `open()` / `read_text()` / `write_text()`（读写一律走端口）；
+   也没有 `open()` / `read_text()` / `write_text()`，更没有 `is_dir()` / `iterdir()` /
+   `glob()` 这类直连探测（读写与探测一律走端口）；
 3. **依赖单向** —— 接口层（`mods/`）不 import usecases / adapters / 门面；用例层只许
    import 纯数据（`mods.constants`）、纯解析（`mods.text` / `mods.ini_parse`）与纯异常
    （`mods.errors`），其余一律走端口；
@@ -19,11 +20,16 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import core
 from endfieldmodcontroller.adapters import library_ports as adapters_module
 from endfieldmodcontroller.usecases.library import ports as ports_module
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 IFACE = PKG / "mods"
@@ -170,6 +176,14 @@ def test_domain_does_not_touch_os():
         if bad:
             offenders.append("%s: %s" % (path.name, sorted(bad)))
     assert not offenders, "用例层出现 OS 依赖（应当由端口提供）：\n  " + "\n  ".join(offenders)
+
+
+def test_usecases_do_not_touch_the_filesystem_directly():
+    """用例层只经端口碰文件系统 —— 直连探测/读写 = 第二份实现（改一处漏一处）。
+
+    判据抽在 `_fs_guard.py`（#65 推广到各域时共用同一条，各域自己再写一份就会漂移）。
+    """
+    assert_no_direct_fs_calls(UC, "Mod 库")
 
 
 def _root_name(node: ast.AST) -> str:
@@ -357,7 +371,9 @@ def test_facade_reexports_the_same_objects():
     ).sanitize_ini_control_flow
     assert core.PatchRecord is uc_models.PatchRecord
     assert core.ModInfo is uc_models.ModInfo
-    assert core.is_touch_mod is uc_classify.is_touch_mod
+    # 触摸判据要**探目录**（`EndfieldJiggle.ini`）⇒ 门面必须是注入端口的 wrapper，
+    # 不能再直接 re-export 同一个对象（否则领域层要自己摸盘）。
+    assert core.is_touch_mod is not uc_classify.is_touch_mod
     # 角色表相关的三个入口**必须**是门面自己转发（先同步 CHARACTERS_OVERRIDE），
     # 不能直接 re-export 接口层那份 —— 否则 monkeypatch 在门面上的用例会失真。
     assert core.load_character_aliases is not iface_characters.load_character_aliases

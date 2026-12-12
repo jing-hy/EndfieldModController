@@ -22,7 +22,7 @@
 
 这三类在 `ActionView.unsupported_reason` 里给出人话，界面据此置灰。
 
-本模块只做纯逻辑与"读清单"，不碰窗口、不碰热键、不发 F10。
+本模块只做纯逻辑与"读清单"，不碰窗口、不碰热键、不发 F10；读文件经 `Storage` 端口。
 """
 from __future__ import annotations
 
@@ -142,12 +142,12 @@ def build_views(manifest: dict[str, Any]) -> list[ActionView]:
     return views
 
 
-def load_views(storage: _ports.Storage,
+def load_views(ports: _ports.Ports,
                controller_dir: Path) -> tuple[dict[str, Any], list[ActionView]]:
-    """读 `actions.json` 并返回 `(清单原文, 视图列表)`。"""
+    """读 `actions.json` 并返回 `(清单原文, 视图列表)`（读文件走端口）。"""
     path = Path(controller_dir) / MANIFEST_NAME
     try:
-        manifest = json.loads(storage.read_text(path))
+        manifest = json.loads(ports.storage.read_text(path))
     except FileNotFoundError as exc:
         raise PanelDataError(
             msg("panel.manifest_not_generated", path=path)
@@ -157,6 +157,11 @@ def load_views(storage: _ports.Storage,
     if not isinstance(manifest, dict):
         raise PanelDataError(msg("panel.manifest_bad_format", path=path))
     return manifest, build_views(manifest)
+
+
+def manifest_ready(ports: _ports.Ports, controller_dir: Path) -> bool:
+    """`actions.json` 在不在（面板底部状态行 / 首屏判断用）。"""
+    return ports.storage.is_file(Path(controller_dir) / MANIFEST_NAME)
 
 
 def group_views(views: Iterable[ActionView]) -> list[dict[str, Any]]:

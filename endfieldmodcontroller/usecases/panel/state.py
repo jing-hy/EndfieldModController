@@ -10,7 +10,7 @@ from . import ports as _ports
 from . import views as _views
 
 
-def read_current(storage: _ports.Storage, user_ini_path: Path,
+def read_current(ports: _ports.Ports, user_ini_path: Path,
                  keys: Iterable[str]) -> dict[str, str]:
     """一次读完 d3dx_user.ini，取出这批判目标变量的当前值。
 
@@ -22,7 +22,7 @@ def read_current(storage: _ports.Storage, user_ini_path: Path,
     if not wanted:
         return found
     try:
-        text = storage.read_text(Path(user_ini_path))
+        text = ports.storage.read_text(Path(user_ini_path))
     except (OSError, ValueError):
         return found
     for line in text.splitlines():
@@ -54,7 +54,7 @@ def current_index(view: _views.ActionView, current: dict[str, str]) -> int:
     return -1
 
 
-def record_missing(storage: _ports.Storage, view: _views.ActionView, user_ini_path: Path,
+def record_missing(ports: _ports.Ports, view: _views.ActionView, user_ini_path: Path,
                    current: dict[str, str] | None = None) -> int:
     """把「当前档位」写进 d3dx_user.ini —— 只补**没记录过**的键，返回写入的键数。
 
@@ -65,7 +65,7 @@ def record_missing(storage: _ports.Storage, view: _views.ActionView, user_ini_pa
     """
     if not view.switchable or not view.option_values:
         return 0
-    current = current if current is not None else read_current(storage, user_ini_path, view.targets)
+    current = current if current is not None else read_current(ports, user_ini_path, view.targets)
     written = 0
     for position, key in enumerate(view.targets):
         if current.get(key) is not None:
@@ -73,7 +73,7 @@ def record_missing(storage: _ports.Storage, view: _views.ActionView, user_ini_pa
         options = (view.option_values[position]
                    if position < len(view.option_values) else view.option_values[0])
         try:
-            storage.write_user_var(user_ini_path, key, options[0])
+            ports.storage.write_user_var(user_ini_path, key, options[0])
         except OSError:
             continue
         written += 1

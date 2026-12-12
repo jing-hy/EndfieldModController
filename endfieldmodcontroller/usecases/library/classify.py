@@ -4,8 +4,8 @@
 这些判断决定**用户在哪一页看到它**（服装 / 辅助 / 依赖 / 加载页与壁纸），
 所以每条判据都带着"踩过什么坑"的注释 —— 改判据前先读注释与 `tests/library/`。
 
-纯判断：只用 `Path` 的只读查询（`is_dir` / `glob`）与端口；不读文件内容、
-不写盘、不开进程。
+纯判断：**"看"也走端口**（`files.is_dir` / `is_file` / `glob_children`，见 ports.py 的界线），
+不读文件内容、不写盘、不开进程。
 """
 from __future__ import annotations
 
@@ -120,8 +120,13 @@ def site_category_character(meta: dict[str, Any]) -> str:
     return parts[-1]
 
 
-def is_touch_mod(path: Path | None, rel_parts: Sequence[str] = ()) -> bool:
-    """是不是 EndfieldJiggle（触摸形变 Mod）。"""
+def is_touch_mod(ports: Ports, path: Path | None, rel_parts: Sequence[str] = ()) -> bool:
+    """是不是 EndfieldJiggle（触摸形变 Mod）。
+
+    判据（两条，任一条命中即可）：名字里有特征词；或目录里有 `EndfieldJiggle.ini`。
+    ⚠️ 目录探测**只探一层**（上游包解开后可能是 `<包名>/EndfieldJiggleEFMI/…`）——
+    `scan_library` 会对每个 Mod 调到这里，深递归会拖慢整个库的扫描。
+    """
     lowered = "/".join(str(part) for part in rel_parts).lower()
     if any(hint in lowered for hint in TOUCH_MOD_HINTS):
         return True
@@ -129,12 +134,12 @@ def is_touch_mod(path: Path | None, rel_parts: Sequence[str] = ()) -> bool:
         return False
     root = Path(path)
     try:
-        if not root.is_dir():
+        if not ports.files.is_dir(root):
             return False
-        if (root / TOUCH_INI_NAME).is_file():
+        if ports.files.is_file(root / TOUCH_INI_NAME):
             return True
-        # 只探一层子目录（上游包解开后可能是 <包名>/EndfieldJiggleEFMI/…）
-        return any(child.is_file() for child in root.glob(f"*/{TOUCH_INI_NAME}"))
+        return any(ports.files.is_file(candidate)
+                   for candidate in ports.files.glob_children(root, f"*/{TOUCH_INI_NAME}"))
     except OSError:
         return False
 
@@ -224,14 +229,14 @@ def looks_like_texture_only(
     "改了什么"（贴图 or 模型），而不是"属于哪个角色"。
     （参数 `character` 保留在签名里是为了调用方兼容，**不再使用**。）
     """
-    if path is None or not path.is_dir():
+    if path is None or not ports.files.is_dir(path):
         return False
     lowered = "/".join(str(x) for x in rel_parts).lower() + " " + str(meta.get("name", "")).lower()
 
     has_texture = any(hint in lowered for hint in TEXTURE_DIR_HINTS) or \
-        any((path / name).is_dir() for name in ("Textures", "textures"))
+        any(ports.files.is_dir(path / name) for name in ("Textures", "textures"))
     has_mesh = any(hint in lowered for hint in MESH_DIR_HINTS) or \
-        any((path / name).is_dir() for name in ("Meshes", "meshes"))
+        any(ports.files.is_dir(path / name) for name in ("Meshes", "meshes"))
     # ⚠️ **服装类关键词一律排除**（2026-10-03 实测：`莱万汀泳装` 只有贴图没有网格，
     #    但它就是那个角色的衣服，不该被挪出角色库）。
     if any(hint in lowered for hint in GARMENT_HINTS):
@@ -296,7 +301,7 @@ def looks_like_ui_mod(ports: Ports, path: Path | None, rel_parts: Sequence[str] 
     # 触摸形变 Mod 自己处理输入（Ctrl+Shift+F7/F8/F9、鼠标按住拖动）⇒ 与"自带 UI 的
     # Mod"同一待遇：**不锁它的键**、也**不把它的 Key* 塞进 ReShade 面板**
     # （用户 2026-10-19：迁移到 Mod 库后，它必须和以前一样能直接按自己的键）。
-    if is_touch_mod(path, rel_parts):
+    if is_touch_mod(ports, path, rel_parts):
         return True
     # 读前 12 个 ini 的正文（累计 400 KB 就够判了）；单个文件读不到就跳过。
     text = ports.ini.read_texts(path, limit=12, cap=400_000)
@@ -347,7 +352,7 @@ def infer_kind_and_group(
         lowered = " ".join(rel_parts).lower() + " " + str(meta.get("name", "")).lower()
         if is_dependency_package(ports, lowered, path):
             kind = "dependency"
-        elif is_touch_mod(path, rel_parts):
+        elif is_touch_mod(ports, path, rel_parts):
             # EndfieldJiggle（触摸形变 Mod，2026-10-19 从"自带组件"迁进 Mod 库）：
             # 它不换装、只改行为 ⇒ 归「辅助 Mod」，页内子类落「其它辅助」。
             # ⚠️ 必须排在下面 `looks_like_assist` 之前：那个判据是"没有换装资源 +

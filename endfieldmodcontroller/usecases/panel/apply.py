@@ -16,7 +16,7 @@ from . import state as _state
 from . import views as _views
 
 
-def apply_action(storage: _ports.Storage, view: _views.ActionView,
+def apply_action(ports: _ports.Ports, view: _views.ActionView,
                  user_ini_path: Path) -> dict[str, Any]:
     """把这个动作切到下一档，写进 d3dx_user.ini。
 
@@ -32,7 +32,7 @@ def apply_action(storage: _ports.Storage, view: _views.ActionView,
         }
 
     option_count = len(view.option_values[0])
-    current = _state.read_current(storage, user_ini_path, view.targets)
+    current = _state.read_current(ports, user_ini_path, view.targets)
     index = _state.current_index(view, current)
     if index < 0:
         # 变量还没被记录过 ⇒ 按 3DMigoto 的 cycle 语义，当前档就是列表第一个
@@ -46,7 +46,7 @@ def apply_action(storage: _ports.Storage, view: _views.ActionView,
         value = options[next_index]
         old = current.get(key, "")
         try:
-            storage.write_user_var(user_ini_path, key, value)
+            ports.storage.write_user_var(user_ini_path, key, value)
         except OSError as exc:
             return {
                 "ok": False,

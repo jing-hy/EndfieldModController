@@ -66,11 +66,11 @@ def patch_mod_hotkeys(
             mod_id=mod_id,
             original_text=original,
             patched_text=patched,
-            rel_path=str(ini_path.relative_to(mod_dir)).replace(chr(92), "/"),
+            rel_path=ports.files.rel_path(ini_path, mod_dir),
         ))
         ports.files.write_bytes(ini_path, patched.encode("utf-8"))
         if backup_root is not None:
-            backup_file = backup_root / mod_id / str(ini_path.relative_to(mod_dir))
+            backup_file = backup_root / mod_id / ports.files.rel_path(ini_path, mod_dir)
             # **只在第一次写备份**：第二次运行时 original 已经是上一次 patch 过的
             # 内容，无条件覆盖会把"真正的原始热键配置"冲掉，之后再也回不去
             # （2026-10-01 修）。

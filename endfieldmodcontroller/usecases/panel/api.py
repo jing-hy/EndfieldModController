@@ -74,7 +74,7 @@ class OverlayApi:
         with self._lock:
             if self._views_cache and not force:
                 return self._views_cache
-        _, views = _views.load_views(self._ports.storage, self._config.controller_dir)
+        _, views = _views.load_views(self._ports, self._config.controller_dir)
         with self._lock:
             self._views_cache = views
         return views
@@ -83,7 +83,7 @@ class OverlayApi:
         views = self._load_views()
         user_ini = Path(self._config.user_ini_path)
         targets = [key for view in views for key in view.targets]
-        current = _state.read_current(self._ports.storage, user_ini, targets)
+        current = _state.read_current(self._ports, user_ini, targets)
         payload: list[dict[str, Any]] = []
         for view in views:
             entry = view.to_dict()
@@ -114,10 +114,10 @@ class OverlayApi:
         views = self._load_views()
         user_ini = Path(self._config.user_ini_path)
         targets = [key for view in views for key in view.targets]
-        current = _state.read_current(self._ports.storage, user_ini, targets)
+        current = _state.read_current(self._ports, user_ini, targets)
         written = 0
         for view in views:
-            written += _state.record_missing(self._ports.storage, view, user_ini, current)
+            written += _state.record_missing(self._ports, view, user_ini, current)
         with self._lock:
             self._views_cache = list(self._views_cache or views)
         return written
@@ -172,7 +172,7 @@ class OverlayApi:
             return {"ok": False, "wire_id": target_wire, "error": msg("panel.throttled")}
 
         result = _apply.apply_action(
-            self._ports.storage, view, Path(self._config.user_ini_path),
+            self._ports, view, Path(self._config.user_ini_path),
         )
         if not result.get("ok"):
             return result
@@ -230,7 +230,7 @@ class OverlayApi:
             "theme_accent": str(getattr(self._config, "theme_accent", "blue") or "blue"),
             "game_running": game_running,
             "game_window": game_window,
-            "actions_ready": self._ports.storage.is_file(controller_dir / _views.MANIFEST_NAME),
+            "actions_ready": _views.manifest_ready(self._ports, controller_dir),
             "controller_dir": str(controller_dir),
             "user_ini": str(self._config.user_ini_path),
             "hotkey": self._hotkey,

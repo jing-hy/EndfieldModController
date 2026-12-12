@@ -49,24 +49,24 @@ _unsupported_reason = _views._unsupported_reason
 
 def load_views(controller_dir: Path) -> tuple[dict[str, Any], list[ActionView]]:
     """读 `actions.json` 并返回 `(清单原文, 视图列表)`。"""
-    return _views.load_views(_build_panel_ports().storage, Path(controller_dir))
+    return _views.load_views(_build_panel_ports(), Path(controller_dir))
 
 
 def read_current(user_ini_path: Path, keys: Iterable[str]) -> dict[str, str]:
     """一次读完 d3dx_user.ini，取出这批判目标变量的当前值。"""
-    return _state.read_current(_build_panel_ports().storage, Path(user_ini_path), keys)
+    return _state.read_current(_build_panel_ports(), Path(user_ini_path), keys)
 
 
 def apply_action(view: ActionView, user_ini_path: Path) -> dict[str, Any]:
     """把这个动作切到下一档，写进 d3dx_user.ini。"""
-    return _apply.apply_action(_build_panel_ports().storage, view, Path(user_ini_path))
+    return _apply.apply_action(_build_panel_ports(), view, Path(user_ini_path))
 
 
 def record_missing(view: ActionView, user_ini_path: Path,
                    current: dict[str, str] | None = None) -> int:
     """把「当前档位」写进 d3dx_user.ini —— 只补**没记录过**的键，返回写入的键数。"""
     return _state.record_missing(
-        _build_panel_ports().storage, view, Path(user_ini_path), current,
+        _build_panel_ports(), view, Path(user_ini_path), current,
     )
 
 

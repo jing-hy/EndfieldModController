@@ -7,9 +7,10 @@
               ↑ 实现
     adapters/library_ports.py    （薄转发到 mods/*，零判断）
 
-界线：**"看"在领域层直接做**（`Path.is_dir()` / `iterdir()` 这类只读查询，不打开文件）；
-**"读写文件内容 / 遍历整棵树"一律走本文件声明的端口** —— 这就是"领域不摸 OS"的落点
-（领域模块里没有 `open()`，也没有 `import os`）。
+界线（#65 收紧）：**文件系统的一律动作都走本文件声明的端口** —— `is_dir` / `is_file` /
+`exists` / `iterdir` / `glob` 这类"看"与读写一样是"怎么动手"，以前在领域层直接调，
+就会出现"同一段探测在用例层与接口层各写一遍、改一处漏一处"。现在领域只说"要看什么"，
+接口层去动手（领域模块里既没有 `open()`，也没有 `Path.iterdir()`）。
 
 ⚠️ 本文件不 import `adapters/` 也不 import `mods/*` 的实现（只用 pure 的类型）。
 """
@@ -23,7 +24,26 @@ Pathish = Path | str
 
 
 class Files(Protocol):
-    """文件与封面：侧车文件、封面、指纹、资源事实、写盘、进程环境快照。"""
+    """文件与封面：只读探测（有没有、列一层）、侧车文件、封面、指纹、写盘、进程环境快照。
+
+    "有没有这个文件/目录"（`is_dir` / `is_file` / `exists`）、"列一层"
+    （`subdirs` / `children` / `glob_children`）与"相对路径怎么写"（`rel_path`）
+    都算**动手**：领域只说要看什么，接口层去摸盘。
+    """
+
+    def is_dir(self, path: Path) -> bool: ...
+
+    def is_file(self, path: Path) -> bool: ...
+
+    def exists(self, path: Path) -> bool: ...
+
+    def subdirs(self, path: Path) -> list[Path]: ...
+
+    def children(self, path: Path) -> list[Path]: ...
+
+    def glob_children(self, directory: Path, pattern: str) -> list[Path]: ...
+
+    def rel_path(self, path: Path, root: Path) -> str: ...
 
     def load_sidecar(self, path: Path) -> dict[str, Any]: ...
 

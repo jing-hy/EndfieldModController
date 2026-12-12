@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """领域的数据记录：一个动作（`Action`）、一个 Mod（`ModInfo`）、一份热键补丁（`PatchRecord`）。
 
-三个都是**纯数据**：字段 + 序列化。唯一的两处"判断"在 `ModInfo.to_dict()` 里
-（`is_touch` 与 `description`），它们也是纯函数（只看路径与名字，见 `classify.py`），
-所以记录本身依然可单测、可跨层传递。
+三个都是**纯数据**：字段 + 序列化。`ModInfo.to_dict()` 里的两处"判断"都是纯的：
+`description` 只看名字（`classify.guess_mod_description`）；`is_touch` 是**扫描时**
+经端口判好写进字段的（探目录属于"怎么动手"，见 `scan._make_mod_info`）——
+记录本身依然可单测、可跨层传递。
 
 ⚠️ `ModInfo.to_dict()` 是**显式列字段**的：新增展示字段必须加进那个字典，否则前端
 永远拿不到（历史上漏过一次）。
@@ -14,7 +15,7 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
 
-from .classify import guess_mod_description, is_touch_mod
+from .classify import guess_mod_description
 
 
 @dataclass
@@ -88,6 +89,9 @@ class ModInfo:
     site_category: str = ""
     site_category_root: str = ""
     source_page: str = ""
+    # 触摸形变 Mod（EndfieldJiggle）：只在 kind=assist 时才探目录，**扫描时经端口判一次**
+    # （端口由扫描层持有；记录本身不摸文件系统，见 to_dict 的说明）。
+    is_touch: bool = False
     actions: list[Action] = field(default_factory=list)
     meta_path: Path | None = None
     cover_path: Path | None = None
@@ -124,8 +128,7 @@ class ModInfo:
             # 触摸形变 Mod（EndfieldJiggle）：辅助页据此显示「自己到上游下载」的提示
             # （2026-12-12 起本程序不再代它下载，「更新到最新版」那一项已删除）。
             # ⚠️ 只对 kind=assist 判，避免给每个服装 Mod 都做一次目录探测。
-            "is_touch": (is_touch_mod(self.path, (self.group or "", self.name or ""))
-                         if self.kind == "assist" else False),
+            "is_touch": self.is_touch,
             "description": guess_mod_description(self.name, self.path),
         }
         if include_actions:

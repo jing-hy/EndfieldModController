@@ -24,7 +24,7 @@ from ...mods.constants import CHARACTER_CONFLICT_MERGE
 from ...mods.text import stable_id
 from .actions import parse_mod_actions
 from .characters import infer_character_detail
-from .classify import infer_kind_and_group, looks_like_ui_mod
+from .classify import infer_kind_and_group, is_touch_mod, looks_like_ui_mod
 from .models import ModInfo
 from .ports import Ports
 
@@ -44,14 +44,14 @@ def scan_library(ports: Ports, library_root: Path, mods_root: Path) -> list[ModI
     library_root = library_root.resolve()
     mods_root = mods_root.resolve()
     mods: list[ModInfo] = []
-    if not library_root.is_dir():
+    if not ports.files.is_dir(library_root):
         return mods
 
-    for entry in sorted(p for p in library_root.iterdir() if p.is_dir()):
+    for entry in ports.files.subdirs(library_root):
         if entry.name.startswith("."):
             continue
         if entry.name.lower() == "_deps":
-            for dep in sorted(p for p in entry.iterdir() if p.is_dir()):
+            for dep in ports.files.subdirs(entry):
                 if not ports.files.has_any_ini(dep):
                     continue
                 meta = ports.files.load_sidecar(dep)
@@ -61,7 +61,7 @@ def scan_library(ports: Ports, library_root: Path, mods_root: Path) -> list[ModI
             continue
 
         if ports.files.is_group_layout(entry):
-            children = [child for child in sorted(p for p in entry.iterdir() if p.is_dir())
+            children = [child for child in ports.files.subdirs(entry)
                         if ports.files.has_any_ini(child)]
             # **穿透"只有一个子目录"的包裹层**（2026-10-01 用户要求 B）：很多包被**整包**拷进
             # 库时会多包一层（`<包名>/<真 Mod>/…`）。只有一个子目录时那不是"按角色分组"，而是
@@ -141,11 +141,18 @@ def _make_mod_info(
         actions = parse_mod_actions(ports, mod_root, mods_root)
     cover = ports.files.find_cover(source_root, mod_root, meta)
     meta_path = next(
-        (base / n for base in (source_root, mod_root) for n in ("mod.meta.json", "mod_info.json", "mod.yaml", "mod.yml") if (base / n).is_file()),
+        (base / n for base in (source_root, mod_root)
+         for n in ("mod.meta.json", "mod_info.json", "mod.yaml", "mod.yml")
+         if ports.files.is_file(base / n)),
         None,
     )
     detail = char_detail or {}
     return ModInfo(
+        # 触摸形变 Mod（EndfieldJiggle）的标注：辅助页据此显示「自己到上游下载」。
+        # ⚠️ 只对 kind=assist 探目录（判据在 classify.is_touch_mod），避免给每个服装
+        #    Mod 都做一次目录探测 —— 探目录本身也走端口。
+        is_touch=(is_touch_mod(ports, mod_root, (group or "", name))
+                  if kind == "assist" else False),
         id=mod_id,
         name=name,
         path=mod_root.resolve(),
