@@ -64,6 +64,9 @@ credentials.json
 #   （实测 2026-10-09：`Could not resolve "./styles/tokens.css" from "src/main.js"`，
 #    当时只能靠反推 `web/dist/index.html` 里的产物把它重建出来）。它不是凭据。
 !frontend/src/styles/tokens.css
+# 同理：归档的设计稿里也有三份设计令牌（方案 A 的令牌表 + 依赖页 / 覆盖层页的补充令牌），
+# 是"设计当初长什么样"的唯一记录，同样不是凭据（2026-12-12 设计稿归档时一并放行）。
+!docs/archive/design-ref/**/tokens.css
 
 # ── Python ───────────────────────────────────────────────────
 __pycache__/

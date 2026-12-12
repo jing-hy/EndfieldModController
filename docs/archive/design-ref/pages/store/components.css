@@ -1,3 +1,9 @@
+/* 2026-12-12 归档时补的 @no-render 声明（设计稿不再维护，落地以页面为准）：
+   - pb-active / pb-sep：设计预览页自己的预览条（#preview-bar），不是产品页面的一部分；
+   - link：状态行那个「刷新索引」文字链已在 #56 下线 —— 与工具栏按钮是同一件事，
+     同一屏两个入口只会让人多点一次；
+   - btn-danger：落地一律用共享组件库里的 .btn.btn-danger，本页不再各自复制一份。 */
+/* @no-render: pb-active pb-sep link btn-danger */
 /* SPDX-License-Identifier: AGPL-3.0-only */
 /* ── 商城页静态稿 · 组件层（lane store）────────────────────────────────────
  * 只管本页新增组件；所有颜色只用 var()；不引入新 hex，不引入裸 rgba()。

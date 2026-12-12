@@ -65,9 +65,8 @@ description: 开始或结束一个模块重构时用（v2 重构期临时技能�
 
 ## 边界
 
-- **前端以设计方（Sonnet）的定稿为准**：类名、DOM 结构、视觉规格照 `frontend/design-ref/` 里那份，本地不自行发明视觉。
-- **设计方只做静态页面**：产出限定在 `frontend/design-ref/`（令牌、组件规格、离线 preview）。**不许改主工程代码**
-  （`App.vue` / `pages/` / `components/`）——它会绕开分层与回归线，落地由本地做。
+- **设计稿已归档**：`docs/archive/design-ref/`（全部页面落地完毕，稿子不再维护、不参与构建）。
+  `check_design_parity.py` 仍以它为比对输入；别再往稿子里加内容，改界面以落地页为准。
 - **子代理不许对 git 做写操作**（checkout / reset / stash / commit 一律不行）：它会把别人未提交的改动覆盖掉。
 - **子代理异常退出就让它继续**：中转站不稳定，"failed / stopped / 无关闭消息"不等于任务失败。
   先看它有没有留下产出（`git status` + 目标文件），再 `send_message` 让它接着干，**不要重开新卡重头来**（上下文丢了更贵）。

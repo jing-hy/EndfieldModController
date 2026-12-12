@@ -5,6 +5,10 @@
 为什么要有它：设计方（Sonnet）产出 design-ref/pages/<页>/components.css，落地方只接线、
 不该另起一套类名与 DOM 结构。历史教训：五个页面各写一套，观感看着像、实际处处不一致。
 
+设计稿已**归档**（2026-12-12 用户拍板）：全部页面落地完毕，稿子不再维护，搬到
+`docs/archive/design-ref/`，只作为「当初设计成什么样」的参照与这套比对的输入；
+它不在 `frontend/` 里，所以既不算前端构建输入、也不会进发布包。
+
 判据（per page）：
   * 设计稿定义的类，落地必须用上（覆盖率 ≥ --threshold，默认 95%）；
   * 落地出现的类，必须在设计稿里定义过，或命中 --allow 白名单（布局/组件库/工具类）。
@@ -22,7 +26,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FRONTEND = ROOT / "frontend"
-DESIGN = FRONTEND / "design-ref" / "pages"
+#: 归档的设计稿（不在 frontend/ 下：它不参与构建，也不该让"改设计稿"触发产物重建）。
+DESIGN = ROOT / "docs" / "archive" / "design-ref" / "pages"
 
 TARGETS = {
     "launch": ["src/pages/LaunchPage.vue", "src/components/launch"],
@@ -68,11 +73,14 @@ CLASS_RE = re.compile(r'\.([a-zA-Z][a-zA-Z0-9_-]+)')
 
 
 COMMENT_RE = re.compile(r"/\*.*?\*/", re.DOTALL)
+#: 内联 SVG 的 data URI 里有 `http://www.w3.org/2000/svg` 这种网址，会被类名正则当成
+#: `.w3` / `.org` 两个类 —— 假命中，整段 url(...) 先剥掉再取类名。
+URL_RE = re.compile(r"url\([^)]*\)", re.DOTALL)
 
 
 def _strip_comments(text: str) -> str:
-    """去掉 CSS 注释 —— 注释里举例写的 .xxx 不是「设计稿定义的类」，别让它污染判据。"""
-    return COMMENT_RE.sub("", text)
+    """去掉 CSS 注释与 url(...) 内容 —— 注释里举例写的 .xxx、网址里的 .w3 都不是设计契约。"""
+    return URL_RE.sub("url()", COMMENT_RE.sub("", text))
 
 
 #: 设计稿可在文件里声明「这些类本页不渲染」（例如对话框/Toast 由全局宿主渲染）：
