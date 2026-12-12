@@ -136,7 +136,7 @@
 | 文案与按钮审查（全站文案 `t()` 化与双语齐全 / 同义异形收敛 / 按钮主次层级与危险语义 / 禁用态可解释 / 图标按钮可达性）**＋后端提示文案集中到 `messages/`**（2026-12-12 从 #56 移入）；落地要点：开关说明一句话（≤24 字）、删掉重复与一次性按钮、`scripts/check_copy.py` 与 `test_messages_centralized.py` 两道门禁 | `done` | #64 |
 | 测试体系补强（把判据从「人脑」变成「命令」） | `done` | #51（2026-12-12：`check_all.py` 一条命令 + pre-push、`--changed` 组映射守护、重试留痕 + 全量预算、构建默认跑改动测试）；**未做**：自动化盲区脚本、增量覆盖（另开卡） |
 | 用例层直连文件系统收口（**147 处 / 33 文件 → 0**；13 个域逐个改走端口，共用判据 `_fs_guard`） | `done` | #65（证据见第五节） |
-| 合回 main + 清理临时设施 | `todo` | #54 |
+| 合回 main + 清理临时设施（**2026-12-12 已合**：ff 快进、推 main、删 v2 与 21 个重构分支/worktree、删发布闸与重构期技能） | `done` | #54 |
 
 
 
@@ -159,6 +159,21 @@
 | 13 | 设计稿新增令牌未收编 | 设置 / 下载 / 商城三份设计稿各提了自己的新令牌（进度高、封面宽、停滞底），落地全在页面 scoped 里用既有阶梯凑 | 决定哪些进 `tokens.css`、哪些永久留在页面，别两边各写一份 |
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### 合回 main + 清理临时设施（#54，2026-12-12）
+
+| 判据 | 证据 |
+| --- | --- |
+| 合并方式 | 先推 `v2`（远端 `a178087f → 50ae625c`，26 个提交）备份；再 `git switch main && git merge --ff-only v2` 快进 267 个提交（`6877f37 → 50ae625c`），无冲突、无 merge 提交 |
+| 推送 | `python scripts/push.py`（默认分支已改回 main）→ 远端 `5ab3199b → 398ae97a` **270 个提交**，本地与远端一致 |
+| 发布闸 | `RELEASE_DISABLED` 删除，`build_release.py --release` / `prepare_release.py` / `upload_release_assets.py` 恢复可用；**本轮不发 Release**，版本仍是 `2.0.0-beta.38` |
+| 临时设施 | `emc-refactor` 技能删除（AGENTS 路由表、CLAUDE 技能表同步移除，check_docs 已过「3 个 skill」）；21 个 `refactor/*` 分支删除；21 个 worktree 目录移除（旧副本内容都已在 main 上，逐个核对过）；`push.py` 默认分支改回 main |
+| 文档 | AGENTS 基线节改为「main 即发布基线」；`refactor-v2.md` 标注已归档、不再是状态源 |
+| README | 版本行未动（与最新 Release 挂钩，等发版时才改） |
+
+**合并前一刻的读数**：后端 2308 passed、前端 320 passed、结构树 `validate` 0 error、构建 `build_release.py --no-push` 通过（2.0.0-beta.38）。
+
+
 
 ### 用例层直连文件系统收口（#65，2026-12-12）
 
