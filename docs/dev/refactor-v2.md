@@ -445,4 +445,5 @@
 | 规模 | 乳摇 919 → 门面 185；自更新 833 → 175；组件更新 771 → 157；依赖 768 → 144。产品代码单文件最大 325 行（乳摇适配器），无一超过 700 行阈值 |
 | 回归 | 后端全量 **2222 passed**（重构前 2109）；`architecture` 368、`reshade-dlss` 334、`launch` 268、`components` 171、`selfupdate` 101、`config` 85、`game` 117 分组各跑过 |
 | 结构树 | 四个新域（乳摇 / 自更新 / 组件更新 / 依赖下载）按分层建 84 个节点；删 6 个旧叶子（`game.jiggle`、`upkeep.self-update`、`upkeep.component-updates`、`components.manifest/install/download`），**28 条入边改指四个新门面**，`changes/` 里 7 处旧 id 与 3 份渲染布局同步清理，13 个空 API 叶子补齐真实符号；`validate` **0 error**（739 模块 / 644 叶子 / 955 API / 1141 依赖），警告 **227 条 < 重构前 272 条** |
-| 提交 | 依赖 `03aeef77` + 自更新 `7acd3d94` + 组件更新 `c67a7528` + 乳摇 `46415a2c` + 收尾 `4994d582` + 结构树 `e9fd1008`，以及四个 merge 提交 |
+| 构建（≠ 发版） | `python scripts/build_release.py --no-push --skip-version-table-check --skip-official-candidates-check` → **2.0.0-beta.24**，完整版 25,349,041 B / Lite 25,162,287 B，两版离线包已出（组件版本表未更新，发版前需先更表再重打离线包） |
+| 提交 | 依赖 `03aeef77` + 自更新 `7acd3d94` + 组件更新 `c67a7528` + 乳摇 `46415a2c` + 收尾 `4994d582` + 结构树 `e9fd1008` + 表 `32d3029e`，以及四个 merge 提交 |
