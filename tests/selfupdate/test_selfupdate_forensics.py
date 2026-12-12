@@ -8,6 +8,9 @@
 `update-failed.txt`，更看不到**当前这个 exe 自己的大小与 sha256**
 （那是"他现在跑的是哪一版"的**唯一直接判据**）。
 """
+# 打桩迁移（卡 #41）：取证读的是门面旧名（executable_path / pending_payload /
+# _read_cache / _read_applied），这些名字都还在门面上（re-export 或组合根注入），
+# apply_update 的失败日志出口也仍在（usecases/appupdate/apply.py 的 _fail）。
 from __future__ import annotations
 
 from endfieldmodcontroller import crashwatch, runtime_assets, selfupdate

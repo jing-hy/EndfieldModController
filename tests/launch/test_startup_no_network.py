@@ -18,6 +18,9 @@
 1. `peek_cache()` **永远不碰网络**（把网络函数换成"一调就炸"，它照样返回）；
 2. `_app_dependency_entry()` 在网络**不通 / 极慢**时也立刻返回，刷新发生在后台线程。
 """
+# 打桩迁移（卡 #41）：peek_cache 在 usecases/appupdate/peek.py（只读缓存、绝不联网），
+# selfupdate._cache_path / _fetch_json / check_update 都还是门面旧名
+# （re-export 或组合根注入），所以本文件的桩与断言不用改。
 from __future__ import annotations
 
 import json

@@ -11,6 +11,8 @@
 WSH 按 ANSI 读 `.vbs`，所以模板**必须纯 ASCII 且不能带 BOM**。这里把它钉死：
 以后任何人改模板（包括只改注释），构建前 `python -m pytest tests -q` 会直接失败。
 """
+# 打桩迁移（卡 #41）：模板本体搬到了 appupdate/script.py（内容与行尾逐字未变），
+# 门面 selfupdate.VBS_TEMPLATE 是同一个对象引用，所以这里读它等价于读新落点。
 from __future__ import annotations
 import pytest
 

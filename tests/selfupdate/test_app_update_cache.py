@@ -18,6 +18,9 @@
    "启动时自动检查"（`UpdateBadge.autoCheck`）**显式**传 `True`（省额度、离线静默）。
 2. **行为**：缓存新鲜且允许用缓存时确实复用（不查网络）；强制查时忽略它。
 """
+# 打桩迁移（卡 #41）：selfupdate 现在是门面，检查更新在 usecases/appupdate/check.py。
+# 本文件仍按老名字打桩 —— selfupdate._cache_path / _fetch_json / CHECK_CACHE_SECONDS
+# 都从门面 re-export 或经组合根注入进端口，所以这些 patch 点照旧生效，断言不用改。
 from __future__ import annotations
 
 import inspect

@@ -5,6 +5,8 @@
 运行」后重试」—— 他手上根本没有这两个文件（它们只存在于源码仓库）。用户原话：
 「这里文案也要改，应该是提权exe文件」。
 """
+# 打桩迁移（卡 #41）：is_frozen 的实现在 appupdate/runtime_env.py，
+# 门面 selfupdate.is_frozen 仍是它，launch/state.py 按门面属性取用 —— 桩照旧生效。
 from endfieldmodcontroller import launcher, selfupdate
 
 

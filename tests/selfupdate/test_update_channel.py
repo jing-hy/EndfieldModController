@@ -7,6 +7,10 @@
   ② preview 走 release 列表（含预发布），stable 走 releases/latest；preview 查不到时回退正式版；
   ③ 缓存按通道区分 —— 切了通道不能再吃旧通道的 6 小时缓存。
 """
+# 打桩迁移（卡 #41）：通道判断与两条查询路线在 usecases/appupdate/channel.py + check.py，
+# upstream 在 appupdate/upstream.py。这里仍按老名字打桩：github.releases_latest /
+# github.releases_list 由接口层按模块属性调用（patch 生效），selfupdate._fetch_json
+# 由门面在组合根注入进上游端口（patch 也生效）。
 from __future__ import annotations
 
 from pathlib import Path

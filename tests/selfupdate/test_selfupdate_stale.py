@@ -9,6 +9,9 @@
 现在：size 不符 → 直接判 stale（`pending_payload` / `cleanup_stale` 都以此为准）；
 真要安装前再核 sha256（`apply_update`），同大小不同内容也拦得住。
 """
+# 打桩迁移（卡 #41）：待安装判据在 usecases/appupdate/pending.py，cleanup_stale 在
+# cleanup.py。is_frozen / executable_path 由门面注入进 runtime_env 端口，
+# selfupdate._sha256 由门面注入进 payload 端口 —— 老 patch 点全部照旧生效。
 from __future__ import annotations
 import pytest
 

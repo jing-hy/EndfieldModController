@@ -7,6 +7,9 @@
 ③ `github.releases_list`（Endfield Poser 只能靠它拿预发布版）。
 这里逐条钉住"API 挂了也要能拿到"。
 """
+# 打桩迁移（卡 #41）：自更新检查已搬到 usecases/appupdate/，但对外的 patch 点没变 ——
+# github.releases_latest 由接口层按模块属性转调，selfupdate._fetch_json 由门面注入上游端口，
+# 两个桩都还能命中，所以断言保持原样。
 from __future__ import annotations
 import pytest
 
