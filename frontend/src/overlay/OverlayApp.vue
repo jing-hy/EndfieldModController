@@ -24,12 +24,12 @@
         v-else-if="phase === 'error'"
         tone="danger"
         :title="fatal"
-        :next="t('点右上「收起」再呼出一次；还不行就回管理器重新生成一次控制器。')"
+        :next="t('还不行就回管理器重新生成控制器。')"
       />
       <OverlayNotice
         v-else-if="phase === 'empty'"
         :title="t('这个角色还没有可切换的动作。')"
-        :next="t('先在管理器里准备好 Mod，再回到游戏。')"
+        :next="t('先在管理器里准备好 Mod。')"
       />
       <!-- 说明页盖着的时候主体一律不渲染：两层同时可点会误触（也省一次绘制） -->
       <OverlayModList v-else-if="phase === 'ready' && view === 'list'" :cards="cards" @open="openMod" />

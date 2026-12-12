@@ -23,20 +23,10 @@ export default {
   "没有找到游戏目录": "Game folder not found",
   "拿不到官方基线": "Cannot reach the official baseline",
   "联网失败，稍后再试": "Network request failed, please try again later",
-  "获取官方基线": "Fetch official baseline",
   "官方基线：未读取": "Official baseline: not loaded",
   "官方基线：还没有（点「获取官方基线」）": "Official baseline: none yet (click Fetch official baseline)",
   "官方基线：": "Official baseline: ",
   "版本": "version",
   " · 仍有旧的本地备份副本（可点「清理旧本地备份」）":
     " · legacy local copies still present (use Clean up legacy copies)",
-  "清理旧的本地备份副本": "Clean up legacy local copies",
-  "会删掉 game_original\\files 目录与 manifest.json（官方基线 official.json 保留）。":
-    "Deletes game_original\\files and manifest.json (official.json is kept).",
-  "清理": "Clean up",
-  "不清了": "Not now",
-  "清理旧本地备份": "Clean up legacy copies",
-  "「还原游戏本体」先移走非原版文件，再与官方比大小，不一致的去下载页补回；不动你的 Mod 库；":
-    "Restore vanilla removes non-official files, compares sizes with the official build, and downloads mismatches from the Downloads page. Your mod library is untouched;",
-  "正在与官方核对文件大小…（不会下载内容）": "Comparing sizes with the official build (no downloads)…",
 };

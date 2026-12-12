@@ -3,7 +3,6 @@
 export default {
   // ---- 顶部按钮 / 状态卡片 -------------------------------------------------
   "重新扫描": "Rescan",
-  "检查并补齐": "Check and fill in",
   "导入依赖包…": "Import dependency bundle…",
   "当前没有下载": "No active downloads",
   "组件状态": "Component status",
@@ -36,17 +35,13 @@ export default {
   "正在更新": "Updating",
 
   // ---- dry-run「检查状态」-------------------------------------------------
-  "正在检查组件状态…（只检查，不下载）": "Checking component status… (check only, nothing is downloaded)",
   " 个：": ":",
   "没有缺失的组件。": "No missing components.",
   "有": "Found",
   " 个可以更新：": " to update:",
   "没有可更新的组件。": "No components to update.",
-  "要装/要更新的话，点上面的「安装缺失依赖」或「一键安装/更新全部组件」。":
-    "To install or update, use \"Install missing dependencies\" or \"Install / update all components\" above.",
   "知道了": "Got it",
   "检查失败": "Check failed",
-  "已检查并补齐缺失组件": "Checked and filled in missing components",
 
   // ---- 「需手动解压」弹窗 --------------------------------------------------
   "…另有": "…and",
@@ -59,10 +54,7 @@ export default {
   "Mod 下载失败": "Mod download failed",
   "没能下下来：": "couldn't be downloaded:",
   "建议：": "Suggestions:",
-  "· 或者点上面的「继续」，它会从断点接着下，已下完的部分不用重来":
-    "· Or click \"Resume\" above — it continues from where it stopped, so finished parts are not downloaded again",
   "下载失败：": "failed to download:",
-  "（没有更多信息，详见右侧日志）": "(No further details — see the log on the right)",
 
   // ---- 暂停 / 终止 / 完成弹窗 ----------------------------------------------
   "（未命名）": "(unnamed)",
@@ -73,14 +65,10 @@ export default {
   "本次已经完成入库": "Successfully imported",
   "还有": "Still",
   "个没下完": "to finish",
-  "点本页的「继续」会从断点接着下，已下的部分不用重来。":
-    "clicking \"Resume\" on this page continues from where it stopped; parts already downloaded are not repeated.",
-  "没下完的那几个可以在本页重新开始。": "You can restart the unfinished ones from this page.",
   "Mod 下载完成": "Mod download complete",
   "已下载并入库": "Downloaded and imported",
   " 个（列表已刷新）：": " (list refreshed):",
   "另有": "Additionally,",
-  " 个失败，可在本页重试。": " failed — retry from this page.",
   "识别为": "recognized as",
   " 个没识别出角色（": " without a recognized character (",
   "、": ", ",
@@ -90,9 +78,7 @@ export default {
 
   // ---- 安装结束 toast ------------------------------------------------------
   "安装结束，但有": "Install finished, but",
-  " 项失败 —— 详情见右侧安装日志": " items failed — see the installation log on the right",
   "安装结束，仍有": "Install finished, but still",
-  " 项缺失 —— 详情见右侧安装日志": " items missing — see the installation log on the right",
   "安装失败：": "Install failed: ",
   "依赖安装/更新完成": "Dependencies installed / updated",
 };

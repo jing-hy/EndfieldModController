@@ -24,7 +24,6 @@ export default {
   "浏览": "Browse",
   "自动（按当前网络决定）": "Auto (based on current network)",
   // 中文原样恢复用到的跨片段键
-  "当前是": "This is the",
   "轻量版": "Lite edition",
   "个可更新": "updates available",
 };

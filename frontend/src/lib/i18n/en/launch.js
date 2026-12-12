@@ -13,8 +13,6 @@ export default {
   "清空启动日志": "Clear launch log",
   "保留日志": "Keep logs",
   "启动日志已清空": "Launch log cleared",
-  "就绪。点「一键启动」：先跑初始化自检（缺什么补什么），再拉起 XXMI Launcher。":
-    "Ready. Click \"One-click Launch\": it runs the init self-check first (filling in whatever is missing), then starts XXMI Launcher.",
 
   // ── 热重载 ────────────────────────────────────────────────────────────────
   "热重载已发起": "Hot reload started",
@@ -106,7 +104,6 @@ export default {
   "按提示再来一次一键启动…": "Running one-click launch again as prompted…",
 
   // ── 底部按钮 / 通用 ───────────────────────────────────────────────────────
-  "生成控制器": "Generate controller",
   "操作未完成": "Operation did not complete",
   "操作失败": "Operation failed",
 };

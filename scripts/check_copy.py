@@ -193,6 +193,8 @@ def scan_file(path: Path) -> tuple[set[str], list[str], list[str]]:
                 problems.append(f"{path.name}: 插值 '{{{{{expr.strip()[:40]}}}}}'")
 
     cleaned = re.sub(r"<style[^>]*>.*?</style>", "", script, flags=re.S)
+    # .vue 的 HTML 注释可能夹在 script 之外（标签之间），里面的引号会被词法当成字符串
+    cleaned = re.sub(r"<!--.*?-->", "", cleaned, flags=re.S)
     _, literals = scan_js(cleaned)
     for value, is_template in merge_concatenated(cleaned, literals):
         if not has_cjk(value):
@@ -207,16 +209,15 @@ def scan_file(path: Path) -> tuple[set[str], list[str], list[str]]:
     return keys, problems, spliced
 
 
-#: 演示夹具与开发用预览页：里面的中文是假数据 / 开发样品，不进用户界面的正式文案。
-SKIP = {"lib/bridge/fixtures.ts", "pages/UiPreviewPage.vue"}
+#: 演示夹具与开发用预览页：里面的中文是假数据 / 开发样品，不判"裸中文"，
+#: 但它们用到的键仍算"在用"（否则对应的词典条目会被误判成僵尸）。
+SKIP = {"lib/bridge/fixtures.ts", "lib/bridge/mock.ts", "pages/UiPreviewPage.vue"}
 
 
 def iter_sources() -> list[Path]:
     out: list[Path] = []
     for path in sorted(SRC.rglob("*")):
         if path.suffix not in (".vue", ".ts", ".js") or "i18n" in path.parts:
-            continue
-        if path.relative_to(SRC).as_posix() in SKIP:
             continue
         out.append(path)
     return out
@@ -242,11 +243,15 @@ def check(root: Path | None = None) -> tuple[list[str], list[str], list[str]]:
     saved = (SRC, EN_DIR)
     SRC, EN_DIR = base / "frontend" / "src", base / "frontend" / "src" / "lib" / "i18n" / "en"
     try:
-        used: set[str] = set()
+        used: set[str] = set()          # 正式界面用到的键（判裸中文与缺英文）
+        used_all: set[str] = set()      # 再加上演示夹具 / 预览页（只用于判僵尸）
         bare: list[str] = []
         spliced: list[str] = []
         for path in iter_sources():
             keys, problems, fragments = scan_file(path)
+            used_all |= keys
+            if path.relative_to(SRC).as_posix() in SKIP:
+                continue
             used |= keys
             bare.extend(problems)
             spliced.extend(fragments)
@@ -255,7 +260,7 @@ def check(root: Path | None = None) -> tuple[list[str], list[str], list[str]]:
         SRC, EN_DIR = saved
 
     missing = sorted(used - dictionary)
-    zombie = sorted(dictionary - used)
+    zombie = sorted(dictionary - used_all)
     hard = list(bare) + [f"缺英文：'{key[:50]}'" for key in missing]
     warn = list(spliced)
     warn += [f"词典僵尸条目：'{key[:40]}'" for key in zombie]
