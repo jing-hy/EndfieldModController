@@ -11,7 +11,6 @@
 | **[Detailed docs (EN)](README.en.md)** | 英文精简版，与中文详细文档逐节对应 |
 | [简略版 README](../README.md) | 仓库首页：它能做什么、选哪个版本、怎么开始、常见问题 |
 | [维护者指南](../CONTRIBUTING.md) | 改动边界、提交前必做的检查、模块职责、发布流程 |
-| [验收清单](../TESTING.md) | 可照做的全功能测试清单（编号稳定，出问题按编号反馈即可） |
 | [`ui-automation.md`](ui-automation.md) | 本机 UI 自动化 / 无障碍接口（给脚本与 AI 用） |
 
 ## 两条值得先知道的结论

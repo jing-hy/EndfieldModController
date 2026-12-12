@@ -42,6 +42,10 @@
 **偶发失败自动重试**（沿用项目已定约定：批量不 fail-fast、失败项自动重试、上限 3 次）：
 `test_sbm_data_sync` 会真的调 `robocopy`，在临时目录下有概率失败。重试完仍失败才判失败
 （不靠重试掩盖真失败），并把 FAILED 行列出来。
+
+**重试成功要留痕**：凡是“重试后才通过”的，自动往 `docs/dev/flaky.md` 追加一行 ——
+靠重试掩盖真 bug 是最贵的失败方式（同一处反复出现 ⇒ 去修时序 / 锁 / 共享缓存，不是调大次数）。
+**全量有耗时预算**（`FULL_BUDGET_SECONDS`）：超了只警告不失败，但会提示去看是谁把慢测试加进来的。
 """
 from __future__ import annotations
 
@@ -50,11 +54,17 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 TESTS = ROOT / "tests"
 DEFAULT_TARGETS = ("tests",)
+#: 全量耗时预算（秒）—— 超了只警告，不判失败。
+FULL_BUDGET_SECONDS = 240
+#: “重试后才通过”的留痕文件（入库，便于累计观察）。
+FLAKY_LOG = ROOT / "docs" / "dev" / "flaky.md"
 
 #: 组 → 后端/前端落点（`--changed` 用）。改到这些路径 ⇒ 跑该组全部测试。
 #: 与 `docs/dev/测试分组.md` 的「后端落点」列一一对应；新增组时两处一起改。
@@ -137,7 +147,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/secondary_motion.py",
         "endfieldmodcontroller/sbm/", "endfieldmodcontroller/usecases/sbm/",
         "endfieldmodcontroller/adapters/sbm_ports.py",
-        "endfieldmodcontroller/sbm_facade_ports.py",
+        # NR 自动启动：与 DLSS5 / NR 同一套，测试在 tests/reshade-dlss
+        "endfieldmodcontroller/nr_autostart.py",
         "endfieldmodcontroller/sbm_data_sync.py", "endfieldmodcontroller/poser.py",
     ),
     "store": (
@@ -157,7 +168,6 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/secondary_motion.py",
         "endfieldmodcontroller/sbm/", "endfieldmodcontroller/usecases/sbm/",
         "endfieldmodcontroller/adapters/sbm_ports.py",
-        "endfieldmodcontroller/sbm_facade_ports.py",
     ),
     "game": (
         "endfieldmodcontroller/game_clean.py", "endfieldmodcontroller/game_original.py",
@@ -351,10 +361,35 @@ def wants_parallel(extra: list[str]) -> bool:
     return False
 
 
+def _note_flaky(targets, attempt):
+    """把“重试后才通过”追加进留痕文件（写不进去不阻断，只提示）。"""
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    row = "| " + stamp + " | " + " ".join(targets) + " | 第 " + str(attempt) + " 次通过 |" + chr(10)
+    header = (
+        "# 偶发失败留痕（自动追加）" + chr(10) + chr(10)
+        + "> 由 `scripts/run_tests.py` 在「重试后才通过」时自动追加。**不是垃圾桶**：" + chr(10)
+        + "> 同一处反复出现就是真 bug（时序 / 锁 / 共享缓存），要修掉而不是调大重试次数。" + chr(10) + chr(10)
+        + "| 时间 | 目标 | 结果 |" + chr(10) + "| --- | --- | --- |" + chr(10)
+    )
+    try:
+        if not FLAKY_LOG.exists():
+            FLAKY_LOG.parent.mkdir(parents=True, exist_ok=True)
+            FLAKY_LOG.write_text(header, encoding="utf-8")
+        with FLAKY_LOG.open("a", encoding="utf-8") as fh:
+            fh.write(row)
+        print("      已记入偶发失败留痕：" + str(FLAKY_LOG.relative_to(ROOT)), flush=True)
+    except OSError:
+        pass
+
+
+def _is_full_targets(targets):
+    return [t.rstrip("/") for t in targets] == ["tests"]
+
 def run(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None) -> int:
     """跑 pytest（**串行**，除非用户自己传了 `-n`）；偶发失败自动重试，返回进程退出码。"""
     cmd = [sys.executable, "-m", "pytest", *targets, "-q", *(extra or [])]
     last_output = ""
+    started = time.time()
     for attempt in range(1, attempts + 1):
         result = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
@@ -363,7 +398,12 @@ def run(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None
             summary = [ln for ln in last_output.splitlines() if " passed" in ln]
             if attempt > 1:
                 print(f"[tests] 第 {attempt} 次通过（前 {attempt - 1} 次是偶发失败）", flush=True)
+                _note_flaky(targets, attempt)
             print(f"      {summary[-1].strip() if summary else 'pytest ok'}", flush=True)
+            elapsed = time.time() - started
+            if _is_full_targets(targets) and elapsed > FULL_BUDGET_SECONDS:
+                print(f"!! 全量用了 {elapsed:.0f}s，超过 {FULL_BUDGET_SECONDS}s 预算 —— "
+                      "先看 `pytest --durations=10` 挑出新增的慢测试，别默认调大重试/预算", flush=True)
             return 0
         failed = [ln.strip() for ln in last_output.splitlines() if ln.startswith("FAILED")]
         detail = "；".join(failed[:5]) or "（没解析出 FAILED 行，见下方输出）"

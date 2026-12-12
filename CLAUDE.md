@@ -7,7 +7,6 @@
 当前基线、**按任务去哪**（skill 与 CONTRIBUTING 的路由表）。
 
 - 维护者清单（提交前必读）：[CONTRIBUTING.md](CONTRIBUTING.md)
-- 手测清单：[TESTING.md](TESTING.md)
 - 使用者说明：[README.md](README.md)
 
 ## 本项目自带的技能（skill）

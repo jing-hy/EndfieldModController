@@ -64,7 +64,7 @@
 | 提交前检查（测试 / 版本号 / 结构树 / 离线包） | `CONTRIBUTING.md` §二 |
 | 提交与发布流程 | `CONTRIBUTING.md` §三 |
 | 代码约定 / 模块职责 | `CONTRIBUTING.md` §四 §五 |
-| 手测条目 | `TESTING.md` |
+| 改完怎么告诉用户检查什么 | `CONTRIBUTING.md` §二 第 5 条 |
 | 使用者文档 | `README.md` |
 
 ---

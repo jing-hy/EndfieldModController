@@ -4,7 +4,7 @@
 本仓库是《明日方舟：终末地》Mod 管理器 **EndfieldModController** 的源码。
 这份文档写给**维护者 / 贡献者**：动手前知道边界，提交前把该更新的产出一并更新。
 
-> 使用者文档：[README.md](README.md) / [docs/README.detailed.md](docs/README.detailed.md)；手测清单：[TESTING.md](TESTING.md)。
+> 使用者文档：[README.md](README.md) / [docs/README.detailed.md](docs/README.detailed.md)。
 > 给 **AI 助手**的准则在 [AGENTS.md](AGENTS.md)；按任务分的操作步骤在 [.agents/skills/](.agents/skills/)。
 
 ---
@@ -21,11 +21,13 @@
 
 ## 二、提交前必做（一条都不能省）
 
-1. **测试**：日常跑 `scripts/run_tests.py --changed`；交付 / 发版前跑一次全量（串行）。CI 已停用，全部本机跑。修 bug 必须配回归测试并做反向验证（退回修复 ⇒ 测试变红）。
+1. **测试**：日常跑 `scripts/run_tests.py --changed`；交付 / 发版前跑一次全量（串行）。
+   交付前一条命令是 `python scripts/check_all.py`（改动相关测试 + 前端 check + 文档 + 语法），
+   push / 合并 / 发版前用 `--full`（全量测试 + 前端 vitest）；可 `--install-hook` 装成 pre-push。CI 已停用，全部本机跑。修 bug 必须配回归测试并做反向验证（退回修复 ⇒ 测试变红）。
 2. **版本号**：本地 = 最新 Release + 1；测试构建由 `build_release.py` 自动取 `-beta.N`，不要手写。中英四份文档的版本行与 `RELEASE_NOTES.md` 的标题只写已经发出去的号（未发版时停在最新 Release），由 `python scripts/check_docs.py` 检查（构建时也会跑）。发版构建必须 `--release` 且版本号是正式号。
 3. **结构树**：改过后端源码就跑四步（刷新 fingerprint → validate 0 error → build → render），再 `scripts/sync_structure.py` 把镜像刷进 `docs/structure/`。只改文档 / 测试可跳过。
 4. **开发日志**：要留「为什么这么改 / 踩过什么坑」时，手写进 `docs/dev/`。重构期的进度与判据在 `docs/dev/refactor-v2.md` 与 issue 看板（一张卡 = 一个对象）：开工改 `doing`、收工改 `done` 并填证据。
-5. **面向用户的改动**：写 `RELEASE_NOTES.md`（格式见下）；需要真机验的，在 `TESTING.md` 末尾追加编号条目（新编号接末尾，老编号不动）。公告（`alerts.json`）只发大事：版本更新、功能上新默认不发。
+5. **面向用户的改动**：写 `RELEASE_NOTES.md`（格式见下）；改完**直接告诉用户这次要亲手验证哪几条**——怎么操作、看到什么算过、大概几分钟；由用户当场测，**不再维护手测文档**（`TESTING.md` 已于 2026-12-12 删除）。公告（`alerts.json`）只发大事：版本更新、功能上新默认不发。
 6. **离线依赖包**：发版前重打两个包（`scripts/build_deps_bundle.py --all-editions`）。表里的组件版本更新了却不重打包 = 包里是旧货；被发版闸拦就更新表，不许用 `--skip-version-table-check` 绕过。
 7. **版本形态**：Universal / Lite 同一份源码、由构建参数决定；Lite 运行期不含 ReShade 链路，两版共用数据根、自更新各取各的附件。
 

@@ -4,7 +4,8 @@
 用法：
     python scripts/build_release.py                  # 测试构建（推荐）：自动把版本号推进到 <最新 Release+1>-beta.<N>
     python scripts/build_release.py --release         # 发版构建：版本号必须是正式号（不带 beta），否则中止
-    python scripts/build_release.py --with-tests     # 构建前顺便跑全量测试（内部走 run_tests.py）
+    python scripts/build_release.py --with-tests     # 构建前跑**全量**测试（内部走 run_tests.py）
+    python scripts/build_release.py --skip-tests     # 构建前不跑测试（默认跑与改动相关的，见下）
     python scripts/build_release.py --skip-checks    # 跳过静态检查（只在明确知道原因时用）
     python scripts/build_release.py --skip-addon     # 不重编 ReShade 面板（沿用上次产物）
     python scripts/build_release.py --skip-modtest   # 不同步进测试目录
@@ -48,11 +49,13 @@ python scripts/build_release.py --modtest-both     # 最新版与伪旧版**都*
     1) 所有 Python 模块 py_compile
     2) 前端产物新鲜度校验（web/dist/index.html 不得比 frontend/src 旧）
 
-⚠️ **单元测试已经拆出去**（2026-10-09 用户要求：「本机不做**并行**构建和测试，你要拆两个
-脚本出来」）—— 独立入口是 `scripts/run_tests.py`。默认**不跑**：构建与测试各自独立、都能
-单独重跑；要在构建流程里带上就加 `--with-tests`（内部仍走那个脚本，本文件里不再另起一套
-pytest 参数）。那个脚本**自己**按开始前的 CPU 占用决定并发（<30% ⇒ `-n 4`，否则单线程 ——
-用户 2026-10-09 定的规则）。
+⚠️ **单元测试的实现在 `scripts/run_tests.py`**（2026-10-09 用户要求：「本机不做**并行**构建
+和测试，你要拆两个脚本出来」）；本文件只调它，不另起一套 pytest 参数。
+
+默认跑**与改动相关**的测试（`run_tests.py --changed`：改动的测试文件 + 组映射 + 内容引用，
+外加守护组；**改了源码却一条测试都挑不出来 ⇒ 直接中止**，不许带着假绿构建）。
+要跑全量加 `--with-tests`；确定不必测（只改文档 / 只是重新打包）加 `--skip-tests`。
+该脚本**一律串行**（2026-10-12 用户拍板）。
 
 发布（上传）不在本脚本里 —— 见 `scripts/prepare_release.py`。
 """
@@ -338,7 +341,7 @@ def run(cmd: list[str], *, label: str) -> None:
     print(f"[build] {label} 完成（{time.time() - started:.1f}s）", flush=True)
 
 
-def static_checks(*, with_tests: bool = False) -> None:
+def static_checks(*, tests_mode: str = "changed") -> None:
     print("[1/7] 静态检查", flush=True)
     # ① Python 语法/编译
     modules = sorted((ROOT / "endfieldmodcontroller").glob("*.py"))
@@ -403,27 +406,27 @@ def static_checks(*, with_tests: bool = False) -> None:
         raise SystemExit("!! 缺少 web/dist/index.html —— 先 cd frontend && npm install && npm run build")
 
     # ③ 单元测试：**已经拆出去**（见 `scripts/run_tests.py`；本文件不再自带 pytest 参数）。
-    #    默认**不跑** —— 本机不做"并行构建和测试"，两件事各自独立、都能单独重跑。
-    if with_tests:
-        run_tests_script()
+    #    默认只跑**与改动相关**的（构建就是验证"这次改的东西"；全量留给 --with-tests）。
+    if tests_mode == "skip":
+        print("      单元测试：已按 --skip-tests 跳过", flush=True)
+    elif tests_mode == "full":
+        run_tests_script("")
     else:
-        print("      单元测试：已跳过（单独跑 `python scripts/run_tests.py`；"
-              "要在构建里带上就加 --with-tests）", flush=True)
+        run_tests_script("--changed")
 
 
-def run_tests_script() -> None:
-    """跑 `scripts/run_tests.py`（偶发失败自动重试）—— 只在 `--with-tests` 时调用。
+def run_tests_script(arg: str) -> None:
+    """跑 `scripts/run_tests.py`（偶发失败自动重试）；`arg` 为空 ⇒ 全量，`--changed` ⇒ 只跑相关的。
 
-    测试实现只有一份，就在那个脚本里（重试、失败行摘录、**按 CPU 占用决定并发**也都在那边）；
-    本脚本不再自带 pytest 参数 —— 用户 2026-10-09 要求「本机不做并行构建和测试，你要拆两个
-    脚本出来」，随后补充「如果开始前 cpu 占用小于 30 就用 4 并发」。
-    失败即中止：不许产出半成品。
+    测试实现只有一份，就在那个脚本里（重试、失败行摘录、串行约定都在那边）；本脚本不带
+    pytest 参数。失败即中止：不许产出半成品。
     """
     script = ROOT / "scripts" / "run_tests.py"
     if not script.is_file():
         raise SystemExit(f"!! 找不到 {script} —— 测试入口已拆出去，缺了它别带 --with-tests 构建")
-    print("      调 scripts/run_tests.py（并发由它按本机 CPU 占用决定）…", flush=True)
-    result = subprocess.run([sys.executable, str(script)], cwd=str(ROOT))
+    what = "全量" if not arg else "与改动相关的"
+    print(f"      调 scripts/run_tests.py（{what}）…", flush=True)
+    result = subprocess.run([sys.executable, str(script), *([arg] if arg else [])], cwd=str(ROOT))
     if result.returncode != 0:
         raise SystemExit("!! 测试未通过，已中止，未产出任何产物")
 
@@ -755,7 +758,8 @@ def main() -> int:
         run([sys.executable, "scripts/build_addon.py"], label="编译 ReShade 面板")
 
     if "--skip-checks" not in args:
-        static_checks(with_tests=("--with-tests" in args))
+        static_checks(tests_mode=("skip" if "--skip-tests" in args
+                                        else "full" if "--with-tests" in args else "changed"))
     else:
         print("[1/7] 已按参数跳过静态检查", flush=True)
 
