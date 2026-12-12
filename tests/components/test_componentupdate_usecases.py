@@ -159,7 +159,6 @@ def test_one_failing_section_does_not_empty_the_report(config: AppConfig):
             "reshade_latest_version": lambda log=None: "6.8.0",
             "sbm_release_candidates": boom,
             "poser_release": lambda: {"tag_name": "v0.5.18", "assets": []},
-            "jiggle_release": lambda: {"tag_name": "v0.2.7", "assets": []},
             "rabbitfx_upstream": lambda log=None: {},
             "builtin_specs": lambda: [("XXMI", "a/b", "Portable", "XXMI")],
             "builtin_latest": lambda repo, pattern: ("http://x", "v2.5.0", "x.zip", ""),

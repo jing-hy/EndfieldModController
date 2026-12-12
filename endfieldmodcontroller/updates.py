@@ -33,7 +33,6 @@ from .componentupdate import pe as _pe
 from .componentupdate import upstream as _upstream
 from .componentupdate.constants import (  # noqa: F401
     GITHUB_API,
-    JIGGLE_REPO,
     RESHADE_HOMEPAGE,
     RESHADE_SETUP_URL,
     SBM_REPO,
@@ -56,8 +55,6 @@ _find_7z = _archives.find_7z
 _fetch_json = _upstream._fetch_json
 _sbm_local_version = _files.sbm_local_version
 _poser_local_version = _files.poser_local_version
-_jiggle_local_version = _files.jiggle_local_version
-_jiggle_mod_dir = _files.jiggle_mod_dir
 _builtin_local_version = _files.builtin_local_version
 _rabbitfx_local_version = _files.rabbitfx_local_version
 _rabbitfx_install_dir = _files.rabbitfx_install_dir
@@ -121,12 +118,6 @@ def update_poser(config: Any, url: str = "",
     return _install.update_poser(_ports(), config, url=url, log=log)
 
 
-def update_jiggle_efmi(config: Any, url: str = "",
-                       log: Callable[[str], None] | None = None) -> dict[str, Any]:
-    """下载 EndfieldJiggle 的**纯 Mod 包**并铺进 Mod 库（不碰游戏目录）。"""
-    return _install.update_jiggle_efmi(_ports(), config, url=url, log=log)
-
-
 def run_component_updates(config: Any, report: dict[str, Any], *, dry_run: bool = False,
                           log: Callable[[str], None] | None = None) -> list[dict[str, Any]]:
     """一键更新里的**乳摇 / Poser 四态判断与执行**（判断已搬进 `usecases/componentupdate/batch.py`）。"""
@@ -145,12 +136,12 @@ def _log(log: Callable[[str], None] | None, message: str) -> None:
 
 
 __all__ = [
-    "GITHUB_API", "JIGGLE_REPO", "RESHADE_HOMEPAGE", "RESHADE_SETUP_URL", "SBM_REPO",
+    "GITHUB_API", "RESHADE_HOMEPAGE", "RESHADE_SETUP_URL", "SBM_REPO",
     "USER_AGENT", "_RESHADE_VERSION_KEYS", "_builtin_local_version", "_cache_dir",
-    "_cache_target", "_dlssnr_variant_tag", "_fetch_json", "_find_7z", "_jiggle_local_version",
-    "_jiggle_mod_dir", "_log", "_poser_local_version", "_rabbitfx_install_dir",
+    "_cache_target", "_dlssnr_variant_tag", "_fetch_json", "_find_7z",
+    "_log", "_poser_local_version", "_rabbitfx_install_dir",
     "_rabbitfx_local_version", "_sbm_local_version", "_stamp", "_version_from_filename",
     "_xxmi_versions", "check_updates", "component_versions", "download_file", "file_version",
     "poser_update_intent", "run_component_updates", "secondary_motion_update_intent",
-    "update_jiggle_efmi", "update_poser", "update_reshade_base", "update_secondary_motion",
+    "update_poser", "update_reshade_base", "update_secondary_motion",
 ]

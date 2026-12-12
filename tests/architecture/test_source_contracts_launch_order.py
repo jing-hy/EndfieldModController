@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 r"""一键启动里"先做 A 再做 B"的顺序契约（从 tests/reshade-dlss/test_jiggle_efmi.py 拆出来）。
 
-为什么住在 architecture/：它是**源码顺序契约** —— 要保证的是"Jiggle 进库"这一步排在
+为什么住在 architecture/：它是**源码顺序契约** —— 要保证的是"触摸 Mod 识别进库"这一步排在
 `stage_and_prepare` 之前（否则用户还是会看到"必须手动移进 Mods"）。真跑一遍 launch 会起
 进程、注入游戏，单测里做不到；用 AST 看调用顺序是这里唯一可靠的判据。
 
@@ -31,13 +31,13 @@ def _call_order(func) -> list[str]:
     return [name for _line, name in sorted(names)]
 
 
-def test_jiggle_enters_the_library_before_staging():
-    """Jiggle 必须在建 staging 之前进库（否则启动后又提示"手动移进 Mods"）。"""
+def test_touch_mod_enters_the_library_before_staging():
+    """触摸 Mod（EndfieldJiggle）必须在建 staging 之前被识别进库（否则启动后又提示"手动移进 Mods"）。"""
     order = _call_order(bootstrap_uc.launch)
-    assert "ensure_jiggle_in_library" in order, "一键启动不再保证 Jiggle 进库"
+    assert "ensure_touch_mod_in_library" in order, "一键启动不再保证触摸 Mod 被识别进库"
     assert "stage_and_prepare" in order, "一键启动不再建 staging"
-    assert order.index("ensure_jiggle_in_library") < order.index("stage_and_prepare"), (
-        "Jiggle 必须在 stage 之前进库，当前顺序：" + " → ".join(order))
+    assert order.index("ensure_touch_mod_in_library") < order.index("stage_and_prepare"), (
+        "触摸 Mod 必须在 stage 之前进库，当前顺序：" + " → ".join(order))
 
 
 def test_secondary_motion_injection_starts_after_xxmi_spawn():

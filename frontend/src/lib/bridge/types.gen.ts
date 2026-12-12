@@ -2,7 +2,7 @@
 // ⚠️ 自动生成，勿手改：由 scripts/gen_bridge_types.py 从后端接口层生成。
 // 改了后端接口层就跑一次脚本；忘了跑会被 tests/architecture/test_bridge_types.py 拦下。
 
-/** 后端接口层的公开方法名（共 188 个）。 */
+/** 后端接口层的公开方法名（共 187 个）。 */
 export const API_METHODS = [
   "active_download_count",
   "alert_action",
@@ -96,7 +96,6 @@ export const API_METHODS = [
   "install_dlss5_component",
   "install_vc_runtime",
   "jiggle_efmi_status",
-  "jiggle_update",
   "known_characters",
   "launch",
   "launch_failure_status",
@@ -325,7 +324,6 @@ export const API_METHODS_BY_GROUP = {
     "install_all_new_components",
     "install_dlss5_component",
     "jiggle_efmi_status",
-    "jiggle_update",
     "open_jiggle_efmi_upstream",
     "open_poser_web_ui",
     "poser_install",

@@ -4,8 +4,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from ... import dlss5_fetcher, edition, launcher, reshade
+from ... import core, dlss5_fetcher, edition, launcher, reshade
 
+from ...usecases.library import touch_mod
 from ...usecases.session import components as uc_components
 from ...usecases.session import preflight as uc_preflight
 
@@ -74,51 +75,16 @@ class PluginsMixin:
         return self._persist_injection_switch("secondary_motion_injection", False, result)
 
     def jiggle_efmi_status(self) -> dict[str, Any]:
-        from ... import efmi_jiggle
+        """EndfieldJiggle（触摸形变 Mod）：在不在库、在哪个目录、什么版本、勾没勾。
 
-        return efmi_jiggle.status(self.config)
-
-    def jiggle_update(self) -> dict[str, Any]:
-        """把 EndfieldJiggle 更新到上游最新版（装进 Mod 库）。
-
-        入口：辅助 Mod 卡片「⋯ → 更新到最新版」。先比一遍上游最新版本与本地版本，
-        已经是最新就**一个字节都不下**；要更新时才走 install_to_library(force=True)。
-        「算不算最新」的判据在预检用例层 jiggle_up_to_date（领域层不认识版本门面）。
+        ⚠️ 2026-12-12（卡 #40）：本程序**不再代为下载它** —— 它是 XXMI/EFMI 框架下的一个
+        普通 Mod 目录，由用户自己从上游下载后拖进库；这里只报识别结果（只读）。
         """
-        from ... import efmi_jiggle
-
-        self.session_ports.observe.log("更新 EndfieldJiggle requested from UI")
-        current = efmi_jiggle.installed_version(self.config)
-        try:
-            from ... import github
-
-            release = github.releases_latest(efmi_jiggle.REPO)
-            picked = efmi_jiggle.pick_asset(release)
-        except Exception as exc:  # noqa: BLE001
-            return {"ok": False,
-                    "message": uc_preflight.failure_text("查询上游 Release", exc)}
-        if picked is None:
-            return {"ok": False,
-                    "message": uc_preflight.jiggle_no_asset_message(efmi_jiggle.REPO)}
-        latest, _asset = picked
-        from ...version import parse_version
-
-        if uc_preflight.jiggle_up_to_date(current, latest, parse_version):
-            return {"ok": True, "changed": False, "version": current,
-                    "message": uc_preflight.jiggle_up_to_date_message(current)}
-        result = efmi_jiggle.install_to_library(
-            self.config, force=True,
-            log=self.session_ports.observe.log,
-        )
-        result.setdefault("latest", latest)
-        self._invalidate_mods()
-        return result
+        return core.touch_mod_status(self.config)
 
     def open_jiggle_efmi_upstream(self) -> dict[str, Any]:
-        """设置页入口：打开上游仓库（安装说明 / 兼容范围 / 诊断提示词都在那边）。"""
-        from ... import efmi_jiggle
-
-        return efmi_jiggle.open_upstream()
+        """设置页入口：打开上游仓库（用户自己去那里下载，拖进库即可被识别）。"""
+        return self.open_external(touch_mod.UPSTREAM_URL)
 
     # ------------------------------------------------------------------
     # Endfield Poser（摆姿 / MMD 播放插件，第三方工具，本程序只做集成）
@@ -331,10 +297,6 @@ class PluginsMixin:
                 }
             if target == "secondary_motion":
                 return updates.update_secondary_motion(
-                    self.config, url=url, log=self.session_ports.observe.log)
-            if target == "jiggle_efmi":
-                # EndfieldJiggle：只下纯 Mod 包并铺进 EFMI 的 Mods（不碰游戏目录）
-                return updates.update_jiggle_efmi(
                     self.config, url=url, log=self.session_ports.observe.log)
         except Exception as exc:  # noqa: BLE001
             self.session_ports.observe.log(f"更新 {name} 失败：{exc}")

@@ -8,7 +8,7 @@ r"""自检与完整性（selfcheck/ + usecases/selfcheck/）拆完后的**结构
 2. **领域不摸 OS** —— usecases/selfcheck/ 里没有 os / subprocess / winreg / urllib，
    也不出现内置 open()（读写一律走端口）；
 3. **依赖单向** —— 接口层（selfcheck/）不 import usecases / adapters / 门面；用例层不 import
-   其它领域门面（activation / secondary_motion / poser / efmi_jiggle / game_original /
+   其它领域门面（activation / secondary_motion / poser / game_original /
    rabbitfx / overlay_host / runtime_assets / crashwatch / launcher / deviceinfo / edition），
    唯一例外是纯数据 selfcheck.constants；
 4. **端口与组合根** —— ports.py 声明的每个方法都由 adapters/selfcheck_ports.py 实现，
@@ -47,7 +47,7 @@ FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
 #: 用例层不认识的**其它领域门面**（跨域状态一律走 Components 端口）。
 FORBIDDEN_FACADES = {
     "activation", "crashwatch", "deviceinfo", "diagnostics", "edition",
-    "efmi_jiggle", "game_clean", "game_original", "launcher", "nr_autostart",
+    "game_clean", "game_original", "launcher", "nr_autostart",
     "overlay_host", "poser", "rabbitfx", "reshade_integration", "runtime_assets",
     "secondary_motion", "updates", "dlss5_fetcher",
 }
@@ -341,7 +341,7 @@ _check_panel_protocol_lint _check_poser _check_reshade_ini
 _check_secondary_motion _check_staging
 _check_vc_runtime _component_key_for_file _default_path_for _downloadable_names
 _effect_relative_path _ensure_chinese_language _ensure_mv_provider
-_extractall_with_backup _find_file _find_plugin _jiggle_corrupt_detail _jiggle_detail
+_extractall_with_backup _find_file _find_plugin _jiggle_detail
 _library_sources_broken _log _merge_preset_line _mod_conflict_summary
 _mod_resource_hashes _pe_imports_name _pe_imports_name_bytes _rebuild_ini _set_ini_key
 _staging_broken_inis _vc_runtime_versions _version_tuple ensure_all source_dirs

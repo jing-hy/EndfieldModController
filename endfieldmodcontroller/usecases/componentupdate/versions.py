@@ -81,16 +81,7 @@ def component_versions(ports: _ports.Ports, config: AppConfig) -> dict[str, Any]
             "repository": "https://gamebanana.com/mods/651557",
             "license": "CC BY-NC-ND 4.0",
         },
-        "jiggle_efmi": {
-            "name": "EndfieldJiggle (触摸形变)",
-            "version": ports.versions.jiggle_local_version(config),
-            # ⚠️ 2026-10-19：它已经改成 **Mod 库里的普通辅助 Mod**（不再是"铺进 EFMI\Mods"），
-            # 所以"在不在"= 本地能读到版本号（库里那份的 sidecar / 载荷 version.txt）。
-            "path": str(ports.versions.jiggle_mod_dir(config)),
-            "exists": ports.versions.jiggle_local_version(config) != "",
-            "repository": f"https://github.com/{_kd.JIGGLE_REPO}",
-            "license": "GPL-3.0-only",
-        },
+
     }
     if ports.environment.is_lite():
         # Lite 不含 ReShade 链路 ⇒ 这些组件在本版本里**不存在**，返回里不列

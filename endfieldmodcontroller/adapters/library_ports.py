@@ -89,6 +89,12 @@ class FilesAdapter:
     def make_dirs(self, path: Path) -> None:
         return _files.make_dirs(path)
 
+    def copy_tree(self, src: Path, dst: Path) -> None:
+        return _files.copy_tree(src, dst)
+
+    def remove_tree(self, path: Path) -> None:
+        return _files.remove_tree(path)
+
 
 class IniAdapter:
     """ini 的读、体检与 d3dx_user.ini 变量读写。"""

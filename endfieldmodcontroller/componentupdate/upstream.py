@@ -6,7 +6,6 @@
 * ReShade 底座 —— 首页解析安装器版本号（容忍 500、退回内置基线）→ `dlss5_fetcher`
 * 乳摇插件 —— GitHub release（网页路线优先，失败退回 API 列表）
 * Endfield Poser —— `releases_list`（上游**只发预发布版**，latest 接口查不到）
-* EndfieldJiggle —— GitHub release + 纯 Mod 包挑选（`efmi_jiggle.pick_asset`）
 * EFMI RabbitFX —— GameBanana 主文件（`rabbitfx.latest_upstream`）
 * 内置组件（XXMI / XXMI-Libs / EFMI）—— `runtime_deps._latest_release_asset`
 
@@ -17,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from .. import dlss5_fetcher, efmi_jiggle, github, poser, rabbitfx, runtime_deps
+from .. import dlss5_fetcher, github, poser, rabbitfx, runtime_deps
 from . import constants as _constants
 
 
@@ -54,16 +53,6 @@ def poser_asset(release: dict[str, Any]) -> dict[str, Any]:
     assets = [asset for asset in (release.get("assets") or [])
               if "win64.zip" in str(asset.get("name") or "").lower()]
     return max(assets, key=github.asset_sort_key) if assets else {}
-
-
-def jiggle_release() -> dict[str, Any]:
-    """EndfieldJiggle（触摸形变 Mod）的最新 release。"""
-    return github.releases_latest(efmi_jiggle.REPO)
-
-
-def jiggle_asset(release: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
-    """从 release 里挑**纯 Mod 包**（同一 Release 还挂着拖放包与独立包，不能模糊匹配）。"""
-    return efmi_jiggle.pick_asset(release)
 
 
 def rabbitfx_upstream(log: Callable[[str], None] | None = None) -> dict[str, Any]:

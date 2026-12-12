@@ -239,7 +239,7 @@ def test_adapters_hold_no_business_rules():
     banned = {"decide", "UpdateIntent", "secondary_motion_intent", "poser_intent",
               "run_component_updates", "component_versions", "check_updates",
               "update_reshade_base", "update_secondary_motion", "update_poser",
-              "update_jiggle_efmi", "newer_than", "parse_version"}
+              "newer_than", "parse_version"}
     assert not (names & banned), "适配器里出现了业务判断：%s" % sorted(names & banned)
 
 
@@ -267,7 +267,6 @@ def test_facade_wrappers_inject_ports():
         "update_reshade_base": "update_reshade_base",
         "update_secondary_motion": "update_secondary_motion",
         "update_poser": "update_poser",
-        "update_jiggle_efmi": "update_jiggle_efmi",
         "run_component_updates": "run_component_updates",
     }
     known = set()
@@ -285,12 +284,12 @@ def test_facade_wrappers_inject_ports():
 
 #: 拆包前 `updates` 的公开名（调用方 + 10 组测试按名取用，一个都不许漂移）。
 FACADE_EXPORTS = frozenset("""
-JIGGLE_REPO RESHADE_HOMEPAGE RESHADE_SETUP_URL SBM_REPO USER_AGENT
+RESHADE_HOMEPAGE RESHADE_SETUP_URL SBM_REPO USER_AGENT
 _builtin_local_version _cache_dir _cache_target _dlssnr_variant_tag _fetch_json _find_7z
-_jiggle_local_version _jiggle_mod_dir _log _poser_local_version _rabbitfx_install_dir
+_log _poser_local_version _rabbitfx_install_dir
 _rabbitfx_local_version _sbm_local_version _stamp _version_from_filename _xxmi_versions
 check_updates component_versions download_file file_version poser_update_intent
-run_component_updates secondary_motion_update_intent update_jiggle_efmi update_poser
+run_component_updates secondary_motion_update_intent update_poser
 update_reshade_base update_secondary_motion""".split())
 
 
@@ -317,11 +316,8 @@ def test_facade_reexports_the_same_objects():
     assert updates.file_version is iface_pe.file_version
     assert updates._sbm_local_version is iface_files.sbm_local_version
     assert updates._poser_local_version is iface_files.poser_local_version
-    assert updates._jiggle_local_version is iface_files.jiggle_local_version
-    assert updates._jiggle_mod_dir is iface_files.jiggle_mod_dir
     assert updates._builtin_local_version is iface_files.builtin_local_version
     assert updates.SBM_REPO == iface_constants.SBM_REPO
-    assert updates.JIGGLE_REPO == iface_constants.JIGGLE_REPO
     assert updates.RESHADE_SETUP_URL == iface_constants.RESHADE_SETUP_URL
     assert updates.USER_AGENT == iface_constants.USER_AGENT
     assert updates._RESHADE_VERSION_KEYS == iface_constants.RESHADE_VERSION_KEYS

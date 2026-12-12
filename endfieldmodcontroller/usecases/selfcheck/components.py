@@ -153,73 +153,45 @@ def check_secondary_motion(ports: _ports.Ports, config: Any, report: Report,
 
 def check_jiggle_efmi(ports: _ports.Ports, config: Any, report: Report,
                       log: Callable[[str], None] | None = None) -> None:
-    r"""EndfieldJiggle（触摸形变 Mod）自检（2026-10-19 改为"库里的普通辅助 Mod"）。
+    r"""EndfieldJiggle（触摸形变 Mod）自检：**只读识别**，不装、不下载、不报错。
 
-    用户 2026-10-19：「触摸 mod 移出自带，加入自动识别进辅助 mod」——起因是反馈
-    "触摸一键启动不行、需要手动把目录移进 Mods"。它现在只做两件事：
+    2026-12-12 用户拍板：它是**一个普通 Mod 目录** —— 由用户自己从上游下载后拖进库，
+    本程序只把它识别出来（缺 sidecar 就归一、旧版铺在 Mods 顶层的那份就地收编）。
 
-      ① 保证它在 **Mod 库**里（没有就自动装；旧版直接铺在 Mods 顶层的会被收进库）；
-      ② 如实报版本与内容完整性（"文件在、内容不对"也要查出来）。
-
-    勾选状态归用户：这里**不去改**用户关掉的那一项（关掉就是不加载）。
+    三种结局：
+      * 库里有 ⇒ 报版本（勾选状态归用户，这里不去改）；
+      * 库里没有 ⇒ ok=True，说「这是可选 Mod，去上游仓库下载后拖进库即可识别」；
+      * 归一/状态读取出错 ⇒ 也只记一条不拦启动（它不是启动前置条件）。
     """
     components = ports.components
     try:
-        result = components.jiggle_ensure_in_library(config, log=log)
-    except Exception as exc:  # noqa: BLE001
-        report.add("jiggle_efmi", False, f"EndfieldJiggle 检查失败: {exc}", manual=True)
+        result = components.touch_mod_ensure_in_library(config, log=log)
+        state = components.touch_mod_status(config)
+    except Exception as exc:  # noqa: BLE001 —— 可选 Mod，读不出来不该拦启动
+        report.add("jiggle_efmi", True,
+                   f"EndfieldJiggle（触摸形变 Mod）状态读取失败（不影响启动）: {exc}")
         return
-    for action in result.get("actions") or []:
-        report.action(f"EndfieldJiggle：{action}")
-    try:
-        state = components.jiggle_status(config)
-    except Exception as exc:  # noqa: BLE001
-        report.add("jiggle_efmi", False, f"EndfieldJiggle 状态读取失败: {exc}", manual=True)
-        return
+    if result.get("changed"):
+        report.action("EndfieldJiggle：" + str(result.get("message") or "已识别进库"))
     if not state.get("in_library"):
         report.add("jiggle_efmi", True,
-                   "EndfieldJiggle（触摸形变 Mod）不在 Mod 库里"
-                   " —— 可选组件，需要时在下载页点「安装/更新」，它会装进 Mod 库")
-        return
-    if not state.get("verified", True):
-        report.add("jiggle_efmi", False,
-                   "EndfieldJiggle（触摸形变 Mod）文件与安装基线不符（"
-                   + jiggle_corrupt_detail(state)
-                   + "）—— 下载页点「安装/更新」会重铺一遍", manual=True)
+                   "EndfieldJiggle（触摸形变 Mod）未安装 —— 这是可选 Mod，"
+                   "到上游仓库下载后拖进 Mod 库即可识别")
         return
     report.add("jiggle_efmi", True, jiggle_detail(state), fixed=bool(result.get("changed")))
 
 
-def jiggle_corrupt_detail(state: dict[str, Any]) -> str:
-    """把"损坏在哪"说成人话（只列前几个，别把一屏都刷满）。"""
-    verify = state.get("verify") or {}
-    parts: list[str] = []
-
-    def _names(items: Any) -> str:
-        names = [str(name) for name in (items or [])]
-        head = "、".join(names[:3])
-        return head + (f" 等 {len(names)} 个" if len(names) > 3 else "")
-
-    if verify.get("corrupt"):
-        parts.append("内容不符：" + _names(verify["corrupt"]))
-    if verify.get("missing"):
-        parts.append("缺文件：" + _names(verify["missing"]))
-    return "；".join(parts) or "与安装时记下的 sha256 不一致"
-
-
 def jiggle_detail(state: dict[str, Any]) -> str:
-    r"""EndfieldJiggle 就位后的自检说明（含 EFMI 版本门槛核对）。
+    r"""EndfieldJiggle 就位后的自检说明（**只说在不在、什么版本、勾没勾**）。
 
-    ⚠️ 只报"版本够不够"，**不承诺"装了就一定有效果"**：它的 `Passes.ini` 是 12 组
-    ShaderRegex（按游戏着色器反汇编文本匹配），游戏更新重编译着色器就可能失配，
-    真实判据在游戏内：按 `Ctrl+Shift+F9` 看是否出现 `EJ: NO COMPATIBLE NATIVE PROGRAM`。
+    ⚠️ 不承诺"装了就一定有效果"：它的 `Passes.ini` 是 12 组 ShaderRegex（按游戏着色器
+    反汇编文本匹配），游戏更新重编译着色器就可能失配；真实判据在游戏内：按
+    `Ctrl+Shift+F9` 看是否出现 `EJ: NO COMPATIBLE NATIVE PROGRAM`。
     """
-    detail = (f"已在 Mod 库（{state.get('file_count', 0)} 个文件"
-              + (f"，v{state['version']}" if state.get("version") else "")
-              + "；辅助 Mod 页可开关）")
-    if state.get("efmi_unknown"):
-        detail += "；EFMI 版本读不到，未做版本核对"
-    elif not state.get("efmi_ok"):
-        detail += (f"；⚠ 本地 EFMI {state.get('efmi_version') or '?'} 低于它要求的 "
-                   f"{state.get('efmi_required')} —— 框架会拒载（游戏内显示 EFMI VERSION REJECTED）")
+    detail = "已在 Mod 库"
+    if state.get("version"):
+        detail += f"（v{state['version']}）"
+    detail += "；「辅助 Mod」页勾选后一键启动会铺进 EFMI\\Mods"
+    if not state.get("selected"):
+        detail += "（当前未勾选，不会进游戏）"
     return detail

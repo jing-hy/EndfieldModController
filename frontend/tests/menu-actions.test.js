@@ -246,24 +246,15 @@ describe("辅助 Mod 页的菜单动作（AssistPage）", () => {
     wrapper.unmount();
   });
 
-  it("「更新到最新版」只对触摸 Mod 显示，点了调 jiggle_update", async () => {
+  it("触摸 Mod 的菜单里**没有**「更新到最新版」（本程序不再代它下载）", async () => {
+    // 2026-12-12（卡 #40）：EndfieldJiggle 是普通 Mod 目录，用户自己从上游下载后拖进库；
+    // 卡片菜单里那个"把它重铺成最新版"的入口连同后端 jiggle_update 一起下线了。
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    expect(wrapper.findAll("button").some((b) => b.text() === "更新到最新版")).toBe(true);
-    await clickMenuItem(wrapper, "更新到最新版");
-    expect(callsOf("jiggle_update").length).toBe(1);
+    expect(wrapper.findAll("button").some((b) => b.text() === "更新到最新版")).toBe(false);
+    expect(callsOf("jiggle_update").length).toBe(0);
     wrapper.unmount();
-
-    // 不是触摸 Mod（is_touch 假）时这一项不该出现
-    const plain = [{ id: "a2", name: "普通辅助", kind: "assist", group: "界面功能类", is_touch: false }];
-    store.state = { mods: plain, config: { selected_mods: [] } };
-    mocks.stateBox.value = store.state;
-    const second = mountPage();
-    await flush();
-    await openMenu(second);
-    expect(second.findAll("button").some((b) => b.text() === "更新到最新版")).toBe(false);
-    second.unmount();
   });
 
   it("「打开所在目录」传真实路径", async () => {

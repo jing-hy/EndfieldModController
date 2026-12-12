@@ -274,8 +274,10 @@ class AppConfig:
     #   开关为 False、游戏目录里仍有 35,328 B 的 vulkan-1.dll，`plugin/poser-install.json`
     #   也把它记成 owned file）—— 想真正不铺，只能在向导跑完后还原/移走。
     poser_loader_vulkan: bool = False
-    # EndfieldJiggle（触摸形变 Mod）组件目录：默认 <主路径>/runtime/jiggle_efmi，
-    # 里面放上游安装包原文（_pack）、本地载荷（_payload）、停用副本（_parked）与 version.txt。
+    # 老版本给 EndfieldJiggle（触摸形变 Mod）留的组件目录（默认 <主路径>/runtime/jiggle_efmi）。
+    # ⚠️ 2026-12-12（卡 #40）：本程序**不再往这里下载/落盘任何东西** —— 它现在只是一个
+    # **本地收编源**：老版本留在 `_payload/EndfieldJiggleEFMI` 的那份会被无网络搬进 Mod 库，
+    # 搬完就没了。字段保留只为读得到那个位置（旧配置里也可能自己指过路径）。
     jiggle_efmi_dir: str = ""
     # ⚠️ 2026-10-19：`jiggle_efmi_injection` 字段已删除 —— EndfieldJiggle（触摸形变 Mod）
     # 用户要求「移出自带、自动识别进辅助 mod」，现在它是 **Mod 库里的一条普通辅助 Mod**：
@@ -666,15 +668,15 @@ class AppConfig:
         return self.resolve_path(value) if value else self.runtime_path / "poser"
 
     # ---------------------------------------------------------------
-    # EndfieldJiggle（触摸形变 Mod，EFMI 框架下的一个 Mod 包）
+    # EndfieldJiggle（触摸形变 Mod）**老版本**留下的目录（只作本地收编源）
     # ---------------------------------------------------------------
     @property
     def jiggle_efmi_path(self) -> Path:
-        """组件目录：默认 `<主路径>/runtime/jiggle_efmi`。
+        """老版本组件目录：默认 `<主路径>/runtime/jiggle_efmi`。
 
-        它与乳摇/Poser 不同 —— **不装进游戏目录**，只在 EFMI 的 `Mods` 里铺一个目录；
-        上游安装包（约 120 KB）也从官方 Release 下到这里，本程序不随包分发它
-        （上游 GPL-3.0-only，且声明不转授其中的游戏衍生兼容材料）。
+        ⚠️ 2026-12-12（卡 #40）：这个目录**不再由本程序写入**。它现在唯一的作用是
+        「本地收编」—— 老版本留在 `_payload/EndfieldJiggleEFMI` 的那份被搬进 Mod 库
+        （见 `usecases/library/touch_mod.py`）。新版用户根本不会有这个目录。
         """
         value = self.jiggle_efmi_dir.strip()
         return self.resolve_path(value) if value else self.runtime_path / "jiggle_efmi"

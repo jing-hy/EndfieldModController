@@ -122,8 +122,12 @@ function act(name) {
           <Btn size="sm" @click="act('launch-log')">{{ t("查看启动日志") }}</Btn>
           <Btn size="sm" @click="act('poser-log')">{{ t("打开 Poser 日志") }}</Btn>
           <Btn size="sm" @click="act('official-gui')">{{ t("启动官方 XXMI / EFMI 界面") }}</Btn>
-          <Btn size="sm" @click="act('jiggle-upstream')">{{ t("EndfieldJiggle 上游仓库") }}</Btn>
+          <!-- 触摸形变 Mod 不再由本程序下载：这个按钮只把用户送到上游仓库，下载后拖进库即可识别 -->
+          <Btn size="sm" @click="act('jiggle-upstream')">{{ t("EndfieldJiggle（触摸形变）：去上游下载") }}</Btn>
           <Btn size="sm" @click="act('force-close')">{{ t("强制结束残留游戏") }}</Btn>
+        </div>
+        <div class="text-muted text-xs" style="line-height: 1.75">
+          {{ t("触摸形变 Mod 由你从上游下载后直接拖进 Mod 库，管理器会自动识别（「辅助 Mod」页勾选即可生效）；本程序不再代为下载。") }}
         </div>
 
         <hr />

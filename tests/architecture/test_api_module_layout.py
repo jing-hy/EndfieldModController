@@ -320,7 +320,6 @@ PUBLIC_METHODS = {
     "install_dlss5_component",
     "install_vc_runtime",
     "jiggle_efmi_status",
-    "jiggle_update",
     "known_characters",
     "launch",
     "launch_failure_status",

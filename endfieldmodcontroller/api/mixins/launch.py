@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ... import activation, dlss5_fetcher, hot_reload, launcher, runtime_assets
+from ... import activation, core, dlss5_fetcher, hot_reload, launcher, runtime_assets
 from ...usecases.session import preflight as uc_preflight
 
 
@@ -52,14 +52,12 @@ class LaunchMixin:
         """
         log = self.session_ports.observe.log
         active_ids = uc_preflight.prepare_selection(active_ids, self.config.effective_selected_mods)
-        # ★ 触摸形变 Mod（EndfieldJiggle）是库里的普通辅助 Mod：这条路上也要保证它在库，
-        #   否则用户点这个按钮而不是一键启动时会漏掉它（已有则零动作）。
+        # ★ 触摸形变 Mod（EndfieldJiggle）是库里的普通辅助 Mod：这条路上也要保证它被识别进库
+        #   （2026-12-12 起**不再代为下载**：缺 sidecar 就归一、旧的本地副本收编，没有就零动作）。
         try:
-            from ... import efmi_jiggle
-
-            efmi_jiggle.ensure_in_library(self.config, log=log)
+            core.ensure_touch_mod_in_library(self.config, log=log)
         except Exception as exc:  # noqa: BLE001 —— 可选 Mod，绝不拦生成控制器
-            log(f"WARN EndfieldJiggle 自动安装失败（忽略）: {exc}")
+            log(f"WARN EndfieldJiggle 识别/收编失败（忽略）: {exc}")
         if not getattr(self.config, "efmi_injection", True):
             log(uc_preflight.PREPARE_SKIN_OFF_LOG)
         # ⚠️ 空列表**照样往下走**：`stage_and_prepare` 对显式空列表会清空 Mods，而"全部激活"

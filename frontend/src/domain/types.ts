@@ -37,8 +37,8 @@ export interface ModItem {
   source_page: string;
   cover: string;
   source_root: string;
-  /** 触摸形变 Mod 专用（辅助页用它显示"更新到最新版"）。 */
-  jiggle?: boolean;
+  /** 触摸形变 Mod 专用（后端据此提示"自己到上游下载"，本程序不再代它下载/更新）。 */
+  is_touch?: boolean;
   [extra: string]: unknown;
 }
 
