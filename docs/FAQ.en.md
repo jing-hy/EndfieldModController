@@ -50,4 +50,4 @@ The art is official, not shipped with the exe and never fetched behind your back
 Yes. "Import dependency bundle…" on the Dependencies page takes `deps-bundle.zip` (QQ-group stopgap, not a regular update channel) and verifies the manifest and sha256 item by item. Components such as Poser can be installed offline from it too.
 
 **Q: Where is the configuration? How do I move machines?**
-The data root is **the folder the exe lives in** (`config.json` / `runtime\` / `library\` / `mod-backup\`). Copy the whole folder — just never put it in a read-only or temp folder.
+Config, components, the mod library and backups all live next to the exe — copy the whole folder; just never put it in a read-only or temp folder.

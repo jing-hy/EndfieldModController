@@ -15,12 +15,11 @@ Current version **1.7.5** ｜ [Download](https://github.com/jing-hy/EndfieldModC
 - `EndfieldModController-Lite.exe` — **Lite** (recommended): outfit mods / jiggle / posing / store downloads, with no ReShade at all (never downloaded, installed or injected; leftovers in the game folder are backed up and moved away);
 - `EndfieldModController.exe` — **Universal**: adds the ReShade quality chain and DLSS5 neural rendering on top of Lite, plus a "First-person view" switch for it (in Lite the Poser page gives you the same look).
 
-Both editions can share one folder and be swapped freely — they **share the same data root**; Lite never rewrites your ReShade switches, so switching back keeps them as-is.
+Keep both exes in the same folder and swap freely; Lite never rewrites your ReShade switches, so switching back keeps them as-is.
 
 > DLSS5 and ReShade are no longer separately adapted or maintained: higher risk with the game and higher hardware requirements (DLSS5 needs RTX 20 series or newer), and no guarantee that they keep working in future versions.
 
-> **The data root is the folder the exe lives in**: `config.json`, `runtime\`, `library\` and `mod-backup\` all sit next to the exe.
-> Do not put it in a read-only folder such as `Program Files`, and not in a temp folder (cleaners would delete your mod library too). To move machines, copy the whole folder.
+> Config, components, the mod library and backups all live next to the exe, so do not put it in a read-only folder such as `Program Files` or in a temp folder (cleaners would delete the library too). To move machines, copy the whole folder.
 
 **First run**: place the exe → double-click (it asks for admin rights; the injector itself needs them) → click **One-click Launch**. The first run installs the runtime (verified).
 The injector generates its own config on first run, so the app starts it once, closes it, and tells you to **click Launch again** — that second click is what really writes the injection library and starts the injector (the hint is not repeated).
