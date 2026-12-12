@@ -58,6 +58,7 @@ def test_probe_deadline_applies_with_zero_data(tmp_path: Path) -> None:
         elapsed = time.time() - started
     finally:
         srv.shutdown()
+        srv.server_close()   # 监听 socket 也要关：只 shutdown 会漏句柄
 
     # 12 秒的 deadline：允许一点抖动，但绝不该是 180 秒那个量级
     assert elapsed < 60, f"探测花了 {elapsed:.1f}s —— deadline 没在'没数据'时生效"

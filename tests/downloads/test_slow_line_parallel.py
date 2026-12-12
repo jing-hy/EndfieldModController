@@ -80,6 +80,7 @@ def slow_server():
         yield f"http://127.0.0.1:{port}/x.bin"
     finally:
         srv.shutdown()
+        srv.server_close()   # 监听 socket 也要关：只 shutdown 会漏句柄
 
 
 def test_slow_line_still_gets_parallel(tmp_path: Path, slow_server: str) -> None:

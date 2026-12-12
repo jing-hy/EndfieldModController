@@ -39,9 +39,13 @@ def fetch_latest(version: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) ->
         with _official_opener().open(url, timeout=timeout) as resp:
             payload = resp.read()
     except urllib.error.HTTPError as exc:
-        return {"ok": False, "state": "http_error",
-                "message": msg("baseline.api_http_error", code=exc.code,
-                                reason=exc.reason)}
+        # HTTPError 自带文件体：用完必须 close（否则句柄挂到 GC 才释放，报 ResourceWarning）
+        try:
+            return {"ok": False, "state": "http_error",
+                    "message": msg("baseline.api_http_error", code=exc.code,
+                                    reason=exc.reason)}
+        finally:
+            exc.close()
     except Exception as exc:  # noqa: BLE001 —— 断网/DNS 失败都要如实报
         return {"ok": False, "state": "network_error",
                 "message": msg("baseline.api_request_error", error=exc)}
@@ -75,10 +79,14 @@ def probe(url: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) -> dict[str, 
             size = int(resp.headers.get("content-length") or 0)
             return {"exists": True, "size": size, "state": "ok", "message": ""}
     except urllib.error.HTTPError as exc:
-        if exc.code == 404:
-            return {"exists": False, "size": 0, "state": "not_found",
-                    "message": msg("baseline.cdn_file_missing")}
-        return {"exists": False, "size": 0, "state": "http_error", "message": "HTTP %s" % exc.code}
+        try:
+            if exc.code == 404:
+                return {"exists": False, "size": 0, "state": "not_found",
+                        "message": msg("baseline.cdn_file_missing")}
+            return {"exists": False, "size": 0, "state": "http_error",
+                    "message": "HTTP %s" % exc.code}
+        finally:
+            exc.close()
     except Exception as exc:  # noqa: BLE001
         return {"exists": False, "size": 0, "state": "network_error", "message": str(exc)}
 

@@ -65,7 +65,10 @@ def verify_archive(path: Path, *, warn: Callable[[str], None] | None = None) -> 
 
     # 7z / rar：只做"文件头能不能认出来"的粗检（真正的完整性要跑 `7z t`，太重）
     try:
-        head = path.open("rb").read(8)
+        # ⚠️ 用 `with`：`path.open("rb").read(8)` 读完不关，句柄会挂到 GC 才释放
+        # （实测：`ResourceWarning: unclosed file`；导入压缩包时每个 7z 漏一个句柄）。
+        with path.open("rb") as fh:
+            head = fh.read(8)
     except OSError as exc:
         return {"ok": False, "kind": "io", "bad_entry": "", "message": f"读取失败：{exc}"}
     known = (head.startswith(b"7z\xbc\xaf\x27\x1c") or head.startswith(b"Rar!\x1a\x07"))

@@ -310,9 +310,12 @@ def web_status(*, timeout: float = WEB_TIMEOUT) -> dict[str, Any]:
     try:
         payload = get("/api/status")
     except urllib.error.HTTPError as exc:
-        result["reason"] = ("游戏内还没确认 Poser 的《用户协议》" if exc.code == 403
-                            else f"HTTP {exc.code}")
-        return result
+        try:
+            result["reason"] = ("游戏内还没确认 Poser 的《用户协议》" if exc.code == 403
+                                else f"HTTP {exc.code}")
+            return result
+        finally:
+            exc.close()
     except Exception:  # noqa: BLE001 —— 游戏没跑 / 端口被占 / 超时，都只是"不可达"
         result["reason"] = "读不到（游戏未运行、面板未就绪或端口被占用）"
         return result

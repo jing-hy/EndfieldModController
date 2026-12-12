@@ -173,7 +173,10 @@ def api_get(
         with urllib.request.urlopen(request, timeout=timeout) as response:
             payload = fsutil.loads_tolerant(response.read().decode("utf-8", errors="replace"))
     except urllib.error.HTTPError as exc:
-        raise GitHubError(_http_error_message(exc, bool(secret))) from exc
+        try:
+            raise GitHubError(_http_error_message(exc, bool(secret))) from exc
+        finally:
+            exc.close()
     except (urllib.error.URLError, OSError, TimeoutError) as exc:
         raise GitHubError(f"连不上 GitHub：{exc}（网络不通时可到设置页把「下载线路」设为自动/镜像）") from exc
     except json.JSONDecodeError as exc:

@@ -75,6 +75,7 @@ def flaky_server():
         yield f"http://127.0.0.1:{port}/x.bin"
     finally:
         srv.shutdown()
+        srv.server_close()   # 监听 socket 也要关：只 shutdown 会漏句柄
 
 
 def test_progress_never_goes_backwards(tmp_path: Path, flaky_server: str) -> None:
@@ -143,6 +144,7 @@ def test_no_timed_out_object_errors(tmp_path: Path, monkeypatch) -> None:
             )
     finally:
         srv.shutdown()
+        srv.server_close()   # 监听 socket 也要关：只 shutdown 会漏句柄
 
     joined = " ".join(logs)
     assert "timed out object" not in joined, f"不该出现 http.client 的超时残留错误：{joined[:300]}"

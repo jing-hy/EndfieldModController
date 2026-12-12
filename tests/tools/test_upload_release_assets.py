@@ -40,7 +40,11 @@ def _run_with_list(module, releases, tag="v9.9.9"):
     def fake_urlopen(req, timeout=30):        # noqa: ARG001
         calls["n"] += 1
         if calls["n"] == 1:                   # 第一次：按 tag 查 ⇒ 404
-            raise urllib.error.HTTPError("url", 404, "Not Found", {}, None)  # type: ignore[arg-type]
+            # ⚠️ `HTTPError` 是**带文件体的对象**（urllib 把它当响应抛出）：不 close 的话
+            # 它的 `fp` 会在下一轮 GC 时报 `ResourceWarning: Implicitly cleaning up`。
+            err = urllib.error.HTTPError("url", 404, "Not Found", {}, None)  # type: ignore[arg-type]
+            err.close()
+            raise err
         payload = mock.MagicMock()
         payload.__enter__ = lambda self: self
         payload.__exit__ = lambda self, *a: False

@@ -44,7 +44,11 @@ def _get(url: str, token: str = "", timeout: float = 5.0) -> tuple[int, dict]:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        return exc.code, json.loads(exc.read().decode("utf-8"))
+        # HTTPError 自带文件体：不 close 会挂到 GC 才释放（ResourceWarning）。
+        try:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+        finally:
+            exc.close()
 
 
 def _post(url: str, token: str, body: dict, timeout: float = 12.0) -> tuple[int, dict]:
@@ -56,7 +60,11 @@ def _post(url: str, token: str, body: dict, timeout: float = 12.0) -> tuple[int,
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        return exc.code, json.loads(exc.read().decode("utf-8"))
+        # HTTPError 自带文件体：不 close 会挂到 GC 才释放（ResourceWarning）。
+        try:
+            return exc.code, json.loads(exc.read().decode("utf-8"))
+        finally:
+            exc.close()
 
 
 def _serve_one(responder, deadline: float = 5.0) -> threading.Thread:
@@ -148,7 +156,10 @@ def test_act_rejects_bad_json(channel):
             body = json.loads(resp.read().decode("utf-8"))
             status = resp.status
     except urllib.error.HTTPError as exc:
-        status, body = exc.code, json.loads(exc.read().decode("utf-8"))
+        try:
+            status, body = exc.code, json.loads(exc.read().decode("utf-8"))
+        finally:
+            exc.close()
     assert status == 400 and body["ok"] is False
 
 
