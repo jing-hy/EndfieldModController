@@ -64,13 +64,13 @@
 | 内置组件 / `runtime_deps.py` | 1192 → `builtin/` 9 + `usecases/builtin/` 7 + `adapters/builtin_ports.py` + 门面 188 | 清单 / 安装 / 校验分开；`ensure_all` 顺序与组件清单一处，Streamline 只取九个 dll | `done` |
 | 游戏原版基线 / `game_original.py` | 1089 → `baseline/` 6 + `usecases/baseline/` 8 + `adapters/baseline_ports.py` + 门面 234 | 基线 / 校验 / 修复分开；采集与刷新、只读核对、修复与落位各一处 | `done` |
 | 激活与中转 / `activation.py` | 1052 → `staging/` 3 + `usecases/activation/` 11 + `adapters/activation_ports.py` + 门面 175 | 解析 / 规划 / staging 分开；stage 顺序只在一处，库安全护栏与双指纹各有归属 | `done` |
-| 乳摇物理插件 / `secondary_motion.py` | 919 → 接口层 `sbm/` + `usecases/sbm/` + `adapters/sbm_ports.py` + 门面 | 状态 / 部署 / 数据 / 卸载 / 管理器 / 工具包分开；**注入改为控制器直接注射**（不经 XXMI）：部署一处、注入编排一处、进程与注入原语进接口层 | `doing` |
+| 乳摇物理插件 / `secondary_motion.py` | 919 → `sbm/` 9 + `usecases/sbm/` 10 + `adapters/sbm_ports.py` 325 + 门面 185 | 状态 / 部署 / 数据 / 卸载 / 管理器 / 工具包分开；**注入改为控制器直接注入**（不经 XXMI）：部署一处、注入编排一处、进程与注入原语进接口层 | `done` |
 | 外壳与入口 / `app.py` | 930 → `shell/` 6 + `usecases/app/` 6 + `adapters/app_ports.py` + 门面 128 | 窗口 / 绑定 / 事件分开；启动与退出顺序各一处，覆盖层只留构造与关窗 | `done` |
 | 游戏内覆盖层面板 / `overlay_host.py` | 923+361+335 → `overlay/` 6 + `usecases/overlay/` 7 + `usecases/panel/` 7 + `adapters/overlay_ports.py` + 门面 182/44/77 | 窗口 / 定位 / 输入分开；生命周期编排一处，入口只调服务三个方法 | `done` |
 | Jiggle 触摸形变 / `efmi_jiggle.py` | 885 → 整条删除，能力并入 Mod 库领域 | **不再由本程序下载**：删掉上游查询/下载/校验/进库/自愈/更新入口；识别与归一并入库域（`usecases/library/`），本地已有副本无网络收编 | `doing` |
-| 程序自更新 / `selfupdate.py` | 833 → `appupdate/` + `usecases/appupdate/` + `adapters/appupdate_ports.py` + 门面 | 查询 / 缓存 / 下载 / 替换分开：通道与待安装判据进领域，脚本与环境原语进接口层，替换顺序只在一处 | `doing` |
-| 组件更新与修复备份 / `updates.py` | 771 → `componentupdate/` + `usecases/componentupdate/` + `adapters/componentupdate_ports.py` + 门面 | 版本比对 / 组件更新分开：一键更新的四态判据从接口层搬进领域，PE 版本读取与下载各只剩一份 | `doing` |
-| 依赖清单与下载 / `dependencies.py` | 768 → `deps/` + `usecases/deps/` + `adapters/deps_ports.py` + 门面 | 清单 / 下载 / 解压分开：落位安全判据与批量重试进领域，HTTP 与归档原语进接口层，旧公开名全部保名 | `doing` |
+| 程序自更新 / `selfupdate.py` | 833 → `appupdate/` 7 + `usecases/appupdate/` 10 + `adapters/appupdate_ports.py` 227 + 门面 175 | 查询 / 缓存 / 下载 / 替换分开：通道与待安装判据进领域，脚本与环境原语进接口层，替换顺序只在一处 | `done` |
+| 组件更新与修复备份 / `updates.py` | 771 → `componentupdate/` 6 + `usecases/componentupdate/` 6 + `adapters/componentupdate_ports.py` 186 + 门面 157 | 版本比对 / 组件更新分开：一键更新的四态判据从接口层搬进领域，PE 版本读取与下载各只剩一份 | `done` |
+| 依赖清单与下载 / `dependencies.py` | 768 → `deps/` 8 + `usecases/deps/` 8 + `adapters/deps_ports.py` 75 + 门面 144 | 清单 / 下载 / 解压分开：落位安全判据与批量重试进领域，HTTP 与归档原语进接口层，旧公开名全部保名 | `done` |
 | DLSS5 组件 / `dlss5_fetcher.py` | 730 → `dlss5/` 6 + `usecases/dlss5/` 7 + `adapters/dlss5_ports.py` + 门面 163 | 资产 / 版本 / 落位分开：清单与判定进领域、HTTP 与磁盘原语进接口层、端口由领域声明 | `done` |
 | Mod 下载任务 / `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
 | 摆姿插件 / `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
@@ -427,3 +427,22 @@
 - 开工：把一行改 `doing`；收工改 `done` 并把证据写进「五、完成证据」。**同一时间只允许一个 doing。**
 - 只改**状态**与**证据**；填不出证据不许写 `done`（宁可留 `doing`）。
 - 新增对象（新文件长大到阈值、新文档）就加一行；删除文件就删行。
+
+### 乳摇 / 程序自更新 / 组件更新与修复备份 / 依赖清单与下载（#37 #41 #42 #43，2026-12-12 第二轮）
+
+> 四路并行（经许可例外），各在独立 worktree 分支；主控负责审 diff、合并、接线、结构树与构建。
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | 四域各一套 AST 守护全绿（乳摇 17 / 自更新 18 / 组件更新 16 / 依赖 13 条）：接口层不 import 用例层与适配器、包内无环、用例层只认识纯数据与同层兄弟、适配器零判断、组合根注入完整、门面导出快照 |
+| ② 编排唯一 | 乳摇注入顺序只在 `usecases/sbm/inject.py`（部署只在 `deploy.py`）；自更新替换顺序只在 `usecases/appupdate/apply.py`；组件更新的一键四态判断从接口层搬进 `usecases/componentupdate/batch.py`；依赖批量重试与落位判据各一处 |
+| ③ 领域不摸 OS | 四个用例层包的 `os/subprocess/winreg/urllib` 与裸 `open()` 均为 0（反向验证各塞一次变红）：进程、线程、睡眠、文件原语全在接口层与适配器 |
+| ④ 端口由领域声明 | 乳摇 9 端口、自更新 7 端口、组件更新 7 端口（含跨域安装器）、依赖 3 端口；适配器逐个薄转发，门面 `build_ports()` 注入；乳摇另有 `build_ports_with_hooks` 把两个既有打桩点（`_assets_root` / `_download_official`）钉进端口，旧 patch 全部仍生效 |
+| ⑤ 边界有测试 | 新增守护 64 条 + 行为用例 43 条；**反向验证 15 条各自变红一次并还原**（依赖 5 / 自更新 3 / 组件更新 4 / 乳摇 3：塞 `import os`、塞反向 import、删一个端口方法、把四态判断搬回接口层） |
+| 乳摇行为变更 | 只剩「控制器直接注入」一条路：不再铺 loader proxy、不再往 XXMI 注入库列 `sbm.dll`；拉起 XXMI 之后（含「XXMI 已在运行」分支）在进程监视同一处启动后台等待 → 等游戏进程 → 等 `GameAssembly.dll` 就绪（IL2CPP 插件不重试，太早注入会自我禁用）→ 进程里已有就跳过 → 远程线程 `LoadLibraryW` → 轮询插件自报状态（`CONFIG_LOADED` / `HOOKS_INSTALLED` / `DISABLED_SAFE`）；失败只记日志与状态，绝不拦启动。`injector.py` 补了只读的「枚举目标进程已加载模块」（+69 行，不改既有行为） |
+| 乳摇退役项 | `secondary_motion_dll` 一次性清空并打标记（不再有「往哪放」的开关）；跨目录数据同步整段删除（数据根回游戏目录）；`launch/importers.py` 里重复的「部署注入库 DLL」删除（部署只留自检一处）；`filewatch` 的游戏目录 loader 只挂 Poser 名下；`sbm_data_sync` 改用门面公开路径函数 |
+| 语义变更（主控拍板） | ① 乳摇工具目录缺失时**仍用随包 assets 部署**插件本体与数据（原文是「只跳过」）；理由：直接注入的前提是 DLL 与数据在位，乳摇管理器只是可选本体。② 同一模块重复注入是幂等的（Windows 只加引用计数），状态文案区分「已由 loader 加载 / 已由控制器注入」。③ 门面公开名 `tool_dir` 改为转调打桩点 `_tool_dir`（否则按旧名打桩的测试会读到真实工具目录） |
+| 规模 | 乳摇 919 → 门面 185；自更新 833 → 175；组件更新 771 → 157；依赖 768 → 144。产品代码单文件最大 325 行（乳摇适配器），无一超过 700 行阈值 |
+| 回归 | 后端全量 **2222 passed**（重构前 2109）；`architecture` 368、`reshade-dlss` 334、`launch` 268、`components` 171、`selfupdate` 101、`config` 85、`game` 117 分组各跑过 |
+| 结构树 | 四个新域（乳摇 / 自更新 / 组件更新 / 依赖下载）按分层建 84 个节点；删 6 个旧叶子（`game.jiggle`、`upkeep.self-update`、`upkeep.component-updates`、`components.manifest/install/download`），**28 条入边改指四个新门面**，`changes/` 里 7 处旧 id 与 3 份渲染布局同步清理，13 个空 API 叶子补齐真实符号；`validate` **0 error**（739 模块 / 644 叶子 / 955 API / 1141 依赖），警告 **227 条 < 重构前 272 条** |
+| 提交 | 依赖 `03aeef77` + 自更新 `7acd3d94` + 组件更新 `c67a7528` + 乳摇 `46415a2c` + 收尾 `4994d582` + 结构树 `e9fd1008`，以及四个 merge 提交 |
