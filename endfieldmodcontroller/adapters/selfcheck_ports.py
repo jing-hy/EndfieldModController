@@ -312,6 +312,10 @@ class ComponentsAdapter:
     def game_original_status(self, config: Any) -> dict[str, Any]:
         return _game_original.status(config)
 
+    def game_original_purge(self, config: Any, *,
+                            log: Callable[[str], None] | None = None) -> dict[str, Any]:
+        return _game_original.purge_legacy_backup(config, log=log)
+
     # ── NR 自动补开 ────────────────────────────────────────────────────
     def reshade_log_path(self, config: Any) -> Path:
         return _nr_autostart.reshade_log_path(config)

@@ -447,3 +447,10 @@
 | 结构树 | 四个新域（乳摇 / 自更新 / 组件更新 / 依赖下载）按分层建 84 个节点；删 6 个旧叶子（`game.jiggle`、`upkeep.self-update`、`upkeep.component-updates`、`components.manifest/install/download`），**28 条入边改指四个新门面**，`changes/` 里 7 处旧 id 与 3 份渲染布局同步清理，13 个空 API 叶子补齐真实符号；`validate` **0 error**（739 模块 / 644 叶子 / 955 API / 1141 依赖），警告 **227 条 < 重构前 272 条** |
 | 构建（≠ 发版） | `python scripts/build_release.py --no-push --skip-version-table-check --skip-official-candidates-check` → **2.0.0-beta.24**，完整版 25,349,041 B / Lite 25,162,287 B，两版离线包已出（组件版本表未更新，发版前需先更表再重打离线包） |
 | 提交 | 依赖 `03aeef77` + 自更新 `7acd3d94` + 组件更新 `c67a7528` + 乳摇 `46415a2c` + 收尾 `4994d582` + 结构树 `e9fd1008` + 表 `32d3029e`，以及四个 merge 提交 |
+
+**官方文件本地副本收口（2026-12-12，用户要求）**：口径是「官方基线备份完全不在本地备份，需要还原时直接走网络拉取」。核查了基线域、净化域、组件更新与乳摇/Poser 的备份点，结论与改动：
+
+- **已经是网络取回**（不用改）：`baseline.restore_module` / `download_official_file` 一律按官方 CDN 下载到临时文件 → sha256 校验 → 原子替换；`sbm.remove` 缺原版时走官方 CDN；`poser` 部署 loader 时不再复制 `.bak`（2026-12-11 定案）。
+- **两处残留已清掉**：① `<数据根>/game_original/files/`（旧离线副本 + `manifest.json`）以前只在「注入守卫」链路里清理，现在**启动自检就顺手清**（`selfcheck` 新增 `game_backup_residue` 一项，删了什么如实写进报告，无残留时不写噪音）；② 替换游戏目录 `nvngx_dlss.dll` 时**不再锁存** `*.game_original`（回滚一律走官方基线联网取回）。
+- **不是官方副本、保持不动**：ReShade / DLSS5 / 组件升级的 `*.bak-<时间戳>`（组件可回滚）、净化备份区（用户文件的备份，可还原）、随包 `assets/` 里的载荷与两个 loader proxy（发布物 + 基线识别的历史样本）。
+- 测试：新增 4 条（清副本 / 自检如实报告 / 无残留时静默 / 替换不留原版）；`tests/game` 121、`tests/architecture` 368、`tests/components` 171 全绿。

@@ -46,6 +46,9 @@ def ensure_all(ports: _ports.Ports, config: Any,
     #   否则下面那些"补 proxy / 部署运行库 / 净化还原"全打在一个已不存在的旧目录上，
     #   界面还全绿（用户原话：「机器问题需要管理器能自己修，比如 exe 不存在自动寻找」）。
     _game_dir.check_game_path(ports, config, report, log)
+    # 官方文件**不在本地留副本**（用户 2026-12-12 口径）：老机器上残留的
+    # `<数据根>/game_original/files/` 在这里清掉；还原一律走官方网络取回。
+    _game_dir.check_official_backup_residue(ports, config, report, log)
     if not lite:
         _dlss5_files.check_dlss5_dir(ports, config, report, log)
         _reshade_ini.check_reshade_ini(ports, config, report, log)

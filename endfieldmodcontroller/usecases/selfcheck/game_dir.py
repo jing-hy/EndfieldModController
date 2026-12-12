@@ -21,6 +21,33 @@ def _log(log: Callable[[str], None] | None, message: str) -> None:
         log(message)
 
 
+def check_official_backup_residue(ports: _ports.Ports, config: Any, report: Report,
+                                    log: Callable[[str], None] | None = None) -> None:
+    r"""清掉**旧的官方文件本地副本**（用户 2026-12-12 口径：「官方基线备份完全不在本地备份，
+    需要还原时直接走网络拉取」）。
+
+    历史包袱：2026-12-04 之前基线域会把游戏目录里的受管系统模块**复制一份**到
+    `<数据根>/game_original/files/`（清单 `manifest.json` 一起），用来离线还原。
+    那套副本已经下线（还原一律按官方下载基址联网取 + sha256 校验，见
+    `usecases/baseline/repair.py`），但**老机器上那份目录还会一直躺着** —— 它既占空间、
+    又会与新版本对不上（拿旧副本还原等于把游戏降级）。
+
+    所以自检里顺手清掉；删了什么如实写进报告（没有残留时**不写噪音**）。
+    """
+    try:
+        result = ports.components.game_original_purge(config, log=log)
+    except Exception as exc:  # noqa: BLE001 —— 清理失败不该让整轮自检炸掉
+        report.add("game_backup_residue", False, f"清理旧的官方文件副本失败: {exc}", manual=True)
+        return
+    removed = list(result.get("removed") or [])
+    if not removed:
+        return                                   # 没有残留：静默（不制造噪音）
+    detail = "已清掉旧的官方文件本地副本：" + "、".join(removed)
+    _log(log, detail)
+    report.add("game_backup_residue", True, detail, fixed=True)
+    report.action("删除旧的官方文件本地副本（还原改走网络）")
+
+
 def check_game_path(ports: _ports.Ports, config: Any, report: Report,
                     log: Callable[[str], None] | None = None) -> None:
     r"""游戏本体路径自愈（用户 2026-10-13 要求：「机器问题需要管理器能自己修，

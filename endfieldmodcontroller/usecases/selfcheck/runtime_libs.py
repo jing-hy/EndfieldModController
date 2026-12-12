@@ -5,7 +5,8 @@ r"""运行库：本机 VC++ 运行库的判据，以及游戏目录里那两份 
 
 * VC++ **只报不改** —— 装系统组件要用户自己点（这是产品语义，不是技术限制）；
 * 游戏目录的 `nvngx_dlss.dll` 默认**不替换**：历史上有"写进新版 nvngx 游戏就起不来"，
-  所以 `deploy_new_nvngx` 默认 False，打开后才在大小不符时替换，且原版只锁存一次。
+  所以 `deploy_new_nvngx` 默认 False，打开后才在大小不符时替换；**不锁存原版副本**，
+  要回滚按官方基线联网取回。
 """
 from __future__ import annotations
 
@@ -94,7 +95,7 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
     ⚠️ 历史包袱：2026-09-27 曾记录"写进新版 nvngx 游戏就起不来"（真正原因是注入链顺序，
     后来改用 Bypass + ReShade 先注入已修复）。但**替换游戏原版的 `nvngx_dlss.dll` 仍有让
     游戏起不来的风险**，所以 `deploy_new_nvngx` 保持默认 **False**：打开后才在大小不符时
-    替换，替换前把原版锁存成 `*.game_original`（只锁存一次），用户可随时回滚。
+    替换。**不在本地锁存原版**（2026-12-12 用户口径）：要回滚就按官方基线联网取回。
     """
     files = ports.files
     # ⚠️ `prefer_actual=True`（2026-10-04）：这一步**会把 nvngx 运行库写进游戏目录** ——
@@ -129,12 +130,10 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
             size = files.stat_size(target)
             if deploy_new and files.is_file(source) and size != files.stat_size(source):
                 try:
-                    original = target.with_name(name + ".game_original")
-                    # **原版只锁存一次**：第二次替换时 target 已经是内置新版，
-                    # 再备份就把"游戏原版"冲掉了 —— 而上面的注释记着
-                    # "写进新版 nvngx 会让游戏起不来"，原版没了就回不去（2026-10-01 修）。
-                    if not files.is_file(original):
-                        files.copy(target, original)
+                    # 2026-12-12（用户口径「官方基线备份完全不在本地备份，还原走网络」）：
+                    # **不再把游戏原版锁存成 `<name>.game_original`**。要回滚就按官方基线
+                    # 联网取回（`baseline.restore_module` → 官方 CDN + sha256 校验），
+                    # 本地留一份既占空间、又可能与新版本对不上。
                     files.copy(source, target)
                     report.add(f"game:{name}", True, "已替换为内置新版（deploy_new_nvngx=True）", fixed=True)
                     report.action(f"替换 {name} 为内置新版")

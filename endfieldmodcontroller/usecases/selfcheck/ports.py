@@ -215,6 +215,9 @@ class Components(Protocol):
 
     def game_original_status(self, config: Any) -> dict[str, Any]: ...
 
+    def game_original_purge(self, config: Any, *,
+                            log: Logger | None = None) -> dict[str, Any]: ...
+
     # ── NR 自动补开（nr_autostart）─────────────────────────────────────
     def reshade_log_path(self, config: Any) -> Path: ...
 
