@@ -275,12 +275,6 @@ def record_build_info(edition: str, version: str) -> None:
 
 # 发版时**必须和 version.py 一起改**的地方（用户 2026-09-30 要求：
 # 「现在github的readme没更新，**以后每次推 release 的时候都要更新**」）。
-README_VERSION_SOURCES: tuple[tuple[str, str], ...] = (
-    ("README.md", r"当前版本\s*<b>([^<]+)</b>"),
-    ("docs/README.detailed.md", r"当前版本\s*\*\*([^*]+)\*\*"),
-)
-
-
 def _plain_version(value: str) -> str:
     """去掉前缀 v 与 `-beta` 之类的后缀，只留数字号。"""
     return re.split(r"[-+]", str(value or "").strip().lstrip("vV"))[0].strip()
@@ -311,46 +305,29 @@ def latest_release_version() -> str:
     return best
 
 
-def check_readme_versions(version: str) -> None:
-    """卡住"改了 version.py 却忘了改 README" —— 但**未发版的 beta 号不许写进 README**。
+def check_docs() -> bool:
+    """对外文档与 skill 的合规检查（版本行中英四份 + 发布说明标题 + skill 违禁词）。
 
-    历史（2026-09-30 用户要求）：「以后每次推 release 的时候都要更新 README」——
-    README 是 GitHub 首页，版本号写错一眼就看见；所以**发版时**三处必须一致。
-    此前连着两版（v0.7.0 / v0.7.1）只升了 `version.py`、两份 README 停在 0.6.1，
-    于是把这条做成"构建直接失败"的硬闸，而不是指望记性。
-
-    2026-11-07 用户纠正：「为什么现在 github 上的 readme 会写 1.4.11-beta 是最新版，
-    都没推上去为什么要改」⇒ 未发版（本地 `X-beta`）时，两份 README **停在最新 Release 的号**；
-    真正发版时才把 version.py 收成正式号、README 跟着写成同一个正式号。
+    判据在 `scripts/check_docs.py`：构建脚本不 import 它（同 `parse_editions` 的取舍），
+    以子进程跑一份独立检查 —— 忘了改版本行、或往 skill 里写了日期与历史，在这里就红，
+    而不是等用户看到首页上的旧版本号。
     """
-    expected = version
-    note = ""
-    if re.search(r"[-+]", str(version or "")):
-        latest = latest_release_version()
-        if latest:
-            expected = latest
-            note = f"；未发版（{version}），README 停在最新 Release v{latest}"
-    problems: list[str] = []
-    for relative, pattern in README_VERSION_SOURCES:
-        path = ROOT / relative
-        if not path.is_file():
-            problems.append(f"{relative}：文件不存在")
-            continue
-        match = re.search(pattern, path.read_text(encoding="utf-8"))
-        if not match:
-            problems.append(f"{relative}：找不到「当前版本 …」那一行")
-        elif match.group(1).strip() != expected:
-            problems.append(
-                f"{relative}：写的是 {match.group(1).strip()}，应为 {expected}"
-                + (f"（未发版不写 {version}）" if expected != version else ""))
-    if problems:
-        print("!! 版本号不一致 —— 发版前这些地方要一起改：", flush=True)
-        for item in problems:
-            print(f"     {item}", flush=True)
-        raise SystemExit(1)
-    print(f"   版本号一致：version.py = {version}，README/docs = {expected}{note}",
-          flush=True)
-
+    print("[文档] 核对版本行与 skill 规范…", flush=True)
+    try:
+        result = subprocess.run(
+            [sys.executable, "scripts/check_docs.py"],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8",
+            errors="replace", timeout=120,
+        )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[文档] 检查没跑起来：{exc} —— 本轮构建已中止。", flush=True)
+        return False
+    for line in (result.stdout or "").strip().splitlines():
+        print("  " + line, flush=True)
+    if result.returncode != 0:
+        print("[文档] ⚠ 上面列出的地方要改；**本轮构建已中止**。", flush=True)
+        return False
+    return True
 
 def run(cmd: list[str], *, label: str) -> None:
     print(f"[build] {label} …", flush=True)
@@ -753,7 +730,8 @@ def main() -> int:
     for edition in editions:
         print(f"   {edition_label(edition)}：dist\\{exe_name(edition)}"
               f"（带版本号副本 {versioned_name(edition, version)}）", flush=True)
-    check_readme_versions(version)
+    if not check_docs():
+        return 1
     # 版本号规则核对（用户 2026-10-02）：**只跟"最新 Release"比** —— 本地应为「最新 Release + 1」；
     # 只推了源码没发 Release 时不动号。查不到只提示、不中止（这条是软约束）。
     report_version_rule()
