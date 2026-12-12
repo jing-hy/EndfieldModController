@@ -125,6 +125,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/moddl.py", "endfieldmodcontroller/github.py",
         "endfieldmodcontroller/net/", "endfieldmodcontroller/usecases/net/",
         "endfieldmodcontroller/adapters/net_ports.py",
+        # Mod 下载分层（卡 #45）：接口层 moddownload/ + 用例层 usecases/moddl/ + 适配器
+        "endfieldmodcontroller/moddownload/", "endfieldmodcontroller/usecases/moddl/",
+        "endfieldmodcontroller/adapters/moddl_ports.py",
     ),
     "reshade-dlss": (
         "endfieldmodcontroller/reshade/", "endfieldmodcontroller/reshade_integration.py",
