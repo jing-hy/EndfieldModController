@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.028Z"
-fingerprint: 2da8663d87379b232c1b6421dfb46845c2747be2d7722dfed8e8009b940851b2
+fingerprint: 1722eacf607acfab200577d768a7e450e7d23dfa826ede36e42b4b807dc8733d
 source:
   - path: "frontend/src/lib/uiAutomation.js"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.917Z"
-fingerprint: aed6f7cc735256eea125fca78d6b63de2025f297218c35493281ea4a3b21af50
+fingerprint: f660c29e59b80320d4bcda4dccd14af0ee2492725fe41271669e2fc9e81d1227
 source:
   - path: "tests/frontend/test_open_path_fallback.py"
   - path: "tests/frontend/test_open_path_target.py"

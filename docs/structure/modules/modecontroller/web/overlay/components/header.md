@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.003Z"
-fingerprint: 080319220c4ded06f321515db476c4603f9f8aea25bacc51a644151a58aef9c1
+fingerprint: 8aa86812481fc800ca87ac4f64b571bfa240779fb7903346e1b7f330bf3dd131
 source:
   - path: "frontend/src/overlay/components/OverlayHeader.vue"
 apis:

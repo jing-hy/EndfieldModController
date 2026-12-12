@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.753Z"
-fingerprint: c658bd5ed1c31f8cb224625aedc08c721c323d3be395336eb8a3c5c8e23759f8
+fingerprint: 586ce090391b0ec99b0d07ab9e4fba60d4828f2f40b5d7b65436e9601a33c680
 source:
   - path: "endfieldmodcontroller/launch/safe_mode.py"
     line: 1

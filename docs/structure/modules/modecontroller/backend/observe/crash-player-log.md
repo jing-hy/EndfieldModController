@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.789Z"
-fingerprint: 1d8e3b1d4f3488a7fb2ee90c1d4050ebec7f27f1c77aa18f0d90339979920635
+fingerprint: 143bec358308bfeafe255ed66db705ad2ffc70cbb6ff0b5e46503fe618b3498d
 source:
   - path: "endfieldmodcontroller/crash/player_log.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: bcde8d899b27721bc212fd0cd9cdfa96d9c8b586
 updated_at: "2026-12-12T12:57:25.870Z"
-fingerprint: 49aa6c7f30c75c4621c7f1249159c2bb571ed07091a6cb0b78d0da428a7d295a
+fingerprint: e4c220e3b7c26b1321db4cfee93360c045705979543b4a5f17bc404bf2071802
 source:
   - path: "endfieldmodcontroller/usecases/net/attempt.py"
     line: 1

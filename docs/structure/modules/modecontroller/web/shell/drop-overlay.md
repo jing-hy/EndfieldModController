@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.018Z"
-fingerprint: 228f47bea6541492d4d6e76d6700fc17c4abeb4dff2e6c2dea6df38bcb8cf1a6
+fingerprint: 87301b1b1d8729d8f228f90bf6cd229155e9b6a38adb9d88a534db7e50408acd
 source:
   - path: "frontend/src/components/shell/DropOverlay.vue"
 apis:

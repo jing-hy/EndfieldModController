@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.632Z"
-fingerprint: 8a475022fd25d859d7fbfc94ce408f23f165b35c7908aad2fc530d08ea51e811
+fingerprint: 8462ff50eb7694d21d58831364c881f68a853818d460d37c271d5d67dd676ad0
 source:
   - path: "endfieldmodcontroller/api/mixins/download.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.989Z"
-fingerprint: 09dfb4bec49791f016b6e54284233f368d87b3b06bd9f67e296848cc8248e07e
+fingerprint: a3547ea29e2c69097dfd75b115d4be217fcb632861e77557601e84162f1308b9
 source:
   - path: "frontend/src/domain/overlay.ts"
 apis:

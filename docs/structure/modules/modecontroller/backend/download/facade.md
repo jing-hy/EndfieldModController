@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.727Z"
-fingerprint: 8dc7a1536e397ccf546d6ca9c58d14a8fed077fa63fc6d44de5870735dce2750
+fingerprint: 81e01c3255222f218936d20841883cf9e6e038bb061197711ea42fe38cf349fa
 source:
   - path: "endfieldmodcontroller/fastnet.py"
     line: 1

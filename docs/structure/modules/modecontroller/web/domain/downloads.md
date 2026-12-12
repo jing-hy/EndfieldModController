@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.986Z"
-fingerprint: 3647bb73ea07dea08b34eacbf8826becf7af4c85605c0966dc6ca4a585100514
+fingerprint: 2baeef6d179c02185d5fc2c0ece152e54ec14059ed1e2f0bfcc968c090b4ed7d
 source:
   - path: "frontend/src/domain/downloads.ts"
 apis:

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.906Z"
-fingerprint: 9141fc0e747130533ae2c4dc1911b759c1a69b3e14c04462fe2aef19e9e285a0
+fingerprint: ccfc4d13b87574f19f9144ccb36147887347d34bfd5d853f81f5e8a0ecd75f95
 source:
   - path: "tests/downloads/test_download_center.py"
   - path: "tests/downloads/test_download_mirror.py"

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.977Z"
-fingerprint: 3b78769cec91a64adf177242899488e90a446052b675ad1df083425ded0f3693
+fingerprint: 721c27911cdfa7727593a010db1f4c1b03a59d437472def9f066219ead95d798
 source:
   - path: "frontend/src/lib/bridge/index.ts"
 apis:

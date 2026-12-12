@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.864Z"
-fingerprint: 72a832326a56bc4e1bfbdcb5beb1f006c202691f068bf6c1c3947796ec00be38
+fingerprint: 7eaf5c9cb837b72cb8f9298ec774d2c628852f7ed6ff9acb430db2c813099d8f
 source:
   - path: "scripts/push.py"
     line: 1

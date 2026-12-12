@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.847Z"
-fingerprint: 559cd61068faa2cf13e1acc4072b6de61da1bcbc1f7437a518620cad2e0bc260
+fingerprint: 383b3ff18beb338ed7ca99cefb41b0f9bc4d7b72db2e2967f0a927aa3ca33bee
 source:
   - path: "endfieldmodcontroller/modstore.py"
     line: 1

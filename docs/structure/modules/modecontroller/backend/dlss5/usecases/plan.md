@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.725Z"
-fingerprint: 320556d6a03f3a58f34ac91b00b2ba3ef4c741ed6cff399ded17f478b6844f14
+fingerprint: 4d18425cd7b6433e9e0cc98b6bfc5ffca66f58528c13cc6daba84fafb5e09855
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/plan.py"
     line: 1

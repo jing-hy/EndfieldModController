@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.846Z"
-fingerprint: 8208ae4557f38ed32b84742ca38b72a47694d0c0fe22e585b9bac5679830de6f
+fingerprint: 6c8ab58abe53e196b3057d304b81dbd824843a5b335cd74f71857d9dbedd13eb
 source:
   - path: "endfieldmodcontroller/adapters/store_ports.py"
     line: 1

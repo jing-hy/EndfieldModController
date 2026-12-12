@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.935Z"
-fingerprint: d8dc740b39f1db09a81be954106d18245ea5940ccd4a0204ed20f0ffe8523a72
+fingerprint: 4ff9f987cdd7914f60ed355636ef8cd3af3256896986fd66ad0654b0920df5d4
 source:
   - path: "tests/launch/test_component_position_alignment.py"
   - path: "tests/launch/test_controller_ini_lint.py"

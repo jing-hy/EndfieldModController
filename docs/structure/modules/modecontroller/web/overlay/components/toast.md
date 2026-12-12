@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.005Z"
-fingerprint: bd6e61d11907a1fe2c5a68f4ebeff784e3d6fa00f45e5dc05884a1901ed8bb45
+fingerprint: dc078ca1849613955be484cd7b8110788990daf1bfb77055a49470f76de7e15f
 source:
   - path: "frontend/src/overlay/components/OverlayToast.vue"
 apis:

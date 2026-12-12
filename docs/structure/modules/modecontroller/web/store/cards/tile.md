@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.021Z"
-fingerprint: ca4d7bf5447e72bf418d1d3dc4a55deb067ed6077c41c7c547673fc39088810b
+fingerprint: 5bfdc62ac9270634588cb2b2f7482a884db9d9b1ea1f3495cfe8164854f25649
 source:
   - path: "frontend/src/components/store/StoreTile.vue"
 apis:

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.746Z"
-fingerprint: e44bbd9ecc19098a558e06cb3638e0386bfcac7459a004295f3195a9447af068
+fingerprint: ba98b11592c8f6f5ce2b9044579205f25b9a3338eb24a0f2bc9e8184fdbd3070
 source:
   - path: "endfieldmodcontroller/launch/addons.py"
     line: 1

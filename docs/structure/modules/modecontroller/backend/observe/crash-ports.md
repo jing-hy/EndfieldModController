@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.789Z"
-fingerprint: ca609680314643bbb119d61be8e4b6828f3fcacf6cab28e3f6bbae5b9db0d3ce
+fingerprint: 3156d0991619d27618c6a3817587d784c6b98df21a6b95116350596921cbbb98
 source:
   - path: "endfieldmodcontroller/usecases/crash/ports.py"
     line: 1

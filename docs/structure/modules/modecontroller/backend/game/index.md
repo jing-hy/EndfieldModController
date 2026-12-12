@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.737Z"
-fingerprint: b0afc442f56f0c25a60b1a4de3e9576408af335d79fc153ca0b3defd5168b94e
+fingerprint: aec0409e4d2c107b5d069393e1ef4b26279b99569f56827f76f62e866a85b419
 source:
   - path: "endfieldmodcontroller/poser.py"
     line: 1

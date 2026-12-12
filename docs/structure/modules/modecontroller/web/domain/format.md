@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.987Z"
-fingerprint: eb177a8cfb81a12cc77abc42d97af01a128fdd0bd58f8f40397e6afe1440ea6b
+fingerprint: 6a0608b6e8080ce1a0df37ba07cab413ce9bce083996bc6b84944acd15b13135
 source:
   - path: "frontend/src/domain/format.ts"
 apis:

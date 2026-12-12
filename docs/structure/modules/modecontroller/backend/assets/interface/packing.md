@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.654Z"
-fingerprint: d711d32164f31e6211e4d646942c94b2074a73b233e48ed9537880426d0201eb
+fingerprint: e93e2512e9f490e391b4baca3e5bf65ebb8e345707759dd1785e28162b86a86c
 source:
   - path: "endfieldmodcontroller/assets/packing.py"
     line: 1

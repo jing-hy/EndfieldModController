@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.749Z"
-fingerprint: af5f4a80433230ff7bebb94a3ed674fde2f9ecec610cb7fa991d84c14b7433b9
+fingerprint: 3ce349e26da197e14dfb59efc4979e9cc228676b201aa0764252afcaf08372cb
 source:
   - path: "endfieldmodcontroller/launch/errors.py"
     line: 1

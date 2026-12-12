@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.739Z"
-fingerprint: 7f3dc1a82e397763e864c28eb0cfc6984cf24df7b36e1332d67b2d49ffed92c6
+fingerprint: 57fbd7574e53b58b767cbd2cedc169fa11a65f5db2843dd3abd1d8f12d0b78c0
 source:
   - path: "endfieldmodcontroller/gameclean/constants.py"
     line: 1

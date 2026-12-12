@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.657Z"
-fingerprint: 84b6602cd16600ccac6ff05df58bbe01449e23e74d0e59f5c21a24da44dad0f3
+fingerprint: 88bea9fa0e1c3e8d126feace3763295eeeb1fd5e7675df8ffb3aa21f9046c83b
 source:
   - path: "endfieldmodcontroller/usecases/assets/expand.py"
     line: 1

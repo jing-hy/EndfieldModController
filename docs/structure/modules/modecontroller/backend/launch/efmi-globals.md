@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.748Z"
-fingerprint: dba550cb3c8a28c5f8be16a8026b260ae36a4c43f34aac108a4470f274d60d95
+fingerprint: 5bd1a56f0fc428172970e0c7fb857519348bf8b6c2201812662bafe21413f153
 source:
   - path: "endfieldmodcontroller/launch/efmi_globals.py"
     line: 1

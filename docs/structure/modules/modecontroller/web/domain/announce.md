@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.984Z"
-fingerprint: b89d91ca77cc529ed8382fc0babfb123b672e61c0d508ae5009a21d77f915dba
+fingerprint: 7e8ec816235ae109ff79fb34e2f3181886050e3e63edf84fb46afff6cc4ecc30
 source:
   - path: "frontend/src/domain/announce.ts"
 apis:

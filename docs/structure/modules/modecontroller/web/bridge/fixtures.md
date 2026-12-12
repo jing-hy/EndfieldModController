@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.975Z"
-fingerprint: cd1e86e605af4d3fef4cd128724dacc1b04f7f6a7b66c340d7953ef7d31cdbec
+fingerprint: c365daee5f8d3d1ae165a07b4615000346ff2b24e50b58f39e31b4932ec95230
 source:
   - path: "frontend/src/lib/bridge/fixtures.ts"
 apis:

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.001Z"
-fingerprint: 0536c828e932cdd0ccec93ddb36531af1381ec7d908243d163eb0597c7f73b19
+fingerprint: 6ecb83f15cba762b9f3b16195342c0ac13014c8ad2e696e6c4b866b0cb60067f
 source:
   - path: "frontend/src/overlay/components/OverlayActionRow.vue"
 apis:

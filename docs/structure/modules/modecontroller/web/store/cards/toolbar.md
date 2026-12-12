@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.022Z"
-fingerprint: 75c2919cb3c58f4a9fa82b5f6cee3c041005bd70d542f833f131628816313a35
+fingerprint: 96d558fe96c332faa839e4c7a6faf682b1e906b7f847ed4675f21ed3067b0384
 source:
   - path: "frontend/src/components/store/StoreToolbar.vue"
 apis:

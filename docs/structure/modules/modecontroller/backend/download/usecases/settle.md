@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.735Z"
-fingerprint: c99f953ec1fa453d6e27e9cb740722d89a0dc6bd9a7b2f2052393b503ef1fa8f
+fingerprint: a68acd615e9993d40b9a048cc7290087d4ccd5069d636e9d96575f5a3935b515
 source:
   - path: "endfieldmodcontroller/usecases/net/settle.py"
     line: 1

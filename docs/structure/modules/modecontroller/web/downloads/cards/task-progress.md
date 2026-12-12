@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.994Z"
-fingerprint: 5e39e6a9998b7def8a5859987f227b9bc950e66ce6c5b85a0166b73bf1cce094
+fingerprint: 51aad859fb1b83f7c4227c8a453e8931534783d701d7b7f75be1eb5bd8f53010
 source:
   - path: "frontend/src/components/downloads/TaskProgressCard.vue"
 apis:

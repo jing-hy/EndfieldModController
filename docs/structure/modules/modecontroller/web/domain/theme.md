@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.990Z"
-fingerprint: d82028254e15b3ff4555c02486872a11e6109189b28cd102ffcb9914a521d52c
+fingerprint: 8f57fb1172ae11f3fb3dd3decdcdedb74d32d7053ae61155cef9f2158e21b775
 source:
   - path: "frontend/src/domain/theme.ts"
 apis:

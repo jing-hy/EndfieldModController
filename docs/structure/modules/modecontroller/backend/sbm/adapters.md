@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.817Z"
-fingerprint: c7a6511a528510c8a24d303af739283c464fae146f25e72c254d6f4776dfb1a6
+fingerprint: 8fc84b9a98ab62938deb9116934fdfe69a690bd8601069d63b7fc5530fc8d550
 source:
   - path: "endfieldmodcontroller/adapters/sbm_ports.py"
     line: 1

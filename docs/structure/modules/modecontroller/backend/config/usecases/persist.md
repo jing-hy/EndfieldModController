@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.690Z"
-fingerprint: 98df7163253af45e86967a035f57fe24e4e97f3532df6a9c947b59bdcf509b94
+fingerprint: a7a2bcf79510c23e798f49a5c9d6b18123f125ee521388c800dc2fff83b4bf4d
 source:
   - path: "endfieldmodcontroller/usecases/config/persist.py"
     line: 1

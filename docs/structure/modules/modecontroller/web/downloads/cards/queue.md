@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.993Z"
-fingerprint: 761d26ab2cee93d4c52c4414e111bdb54ff9cadfae0f8d3363a2820eb3a40532
+fingerprint: 6d739310e1d43837ff79fe08fb18d70013dbde00c794acd16688b9b68002fe69
 source:
   - path: "frontend/src/components/downloads/QueueCard.vue"
 apis:

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.814Z"
-fingerprint: f3fb4d022776bc8b5e6651d769c4dbbfaebdb2b76094a981d44c1dbed38405ac
+fingerprint: 274089389b414631a214f5e98c7b56d9f6a46e0b87508b71b9cd30da6fb30c49
 source:
   - path: "endfieldmodcontroller/usecases/reshade/injection.py"
     line: 1

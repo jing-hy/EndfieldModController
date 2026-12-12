@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.724Z"
-fingerprint: bdd5eb4fc405c538b7e4e705e38cf67652a949b7d554cb69bbdb2b6979bf09d2
+fingerprint: e425fa787b3d1cfa4fd4472f7655037ba3a5a0d7c9a121a71b2ce20c95686423
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/catalog.py"
     line: 1

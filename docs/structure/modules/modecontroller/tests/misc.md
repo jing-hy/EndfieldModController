@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.948Z"
-fingerprint: a0f4277e4b8667d0732e6d389ae37da2a36cf8679b2fc66033ee1be0028d1f54
+fingerprint: 664be1bdf5d14682726fa6e469e69fd5a8d8cbc52073d69f3b4a2801b29b5fbd
 source:
   - path: "tests/misc/test_alerts.py"
   - path: "tests/misc/test_antivirus.py"

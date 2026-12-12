@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.692Z"
-fingerprint: e04401380abc35fd915aeed641a19d4b69d00d2eb6df371c9546ee9928d56b89
+fingerprint: 5d5fea1ef44a1776c94e1944189fc619ddeca2dbe70def5d8e3db5813dbdbe73
 source:
   - path: "endfieldmodcontroller/usecases/config/validate.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.721Z"
-fingerprint: 957c2081a361b392a9157c4d2f52aed0e8a84b264382e8c3c1d05718b70b6b8d
+fingerprint: d7b272be0fe796429edef002d414a52412f64bbb0ec0198e603c767fc66126d4
 source:
   - path: "endfieldmodcontroller/dlss5/archives.py"
     line: 1

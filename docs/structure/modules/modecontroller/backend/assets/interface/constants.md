@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.653Z"
-fingerprint: cb48070afc26c9f25ae44ec7f9921656af0470e3da04a0dad19967931af447b1
+fingerprint: 9228d3dfe895b87d9701e90923333cfd621393ee0c807ee1bd14543106f7a551
 source:
   - path: "endfieldmodcontroller/assets/constants.py"
     line: 1

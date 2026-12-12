@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.923Z"
-fingerprint: c7ef870e33bc84f19e5b944d86c8760289bb799a8ac1edb0f113500dda1496cc
+fingerprint: c5c3fbbb6072948dcece31af0b84de68743cfdf6062ec39e0f0c872c230fab0b
 source:
   - path: "tests/game/test_baseline_repair.py"
   - path: "tests/game/test_clean_and_backup_judgements.py"

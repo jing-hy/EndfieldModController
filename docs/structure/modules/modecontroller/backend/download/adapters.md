@@ -13,7 +13,7 @@ description:
       
 revision: bcde8d899b27721bc212fd0cd9cdfa96d9c8b586
 updated_at: "2026-12-12T12:57:25.871Z"
-fingerprint: 769ce05bed1f244480047a25c0c6115019d4f3e2d864909b94e0e00b39908fa1
+fingerprint: 253b70966d2cece2b720c4eb51ab7553e5bb662c00d29a188e9045a454d1c23c
 source:
   - path: "endfieldmodcontroller/adapters/net_ports.py"
     line: 1

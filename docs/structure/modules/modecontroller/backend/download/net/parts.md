@@ -13,7 +13,7 @@ description:
       
 revision: bcde8d899b27721bc212fd0cd9cdfa96d9c8b586
 updated_at: "2026-12-12T12:57:25.868Z"
-fingerprint: b9febee0802ae35b3f9ac7ff756a9830edae2dbddac81e7de81037888ffa52dc
+fingerprint: 7ce03400a8fa9031a614ddc949410dc1fafaaf5049cf58b19cba739fd16f59a3
 source:
   - path: "endfieldmodcontroller/net/parts.py"
     line: 1

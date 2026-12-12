@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.021Z"
-fingerprint: 783957d5a6fcd62c19d121fbed89154f62e14c504f2ed3fc0e84c5bfca221118
+fingerprint: 7f7db037dcf286306a27ba6f807e1b642f2e205da00485eba4d462115bc506b3
 source:
   - path: "frontend/src/components/store/StoreRail.vue"
 apis:

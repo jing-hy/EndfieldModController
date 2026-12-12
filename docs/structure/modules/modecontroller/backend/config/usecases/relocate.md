@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.691Z"
-fingerprint: 20c146a22b3dbd7d110ea8f21fbbf1c824cda6d11947b91f5845f2da8b3622fc
+fingerprint: ff1eb0a4dc9ff9d0211f5cccf5f50bc08857cb1e2a4711a8ea42affc2cb0eb66
 source:
   - path: "endfieldmodcontroller/usecases/config/relocate.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.969Z"
-fingerprint: 51af0f7d3ecc9a552450d409860c3f927a458b8b282391a99371b873e8f4cd16
+fingerprint: bdbdea39366450fdab48c6089ab6507cad4f20360e6a72e7d44a33593bfd2e84
 source:
   - path: "tests/store/test_gamebanana_no_split.py"
   - path: "tests/store/test_moddl_gamebanana.py"

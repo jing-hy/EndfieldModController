@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.998Z"
-fingerprint: 60f8ba326045571da4c7e83d71caab31b13af14174f2497769228df561e9fb54
+fingerprint: 60d6371c92f39fc79510c405e8f94c314a3bcf89b3cc9d1083aa28d567b4db50
 source:
   - path: "frontend/src/pages/LaunchPage.vue"
 apis:

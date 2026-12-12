@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.003Z"
-fingerprint: 683300f40e666f8dd8501ee5a032b4eed38b6508b6235bbf3f90a7de17cb6173
+fingerprint: df05e0dcce11928ab56dc304b0a37863b81938d6c9c61f50525695509bb6cb9e
 source:
   - path: "frontend/src/overlay/components/OverlayModCard.vue"
 apis:

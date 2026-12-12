@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.755Z"
-fingerprint: aa02fb0744ace93b0029782b1d2126c1a64d4ea66e567d636b5745eabb29c293
+fingerprint: 85337dfac3cab6e17718df7881660fa3b38574ab2340383087b8a48846c2734a
 source:
   - path: "endfieldmodcontroller/launch/signing.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.865Z"
-fingerprint: 4af0d7a9291b1a9af2663354c076fc0de0edaa47b06a5bbce9e3b5c05b79a7bc
+fingerprint: 2d3a65980e409d0b6bc568820c0172f940b28e5fe5abd5f0a99a4581733effeb
 source:
   - path: "scripts/release_version.py"
     line: 147

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.772Z"
-fingerprint: beac9e1e94d86e056cbcaae58a8e976f3fb013cabc5b96a4cd1d5678648efb00
+fingerprint: 3ed7eee4da8836c031be958684a43ad93a3ca6117662213f01d0b0aee38ef1f9
 source:
   - path: "endfieldmodcontroller/messages/runtime.py"
 apis:

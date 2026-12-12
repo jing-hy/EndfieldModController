@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.843Z"
-fingerprint: 90a246a2fc807d9615898c701271b88ea5a290d176768f61e699d3ca2c7e039a
+fingerprint: 8a97490cf67cc30561f445a96010359adb8954d998a2628fb36bc68d772b3d5e
 source:
   - path: "endfieldmodcontroller/ui_automation.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.985Z"
-fingerprint: 67f30d343b36e76c3dc8dad25cbe3a5eff45ca44f88b602dcf8f50e2ad3086a6
+fingerprint: a6ee30d98f8f242fba5994bbd961fdbb86b8a5582809a3754f25774c14699c7c
 source:
   - path: "frontend/src/domain/assist.ts"
 apis:

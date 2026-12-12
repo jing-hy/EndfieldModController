@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.850Z"
-fingerprint: 75b7e6030dde3dd4e629ead61a5c582211356a80a177d392feca20a67d3bdc6a
+fingerprint: 6e0831d29bc24aec1a5d73ef0a943b562f6a340985bda7af0301ac0bc339b5fb
 source:
   - path: "endfieldmodcontroller/downloads.py"
     line: 1

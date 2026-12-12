@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.676Z"
-fingerprint: 32832e14e8cead8a78149c0cb13673c89954d780e9bb70fcbd366166bf81a6ce
+fingerprint: 58c51e8bff65ce827999b10a831d1acd9a8056c7af2987943c0fc23caed9d653
 source:
   - path: "endfieldmodcontroller/dependencies.py"
     line: 1

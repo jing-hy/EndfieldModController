@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.880Z"
-fingerprint: dfa22979760c0764251d6474a185cef86692e83ef1b649b97f9f110074ff6796
+fingerprint: 857cb4c367e0e97d685539e689d829b92d98dec997171706a270e2898a6bfcab
 source:
   - path: "tests/architecture/_frontend_freevars.py"
   - path: "tests/architecture/test_arch_layering.py"

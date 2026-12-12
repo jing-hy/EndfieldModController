@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.992Z"
-fingerprint: 25a450d7a9d727a7c4032f40c973434d1280e67d31755604e9871808b0ce935d
+fingerprint: fa2a14852fd9d5b9f59b83f7b37b671f11319c7983ee5385a0d06062db83e7a2
 source:
   - path: "frontend/src/components/downloads/QueueItem.vue"
 apis:

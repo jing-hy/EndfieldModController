@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.777Z"
-fingerprint: b4348e95eb10744a581e8d33e948e3af10542dd1ad5a03bba9e92e50333a646b
+fingerprint: 0d1016753f89dddbfb73d5c910a09124596bdf9ddb211163738fe4590357acae
 source:
   - path: "endfieldmodcontroller/usecases/moddl/errors.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.655Z"
-fingerprint: 24e8990db89f0f2be6b8ce8130352d17c44f385b4bd2e830aad5f72044793ad7
+fingerprint: 31162e3f1b017bca07fc2fd465128993858330085b853b860f81f792f0cd5100
 source:
   - path: "endfieldmodcontroller/assets/stamps.py"
     line: 1

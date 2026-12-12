@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.621Z"
-fingerprint: 5c45dde92e53e713bb932efbce1b761a71d439b5737a0ec91a4db2e2e494f79e
+fingerprint: 8a28fa2d9319eedd104f6ff61fd3e20fef20be97bada4ce9b5e1ee8f997602ef
 source:
   - path: "reshade_addon/tests/hook_host.cpp"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.651Z"
-fingerprint: 53182eaf70782fb1d07dcb82888074c1acd8390ef28078f3300c99b0da062bf1
+fingerprint: 997628c3d6aa432a35de4ca1b1a7654e704f6b9bc57f52916c9f90fd2058dda5
 source:
   - path: "endfieldmodcontroller/adapters/assets_ports.py"
     line: 1

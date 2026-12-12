@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.025Z"
-fingerprint: 8624a4b9a491e70f352de396c9669cb5c354fef1208d29483470a5fd6d812edb
+fingerprint: 64b613a5595bc01df76ccf673fab7cf9a097ccdabdbbbba627499e64d732ffa1
 source:
   - path: "frontend/src/styles/pages/launch.css"
 apis:

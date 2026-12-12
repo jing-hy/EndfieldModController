@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.743Z"
-fingerprint: 0952b631d03df1f2f279a1673e6ce6a24717ff0153dcf6a3f01d29048e44297f
+fingerprint: b7776bddb4a9e2788cf31953fc2dc27ed38a872b125b4fb1ecdcdb1c630fc6c4
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/ports.py"
     line: 1

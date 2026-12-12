@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.753Z"
-fingerprint: 97a3fe012832a626ae773b6a6b48e09cf370f8e4f25e970cdd80812ff6ea687a
+fingerprint: 46eb43a1dd737dc076f3126023d4c86e380cafe2601865044156bf484b8b3829
 source:
   - path: "endfieldmodcontroller/launch/sequence.py"
     line: 1

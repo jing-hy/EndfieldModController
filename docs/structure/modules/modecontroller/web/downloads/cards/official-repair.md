@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.993Z"
-fingerprint: 5c20cf72643229dfecc2322227eba8ae823873f686b366ebb96b1e69d2011086
+fingerprint: cfc58001b2d42b001e42013ef4a46ca54d652ff658b816c66cfb6f62fa3a9cff
 source:
   - path: "frontend/src/components/downloads/OfficialRepairCard.vue"
 apis:

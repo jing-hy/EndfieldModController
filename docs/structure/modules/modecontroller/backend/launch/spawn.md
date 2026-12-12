@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.754Z"
-fingerprint: 1c6473afc51a0604557b6b83332bfff703479cee41977101fdddce644dbfe825
+fingerprint: 7105c711d46ea5050f61611780357c8b67db265503ff3609d3bf5ac579eacf10
 source:
   - path: "endfieldmodcontroller/launch/spawn.py"
     line: 1

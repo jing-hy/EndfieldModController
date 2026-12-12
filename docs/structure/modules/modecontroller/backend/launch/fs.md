@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.749Z"
-fingerprint: 6dce65d01766794756790e4e075ce516b951f8fa7ba9c424b19d61b7a74f7651
+fingerprint: cf7592a93bc003a324898b661c99e99f16e7c74d962355be15ed21db506f3c85
 source:
   - path: "endfieldmodcontroller/launch/fs.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.981Z"
-fingerprint: 000bb20fa000cc8828d7404954544f0eb23ed1cbfa5dd0d5802270ef4d254802
+fingerprint: 0a550c8ed3a7745479dbf31abe0c99c1b27b02de122e9fa8502cdb8a1ecd67f1
 source:
   - path: "frontend/src/components/deps/DepRow.vue"
 apis:

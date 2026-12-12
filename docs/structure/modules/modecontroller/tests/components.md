@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.888Z"
-fingerprint: dec3c8d5a3ba28af324c884d4bcec0c2b4e70681304af933cc4eeb9bb073f0ed
+fingerprint: 87236d2912c0f0e2c498a9ed1412d6d72a11627fa5985fee7554ae828315313c
 source:
   - path: "tests/components/test_asset_expand_idempotent.py"
   - path: "tests/components/test_asset_fetch_fallback.py"

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.759Z"
-fingerprint: fd57f484d794077a357f26fb698236fa4b5ee97d2f5db2a8b50dda2d5534c69c
+fingerprint: f9740f03da085727f8ea60ae06462f63a3a9276e96d23088d449caec41c53ddb
 source:
   - path: "endfieldmodcontroller/mods/characters.py"
     line: 1

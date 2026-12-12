@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.002Z"
-fingerprint: ab782678a0a59f70d0863247b192c2ff34c703cd8dd0f8929feff6ff789c9039
+fingerprint: 5b429595f2e9528bf1a2a7e7cb6f61f9d68ebc6b45976ce638529d24b3b1de34
 source:
   - path: "frontend/src/overlay/components/OverlayBanner.vue"
 apis:

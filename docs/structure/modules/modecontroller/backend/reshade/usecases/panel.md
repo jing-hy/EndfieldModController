@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.815Z"
-fingerprint: c063f81b212742b52917d35d1020e5422de36a9a389153f9002a25b8370609c2
+fingerprint: 174ee6ca7c1de36ca438524a4b164562bd2923e6a0151d36bd8b4fd55d0098ae
 source:
   - path: "endfieldmodcontroller/usecases/reshade/panel.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.014Z"
-fingerprint: 3768d58d3e277c1ecee93cbb9f4a3f65c6f8a1cbc1d4706691d349375c5d097f
+fingerprint: fd3349e7fb51bd0a3f58fee6a8a5e17f4bbcc0b7bae61fc1dec49b0b1decc460
 source:
   - path: "frontend/src/components/settings/SettingsAboutSection.vue"
 apis:

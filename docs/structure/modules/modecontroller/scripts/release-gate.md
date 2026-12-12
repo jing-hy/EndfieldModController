@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.864Z"
-fingerprint: 6ce8d85255f1600e3ecbb42832ac1b8b9d275730e4e20b8804a11138689b57d7
+fingerprint: f13cedbf777ceb1d780d28afe2b835b563f43d583c2516dcc3153c0a822a65dd
 source:
   - path: "scripts/release_gate.py"
     line: 1

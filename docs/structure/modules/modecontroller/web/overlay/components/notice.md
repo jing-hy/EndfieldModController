@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.005Z"
-fingerprint: b28fc96a33de04fadc6607ce09e51f9d760d1b23f010d305b3fa070b8aed00d0
+fingerprint: 3811ab4ff2e1f0dcabb98ead1261e6cd2b11bdfb1cbca2487e491a2d2d64d083
 source:
   - path: "frontend/src/overlay/components/OverlayNotice.vue"
 apis:

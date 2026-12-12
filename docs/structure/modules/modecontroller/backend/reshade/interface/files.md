@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.812Z"
-fingerprint: ae4cfb3eec7d0ed3822260e1827b8609bb183bb0946b7aab4c292093484dbc19
+fingerprint: 10f29eadaae0efcd6fc071355030c45bab67970685f3e12a6ad2cda6767d86c2
 source:
   - path: "endfieldmodcontroller/reshade/files.py"
     line: 1

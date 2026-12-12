@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.990Z"
-fingerprint: 4dcafe46c32246eef8966b8e42f164758c6aa065a0cdff7ba4d33d9bc02caf4f
+fingerprint: 06adcfda4e934c40192f78257f85cd77e8ac670148f0e94ad70f67728ce615d7
 source:
   - path: "frontend/src/store.d.ts"
 apis:

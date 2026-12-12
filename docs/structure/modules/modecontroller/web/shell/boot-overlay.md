@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.017Z"
-fingerprint: 5232ece8a23162d2c129dc30367e0766a835fa19d5db4f8a2fbc21f115543341
+fingerprint: 94d5b503488cf6a08e2a689d4a688fe601b1d4a8e0333e65937cf742176693d2
 source:
   - path: "frontend/src/components/shell/BootOverlay.vue"
 apis:

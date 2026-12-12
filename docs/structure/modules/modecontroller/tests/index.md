@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.924Z"
-fingerprint: d2aedb1a21820e2c14288e2c3e17afafeb9ec7d41f402e47b38cfab82011fd30
+fingerprint: cd12ce8f88cde45e8c9c0deacebf10d5fada7049077b4a3f3c646821a38afe9e
 source:
   - path: "pytest.ini"
   - path: "tests/conftest.py"

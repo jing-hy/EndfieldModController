@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.020Z"
-fingerprint: 50b02c5be0a07f0f80b3497b6af886258e5fed131ab4eddc18cef77fc2f99249
+fingerprint: cc70b4d3fa24ba0f6caec1300605076930e0391891015b6dd6f915808a608016
 source:
   - path: "frontend/src/components/store/StoreLightbox.vue"
 apis:

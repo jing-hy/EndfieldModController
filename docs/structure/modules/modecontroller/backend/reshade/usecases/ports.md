@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.816Z"
-fingerprint: 31dc864f384360818af74403f4ed64546abad329ea8f8a66e6c20a9f5bb296e9
+fingerprint: ac4e1ff66c060f3bdbdd02a3d0a3c0d4946497b50da9c5988fc7c5fa3b42b594
 source:
   - path: "endfieldmodcontroller/usecases/reshade/ports.py"
     line: 1

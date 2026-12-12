@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.685Z"
-fingerprint: 4bf3aa33b2acd9cb7fc38d13bdcd99289983e2cf5fd3b25f75853d3c50e46f38
+fingerprint: c93c5f3b3fb5c53a526f7ee49321b78ad96c9d1523eb37cae8e0ddfeb7dae1b1
 source:
   - path: "endfieldmodcontroller/config_detect.py"
     line: 1

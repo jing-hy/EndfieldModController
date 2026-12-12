@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.732Z"
-fingerprint: 14215d10eb5fea861ebd9102fd601d37e36bbaa4bf3b401aff2d66e7c69ad929
+fingerprint: 4e636df4619dfc1ee294af5d7cec2263b17ff700f23c9653e38295a77949fc62
 source:
   - path: "endfieldmodcontroller/usecases/net/fetch.py"
     line: 1

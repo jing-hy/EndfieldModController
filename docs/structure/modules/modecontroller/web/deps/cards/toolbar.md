@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.982Z"
-fingerprint: 4c7e2dc1f158bb9b3b32958a1fc22ba093385b5b8e5dcf0b8a3cf56c8d8736bd
+fingerprint: e1ec9ae4518aba0b96a11b40488cb0aafd016187ef638cccc2782ab765292f55
 source:
   - path: "frontend/src/components/deps/DepsToolbar.vue"
 apis:

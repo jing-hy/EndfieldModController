@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.032Z"
-fingerprint: 2b54666c456972e1a063b808e6960198e5ae264f5c6b3775dfe32e53f00bbb80
+fingerprint: 9a8f6dc8a2e9c5f728cbed8ad8bba00de6215454b5ec18a9023f20c4d969c2ef
 source:
   - path: "frontend/src/viewmodels/useOverlay.ts"
 apis:

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.720Z"
-fingerprint: 54f8ef788cac6c7094dd7f183d3e990114e6a9de8c8a046355cfe64da9879162
+fingerprint: 2af9704c79263bdfeb3c9f326ec9a4e940feb73737fe81985207d7cff9da1ac2
 source:
   - path: "endfieldmodcontroller/adapters/dlss5_ports.py"
     line: 1

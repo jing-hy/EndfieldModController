@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.013Z"
-fingerprint: a52bbef5e3fa2020050e3d221c3f18538e1734d49badab87c72e7a93da87239f
+fingerprint: 1c9736f21f39437d651fbb4e654408ea773be2de8ea38fc6201e4ae684845409
 source:
   - path: "frontend/src/components/settings/SettingsRowSelect.vue"
 apis:

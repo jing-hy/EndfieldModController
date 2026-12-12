@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.033Z"
-fingerprint: c15786a8730f7913d9dc411eabefecbd30addb439fa38f667e9d9db205208f2a
+fingerprint: e005d5efa68f3221be3df1446b340c5f52595df1569ef68467ceebfa6fb01c00
 source:
   - path: "frontend/src/viewmodels/useSettingsDialog.ts"
 apis:

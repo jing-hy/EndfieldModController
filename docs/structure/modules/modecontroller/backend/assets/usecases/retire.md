@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.659Z"
-fingerprint: 628f6eccfabb644c02d87aeef4e1b674658d8b99b3c3346f8ce725c6036f41fa
+fingerprint: 1fca70d0b7b0d69f59bad9c1dc8fbd30810c57cf437fab8dcb8bb471feb33457
 source:
   - path: "endfieldmodcontroller/usecases/assets/retire.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.972Z"
-fingerprint: 5a3076bd08a57945ba5427323cc8a74a98a29530dadd8da5d83651f07f14d5b7
+fingerprint: 89834393933cd5dbe0cafaf391a08d2ee7e42c29081b5d5011e034441966298c
 source:
   - path: "tests/tools/test_addon_hook.py"
   - path: "tests/tools/test_build_release_editions.py"

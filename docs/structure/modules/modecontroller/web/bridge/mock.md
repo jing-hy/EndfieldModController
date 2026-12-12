@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.976Z"
-fingerprint: ab2b6a275f448e75238ded4995017bf8f14f48ab428c96aef7f7b08ad818ae08
+fingerprint: ce68998e72fb83a7a5751759b1cb386a3f1f668d1da79093559a45b3103efe82
 source:
   - path: "frontend/src/lib/bridge/mock.ts"
 apis:

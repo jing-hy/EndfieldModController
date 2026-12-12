@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.915Z"
-fingerprint: 3111885d6242ae4073dfe0db42049c3fadf2bd77f6257b29278ef0688f319c2a
+fingerprint: 65a1f172ce2d1aa19d43db655a7b8400f3a37b35da4fa820a2acbf80d1cd8eec
 source:
   - path: "frontend/tests/app-nav.test.js"
   - path: "frontend/tests/deps-progress.test.js"

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.721Z"
-fingerprint: aee4272a4fcfc12d3765d08f41253e71b4269e16d165304cc7ac2b18f3f5fed8
+fingerprint: 1349b547c3d03b4e72f28e6283e31fb8c72c6324f0009fb97153a71abc0b9990
 source:
   - path: "endfieldmodcontroller/dlss5/constants.py"
     line: 1

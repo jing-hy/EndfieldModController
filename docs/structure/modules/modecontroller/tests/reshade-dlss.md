@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.960Z"
-fingerprint: b1b3e867d525442e77c2a576dd4d7e3a6d9239924d90f362d0c12cf5098ada35
+fingerprint: 0a69ffcb23a7fb1bd38602bb78a8202113c4cc0f058b6481e0c2d06c841f54bd
 source:
   - path: "tests/reshade-dlss/test_dlss5_nrstyle.py"
   - path: "tests/reshade-dlss/test_dlss5_preset_and_game_dir.py"

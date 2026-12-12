@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.813Z"
-fingerprint: 121589ee55b8172aaed726c03a021a94e0af42af517010b13e7eedcd22bb24d7
+fingerprint: 1131da9c221ffee7a05e5d9457726a57ae39c0d7713f825df4f093936a68c26b
 source:
   - path: "endfieldmodcontroller/usecases/reshade/deploy.py"
     line: 1

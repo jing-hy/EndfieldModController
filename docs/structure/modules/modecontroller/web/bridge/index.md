@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.975Z"
-fingerprint: c469de812142030bb490e69fb1c7fb48ed2490dcb5449c4ca2ec60fae0ab1f84
+fingerprint: d01773ca7604529da96b68c3e66a7d90a0816a3113ec1668e99ca826aa41a9c4
 source:
   - path: "frontend/src/lib/bridge.js"
 ---

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.944Z"
-fingerprint: 28f3cc20156d89571fad4c5f2a9dce7edee357e83ad1b6e3e5248a3ddf17b8d6
+fingerprint: 4d9ae13eb911edf043deaa075760c7268f5f09e4f674cc8162798230e0a8f19c
 source:
   - path: "tests/library/test_archive_check.py"
   - path: "tests/library/test_assist_mods.py"

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.019Z"
-fingerprint: c8627de07f8ac5a55642b45a6906e2b7752c5a8604adfa959c0420017de5b532
+fingerprint: 0df2a31a63bf8174661776dd065f7642da7caf1a47302f191595a58cf92d66cc
 source:
   - path: "frontend/src/store.js"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.854Z"
-fingerprint: 045e6f3e67d725c699ef2fc0b7f7b98bde24ffe711cf736dc26b00dc0e134cea
+fingerprint: 016e3ecbb0c778f2194ed83acb34b49e37eff8fec1732ca6614a5e9940c10eea
 source:
   - path: "endfieldmodcontroller/usecases/store/ports.py"
     line: 1

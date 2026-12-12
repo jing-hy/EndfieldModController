@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.729Z"
-fingerprint: 2876c1c371dcb8f920c40bc8fcaaefdef087f13de03eca50ed110553e26f2a28
+fingerprint: 70ef6e727f76ed56726d5a5ce3ff13bc316aa6c1967b9f743691e6eb6951dd18
 source:
   - path: "endfieldmodcontroller/net/lines_cache.py"
     line: 1

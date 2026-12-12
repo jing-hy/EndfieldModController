@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.852Z"
-fingerprint: 1508c7838f8a20ef094974a73d2817e38bd1530ae9903d4046a7175ccd1b59b5
+fingerprint: dd9cb50c0f4b16fcb8eae361d32e8e798845998b6207686e6a00c4d2da1f9b3e
 source:
   - path: "endfieldmodcontroller/usecases/store/detail.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.655Z"
-fingerprint: 954ec3e6a51a81e30043d7c1b3cadc9bf7363d7936c8f4bbb67cf92ffbb3b0a4
+fingerprint: 9362434659e1feebb715e93f70894766b743f39506a24163a765db6c27909c6e
 source:
   - path: "endfieldmodcontroller/assets/probes.py"
     line: 1

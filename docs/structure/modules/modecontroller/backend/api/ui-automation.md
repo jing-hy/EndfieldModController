@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.637Z"
-fingerprint: 565414cb6fa56cc9c3fea931ac9cadfa7ae6d9365f734a4cd08652a6507a90e8
+fingerprint: faaa244e91a9fbbe82b4dacd5565f0157445b8ead139c9d3541735cb9490928a
 source:
   - path: "endfieldmodcontroller/api/mixins/ui_automation.py"
     line: 1

@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.034Z"
-fingerprint: 7eb16a9c650a2f0192241029ec437d3416b72282d2f4b040ab68e9e6f4821f6b
+fingerprint: c35659689aedc635eaed9e2b70d594ea7c0a355c7dbacd6c247b95ecf5e24058
 source:
   - path: "frontend/src/viewmodels/useTheme.ts"
 apis:

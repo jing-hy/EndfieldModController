@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.030Z"
-fingerprint: d69e5b43c2b55b2350a9d8186718be5007453218ef16272840897356f4cc2dd6
+fingerprint: f23453b46b47f5025da3b4c4c26070ea4e8fe3d4b5fa1531661f71bd4b9f645c
 source:
   - path: "frontend/src/viewmodels/useCrashWatch.ts"
 apis:

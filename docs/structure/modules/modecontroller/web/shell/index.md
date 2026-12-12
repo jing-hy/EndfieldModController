@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.018Z"
-fingerprint: 18fa4b0b788bbf4513144dae2165403e8cb20adc5ad08c0b07fff2719dbcf9d5
+fingerprint: c94fa8c8723c53a08e2c624a651557e76915d9183ba17f104dc388e928a6e25d
 source:
   - path: "frontend/src/components/shell/SideBar.vue"
 ---

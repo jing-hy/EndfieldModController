@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.986Z"
-fingerprint: ff7c7d17c0211a9ab398d5f8c297d8bef30721e954095c6407347da58b0598b3
+fingerprint: 0e13f0a8ad8250e1d3f289d3944584e0036ade0c33ba5606b427b2f0cf3d3313
 source:
   - path: "frontend/src/lib/dialog.d.ts"
 apis:

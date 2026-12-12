@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.014Z"
-fingerprint: 53e640d49f8f7212b34fcc6e0918c57b1a02844ccb84a1cfe64307bab68e2906
+fingerprint: 531198dba5f2e77d0044cd6503c25d00b0ea35d62f18f352ec0fd4ac595acb2c
 source:
   - path: "frontend/src/components/settings/SettingsRowSwitch.vue"
 apis:

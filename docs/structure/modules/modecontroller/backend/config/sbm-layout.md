@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.688Z"
-fingerprint: f0ecabcb126a1dc9affab18400573f4edf15816002350b493c3a32ee6eab7a7d
+fingerprint: 4df14b56227076123f69dc8d6ba2921ea14c6cc92262e0efea8b180f25d39ce4
 source:
   - path: "endfieldmodcontroller/sbm_sources.py"
     line: 1

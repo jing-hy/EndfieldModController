@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.891Z"
-fingerprint: eb819297be6f3eb1cb3866053b8d9ce116937d7ae905baf2d18e05a90deaff44
+fingerprint: 3b40d85c8abc986cf98bb027348d5a4107bf70d633136a3042741b42f1a2ad25
 source:
   - path: "tests/config/test_config_data_root_relocation.py"
   - path: "tests/config/test_config_unsaved_changes.py"

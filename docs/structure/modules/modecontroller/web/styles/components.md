@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:33.023Z"
-fingerprint: b9599d71118ad613aaf12bdc9a639fa7cc6a379bcc0945cc2541f3ff5ebe851c
+fingerprint: 7ff2297a57509cfc3a49119991b2270540dc4dd27d3f833e5f9a78306623929b
 source:
   - path: "frontend/src/styles/components.css"
 apis:

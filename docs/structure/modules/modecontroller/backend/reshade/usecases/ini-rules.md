@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.814Z"
-fingerprint: 98cf8ebf93a8997d65c86be0ce78d7b3d442e49b5e25883c1a8d6f7d985905c7
+fingerprint: 39188d3f906504a56bd0d16624ecbdeea7595a4da50769e55f87177dcb7f5e5e
 source:
   - path: "endfieldmodcontroller/usecases/reshade/ini_rules.py"
     line: 1

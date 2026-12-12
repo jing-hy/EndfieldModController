@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.784Z"
-fingerprint: 90d02a0a80c3755bf9f9e18d30694f45ceace79aa8779e7871d7af66004422b5
+fingerprint: 8576fad589c7b9978827a8e1eab8907e3a7451bda6b9aedf09059c4d66af2b78
 source:
   - path: "endfieldmodcontroller/crash/bundle_env.py"
     line: 1

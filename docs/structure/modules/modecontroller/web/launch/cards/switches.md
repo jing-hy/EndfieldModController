@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.997Z"
-fingerprint: cce0bfb80560d76265700c975cc93451675f7f55e106b15b28a1843f91f23081
+fingerprint: 1445db7a6c4233cf5aaeef4a0e29f701c86b589b3f81b7d02bad9dc08d5fd359
 source:
   - path: "frontend/src/components/launch/InjectionSwitchCard.vue"
 apis:

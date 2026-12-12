@@ -13,7 +13,7 @@ description:
       
 revision: 30434e13256548925679847c28d87f46528950b6
 updated_at: "2026-12-12T11:13:32.723Z"
-fingerprint: 443707813e845e30ebda11d1795d2f2da2bfabb614f4902bb38f31ad09b450f8
+fingerprint: a8cafe0b0722c019d0f812127dbd1de382cb854a0bb380a8c51d9a3d009c5cc6
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/batch.py"
     line: 1
