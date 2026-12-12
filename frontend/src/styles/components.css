@@ -158,9 +158,17 @@
   text-decoration: none;
 }
 
-.btn:disabled {
-  opacity: 0.4;
+.btn:disabled,
+.btn.disabled {
+  /* 禁用态用中性底 + 弱化字，而不是把彩色按钮整块压成半透明：
+     琥珀 / 青蓝这类浅色强调色压到 0.4 后在浅色卡片上会变成一片白，看着像渲染坏了。 */
+  opacity: 1;
+  background: var(--surface-2);
+  color: var(--text-muted);
+  border-color: var(--border);
   cursor: not-allowed;
+  pointer-events: none;
+  box-shadow: none;
 }
 
 .btn:focus-visible {
@@ -1279,7 +1287,7 @@ body::after{
   transition:background .12s,border-color .12s,color .12s,box-shadow .12s;
   white-space:nowrap;
 }
-.btn:disabled{opacity:.4;cursor:not-allowed;}
+.btn:disabled,.btn.disabled{opacity:1;background:var(--surface-2);color:var(--text-muted);border-color:var(--border);cursor:not-allowed;pointer-events:none;box-shadow:none;}
 .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-ring);}
 .btn-primary{background:var(--accent);color:var(--accent-contrast);border-color:var(--accent);font-weight:600;}
 .btn-primary:hover:not(:disabled){background:var(--accent-hover);border-color:var(--accent-hover);}

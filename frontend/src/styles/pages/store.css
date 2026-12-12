@@ -30,8 +30,8 @@
 
 /* 封面与预览图占位渐变（占位全部走这对渐变端，随主题自动联动）。 */
 :root {
-  --cover-ph-a: color-mix(in srgb, var(--surface-2) 60%, var(--border));
-  --cover-ph-b: var(--surface);
+  --cover-ph-a: var(--border);
+  --cover-ph-b: var(--surface-2);
 }
 
 /* 商城页版面尺寸（SPEC 里的数字）。 */
@@ -61,7 +61,9 @@
 }
 .btn:disabled,
 .btn.disabled {
-  opacity: 0.4; cursor: not-allowed; pointer-events: none;
+  opacity: 1; background: var(--surface-2); color: var(--text-muted);
+  border-color: var(--border); box-shadow: none;
+  cursor: not-allowed; pointer-events: none;
 }
 .btn:focus-visible {
   outline: none;
