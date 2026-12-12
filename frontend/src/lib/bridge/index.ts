@@ -101,7 +101,7 @@ export async function call<R = unknown>(method: ApiMethod, ...args: unknown[]): 
   const port = await ensureBridge();
   if (!port.ready(method)) {
     const ok = await port.waitReady(method, READY_TIMEOUT_MS);
-    if (!ok) throw new Error(`PyWebview API is not ready（缺方法 ${method}）`);
+    if (!ok) throw new Error(`PyWebview API is not ready (missing method: ${method})`);
   }
   try {
     return await port.invoke<R>(method, args);
@@ -131,7 +131,7 @@ export async function callQuiet<R = unknown>(
   const port = await ensureBridge();
   if (!port.ready(method)) {
     const ok = await port.waitReady(method, READY_TIMEOUT_MS);
-    if (!ok) throw new Error(`PyWebview API is not ready（缺方法 ${method}）`);
+    if (!ok) throw new Error(`PyWebview API is not ready (missing method: ${method})`);
   }
   return port.invoke<R>(method, args);
 }

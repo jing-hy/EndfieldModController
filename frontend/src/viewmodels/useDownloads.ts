@@ -238,7 +238,7 @@ export function useDownloads() {
     try {
       const result = (await call("downloads_snapshot")) as DownloadsSnapshot | null;
       if (!result || result.ok === false) {
-        if (!loaded.value) errorMessage.value = t("读不到下载状态（后端没响应）。点「重试」再来一次。");
+        if (!loaded.value) errorMessage.value = t("读不到下载状态，点「重试」再试。");
         return;
       }
       errorMessage.value = "";
@@ -249,7 +249,7 @@ export function useDownloads() {
       maybeResumeAfterRepair();
     } catch {
       // 轮询失败保持上一次的显示，不打扰用户；但首屏一次都没拿到要说清楚。
-      if (!loaded.value) errorMessage.value = t("读不到下载状态（后端没响应）。点「重试」再来一次。");
+      if (!loaded.value) errorMessage.value = t("读不到下载状态，点「重试」再试。");
     }
   }
 
@@ -267,8 +267,8 @@ export function useDownloads() {
     if (!hint || task?.running || hintShown === String(hint)) return;
     hintShown = String(hint);
     const ok = await showModalDialog({
-      title: t("组件没下载成功：可以改用离线依赖包"),
-      message: String(hint) + "\n\n" + t("拿到包之后：依赖页 → 顶部「导入依赖包…」。"),
+      title: t("组件下载失败"),
+      message: String(hint) + "\n\n" + t("拿到包后到依赖页点「导入依赖包…」。"),
       okText: t("知道了"),
       cancelText: t("去依赖页导入"),
     });
@@ -279,7 +279,7 @@ export function useDownloads() {
   async function submit(): Promise<void> {
     const value = String(draft.value || "").trim();
     if (!value) {
-      await showModalDialog({ title: t("还没填网址"), message: t("把 Mod 的下载网址粘进来，一行一个。"), okText: t("知道了"), showCancel: false });
+      await showModalDialog({ title: t("还没填网址"), message: t("把下载网址粘进来，一行一个。"), okText: t("知道了"), showCancel: false });
       return;
     }
     if (starting.value) return;
@@ -297,7 +297,7 @@ export function useDownloads() {
       }
       draft.value = "";
       const queued = Number((result && (result.queued || result.total)) || 0);
-      showToast(t("已加入下载队列（共") + " " + queued + " " + t("个）—— 下方列表能看到进度"), "success");
+      showToast(t("已加入下载队列（共") + " " + queued + " " + t("个），下方可看进度"), "success");
       // 任务已经进队列了；这里只把 store 里的活跃数抬起来（徽标与汇总卡都读它）
       store.autoStartModDownload = true;
       store.activeDownloads = Math.max(store.activeDownloads, 1);
@@ -321,10 +321,10 @@ export function useDownloads() {
       // 破坏性动作：写清后果 + 默认聚焦安全项（项目既定规矩）
       const ok = await showModalDialog({
         title: t("终止下载"),
-        message: t("会停下所有下载任务，**已下完的部分会被清掉**。") + "\n\n"
+        message: t("会停下所有任务，已下完的部分也会清掉。") + "\n\n"
           + t("确定终止吗？") + "\n"
-          + t("（只是想暂存进度就选「暂停」，那会保留断点。）"),
-        okText: t("终止并清掉半成品"),
+          + t("（只想暂存进度请选「暂停」。）"),
+        okText: t("终止并清理"),
         cancelText: t("继续下载"),
         focusCancel: true,
       });
@@ -410,12 +410,12 @@ export function useDownloads() {
       let start = (await call("game_original_apply_repair")) as Record<string, unknown> | null;
       // 还没有官方基线 ⇒ 先自动拉一次再重试（用户要的是"自动补回"）
       if (start && start.ok === false && String(start.state || "") === "official_unknown") {
-        showToast(t("还没有官方基线，正在自动获取…"), "info");
+        showToast(t("正在获取官方文件信息…"), "info");
         await call("game_original_fetch_official");
         start = (await call("game_original_apply_repair")) as Record<string, unknown> | null;
       }
       if (!start || start.ok === false) {
-        showToast(String((start && start.message) || t("官方文件修复没起来")), "danger");
+        showToast(String((start && start.message) || t("修复没能开始")), "danger");
         cancelRepairResume();
       } else if (start.nothing_to_do) {
         resumeLaunch();                    // 没有要补的（可能已被别处补过）⇒ 回去继续启动
@@ -460,7 +460,7 @@ export function useDownloads() {
       store.autoStartDeps = false;
       const note = store.autoStartDepsNote || "";
       store.autoStartDepsNote = "";
-      await startDeps(note || t("开始下载依赖组件…"));
+      await startDeps(note || t("开始补齐组件…"));
     }
     if (store.autoStartOfficialRepair) {
       store.autoStartOfficialRepair = false;

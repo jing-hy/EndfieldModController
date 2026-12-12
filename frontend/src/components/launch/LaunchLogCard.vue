@@ -56,7 +56,7 @@ useLogAutoScroll(box, () => props.text);
         <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.4" viewBox="0 0 24 24"
              style="opacity: .5; color: var(--text-muted)"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>
         <div class="log-empty-title">{{ t("还没有启动日志") }}</div>
-        <div class="log-empty-desc">{{ t("点「一键启动」之后，启动过程的每一行都会实时出现在这里。") }}</div>
+        <div class="log-empty-desc">{{ t("点「一键启动」后，启动过程会实时显示在这里。") }}</div>
       </div>
       <!-- 日志框：按行渲染 + 行级着色（只改 color，不改背景） -->
       <div v-else ref="box" class="log-box">

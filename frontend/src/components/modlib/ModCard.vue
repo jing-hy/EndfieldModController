@@ -40,25 +40,25 @@ const needsAssign = () =>
         </span>
         <span v-if="mod.site_category_root"
               :class="['badge', mod.site_category_root === 'Skins' ? 'badge-accent' : 'badge-muted']"
-              :title="`${t('香蕉网分类：')}${mod.site_category}`"
+              :title="`${t('分类：')}${mod.site_category}`"
               style="max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap">
           {{ t(siteRootLabel(mod.site_category_root)) }}
         </span>
       </div>
       <span v-if="needsAssign()" class="badge badge-cond" @click.stop="emit('assign')"
-            :title="t('角色归属没认出来 —— 点这里选一个（识别错了会让同角色互斥失效，容易崩）')">
-        {{ t("未识别 · 点此选角色") }}
+            :title="t('角色没认出，点这里选一个。')">
+        {{ t("未识别 · 选角色") }}
       </span>
       <span v-else-if="mod.kind === 'unknown'" class="badge badge-cond" @click.stop="emit('assign')"
-            :title="t('看不出这是哪一类 Mod，点此指定角色归属（或设为未分类）')">
+            :title="t('认不出类型，点这里指定角色。')">
         {{ t("类型待确认") }}
       </span>
       <span v-if="mod.duplicate_of" class="mod-dup"
-            :title="`${t('与「')}${mod.duplicate_of}${t('」内容相同（重复副本），留着会占空间')}`">⚠ {{ t("重复") }}</span>
+            :title="`${t('与「')}${mod.duplicate_of}${t('」内容相同，重复副本。')}`">⚠ {{ t("重复") }}</span>
       <div class="mod-footer">
         <Switch :model-value="selected" @update:model-value="emit('toggle')" />
         <button class="btn btn-ghost btn-mini"
-                :title="t('更多：更改所属角色 / 重命名 / 换预览图 / 移出库 / 彻底删除')"
+                :title="t('更多（角色 / 重命名 / 预览图 / 移出库）')"
                 @mouseenter="emit('menu', $event)" @click="emit('menu', $event)"
                 @mouseleave="emit('menu-away')">⋯</button>
       </div>

@@ -260,7 +260,7 @@ describe("设置正文（SettingsPage）", () => {
     const text = wrapper.text();
     for (const keyword of [
       "背景图片", "背景不透明度", "启动时自动清理日志", "保留天数",
-      "本机 Web 服务（UI 自动化 API）", "运行环境", "关于 终末地 Mod 管理器", "许可与致谢",
+      "本机 Web 服务", "运行环境", "关于 终末地 Mod 管理器", "许可与致谢",
     ]) {
       expect(text, "设置里缺少「" + keyword + "」").toContain(keyword);
     }
@@ -282,7 +282,7 @@ describe("设置正文（SettingsPage）", () => {
     const wrapper = mountPage();
     await flush();
     mocks.calls.length = 0;
-    const row = wrapper.findAll(".switch-row").find((r) => r.text().includes("启用本机 Web 服务"));
+    const row = wrapper.findAll(".switch-row").find((r) => r.text().includes("启用 Web 服务"));
     expect(row, "没有找到 Web 服务开关行").toBeTruthy();
     await row.trigger("click");
     await flush();
@@ -348,7 +348,7 @@ describe("轻量版按 edition 分支", () => {
     store.state = { mods: [], config: {}, edition: "lite" };
     const lite = mount(LaunchPage);
     await flush();
-    expect(lite.text()).not.toContain("禁用所有 ReShade 注入");
+    expect(lite.text()).not.toContain("禁用 ReShade 注入");
     expect(lite.text()).not.toContain("DLSS5 神经渲染");
     expect(lite.text()).not.toContain("第一人称视角");
     expect(lite.text()).toContain("统一面板");
@@ -358,7 +358,7 @@ describe("轻量版按 edition 分支", () => {
     store.state = { mods: [], config: {}, edition: "full" };
     const full = mount(LaunchPage);
     await flush();
-    expect(full.text()).toContain("禁用所有 ReShade 注入");
+    expect(full.text()).toContain("禁用 ReShade 注入");
     expect(full.text()).toContain("DLSS5 神经渲染");
     full.unmount();
   });
@@ -369,13 +369,13 @@ describe("轻量版按 edition 分支", () => {
     await flush();
     expect(lite.text()).toContain("轻量版：只保留换装与插件");
     expect(lite.text()).toContain("完整版与轻量版怎么切换");
-    expect(lite.text()).not.toContain("当前路线：三件套（DLSS5 + 第一人称 + 服装 Mod）");
+    expect(lite.text()).not.toContain("当前路线：三件套");
     lite.unmount();
 
     store.state = { mods: [], config: {}, edition: "full" };
     const full = mount(AboutPage);
     await flush();
-    expect(full.text()).toContain("当前路线：三件套（DLSS5 + 第一人称 + 服装 Mod）");
+    expect(full.text()).toContain("当前路线：三件套");
     full.unmount();
   });
 });

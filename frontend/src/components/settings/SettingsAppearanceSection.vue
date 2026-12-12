@@ -42,7 +42,7 @@ const emit = defineEmits(["save", "theme-base", "theme-accent", "choose-backgrou
           @update="(value) => emit('theme-accent', value)"
         />
         <div class="text-muted text-xs">
-          {{ t("背景（浅色 / 深色）与强调色分开选，切完立刻生效、刷新后保留；强调色只影响按钮、选中行与开关。") }}
+          {{ t("底色与强调色分开选，改完立即生效。") }}
         </div>
       </div>
     </Card>
@@ -82,8 +82,8 @@ const emit = defineEmits(["save", "theme-base", "theme-accent", "choose-backgrou
         </div>
 
         <div class="text-muted text-xs" style="line-height: 1.75">
-          {{ t("支持 png / jpg / webp / bmp / gif；留空 = 纯色底。") }}
-          {{ t("背景图铺在页面底色之上、卡片之下；卡片保持不透明，保证文字可读。") }}
+          {{ t("支持 png / jpg / webp / gif；留空 = 纯色底。") }}
+          {{ t("卡片保持不透明，文字始终可读。") }}
         </div>
       </div>
     </Card>

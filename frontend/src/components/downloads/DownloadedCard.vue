@@ -25,7 +25,7 @@ const title = (item) => item.title || item.name || item.url || "";
   <Card :title="t('已下载')" data-dl-card="done">
     <template #badge>
       <span class="card-badge">
-        {{ items.length }} {{ t("个") }} · {{ t("本次运行内保留（重启后清空）") }}
+        {{ items.length }} {{ t("个") }} · {{ t("重启后清空") }}
       </span>
     </template>
 
@@ -38,7 +38,7 @@ const title = (item) => item.title || item.name || item.url || "";
         <div class="dl-downloaded-title-row">
           <span class="dl-downloaded-name" :title="title(item)">{{ title(item) }}</span>
           <Badge :tone="item.warning ? 'warn' : 'success'">
-            {{ item.warning ? t("已解压 · 无 .ini") : t("已入库") }}
+            {{ item.warning ? t("已解压 · 未入库") : t("已入库") }}
           </Badge>
         </div>
         <div class="dl-downloaded-meta">

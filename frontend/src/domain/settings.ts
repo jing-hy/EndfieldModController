@@ -168,38 +168,47 @@ export function retentionOptions(t: Translator): SelectOption[] {
   ];
 }
 
-/** ReShade 注入方式。 */
+/**
+ * ReShade 注入方式（2026-12-12 用户拍板：「外部注入用不了」）。
+ *
+ * 只剩两档：经 XXMI 注入库（默认）/ 不注入。外部注入在实机上跑不通，
+ * 留着只会让人以为多一个选项 —— 旧配置（`external`）一律按"经注入库"处理。
+ */
 export function injectionOptions(t: Translator): SelectOption[] {
   return [
-    { value: "xxmi_extra", label: t("经 XXMI 注入库注入（本方案，推荐）") },
-    { value: "none", label: t("不注入（只跑服装 Mod）") },
-    { value: "external", label: t("外部注入（旧方案，已废弃）") },
+    { value: "xxmi_extra", label: t("XXMI 注入（推荐）") },
+    { value: "none", label: t("不注入（只服装）") },
   ];
+}
+
+/** 把历史配置里的注入方式归一：只有明确"不注入"才是 none，其余一律经注入库。 */
+export function normalizeInjection(value: unknown): string {
+  return str(value).toLowerCase() === "none" ? "none" : "xxmi_extra";
 }
 
 /** 下载加速策略。 */
 export function downloadBoostOptions(t: Translator): SelectOption[] {
   return [
-    { value: "auto", label: t("自动（只在慢/抖动时临时并发）") },
-    { value: "always", label: t("强制并发（连接很差时用）") },
-    { value: "never", label: t("关闭（只用单连接）") },
+    { value: "auto", label: t("自动（慢时并发）") },
+    { value: "always", label: t("强制并发") },
+    { value: "never", label: t("只用单连接") },
   ];
 }
 
 /** 下载线路策略。 */
 export function downloadLineOptions(t: Translator): SelectOption[] {
   return [
-    { value: "auto", label: t("自动（直连优先，不通才临时换镜像）") },
+    { value: "auto", label: t("自动（直连优先）") },
     { value: "direct", label: t("仅直连") },
-    { value: "mirror", label: t("只用镜像（直连被墙时）") },
+    { value: "mirror", label: t("只用镜像") },
   ];
 }
 
 /** 更新通道（正式版默认；预览版指向预发布）。 */
 export function updateChannelOptions(t: Translator): SelectOption[] {
   return [
-    { value: "stable", label: t("正式版（默认，推荐）") },
-    { value: "preview", label: t("预览版（beta 预发布）") },
+    { value: "stable", label: t("正式版（推荐）") },
+    { value: "preview", label: t("预览版（预发布）") },
   ];
 }
 

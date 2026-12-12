@@ -7,12 +7,8 @@ export default {
   "列表读完后会自动出现（首次进商城要读一遍本地索引）。":
     "It appears as soon as the local index is read (the first visit reads the whole index).",
   "这个分类下还没有 Mod": "No mods in this category yet",
-  "换一个分类或角色看看，也可以回到「全部」。":
-    "Try another category or character — or go back to All.",
   "回到全部": "Back to All",
   "商城还没读到内容": "Nothing read from the store yet",
-  "先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN，再点下面的按钮。":
-    "Check in a browser that gamebanana.com opens; if a direct connection fails, turn on your accelerator/VPN, then press the button below.",
   "清空搜索": "Clear search",
   "列表没读到": "Couldn't read the list",
   "暂无文件": "No files",

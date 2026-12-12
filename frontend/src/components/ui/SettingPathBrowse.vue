@@ -50,7 +50,7 @@ async function browse() {
   <div class="flex items-center gap-3 py-1.5" :class="{ 'opacity-50': disabled }">
     <span class="w-56 shrink-0 text-sm" :title="hint">{{ label }}</span>
     <input class="field flex-1" :placeholder="placeholder" :value="settings[props.k] ?? ''"
-           :disabled="disabled" :title="disabled ? t('使用内置 XXMI/EFMI 时由程序自动管理') : hint"
+           :disabled="disabled" :title="disabled ? t('内置 XXMI/EFMI 由程序管理。') : hint"
            @change="saveSetting(props.k, $event.target.value)" />
     <Btn size="sm" :disabled="disabled" @click="browse">{{ t("浏览") }}</Btn>
   </div>

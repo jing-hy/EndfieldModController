@@ -200,13 +200,13 @@ export function useLaunch() {
         if (reply && reply.ok === false && !persisted) {
           writeSetting(spec.key, !next);
           syncConfig(spec.key, !next);
-          await showAlert(t("没能改这个开关"), reply.message || t("未知原因"));
+          await showAlert(t("开关没改成"), reply.message || t("未知原因"));
           return;
         }
         if (reply && reply.ok === false && persisted) {
           // 做了但没做全（找不到注入源 / 游戏正在运行占用 dll）：开关保持你点的样子，
           // 把遗留问题说清楚 —— 弹回去才是真正的「关不掉」。
-          await showAlert(t("开关已改，但有遗留问题"),
+          await showAlert(t("开关已改，有遗留问题"),
             reply.message || (reply.warnings || []).join("\n") || t("未知原因"));
         }
         const applied = persisted && reply && reply.config
@@ -269,7 +269,7 @@ export function useLaunch() {
   async function hotReload(): Promise<void> {
     if (hotReloading.value) return;                 // 一次点击 = 一次热重载
     hotReloading.value = true;
-    appendLog(t("热重载：先重铺配置，再给游戏发 F10…"));
+    appendLog(t("热重载：重铺配置并发 F10…"));
     startLogPolling();
     try {
       const reply = await call<{ ok?: boolean; message?: string }>("hot_reload");
@@ -304,15 +304,15 @@ export function useLaunch() {
       lines.push(
         hold > 0 ? t("（请先读完，") + hold + t(" 秒后按钮才可点）") : "",
         "",
-        t("「还原配置」= 关掉所有注入开关 + 把游戏目录的第三方文件备份移走（可恢复）"),
-        t("「保持配置」= 什么都不动，只是这次不启动"),
-        t("「仍然启动」= 照常启动（配置有问题的话很可能起不来）"),
+        t("还原配置：关掉全部注入，备份移走第三方文件。"),
+        t("保持配置：什么都不动，这次不启动。"),
+        t("仍然启动：照常启动，可能起不来。"),
       );
       const choice = await showModalDialog({
         title: t("检测到异常状态"),
         message: lines.filter((line) => line !== "").join("\n"),
-        okText: t("还原配置（推荐）"),
-        cancelText: t("保持配置，不启动"),
+        okText: t("还原配置"),
+        cancelText: t("保持配置"),
         holdSeconds: hold,
         extraButtons: [{ text: t("仍然启动"), value: "launch" }],
       });
@@ -345,19 +345,19 @@ export function useLaunch() {
     if (!verdict.risky) return true;
     const lines: string[] = [];
     if (verdict.conflicts.length) {
-      lines.push(t("**资源冲突**（这些 Mod 改的是同一批资源，同时开常常会让游戏崩）："));
+      lines.push(t("**资源冲突**：这些 Mod 改同批资源，同开易崩。"));
       for (const item of verdict.conflicts.slice(0, 6)) {
         lines.push("· " + (item.label || item.group || t("一组 Mod")));
       }
       lines.push("");
     }
     if (verdict.crashed.length) {
-      lines.push(t("**以前崩过**（这套组合在你这台机器上留下过崩溃记录）："));
+      lines.push(t("**以前崩过**：这套组合在你这台机器崩过。"));
       for (const item of verdict.crashed.slice(0, 6)) {
         const when = item.checked_at ? `（${item.checked_at}）` : "";
         lines.push("· " + (item.label || item.group || t("一组 Mod")) + when);
       }
-      lines.push("", t("（以前崩过 ≠ 现在一定冲突；后来跑通过的话记录会被自动忽略。）"));
+      lines.push("", t("（以前崩过 ≠ 现在必冲突。）"));
     }
     const cleanup = await showModalDialog({
       title: t(verdict.title),
@@ -385,15 +385,15 @@ export function useLaunch() {
       const acknowledged = await showModalDialog({
         title: t("有文件被反复删除"),
         message: [
-          t("这些关键文件被删掉过不止一次："),
+          t("这些关键文件被删过不止一次："),
           names || t("（见日志）"),
           "",
-          t("**多半是杀毒软件误删**。建议把下面这个目录加进杀毒软件的白名单："),
+          t("**多半是杀毒误删**，把下面目录加进白名单："),
           String(info.watch_dir || store.state.data_root || ""),
           "",
-          t("选「知道了」以后不再提醒；选「继续提醒」则会保留这条提醒。"),
+          t("「知道了」不再提醒，「继续提醒」保留提示。"),
         ].join("\n"),
-        okText: t("知道了，不再提醒"),
+        okText: t("不再提醒"),
         cancelText: t("继续提醒我"),
       });
       if (acknowledged) {
@@ -418,13 +418,13 @@ export function useLaunch() {
       for (const file of (hit.files || []).slice(0, 3)) names.push("· " + file);
     }
     const ok = await showModalDialog({
-      title: t("Windows Defender 处理过这些文件"),
+      title: t("杀毒动过文件"),
       message: [
-        t("Defender 最近隔离 / 删除了本程序或游戏要用的文件："),
+        t("Defender 隔离 / 删除了要用的文件："),
         ...names,
         "",
-        t("缺了它们游戏可能起不来、或者装好的功能失效。点下面的按钮把它们从隔离区还原回去。"),
-        t("若反复发生，可在设置里确认「自动加 Defender 白名单」是开着的（默认开）。"),
+        t("缺了它们游戏可能起不来；点下面按钮还原。"),
+        t("反复发生就去设置确认「自动加 Defender 白名单」已开。"),
       ].join("\n"),
       okText: t("从隔离区还原"),
       cancelText: t("知道了"),
@@ -442,7 +442,7 @@ export function useLaunch() {
       }
     }
     showToast(
-      done ? t("已还原") + " " + done + " " + t("个文件") : t("还原没成功，原始错误在日志里"),
+      done ? t("已还原") + " " + done + " " + t("个文件") : t("还原没成功，详情见日志。"),
       done ? "success" : "danger",
     );
     return true;
@@ -467,7 +467,7 @@ export function useLaunch() {
     store.autoStartDepsNote = t("完整性检查发现") + " " + list.length + " " + t("项缺失，开始联网下载补齐…");
     store.autoStartDeps = true;
     store.tab = "downloads";
-    showToast(t("已跳到「下载」页，正在开始下载…"), "info");
+    showToast(t("已跳到「下载」页，开始下载…"), "info");
   }
 
   // ── 一键启动（顺序冻结）──────────────────────────────────────────────────
@@ -499,9 +499,9 @@ export function useLaunch() {
           .join("\n");
         const go = await showModalDialog({
           title: outdated.length + " " + t("个组件有新版本"),
-          message: t("这些组件有新版本可用：") + "\n" + lines + "\n\n"
-            + t("去「下载」页点「一键更新全部组件」就能装上（那里有进度和速度）。") + "\n\n"
-            + t("想先不管、直接启动也可以。"),
+          message: t("这些组件有新版本：") + "\n" + lines + "\n\n"
+            + t("去「下载」页点「一键更新全部组件」即可。") + "\n\n"
+            + t("也可以先不管，直接启动。"),
           okText: t("去下载页更新"),
           cancelText: t("仍然启动"),
         });
@@ -574,7 +574,7 @@ export function useLaunch() {
         if (reply && reply.running) { sawGame = true; break; }
       } catch { /* 查询失败继续等 */ }
     }
-    if (!sawGame) return { ok: false, reason: t("等了 30 秒没看到终末地进程 —— 游戏没有启动") };
+    if (!sawGame) return { ok: false, reason: t("等了 30 秒，游戏没起来。") };
     const aliveDeadline = Date.now() + aliveMs;
     while (Date.now() < aliveDeadline) {
       await sleep(1000);
@@ -582,7 +582,7 @@ export function useLaunch() {
         const reply = await call<RunningReply>("game_running");
         // 查询失败**当作还在跑**（不能因为一次失败就说人家崩了）
         if (reply && !reply.running) {
-          return { ok: false, reason: t("终末地启动后 10 秒内就退出了（启动失败）") };
+          return { ok: false, reason: t("启动后 10 秒内就退出了。") };
         }
       } catch { /* 当作还在跑 */ }
     }
@@ -592,7 +592,7 @@ export function useLaunch() {
   async function watchLaunchOutcome(): Promise<void> {
     const closed = await waitXxmiClosed();
     if (!closed) {
-      appendLog(t("等了 10 分钟 XXMI Launcher 还开着，就不再往下判定了（它可能还在正常工作）。"));
+      appendLog(t("等了 10 分钟 XXMI 没关，不再判定。"));
       return;
     }
     // 「这一次算不算第一次启动」不能用 first_run（它只看内置组件装没装）。
@@ -648,7 +648,7 @@ export function useLaunch() {
     const verdict = integrityVerdict(reply);
     if (!verdict.bad.length) {
       await showModalDialog({
-        title: t("完整性检查：全部正常"),
+        title: t("完整性检查：正常"),
         message: verdict.lines.join("\n") || t("没有可检查的项。"),
         okText: t("知道了"),
         showCancel: false,
@@ -662,7 +662,7 @@ export function useLaunch() {
     const go = await showModalDialog({
       title: t("完整性检查：") + verdict.bad.length + " " + t("项缺失"),
       message: verdict.lines.join("\n") + head + "\n\n"
-        + t("要不要现在自动修复？（**只做本地能做的**：补文件、写配置、重建 staging；需要下载的部分会引导你去「下载」页）"),
+        + t("要不要现在自动修复？（只做本地能做的；要下载的会去「下载」页）"),
       okText: verdict.needsDownload.length ? t("去下载页下载") : t("自动修复"),
       cancelText: verdict.needsDownload.length ? t("先本地修复") : t("先不修"),
     });
@@ -671,7 +671,7 @@ export function useLaunch() {
       return;
     }
     if (!go && !verdict.needsDownload.length) return;
-    progressToast.showProgressToast("integrity-repair", t("正在修复完整性…（只做本地能做的部分）"));
+    progressToast.showProgressToast("integrity-repair", t("正在修复完整性…"));
     try {
       const repaired = await call<RepairReply>("repair_integrity");
       const after = (repaired && repaired.integrity) || {};
@@ -679,9 +679,9 @@ export function useLaunch() {
       if (still.needsDownload.length) {
         const again = await showModalDialog({
           title: t("还有") + " " + still.needsDownload.length + " " + t("项要联网下载"),
-          message: t("本地能做的都做完了；下面这些需要从网上取：") + "\n    "
+          message: t("本地能做的都做完了；这些要联网下载：") + "\n    "
             + still.needsDownload.join(t("、")) + "\n\n"
-            + t("要现在跳到「下载」页下载吗？（那边会显示线路与进度，可暂停）"),
+            + t("现在跳到「下载」页下载吗？"),
           okText: t("去下载页下载"),
           cancelText: t("稍后自己弄"),
         });
@@ -710,8 +710,8 @@ export function useLaunch() {
   async function clearLaunchLog(): Promise<void> {
     const ok = await showModalDialog({
       title: t("清空启动日志"),
-      message: t("会清空 `runtime\\logs\\launch.log`。") + "\n\n"
-        + t("排查问题时日志很有用，建议**先导出一份诊断包**再清。"),
+      message: t("会清空本次启动的运行日志。") + "\n\n"
+        + t("建议先导出诊断包再清。"),
       okText: t("清空"),
       cancelText: t("保留日志"),
       focusCancel: true,

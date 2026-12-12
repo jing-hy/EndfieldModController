@@ -166,7 +166,7 @@ function onMessageClick(event) {
                  @input="inputValue = $event.target.value"
                  @keyup.enter="confirmDialog" />
           <div v-if="!textMatched" class="text-xs mt-1" style="color: var(--text-muted)">
-            {{ t("把") }} {{ needText }} {{ t("照原样输进去，确认按钮才会亮。") }}
+            {{ t("把") }} {{ needText }} {{ t("照原样键入才能确认。") }}
           </div>
         </div>
         <a v-if="uiState.dialog.link && uiState.dialog.link.url" :href="uiState.dialog.link.url"

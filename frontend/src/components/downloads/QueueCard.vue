@@ -50,11 +50,11 @@ const stallOf = (item) => (props.stalls && props.stalls[String(item && item.id)]
       </template>
       <Btn v-else-if="canResume" size="sm" data-dl="resume" :disabled="busy('resume')" @click="emit('control', 'resume')">{{ t("继续") }}</Btn>
       <Btn size="sm" data-dl="clear" :disabled="busy('clear')" @click="emit('control', 'clear')">{{ t("清除记录") }}</Btn>
-      <span class="dl-ctrl-hint">{{ t("「暂停」保留断点，「终止」会清掉半成品。") }}</span>
+      <span class="dl-ctrl-hint">{{ t("暂停保断点，终止清半成品。") }}</span>
     </div>
 
     <div v-if="allDone" class="dl-queue-done-line">
-      {{ t("队列里的都下完了 —— 已入库的都在下面「已下载」里。") }}
+      {{ t("都下完了，已入库的在下方「已下载」。") }}
     </div>
     <QueueItem
       v-for="(item, index) in pending"

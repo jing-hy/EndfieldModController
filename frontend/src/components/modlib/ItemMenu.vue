@@ -18,18 +18,18 @@ defineExpose({ el });
 <template>
   <div ref="el" class="menu-popup" :style="{ left: menu.x + 'px', top: menu.y + 'px' }"
        @mouseenter="emit('hover-in')" @mouseleave="emit('hover-out')">
-    <button class="menu-item" @click="emit('act', 'character')">{{ t("更改所属角色…") }}</button>
+    <button class="menu-item" @click="emit('act', 'character')">{{ t("更改角色…") }}</button>
     <!-- ⚠️ 模板作用域里没有 `m`：要用就用 menu（它带 id/name/kind） -->
     <button v-if="menu.kind !== 'assist'" class="menu-item" @click="emit('act', 'toAssist')">
-      {{ t("移到「辅助 Mod」") }}
+      {{ t("移到辅助") }}
     </button>
-    <button v-else class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到「服装 Mod」") }}</button>
-    <button class="menu-item" @click="emit('act', 'open')">{{ t("打开所在目录") }}</button>
+    <button v-else class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到服装") }}</button>
+    <button class="menu-item" @click="emit('act', 'open')">{{ t("打开目录") }}</button>
     <div class="menu-sep"></div>
     <button class="menu-item" @click="emit('act', 'rename')">{{ t("重命名…") }}</button>
-    <button class="menu-item" @click="emit('act', 'cover')">{{ t("更换预览图…") }}</button>
+    <button class="menu-item" @click="emit('act', 'cover')">{{ t("换预览图…") }}</button>
     <div class="menu-sep"></div>
-    <button class="menu-item danger" @click="emit('act', 'delete')">{{ t("移出 服装 Mod") }}</button>
+    <button class="menu-item danger" @click="emit('act', 'delete')">{{ t("移出库") }}</button>
     <!-- 彻底删除（真删、恢复不了）：危险项排最后，不放在顺手能点到的主位 -->
     <button class="menu-item danger" style="font-weight: 600" @click="emit('act', 'purge')">
       {{ t("彻底删除…") }}

@@ -103,7 +103,7 @@ export function useModLibrary(deps: ModLibraryDeps) {
         return;
       }
       if (result && result.started === false) {
-        showToast(String(result.message || t("角色立绘已经全了")), "info");
+        showToast(String(result.message || t("立绘已就绪")), "info");
       }
       store.tab = "downloads";
     } catch {
@@ -138,7 +138,7 @@ export function useModLibrary(deps: ModLibraryDeps) {
       const row = gallery.value.characters.find((c) => c.name === character.value) || ({} as { count?: number });
       return `${row.count || 0} ${t("个")}`;
     }
-    return `${t("共")} ${gallery.value.characters.length} ${t("位 · 点进去看他的 Mod")}`;
+    return `${t("共")} ${gallery.value.characters.length} ${t("位 · 点进去看 Mod")}`;
   });
 
   function backToCharacters() {
@@ -300,20 +300,20 @@ export function useModLibrary(deps: ModLibraryDeps) {
     try {
       if (act === "delete") {
         const ok = await showModalDialog({
-          title: t("移出 服装 Mod？"),
-          message: `${m.name}\n\n${t("它会从 服装 Mod列表里移出并留一份备份，之后不再加载。")}` +
-            `\n${t("不会删除你的其它 Mod，也不会动游戏本体。")}`,
+          title: t("移出服装 Mod？"),
+          message: `${m.name}\n\n${t("会从库里移出并留备份，之后不再加载。")}` +
+            `\n${t("其它 Mod 和游戏本体不受影响。")}`,
           okText: t("移出并备份"), cancelText: t("保留在库"), focusCancel: true,
         });
         if (!ok) return;
         const r = (await call("delete_mod", m.id)) as Record<string, unknown> | null;
         if (r && r.ok === false) await showAlert(t("移出失败"), String(r.message || t("未知原因")));
-        else showToast(r && r.moved_to ? `${t("已移出库：")}${r.moved_to}` : t("已移出 服装 Mod"), "success");
+        else showToast(r && r.moved_to ? `${t("已移出库：")}${r.moved_to}` : t("已移出服装"), "success");
       } else if (act === "rename") {
         const name = await showModalDialog({
           title: `${t("重命名「")}${m.name}${t("」")}`,
-          message: `${t("新名字会同时改到库里那个文件夹上（你在资源管理器里看到的也是它）。")}` +
-            `\n${t("已经勾选的状态、预览图和 Mod 内容都不受影响。")}`,
+          message: `${t("库里的文件夹会一起改名。")}` +
+            `\n${t("勾选、预览图和内容都不变。")}`,
           okText: t("改名"), cancelText: t("不改了"),
           input: { label: t("新名字"), value: m.name, maxlength: 80 },
         });
@@ -334,9 +334,9 @@ export function useModLibrary(deps: ModLibraryDeps) {
       } else if (act === "purge") {
         const typed = await showModalDialog({
           title: `${t("彻底删除「")}${m.name}${t("」？")}`,
-          message: `${m.name}\n\n${t("这会把这个 Mod 的文件夹从库里**直接删掉**：不进回收站、")}` +
-            `${t("**删了就找不回来**。")}\n${t("已经勾选的话会同时从勾选里去掉；游戏本体和别的 Mod 不受影响。")}` +
-            `\n\n${t("确定要删，请在下面输入 ok。")}`,
+          message: `${m.name}\n\n${t("直接从库删掉，不进回收站。")}` +
+            `${t("**删了就找不回来**。")}\n${t("会同时取消勾选；游戏本体不变。")}` +
+            `\n\n${t("输入 ok 才能删。")}`,
           okText: t("彻底删除"), cancelText: t("不删了"), focusCancel: true,
           requireText: "ok",
           input: { label: t("输入 ok 确认"), placeholder: "ok", maxlength: 8 },
@@ -358,8 +358,8 @@ export function useModLibrary(deps: ModLibraryDeps) {
         const r = (await call("set_mod_kind", m.id, want)) as Record<string, unknown> | null;
         if (r && r.ok === false) await showAlert(t("移动失败"), String(r.message || t("未知原因")));
         else showToast(want === "assist"
-          ? `${t("「")}${m.name}${t("」已移到辅助 Mod")}`
-          : `${t("「")}${m.name}${t("」已移到皮肤 Mod")}`, "success");
+          ? `${t("「")}${m.name}${t("」已移到辅助")}`
+          : `${t("「")}${m.name}${t("」已移到服装")}`, "success");
       } else if (act === "open") {
         const mod = ((store.state.mods || []) as ModItem[]).find((x) => String(x.id) === m.id);
         if (mod && mod.path) await call("open_path_in_explorer", mod.path);
@@ -368,8 +368,8 @@ export function useModLibrary(deps: ModLibraryDeps) {
       loadSettings();
     } catch (e) {
       // 不许静默吞：本地异常也要留痕并在界面上说一句。
-      console.error("[ModLibrary] menuAct 失败", act, e);
-      await showAlert(t("这个操作没能完成"), e instanceof Error ? e.message : String(e));
+      console.error("[ModLibrary] menuAct failed", act, e);
+      await showAlert(t("操作没能完成"), e instanceof Error ? e.message : String(e));
     }
   }
 

@@ -47,7 +47,7 @@ export function createPywebviewPort(): BridgePort {
     async invoke<R>(method: ApiMethod, args: readonly unknown[]): Promise<R> {
       const api = remoteApi();
       const fn = api && api[method];
-      if (!fn) throw new Error(`PyWebview API is not ready（缺方法 ${method}）`);
+      if (!fn) throw new Error(`PyWebview API is not ready (missing method: ${method})`);
       return (await fn.apply(api, args as unknown[])) as R;
     },
 

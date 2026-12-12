@@ -115,11 +115,11 @@ const {
         <svg width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24" style="opacity:.4;color:var(--text-muted)"><path d="M12 3v12m-5-5l5 5 5-5M4 21h16"/></svg>
         <div class="empty-title">{{ t("还没有下载任务") }}</div>
         <div class="empty-desc">
-          {{ t("这里会显示所有下载：在「服装 Mod / 辅助 Mod」页粘贴网址、或在「Mod 商城」里点下载，") }}
-          {{ t("任务都会出现在这儿；点「一键启动」时补齐依赖组件的下载也在这儿。") }}
+          {{ t("粘贴网址或点「下载」，任务都会出现在这里。") }}
+          {{ t("一键启动补齐的组件也在这儿。") }}
         </div>
         <div class="empty-desc">
-          {{ t("下载全程在后台跑，切页不会中断，也可以随时继续追加新任务。") }}
+          {{ t("后台下载，切页不中断，可随时追加。") }}
         </div>
       </div>
     </Card>

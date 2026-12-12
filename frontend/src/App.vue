@@ -256,8 +256,8 @@ onMounted(async () => {
         setTimeout(() => {
           store.state.announcements = [{
             id: "late-arrival", level: "info",
-            title: "迟到公告：兜底轮询把它补上了",
-            body: "这条是在界面起来之后才塞进 state 的，用来验证兜底是否有效。",
+            title: "Late announcement: the fallback poll caught it",
+            body: "Injected after boot on purpose, to verify the fallback poll works.",
           }];
         }, 3000);
       }

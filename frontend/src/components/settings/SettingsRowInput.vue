@@ -18,7 +18,7 @@ const props = defineProps({
 const emit = defineEmits(["update", "browse"]);
 
 /** 行提示：禁用时说清"为什么改不了"，否则用调用方给的说明 */
-const rowTitle = computed(() => (props.disabled ? t("使用内置 XXMI/EFMI 时由程序自动管理") : props.hint));
+const rowTitle = computed(() => (props.disabled ? t("内置 XXMI/EFMI 由程序管理。") : props.hint));
 </script>
 
 <template>

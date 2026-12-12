@@ -19,11 +19,11 @@ const emit = defineEmits(["toggle", "port"]);
 
 <template>
   <SettingsSection id="webserver" :title="t('Web 服务')">
-    <Card :title="t('本机 Web 服务（UI 自动化 API）')">
+    <Card :title="t('本机 Web 服务')">
       <div style="display: flex; flex-direction: column; gap: var(--sp-3)">
         <SettingsRowSwitch
-          :label="t('启用本机 Web 服务')"
-          :hint="t('默认关闭。开启后只绑 127.0.0.1，脚本 / AI 可以通过它切换页面、点开关、滚列表（接口说明见 docs/ui-automation.md）。')"
+          :label="t('启用 Web 服务')"
+          :hint="t('只对本机开放，供脚本 / AI 操作界面。')"
           :model-value="!!values.ui_api_enabled"
           @update="emit('toggle')"
         />
@@ -64,7 +64,7 @@ const emit = defineEmits(["toggle", "port"]);
         </div>
 
         <div class="text-muted text-xs" style="line-height: 1.75">
-          {{ t("开关 / 端口改完") }}<b>{{ t("立即生效") }}</b>{{ t("，不需要重启程序；启动失败只会留一行日志，不影响界面。") }}
+          {{ t("开关 / 端口改完") }}<b>{{ t("立即生效") }}</b>{{ t("，不用重启。") }}
         </div>
       </div>
     </Card>

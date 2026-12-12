@@ -112,7 +112,7 @@ describe("依赖页：读不到状态时能给一条重试的路", () => {
     mocks.state.value = null;            // refreshState() 拿不到就返回 null
     const wrapper = mount(DepsPage);
     await flush();
-    expect(wrapper.text()).toContain("读取组件状态失败");
+    expect(wrapper.text()).toContain("读取组件失败");
     const before = mocks.calls.filter((call) => call[0] === "get_state").length;
     const retry = wrapper.findAll("button").find((btn) => btn.text() === "重试");
     expect(retry, "出错态没有「重试」按钮 —— 用户只能重启程序").toBeTruthy();
@@ -146,7 +146,7 @@ describe("辅助页：开关与壁纸互斥", () => {
 
     expect(calledWith("save_config", { selected_mods: ["w2"] })).toBe(true);
     expect(mocks.showToast).toHaveBeenCalled();
-    expect(String(mocks.showToast.mock.calls[0][0])).toContain("壁纸是互斥的");
+    expect(String(mocks.showToast.mock.calls[0][0])).toContain("壁纸互斥");
     // 界面立刻反映：被关掉的那张不再选中（真源写回 store）
     expect(store.state.config.selected_mods).toEqual(["w2"]);
     wrapper.unmount();

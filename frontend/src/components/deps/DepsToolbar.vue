@@ -20,27 +20,27 @@ const emit = defineEmits(["rescan", "dryrun", "start", "import-bundle", "downloa
 </script>
 
 <template>
-  <div class="dep-toolbar" role="toolbar" aria-label="依赖页操作">
+  <div class="dep-toolbar" role="toolbar" :aria-label="t('依赖页操作')">
     <button id="dep-update-all-btn" class="btn btn-primary" :disabled="busy" @click="emit('start')">
-      {{ t("下载并补齐组件") }}
+      {{ t("下载并补齐") }}
     </button>
     <button type="button" class="btn btn-secondary" :disabled="busy" @click="emit('rescan')">
       {{ t("重新扫描") }}
     </button>
     <button type="button" class="btn btn-secondary" :disabled="busy || running" @click="emit('dryrun')">
-      {{ t("检查状态（不下载）") }}
+      {{ t("只检查状态") }}
     </button>
     <button
       type="button"
       class="btn btn-secondary"
       :disabled="busy"
-      :title="t('导入离线依赖包（deps-bundle.zip，连不上 GitHub 时的应急包）；导入前会逐条校验清单与哈希')"
+      :title="t('导入离线依赖包，连不上网时用')"
       @click="emit('import-bundle')"
     >
       {{ t("导入依赖包…") }}
     </button>
     <button type="button" class="btn btn-secondary btn-sm" @click="emit('downloads')">
-      {{ t("去「下载」页") }}
+      {{ t("去下载页") }}
     </button>
   </div>
 </template>

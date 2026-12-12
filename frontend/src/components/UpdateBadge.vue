@@ -60,7 +60,7 @@ async function pollDownload() {
       note.value = isAppUpdate
         ? t("正在下载") + ` v${latest.value || ""}：${dlPercent.value}%`
           + (spd > 0 ? `　${humanSize(spd)}/s` : "")
-        : t("正在等待其它下载任务结束…");
+        : t("等其它下载结束…");
     } else {
       // 不跑了：按后端给的结果收尾
       stopPolling();
@@ -76,7 +76,7 @@ async function pollDownload() {
       const ready = !!(p && p.pending_apply);
       const failed = /失败/.test(msg);
       if (ready) {
-        note.value = t("更新包已下载，等待你选择何时安装");
+        note.value = t("更新包已就绪，随时可装。");
       } else if (failed) {
         note.value = t("更新失败");
       } else {
@@ -92,7 +92,7 @@ async function pollDownload() {
       if (ready) {
         await askApply();
       } else if (failed) {
-        await showAlert(t("更新失败"), msg || t("下载更新包没有成功，可以稍后再试。"));
+        await showAlert(t("更新失败"), msg || t("没下成，稍后再试。"));
       }
     }
   } catch (e) { /* 拿不到就下一轮再试 */ }
@@ -104,17 +104,15 @@ async function askApply() {
   applying.value = true;
   try {
     const now = await showModalDialog({
-      title: t("更新包已下载完成"),
-      message: t(`新版本已下载好（在 runtime\\_update\\ 里，不会丢）。\n\n`
-        + `现在重启程序就会装上它，你的 Mod 库、配置与备份都不会动。\n`
-        + `也可以选「稍后」，下次启动时会再提醒你。`),
-      okText: t("立即重启并安装"), cancelText: t("稍后"),
+      title: t("更新包已就绪"),
+      message: t(`新版本已下好，现在重启就会装上。\nMod 库、配置与备份都不动。\n也可以选「稍后」，下次启动再提醒。`),
+      okText: t("重启并安装"), cancelText: t("稍后"),
     });
     if (now) {
       note.value = t("正在安装…");
       await call("apply_app_update");   // 后端会替换 exe 并自动重启，这条调用不返回是正常的
     } else {
-      note.value = t("更新包已下载，可随时点这里安装");
+      note.value = t("更新包已就绪，点此安装。");
     }
   } catch (e) {
     /* call() 已经弹过窗 */
@@ -199,8 +197,8 @@ async function startUpdate() {
   const ok = await showModalDialog({
     title: latest.value ? t("更新到") + ` v${latest.value}？` : t("重启以完成更新？"),
     message: latest.value
-      ? t(`会下载新版本并替换当前程序，然后自动重启。\n你的 Mod 库、配置与备份都不会动。`)
-      : t(`更新包已经下载好了，现在重启程序来装上它。`),
+      ? t(`会下载新版并替换程序，然后自动重启。\nMod 库、配置与备份都不动。`)
+      : t(`更新包已下好，重启即可安装。`),
     okText: latest.value ? t("下载并更新") : t("重启并安装"), cancelText: t("稍后"),
   });
   if (!ok) { busy.value = false; return; }
@@ -216,8 +214,8 @@ async function startUpdate() {
       //    （反馈者原话就是「更新不了」）。现在如实告诉用户，别装作在下。
       if (r && r.busy && !r.ok) {
         note.value = "";
-        await showAlert(t("暂时不能更新程序"),
-          String(r.message || t("当前有下载任务正在进行，等它结束后再试。")));
+        await showAlert(t("暂时不能更新"),
+          String(r.message || t("有下载任务在跑，等它结束再试。")));
         return;
       }
       // ⚠️ **跳到「下载」页**（2026-10-07 改：以前跳「依赖」页，而依赖页现在只留组件
@@ -257,7 +255,7 @@ function onClick() {
       <!-- ⚠️ **下载中要看到百分比**（2026-10-03 用户：「安装日志不动、没速度、条在走」）——
            原来下载期间这里还是显示 "v当前 → v新版"，看不出正在下多少。 -->
       <template v-if="dlTimer && dlIsAppUpdate">{{ t("下载中") }} {{ dlPercent }}%<template v-if="dlSpeed > 0"> · {{ humanSize(dlSpeed) }}/s</template></template>
-      <template v-else-if="pending">{{ t("重启以完成更新") }}</template>
+      <template v-else-if="pending">{{ t("重启完成更新") }}</template>
       <template v-else-if="latest">v{{ current }} → v{{ latest }}</template>
       <!-- 拿不到版本号时说人话（评审：「版本 未知」像内部状态，不像可点的入口） -->
       <template v-else>{{ current ? t("版本") + " v" + current : t("检查程序更新") }}</template>

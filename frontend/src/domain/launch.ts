@@ -100,36 +100,34 @@ export const RESHADE_MASTER_KEY = "reshade_disabled";
 export const LAUNCH_SWITCHES: readonly LaunchSwitchSpec[] = [
   {
     key: RESHADE_MASTER_KEY,
-    name: "禁用所有 ReShade 注入",
+    name: "禁用 ReShade 注入",
     desc:
-      "阻止所有 ReShade 注入，能大幅提升账号安全性（风险不为零）；开启后会把已有的 ReShade 注入清理出"
-      + "终末地（可还原）。代价是 DLSS5 神经渲染、第一人称视角都不可用"
-      + "（统一面板与 Mod 快捷键锁定与 ReShade 无关，不受这个总闸影响）。",
+      "开：清走注入更安全；关：DLSS5 与第一人称可用。",
     emphasis: true,
   },
   {
     key: "dlss5_addon_enabled",
     name: "DLSS5 神经渲染",
-    desc: "把游戏自身的 DLSS 输出替换成 DLSS5 神经渲染",
+    desc: "开：DLSS 输出换成 DLSS5。",
     needsReshade: true,
   },
   {
     key: "firstperson_addon_enabled",
     name: "第一人称视角",
-    desc: "进游戏按 F1 切换第一人称",
+    desc: "开：进游戏按 F1 切第一人称。",
     needsReshade: true,
   },
   {
     key: "panel_enabled",
     name: "统一面板",
-    desc: "游戏内浮窗：按热键呼出，点一下就切 Mod 档位（不依赖 ReShade；改了要重启管理器生效）",
+    desc: "开：热键呼出浮窗，点一下切档。",
   },
   {
     key: "hotkey_takeover",
     name: "Mod 快捷键锁定",
-    desc: "把 Mod 自带快捷键锁成内部键，避免多个 Mod 抢同一个键；操作改到统一面板",
+    desc: "开：Mod 快捷键收归面板，不再冲突。",
   },
-  { key: "efmi_injection", name: "皮肤 Mod", desc: "EFMI 服装 Mod 注入（关掉后不加载任何皮肤）" },
+  { key: "efmi_injection", name: "皮肤 Mod", desc: "开：加载 EFMI 服装；关：不加载皮肤。" },
   { key: "secondary_motion_injection", name: "ShakingBreastManager", desc: "乳摇物理效果" },
   { key: "poser_injection", name: "Endfield Poser", desc: "摆姿 / MMD 播放" },
 ];
@@ -141,7 +139,7 @@ export const LITE_HIDDEN_KEYS: readonly string[] = [
   "firstperson_addon_enabled",
 ];
 
-export const RESHADE_LOCK_REASON = "「禁用所有 ReShade 注入」开着 —— 先关掉它才能开这个";
+export const RESHADE_LOCK_REASON = "先关掉上面的总闸才能开。";
 
 /** 是不是轻量版（后端 `get_state().edition`；缺省按完整版）。 */
 export function isLiteEdition(edition: unknown): boolean {
@@ -209,7 +207,7 @@ export function launchStatus(input: LaunchStatusInput): LaunchStatus {
     return {
       tone: "busy",
       title: "正在启动…",
-      sub: "先跑初始化自检、重建 Mod 目录，再拉起 XXMI Launcher —— 过程中可以看下面的运行日志。",
+      sub: "先自检、重建目录，再拉起 XXMI。",
       badge: "启动中",
     };
   }
@@ -217,15 +215,15 @@ export function launchStatus(input: LaunchStatusInput): LaunchStatus {
     return {
       tone: "busy",
       title: "正在热重载…",
-      sub: "重铺配置后给游戏发 F10，让它重新读 Mod —— 游戏不用重启。",
+      sub: "重铺配置并给游戏发 F10，不用重启。",
       badge: "热重载中",
     };
   }
   if (input.lastFailed) {
     return {
       tone: "error",
-      title: "这次启动没成功。",
-      sub: "往下看运行日志的最后几行；常见原因是缺组件、杀毒拦截，或者第一次启动。",
+      title: "启动没成功。",
+      sub: "看运行日志最后几行，再试一次。",
       badge: "启动失败",
     };
   }
@@ -233,7 +231,7 @@ export function launchStatus(input: LaunchStatusInput): LaunchStatus {
     return {
       tone: "live",
       title: "终末地正在运行。",
-      sub: "改了 Mod 或配置就点「热重载」，不用重启游戏。",
+      sub: "改了 Mod 就点「热重载」，不用重启。",
       badge: "游戏在跑",
     };
   }
@@ -241,14 +239,14 @@ export function launchStatus(input: LaunchStatusInput): LaunchStatus {
     return {
       tone: "waiting",
       title: "正在读取启动环境…",
-      sub: "状态读完后这里会显示能干什么；现在也可以直接点一键启动。",
+      sub: "读完会显示可做什么；现在也能点一键启动。",
       badge: "等待状态",
     };
   }
   return {
     tone: "ready",
     title: "就绪。",
-    sub: "点「一键启动」：先跑初始化自检（缺什么补什么），再拉起 XXMI Launcher。",
+    sub: "点「一键启动」：自检补齐后拉起 XXMI。",
     badge: "就绪",
   };
 }
@@ -271,13 +269,13 @@ export function renderApiNotice(api: unknown): RenderApiNotice | null {
   const value = String(api || "").toLowerCase();
   if (!value) return null;
   if (value === "vulkan") {
-    return { tone: "warn", text: "上次启动：Vulkan —— 服装 Mod 不生效，请在启动器里选 DirectX 11 启动" };
+    return { tone: "warn", text: "Vulkan：服装 Mod 不生效，启动器改选 DX11。" };
   }
   if (value === "d3d12") {
-    return { tone: "warn", text: "上次启动：DirectX 12 —— 服装 Mod 不生效，请在启动器里选 DirectX 11 启动" };
+    return { tone: "warn", text: "DX12：服装 Mod 不生效，启动器改选 DX11。" };
   }
   if (value === "d3d11") return { tone: "muted", text: "上次启动：DirectX 11" };
-  return { tone: "muted", text: "上次启动：未知（还没启动过，或读不到渲染 API）" };
+  return { tone: "muted", text: "渲染 API 未知" };
 }
 
 // ── 日志 ──────────────────────────────────────────────────────────────────
@@ -341,7 +339,7 @@ export interface LogStatus { key: string; tone: "muted" | "accent" | "ok" }
 export function logStatus(input: { polling: boolean; running: boolean; hasText: boolean }): LogStatus {
   if (input.running) return { key: "实时跟随中", tone: "accent" };
   if (input.polling) return { key: "日志实时跟随中", tone: "accent" };
-  if (input.hasText) return { key: "已停止跟随（点一键启动会继续）", tone: "muted" };
+  if (input.hasText) return { key: "已停止跟随", tone: "muted" };
   return { key: "未开始", tone: "muted" };
 }
 
@@ -410,11 +408,11 @@ export function launchOutcome(input: {
   }
   if (input.gameOk) {
     return {
-      title: "第一次启动：请再点一次",
+      title: "第一次启动：再点一次",
       lines: [
-        "看起来是第一次启动（内置组件刚装好 / 配置刚生成）。",
-        "**终末地已经起来了**，但第一次常常会起不来或很快退出。",
-        "如果它没进游戏，再点一次「一键启动」就好。",
+        "看起来是第一次启动。",
+        "**终末地已经起来了**，但第一次常会退出。",
+        "没进游戏就再点一次「一键启动」。",
       ],
       promptAgain: true,
     };
@@ -423,8 +421,8 @@ export function launchOutcome(input: {
     title: "终末地没有起来",
     lines: [
       String(input.reason || "等了 30 秒没看到终末地进程 —— 游戏没有启动"),
-      "**第一次启动有概率起不来**，再点一次通常就好了。",
-      "如果连续几次都不行，去「依赖」页看运行日志和自检结果。",
+      "**第一次启动常起不来**，再点一次通常就好。",
+      "连续几次都不行，去「依赖」页看日志。",
     ],
     promptAgain: true,
   };

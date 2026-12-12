@@ -18,10 +18,10 @@ const emit = defineEmits(["run", "integrity"]);
       <span>{{ t("诊断与工具") }}</span>
     </div>
     <div class="tools-row">
-      <button class="btn btn-secondary" @click="emit('run', 'launch_secondary_motion')">{{ t("启动插件界面（乳摇管理器）") }}</button>
-      <button class="btn btn-secondary" @click="emit('run', 'open_poser_web_ui')">{{ t("打开摆姿页（Poser）") }}</button>
-      <button class="btn btn-secondary" @click="emit('integrity')">{{ t("检查/修复完整性") }}</button>
-      <button class="btn btn-secondary" @click="emit('run', 'audit_game_injections')">{{ t("检查游戏目录注入") }}</button>
+      <button class="btn btn-secondary" @click="emit('run', 'launch_secondary_motion')">{{ t("打开插件界面") }}</button>
+      <button class="btn btn-secondary" @click="emit('run', 'open_poser_web_ui')">{{ t("打开摆姿页") }}</button>
+      <button class="btn btn-secondary" @click="emit('integrity')">{{ t("检查并修复") }}</button>
+      <button class="btn btn-secondary" @click="emit('run', 'audit_game_injections')">{{ t("检查游戏注入") }}</button>
       <div class="tools-row-spacer"></div>
       <!-- 上次启动的渲染 API：Vulkan / D3D12 用警告色（那正是「服装 Mod 不生效」的主因）；
            其余（DirectX 11 / 读不到）只是中性说明，不给警告底 -->

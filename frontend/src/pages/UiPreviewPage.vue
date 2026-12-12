@@ -36,7 +36,7 @@ const CONFLICT_GROUPS = [
     { id: "c2", name: "陈千语 长剑替换" },
   ] },
 ];
-const MENU = ["更换所属角色…", "移到「辅助 Mod」", "打开所在目录"];
+const MENU = ["更换所属角色…", "移到辅助", "打开目录"];
 </script>
 
 <template>

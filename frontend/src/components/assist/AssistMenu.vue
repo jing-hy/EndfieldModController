@@ -35,17 +35,17 @@ defineExpose({ el });
     @mouseleave="emit('hover-out')"
   >
     <button type="button" class="menu-item" @click="emit('act', 'character')">{{ t("更改分类…") }}</button>
-    <button type="button" class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到「服装 Mod」") }}</button>
+    <button type="button" class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到服装") }}</button>
     <!-- ⚠️ 2026-12-12：「更新到最新版」已删除 —— 触摸形变 Mod 不再由本程序下载，
          用户自己到上游仓库下载后拖进 Mod 库即可被识别（卡片上不再有更新入口）。 -->
     <div class="menu-sep"></div>
-    <button type="button" class="menu-item" @click="emit('act', 'open')">{{ t("打开所在目录") }}</button>
+    <button type="button" class="menu-item" @click="emit('act', 'open')">{{ t("打开目录") }}</button>
     <div class="menu-sep"></div>
     <button type="button" class="menu-item" @click="emit('act', 'rename')">{{ t("重命名…") }}</button>
-    <button type="button" class="menu-item" @click="emit('act', 'cover')">{{ t("更换预览图…") }}</button>
+    <button type="button" class="menu-item" @click="emit('act', 'cover')">{{ t("换预览图…") }}</button>
     <div class="menu-sep"></div>
     <button type="button" class="menu-item menu-item--danger" @click="emit('act', 'delete')">
-      {{ t("移出 辅助 Mod") }}
+      {{ t("移出库") }}
     </button>
     <!-- 彻底删除（真删、恢复不了）：红字 + 更重一点的字重，排在最后一个 -->
     <button

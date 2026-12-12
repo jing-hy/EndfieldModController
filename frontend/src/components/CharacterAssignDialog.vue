@@ -64,7 +64,7 @@ async function save() {
     } else {
       const r = await call("set_mod_character", target.value.id, String(picked.value || ""));
       if (r && r.ok === false) { await showAlert(t("设定失败"), r.message || t("未知原因")); return; }
-      showToast(picked.value ? t("已归到服装") + " ·「" + picked.value + "」" : t("已设为未分类（不参与同角色互斥）"), "success");
+      showToast(picked.value ? t("已归到服装") + " ·「" + picked.value + "」" : t("已设为未分类"), "success");
     }
     target.value = null;
   } catch (e) { /* call 已弹窗 */ } finally {
@@ -83,8 +83,8 @@ defineExpose({ openFor });
         <label class="block">
           <span class="text-xs" style="color: var(--text-muted)">① {{ t("类型") }}</span>
           <select v-model="kind" class="field w-full mt-1" @change="onKindChange">
-            <option value="character">{{ t("服装 Mod（要选角色，参与同角色互斥）") }}</option>
-            <option value="assist">{{ t("辅助 Mod（加载页 / 壁纸 / 功能类）") }}</option>
+            <option value="character">{{ t("服装 Mod（要选角色）") }}</option>
+            <option value="assist">{{ t("辅助 Mod（不绑角色）") }}</option>
           </select>
         </label>
 
@@ -96,18 +96,18 @@ defineExpose({ openFor });
             <option v-for="g in ASSIST_GROUPS" :key="g" :value="g">{{ t(g) }}</option>
           </select>
           <select v-else v-model="picked" class="field w-full mt-1">
-            <option value="">{{ t("（未分类 —— 不参与同角色互斥）") }}</option>
+            <option value="">{{ t("（未分类）") }}</option>
             <option v-for="name in chars" :key="name" :value="name">{{ name }}</option>
           </select>
         </label>
 
         <p class="text-xs" style="color: var(--text-muted)">
           <template v-if="isAssist">
-            {{ t("辅助 Mod 按**分组**归类，同组可以同时开多个（加载页与壁纸类互斥，只保留一个）。") }}
+            {{ t("按分组归类，同组可开多个；壁纸只留一个。") }}
           </template>
           <template v-else>
-            {{ t("选一个角色后，同一个角色的其它 Mod 会自动取消勾选（防止两个同角色 Mod 同时生效把游戏搞崩）。") }}
-            <b>{{ t("不选角色（未分类）也可以") }}</b>{{ t("。") }}
+            {{ t("选了角色后，同角色其它 Mod 会自动取消。") }}
+            <b>{{ t("也可以不选") }}</b>{{ t("。") }}
           </template>
         </p>
       </div>

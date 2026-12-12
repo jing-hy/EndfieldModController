@@ -46,7 +46,7 @@ const emit = defineEmits(["open-dir", "retry"]);
     <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);">
       <Btn size="sm" data-dl="open-dir" @click="emit('open-dir')">{{ t("打开下载目录") }}</Btn>
       <span class="dl-footer-note" style="margin-top:0;">
-        {{ t("下载在后台进行，切到别的页面也不会停；随时可以再往里加任务。") }}
+        {{ t("切页不会中断，可随时添加任务。") }}
       </span>
     </div>
   </Card>

@@ -39,7 +39,7 @@ function isSelected(name, selected) {
   <SettingsSection id="downloads" :title="t('下载')">
     <Card :title="t('下载与网络')">
       <div style="display: flex; flex-direction: column; gap: var(--sp-3)">
-        <SettingsRowInput :label="t('下载代理')" :placeholder="t('留空即自动（环境变量 → 系统代理 → 直连）')" :model-value="String(values.download_proxy ?? '')" @update="(v) => set('download_proxy', v)" />
+        <SettingsRowInput :label="t('下载代理')" :placeholder="t('留空 = 自动识别系统代理。')" :model-value="String(values.download_proxy ?? '')" @update="(v) => set('download_proxy', v)" />
         <SettingsRowSelect :label="t('下载加速')" :options="boostOptions" :auto-option="false" :model-value="String(values.download_boost ?? '')" @update="(v) => set('download_boost', v)" />
         <SettingsRowSelect :label="t('下载线路')" :options="lineOptions" :auto-option="false" :model-value="String(values.download_line ?? '')" @update="(v) => set('download_line', v)" />
 
@@ -48,7 +48,7 @@ function isSelected(name, selected) {
         <!-- GitHub 镜像源 -->
         <div>
           <div class="text-muted text-xs" style="margin-bottom: var(--sp-2)">
-            {{ t("GitHub 镜像源（下载走哪一条；速度是上次实测，选「自动」就会自己挑快的）") }}
+            {{ t("选「自动」就自己挑快的源。") }}
           </div>
           <div class="mirror-list" role="radiogroup" :aria-label="t('GitHub 镜像源')">
             <button
@@ -73,7 +73,7 @@ function isSelected(name, selected) {
                失败给警告色侧边框块，加载中才是安静的一行灰字。 -->
           <div v-if="!download.mirrors.length">
             <div v-if="mirrorsRead" class="block-warning">
-              {{ t("（读不到镜像表 —— 稍后重试；不影响下载，下载器会按「自动」自己挑线路）") }}
+              {{ t("读不到镜像源，稍后重试；不影响下载。") }}
             </div>
             <div v-else class="mirror-loading">{{ t("正在读取镜像表…") }}</div>
           </div>
@@ -85,7 +85,7 @@ function isSelected(name, selected) {
         <div>
           <div class="text-muted text-xs" style="margin-bottom: var(--sp-1)">{{ t("线路状况") }}</div>
           <div class="text-xs" style="margin-bottom: var(--sp-1)">
-            {{ download.lastLine ? t("上次下载：") + download.lastLine : t("（暂无记录，下次下载后会显示实测速度）") }}
+            {{ download.lastLine ? t("上次下载：") + download.lastLine : t("（暂无记录，下次下载后显示）") }}
           </div>
           <!-- 线路徽章：已封锁 / 有速度 / 可用 / 未测速（设计稿的四个 .badge-line-* 变体） -->
           <div v-if="download.lines.length" class="line-badges">
@@ -97,7 +97,7 @@ function isSelected(name, selected) {
             </template>
           </div>
           <div v-if="download.lines.length" class="mt-3">
-            <Btn size="sm" @click="emit('clear-lines')">{{ t("清除线路记录") }}</Btn>
+            <Btn size="sm" @click="emit('clear-lines')">{{ t("清除线路") }}</Btn>
           </div>
         </div>
       </div>

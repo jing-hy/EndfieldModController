@@ -25,7 +25,7 @@ const open = computed(() => pending.value.length > 0);
 
 function why(item) {
   if (item.confidence === "none") return t("名字里没找到任何角色名");
-  return t("出现了多个角色名，分不清哪个才是主体");
+  return t("多个角色名，分不清主体。");
 }
 
 // 候选 = 它自己猜出来的 + 已知角色表（去重）
@@ -101,10 +101,10 @@ window.addEventListener("focus", () => { if (!open.value) load(); });
 <template>
   <div v-if="open" class="fixed inset-0 z-50 flex items-center justify-center" style="background: rgba(0,0,0,.45)">
     <div class="card w-[min(620px,94vw)] shadow-lg" style="background: var(--surface)">
-      <div class="card-head">{{ t("有") }} {{ pending.length }} {{ t("个 Mod 需要你确认角色") }}</div>
+      <div class="card-head">{{ t("有") }} {{ pending.length }} {{ t("个 Mod 待确认") }}</div>
       <div class="card-body" style="max-height: 60vh; overflow: auto">
         <p class="text-xs mb-3" style="color: var(--text-muted)">
-          {{ t("认不出角色不影响使用，但") }}<b>{{ t("同角色互斥") }}</b>{{ t("要靠它 —— 归属没填对时，同一个角色的两个 Mod 可能一起生效，那样游戏容易崩。选不准就先跳过。") }}
+          {{ t("不影响使用，但") }}<b>{{ t("同角色互斥") }}</b>{{ t("填错会让同角色两个 Mod 一起开，容易崩。") }}
         </p>
         <div v-for="item in pending" :key="item.id" class="mb-3 p-2.5 rounded"
              style="background: var(--surface-2)">

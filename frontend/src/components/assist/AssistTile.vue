@@ -54,8 +54,8 @@ const emit = defineEmits(["toggle", "menu", "menu-away"]);
       <button
         type="button"
         :class="['assist-meatball', { 'assist-meatball--open': open }]"
-        :title="t('更多：分类 / 移到服装 Mod / 重命名 / 换预览图 / 移出库 / 彻底删除')"
-        aria-label="更多操作"
+        :title="t('更多（分类 / 重命名 / 预览图 / 移出库）')"
+        :aria-label="t('更多操作')"
         @mouseenter="emit('menu', $event)"
         @click.stop="emit('menu', $event)"
         @mouseleave="emit('menu-away')"

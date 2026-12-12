@@ -119,7 +119,7 @@ describe("服装 Mod 页的加载态 / 空态（ModLibraryPage）", () => {
     await settle();
     expect(store.ready).toBe(false);
     expect(wrapper.text()).toContain("正在读取 Mod 库…");
-    expect(wrapper.text()).toContain("状态读完后列表会自动出现（首次启动要扫一遍库）。");
+    expect(wrapper.text()).toContain("读完后会自动出现。");
     expect(wrapper.text()).not.toContain("还没有发现 Mod");
     wrapper.unmount();
   });
@@ -134,7 +134,7 @@ describe("服装 Mod 页的加载态 / 空态（ModLibraryPage）", () => {
     store.ready = true;
     store.state = { mods: [], config: {} };
     await nextTick();
-    expect(wrapper.text()).toContain("已发现 0 个 Mod，按角色分组显示");
+    expect(wrapper.text()).toContain("已发现 0 个 Mod，已按角色分组");
     expect(wrapper.text()).toContain("还没有发现 Mod");
     wrapper.unmount();
   });
@@ -151,7 +151,7 @@ describe("服装 Mod 页的加载态 / 空态（ModLibraryPage）", () => {
       config: { selected_mods: [] },
     };
     await nextTick();
-    expect(wrapper.text()).toContain("已发现 2 个 Mod，按角色分组显示");
+    expect(wrapper.text()).toContain("已发现 2 个 Mod，已按角色分组");
     expect(wrapper.text()).toContain("测试皮肤一");
     expect(wrapper.text()).toContain("测试皮肤二");
     expect(wrapper.text()).not.toContain("还没有发现 Mod");
@@ -166,7 +166,7 @@ describe("辅助 Mod 页的加载态 / 空态（AssistPage）", () => {
     await settle();
     expect(store.ready).toBe(false);
     expect(wrapper.text()).toContain("正在读取 Mod 库…");
-    expect(wrapper.text()).not.toContain("这里还没有辅助 Mod");
+    expect(wrapper.text()).not.toContain("还没有辅助 Mod");
     wrapper.unmount();
   });
 
@@ -176,7 +176,7 @@ describe("辅助 Mod 页的加载态 / 空态（AssistPage）", () => {
     store.ready = true;
     store.state = { mods: [{ id: "s1", name: "皮肤一", kind: "character" }], config: {} };
     await nextTick();
-    expect(wrapper.text()).toContain("这里还没有辅助 Mod");
+    expect(wrapper.text()).toContain("还没有辅助 Mod");
 
     store.state = {
       mods: [{ id: "a1", name: "隐藏界面", kind: "assist", group: "界面功能类" }],
@@ -185,7 +185,7 @@ describe("辅助 Mod 页的加载态 / 空态（AssistPage）", () => {
     await nextTick();
     expect(wrapper.text()).toContain("隐藏界面");
     expect(wrapper.text()).toContain("1 个 Mod");
-    expect(wrapper.text()).not.toContain("这里还没有辅助 Mod");
+    expect(wrapper.text()).not.toContain("还没有辅助 Mod");
     expect(wrapper.text()).not.toContain("正在读取 Mod 库…");
     wrapper.unmount();
   });

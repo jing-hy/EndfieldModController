@@ -56,7 +56,7 @@ export function useDeps() {
       const data = await refreshState();
       loadSettings();
       // refreshState() 拿不到就返回 null（不抛）—— 这时要如实显示"读不到"，而不是画成空清单。
-      loadError.value = data ? "" : t("没有读到组件清单（后端没有回应）。点「重试」再读一次。");
+      loadError.value = data ? "" : t("没读到组件清单，点「重试」再读一次。");
     } catch (error) {
       loadError.value = error instanceof Error ? error.message : String(error);
     }
@@ -68,7 +68,7 @@ export function useDeps() {
 
   /** 「下载并补齐组件」：本页不再自己跑，交给「下载」页显示进度与日志。 */
   function startDownloadAll() {
-    store.autoStartDepsNote = t("开始安装/更新组件…");
+    store.autoStartDepsNote = t("开始安装组件…");
     store.autoStartDeps = true;
     store.tab = "downloads";
   }
@@ -83,7 +83,7 @@ export function useDeps() {
       const result = await call("check_component_updates");
       const { missing, updatable } = dependencyCheckList(result);
       await showModalDialog({
-        title: t("检查完成（没有下载任何东西）"),
+        title: t("检查完成"),
         message: [
           missing.length
             ? t("缺失") + " " + missing.length + t(" 个：") + "\n" + missing.map((name) => "· " + name).join("\n")
@@ -93,7 +93,7 @@ export function useDeps() {
             ? t("有") + " " + updatable.length + t(" 个可以更新：") + "\n" + updatable.map((name) => "· " + name).join("\n")
             : t("没有可更新的组件。"),
           "",
-          t("要装/要更新的话，点上面的「下载并补齐组件」（进度在「下载」页看）。"),
+          t("要装或更新，点上面的「下载并补齐」。"),
         ].join("\n"),
         okText: t("知道了"), showCancel: false,
       });
@@ -157,9 +157,9 @@ export function useDeps() {
         t("当前：") + (component.version || t("未装")),
         component.latest ? t("最新：") + component.latest : "",
         "",
-        t("会下载并替换它。**已经是最新的其它组件会自动跳过**，不会白下。"),
+        t("会下载并替换它，已是最新的会自动跳过。"),
         "",
-        t("点「开始更新」会跳到「下载」页，那里能看到进度与日志。"),
+        t("点「开始更新」跳「下载」页。"),
       ].filter((line) => line !== "").join("\n"),
       okText: t("开始更新"), cancelText: t("先不更新"),
     });
@@ -195,9 +195,9 @@ export function useDeps() {
           ? (snapshot.results as Array<Record<string, unknown>>)
           : [];
         if (outcome.failed > 0) {
-          showToast(t("安装结束，但有") + " " + outcome.failed + t(" 项失败 —— 详情见「下载」页的安装日志"), "danger");
+          showToast(t("安装结束，但有") + " " + outcome.failed + t(" 项失败，详见「下载」页日志"), "danger");
         } else if (outcome.missing > 0) {
-          showToast(t("安装结束，仍有") + " " + outcome.missing + t(" 项缺失 —— 详情见「下载」页的安装日志"), "warn");
+          showToast(t("安装结束，仍有") + " " + outcome.missing + t(" 项缺失，详见「下载」页日志"), "warn");
         } else if (outcome.message.startsWith("失败")) {
           showToast(t("安装失败：") + outcome.message, "danger");
         } else {

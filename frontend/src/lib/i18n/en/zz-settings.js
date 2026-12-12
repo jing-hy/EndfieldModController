@@ -11,7 +11,6 @@ export default {
   "会下载最新的 ReShade 运行库并替换 d3d12.dll。": "Downloads the latest ReShade runtime and replaces d3d12.dll.",
   "会把游戏目录里所有**第三方插件文件移走**，然后与官方比对文件大小。":
     "Moves all **third-party plugin files** out of the game folder, then compares file sizes against the official listing.",
-  "使用内置 XXMI/EFMI 时由程序自动管理": "Managed automatically while the built-in XXMI/EFMI is enabled",
   "保存失败": "Could not save",
   "次": "times",
   "正在读取镜像表…": "Reading the mirror list…",
@@ -22,6 +21,4 @@ export default {
   "这一层讲清了本程序做什么、进游戏后怎么用、出问题去哪反馈。设置里的每一项说明在「设置」那边。":
     "This section covers what this app does, how to use it in game, and where to report problems. Each setting's explanation lives under Settings.",
   "选不了路径": "Cannot pick a path",
-  "默认关闭。开启后只绑 127.0.0.1，脚本 / AI 可以通过它切换页面、点开关、滚列表（接口说明见 docs/ui-automation.md）。":
-    "Off by default. When enabled it binds 127.0.0.1 only; scripts / AI can switch pages, flip switches and scroll lists through it (see docs/ui-automation.md).",
 };

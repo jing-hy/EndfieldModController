@@ -28,8 +28,8 @@ const vm = useAssist({
     }
     // 界面刚重载过、弹窗还没挂上 —— 说清"这次什么都没改"，别让用户以为点了没反应。
     await showAlert(
-      t("选分类的窗口没准备好"),
-      t("界面刚重载过、弹窗还没挂上。稍等一下再点一次就好（这次没有改动任何东西）。"),
+      t("选分类窗口未就绪"),
+      t("界面刚重载，请再点一次。"),
     );
   },
 });
@@ -47,12 +47,12 @@ const isMenuOpen = (mod) => !!menu.value && String(menu.value.id) === String(mod
 <template>
   <div data-page="assist">
     <!-- ① 操作条：本页唯一主操作是「重新扫描」（没有批量安装这类更重的事） -->
-    <div class="assist-toolbar" role="toolbar" aria-label="辅助页操作">
+    <div class="assist-toolbar" role="toolbar" :aria-label="t('辅助页操作')">
       <button type="button" class="btn btn-primary" :disabled="busy" @click="rescan">
         {{ t("重新扫描") }}
       </button>
-      <button type="button" class="btn btn-secondary" @click="openLib">{{ t("打开 Mod 文件夹") }}</button>
-      <span class="assist-toolbar-hint">{{ t("把 .zip / .7z / .rar 拖到页面任意处即可导入。") }}</span>
+      <button type="button" class="btn btn-secondary" @click="openLib">{{ t("打开 Mod 库目录") }}</button>
+      <span class="assist-toolbar-hint">{{ t("把压缩包拖进来就能导入。") }}</span>
     </div>
 
     <!-- ② 唯一一张卡：加载 / 空 / 有内容 三态在同一张卡里切换（不新开卡） -->
@@ -68,14 +68,14 @@ const isMenuOpen = (mod) => !!menu.value && String(menu.value.id) === String(mod
         <div v-if="!store.ready" class="empty-state">
           <Wrench :size="30" class="empty-icon" />
           <div class="empty-title">{{ t("正在读取 Mod 库…") }}</div>
-          <div class="empty-desc">{{ t("状态读完后列表会自动出现（首次启动要扫一遍库）。") }}</div>
+          <div class="empty-desc">{{ t("读完后会自动出现。") }}</div>
         </div>
 
         <div v-else-if="!list.length" class="empty-state">
           <Wrench :size="30" class="empty-icon" />
-          <div class="empty-title">{{ t("这里还没有辅助 Mod") }}</div>
-          <div class="empty-desc">{{ t('辅助 Mod 是"不绑角色"的工具类 Mod（例如公共前置资源）。') }}</div>
-          <div class="empty-desc">{{ t("把 .zip / .7z / .rar 拖到窗口任意处即可导入，导入后会自动归类到这里。") }}</div>
+          <div class="empty-title">{{ t("还没有辅助 Mod") }}</div>
+          <div class="empty-desc">{{ t('辅助 Mod 不绑角色，如公共前置资源。') }}</div>
+          <div class="empty-desc">{{ t("把压缩包拖进来，会自动归类到这里。") }}</div>
           <button type="button" class="btn btn-secondary btn-sm" :disabled="busy" @click="rescan">
             {{ t("重新扫描") }}
           </button>
@@ -84,8 +84,8 @@ const isMenuOpen = (mod) => !!menu.value && String(menu.value.id) === String(mod
         <template v-else>
           <!-- 一句定位说明 -->
           <div class="assist-hint">
-            {{ t("这里放的是") }}<strong>{{ t("不绑角色") }}</strong>{{ t("的 Mod —— 加载页/壁纸、隐藏 UI、去水印、公共前置资源") }}
-            {{ t("（例如湿润效果修复、RabbitFX 这类别人依赖的东西）。它们不参与换装，所以不占「服装 Mod」里的角色分组。") }}
+            {{ t("这里是") }}<strong>{{ t("不绑角色") }}</strong>{{ t("的 Mod：加载页、隐藏 UI、去水印等。") }}
+            {{ t("不参与换装，也不占服装页的角色分组。") }}
           </div>
 
           <div v-for="group in groups" :key="group.name" class="group-box">

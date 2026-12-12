@@ -154,7 +154,7 @@ describe("启动收尾：什么时候打扰用户", () => {
   });
 
   it("起来了但是第一次 / 没起来 ⇒ 都要给「再次启动」", () => {
-    expect(launchOutcome({ gameOk: true, needSecondStart: true }).title).toBe("第一次启动：请再点一次");
+    expect(launchOutcome({ gameOk: true, needSecondStart: true }).title).toBe("第一次启动：再点一次");
     const failed = launchOutcome({ gameOk: false, needSecondStart: false, reason: "10 秒内退出" });
     expect(failed.promptAgain).toBe(true);
     expect(failed.lines[0]).toBe("10 秒内退出");

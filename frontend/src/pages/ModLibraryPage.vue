@@ -48,8 +48,8 @@ const {
           <span class="switch-row-left">
             <span class="switch-row-label">{{ t("开启皮肤 Mod") }}</span>
             <span class="switch-row-sub">
-              {{ t("关掉后一个皮肤都不加载（Mods 目录会被清空，随时可开回来）。") }}
-              {{ t("⚠️ 这不是停掉 EFMI 注入 —— 实测那样终末地会直接拉不起来。") }}
+              {{ t("关掉后不加载任何皮肤，随时可开回来。") }}
+              {{ t("别和启动页的注入开关混为一谈。") }}
             </span>
           </span>
           <span class="switch-row-right">
@@ -61,7 +61,7 @@ const {
           <span class="switch-row-left">
             <span class="switch-row-label">{{ t("强行关闭角色 Mod 互斥") }}</span>
             <span class="switch-row-sub">
-              {{ t("开启后勾选一个 Mod 不会再把同角色的其它 Mod 自动取消。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 同角色两个 Mod 同时生效常常会让游戏崩，只在确认它们改的不是同一批资源时再打开。") }}
+              {{ t("开启后同角色多个 Mod 可同时勾选。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 两个同角色 Mod 同时开会崩。") }}
             </span>
           </span>
           <span class="switch-row-right">
@@ -80,7 +80,7 @@ const {
         <span class="switch-row-left">
           <span class="switch-row-label">{{ t("角色视图") }}</span>
           <span class="switch-row-sub">
-            {{ t("开启后：Mod 库先按") }}<b>{{ t("角色") }}</b>{{ t("排（头像 + 各自的 Mod 数），") }}<b>{{ t("点进去才是该角色的 Mod") }}</b>{{ t("。左边小图是列表的样子，右边是角色视图的样子。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 关着就是现在这样。") }}
+            {{ t("开启后先按") }}<b>{{ t("角色") }}</b>{{ t("角色排列（头像 + Mod 数），") }}<b>{{ t("点进去看该角色的 Mod") }}</b>{{ t("。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 关掉就是列表视图。") }}
           </span>
         </span>
         <span class="switch-row-right">
@@ -104,7 +104,7 @@ const {
       <div class="toolbar">
         <Btn @click="scan" :disabled="busy">{{ t("重新扫描") }}</Btn>
         <span class="toolbar-status">
-          <template v-if="store.ready">{{ t("已发现") }} {{ store.state.mods ? store.state.mods.length : 0 }} {{ t("个 Mod，按角色分组显示") }}</template>
+          <template v-if="store.ready">{{ t("已发现") }} {{ store.state.mods ? store.state.mods.length : 0 }} {{ t("个 Mod，已按角色分组") }}</template>
           <template v-else>{{ t("正在读取 Mod 库…") }}</template>
         </span>
         <span class="toolbar-search">
@@ -115,7 +115,7 @@ const {
       <!-- ① 角色墙（角色视图 + 还没点进去） -->
       <div v-if="characterView && !character" class="mt-3">
         <div v-if="avatarMissing > 0 && gallery.characters.length" class="badge badge-warn mb-2">
-          {{ t("角色立绘还没下载") }}（{{ avatarMissing }} {{ t("张") }}）
+          {{ t("立绘未下载") }}（{{ avatarMissing }} {{ t("张") }}）
           <Btn size="sm" @click="downloadAvatars">{{ t("去下载") }}</Btn>
         </div>
         <div v-if="!gallery.characters.length" class="switch-row-sub">
@@ -134,7 +134,7 @@ const {
           </button>
           <!-- 「其他」单列：认不出归属的都挂这儿，不硬塞给任何角色（硬塞会让互斥误判） -->
           <button v-if="gallery.other && gallery.other.count" class="char-cell"
-                  :title="`${t('没认出角色归属的')} ${gallery.other.count} ${t('个 Mod —— 点进去看')}`"
+                  :title="`${t('归属未识别')} ${gallery.other.count} ${t('个 Mod —— 点进去看')}`"
                   @click="openCharacter(OTHER_NAME)">
             <span class="char-avatar is-letter is-muted">?</span>
             <span class="char-name">{{ t("其他") }}</span>
@@ -146,7 +146,7 @@ const {
       <div v-if="characterView && character" class="back-bar">
         <button class="back-bar-btn" @click="backToCharacters">← {{ t("返回角色列表") }}</button>
         <span class="back-bar-hint">
-          {{ t("下面是") }} {{ t(character) }} {{ t("的 Mod，操作（开关、⋯ 菜单、冲突提示）与列表视图完全一样") }}
+          {{ t("下面是") }} {{ t(character) }} {{ t("的 Mod，操作和列表一样。") }}
         </span>
       </div>
       <!-- ③ 全量列表 / 某个角色的 Mod（内容按过滤条件走，渲染完全复用）-->
@@ -158,18 +158,18 @@ const {
       <div v-if="!store.ready" class="empty-state">
         <Library :size="30" class="empty-icon" />
         <div class="empty-title">{{ t("正在读取 Mod 库…") }}</div>
-        <div>{{ t("状态读完后列表会自动出现（首次启动要扫一遍库）。") }}</div>
+        <div>{{ t("读完后会自动出现。") }}</div>
       </div>
       <div v-else-if="!groups.length" class="empty-state">
         <Library :size="30" class="empty-icon" />
         <!-- 两种情况必须说清楚：库里真的没有 vs 搜索没匹配上（文案混用会让人以为 Mod 丢了） -->
         <div class="empty-title">{{ keyword ? t("没有匹配的 Mod") : t("还没有发现 Mod") }}</div>
         <template v-if="keyword">
-          <div>{{ t("当前搜索「") }}{{ keyword }}{{ t("」没有结果。换个关键字，或者清空搜索框看全部。") }}</div>
+          <div>{{ t("当前搜索「") }}{{ keyword }}{{ t("」没有结果，换关键词或清空。") }}</div>
         </template>
         <template v-else>
-          <div>{{ t("把 .zip / .7z / .rar 拖到窗口任意处即可导入；也可以在上面粘贴网址下载。") }}</div>
-          <div>{{ t("如果你已经把 Mod 放进 服装 Mod目录了，点「重新扫描」。") }}</div>
+          <div>{{ t("拖入压缩包即可导入，也可粘贴网址。") }}</div>
+          <div>{{ t("已经放进 Mod 库的，点「重新扫描」。") }}</div>
         </template>
       </div>
       <div v-else class="mt-3 flex flex-col gap-4">

@@ -31,10 +31,10 @@ useLogAutoScroll(logBox, () => props.entries);
 <template>
   <Card :title="title">
     <template #badge><span class="card-badge">{{ badge }}</span></template>
-    <div class="dl-message-line">{{ message || t("（等待开始…）") }}</div>
+    <div class="dl-message-line">{{ message || t("等待开始…") }}</div>
     <ProgressBar :value="percent" :label="text" />
     <div class="dl-footer-note">
-      {{ t('组件更新/补齐没有"暂停"（它是一条顺下来的流程）；要停下就关掉程序再开。') }}
+      {{ t('组件补齐不能暂停，要停请关闭程序。') }}
     </div>
     <!-- ⚠️ 日志框任何情况都是深底（tokens.css 的 .log-box）：与页面底色区分边界，
          并且允许选中复制（user-select: text 在那里定了）。 -->

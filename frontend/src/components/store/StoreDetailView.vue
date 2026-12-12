@@ -134,7 +134,7 @@ const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-im
       <!-- I. 文件卡（前 8 个）：版本 / 文件名 / 大小 / 已归档 · 已扫描 -->
       <div v-if="(detail.files || []).length" class="card">
         <div class="card-head">{{ t("文件") }}</div>
-        <div class="file-hint">{{ t("下载时会按作者最新的更新记录自动挑该下的那几个文件（主包 + 配套小文件）。") }}</div>
+        <div class="file-hint">{{ t("会自动挑作者最新版里要下的文件。") }}</div>
         <div>
           <div v-for="file in detail.files.slice(0, 8)" :key="file.id" class="file-row">
             <span v-if="file.version" class="badge badge-muted" style="flex-shrink: 0">v{{ file.version }}</span>

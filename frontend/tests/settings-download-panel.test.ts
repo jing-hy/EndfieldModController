@@ -124,7 +124,7 @@ describe("设置 → 下载：镜像源与线路状况", () => {
     await flush();
 
     expect(wrapper.find("#settings-section-downloads").findAll('[role="radio"]')).toHaveLength(0);
-    expect(wrapper.text()).toContain("读不到镜像表");
+    expect(wrapper.text()).toContain("读不到镜像源");
     // 没有线路记录时不显示「清除线路记录」（没有可清的东西）
     expect(wrapper.findAll("button").some((button) => button.text().includes("清除线路记录"))).toBe(false);
     wrapper.unmount();

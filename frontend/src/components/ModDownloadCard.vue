@@ -28,9 +28,9 @@ const placeholder = "https://gamebanana.com/mods/721442\nhttps://example.com/ano
       <span class="card-badge">{{ t("粘网址，一行一个") }}</span>
     </template>
     <div class="dl-section-desc">
-      {{ t("支持直链，也支持") }}<b>{{ t("香蕉网（GameBanana）页面地址") }}</b>{{ t(" —— 会自动换成真实文件直链，并带出封面。") }}
-      {{ t("zip / 7z / rar 下完自动解压进库并识别角色；") }}<b>{{ t("正在下载时还能继续往里加") }}</b>{{ t("（不必等上一批跑完）。") }}
-      {{ t("进度、速度与日志就在下面这一页。") }}
+      {{ t("支持直链，也支持") }}<b>{{ t("香蕉网页面地址") }}</b>{{ t(" —— 自动转成直链并带封面。") }}
+      {{ t("压缩包自动解压进库并识别角色；") }}<b>{{ t("正在下载时还能继续往里加") }}</b>{{ t("（不用等上一批）。") }}
+      {{ t("进度与日志在本页下方。") }}
     </div>
     <textarea
       class="dl-url-input"
@@ -43,7 +43,7 @@ const placeholder = "https://gamebanana.com/mods/721442\nhttps://example.com/ano
     <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);flex-wrap:wrap;">
       <Btn variant="primary" data-dl="submit" :disabled="busy" @click="emit('submit')">{{ t("开始下载") }}</Btn>
       <Btn data-dl="open-dir" @click="emit('open-dir')">{{ t("打开下载目录") }}</Btn>
-      <span class="dl-footer-note" style="margin-top:0;">{{ t("下载全程在后台跑，切页不会中断。") }}</span>
+      <span class="dl-footer-note" style="margin-top:0;">{{ t("后台下载，切页不中断。") }}</span>
     </div>
   </Card>
 </template>

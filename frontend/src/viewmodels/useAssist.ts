@@ -108,7 +108,7 @@ export function useAssist(deps: AssistDeps) {
       }
       // 自动关掉的要说一声，否则用户以为是"点一下把别的也弄没了"。
       if (autoOff.length) {
-        showToast(`${t("壁纸是互斥的，已自动关掉：")}${autoOff.join(t("、"))}`, "warn");
+        showToast(`${t("壁纸互斥，已关掉：")}${autoOff.join(t("、"))}`, "warn");
       }
       // 开关要**真的落到 EFMI 的 Mods 目录**，否则用户拨了开关去文件夹里看，文件纹丝不动。
       scheduleApplyToStaging();
@@ -206,15 +206,15 @@ export function useAssist(deps: AssistDeps) {
       if (act === "toSkin") {
         const result = (await call("set_mod_kind", current.id, "character")) as Record<string, unknown> | null;
         if (result && result.ok === false) await showAlert(t("移动失败"), String(result.message || t("未知原因")));
-        else showToast(`${t("「")}${current.name}${t("」已移到服装 Mod")}`, "success");
+        else showToast(`${t("「")}${current.name}${t("」已移到服装")}`, "success");
       } else if (act === "open") {
         const mod = findMod(current.id);
         if (mod && mod.path) await call("open_path_in_explorer", mod.path);
       } else if (act === "delete") {
         const ok = await showModalDialog({
-          title: t("移出 辅助 Mod？"),
-          message: `${current.name}\n\n${t("它会从辅助 Mod 列表里移出并留一份备份，之后不再加载。")}`
-            + `\n${t("不会删除你的其它 Mod，也不会动游戏本体。")}`,
+          title: t("移出辅助 Mod？"),
+          message: `${current.name}\n\n${t("会从库里移出并留备份，之后不再加载。")}`
+            + `\n${t("其它 Mod 和游戏本体不受影响。")}`,
           okText: t("移出并备份"), cancelText: t("保留在库"), focusCancel: true,
         });
         if (!ok) return;
@@ -223,14 +223,14 @@ export function useAssist(deps: AssistDeps) {
         else {
           showToast(result && result.moved_to
             ? `${t("已移出库：")}${String(result.moved_to)}`
-            : t("已移出 辅助 Mod"), "success");
+            : t("已移出辅助"), "success");
         }
       } else if (act === "rename") {
         // 输入型弹窗：确认时 resolve 的是**用户输入的那串文本**（不是 true）
         const name = await showModalDialog({
           title: `${t("重命名「")}${current.name}${t("」")}`,
-          message: `${t("新名字会同时改到库里那个文件夹上（你在资源管理器里看到的也是它）。")}`
-            + `\n${t("已经启用/勾选的状态、预览图和 Mod 内容都不受影响。")}`,
+          message: `${t("库里的文件夹会一起改名。")}`
+            + `\n${t("启用、预览图和内容都不变。")}`,
           okText: t("改名"), cancelText: t("不改了"),
           input: { label: t("新名字"), value: current.name, maxlength: 80 },
         });
@@ -254,9 +254,9 @@ export function useAssist(deps: AssistDeps) {
         // 真删、恢复不了 —— 破坏性最强的一档：红字入口 + **手输 ok** 才放行。
         const typed = await showModalDialog({
           title: `${t("彻底删除「")}${current.name}${t("」？")}`,
-          message: `${current.name}\n\n${t("这会把这个 Mod 的文件夹从库里**直接删掉**：不进回收站、")}`
-            + `${t("**删了就找不回来**。")}\n${t("已经启用/勾选的话会同时从勾选里去掉；游戏本体和别的 Mod 不受影响。")}`
-            + `\n\n${t("确定要删，请在下面输入 ok。")}`,
+          message: `${current.name}\n\n${t("直接从库删掉，不进回收站。")}`
+            + `${t("**删了就找不回来**。")}\n${t("会一并取消勾选；游戏本体不变。")}`
+            + `\n\n${t("输入 ok 才能删。")}`,
           okText: t("彻底删除"), cancelText: t("不删了"), focusCancel: true,
           requireText: "ok",
           input: { label: t("输入 ok 确认"), placeholder: "ok", maxlength: 8 },
@@ -271,8 +271,8 @@ export function useAssist(deps: AssistDeps) {
       loadSettings();
     } catch (error) {
       // 与服装页同一处理：本地异常不许被空 catch 吞掉，否则就是"点了没反应"。
-      console.error("[Assist] menuAct 失败", act, error);
-      await showAlert(t("这个操作没能完成"), error instanceof Error ? error.message : String(error));
+      console.error("[Assist] menuAct failed", act, error);
+      await showAlert(t("操作没能完成"), error instanceof Error ? error.message : String(error));
     }
   }
 

@@ -36,33 +36,33 @@ async function maybeShowInjectionNotice(notice: any) {
   const notD3d11 = String(notice.kind || "") === "not_d3d11";
   const lines = official
     ? [
-        t("游戏进程里没有 ReShade 的 d3d12.dll，也没有 EFMI 的 d3d11.dll。"),
-        t("这一局是从官方启动器启动的，没经过 XXMI 注入 —— 所以 ReShade（DLSS5 / 第一人称）、"),
-        t("统一面板和服装 Mod 都不会生效，和开关开没开无关。"),
+        t("这局游戏没带上 ReShade 和服装 Mod。"),
+        t("这局是从官方启动器进的，绕过一键启动。"),
+        t("所以 DLSS5、第一人称、面板和服装 Mod 都不生效。"),
         "",
-        t("想带上它们：先完全退出游戏，回到已经打开的 XXMI Launcher 窗口点 Start；"),
-        t("不要用官方启动器或桌面快捷方式进游戏。"),
+        t("想带上它们：退出游戏，在 XXMI Launcher 点 Start。"),
+        t("别用官方启动器或桌面快捷方式进游戏。"),
       ]
     : notD3d11
     ? [
-        t("这一局游戏不是 DX11 启动（命令行里没有 -force-d3d11）。"),
-        t("EFMI 的服装 Mod 只在 D3D11 下生效，所以这局的皮肤不会加载 —— 和开关开没开无关。"),
+        t("这局不是 DX11 启动，服装 Mod 不会加载。"),
+        t("服装 Mod 只在 DX11 下生效，和开关无关。"),
         "",
-        t("常见原因：官方启动器（Games.exe）抢在 XXMI 前面把游戏拉起来了。"),
-        t("完全退出游戏和官方启动器，再点一次「一键启动」。"),
+        t("常见原因：官方启动器抢先拉起了游戏。"),
+        t("退干净后重试一键启动。"),
       ]
     : [
-        t("XXMI 的注入库里写着 ") + missing + t("，但游戏进程里找不到它们。"),
-        t("这说明注入没成功，不是某个开关没开。"),
+        t("XXMI 里配置了 ") + missing + t("，但游戏里找不到它们。"),
+        t("这是注入没成功，不是开关问题。"),
         "",
-        t("先完全退出游戏，重新从 XXMI Launcher 点 Start 进一次；"),
-        t("还是这样就生成一个诊断包发出来。"),
+        t("退出游戏，从 XXMI Launcher 重新 Start；"),
+        t("还这样就导出诊断包发出来。"),
       ];
   try {
     await showModalDialog({
-      title: official ? t("这局游戏不是从 XXMI 进的")
-        : notD3d11 ? t("这局没走 DX11，服装 Mod 不会生效")
-        : t("ReShade / Mod 没进到这局游戏"),
+      title: official ? t("不是从 XXMI 进")
+        : notD3d11 ? t("这局没走 DX11")
+        : t("注入没进本局"),
       message: lines.join("\n"),
       okText: t("知道了"),
       showCancel: false,
@@ -121,41 +121,41 @@ async function pollCrash() {
       const advice = (fresh.advice && typeof fresh.advice === "object") ? fresh.advice : {};
       const canRedownload = String(advice.action || "") === "reset_dependencies_and_redownload";
       const lines = [
-        t("游戏进程在启动后异常结束了（") + reason + t("）。"),
+        t("游戏启动后异常退出（") + reason + t("）。"),
         "",
       ];
       if (isConflict) {
         lines.push(
-          t("**看起来是 Mod 资源冲突**：同时启用的 Mod 改了同一批资源。"),
+          t("**疑似 Mod 资源冲突**：同开的 Mod 改了同批资源。"),
           "",
-          t("可以点「去清理冲突」—— 会列出来让你选保留哪一个，不用自己猜。"),
+          t("点「去清理冲突」，列出冲突让你选保留哪个。"),
           "",
         );
       } else if (cause.detail || cause.reason) {
-        lines.push(t("归因：") + (cause.detail || cause.reason), "");
+        lines.push(t("原因：") + (cause.detail || cause.reason), "");
       }
       if (advice.message) {
         lines.push(String(advice.message), "");
       }
       lines.push(
         t(`管理器已经把现场收集成一个诊断包：`),
-        path || t("（路径读取失败）"),
+        path || t("（读不到路径）"),
         "",
       );
-      if (mods.length) lines.push(t("当时启用的 Mod："), `· ${mods.join("\n· ")}`, "");
+      if (mods.length) lines.push(t("启用的 Mod："), `· ${mods.join("\n· ")}`, "");
       lines.push(
-        t("把这个 zip 发到 Issues 或 QQ 群，就能定位原因。"),
+        t("把 zip 发到 Issues 或 QQ 群即可定位。"),
         "",
         // 「让 AI 帮你修」（2026-10-07 用户要求）：UP 在上学，有时间差；
         // 仓库里有一份给 AI 看的 `AGENTS.md`，这类工具会自动读到。
-        t("UP 在上学期间不一定有时间及时修；也可以让 AI 工具（如 DSH，https://deepseek.com/harness ）"),
-        t("对着这个开源仓库自己排查修复 —— 详细说明见设置最下面的「说明」。"),
+        t("UP 不一定有空及时修；也可让 AI 工具（如 DSH）"),
+        t("照设置底部「说明」自行排查修复这个仓库。"),
       );
       const extraButtons = [];
       if (isConflict) extraButtons.push({ text: t("去清理冲突"), value: "conflict" });
-      if (canRedownload) extraButtons.push({ text: t("清空依赖并重新下载"), value: "redownload" });
+      if (canRedownload) extraButtons.push({ text: t("清空重下"), value: "redownload" });
       const choice = await showModalDialog({
-        title: isConflict ? t("终末地异常退出（疑似 Mod 冲突）") : t("终末地异常退出"),
+        title: isConflict ? t("终末地疑似冲突退出") : t("终末地异常退出"),
         message: lines.join("\n"),
         okText: t("打开诊断包"), cancelText: t("知道了"),
         // 冲突时多给一个"去清理"的按钮（0.9.5 的主路径）；
@@ -170,8 +170,8 @@ async function pollCrash() {
         try {
           const info: any = await call("conflict_groups");
           const groups = (info && info.groups) || [];
-          if (groups.length) showToast(t("发现") + " " + groups.length + " " + t("组冲突，在「Mod 库」页里处理"), "warn");
-          else showToast(t("当前没有检测到冲突组（可能是历史记录）"), "info");
+          if (groups.length) showToast(t("发现") + " " + groups.length + " " + t("组冲突，去「Mod 库」页处理。"), "warn");
+          else showToast(t("没检测到冲突组（可能是旧记录）。"), "info");
         } catch { /* 忽略 */ }
       } else if (choice && path) {
         try { await call("open_path_in_explorer", path); } catch { /* 忽略 */ }
@@ -191,18 +191,18 @@ async function pollCrash() {
 // ⚠️ 这里**不动任何插件开关**：用户的功能照旧开着，只是把整套组件重装一遍再试。
 async function redownloadDependencies() {
   const ok = await showModalDialog({
-    title: t("清空依赖并重新下载"),
+    title: t("清空重下"),
     message: [
       t("会依次做三件事："),
-      t("① 从备份区还原终末地本体（没做过净化就跳过）；"),
-      t("② 清掉 runtime 与 assets，然后重新下载并展开；"),
-      t("③ 跳到「下载」页开始一键下载。"),
+      t("① 从备份还原终末地本体（没净化过就跳过）；"),
+      t("② 清空 runtime 与 assets，再下载展开；"),
+      t("③ 跳到「下载」页开始下载。"),
       t(""),
       t("你的 Mod 库、Mod 备份与路径设置都不受影响。"),
-      t("清完到装好之间，组件列表会先变空，属于正常现象。"),
+      t("清空到装好之间，组件列表会先变空，正常。"),
     ].join("\n"),
-    okText: t("清空并重新下载"),
-    cancelText: t("取消，什么都不做"),
+    okText: t("清空重下"),
+    cancelText: t("取消"),
     focusCancel: true,
   });
   if (!ok) return;
@@ -211,10 +211,10 @@ async function redownloadDependencies() {
     result = await call("reset_dependencies_and_redownload");
   } catch { /* call 已经弹过错误窗了 */ }
   if (!result || result.ok === false) {
-    showToast((result && result.message) || t("清空失败，详情见运行日志"), "danger");
+    showToast((result && result.message) || t("清空失败，详情见日志。"), "danger");
     return;
   }
-  showToast(t("已清空 runtime 与 assets，正在跳到下载页重新下载…"), "success");
+  showToast(t("已清空 runtime 与 assets，正在跳转下载…"), "success");
   store.autoStartDeps = true;
   store.tab = "downloads";   // 2026-10-07：下载统一去「下载」页
 }
@@ -223,23 +223,21 @@ async function redownloadDependencies() {
 // 返回值：主按钮 → truthy（去修）；`"bundle"` → 用户想先看诊断包；取消 → falsy。
 async function strongRepairModal(sr: any, hasBundle: boolean) {
   const lines = [
-    t("终末地已经**连续") + " " + sr.streak + " " + t("次**启动失败了（每次启动后很快就退出）。"),
+    t("终末地已**连续") + " " + sr.streak + " " + t("次**启动失败（启动后很快退出）。"),
     "",
-    t("这种时候多半不是某个开关没开对，而是组件本身坏了、或者被第三方文件搅了。"),
-    t("「强力修复」会依次做两件事："),
+    t("多半是组件坏了或被第三方文件搅了，不是开关。"),
+    t("「强力修复」会做两件事："),
     "",
-    t("① **还原终末地**：把游戏目录里的第三方注入**全部**搬走（**不管是谁装的** —— 别的工具、" +
-      "整合包残留都算），并把系统原版文件补回去，游戏目录回到纯原版；"),
-    t("② **清空依赖并重新下载**：runtime 与 assets 整个重装一遍。"),
+    t("① **还原终末地**：第三方注入全部搬走（不管谁装的），补回原版文件；"),
+    t("② **清空依赖并重新下载**：runtime 与 assets 整个重装。"),
     "",
-    t("你的 Mod 库、Mod 备份与路径设置都不受影响；被搬走的第三方文件会留备份，" +
-      "设置页的「撤销清除」可以原样放回。"),
-    t("重下要花点时间（国内建议先把加速器打开）。"),
+    t("Mod 库、备份与路径设置不变；被移走的文件都在备份里。"),
+    t("重下要花点时间，建议先开加速器。"),
   ];
   const extraButtons = [];
   if (hasBundle) extraButtons.push({ text: t("先看诊断包"), value: "bundle" });
   return await showModalDialog({
-    title: t("连续启动失败 —— 建议强力修复"),
+    title: t("连续失败·强力修复"),
     message: lines.join("\n"),
     okText: t("强力修复"),
     cancelText: t("暂时不要"),
@@ -255,15 +253,14 @@ async function forceRepair() {
     title: t("强力修复"),
     message: [
       t("会依次做两件事："),
-      t("① 还原终末地：把游戏目录里的第三方注入全部搬走（不管是谁装的），" +
-        "并把系统原版文件补回去；"),
-      t("② 清空 runtime 与 assets，然后重新下载并展开（接着会自动跳到「下载」页开跑）。"),
+      t("① 还原终末地：第三方注入全部搬走（不管谁装的），补回原版文件；"),
+      t("② 清空 runtime 与 assets，重新下载展开，再跳「下载」页。"),
       "",
-      t("被搬走的第三方文件会留备份，设置页「撤销清除」可以原样放回。"),
-      t("游戏正在运行时请先完全退出游戏 —— 否则这一步会被拒绝。"),
+      t("被移走的文件都在备份里。"),
+      t("请先完全退出游戏，否则这一步会被拒绝。"),
     ].join("\n"),
     okText: t("开始强力修复"),
-    cancelText: t("取消，什么都不做"),
+    cancelText: t("取消"),
     focusCancel: true,
   });
   if (!ok) return;
@@ -272,10 +269,10 @@ async function forceRepair() {
     result = await call("force_repair");
   } catch { /* call 已经弹过错误窗了 */ }
   if (!result || result.ok === false) {
-    showToast((result && result.message) || t("强力修复失败，详情见运行日志"), "danger");
+    showToast((result && result.message) || t("强力修复失败，详情见日志。"), "danger");
     return;
   }
-  showToast(result.message || t("强力修复完成，正在跳到下载页重新下载…"), "success");
+  showToast(result.message || t("强力修复完成，正在跳转下载…"), "success");
   store.autoStartDeps = true;
   store.tab = "downloads";   // 2026-10-07：下载统一去「下载」页
 }

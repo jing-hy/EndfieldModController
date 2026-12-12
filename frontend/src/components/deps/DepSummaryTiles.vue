@@ -19,18 +19,18 @@ const emit = defineEmits(["navigate"]);
   <div class="dep-summary">
     <div class="stat-tile">
       <span class="stat-tile-num">{{ ok }}</span>
-      <span class="stat-tile-label">{{ t("已就位组件") }}</span>
+      <span class="stat-tile-label">{{ t("已就位") }}</span>
     </div>
     <div class="stat-tile">
       <span :class="['stat-tile-num', { 'stat-tile-num--danger': missing > 0 }]">{{ missing }}</span>
-      <span class="stat-tile-label">{{ t("缺失组件") }}</span>
+      <span class="stat-tile-label">{{ t("缺失") }}</span>
     </div>
     <!-- 下载中整格可点 → 跳「下载」页；没有下载时数字退成 muted 的「—」 -->
     <div
       class="stat-tile stat-tile--clickable"
       role="button"
       tabindex="0"
-      aria-label="前往下载页查看下载进度"
+      :aria-label="t('前往下载页查看下载进度')"
       @click="emit('navigate')"
       @keydown.enter="emit('navigate')"
       @keydown.space.prevent="emit('navigate')"
@@ -39,7 +39,7 @@ const emit = defineEmits(["navigate"]);
         {{ downloading > 0 ? downloading : "—" }}
       </span>
       <span class="stat-tile-label">
-        {{ downloading > 0 ? t("下载进行中 · 点此查看") : t("当前没有下载") }}
+        {{ downloading > 0 ? t("下载中 · 查看") : t("当前没有下载") }}
       </span>
     </div>
   </div>

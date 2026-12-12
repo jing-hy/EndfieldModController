@@ -113,11 +113,11 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "更改所属角色…");
+    await clickMenuItem(wrapper, "更改角色…");
     expect(mocks.calls.some((c) => c[0] === "known_characters")).toBe(true);
     expect(mocks.openFor).toHaveBeenCalledTimes(1);
     expect(mocks.openFor.mock.calls[0][0].id).toBe("m1");
-    expect(wrapper.text()).not.toContain("更改所属角色…");   // 菜单必须收起来
+    expect(wrapper.text()).not.toContain("更改角色…");   // 菜单必须收起来
     wrapper.unmount();
   });
 
@@ -125,10 +125,10 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移到「辅助 Mod」");
+    await clickMenuItem(wrapper, "移到辅助");
     expect(calledWith("set_mod_kind", "m1", "assist")).toBe(true);
     expect(mocks.showToast).toHaveBeenCalled();
-    expect(String(mocks.showToast.mock.calls[0][0])).toContain("已移到辅助 Mod");
+    expect(String(mocks.showToast.mock.calls[0][0])).toContain("已移到辅助");
     wrapper.unmount();
   });
 
@@ -136,7 +136,7 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "打开所在目录");
+    await clickMenuItem(wrapper, "打开目录");
     expect(calledWith("open_path_in_explorer", "C:\\lib\\m1")).toBe(true);
     wrapper.unmount();
   });
@@ -156,7 +156,7 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     await flush();
     await openMenu(wrapper);
     mocks.calls.length = 0;
-    await clickMenuItem(wrapper, "更换预览图…");
+    await clickMenuItem(wrapper, "换预览图…");
     expect(calledWith("set_mod_cover", "m1")).toBe(true);
     expect(callsOf("get_mod_cover").length).toBeGreaterThan(0);
     wrapper.unmount();
@@ -197,22 +197,22 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     wrapper.unmount();
   });
 
-  it("「移出 服装 Mod」确认后调 delete_mod", async () => {
+  it("「移出库」（服装页）确认后调 delete_mod", async () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移出 服装 Mod");
+    await clickMenuItem(wrapper, "移出库");
     expect(mocks.showModalDialog).toHaveBeenCalled();
     expect(calledWith("delete_mod", "m1")).toBe(true);
     wrapper.unmount();
   });
 
-  it("「移出 服装 Mod」选了「保留在库」就什么都不动", async () => {
+  it("「移出库」选了「保留在库」就什么都不动", async () => {
     mocks.showModalDialog.mockResolvedValueOnce(false);
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移出 服装 Mod");
+    await clickMenuItem(wrapper, "移出库");
     expect(callsOf("delete_mod").length).toBe(0);
     wrapper.unmount();
   });
@@ -227,10 +227,10 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     wrapper.unmount();
   });
 
-  it("卡片上的黄色「未识别 · 点此选角色」不打开浮层也能选角色（把这张卡自己传进去）", async () => {
+  it("卡片上的黄色「未识别 · 选角色」不打开浮层也能选角色（把这张卡自己传进去）", async () => {
     const wrapper = mountPage();
     await flush();
-    const badge = wrapper.findAll("span").find((s) => s.text() === "未识别 · 点此选角色");
+    const badge = wrapper.findAll("span").find((s) => s.text() === "未识别 · 选角色");
     expect(badge, "未识别角标没渲染出来").toBeTruthy();
     await badge.trigger("click");
     await flush();
@@ -248,7 +248,7 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     await openMenu(wrapper);
     await clickMenuItem(wrapper, "重命名…");
     expect(errorSpy).toHaveBeenCalled();
-    expect(mocks.showAlert).toHaveBeenCalledWith("这个操作没能完成", "boom");
+    expect(mocks.showAlert).toHaveBeenCalledWith("操作没能完成", "boom");
     wrapper.unmount();
   });
 });
@@ -276,7 +276,7 @@ describe("辅助 Mod 页的菜单动作（AssistPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移到「服装 Mod」");
+    await clickMenuItem(wrapper, "移到服装");
     expect(calledWith("set_mod_kind", "a1", "character")).toBe(true);
     wrapper.unmount();
   });
@@ -296,7 +296,7 @@ describe("辅助 Mod 页的菜单动作（AssistPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "打开所在目录");
+    await clickMenuItem(wrapper, "打开目录");
     expect(calledWith("open_path_in_explorer", "C:\\lib\\a1")).toBe(true);
     wrapper.unmount();
   });
@@ -315,16 +315,16 @@ describe("辅助 Mod 页的菜单动作（AssistPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "更换预览图…");
+    await clickMenuItem(wrapper, "换预览图…");
     expect(calledWith("set_mod_cover", "a1")).toBe(true);
     wrapper.unmount();
   });
 
-  it("「移出 辅助 Mod」确认后调 delete_mod", async () => {
+  it("「移出库」（辅助页）确认后调 delete_mod", async () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移出 辅助 Mod");
+    await clickMenuItem(wrapper, "移出库");
     expect(calledWith("delete_mod", "a1")).toBe(true);
     wrapper.unmount();
   });
@@ -345,9 +345,9 @@ describe("辅助 Mod 页的菜单动作（AssistPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移出 辅助 Mod");
+    await clickMenuItem(wrapper, "移出库");
     expect(errorSpy).toHaveBeenCalled();
-    expect(mocks.showAlert).toHaveBeenCalledWith("这个操作没能完成", "kaboom");
+    expect(mocks.showAlert).toHaveBeenCalledWith("操作没能完成", "kaboom");
     wrapper.unmount();
   });
 });

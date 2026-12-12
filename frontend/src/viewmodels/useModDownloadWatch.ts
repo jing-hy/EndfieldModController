@@ -56,19 +56,19 @@ export function useModDownloadWatch() {
     manualShown = true;
     const first = manual[0] || {};
     const open = await showModalDialog({
-      title: manual.length + " " + t("个包需要你手动解压"),
+      title: manual.length + " " + t("个包需手动解压"),
       message: [
-        t("这些包程序没法自动解压（不是 zip/7z/rar，或者包本身下坏了），所以**原样留在磁盘上、没有删除**："),
+        t("这些包无法自动解压，已原样留在磁盘上："),
         "",
         ...manual.slice(0, 8).map((item) => "· " + (item.source_path || item.path || item.name || "?")),
         manual.length > 8 ? t("…另有") + " " + (manual.length - 8) + t(" 个") : "",
         "",
-        t("**它应该解压到**（把解压出来的 Mod 文件夹放进这里）："),
+        t("**应该解压到**（把 Mod 文件夹放这里）："),
         "  " + String(first.target_dir || store.state.library || t("（Mod 库目录）")),
         "",
-        t("手动做法：把上面的包解压，得到里面的 Mod 文件夹（如果解压出来套了好几层，保留最外层那一层），整个放进上面的目录，再回界面点「重新扫描」。"),
+        t("解压后把里面的 Mod 文件夹放进上面的目录，再点「重新扫描」。"),
         "",
-        t("（如果消息里说了是 CRC/损坏，那多半是**下载过程中坏了**，重新下一次即可。）"),
+        t("提示损坏多为下载出错，重下一次即可。"),
       ].filter((line) => line !== "").join("\n"),
       okText: t("打开下载目录"), cancelText: t("知道了"),
     });
@@ -90,21 +90,21 @@ export function useModDownloadWatch() {
       const sluggish = item.slow === true || item.unreachable === true
         || /太慢|慢到|超时|timed out|timeout|无法访问|连不上|卡死/i.test(message);
       await showModalDialog({
-        title: sluggish ? t("这个下载源连不上或太慢") : t("Mod 下载失败"),
+        title: sluggish ? t("下载源不可用") : t("Mod 下载失败"),
         message: sluggish
           ? [
               "「" + (item.name || key) + "」" + t("没能下下来："),
               "",
               message || "",
               "",
-              t("**香蕉网在国内直连常常只有 10 KB/s 左右**，这多半不是你或程序的问题。"),
+              t("**香蕉网直连常只有 10 KB/s，多半不是你或程序的问题。"),
               "",
               t("建议："),
-              t("· 开加速器 / VPN 后重试（实测能把单连接从 0.008 提到 0.129 MB/s）"),
-              t("· 去「下载」页点「继续」，它会从断点接着下，已下完的部分不用重来"),
-              t("· 「设置 → 下载与网络」里可以确认「下载加速」没被关掉"),
+              t("· 开加速器或 VPN 后重试"),
+              t("· 去「下载」页点「继续」接着下"),
+              t("· 确认设置里「下载加速」没关"),
             ].filter((line) => line !== "").join("\n")
-          : ["「" + (item.name || key) + "」" + t("下载失败："), "", message || t("（没有更多信息，详见「下载」页的日志）")].join("\n"),
+          : ["「" + (item.name || key) + "」" + t("下载失败："), "", message || t("（详见「下载」页日志）")].join("\n"),
         okText: t("知道了"), showCancel: false,
       });
     }
@@ -133,8 +133,8 @@ export function useModDownloadWatch() {
             : "")
           + (isPaused
             ? t("还有") + " " + stopped.filter((item) => String(item.status) === "已暂停").length + " "
-              + t("个没下完") + t(" —— ") + t("去「下载」页点「继续」会从断点接着下，已下的部分不用重来。")
-            : t("没下完的那几个可以在「下载」页重新开始。")),
+              + t("个没下完") + t(" —— ") + t("去「下载」页点「继续」接着下，已下的不用重来。")
+            : t("没下完的可在「下载」页重新开始。")),
       );
     } else if (imported.length) {
       const lines = imported.map((item) =>
@@ -145,7 +145,7 @@ export function useModDownloadWatch() {
           + (badItems.length ? t("另有") + " " + badItems.length + t(" 个失败，可在「下载」页重试。") + "\n\n" : "")
           + (unknown.length
             ? t("有") + " " + unknown.length + t(" 个没识别出角色（") + unknown.map(nameOf).join(t("、"))
-              + t("），去「服装 Mod / 辅助 Mod」页点它的「⋯ → 更换归属」设定。")
+              + t("），去「服装 Mod / 辅助 Mod」页设置归属。")
             : ""),
       );
     } else if (manualItems.length) {

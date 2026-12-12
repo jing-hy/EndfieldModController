@@ -48,17 +48,17 @@ export async function importDroppedFile(file, { onDone, onNeedConfirm } = {}) {
     // 缺的只是"该解压到哪" —— 那就是 Mod 库。
     hideProgressToast("import");
     await showModalDialog({
-      title: t("这个格式不能自动导入"),
+      title: t("无法自动导入"),
       message: [
-        `${t("拖进来的是：")}${file.name}`,
-        t("程序只能自动解压 .zip / .7z / .rar。"),
+        `${t("文件：")}${file.name}`,
+        t("只支持 .zip / .7z / .rar。"),
         "",
-        t("**它应该解压到**（把解压出来的 Mod 文件夹放进这里）："),
-        `  ${(await libraryDir()) || t("（Mod 库目录，见设置页「工作区与 Mod 库」）")}`,
+        t("**应该解压到**（把 Mod 文件夹放这里）："),
+        `  ${(await libraryDir()) || t("（Mod 库目录）")}`,
         "",
-        t("手动做法：把它解压，得到里面的 Mod 文件夹")
-          + t("（如果解压出来套了好几层，保留最外层那一层），整个放进上面的目录，")
-          + t("再回界面点「重新扫描」。"),
+        t("手动：解压后取出 Mod 文件夹")
+          + t("（套了多层就只留最外层），放进上面目录。")
+          + t("回来点「重新扫描」。"),
       ].join("\n"),
       okText: t("知道了"), showCancel: false,
     });
@@ -114,9 +114,9 @@ export async function importDroppedFile(file, { onDone, onNeedConfirm } = {}) {
         await onNeedConfirm(result);
       } else {
         await showModalDialog({
-          title: t("这个 Mod 归到哪个角色？"),
-          message: `${t("已导入「")}${result.name}${t("」，但没看出属于哪个角色。")}\n\n` +
-            t("去 Mod 库页点它的「⋯ → 更换归属」就能设定。"),
+          title: t("归到哪个角色？"),
+          message: `${t("已导入「")}${result.name}${t("」，角色没认出来。")}\n\n` +
+            t("去 Mod 库页用「⋯ → 更改角色」设定。"),
           okText: t("知道了"), showCancel: false,
         });
       }

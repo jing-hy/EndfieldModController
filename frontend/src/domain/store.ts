@@ -495,9 +495,9 @@ export function updateCountOf(scan: StoreScanSaved | null | undefined): number {
   return updateRowsOf(scan).length;
 }
 
-/** 「索引更新」按钮的文案键：索引任务在跑时说"更新中…"。 */
+/** 「刷新索引」按钮的文案键：索引任务在跑时说"刷新中…"。 */
 export function indexButtonLabel(scan: StoreScanState | null | undefined): string {
-  return scan && scan.running && scan.kind === "index" ? "更新中…" : "索引更新";
+  return scan && scan.running && scan.kind === "index" ? "刷新中…" : "刷新索引";
 }
 
 // ── 格式化 ──────────────────────────────────────────────────────────────────

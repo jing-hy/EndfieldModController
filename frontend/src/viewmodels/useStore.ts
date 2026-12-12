@@ -630,9 +630,9 @@ export function useStore() {
       queued.value = { ...queued.value, [String(item.id)]: true };
       store.activeDownloads = Math.max(store.activeDownloads, 1);
       if (result.added) {
-        showToast(t("已加入下载队列（共") + String(result.queued) + t("个）—— 进度看「下载」页"), "success");
+        showToast(t("已加入下载队列（共") + String(result.queued) + t("个），看「下载」页"), "success");
       } else {
-        showToast(t("这个已经在下载队列里了"), "info");
+        showToast(t("已在下载队列里"), "info");
       }
     } catch {
       /* call 已经弹过错误窗 */
@@ -660,7 +660,7 @@ export function useStore() {
         showAlert(t("扫描没能开始"), (result && result.message) || t("未知原因"));
         return;
       }
-      scan.value = { ...scan.value, running: true, message: t("正在检查已下载 Mod 的更新…") };
+      scan.value = { ...scan.value, running: true, message: t("正在检查 Mod 更新…") };
     } catch {
       pendingUpdateAll = false;
     }
@@ -669,16 +669,16 @@ export function useStore() {
   async function updateAll(auto = false): Promise<void> {
     if (!auto) {
       if (scan.value.running) {
-        showToast(t("正在扫描 / 更新索引，稍等…"), "info");
+        showToast(t("正在刷新索引，稍等…"), "info");
         return;
       }
       pendingUpdateAll = true;
       await scanUpdates();
-      showToast(t("正在检查已下载 Mod 的新版本，检查完会自动加入下载"), "info");
+      showToast(t("在查新版本，有就自动加入下载。"), "info");
       return;
     }
     if (!updateCount.value) {
-      showToast(t("已下载的 Mod 都是最新版本"), "info");
+      showToast(t("已下载 Mod 都最新"), "info");
       return;
     }
     try {
@@ -689,7 +689,7 @@ export function useStore() {
         showAlert(t("一键更新没能开始"), (result && result.message) || t("未知原因"));
         return;
       }
-      showToast(t("已把") + String(result.added || 0) + t("个更新排进下载队列 —— 进度看「下载」页"), "success");
+      showToast(t("已把") + String(result.added || 0) + t("个更新已排队，看「下载」页"), "success");
     } catch {
       /* 已经弹过 */
     }
@@ -743,10 +743,10 @@ export function useStore() {
           if (headRetries <= HEAD_MAX_RETRIES) {
             if (headRetryTimer) clearTimeout(headRetryTimer);
             headRetryTimer = setTimeout(() => refreshHead(), HEAD_RETRY_MS);
-            headNote.value = t("索引正在全量刷新，好后自动继续（第") + String(headRetries) + t("次等待）");
+            headNote.value = t("正在刷新索引，稍后继续（第") + String(headRetries) + t("次等待）");
             return;
           }
-          headNote.value = t("索引正在全量刷新，本次先不做顶部检查（稍后会自动再试）");
+          headNote.value = t("正在刷新索引，顶部检查稍后再做");
           headTone.value = "accent";
           return;
         }
@@ -754,8 +754,8 @@ export function useStore() {
         // 失败**必须让用户看到**：以前把失败全吞了，界面上没有任何痕迹（就像"根本没刷新"）
         headTone.value = "danger";
         headNote.value = result.unreachable
-          ? t("顶部刷新失败：连不上香蕉网（开加速器后可点「刷新索引」重试）")
-          : result.message || t("顶部刷新失败，下次自动再试");
+          ? t("连不上香蕉网，开加速器")
+          : result.message || t("刷新失败，稍后自动再试。");
         return;
       }
       headRetries = 0;

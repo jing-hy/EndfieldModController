@@ -131,7 +131,7 @@ const {
             <div class="error-title">{{ t("商城数据没取到") }}</div>
             <div class="error-body">{{ errorText }}</div>
             <div class="error-hint">
-              {{ t("先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN 再点重试。") }}
+              {{ t("香蕉网打不开就开加速器，再点重试。") }}
             </div>
             <div class="error-actions">
               <button class="btn btn-primary btn-sm" @click="reload">{{ t("重试") }}</button>
@@ -158,7 +158,7 @@ const {
             <div class="loading-state">
               <div class="loading-icon"></div>
               <div class="loading-title">{{ t("正在读取商城列表…") }}</div>
-              <div class="loading-hint">{{ t("列表出来后自动出现") }}</div>
+              <div class="loading-hint">{{ t("读完自动出现") }}</div>
             </div>
           </div>
 
@@ -172,7 +172,7 @@ const {
               <template v-if="emptyKind === 'search'">
                 <div class="empty-title">{{ t("没有匹配的 Mod") }}</div>
                 <div class="empty-desc">
-                  {{ t("当前搜索「") }}{{ query }}{{ t("」没有结果。换个关键字，或者清空搜索框看全部。") }}
+                  {{ t("当前搜索「") }}{{ query }}{{ t("」没有结果，换关键词或清空。") }}
                 </div>
                 <div class="empty-action">
                   <button class="btn btn-secondary btn-sm" @click="clearSearch">{{ t("清空搜索") }}</button>
@@ -180,7 +180,7 @@ const {
               </template>
               <template v-else-if="emptyKind === 'filter'">
                 <div class="empty-title">{{ t("这个分类下还没有 Mod") }}</div>
-                <div class="empty-desc">{{ t("换一个分类或角色看看，也可以回到「全部」。") }}</div>
+                <div class="empty-desc">{{ t("换一个分类或角色看看。") }}</div>
                 <div class="empty-action">
                   <button class="btn btn-secondary btn-sm" @click="resetFilters">{{ t("回到全部") }}</button>
                 </div>
@@ -188,7 +188,7 @@ const {
               <template v-else>
                 <div class="empty-title">{{ t("商城还没读到内容") }}</div>
                 <div class="empty-desc">
-                  {{ t("先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN，再点下面的按钮。") }}
+                  {{ t("香蕉网打不开就开加速器，再刷新索引。") }}
                 </div>
                 <div class="empty-action">
                   <button class="btn btn-primary btn-sm" :disabled="scan.running" @click="refreshIndex">

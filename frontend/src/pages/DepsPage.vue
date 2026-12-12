@@ -57,21 +57,21 @@ const {
         <!-- 出错优先于加载：读失败时要能重试，而不是一直显示"正在读取…" -->
         <div v-if="loadError" class="empty-state">
           <TriangleAlert :size="30" class="empty-icon" style="color: var(--danger); opacity: 1" />
-          <div class="empty-title">{{ t("读取组件状态失败") }}</div>
+          <div class="empty-title">{{ t("读取组件失败") }}</div>
           <div class="empty-desc">{{ loadError }}</div>
           <button type="button" class="btn btn-secondary btn-sm" @click="refresh">{{ t("重试") }}</button>
         </div>
 
         <div v-else-if="!store.ready" class="empty-state">
           <PackageCheck :size="30" class="empty-icon" />
-          <div class="empty-title">{{ t("正在读取组件状态…") }}</div>
-          <div class="empty-desc">{{ t("读完后列表会自动出现（首次启动要扫一遍库）。") }}</div>
+          <div class="empty-title">{{ t("正在读取…") }}</div>
+          <div class="empty-desc">{{ t("读完后列表会自动出现。") }}</div>
         </div>
 
         <div v-else-if="!components.length" class="empty-state">
           <PackageCheck :size="30" class="empty-icon" />
           <div class="empty-title">{{ t("没有需要检查的组件") }}</div>
-          <div class="empty-desc">{{ t("点「重新扫描」重读一次；组件清单来自程序的依赖报告。") }}</div>
+          <div class="empty-desc">{{ t("点「重新扫描」再读一次。") }}</div>
           <button type="button" class="btn btn-secondary btn-sm" @click="refresh">{{ t("重新扫描") }}</button>
         </div>
 

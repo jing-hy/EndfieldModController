@@ -37,7 +37,7 @@ const fillTone = () => (failed() ? "danger" : "");
     <div class="dl-info">
       <div class="dl-title-row">
         <span class="dl-title" :title="title()">{{ title() }}</span>
-        <Badge :tone="tone">{{ item.status || "等待中" }}</Badge>
+        <Badge :tone="tone">{{ t(item.status || "等待中") }}</Badge>
         <span v-if="item.author" class="dl-author">{{ item.author }}</span>
       </div>
 
@@ -54,16 +54,16 @@ const fillTone = () => (failed() ? "danger" : "");
       <div v-if="stall.verdict === 'stalled'" class="dl-cond-row">
         <span class="dl-stall-hint">
           <template v-if="stall.seconds > 0">
-            ⚠ {{ t("已停滞") }} {{ stall.seconds }} {{ t("秒（线路没在动，可以「暂停」再「继续」换个线路）") }}
+            ⚠ {{ t("已停滞") }} {{ stall.seconds }} {{ t("秒（线路不动，可暂停后继续换线）") }}
           </template>
-          <template v-else>⚠ {{ t("已停滞（线路没在动，可以「暂停」再「继续」换个线路）") }}</template>
+          <template v-else>⚠ {{ t("已停滞（可暂停再继续换线路）") }}</template>
         </span>
       </div>
       <div v-else-if="stall.verdict === 'unreachable'" class="dl-cond-row">
-        <span class="dl-stall-hint">⚠ {{ t("这条线路打不开，正在自动换线路") }}</span>
+        <span class="dl-stall-hint">⚠ {{ t("线路不通，正在自动换线") }}</span>
       </div>
       <div v-else-if="stall.verdict === 'slow'" class="dl-cond-row">
-        <span class="dl-stall-hint">{{ t("线路很慢（还在动，耐心等一下或换个线路）") }}</span>
+        <span class="dl-stall-hint">{{ t("线路很慢，可稍等或换线。") }}</span>
       </div>
 
       <div v-if="manual()" class="dl-cond-row">
@@ -72,7 +72,7 @@ const fillTone = () => (failed() ? "danger" : "");
         </span>
       </div>
       <div v-if="item.retired && item.retired.length" class="dl-cond-row">
-        <span class="dl-removed-hint">{{ t("同来源旧版已移出：") }}{{ item.retired.join(t("、")) }}</span>
+        <span class="dl-removed-hint">{{ t("旧版已移出：") }}{{ item.retired.join(t("、")) }}</span>
       </div>
     </div>
   </div>
