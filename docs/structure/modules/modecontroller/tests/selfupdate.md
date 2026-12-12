@@ -11,9 +11,9 @@ description:
   en: >
       Self-update query / download / replace, update channel and announcement feeds, estimate, web fallbacks, version semantics. If this breaks users never receive fixes.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.754Z"
-fingerprint: 3ff07f9ee8672e130fbab86d065edcb2f28aa6ac8a6fce5e429fbca1fd926d5d
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.887Z"
+fingerprint: 26259c97baf2b4fee791a590d96ffdbca14610862de6435bf12e35bc43806e81
 source:
   - path: "tests/selfupdate/test_app_update_cache.py"
   - path: "tests/selfupdate/test_explicit_update_not_blocked.py"

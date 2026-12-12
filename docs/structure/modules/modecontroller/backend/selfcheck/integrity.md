@@ -11,9 +11,9 @@ description:
   en: >
       The repair front door: run the whole check chain, then report what was fixed, what still needs the user and what remains broken — the payload the repair button and the diagnostic summary both read.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.689Z"
-fingerprint: fd05e88bc89ca0bed3de0589a24608f9a38f54739028111537c85aa0f48af282
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.865Z"
+fingerprint: e97a906644f9851f5658b643ebe817a982edfff1b403cbac50591aec056d3a88
 source:
   - path: "endfieldmodcontroller/integrity.py"
     line: 271

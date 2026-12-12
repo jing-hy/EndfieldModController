@@ -11,9 +11,9 @@ description:
   en: >
       Component keys, upstream repos, the ReShade installer URL, Lite-excluded keys and the archive error.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.624Z"
-fingerprint: 74c4fd509eb79d2d4dff775c5c593ef268646c5f0b9f6afd2d3d86cd6494bf76
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.862Z"
+fingerprint: 87aec7f3f2f3899c60504aa4de63029ac96c67b8666ea6399bfd70ce1746bd29
 source:
   - path: "endfieldmodcontroller/componentupdate/constants.py"
     line: 1
@@ -23,6 +23,8 @@ apis:
     description:
       zh: >
           ArchiveError
+          
       en: >
           ArchiveError
+          
 ---

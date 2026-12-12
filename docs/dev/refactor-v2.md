@@ -67,7 +67,7 @@
 | 乳摇物理插件 / `secondary_motion.py` | 919 → `sbm/` 9 + `usecases/sbm/` 10 + `adapters/sbm_ports.py` 325 + 门面 185 | 状态 / 部署 / 数据 / 卸载 / 管理器 / 工具包分开；**注入改为控制器直接注入**（不经 XXMI）：部署一处、注入编排一处、进程与注入原语进接口层 | `done` |
 | 外壳与入口 / `app.py` | 930 → `shell/` 6 + `usecases/app/` 6 + `adapters/app_ports.py` + 门面 128 | 窗口 / 绑定 / 事件分开；启动与退出顺序各一处，覆盖层只留构造与关窗 | `done` |
 | 游戏内覆盖层面板 / `overlay_host.py` | 923+361+335 → `overlay/` 6 + `usecases/overlay/` 7 + `usecases/panel/` 7 + `adapters/overlay_ports.py` + 门面 182/44/77 | 窗口 / 定位 / 输入分开；生命周期编排一处，入口只调服务三个方法 | `done` |
-| Jiggle 触摸形变 / `efmi_jiggle.py` | 885 → 整条删除，能力并入 Mod 库领域 | **不再由本程序下载**：删掉上游查询/下载/校验/进库/自愈/更新入口；识别与归一并入库域（`usecases/library/`），本地已有副本无网络收编 | `doing` |
+| Jiggle 触摸形变 / `efmi_jiggle.py` | 885 → 整条删除（净 -1686 行）+ `usecases/library/touch_mod.py` 287 | **不再由本程序下载**：删掉上游查询/下载/校验/进库/自愈/更新入口；识别与归一并入库域，本地已有副本无网络收编 | `done` |
 | 程序自更新 / `selfupdate.py` | 833 → `appupdate/` 7 + `usecases/appupdate/` 10 + `adapters/appupdate_ports.py` 227 + 门面 175 | 查询 / 缓存 / 下载 / 替换分开：通道与待安装判据进领域，脚本与环境原语进接口层，替换顺序只在一处 | `done` |
 | 组件更新与修复备份 / `updates.py` | 771 → `componentupdate/` 6 + `usecases/componentupdate/` 6 + `adapters/componentupdate_ports.py` 186 + 门面 157 | 版本比对 / 组件更新分开：一键更新的四态判据从接口层搬进领域，PE 版本读取与下载各只剩一份 | `done` |
 | 依赖清单与下载 / `dependencies.py` | 768 → `deps/` 8 + `usecases/deps/` 8 + `adapters/deps_ports.py` 75 + 门面 144 | 清单 / 下载 / 解压分开：落位安全判据与批量重试进领域，HTTP 与归档原语进接口层，旧公开名全部保名 | `done` |
@@ -454,3 +454,20 @@
 - **两处残留已清掉**：① `<数据根>/game_original/files/`（旧离线副本 + `manifest.json`）以前只在「注入守卫」链路里清理，现在**启动自检就顺手清**（`selfcheck` 新增 `game_backup_residue` 一项，删了什么如实写进报告，无残留时不写噪音）；② 替换游戏目录 `nvngx_dlss.dll` 时**不再锁存** `*.game_original`（回滚一律走官方基线联网取回）。
 - **不是官方副本、保持不动**：ReShade / DLSS5 / 组件升级的 `*.bak-<时间戳>`（组件可回滚）、净化备份区（用户文件的备份，可还原）、随包 `assets/` 里的载荷与两个 loader proxy（发布物 + 基线识别的历史样本）。
 - 测试：新增 4 条（清副本 / 自检如实报告 / 无残留时静默 / 替换不留原版）；`tests/game` 121、`tests/architecture` 368、`tests/components` 171 全绿。
+
+### 触摸形变 / `efmi_jiggle.py`（#40，2026-12-12 第二轮）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 分层单向 | 新增 `usecases/library/touch_mod.py`（287 行）只经 `usecases/library/ports.py` 的文件端口动手；用例层不 import 适配器与门面；接口层不反向调；`test_library_module_layout` 与 `test_selfcheck_module_layout` 同步更新并通过 |
+| ② 编排唯一 | 「库→归一→收编」的顺序只写在 `touch_mod.ensure_in_library` 一处；`bootstrap` / `api.prepare` / 自检三处都只调它，没有第二份顺序；启动顺序契约测试改成断言新函数名（仍排在 stage 之前） |
+| ③ 领域不摸 OS | 新模块零 `os/subprocess/winreg/urllib/shutil`，无裸 `open()/read_text()`（目录搬运走新增的 `copy_tree` / `remove_tree` 端口） |
+| ④ 端口由领域声明 | 库域端口新增两个目录原语，实现落 `mods/files.py`，`core._ports()` 注入；端口完整性守护绿 |
+| ⑤ 边界有测试 | 新增 `tests/library/test_touch_mod.py` 12 条；`test_jiggle_efmi.py` 由 27 条改写为 10 条（删掉下载/进库/校验/节流/optout 的用例）；反向验证 2 条（去掉归一幂等短路、往归一里插一行联网调用，各变红一次并还原） |
+| 删掉的能力 | 上游 Release 查询与纯 Mod 包挑选、下载/校验/解压、载荷与原始包落盘、哈希基线与损坏重铺、自动装进库、6 小时重试节流、optout 记账、接口层 `jiggle_update`、预检三条只为它服务的判据文案、组件更新与一键更新里的那一项、离线依赖包里的下载段与许可条目、组件版本表一行、前端「更新到最新版」按钮与文案 |
+| 三个入口的新行为 | ① 一键启动/生成控制器：库里已有就只补 sidecar（不改勾选）、并清掉旧版还铺在 `EFMI\Mods` 顶层的那份；库里没有但有本地旧载荷/旧目录就**无网络**就地收编；都没有就什么都不做。之后照旧走 staging —— 与普通辅助 Mod 完全同一条路。② 自检：只读识别，库里有报版本与勾选状态，没有就说「可选 Mod，去上游下载后拖进库即可识别」，`ok=True` 不 manual。③ 设置页：按钮改成「去上游下载」并注明本程序不再代为下载 |
+| 前端与产物 | `gen_bridge_types` 已重跑（187 方法，`jiggle_update` 消失）；`build_frontend` 已重跑（`web/dist/index.html` 589 KB / `overlay.html` 130 KB）；`vitest` 317 passed、`vue-tsc` 通过 |
+| 回归 | `architecture` 368 / `library` 196（+12）/ `components` 171 / `reshade-dlss` 321 / `launch` 269 / `config` 85 / `game` 121 全绿 |
+| 结构树 | 删 `backend.game.jiggle-efmi`（5 段 source 全指向已删文件）；4 条入边改指 `backend.library.facade`；新增 `backend.library.usecases.touch-mod` 并补容器布局；`changes/` 与渲染数据里的旧 id 清掉；`validate` **0 error** / 警告 **227 条（与重构前持平）** |
+| 保留项（主控拍板） | `jiggle_efmi_dir` 配置字段保留 —— 现在唯一用途是「找到老版本留在 `_payload` 的那份」做本地收编；`is_touch` 展示字段留在 `ModItem`（前端不再用它，删它要动后端 `to_dict`，不属本卡） |
+| 提交 | 实现 `c51d41f4` + merge `2d840498` |

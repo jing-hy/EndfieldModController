@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-12T01:23:09.469Z",
+    "compiled_at": "2026-12-12T03:08:48.935Z",
     "stats": {
       "tree_count": 1,
       "module_count": 739,
       "leaf_count": 644,
-      "api_count": 955,
-      "dep_count": 1141,
+      "api_count": 952,
+      "dep_count": 1137,
       "cross_tree_dep_count": 0,
       "max_depth": 6,
       "layout_count": 52,
@@ -49,7 +49,7 @@
       "aggregate": {
         "descendant_count": 738,
         "own_api_count": 0,
-        "inherited_api_count": 955,
+        "inherited_api_count": 952,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -380,7 +380,7 @@
       "aggregate": {
         "descendant_count": 539,
         "own_api_count": 0,
-        "inherited_api_count": 889,
+        "inherited_api_count": 886,
         "dep_out": 0,
         "dep_in": 4
       }
@@ -619,7 +619,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.activation.staging": {
@@ -1539,7 +1539,7 @@
         }
       ],
       "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.604Z",
+      "updated_at": "2026-12-12T03:08:14.304Z",
       "fingerprint": "e94f2930017fb9db079217e52bdaae6510f94d6cde1a3981e626d8deac416771",
       "deps": [
         {
@@ -1976,7 +1976,7 @@
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.jiggle-efmi",
+          "to": "modecontroller.backend.library.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -2874,9 +2874,9 @@
           "end_line": 387
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.605Z",
-      "fingerprint": "2dc49af622e10ea2d27927f98e917f1e7ff7e73909c3cdc89a956b826afa56f1",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.860Z",
+      "fingerprint": "f8c29c5dacb59ec0bde21c46035ead8c8bbe4380705d31e50e75f365005ccf49",
       "apis": [
         {
           "protocol": "rpc",
@@ -2981,7 +2981,7 @@
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.jiggle-efmi",
+          "to": "modecontroller.backend.library.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -3264,9 +3264,9 @@
           "end_line": 500
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.605Z",
-      "fingerprint": "e9f9bc02d03f968b29bbf87abf0bf9e42e7f7d7f7d62fb87a62ffc07029fc696",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.860Z",
+      "fingerprint": "d42913437aa72d2112d5a99edf02814acd07c51de990a43573dc0b9b49263f72",
       "apis": [
         {
           "protocol": "rpc",
@@ -3502,9 +3502,9 @@
           "end_line": 343
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.605Z",
-      "fingerprint": "aea0bdea291f203c27f0af2514359d0b08e7f7eb50a589d7f65caaa6739d5027",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.860Z",
+      "fingerprint": "9c4a938b7685e0a6e078d3a8d48037c53c6b67c6b61c33bc0f925ab5c1df99c4",
       "apis": [
         {
           "protocol": "rpc",
@@ -4351,9 +4351,9 @@
           "end_line": 132
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.606Z",
-      "fingerprint": "60edf682cace52987a23e99dc7b22c7070bed01a0b6241ac28cbb6c1c6a891c5",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.860Z",
+      "fingerprint": "a73d7cdb5a08b8fafc5f7a540469812b197e3c9c0d5fe66a4ce60c0cbfcf168e",
       "apis": [
         {
           "protocol": "rpc",
@@ -4555,9 +4555,9 @@
           "end_line": 503
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.607Z",
-      "fingerprint": "ea643518282201e83c03a62429cecea1558f9f0554e4272f11da048108bce271",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.861Z",
+      "fingerprint": "78a3559417e8f6d6816d9a78a902e58798fc758d9f178ecb05d6220989db2554",
       "apis": [
         {
           "protocol": "rpc",
@@ -4875,9 +4875,9 @@
           "end_line": 701
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.607Z",
-      "fingerprint": "ee7f1e380d3f747dd53d1db993d7a6a3ae4c2c610c9e988b98416500f69fbd57",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.861Z",
+      "fingerprint": "44afa1a6f83d3f97ab401d9a735bc477244f47111c5c7a1bb5497e007253744d",
       "apis": [
         {
           "protocol": "rpc",
@@ -10714,7 +10714,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.components.offline-deps": {
@@ -10822,7 +10822,7 @@
         "own_api_count": 6,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.components.rabbitfx": {
@@ -11008,9 +11008,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.624Z",
-      "fingerprint": "356ba2423668b22295f55f1ae86f6e30faef3523a75b02362fbe856a4d7d724e",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.861Z",
+      "fingerprint": "32687ec41361b0a8d9e59decc42173477aec7ed278099550b24da20fad4e7fff",
       "aggregate": {
         "descendant_count": 16,
         "own_api_count": 0,
@@ -11042,9 +11042,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.624Z",
-      "fingerprint": "a82acea471cda60e4a39439bec3cef31df0147bfd0bb6268337a13f10a107cc9",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.861Z",
+      "fingerprint": "8423ec77118a398acda3be4bddb3941c68a1895fb2eed8ee90ed8cba12335704",
       "apis": [
         {
           "protocol": "rpc",
@@ -11087,9 +11087,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.624Z",
-      "fingerprint": "356ba2423668b22295f55f1ae86f6e30faef3523a75b02362fbe856a4d7d724e",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.861Z",
+      "fingerprint": "32687ec41361b0a8d9e59decc42173477aec7ed278099550b24da20fad4e7fff",
       "apis": [
         {
           "protocol": "rpc",
@@ -11124,7 +11124,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.componentupdate.interface": {
@@ -11150,9 +11150,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.624Z",
-      "fingerprint": "74c4fd509eb79d2d4dff775c5c593ef268646c5f0b9f6afd2d3d86cd6494bf76",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "87aec7f3f2f3899c60504aa4de63029ac96c67b8666ea6399bfd70ce1746bd29",
       "aggregate": {
         "descendant_count": 6,
         "own_api_count": 0,
@@ -11229,9 +11229,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.624Z",
-      "fingerprint": "74c4fd509eb79d2d4dff775c5c593ef268646c5f0b9f6afd2d3d86cd6494bf76",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "87aec7f3f2f3899c60504aa4de63029ac96c67b8666ea6399bfd70ce1746bd29",
       "apis": [
         {
           "protocol": "rpc",
@@ -11319,9 +11319,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.624Z",
-      "fingerprint": "c7ad0cd586c6d499559b8edd6621e1dcbeae8aceea03bebde1519fc6621b02f9",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "b35ba47745c9f6c0cd0a922ea485533850bb5ca49c7989e0b981ab20e957b37a",
       "apis": [
         {
           "protocol": "rpc",
@@ -11418,9 +11418,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.625Z",
-      "fingerprint": "2124fc3f45fb731f4d781007dc313b7e59c07943d9d4bbd74a9758ebee654b28",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "a211634b20051d3685eb72c5a3b9d0b9f719426589c508bf34284fb1811da590",
       "apis": [
         {
           "protocol": "rpc",
@@ -11463,9 +11463,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.625Z",
-      "fingerprint": "364a1d1e9ac2373745eb0318e3942f0dbc622751312ab8d3d20f47757e601b08",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "c240bb971f5dd1f76b28341e68e801dec8689da06fbed411b64a79123af4cf29",
       "aggregate": {
         "descendant_count": 6,
         "own_api_count": 0,
@@ -11542,9 +11542,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.625Z",
-      "fingerprint": "136b93ffb264959b72bcb68a4e21879cae345f70bdd1ed2fec0c874911afeebf",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "1477e1cb30eadf8339edc71e4730a312ac84952daeeefd8f94d6699b0204b75d",
       "apis": [
         {
           "protocol": "rpc",
@@ -11587,9 +11587,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.625Z",
-      "fingerprint": "5ab9d615957a9a087398f5df76fa9a928e8f1e77d074bd195f23117255a04b90",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.862Z",
+      "fingerprint": "39c90c6973e3900c3a9ea4941988b44892f6049201e14ac2aa15a8aca0fd3d15",
       "apis": [
         {
           "protocol": "rpc",
@@ -11677,9 +11677,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.625Z",
-      "fingerprint": "364a1d1e9ac2373745eb0318e3942f0dbc622751312ab8d3d20f47757e601b08",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.863Z",
+      "fingerprint": "c240bb971f5dd1f76b28341e68e801dec8689da06fbed411b64a79123af4cf29",
       "apis": [
         {
           "protocol": "rpc",
@@ -11722,9 +11722,9 @@
           "line": 1
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.626Z",
-      "fingerprint": "030e410a345cd6a0484ea7801a9f9f4b2d50d5ee4bf6054e51aae11e9c516e4a",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.863Z",
+      "fingerprint": "230f23faff1915798f5eb237b0420a1b872166c79cf59d544ac3f8575c5ba471",
       "apis": [
         {
           "protocol": "rpc",
@@ -12246,9 +12246,9 @@
           "end_line": 718
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.627Z",
-      "fingerprint": "7b64c5f49fe5eefc103835921d41886689ddd67fefa9d0f943475ac376f9986b",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.863Z",
+      "fingerprint": "d50b641808fc8822415245f220133299d1c8f379e17e567bc2f627b8d2520f84",
       "apis": [
         {
           "protocol": "rpc",
@@ -13195,9 +13195,9 @@
           "end_line": 101
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.630Z",
-      "fingerprint": "1eb28335416beea68fb6f67731612bf0a292d6a87f59460c93b01876f0e1ed8a",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.863Z",
+      "fingerprint": "abf89b0ea52d8c73bed4aca8169ed85cfcfca528ddec09033aaad965cd4f16a7",
       "apis": [
         {
           "protocol": "rpc",
@@ -19960,9 +19960,9 @@
         }
       ],
       "aggregate": {
-        "descendant_count": 23,
+        "descendant_count": 22,
         "own_api_count": 0,
-        "inherited_api_count": 22,
+        "inherited_api_count": 17,
         "dep_out": 9,
         "dep_in": 4
       }
@@ -21070,148 +21070,6 @@
         "dep_in": 2
       }
     },
-    "modecontroller.backend.game.jiggle-efmi": {
-      "uid": "b1d1000b",
-      "id": "modecontroller.backend.game.jiggle-efmi",
-      "parent": "modecontroller.backend.game",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "jiggle",
-        "efmi",
-        "mod"
-      ],
-      "name": {
-        "zh": "EndfieldJiggle 触摸形变",
-        "en": "EndfieldJiggle Touch Deformation"
-      },
-      "description": {
-        "zh": "EndfieldJiggle（触摸形变 Mod）：已改成 Mod 库里的普通辅助 Mod —— 自动装进库并默认勾选，一键启动按普通 Mod 流程 stage 进 EFMI\\Mods；另含内容级完整性校验（逐文件 sha256 + zip CRC + 上游 SHA256SUMS）与本地原始包自愈。\n",
-        "en": "EndfieldJiggle (touch-deformation mod) is now a plain assist mod in the library: auto-installed and pre-selected, staged into EFMI\\Mods by the normal launch flow. Also carries content-level integrity checks and local re-pack repair.\n"
-      },
-      "source": [
-        {
-          "path": "endfieldmodcontroller/efmi_jiggle.py",
-          "line": 433,
-          "end_line": 466
-        },
-        {
-          "path": "endfieldmodcontroller/efmi_jiggle.py",
-          "line": 483,
-          "end_line": 497
-        },
-        {
-          "path": "endfieldmodcontroller/efmi_jiggle.py",
-          "line": 531,
-          "end_line": 570
-        },
-        {
-          "path": "endfieldmodcontroller/efmi_jiggle.py",
-          "line": 597,
-          "end_line": 696
-        },
-        {
-          "path": "endfieldmodcontroller/efmi_jiggle.py",
-          "line": 734,
-          "end_line": 798
-        }
-      ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.654Z",
-      "fingerprint": "c1a8c8e5faa0b0a8a0f7ca2aa203fa83742783950f0fc6b8ed1ee2a08d2b178a",
-      "apis": [
-        {
-          "protocol": "rpc",
-          "path": "efmi_jiggle.status",
-          "description": {
-            "zh": "状态：是否在 Mod 库、版本、EFMI 版本门槛，以及内容级校验结果（损坏/缺失文件清单）。\n",
-            "en": "Status: presence in the mod library, version, EFMI gate, and content-level verification result.\n"
-          },
-          "key": "rpc:efmi_jiggle.status"
-        },
-        {
-          "protocol": "rpc",
-          "path": "efmi_jiggle.install_to_library",
-          "description": {
-            "zh": "把上游纯 Mod 包装进 Mod 库（幂等；本地载荷优先，零网络；写 sidecar 并默认勾选）。\n",
-            "en": "Install the plain upstream Mod package into the library (idempotent, local payload first).\n"
-          },
-          "key": "rpc:efmi_jiggle.install_to_library"
-        },
-        {
-          "protocol": "rpc",
-          "path": "efmi_jiggle.ensure_in_library",
-          "description": {
-            "zh": "一键启动/生成控制器/自检共用：保证它在库里（没有就装、旧 Mods 目录收进库、失败节流，不拦启动）。\n",
-            "en": "Ensure the mod lives in the library before staging; adopts the legacy Mods dir, throttles failures.\n"
-          },
-          "key": "rpc:efmi_jiggle.ensure_in_library"
-        },
-        {
-          "protocol": "rpc",
-          "path": "efmi_jiggle.verify",
-          "description": {
-            "zh": "按安装时记下的逐文件 sha256 比对，查出「文件在、内容不对」。\n",
-            "en": "Compare against the per-file sha256 baseline to catch files that exist but are corrupt.\n"
-          },
-          "key": "rpc:efmi_jiggle.verify"
-        },
-        {
-          "protocol": "rpc",
-          "path": "efmi_jiggle.repack_from_local",
-          "description": {
-            "zh": "用留在 _pack 里的原始安装包重解载荷（不联网的自愈路径）。\n",
-            "en": "Re-extract the payload from the original archive kept in _pack (offline self-repair).\n"
-          },
-          "key": "rpc:efmi_jiggle.repack_from_local"
-        }
-      ],
-      "deps": [
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.componentupdate.facade",
-          "label": {
-            "zh": "版本检查与更新入口",
-            "en": "Version check and update"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.github",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.components.offline-deps",
-          "label": {
-            "zh": "调用其函数",
-            "en": "Calls its functions"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation.facade",
-          "label": {
-            "zh": "调用",
-            "en": "Calls"
-          },
-          "cross_tree": false
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 5,
-        "inherited_api_count": 0,
-        "dep_out": 4,
-        "dep_in": 4
-      }
-    },
     "modecontroller.backend.game.poser": {
       "uid": "b1d10003",
       "id": "modecontroller.backend.game.poser",
@@ -21643,9 +21501,9 @@
           "end_line": 217
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.655Z",
-      "fingerprint": "bbee153312591c64d7494e314c68a90da5c8141d490c8d0c73139649f2c9b52a",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.863Z",
+      "fingerprint": "778b42b4d3370ff414f7ae9c201435983fb7f6306f7987cb5e3552577da177d8",
       "apis": [
         {
           "protocol": "rpc",
@@ -21813,7 +21671,7 @@
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.jiggle-efmi",
+          "to": "modecontroller.backend.library.facade",
           "label": {
             "zh": "触摸形变 Mod 入库",
             "en": "Jiggle mod into library"
@@ -21956,9 +21814,9 @@
           "end_line": 578
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.655Z",
-      "fingerprint": "297008546cb4c6d66eb183b93194714c2303ea09b40781ac1dd479261f146522",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.863Z",
+      "fingerprint": "6fcb12104b8e2b6701f91838341df677901cfc428c7e1749aca75ee6a5c77f4c",
       "deps": [
         {
           "kind": "call",
@@ -22559,9 +22417,9 @@
           "end_line": 105
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.657Z",
-      "fingerprint": "98fd5d4a17d7d905f1b97a344e0f27428996f77df4d27f06092354499569377f",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "b3e2b219c8b5c101a75aa7d7ae65dbb8a5bc95ca0ffeb8828f424bfd1090e4e3",
       "apis": [
         {
           "protocol": "rpc",
@@ -23147,9 +23005,9 @@
           "end_line": 2861
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.660Z",
-      "fingerprint": "93a06e85f2a4bbfaf92c3951bc4fefd293515897385c7d6263bc71821425e6bf",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "727c4e9c6a1a063fe200db6d2e09ca6eda9b65e18e93d3f32e4785af81206b2a",
       "deps": [
         {
           "kind": "reference",
@@ -23252,9 +23110,9 @@
         }
       ],
       "aggregate": {
-        "descendant_count": 30,
+        "descendant_count": 31,
         "own_api_count": 0,
-        "inherited_api_count": 68,
+        "inherited_api_count": 70,
         "dep_out": 11,
         "dep_in": 3
       }
@@ -23283,9 +23141,9 @@
           "end_line": 154
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.659Z",
-      "fingerprint": "77f2a3ab0bbde8219c913307a60467d58fffeaa9e6e380e0c85678950e34c83b",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "882bb5465d46531d77861bdab87857ed91ed777526f34f6966ed76f1a1a389e2",
       "apis": [
         {
           "protocol": "rpc",
@@ -23462,9 +23320,9 @@
           "end_line": 440
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.660Z",
-      "fingerprint": "93a06e85f2a4bbfaf92c3951bc4fefd293515897385c7d6263bc71821425e6bf",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "727c4e9c6a1a063fe200db6d2e09ca6eda9b65e18e93d3f32e4785af81206b2a",
       "apis": [
         {
           "protocol": "rpc",
@@ -23481,7 +23339,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 0
+        "dep_in": 4
       }
     },
     "modecontroller.backend.library.longpath": {
@@ -23810,9 +23668,9 @@
           "end_line": 307
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.661Z",
-      "fingerprint": "e9bf182180c452bf62a659dee0a5121bd52046ecb33fb4466d1b8d125f44f9a2",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "4a08e589c3ddf7239187b8c4945ae04a79cb8c1a34cd0daac553984640d296b7",
       "apis": [
         {
           "protocol": "rpc",
@@ -24271,9 +24129,9 @@
       "updated_at": "2026-12-10T15:42:40.329Z",
       "fingerprint": "pending",
       "aggregate": {
-        "descendant_count": 13,
+        "descendant_count": 14,
         "own_api_count": 0,
-        "inherited_api_count": 31,
+        "inherited_api_count": 33,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -24890,9 +24748,9 @@
           "end_line": 142
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.665Z",
-      "fingerprint": "8f733a767b519703538a4c7eb6ee5748db3fbc8603e9d060329cc9fbc0ea2f80",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "e922294559a491a3f1a481a57f7aa099fff369a7a0a5111b71d95ab577b16a7b",
       "apis": [
         {
           "protocol": "rpc",
@@ -25058,9 +24916,9 @@
           "end_line": 112
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.665Z",
-      "fingerprint": "12c8347dba9e08a150eda561858d9a7af1869ae074c1986c37eec2d976290300",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.864Z",
+      "fingerprint": "f5bd49a72ab2e094446591d95556da45ff19010d007464c6c9cb4268df62488f",
       "apis": [
         {
           "protocol": "rpc",
@@ -25246,6 +25104,60 @@
         "inherited_api_count": 0,
         "dep_out": 3,
         "dep_in": 4
+      }
+    },
+    "modecontroller.backend.library.usecases.touch-mod": {
+      "uid": "536e3e1c",
+      "id": "modecontroller.backend.library.usecases.touch-mod",
+      "parent": "modecontroller.backend.library.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "refactor-v2"
+      ],
+      "name": {
+        "zh": "触摸 Mod 归一与收编",
+        "en": "Touch Mod Normalisation"
+      },
+      "description": {
+        "zh": "识别库里的触摸形变 Mod → 缺 sidecar 补 kind/子类/显示名/版本号 → 老版本载荷或旧 Mods 副本无网络收编进库；全程不联网。\n",
+        "en": "Recognise the touch mod in the library, fill in missing sidecar fields (kind, group, display name, version) and adopt legacy local copies without touching the network.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/library/touch_mod.py",
+          "line": 1
+        }
+      ],
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:23.139Z",
+      "fingerprint": "720efab999a015040a1866d5ae99df93c935decccceba774fca5b668e249be0c",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "library.touch-mod.ensure_in_library",
+          "description": {
+            "zh": "库里没有就补 sidecar / 收编旧副本。\n",
+            "en": "Normalise or adopt it in the library.\n"
+          },
+          "key": "rpc:library.touch-mod.ensure_in_library"
+        },
+        {
+          "protocol": "rpc",
+          "path": "library.touch-mod.status",
+          "description": {
+            "zh": "只读识别结果。\n",
+            "en": "Read-only recognition result.\n"
+          },
+          "key": "rpc:library.touch-mod.status"
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 2,
+        "inherited_api_count": 0,
+        "dep_out": 0,
+        "dep_in": 0
       }
     },
     "modecontroller.backend.library.usecases.uservars": {
@@ -32062,9 +31974,9 @@
           "end_line": 404
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.688Z",
-      "fingerprint": "22cec3e81c9cb97b678c3338bf8002ec5a1e94636edb94cb3b609c21d6fd5f4d",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "ab9f610b343b6ba129041a89e592641fe92512688373d33f871427bdc79e7ea8",
       "apis": [
         {
           "protocol": "rpc",
@@ -32126,9 +32038,9 @@
           "end_line": 333
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.688Z",
-      "fingerprint": "684c0e091dbdf455d8368119e271116730e895454a1edee2c9ecb2fffe9b63e6",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "55e8957d518dd09d470c3356a4f1d665dc1d076fa6745253651e8128f89867a0",
       "apis": [
         {
           "protocol": "rpc",
@@ -32664,9 +32576,9 @@
           "end_line": 396
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.689Z",
-      "fingerprint": "fd05e88bc89ca0bed3de0589a24608f9a38f54739028111537c85aa0f48af282",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "e97a906644f9851f5658b643ebe817a982edfff1b403cbac50591aec056d3a88",
       "apis": [
         {
           "protocol": "rpc",
@@ -32958,9 +32870,9 @@
           "end_line": 224
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.690Z",
-      "fingerprint": "18a1c2e5f417b5a0766b12f2bca69d88db935893a94199080908e22314a2301f",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "3aa02a8a95d9b8e006c6f68b31e9d626defa918a197d3f3f39c6b9db5d9abbef",
       "apis": [
         {
           "protocol": "rpc",
@@ -33324,9 +33236,9 @@
           "end_line": 235
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.691Z",
-      "fingerprint": "4b9f6be2c4ac6e9b4fa89f05270a501c7cf16bd496a71c2489065d97273f2f84",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "e7582c40474f65c11a304811f22d4d8095dd763f18c4609028e46a79e0b15ab6",
       "apis": [
         {
           "protocol": "rpc",
@@ -33483,9 +33395,9 @@
           "end_line": 188
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.691Z",
-      "fingerprint": "e910acb35bd3b2d87721c115d848603ad0e9c0e901f622aa05926668335c57f4",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "0a8f89a58d5424e973522fefec7a143ae09c5f6a417a2e5092a0f020b274f0a8",
       "apis": [
         {
           "protocol": "rpc",
@@ -33615,9 +33527,9 @@
           "end_line": 287
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.691Z",
-      "fingerprint": "156b7f368ce9b78de86cfc5822fc4745de3a0fa4095c476f6c260bccd0d91904",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "804dbfe35730f1d4dcad3c8e975410920470c9b91a714f5b52bf96f14fd3e998",
       "apis": [
         {
           "protocol": "rpc",
@@ -33800,9 +33712,9 @@
           "end_line": 158
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.692Z",
-      "fingerprint": "eb07ae0b36877b4f7d37e1c0ac21648258f6c98140eb96e5cdec31b001e19ec7",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.865Z",
+      "fingerprint": "e33a1f2696b72554d8aa2fdf6fcf68069139b18a497a9b47711c48c8ce7ab559",
       "apis": [
         {
           "protocol": "rpc",
@@ -36643,9 +36555,9 @@
           "end_line": 771
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.705Z",
-      "fingerprint": "c95909c7503190456bece7053d1d7fc166b5ac4556ba11cfd1f52c9f1b7532aa",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.866Z",
+      "fingerprint": "00eb81543ec6576f1d207c3292582145e930cf1f39bd3c980e69c790e109a37d",
       "deps": [
         {
           "kind": "call",
@@ -36712,7 +36624,7 @@
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.game.jiggle-efmi",
+          "to": "modecontroller.backend.library.facade",
           "label": {
             "zh": "调用其函数",
             "en": "Calls its functions"
@@ -38487,9 +38399,9 @@
           "path": "docs/dev/测试分组.md"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.737Z",
-      "fingerprint": "c555904b1bf1c5c604c18b5df56867271a73173ef6fbbb1e76a3441f619a83d8",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.877Z",
+      "fingerprint": "d2aedb1a21820e2c14288e2c3e17afafeb9ec7d41f402e47b38cfab82011fd30",
       "deps": [
         {
           "kind": "reference",
@@ -38688,9 +38600,9 @@
           "path": "tests/architecture/test_store_module_layout.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.718Z",
-      "fingerprint": "502945f679968874a4b6413e947ba79ffc13ff45c1f01b80f351cebce7eb3870",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.870Z",
+      "fingerprint": "64006d97195b98247de1d262ffb68067f919585ae2f4d8c686623d28305b09ad",
       "apis": [
         {
           "protocol": "rpc",
@@ -38806,9 +38718,9 @@
           "path": "tests/components/test_xxmi_update_follows_user.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.721Z",
-      "fingerprint": "ecad5bec9560def32488262c1f54461d2b1292a445dc1f4fcd89a7621d5355d9",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.873Z",
+      "fingerprint": "dec3c8d5a3ba28af324c884d4bcec0c2b4e70681304af933cc4eeb9bb073f0ed",
       "deps": [
         {
           "kind": "reference",
@@ -39340,9 +39252,9 @@
           "path": "frontend/vitest.config.js"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.734Z",
-      "fingerprint": "e98913853cd189097ede20011a38cd7637166df6ab0b328a1e5036c8707b807b",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.877Z",
+      "fingerprint": "5eb2c6adf18094e8bd4970fa7490c6924231e259615ddbdcb0b8d17c2ebf3d60",
       "deps": [
         {
           "kind": "reference",
@@ -39569,9 +39481,9 @@
           "path": "tests/launch/test_startup_no_network.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.740Z",
-      "fingerprint": "2a39e7a24087d3ceaca5458815e0784c1657d714b4092601537432aa1640b8a2",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.881Z",
+      "fingerprint": "d8dc740b39f1db09a81be954106d18245ea5940ccd4a0204ed20f0ffe8523a72",
       "deps": [
         {
           "kind": "reference",
@@ -39928,9 +39840,9 @@
           "path": "tests/reshade-dlss/test_streamline_upgrade.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.752Z",
-      "fingerprint": "8a76bf27b1bb1c3527b902fe580af17642f1ca3c760f9647c2b84c09b15f1eb8",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.885Z",
+      "fingerprint": "b1b3e867d525442e77c2a576dd4d7e3a6d9239924d90f362d0c12cf5098ada35",
       "apis": [
         {
           "protocol": "rpc",
@@ -40040,9 +39952,9 @@
           "path": "tests/selfupdate/test_web_fallback.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.754Z",
-      "fingerprint": "3ff07f9ee8672e130fbab86d065edcb2f28aa6ac8a6fce5e429fbca1fd926d5d",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.887Z",
+      "fingerprint": "26259c97baf2b4fee791a590d96ffdbca14610862de6435bf12e35bc43806e81",
       "deps": [
         {
           "kind": "reference",
@@ -40526,9 +40438,9 @@
           "path": "frontend/src/components/assist/AssistMenu.vue"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.756Z",
-      "fingerprint": "d2cbc23cd82ab12e93ab27cedbee6ce747b1e484f965a90c05cafbae31e9743d",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.887Z",
+      "fingerprint": "705034f08bceb0f34c3e58241c6b1a5675bcfe5221f5d794f25cecca96b88386",
       "deps": [
         {
           "kind": "event",
@@ -41026,9 +40938,9 @@
           "path": "frontend/src/lib/bridge/types.gen.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.759Z",
-      "fingerprint": "19e1658389a81dca1c0e6af910f118cbf3cf8cb9b9bb9bf6fd9ef7c2439a374a",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.887Z",
+      "fingerprint": "07ee54142388d1b2bff424c8bc1f8324b82e3fefaecdc97a3823f6d33dfeee8e",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -42016,9 +41928,9 @@
           "path": "frontend/src/domain/types.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.769Z",
-      "fingerprint": "c572a9964fdede4d330475365b1d93081c4db5d0b569f9c3664772dee9eca91e",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.887Z",
+      "fingerprint": "b122bb2d3ed3d907f44059a9b7059287d8ae9d22750a369d07a274cc3f64d024",
       "aggregate": {
         "descendant_count": 15,
         "own_api_count": 0,
@@ -42531,9 +42443,9 @@
           "path": "frontend/src/domain/types.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.771Z",
-      "fingerprint": "c572a9964fdede4d330475365b1d93081c4db5d0b569f9c3664772dee9eca91e",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.887Z",
+      "fingerprint": "b122bb2d3ed3d907f44059a9b7059287d8ae9d22750a369d07a274cc3f64d024",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -45062,9 +44974,9 @@
           "path": "frontend/src/components/settings/SettingsMaintenanceSection.vue"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.783Z",
-      "fingerprint": "b3e4734b5445f0fe52dc174c5584dc53cbddf4a72a167f30783836c5a33c9c72",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.888Z",
+      "fingerprint": "d5b585873e66d8aa969a7bc3a184f4013c4848d3136cd7b39c3b2581cecf98cc",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -46380,9 +46292,9 @@
           "path": "frontend/src/viewmodels/useAssist.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.790Z",
-      "fingerprint": "e6ca088ece61f97c7dce6fd06eb5f6e8af84b3046e948b60fe9e32482e569aab",
+      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
+      "updated_at": "2026-12-12T03:08:29.888Z",
+      "fingerprint": "ab67a0fbf86931df54045286359797d98ab8a047206dc8e1865ca96e13e38a77",
       "deps": [
         {
           "kind": "call",
@@ -47282,11 +47194,6 @@
     "rpc:downloads_snapshot": "modecontroller.backend.api.store",
     "rpc:edition.current": "modecontroller.backend.config.edition",
     "rpc:edition.effective_reshade_disabled": "modecontroller.backend.config.edition",
-    "rpc:efmi_jiggle.ensure_in_library": "modecontroller.backend.game.jiggle-efmi",
-    "rpc:efmi_jiggle.install_to_library": "modecontroller.backend.game.jiggle-efmi",
-    "rpc:efmi_jiggle.repack_from_local": "modecontroller.backend.game.jiggle-efmi",
-    "rpc:efmi_jiggle.status": "modecontroller.backend.game.jiggle-efmi",
-    "rpc:efmi_jiggle.verify": "modecontroller.backend.game.jiggle-efmi",
     "rpc:efmi_log_candidates": "modecontroller.backend.diag.iface.candidates",
     "rpc:efmi_probe_paths": "modecontroller.backend.diag.iface.candidates",
     "rpc:enable_anti_cheat_safe_mode": "modecontroller.backend.api.inject-guard",
@@ -47424,6 +47331,8 @@
     "rpc:library.log.note": "modecontroller.backend.library.mods.log",
     "rpc:library.log.warn": "modecontroller.backend.library.mods.log",
     "rpc:library.ports.Files": "modecontroller.backend.library.usecases.ports",
+    "rpc:library.touch-mod.ensure_in_library": "modecontroller.backend.library.usecases.touch-mod",
+    "rpc:library.touch-mod.status": "modecontroller.backend.library.usecases.touch-mod",
     "rpc:line_stamp": "modecontroller.backend.diag.usecases.clocks",
     "rpc:list_game_windows": "modecontroller.backend.launch.hot-reload",
     "rpc:load": "modecontroller.backend.components.versions",
@@ -48662,16 +48571,6 @@
     },
     {
       "from": "modecontroller.backend.api",
-      "to": "modecontroller.backend.game.jiggle-efmi",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.game.poser",
       "kind": "call",
       "cross_tree": false,
@@ -48743,6 +48642,16 @@
     {
       "from": "modecontroller.backend.api",
       "to": "modecontroller.backend.library.character-avatars",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api",
+      "to": "modecontroller.backend.library.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -49222,16 +49131,6 @@
     },
     {
       "from": "modecontroller.backend.api.launch",
-      "to": "modecontroller.backend.game.jiggle-efmi",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.api.launch",
       "to": "modecontroller.backend.launch",
       "kind": "call",
       "cross_tree": false,
@@ -49263,6 +49162,16 @@
     {
       "from": "modecontroller.backend.api.launch",
       "to": "modecontroller.backend.launch.sequence",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "调用其函数",
+        "en": "Calls its functions"
+      }
+    },
+    {
+      "from": "modecontroller.backend.api.launch",
+      "to": "modecontroller.backend.library.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -53207,46 +53116,6 @@
       }
     },
     {
-      "from": "modecontroller.backend.game.jiggle-efmi",
-      "to": "modecontroller.backend.activation.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用",
-        "en": "Calls"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.jiggle-efmi",
-      "to": "modecontroller.backend.components.github",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.jiggle-efmi",
-      "to": "modecontroller.backend.components.offline-deps",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用其函数",
-        "en": "Calls its functions"
-      }
-    },
-    {
-      "from": "modecontroller.backend.game.jiggle-efmi",
-      "to": "modecontroller.backend.componentupdate.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "版本检查与更新入口",
-        "en": "Version check and update"
-      }
-    },
-    {
       "from": "modecontroller.backend.launch",
       "to": "modecontroller.backend.activation",
       "kind": "reference",
@@ -53578,16 +53447,6 @@
     },
     {
       "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.game.jiggle-efmi",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "触摸形变 Mod 入库",
-        "en": "Jiggle mod into library"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
       "to": "modecontroller.backend.game.pso-cache",
       "kind": "call",
       "cross_tree": false,
@@ -53684,6 +53543,16 @@
       "label": {
         "zh": "XXMI 配置补写",
         "en": "XXMI config fixes"
+      }
+    },
+    {
+      "from": "modecontroller.backend.launch.adapters",
+      "to": "modecontroller.backend.library.facade",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "触摸形变 Mod 入库",
+        "en": "Jiggle mod into library"
       }
     },
     {
@@ -57368,7 +57237,7 @@
     },
     {
       "from": "modecontroller.backend.upkeep",
-      "to": "modecontroller.backend.game.jiggle-efmi",
+      "to": "modecontroller.backend.game.poser",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -57378,7 +57247,7 @@
     },
     {
       "from": "modecontroller.backend.upkeep",
-      "to": "modecontroller.backend.game.poser",
+      "to": "modecontroller.backend.library.facade",
       "kind": "call",
       "cross_tree": false,
       "label": {
@@ -60282,7 +60151,6 @@
         "modecontroller.backend.game.pso-cache",
         "modecontroller.backend.game.file-locks",
         "modecontroller.backend.game.poser",
-        "modecontroller.backend.game.jiggle-efmi",
         "modecontroller.backend.game.dll-injector"
       ],
       "groups": [
@@ -60315,7 +60183,6 @@
           },
           "children": [
             "modecontroller.backend.game.poser",
-            "modecontroller.backend.game.jiggle-efmi",
             "modecontroller.backend.game.dll-injector"
           ]
         }

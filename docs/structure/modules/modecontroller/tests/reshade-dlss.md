@@ -11,9 +11,9 @@ description:
   en: >
       ReShade deployment and ini stability, DLSS5 / DLSS NR assets and presets, Streamline, EFMI loader, SecondaryMotion and Poser. Third-party bodies stay untouched.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.752Z"
-fingerprint: 8a76bf27b1bb1c3527b902fe580af17642f1ca3c760f9647c2b84c09b15f1eb8
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.885Z"
+fingerprint: b1b3e867d525442e77c2a576dd4d7e3a6d9239924d90f362d0c12cf5098ada35
 source:
   - path: "tests/reshade-dlss/test_dlss5_nrstyle.py"
   - path: "tests/reshade-dlss/test_dlss5_preset_and_game_dir.py"
@@ -52,8 +52,10 @@ apis:
     description:
       zh: >
           _Env_NrStyleTests
+          
       en: >
           _Env_NrStyleTests
+          
 deps:
   - kind: reference
     to: modecontroller.backend.components

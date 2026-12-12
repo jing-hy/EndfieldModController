@@ -11,9 +11,9 @@ description:
   en: >
       Thin forwarding for seven ports; the cross-domain installers forward to the SBM, Poser and touch-mod facades.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.624Z"
-fingerprint: a82acea471cda60e4a39439bec3cef31df0147bfd0bb6268337a13f10a107cc9
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.861Z"
+fingerprint: 8423ec77118a398acda3be4bddb3941c68a1895fb2eed8ee90ed8cba12335704
 source:
   - path: "endfieldmodcontroller/adapters/componentupdate_ports.py"
     line: 1

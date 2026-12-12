@@ -11,9 +11,9 @@ description:
   en: >
       The whole path that brings the game up: staging, pre-launch preview, and the entry points for the official UI / migoto loader / game itself, plus forced shutdown and running-state probes. A real launch records a monotonic timestamp (api._launch_intent_at) so the overlay gate can tell whether this game run was started by us.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.605Z"
-fingerprint: 2dc49af622e10ea2d27927f98e917f1e7ff7e73909c3cdc89a956b826afa56f1
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.860Z"
+fingerprint: f8c29c5dacb59ec0bde21c46035ead8c8bbe4380705d31e50e75f365005ccf49
 source:
   - path: "endfieldmodcontroller/api/mixins/launch.py"
     line: 1
@@ -90,7 +90,7 @@ deps:
     to: modecontroller.backend.launch.importers
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.jiggle-efmi
+    to: modecontroller.backend.library.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.activation.facade

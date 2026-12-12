@@ -11,9 +11,9 @@ description:
   en: >
       调用方与测试按 core.X 取用；只剩 re-export 与端口注入，没有第二份编排。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.660Z"
-fingerprint: 93a06e85f2a4bbfaf92c3951bc4fefd293515897385c7d6263bc71821425e6bf
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.864Z"
+fingerprint: 727c4e9c6a1a063fe200db6d2e09ca6eda9b65e18e93d3f32e4785af81206b2a
 source:
   - path: "endfieldmodcontroller/core.py"
     line: 1
@@ -24,6 +24,8 @@ apis:
     description:
       zh: >
           CHARACTERS_OVERRIDE
+          
       en: >
           CHARACTERS_OVERRIDE
+          
 ---

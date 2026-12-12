@@ -11,9 +11,9 @@ description:
   en: >
       The single launch sequence plus testable pure decisions; reaches the outside only through declared ports.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.655Z"
-fingerprint: 297008546cb4c6d66eb183b93194714c2303ea09b40781ac1dd479261f146522
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.863Z"
+fingerprint: 6fcb12104b8e2b6701f91838341df677901cfc428c7e1749aca75ee6a5c77f4c
 source:
   - path: "endfieldmodcontroller/usecases/bootstrap.py"
     line: 1

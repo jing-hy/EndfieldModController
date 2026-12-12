@@ -11,9 +11,9 @@ description:
   en: >
       Status, maintenance actions, diagnostics.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.783Z"
-fingerprint: b3e4734b5445f0fe52dc174c5584dc53cbddf4a72a167f30783836c5a33c9c72
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.888Z"
+fingerprint: d5b585873e66d8aa969a7bc3a184f4013c4848d3136cd7b39c3b2581cecf98cc
 source:
   - path: "frontend/src/components/settings/SettingsMaintenanceSection.vue"
 apis: []

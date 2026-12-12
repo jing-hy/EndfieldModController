@@ -13,7 +13,6 @@
     "modecontroller.backend.game.pso-cache",
     "modecontroller.backend.game.file-locks",
     "modecontroller.backend.game.poser",
-    "modecontroller.backend.game.jiggle-efmi",
     "modecontroller.backend.game.dll-injector"
   ],
   "groups": [
@@ -46,7 +45,6 @@
       },
       "children": [
         "modecontroller.backend.game.poser",
-        "modecontroller.backend.game.jiggle-efmi",
         "modecontroller.backend.game.dll-injector"
       ]
     }

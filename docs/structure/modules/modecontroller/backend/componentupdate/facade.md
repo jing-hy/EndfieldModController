@@ -11,9 +11,9 @@ description:
   en: >
       Re-exports and injection only; all 32 legacy public names stay the same objects.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.624Z"
-fingerprint: 356ba2423668b22295f55f1ae86f6e30faef3523a75b02362fbe856a4d7d724e
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.861Z"
+fingerprint: 32687ec41361b0a8d9e59decc42173477aec7ed278099550b24da20fad4e7fff
 source:
   - path: "endfieldmodcontroller/updates.py"
     line: 1

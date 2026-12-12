@@ -11,9 +11,9 @@ description:
   en: >
       目录遍历、图片识别、封面挑选、Mod 指纹、路径守卫。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.661Z"
-fingerprint: e9bf182180c452bf62a659dee0a5121bd52046ecb33fb4466d1b8d125f44f9a2
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.864Z"
+fingerprint: 4a08e589c3ddf7239187b8c4945ae04a79cb8c1a34cd0daac553984640d296b7
 source:
   - path: "endfieldmodcontroller/mods/files.py"
     line: 1

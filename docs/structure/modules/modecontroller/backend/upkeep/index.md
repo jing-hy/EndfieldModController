@@ -11,9 +11,9 @@ description:
   en: >
       Keeping things healthy over time: trashing user-removed mods, mirroring the library, checking and applying program self-updates, and fetching remote announcements that can gate a launch.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.705Z"
-fingerprint: c95909c7503190456bece7053d1d7fc166b5ac4556ba11cfd1f52c9f1b7532aa
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.866Z"
+fingerprint: 00eb81543ec6576f1d207c3292582145e930cf1f39bd3c980e69c790e109a37d
 source:
   - path: "endfieldmodcontroller/modlib.py"
     line: 1
@@ -47,7 +47,7 @@ deps:
     to: modecontroller.backend.config.fsutil
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.jiggle-efmi
+    to: modecontroller.backend.library.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.library.mods.text

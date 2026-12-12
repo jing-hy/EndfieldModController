@@ -11,9 +11,9 @@ description:
   en: >
       Each component's own channel (GitHub releases, reshade.me, GameBanana).
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.625Z"
-fingerprint: 2124fc3f45fb731f4d781007dc313b7e59c07943d9d4bbd74a9758ebee654b28
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.862Z"
+fingerprint: a211634b20051d3685eb72c5a3b9d0b9f719426589c508bf34284fb1811da590
 source:
   - path: "endfieldmodcontroller/componentupdate/upstream.py"
     line: 1

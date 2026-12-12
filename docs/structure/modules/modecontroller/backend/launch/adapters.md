@@ -11,9 +11,9 @@ description:
   en: >
       Thin forwarders implementing every declared port method onto existing modules; no business decisions.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.655Z"
-fingerprint: bbee153312591c64d7494e314c68a90da5c8141d490c8d0c73139649f2c9b52a
+revision: 2d840498ead029240c7d525a105b86e3b07d9c45
+updated_at: "2026-12-12T03:08:29.863Z"
+fingerprint: 778b42b4d3370ff414f7ae9c201435983fb7f6306f7987cb5e3552577da177d8
 source:
   - path: "endfieldmodcontroller/adapters/launch_ports.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           LaunchPorts
+          
       en: >
           LaunchPorts
+          
 deps:
   - kind: call
     to: modecontroller.backend.launch.procs
@@ -79,7 +81,7 @@ deps:
     to: modecontroller.backend.game.clean.facade
     label: {zh: "启动前净化与快照", en: "Pre-launch purge and snapshot"}
   - kind: call
-    to: modecontroller.backend.game.jiggle-efmi
+    to: modecontroller.backend.library.facade
     label: {zh: "触摸形变 Mod 入库", en: "Jiggle mod into library"}
   - kind: call
     to: modecontroller.backend.reshade.facade

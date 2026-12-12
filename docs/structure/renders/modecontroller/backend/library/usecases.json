@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.library.usecases",
-  "updated_at": "2026-12-10T15:43:09.480Z",
+  "updated_at": "2026-12-12T03:08:53.200Z",
   "mode": "grid",
   "max_columns": 4,
   "reading": {
@@ -21,6 +21,7 @@
     "modecontroller.backend.library.usecases.uservars",
     "modecontroller.backend.library.usecases.deps",
     "modecontroller.backend.library.usecases.launchcmd",
-    "modecontroller.backend.library.usecases.prepare"
+    "modecontroller.backend.library.usecases.prepare",
+    "modecontroller.backend.library.usecases.touch-mod"
   ]
 }
