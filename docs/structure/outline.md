@@ -4,7 +4,7 @@
 
 ## modecontroller（https://github.com/jing-hy/EndfieldModController）
 
-- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 763 · API 1557]
+- modecontroller — EndfieldModController / EndfieldModController — 《明日方舟：终末地》的一站式 Mod 管理器：把 DLSS5 神经渲染、第一人称视角、服装 Mod（EFMI）、乳摇物理、摆姿与 MMD 播放统一到一次「一键启… — [模块 758 · API 1553]
   - modecontroller.addon — 游戏内面板（C++ add-on） / In-game Panel (C++ add-on) — 自研 ReShade add-on：把 `actions.tsv` 渲染成"**每一项就是一个按钮**"的 Mod 控制面板，并把按钮点击变成该 Mod 原键的… — [模块 4 · API 8]
     - modecontroller.addon.panel — 面板本体与清单渲染 / Panel UI & Action List — 面板本体：加载 `actions.tsv`、按角色到 Mod 分栏、每一项画成一个按钮（点一下 = 按一次该 Mod 自己的原键，由 Mod 自己的逻辑切档），… — [模块 1 · API 3]
     - modecontroller.addon.tests — 面板注入离线自测 / Offline Injection Self-test — 离线验证注入链路：造一个“假 EFMI”（**只通过导入表轮询 `GetAsyncKeyState`**，与真 EFMI 同一种读法）+ 一个宿主 exe，逐条… — [模块 1 · API 2]
@@ -614,7 +614,7 @@
     - modecontroller.tests.store — Mod 商城 / Mod Store — 商城目录 / 搜索 / 详情、站点分类推断、GameBanana 选文件策略、商城页滚动与图片慢加载。这个域的前端行为留在这里，不搬去 frontend 组。 — [模块 1 · API 6]
     - modecontroller.tests.support — 测试辅助 / Test Support — 测试辅助代码（不是用例）：假端口套件按 usecases 的 Protocol 生成整组桩（默认值按返回注解推导、记录调用、可关键字覆盖），让领域层测试注入假端… — [模块 1 · API 1]
     - modecontroller.tests.tools — 构建与发布脚本 / Build & Release Scripts — 构建与发布链路、版本号推进、附件上传、结构树同步、addon 编译外壳（编译器不在就 skip）。发布闸的判据在这里被钉住。 — [模块 1 · API 1]
-  - modecontroller.web — 前端界面 / Web UI — 前端根（Vue）：App.vue 负责侧边栏布局、页签切换、公告条、首启弹窗、拖放宿主与全局弹窗/提示宿主。 — [模块 153 · API 390]
+  - modecontroller.web — 前端界面 / Web UI — 前端根（Vue）：App.vue 负责侧边栏布局、页签切换、公告条、首启弹窗、拖放宿主与全局弹窗/提示宿主。 — [模块 148 · API 386]
     - modecontroller.web.assist — 辅助页 / Assist page — 容器：页面装配 + 领域判断 + 视图模型 + 辅助卡组件；只放辅助 Mod 这一块职责。 — [模块 6 · API 19]
       - modecontroller.web.assist.cards — 辅助页组件 / Assist components — 容器：只放本页的视图组件，一个文件一个节点。 — [模块 4 · API 18]
         - modecontroller.web.assist.cards.menu — 辅助菜单 / Assist menu — 就地菜单（更换角色 / 移动 / 打开目录 / 删除）。 — [模块 1 · API 6]
@@ -644,11 +644,6 @@
         - modecontroller.web.deps.cards.summary — 摘要三格 / Dependency summary — 已就位 / 缺失 / 下载中三格读数。 — [模块 1 · API 4]
         - modecontroller.web.deps.cards.toolbar — 依赖操作条 / Dependency toolbar — 六个入口：补齐 / 检查状态 / 检查并补齐 / 重新扫描 / 导入依赖包 / 去下载页。 — [模块 1 · API 5]
       - modecontroller.web.deps.page — 依赖页装配 / Dependency page — 只装配操作条 / 摘要三格 / 组件状态卡。 — [模块 1 · API 1]
-    - modecontroller.web.design-ref — 视觉设计稿 / Design Reference — 定稿方案 A（冷锻终末地）：令牌、组件规格与离线预览；只作参考，不参与构建。 — [模块 5 · API 4]
-      - modecontroller.web.design-ref.components — 设计组件 / Design Components — 方案 A 的组件层。 — [模块 1 · API 1]
-      - modecontroller.web.design-ref.preview — 离线预览 / Offline Preview — 单文件预览，5 个视图态与配色切换。 — [模块 1 · API 1]
-      - modecontroller.web.design-ref.readme — 设计说明 / Design Notes — 令牌值表、组件规格、8 配色风险与对策。 — [模块 1 · API 1]
-      - modecontroller.web.design-ref.tokens — 设计令牌 / Design Tokens — 方案 A 的令牌层。 — [模块 1 · API 1]
     - modecontroller.web.dialogs — 弹窗与安全门 / Dialogs & Gates — 命令式弹窗与 Toast（Vue）：保留旧 API（showAlert / showConfirm / showModalDialog，Promise 版）以便… — [模块 1 · API 5]
     - modecontroller.web.domain — 前端领域判断 / Frontend Domain — 界面侧的纯函数：公告字段容错、单位与时间格式化、就地菜单夹取、Mod 库分组/过滤/勾选互斥、主题白名单与归一。不依赖框架与桥接，可单测。 — [模块 16 · API 70]
       - modecontroller.web.domain.announce — 公告适配 / Announcements — 后端公告字段叫法容错与空条目过滤。 — [模块 1 · API 1]

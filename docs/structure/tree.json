@@ -9,16 +9,16 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-12T07:52:24.546Z",
+    "compiled_at": "2026-12-12T10:34:26.189Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 763,
-      "leaf_count": 664,
-      "api_count": 1557,
+      "module_count": 758,
+      "leaf_count": 660,
+      "api_count": 1553,
       "dep_count": 1138,
       "cross_tree_dep_count": 0,
       "max_depth": 5,
-      "layout_count": 99,
+      "layout_count": 98,
       "planned_count": 0,
       "deprecated_count": 0,
       "policy_rule_count": 2,
@@ -47,9 +47,9 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 762,
+        "descendant_count": 757,
         "own_api_count": 0,
-        "inherited_api_count": 1557,
+        "inherited_api_count": 1553,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -43534,9 +43534,9 @@
         }
       ],
       "aggregate": {
-        "descendant_count": 152,
+        "descendant_count": 147,
         "own_api_count": 0,
-        "inherited_api_count": 390,
+        "inherited_api_count": 386,
         "dep_out": 14,
         "dep_in": 4
       }
@@ -45364,220 +45364,6 @@
         "inherited_api_count": 0,
         "dep_out": 2,
         "dep_in": 3
-      }
-    },
-    "modecontroller.web.design-ref": {
-      "uid": "b2000016",
-      "id": "modecontroller.web.design-ref",
-      "parent": "modecontroller.web",
-      "tree": "modecontroller",
-      "depth": 3,
-      "tags": [
-        "frontend",
-        "design"
-      ],
-      "name": {
-        "zh": "视觉设计稿",
-        "en": "Design Reference"
-      },
-      "description": {
-        "zh": "定稿方案 A（冷锻终末地）：令牌、组件规格与离线预览；只作参考，不参与构建。\n",
-        "en": "Approved visual design reference (scheme A).\n"
-      },
-      "source": [
-        {
-          "path": "frontend/design-ref/scheme-a/README.md"
-        }
-      ],
-      "revision": "c85504272f8b99a06fe5bfa2d6aa23d63a787685",
-      "updated_at": "2026-12-12T06:55:59.640Z",
-      "fingerprint": "9afd87bb3817fc5bb4db1ceaa12e3e5f90d2742b9996e89203fd60bf32663612",
-      "aggregate": {
-        "descendant_count": 4,
-        "own_api_count": 0,
-        "inherited_api_count": 4,
-        "dep_out": 0,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.web.design-ref.components": {
-      "uid": "b2000019",
-      "id": "modecontroller.web.design-ref.components",
-      "parent": "modecontroller.web.design-ref",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "frontend",
-        "design"
-      ],
-      "name": {
-        "zh": "设计组件",
-        "en": "Design Components"
-      },
-      "description": {
-        "zh": "方案 A 的组件层。\n",
-        "en": "Design component layer.\n"
-      },
-      "source": [
-        {
-          "path": "frontend/design-ref/scheme-a/components.css"
-        }
-      ],
-      "revision": "c85504272f8b99a06fe5bfa2d6aa23d63a787685",
-      "updated_at": "2026-12-12T07:52:14.227Z",
-      "fingerprint": "2e088d24b96a4a0d54cceeeaa183a0c06a94e2876690391aa8d03ea81650f563",
-      "apis": [
-        {
-          "protocol": "file",
-          "path": "design-ref.components",
-          "description": {
-            "zh": "纯数据/配置：设计组件；没有可调用入口，值直接从这里取。\n",
-            "en": "Pure data or configuration (Design Components); nothing callable, values are read directly.\n"
-          },
-          "key": "file:design-ref.components"
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 1,
-        "inherited_api_count": 0,
-        "dep_out": 0,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.web.design-ref.preview": {
-      "uid": "b200001a",
-      "id": "modecontroller.web.design-ref.preview",
-      "parent": "modecontroller.web.design-ref",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "frontend",
-        "design"
-      ],
-      "name": {
-        "zh": "离线预览",
-        "en": "Offline Preview"
-      },
-      "description": {
-        "zh": "单文件预览，5 个视图态与配色切换。\n",
-        "en": "Single-file preview with state switches.\n"
-      },
-      "source": [
-        {
-          "path": "frontend/design-ref/scheme-a/preview.html"
-        }
-      ],
-      "revision": "c85504272f8b99a06fe5bfa2d6aa23d63a787685",
-      "updated_at": "2026-12-12T07:50:37.955Z",
-      "fingerprint": "cc6dddf3691ba8c9d4d3bbe9d062b2929ef6594794581b3834bc6e3724d1865b",
-      "apis": [
-        {
-          "protocol": "file",
-          "path": "preview",
-          "description": {
-            "zh": "纯数据/配置：离线预览；没有可调用入口，值直接从这里取。\n",
-            "en": "Pure data or configuration (Offline Preview); nothing callable, values are read directly.\n"
-          },
-          "key": "file:preview"
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 1,
-        "inherited_api_count": 0,
-        "dep_out": 0,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.web.design-ref.readme": {
-      "uid": "b2000017",
-      "id": "modecontroller.web.design-ref.readme",
-      "parent": "modecontroller.web.design-ref",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "frontend",
-        "design"
-      ],
-      "name": {
-        "zh": "设计说明",
-        "en": "Design Notes"
-      },
-      "description": {
-        "zh": "令牌值表、组件规格、8 配色风险与对策。\n",
-        "en": "Token table, component specs, palette risks.\n"
-      },
-      "source": [
-        {
-          "path": "frontend/design-ref/scheme-a/README.md"
-        }
-      ],
-      "revision": "c85504272f8b99a06fe5bfa2d6aa23d63a787685",
-      "updated_at": "2026-12-12T07:50:38.601Z",
-      "fingerprint": "9afd87bb3817fc5bb4db1ceaa12e3e5f90d2742b9996e89203fd60bf32663612",
-      "apis": [
-        {
-          "protocol": "file",
-          "path": "README",
-          "description": {
-            "zh": "纯数据/配置：设计说明；没有可调用入口，值直接从这里取。\n",
-            "en": "Pure data or configuration (Design Notes); nothing callable, values are read directly.\n"
-          },
-          "key": "file:README"
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 1,
-        "inherited_api_count": 0,
-        "dep_out": 0,
-        "dep_in": 0
-      }
-    },
-    "modecontroller.web.design-ref.tokens": {
-      "uid": "b2000018",
-      "id": "modecontroller.web.design-ref.tokens",
-      "parent": "modecontroller.web.design-ref",
-      "tree": "modecontroller",
-      "depth": 4,
-      "tags": [
-        "frontend",
-        "design"
-      ],
-      "name": {
-        "zh": "设计令牌",
-        "en": "Design Tokens"
-      },
-      "description": {
-        "zh": "方案 A 的令牌层。\n",
-        "en": "Design token layer.\n"
-      },
-      "source": [
-        {
-          "path": "frontend/design-ref/scheme-a/tokens.css"
-        }
-      ],
-      "revision": "c85504272f8b99a06fe5bfa2d6aa23d63a787685",
-      "updated_at": "2026-12-12T07:52:16.180Z",
-      "fingerprint": "40815dfd6a987bf518f19a60229e67a91453c1ea9547d16f1f0ecd33f6aac8cd",
-      "apis": [
-        {
-          "protocol": "file",
-          "path": "design-ref.tokens",
-          "description": {
-            "zh": "纯数据/配置：设计令牌；没有可调用入口，值直接从这里取。\n",
-            "en": "Pure data or configuration (Design Tokens); nothing callable, values are read directly.\n"
-          },
-          "key": "file:design-ref.tokens"
-        }
-      ],
-      "aggregate": {
-        "descendant_count": 0,
-        "own_api_count": 1,
-        "inherited_api_count": 0,
-        "dep_out": 0,
-        "dep_in": 0
       }
     },
     "modecontroller.web.dialogs": {
@@ -53550,8 +53336,6 @@
     "file:d": "modecontroller.web.build.env-types",
     "file:deps": "modecontroller.web.styles.pages.deps",
     "file:DepsPage": "modecontroller.web.deps.page",
-    "file:design-ref.components": "modecontroller.web.design-ref.components",
-    "file:design-ref.tokens": "modecontroller.web.design-ref.tokens",
     "file:diagnostics": "modecontroller.backend.messages.diagnostics",
     "file:domains": "modecontroller.backend.messages.domains",
     "file:DownloadsPage": "modecontroller.web.downloads.page",
@@ -53572,8 +53356,6 @@
     "file:parallel": "modecontroller.backend.download.net.parallel",
     "file:ports": "modecontroller.web.bridge.ports",
     "file:prettierrc": "modecontroller.web.build.prettier",
-    "file:preview": "modecontroller.web.design-ref.preview",
-    "file:README": "modecontroller.web.design-ref.readme",
     "file:runtime": "modecontroller.backend.messages.runtime",
     "file:runtime/_state/modstore_categories.json": "modecontroller.backend.store.interface.paths",
     "file:runtime/_state/modstore_index.json": "modecontroller.backend.store.interface.paths",
@@ -69164,7 +68946,6 @@
         "modecontroller.web.store",
         "modecontroller.web.assist",
         "modecontroller.web.build",
-        "modecontroller.web.design-ref",
         "modecontroller.web.domain",
         "modecontroller.web.modlib-components",
         "modecontroller.web.settings",
@@ -69198,7 +68979,6 @@
             "modecontroller.web.store",
             "modecontroller.web.assist",
             "modecontroller.web.build",
-            "modecontroller.web.design-ref",
             "modecontroller.web.domain",
             "modecontroller.web.modlib-components",
             "modecontroller.web.settings",
@@ -69337,22 +69117,6 @@
         "modecontroller.web.deps.cards.row",
         "modecontroller.web.deps.cards.summary",
         "modecontroller.web.deps.cards.toolbar"
-      ]
-    },
-    "modecontroller.web.design-ref": {
-      "schema_version": 1,
-      "id": "modecontroller.web.design-ref",
-      "updated_at": "2026-12-12T07:49:01.895Z",
-      "mode": "layers",
-      "reading": {
-        "zh": "同一层的独立小模块，按名字分组阅读即可。",
-        "en": "Independent modules on the same layer; group them by name while reading."
-      },
-      "order": [
-        "modecontroller.web.design-ref.components",
-        "modecontroller.web.design-ref.preview",
-        "modecontroller.web.design-ref.readme",
-        "modecontroller.web.design-ref.tokens"
       ]
     },
     "modecontroller.web.domain": {
