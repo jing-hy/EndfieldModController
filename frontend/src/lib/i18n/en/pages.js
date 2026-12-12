@@ -79,6 +79,7 @@ export default {
   "界面功能类": "UI features",
   "工具画质类": "Tools & graphics",
   "其它辅助": "Other assist",
+  "手动放进库的，点上面的「重新扫描」再读一次。": "Added it to the library by hand? Click Rescan above to reload.",
   "拿不到 Mod 库路径": "Couldn't read the Mod library path",
   "打不开 Mod 库": "Couldn't open the Mod library",
   // Mod 商城
@@ -176,7 +177,6 @@ export default {
   "已下载": "Downloaded",
   "已入库": "Imported",
   "大小": "Size",
-  "打开": "Open",
   "依赖 / 组件": "Dependencies / Components",
   "还没有下载任务": "No download tasks yet",
   "去依赖页导入": "Open Dependencies to import",

@@ -18,7 +18,7 @@ const emit = defineEmits(["run", "integrity"]);
       <span>{{ t("诊断与工具") }}</span>
     </div>
     <div class="tools-row">
-      <button class="btn btn-secondary" @click="emit('run', 'launch_secondary_motion')">{{ t("打开插件界面") }}</button>
+      <button class="btn btn-secondary" @click="emit('run', 'launch_secondary_motion')">{{ t("打开乳摇管理器") }}</button>
       <button class="btn btn-secondary" @click="emit('run', 'open_poser_web_ui')">{{ t("打开摆姿页") }}</button>
       <button class="btn btn-secondary" @click="emit('integrity')">{{ t("检查并修复") }}</button>
       <button class="btn btn-secondary" @click="emit('run', 'audit_game_injections')">{{ t("检查游戏注入") }}</button>

@@ -67,8 +67,8 @@ const {
         <div v-else-if="!components.length" class="empty-state">
           <PackageCheck :size="30" class="empty-icon" />
           <div class="empty-title">{{ t("没有需要检查的组件") }}</div>
-          <div class="empty-desc">{{ t("点「重新扫描」再读一次。") }}</div>
-          <button type="button" class="btn btn-secondary btn-sm" @click="refresh">{{ t("重新扫描") }}</button>
+          <div class="empty-desc">{{ t("点「重新读取」再读一次。") }}</div>
+          <button type="button" class="btn btn-secondary btn-sm" @click="refresh">{{ t("重新读取") }}</button>
         </div>
 
         <template v-else>

@@ -288,7 +288,7 @@ export function useSettings() {
   }
 
   // ── 路径 ──────────────────────────────────────────────────────────────
-  /** 带「浏览…」的路径行：后端弹系统原生选择框；用户取消不算错误。 */
+  /** 带「选择…」的路径行：后端弹系统原生选择框；用户取消不算错误。 */
   async function browsePath(key: string, kind: string, label: string): Promise<void> {
     try {
       const result = await call("choose_path", kind === "dir", label || "选择路径");

@@ -3,7 +3,7 @@
 // 改源代码里的中文键时，这里要一起改（key = 中文原文）。
 export default {
   "关掉后不加载皮肤。": "Off: no skins are loaded.",
-  "导出日志": "Export log",
+  "导出诊断包": "Export diagnostics bundle",
   "开启后同角色可同时勾选；两个同时开会崩。": "Lets same-character mods be enabled together; two at once can crash.",
   "打包运行日志、配置与注入快照；反馈问题时附上它。": "Bundles logs, config and an injection snapshot; attach it when reporting.",
   "按角色分组显示，点进去看该角色的 Mod。": "Groups mods by character; open one to see its mods.",
@@ -218,7 +218,7 @@ export default {
   "手动：解压后取出 Mod 文件夹": "Manual: extract the Mod folder.",
   "打开 Mod 库目录": "Open mod library folder",
   "打开 ReShade：插件页里应有 DLSS5 与 Endfield Enhancer。": "to open ReShade — the plugin list should show DLSS5 and Endfield Enhancer.",
-  "打开插件界面": "Open add-on UI",
+  "打开乳摇管理器": "Open the jiggle manager",
   "打开摆姿页": "Open posing page",
   "打开目录": "Open folder",
   "把 XXMI 里不是本程序放的 Mod 收进库并移走。": "Moves mods we did not place into the library.",
@@ -305,7 +305,7 @@ export default {
   "点「一键启动」后，启动过程会实时显示在这里。": "Click Launch; progress shows here live.",
   "点「去清理冲突」，列出冲突让你选保留哪个。": "Click Resolve conflicts to pick one.",
   "点「开始更新」跳「下载」页。": "Opens Downloads.",
-  "点「重新扫描」再读一次。": "Rescan to reload.",
+  "点「重新读取」再读一次。": "Reload to read it again.",
   "热重载：重铺配置并发 F10…": "Hot reload: re-apply, send F10…",
   "照原样键入才能确认。": "Type it exactly.",
   "照设置底部「说明」自行排查修复这个仓库。": "can debug this repo — see Settings Help.",

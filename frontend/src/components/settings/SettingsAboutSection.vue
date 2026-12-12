@@ -39,9 +39,9 @@ const emit = defineEmits(["act", "open"]);
     <Card :title="t('运行环境')">
       <template #badge>
         <div style="display: flex; align-items: center; gap: var(--sp-2)">
-          <Btn size="sm" @click="emit('open', 'logs')">{{ t("日志目录") }}</Btn>
-          <Btn size="sm" @click="emit('open', 'config')">{{ t("数据根") }}</Btn>
-          <Btn size="sm" @click="emit('open', 'exe')">{{ t("程序目录") }}</Btn>
+          <Btn size="sm" @click="emit('open', 'logs')">{{ t("打开日志目录") }}</Btn>
+          <Btn size="sm" @click="emit('open', 'config')">{{ t("打开数据根") }}</Btn>
+          <Btn size="sm" @click="emit('open', 'exe')">{{ t("打开程序目录") }}</Btn>
         </div>
       </template>
       <div v-if="!info" class="text-muted text-xs">{{ t("读取中…") }}</div>

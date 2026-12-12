@@ -120,14 +120,14 @@ function set(key, value) {
           <span class="path-label">{{ row.label }}</span>
           <div class="path-value-wrap">
             <span class="path-value path-readonly">{{ row.value || "—" }}</span>
-            <Btn size="sm" :disabled="!row.value" @click="emit('act', 'open-dir', row.kind)">{{ t("打开") }}</Btn>
+            <Btn size="sm" :disabled="!row.value" @click="emit('act', 'open-dir', row.kind)">{{ t("打开目录") }}</Btn>
           </div>
         </div>
         <div class="path-row">
           <span class="path-label">{{ t("Mod 备份仓：") }}</span>
           <div class="path-value-wrap">
             <span class="path-value path-readonly">{{ paths.mod_backup || "—" }}</span>
-            <Btn size="sm" @click="emit('act', 'open-backup')">{{ t("打开") }}</Btn>
+            <Btn size="sm" @click="emit('act', 'open-backup')">{{ t("打开目录") }}</Btn>
           </div>
         </div>
       </div>

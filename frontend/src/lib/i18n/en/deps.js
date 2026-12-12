@@ -3,6 +3,7 @@
 export default {
   // ---- 顶部按钮 / 状态卡片 -------------------------------------------------
   "重新扫描": "Rescan",
+  "重新读取": "Reload",
   "导入依赖包…": "Import dependency bundle…",
   "当前没有下载": "No active downloads",
   "组件状态": "Component status",

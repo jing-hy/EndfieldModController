@@ -96,12 +96,12 @@ const renderedMessage = computed(() => {
   return html;
 });
 
-/** 弹窗里出现的第一个路径（有的话就给一个「打开文件夹」按钮）。 */
+/** 弹窗里出现的第一个路径（有的话就给一个「打开目录」按钮）。 */
 const firstPath = computed(() => {
   const raw = String(uiState.dialog?.message ?? "");
   // ⚠️ 这里原来用的是**贪婪**的 `[A-Za-z]:\\[^\n<>"']+` ⇒ 一行里的
   //   `D:\…\runtime\launch.log info=365719 bytes mtime=… sha256=…` 会**整串**被当成路径，
-  //   点「打开文件夹」就把这一串丢给后端，报「路径不存在: … info=… sha256=…」
+  //   点「打开目录」就把这一串丢给后端，报「路径不存在: … info=… sha256=…」
   //   （2026-11-28 用户现场：文件明明在，却被告知路径不存在）。
   //   现在与上面 `PATH_RE` 同一口径：遇到空白 / 标点就停。
   const m = new RegExp(PATH_RE.source, "g").exec(raw);
@@ -182,7 +182,7 @@ function onMessageClick(event) {
         <!-- ⚠️ **路径旁边要有「打开」入口**（2026-10-03 用户：「**还有没有打开按钮**」）。
              出现路径时才显示；点它等同于点路径本身（后端有白名单，安全）。 -->
         <Btn v-if="firstPath" variant="secondary" :disabled="holdLeft > 0"
-             class="mr-auto" @click="openPath(firstPath)">{{ t("打开文件夹") }}</Btn>
+             class="mr-auto" @click="openPath(firstPath)">{{ t("打开目录") }}</Btn>
         <Btn v-if="uiState.dialog.showCancel" ref="cancelBtn" variant="secondary"
              :disabled="holdLeft > 0" @click="resolveDialog(false)">
           {{ uiState.dialog.cancelText }}

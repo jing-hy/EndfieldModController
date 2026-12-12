@@ -21,7 +21,6 @@ export default {
   // 重置/清空流程（三句提示取设置页版本）
   "会依次做三件事：": "Three steps run in order:",
   "点击检查程序更新": "Click to check for updates",
-  "浏览": "Browse",
   "自动（按当前网络决定）": "Auto (based on current network)",
   // 中文原样恢复用到的跨片段键
   "轻量版": "Lite edition",

@@ -103,7 +103,8 @@ const {
             <span v-if="index > 0 && !part.glue" class="sep">·</span>
             <span :class="{ accent: part.tone === 'accent', danger: part.tone === 'danger' }">{{ part.text }}</span>
           </template>
-          <a class="link" @click="scan.running ? null : refreshIndex()">{{ t("刷新索引") }}</a>
+          <!-- 2026-12-12：这里原有一个「刷新索引」文字链 —— 与工具栏上那个按钮是同一件事，
+               同一屏两个入口只会让人多点一次，已删除（重建索引进工具栏那一个）。 -->
         </div>
 
         <!-- C. 两栏（左 198px 分类栏 + 右自适应网格）

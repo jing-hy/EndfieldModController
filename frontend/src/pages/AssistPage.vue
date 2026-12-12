@@ -76,9 +76,9 @@ const isMenuOpen = (mod) => !!menu.value && String(menu.value.id) === String(mod
           <div class="empty-title">{{ t("还没有辅助 Mod") }}</div>
           <div class="empty-desc">{{ t('辅助 Mod 不绑角色，如公共前置资源。') }}</div>
           <div class="empty-desc">{{ t("把压缩包拖进来，会自动归类到这里。") }}</div>
-          <button type="button" class="btn btn-secondary btn-sm" :disabled="busy" @click="rescan">
-            {{ t("重新扫描") }}
-          </button>
+          <!-- 2026-12-12：这里原来还有一个「重新扫描」按钮 —— 与上方工具栏的主入口是同一件事，
+               同一屏上两个入口只会让人多点一次，所以删掉，只留"去哪儿点"的说明。 -->
+          <div class="empty-desc">{{ t("手动放进库的，点上面的「重新扫描」再读一次。") }}</div>
         </div>
 
         <template v-else>

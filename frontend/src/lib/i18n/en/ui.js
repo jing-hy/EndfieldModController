@@ -106,7 +106,6 @@ export default {
   "把": "Type",
   "请先读完（": "Read this first (",
   "秒后可操作）": "s until the buttons unlock)",
-  "打开文件夹": "Open folder",
   "跳过引导": "Skip the tour",
   "上一步": "Back",
   "开始使用": "Get started",
@@ -156,12 +155,12 @@ export default {
   "移出 Mod 库": "Remove from Mod library",
   "更换所属角色…": "Change character…",
   "第一步：先把组件装齐": "Step 1: install the components first",
-  "这里是「依赖」页。点这个「下载并补齐组件」按钮，程序会自动下载并安装\nXXMI Launcher、XXMI 库、EFMI 等全部依赖（需要联网；完整版还会一并装 DLSS5 等组件）。\n\n点下去会跳到「下载」页 —— 进度、速度与日志都在那儿看。装完再回启动页。": "This is the Dependencies page. Click “Download and install components” and the app downloads and installs every dependency for you —\nXXMI Launcher, the XXMI library, EFMI and more (network required; Universal also installs DLSS5 and friends).\n\nIt then jumps to the Downloads page, where progress, speed and logs live. Come back to the Launch page when it finishes.",
+  "这里是「依赖」页。点这个「下载并补齐」按钮，程序会自动下载并安装\nXXMI Launcher、XXMI 库、EFMI 等全部依赖（需要联网；完整版还会一并装 DLSS5 等组件）。\n\n点下去会跳到「下载」页 —— 进度、速度与日志都在那儿看。装完再回启动页。": "This is the Dependencies page. Click “Download and fill in” and the app downloads and installs every dependency for you —\nXXMI Launcher, the XXMI library, EFMI and more (network required; Universal also installs DLSS5 and friends).\n\nIt then jumps to the Downloads page, where progress, speed and logs live. Come back to the Launch page when it finishes.",
   "第二步：把 Mod 弄进来（三种方式任选）": "Step 2: get Mods in (pick one of three ways)",
   "① 拖进来 —— 把 .zip / .7z / .rar 拖到窗口任意位置，松手自动解压进库并识别角色；\n② 在这里逛 —— 就是当前这页「Mod 商城」：按角色 / 分类找，看中哪个点「下载」；\n   进度都汇到左侧「下载」页，可以接着逛，不用守着。\n③ 有链接就粘贴 —— 去「下载」页，把网址贴进「下载 Mod」框（一行一个，香蕉网页面地址也行），\n   程序会自动取到真实文件直链并带出封面。\n\n同一个角色默认只保留一个 Mod（自动互斥），避免游戏崩。": "① Drag them in — drop a .zip / .7z / .rar anywhere on the window; it is unpacked into the library and the character is detected for you;\n② Browse here — that is this Mod Store page: filter by character or category and click “Download” on what you like;\n   all progress goes to the Downloads page on the left, so keep browsing.\n③ Paste a link — on the Downloads page paste URLs into the “Download Mod” box (one per line, GameBanana page URLs work),\n   and the app resolves the real file link and cover.\n\nBy default only one Mod per character is kept (automatic exclusivity) so the game does not crash.",
   "第三步：一键启动": "Step 3: launch with one click",
   "点这个「一键启动」：程序会补齐缺失组件、同步注入库、跑一遍初始化自检，\n然后拉起 XXMI Launcher（不会自动进游戏，进游戏在 XXMI 里点 Start）。\n\n第一次可能会提示「请再点一次一键启动」，看到后再点一次即可。": "Click “Launch with one click”: the app installs any missing components, syncs the injection library and runs the self-check,\nthen starts XXMI Launcher (it does not enter the game — press Start inside XXMI).\n\nThe first time it may ask you to click “Launch with one click” again; just click once more.",
   "第四步：随时可以还原": "Step 4: restore whenever you need to",
-  "左侧导航栏最下面的「设置」→「维护」里有「还原游戏本体」：\n本程序对游戏目录做的任何改动都可回滚（净化前会完整备份、只移动不删除）。\n\n同一页还有「依赖清空并重新下载」——组件装坏了、缺文件时可以一键清空重来。": "At the bottom of the left navigation, “Settings” → “Maintenance” holds “Restore game files”:\nevery change this app makes to the game folder can be rolled back (it backs up before cleaning and only moves files, never deletes them).\n\nThe same page also has “Clear dependencies and re-download” — one click to start over when components break or files go missing.",
+  "左侧导航栏最下面的「设置」→「维护」里有「还原游戏本体」：\n本程序对游戏目录做的任何改动都可回滚（净化前会完整备份、只移动不删除）。\n\n组件装坏了就去「依赖」页点「下载并补齐」重装一遍。": "At the bottom of the left navigation, “Settings” → “Maintenance” holds “Restore game files”:\nevery change this app makes to the game folder can be rolled back (it backs up before cleaning and only moves files, never deletes them).\n\nIf a component breaks, go to Dependencies and click “Download and fill in” to reinstall it.",
   // ── 「这局游戏没带上 ReShade / Mod」提醒（2026-11-30）──
 };

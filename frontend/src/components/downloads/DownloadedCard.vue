@@ -49,7 +49,7 @@ const title = (item) => item.title || item.name || item.url || "";
         </div>
       </div>
       <div class="dl-downloaded-actions">
-        <Btn v-if="item.target_dir" size="sm" data-dl="open" @click="emit('open-path', item.target_dir)">{{ t("打开") }}</Btn>
+        <Btn v-if="item.target_dir" size="sm" data-dl="open" @click="emit('open-path', item.target_dir)">{{ t("打开目录") }}</Btn>
       </div>
     </div>
   </Card>

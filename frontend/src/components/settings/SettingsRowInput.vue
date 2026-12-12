@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 一行路径：标签 + 值（只读时是 .path-value.path-readonly，可编辑时是 .field）+ 可选「浏览」。
+// 一行路径：标签 + 值（只读时是 .path-value.path-readonly，可编辑时是 .field）+ 可选「选择…」。
 // 结构照设计稿 preview.html 的 .path-row；change 才发事件：输入过程中不打扰用户。
 import { computed } from "vue";
 import Btn from "../ui/Btn.vue";
@@ -35,7 +35,7 @@ const rowTitle = computed(() => (props.disabled ? t("内置 XXMI/EFMI 由程序�
           :disabled="disabled"
           @change="emit('update', $event.target.value)"
         />
-        <Btn v-if="browse" size="sm" :disabled="disabled" @click="emit('browse')">{{ t("浏览") }}</Btn>
+        <Btn v-if="browse" size="sm" :disabled="disabled" @click="emit('browse')">{{ t("选择…") }}</Btn>
       </template>
     </div>
   </div>
