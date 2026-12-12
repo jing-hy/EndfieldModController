@@ -72,7 +72,7 @@
 | 组件更新与修复备份 / `updates.py` | 771 → `componentupdate/` 6 + `usecases/componentupdate/` 6 + `adapters/componentupdate_ports.py` 186 + 门面 157 | 版本比对 / 组件更新分开：一键更新的四态判据从接口层搬进领域，PE 版本读取与下载各只剩一份 | `done` |
 | 依赖清单与下载 / `dependencies.py` | 768 → `deps/` 8 + `usecases/deps/` 8 + `adapters/deps_ports.py` 75 + 门面 144 | 清单 / 下载 / 解压分开：落位安全判据与批量重试进领域，HTTP 与归档原语进接口层，旧公开名全部保名 | `done` |
 | DLSS5 组件 / `dlss5_fetcher.py` | 730 → `dlss5/` 6 + `usecases/dlss5/` 7 + `adapters/dlss5_ports.py` + 门面 163 | 资产 / 版本 / 落位分开：清单与判定进领域、HTTP 与磁盘原语进接口层、端口由领域声明 | `done` |
-| Mod 下载任务 / `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
+| Mod 下载任务 / `moddl.py` | 710 → `moddownload/` 8 + `usecases/moddl/` 8 + `adapters/moddl_ports.py` 103 + 门面 119 | 任务模型 / 下载分开：URL 清洗与格式判据进领域、落盘与容器嗅探进接口层，下载顺序只在一处 | `done` |
 | 摆姿插件 / `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
 | 其余小模块（filewatch / hot_reload / alerts …） | — | 单一职责，暂不拆 | `不拆` |
 
@@ -483,3 +483,18 @@
 | 检查 | 49 条相对链接与锚点全通；`check_docs.py` 通过（5 份文档 / 4 个 skill）；`tests/tools` 27、`tests/architecture` 368 全绿 |
 | 连带改动 | 对外文字写法固化进 `emc-release-ops` §3（按功能、不写机制、≤60 行）、`emc-feature-dev` §2 加"给用户看的字不写实现"；skill 不许日期与历史，由 `check_docs.py` 拦 |
 | 提交 | `df158056` `39cb8a71` `3b6c702c` `486bc3d1`（文档三稿）+ `7905fa1e`（skill 规则）+ `26ceebb7`（文档闸） |
+
+### Mod 下载任务 / `moddl.py`（#45，2026-12-12 第二轮）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 一文件一模块 | 接口层 `moddownload/` 8 个、用例层 `usecases/moddl/` 8 个，文件集合与分层表严格相等；最大 261 行，门面 119 行（≤200） |
+| ② 编排唯一 | 「定落点 → 下载 → 按内容补后缀 → 失败清理」只写在 `usecases/moddl/download.py`；批次推进仍在既有队列状态机，用例层只出计数口径 |
+| ③ 领域不摸 OS | 用例层零 `os/subprocess/winreg/urllib`、无裸 `open()`；落盘、嗅探、侧车、香蕉网取数全在接口层 |
+| ④ 端口由领域声明 | 七个端口（文件 / 下载 / 嗅探 / 侧车 / HTTP / 香蕉网 / 观测）由用例层声明，适配器 103 行零判断薄转发，门面八个编排入口都注入 `build_ports()` |
+| ⑤ 边界有测试 | 新增结构守护 13 条 + 行为用例 16 条；反向验证 3 条（用例层塞 `import os`、接口层反向 import 用例层、删一个端口方法，各变红一次并还原） |
+| 门面保名 | 20 个旧公开名（含 `download` / `parse_urls` / `file_name_from` / `sniff_suffix` / `ensure_known_suffix` / `is_extractable` / `looks_like_slow` / `summarize` / `write_download_info` / 香蕉网四个入口 / `DOWNLOAD_INFO_NAME` / `EXTRACTABLE_SUFFIXES` / `GAMEBANA_ROOT_CATEGORIES` / `MOD_DOWNLOAD_STALL_SECONDS`）全部按旧名导出；下载页队列与商城详情零改动 |
+| 回归 | `architecture` 381 / `downloads` 173 / `store` 93 / `launch` 269 全绿；本卡分支自测 `--changed` 1567 passed |
+| 结构树 | 原先树里**没有**它（只是散在组件域的描述里）；这轮新建 `backend.moddl` 域 21 个节点（接口层 / 用例层 / 适配器 / 门面 + 16 个叶子），`validate` **0 error**、警告 **227 条（与重构前持平）** |
+| 需要知道的差异 | `_cleanup_partial` 保名但返回值从路径列表变成**文件名列表**（仓库内无调用方）；旧私有 `_plain_text` 随实现进了用例层，无调用方 |
+| 提交 | 实现 `bb608a5d` + 本提交前的 merge 提交 |

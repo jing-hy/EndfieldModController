@@ -11,9 +11,9 @@ description:
   en: >
       Search, sort, R18 tiers, index refresh.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.786Z"
-fingerprint: 2fb12cdb0b9820331904df4b495ac7388c20ffb85b14c4382abe06e960327654
+revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
+updated_at: "2026-12-12T04:22:33.384Z"
+fingerprint: 75c2919cb3c58f4a9fa82b5f6cee3c041005bd70d542f833f131628816313a35
 source:
   - path: "frontend/src/components/store/StoreToolbar.vue"
 apis: []

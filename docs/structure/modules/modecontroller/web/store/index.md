@@ -11,9 +11,9 @@ description:
   en: >
       Store UI: category rail plus card grid, one compact toolbar. Category/character numbers and the header total come from the same index-derived counts returned by the list endpoint; on open the top of the index is refreshed incrementally and every 60s while staying; the status line shows index size, age and completeness with a refresh-index entry (the list reloads when a build finishes). 16:9 covers, viewport-only images, in-page detail, enqueue-instead-of-navigate downloads.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.786Z"
-fingerprint: 7322a8cc1b9466edc4973f39147f768cc7f89ec9c0929b8f89eb0a6ace55ab7b
+revision: 50ff2ef3bc25b2aada8bc44a344d3d12c44bee09
+updated_at: "2026-12-12T04:22:33.385Z"
+fingerprint: fc03e14e84a6f4ef1ac1217ae650af23f26541c69af953f14e65f54851c6b228
 source:
   - path: "frontend/src/pages/StorePage.vue"
     line: 1
