@@ -162,6 +162,41 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     wrapper.unmount();
   });
 
+  // ★ 2026-12-12 用户实测：「商城下载入库后列表不显示图片，点重新扫描也无效」。
+  // 根因：封面是按 id 一张张问后端的，队列只在**挂载**时排过一次 ⇒ 之后新来的卡片没人要图。
+  // 两条通道分开测（各自独立生效）：① 点「重新扫描」要补队；② 列表自己变了也要补队。
+  const coversAsked = () => callsOf("get_mod_cover").map((c) => c[1]);
+  const waitCovers = async () => {
+    // 封面队列是**串行 + 每张让出一次主线程**（setTimeout 0），要等真实的宏任务。
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    await flush();
+  };
+
+  it("「重新扫描」之后会重新给列表里的卡要一次封面", async () => {
+    const wrapper = mountPage();
+    await flush();
+    mocks.calls.length = 0;              // 挂载那轮的不算
+    const rescan = wrapper.findAll("button").find((b) => b.text() === "重新扫描");
+    expect(rescan, "工具栏上没有「重新扫描」").toBeTruthy();
+    await rescan.trigger("click");
+    await waitCovers();
+    expect(calledWith("scan")).toBe(true);
+    expect(coversAsked()).toContain("m1");
+    wrapper.unmount();
+  });
+
+  it("列表里自动多出一个 Mod 时也会去要它的封面（下载入库的那条路）", async () => {
+    const wrapper = mountPage();
+    await flush();
+    mocks.calls.length = 0;
+    store.state = { ...store.state, mods: [...LIBRARY_MODS,
+      { id: "m2", name: "新下载的 Mod", group: "", confidence: "none", path: "C:\\lib\\m2" }] };
+    mocks.stateBox.value = store.state;
+    await waitCovers();
+    expect(coversAsked()).toContain("m2");
+    wrapper.unmount();
+  });
+
   it("「移出 服装 Mod」确认后调 delete_mod", async () => {
     const wrapper = mountPage();
     await flush();

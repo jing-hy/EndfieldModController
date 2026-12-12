@@ -11,9 +11,9 @@ description:
   en: >
       The mod library itself: scan flat/grouped/_deps layouts, parse mod inis (namespaces, constants, actions, hotkeys), match characters from folder names and pinyin aliases, classify kind (character/assist/dependency/tool), fingerprint duplicates, patch hotkeys, generate the controller ini/actions.tsv, read/write d3dx_user.ini variables, and sanitize ini control flow without touching shader assembly.
       
-revision: 2d840498ead029240c7d525a105b86e3b07d9c45
-updated_at: "2026-12-12T03:08:29.864Z"
-fingerprint: 727c4e9c6a1a063fe200db6d2e09ca6eda9b65e18e93d3f32e4785af81206b2a
+revision: ba25faff386a2e782de9a5920aaef53c9a298a53
+updated_at: "2026-12-12T05:02:37.626Z"
+fingerprint: 3c3e819bb9e3b8a9b65278c3cb07801bfc003ee7f199f5494f26c2b243f6da64
 source:
   - path: "endfieldmodcontroller/core.py"
     line: 1

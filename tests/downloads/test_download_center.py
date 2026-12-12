@@ -122,6 +122,33 @@ def test_snapshot_summarises_active_and_speed():
     assert [task["kind"] for task in payload["tasks"]] == [downloads.KIND_MODS, downloads.KIND_DEPS]
 
 
+def test_total_speed_only_counts_items_that_are_downloading():
+    """★ 总速度只算「下载中」的项（2026-12-12 用户：「总速度与单个 mod 速度和不一致」）。
+
+    进度回调只在下载时来；离开「下载中」之后任务项上的 speed_bps 会停在最后一次的值上
+    （解压中 / 已入库 / 已暂停 / 已终止 / 失败都是），整队列求和就会比单项之和大。
+    """
+    payload = downloads.normalize_mod_task({"done": False, "items": [
+        {"status": "下载中", "speed_bps": 100.0, "size": 10, "received": 1},
+        {"status": "已入库", "speed_bps": 900.0, "size": 10, "received": 10},
+        {"status": "解压中", "speed_bps": 888.0, "size": 10, "received": 10},
+        {"status": "已暂停", "speed_bps": 777.0, "size": 10, "received": 5},
+        {"status": "失败", "speed_bps": 666.0, "size": 10, "received": 2},
+    ]})
+    assert payload["speed_bps"] == 100.0
+
+
+def test_progress_totals_uses_the_same_speed_rule():
+    """同一口径也管 `mod_download_progress` 那条老契约（依赖页 / 简版进度读它）。"""
+    from endfieldmodcontroller.usecases.session import tasks as uc_tasks
+
+    totals = uc_tasks.progress_totals([
+        {"status": "下载中", "speed_bps": 100.0, "received": 1, "size": 10},
+        {"status": "已入库", "speed_bps": 900.0, "received": 10, "size": 10},
+    ])
+    assert totals["speed_bps"] == 100.0
+
+
 def test_snapshot_hides_an_idle_dep_task():
     payload = downloads.snapshot(mod_dl={"items": [], "done": True}, dep_task=None)
     assert [task["kind"] for task in payload["tasks"]] == [downloads.KIND_MODS]
@@ -214,14 +241,28 @@ def test_installed_mod_is_detected_from_the_old_download_info(api):
     assert api.mod_store_installed_map()["721442"]["id"]
 
 
-def test_manual_mods_are_never_marked_installed(api):
-    """手工放进库的 Mod（没有来源记录）**绝不猜** —— 标错等于告诉用户"网上有你装过的那个"，
-    而他对不上号就会怀疑整个标记体系（同族教训：宁可不标，不要猜）。
+def test_installed_flag_follows_the_library_not_the_download_history(api):
+    """★ 2026-12-12 改口径（用户：「商城中显示已下载似乎不是依靠现有库中 mod 搜索而是
+    依靠曾经下载搜索，这个要改成依靠库中现有搜索」）。
+
+    旧口径只收带下载来源记录的（source_id / download-info 的页面）—— 等于按"我曾经下载过"
+    打标，用户手动整理过、改过名、早期版本下进来的那批永远标不出来。现在库里每一份都进名单：
+    有来源 id 就按 id（最准），没有就按名字兜底。
     """
     _make_mod(api.config.library_path, "manual-mod")
     _make_mod(api.config.library_path, "manual-mod-2", download_info={
         "下载时间": "2026-10-07 12:00:00",
-        "来源网址": "https://example.com/somewhere.zip",     # 不是香蕉网
+        "来源网址": "https://example.com/somewhere.zip",     # 不是香蕉网 ⇒ 没有 id 可认
     })
     api._invalidate_mods()
-    assert api.mod_store_installed_list() == []
+    rows = api.mod_store_installed_list()
+    assert {row["name"] for row in rows} == {"manual-mod", "manual-mod-2"}
+    # 没有香蕉网编号的那份不许凭空编一个 id 出来（update_available 全靠它）
+    assert all(row["source_id"] == "" for row in rows)
+    payload = api._store_payload(
+        [{"id": 1, "name": "Manual-Mod"}, {"id": 2, "name": "totally-different"}],
+        total=2, page=1, per_page=24, source="index",
+        installed=api._installed_maps(), indexed=True)
+    assert payload["items"][0]["installed"] is True      # 名字对上（大小写/连字符不算）
+    assert payload["items"][0]["installed_folder"].endswith("manual-mod")
+    assert payload["items"][1]["installed"] is False     # 库里没有它

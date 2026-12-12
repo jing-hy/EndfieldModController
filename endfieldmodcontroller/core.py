@@ -160,7 +160,9 @@ from .usecases.library.characters import (  # noqa: F401
 )
 from .usecases.library.classify import (  # noqa: F401
     assist_group_of,
+    fold_name,
     guess_mod_description,
+    is_loading_page,
     is_touch_mod,
     looks_like_wallpaper,
     site_category_character,

@@ -16,6 +16,7 @@ import {
   progressText,
   queueStats,
   sampleOf,
+  showsSpeed,
   speedText,
   splitItems,
   STALL_WINDOW_MS,
@@ -99,6 +100,17 @@ describe("速度文案（0 / 极慢 / 已完成）", () => {
     expect(speedText(500)).toBe("<1 KB/s");
     expect(speedText(1024)).toBe("1.0 KB/s");
     expect(speedText(3 * 1048576)).toBe("3.0 MB/s");
+  });
+});
+
+describe("单项速度的显示口径", () => {
+  it("只有「下载中」才显示速度 —— 其余状态的 speed_bps 是残留值", () => {
+    expect(showsSpeed(item({ status: "下载中", speed_bps: 1024 }))).toBe(true);
+    for (const status of ["解压中", "已入库", "已暂停", "已终止", "失败", "需手动解压", "等待中"]) {
+      expect(showsSpeed(item({ status, speed_bps: 1024 })), status).toBe(false);
+    }
+    expect(showsSpeed(item({ status: "下载中", speed_bps: 0 }))).toBe(false);
+    expect(showsSpeed(null)).toBe(false);
   });
 });
 

@@ -134,6 +134,18 @@ class StateMixin:
         except Exception as exc:  # noqa: BLE001
             self.session_ports.observe.log(f"文件守护跳过: {exc}")
 
+    def _warm_installed_index(self) -> None:
+        """商城「已安装」名单：**启动时就建一份**（用户 2026-12-12 要求）。
+
+        纯读文件（每个 Mod 一份 download-info.json），放在库扫描之后、商城索引之前；
+        库一变（`_invalidate_mods`）这份缓存就失效，下次商城请求时重建。
+        失败静默 —— 名单重建不出来只是商城少个标记，不影响任何功能。
+        """
+        try:
+            self._installed_maps()
+        except Exception as exc:  # noqa: BLE001
+            self.session_ports.observe.log(f"商城: 已安装名单预热跳过（{exc}）")
+
     def _warm_store_index(self) -> None:
         """商城索引：启动就在后台刷新（只发起线程、不等待；与点「刷新索引」是同一条状态行）。"""
         try:

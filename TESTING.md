@@ -297,6 +297,10 @@
 | 705 ★★★ | 乳摇开关开着、`secondary_motion_dll` 走注入库，一键启动进游戏 | 乳摇生效；`plugin\sbm_log.txt` 里是 `[PLUGIN] startup` 而不是 `FAIL: initial config invalid -> DISABLED_SAFE`；`sbm.dll` 在**游戏目录** `plugin\sbm.dll`（上游 `runtime_paths.h` 要求它在 `<游戏目录>\plugin\`，否则插件按"上溯两级"读错数据根）；配置在 `<游戏目录>\SecondaryMotion\runtime\config.json` 且 `enabled=true` |
 | 706 ★★ | 勾了壁纸类 Mod（Female Images）但画面没变 | 先看 `d3dx_user.ini` 里 `$femaleimages\female_images_enabled`：是 `0` 就是**游戏内开关关着**（F23 切换壁纸；按一下即可，不是管理器 bug） |
 | 707 ★★★ | 启动页点「启动插件界面（乳摇管理器）」 | 管理器**直接打开**（标题 `ShakingBreast Manager`），不再弹 `Select the game folder (...)`；即使刚做完启动前净化（游戏目录 `SecondaryMotion\` 被搬走）也一样——打开前会先把 `data/`、`presets/`、`runtime/config.json` 补齐（上游判据：`game_data_dir` 下要有 `data` 子目录） |
+| 708 ★★★ | 从商城下载一个**带封面**的 Mod，入库后**不重启**直接切到服装 / 辅助页（或点一下「重新扫描」） | 这张卡片立刻有封面图（修前：一直是空图，「重新扫描」也不出图） |
+| 709 ★★★ | 同时下载 3 个 Mod，其中一个先下完 / 正在解压 | 下载页「总速度」= 还在下载的那几个的单项速度之和；已入库 / 解压中那几项不再挂着一个速度（修前总速度会偏大） |
+| 710 ★★★ | 从香蕉网下载一个**加载页** Mod（如「Gayfield loading screen」「MGE Loading screen」，香蕉网分类是「界面」） | 辅助 Mod 页里它落在「加载页与壁纸」组（修前被归进「界面功能类」）；「隐藏 HUD」类仍留在「界面功能类」 |
+| 711 ★★★ | 库里已经有某个商城 Mod（手动整理过的、没有下载记录也行），打开商城找到它 | 卡片标「已安装」（修前只认下载记录，手工整理 / 改名的那批永远标不出来）；移出或彻底删掉它后再回商城，「已安装」消失 |
 **已知限制（如实说明，不是 bug）**：
 - 独占全屏下外部窗口不可见；
 - 每次切换都伴随一次配置重载（0.5~2 秒停顿），做不到 addon 那种"微秒级"；

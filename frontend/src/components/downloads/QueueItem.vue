@@ -6,6 +6,7 @@
 // 「算不算停滞」是领域层的判断（domain/downloads.evaluateStall），这里只把结论翻成一句话：
 // 停滞与不可达必须说出来，否则用户看到的就是"进度条一动不动"。
 import { t } from "../../lib/i18n.js";
+import { showsSpeed } from "../../domain/downloads";
 import Badge from "../ui/Badge.vue";
 import ProgressBar from "./ProgressBar.vue";
 
@@ -43,7 +44,8 @@ const fillTone = () => (failed() ? "danger" : "");
       <ProgressBar :value="percent" :label="progressText" :tone="fillTone()" />
 
       <div class="dl-meta-row">
-        <span v-if="Number(item.speed_bps || 0) > 0" class="dl-speed">{{ t("速度") }} {{ speedText }}</span>
+        <!-- 速度只在「下载中」显示：解压中 / 已入库 的 speed_bps 是残留值（见 domain/downloads.showsSpeed） -->
+        <span v-if="showsSpeed(item)" class="dl-speed">{{ t("速度") }} {{ speedText }}</span>
         <span v-if="item.site_category">{{ item.site_category }}</span>
         <span v-if="item.message" :class="['dl-message', failed() ? 'danger' : '']">{{ item.message }}</span>
       </div>

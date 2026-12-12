@@ -140,6 +140,29 @@ WALLPAPER_NEGATIVE_HINTS = ("meshes", "textures", "texture", "materials")
 
 WALLPAPER_GROUP = "加载页与壁纸"
 
+# ── 「加载页」二次区分（2026-12-12 用户要求）─────────────────────────────────
+# 用户原话：「有一个应该是加载页面类的因为从香蕉网下载所以被归到了界面功能类，
+#           **香蕉网的界面功能类包含加载页面**，这个要**二次区分**」。
+#
+# 为什么需要：香蕉网的 UI 根分类**不分细类**（实测终末地 23 个 UI Mod 的 category_path
+# 全是 UI），而 Skins 那边才有 Operators → <角色>。于是「Gayfield loading screen」
+# 「MGE Loading screen」「Dynamic Login Screen」这类**加载页 / 登录画面**与「隐藏 HUD」
+# 一起落进「界面功能类」。判据 = 名字（目录名 + sidecar 里的 title）里出现加载页特征词。
+#
+# ⚠️ **故意不收 background / wallpaper / darkmode**：那两个词会把
+#    「AI generated)Background Image Alteration」这类"改界面里的图"的包也拉过来，
+#    而它 2026-10-06 已定案归「界面功能类」（见 tests/library/ 的那条用例）。
+# ⚠️ 比对时两边都会**折叠掉空格 / 下划线 / 连字符**（Gayfield loading screen ⇒
+#    gayfieldloadingscreen），所以词表里只写连写形式。
+LOADING_PAGE_HINTS = (
+    "loadingscreen", "loadingscreens", "loadingpage", "loadingpages",
+    "splashscreen", "splashscreens", "splash",
+    "loginscreen", "loginscreens", "loginpage",
+    "titlescreen", "titlescreens", "startscreen", "startscreens",
+    "mainscreen", "mainscreens",
+    "加载页", "加载画面", "载入画面", "载入页", "登录画面", "标题画面", "启动画面",
+)
+
 
 # ── 辅助 Mod 的子类 ─────────────────────────────────────────────────────────
 # 辅助 Mod 的**子类**（用户 2026-10-03：「辅助 Mod 是标签，实际页面卡片中需要在卡片细分

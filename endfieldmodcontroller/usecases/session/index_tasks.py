@@ -5,6 +5,8 @@
                 ↓ 只依赖
      usecases/session/index_tasks.py（本文件）
 
+「商城里哪些已经装了」的判据不在这里（它跟着**库中现有 Mod** 走，见 `usecases/store/installed.py`）。
+
 与 tasks.py 的分工：那个管 **Mod 下载队列 / 组件更新 / 自更新** 的任务；
 这里管 **商城索引**（全量补索 / 强制重建 / 顶部增量 / 批量扫描 / 一键更新）的任务。
 两块的状态行字段一样（前端只认一套），但判据完全不同，所以分成两个文件。
@@ -19,26 +21,6 @@ INDEX_STALE_ONLY = "stale"
 INDEX_BUILD = "build"
 #: 商城后台任务按类型给的开场白（索引刷新与批量扫描共用同一套状态行）。
 STORE_OPENING_LINES = {"index": "正在刷新索引…", "scan": "准备中…"}
-
-def installed_source_ok(source: str, sid: str) -> bool:
-    """这一条算不算「从香蕉网下载来的」（判据只此一处）。
-
-    只认 meta 里的 `source == "gamebanana"` + **数字** `source_id`；
-    手工放进库的、或来源明确标成别的，**一律不参与** —— 宁可漏标"已安装"，
-    也不要把用户自己整理的 Mod 说成"网上那个"。
-    """
-    if not str(sid).isdigit():
-        return False
-    text = str(source or "").strip().lower()
-    return not text or text == "gamebanana"
-
-
-def installed_time(parsed: Any, mtime: float) -> float:
-    """本地这份是什么时候下的：优先 download-info 里的时间，没有就退回**目录时间**。
-
-    退回目录时间而不是当成 1970 年 —— 那会把库里每个 Mod 都判成"有更新"。
-    """
-    return float(parsed or 0.0) or float(mtime or 0.0)
 
 
 def index_action(cached: dict[str, Any], *, allow_build: bool, force: bool) -> str:

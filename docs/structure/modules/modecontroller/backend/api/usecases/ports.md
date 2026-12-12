@@ -11,9 +11,9 @@ description:
   en: >
       Observe / State / Clock 三个端口的形状与会话状态键表。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.607Z"
-fingerprint: 6fb7fa1faa88ae7ac12e753e547f4ccf7f0aced58f3c7845a3cddfffe9957d2a
+revision: ba25faff386a2e782de9a5920aaef53c9a298a53
+updated_at: "2026-12-12T05:02:24.370Z"
+fingerprint: 944d5565fd415d54e99b6149a24e3f64fc59e0f300cee2af7ef8f4a0c321eb94
 source:
   - path: "endfieldmodcontroller/usecases/session/ports.py"
     line: 1

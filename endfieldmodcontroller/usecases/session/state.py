@@ -28,6 +28,9 @@ WARM_UP_STEPS: tuple[str, ...] = (
     "mod_backup",
     "alerts",
     "file_watchdog",
+    # 商城的「已安装」名单：库扫描之后建一次（用户要求启动时就备好），
+    # 排在 store_index 之前，商城页第一次打开就有数。
+    "installed_index",
     "store_index",
     "update_check",
 )
@@ -50,6 +53,33 @@ def invalidate_mods(ports: session_ports.Ports) -> None:
     """
     ports.state.set("mods_cache", None)
     ports.state.set("mods_gen", mods_generation(ports) + 1)
+    # 商城卡片的「已安装」名单**跟着库走**：库一变（下载入库 / 移出 / 删除 / 重命名 /
+    # 导入）就必须重算，否则用户会看到"库里明明有，商城还标着要下载"（2026-12-12）。
+    ports.state.set("installed_rows", None)
+
+
+def installed_rows_snapshot(ports: session_ports.Ports, build: Callable[[], Any],
+                           lock: Any) -> Any:
+    """商城「已安装」用的**库中 Mod 名单**（带缓存；规则与 mods_snapshot 完全一致）。
+
+    用户 2026-12-12 要求「启动和 Mod 库变更时刷新一份库中 mod 列表」：名单在启动预热时
+    建一次、被 invalidate_mods 清掉后下次要用时重建 —— 商城页每次滚动都读它，
+    不该每次都把整个库重读一遍（每个 Mod 还要读一次 download-info.json）。
+    代次校验照抄 Mod 列表那份：扫描期间库变了就丢掉这份结果重来。
+    """
+    cached = ports.state.get("installed_rows")
+    if cached is not None:
+        return cached
+    with lock:
+        cached = ports.state.get("installed_rows")
+        if cached is not None:
+            return cached
+        while True:
+            generation = mods_generation(ports)
+            result = build()
+            if generation == mods_generation(ports):
+                ports.state.set("installed_rows", result)
+                return result
 
 
 def mods_snapshot(ports: session_ports.Ports, scan: Callable[[], Any],
@@ -349,6 +379,7 @@ def initial_session_state() -> dict[str, Any]:
     return {
         "mods_cache": None,
         "mods_gen": 0,
+        "installed_rows": None,
         "dep_task": None,
         "mod_dl": {"done": True, "items": [], "cancel": False, "pause": False},
         "mod_dl_pending": [],

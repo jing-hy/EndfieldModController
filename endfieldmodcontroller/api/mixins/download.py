@@ -637,7 +637,8 @@ class DownloadMixin:
             avatars = self._avatar_task or {}
         return {"ok": True, **uc_tasks.active_summary(
             mod_active=len(downloads.active_items(items)),
-            mod_speed=sum(float(item.get("speed_bps") or 0.0) for item in items),
+            # 与下载页同一口径：只算正在下载的项（残留速度会让徽标上的速度偏大）
+            mod_speed=uc_tasks.downloading_speed(items),
             dep=dep, avatars=avatars, official=official)}
 
     def open_download_dir(self) -> dict[str, Any]:

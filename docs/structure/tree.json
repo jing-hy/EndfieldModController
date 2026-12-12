@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-12T04:23:04.104Z",
+    "compiled_at": "2026-12-12T05:05:00.114Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 760,
-      "leaf_count": 662,
+      "module_count": 761,
+      "leaf_count": 663,
       "api_count": 972,
-      "dep_count": 1137,
+      "dep_count": 1138,
       "cross_tree_dep_count": 0,
       "max_depth": 6,
       "layout_count": 52,
@@ -47,7 +47,7 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 759,
+        "descendant_count": 760,
         "own_api_count": 0,
         "inherited_api_count": 972,
         "dep_out": 0,
@@ -378,7 +378,7 @@
       "updated_at": "2026-12-12T01:17:33.655Z",
       "fingerprint": "0f50261033b1b59a182c274a9ea4155fd68aeb323b306ce023d06e011758cbaa",
       "aggregate": {
-        "descendant_count": 560,
+        "descendant_count": 561,
         "own_api_count": 0,
         "inherited_api_count": 906,
         "dep_out": 0,
@@ -2613,9 +2613,9 @@
           "end_line": 684
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.604Z",
-      "fingerprint": "8000a323048c3bf2e0d5d6f59e6ab502f57a816af8f37cc728375f66177b1b62",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.368Z",
+      "fingerprint": "a8a0d1805dc507a21530bf31e6f4febfa9c672959158122e4f585170b7aeb052",
       "apis": [
         {
           "protocol": "rpc",
@@ -3945,9 +3945,9 @@
           "end_line": 604
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.606Z",
-      "fingerprint": "41a1dd001cbef8a6db049b09b4e0e39aa1e3a78e554098b324873069d6359c84",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.369Z",
+      "fingerprint": "b1665dee1e0a94dbc1eec25259fbb80464ede9464cb9cbe3774f7be0ec6912ee",
       "apis": [
         {
           "protocol": "rpc",
@@ -4112,9 +4112,9 @@
           "end_line": 696
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.606Z",
-      "fingerprint": "b92a90083a348a596b74628507156fd58863c5de78e246fb878fc51f8f78f83b",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.369Z",
+      "fingerprint": "163dd79e32393508dbacfd6548d2b99a4acbdfac9ba6adbc7d5af42abeb8d08e",
       "apis": [
         {
           "protocol": "rpc",
@@ -4683,9 +4683,9 @@
           "end_line": 274
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.607Z",
-      "fingerprint": "96d13e91fc837978cd157c91562f4466f25105f33acb7e79ec4ada7359b8fc96",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.369Z",
+      "fingerprint": "90df430e6352d835d59c0524c329c0ce6fca1849cc97f58a56b18311be134b4d",
       "apis": [
         {
           "protocol": "rpc",
@@ -4811,9 +4811,9 @@
           "end_line": 95
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.607Z",
-      "fingerprint": "6fb7fa1faa88ae7ac12e753e547f4ccf7f0aced58f3c7845a3cddfffe9957d2a",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.370Z",
+      "fingerprint": "944d5565fd415d54e99b6149a24e3f64fc59e0f300cee2af7ef8f4a0c321eb94",
       "apis": [
         {
           "protocol": "rpc",
@@ -5003,9 +5003,9 @@
           "end_line": 487
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.608Z",
-      "fingerprint": "9c5c9d750fff21bafd08ec8e5c1c38507135cfecc74e92d725ba5cb20dc4962e",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.370Z",
+      "fingerprint": "9eba514edeae8420e7f58ad4c4dc8d387764c4313d028cd36def4f77ef3cf39d",
       "apis": [
         {
           "protocol": "rpc",
@@ -5067,9 +5067,9 @@
           "end_line": 485
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.608Z",
-      "fingerprint": "3507ef2f10d0efed6bc6e02338c8cda8afd151a867ccb400127fc0b7096daa83",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.370Z",
+      "fingerprint": "0621c120de91f54b8cb9b1f849909b7b78f59492753303c6cad9d39fa697f2f9",
       "apis": [
         {
           "protocol": "rpc",
@@ -13195,9 +13195,9 @@
           "end_line": 101
         }
       ],
-      "revision": "50ff2ef3bc25b2aada8bc44a344d3d12c44bee09",
-      "updated_at": "2026-12-12T04:22:33.357Z",
-      "fingerprint": "8f8800b768b4581d6a1e2912a3dc39a8166c47cde73f3a7213ad65aca82d84ea",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.626Z",
+      "fingerprint": "898fddef71ee914e0dbc3102365f4a8f254b6bd3e76d090df0cec112e2f753ab",
       "apis": [
         {
           "protocol": "rpc",
@@ -23005,9 +23005,9 @@
           "end_line": 2861
         }
       ],
-      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
-      "updated_at": "2026-12-12T03:08:29.864Z",
-      "fingerprint": "727c4e9c6a1a063fe200db6d2e09ca6eda9b65e18e93d3f32e4785af81206b2a",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.626Z",
+      "fingerprint": "3c3e819bb9e3b8a9b65278c3cb07801bfc003ee7f199f5494f26c2b243f6da64",
       "deps": [
         {
           "kind": "reference",
@@ -23320,9 +23320,9 @@
           "end_line": 440
         }
       ],
-      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
-      "updated_at": "2026-12-12T03:08:29.864Z",
-      "fingerprint": "727c4e9c6a1a063fe200db6d2e09ca6eda9b65e18e93d3f32e4785af81206b2a",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.370Z",
+      "fingerprint": "3c3e819bb9e3b8a9b65278c3cb07801bfc003ee7f199f5494f26c2b243f6da64",
       "apis": [
         {
           "protocol": "rpc",
@@ -23558,9 +23558,9 @@
           "end_line": 331
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.661Z",
-      "fingerprint": "0d555e83dddf6d5cd4cedbb2bc85bd450c5ab230290dd0bf73f40658f595234b",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.371Z",
+      "fingerprint": "cb3f185a229f66e2a3c79ebf4d079fa597ddede89f63e5deed0550b1f7b44047",
       "apis": [
         {
           "protocol": "rpc",
@@ -24337,9 +24337,9 @@
           "end_line": 381
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.663Z",
-      "fingerprint": "2f95a468d94bc2ab497785d4531d35ad02a1e3c5327f478b499cde479b42a35b",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.371Z",
+      "fingerprint": "7e38c00c2ce2d263e20c5a1d2c41b0c268c4916ff2553d788d1294c8f6dfb5a5",
       "apis": [
         {
           "protocol": "rpc",
@@ -36222,11 +36222,11 @@
           "end_line": 273
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.699Z",
-      "fingerprint": "8fe5c688103ceb4f5f1996ceae64231388d06a3bd3d95c4500f9abd4453f1e7c",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.626Z",
+      "fingerprint": "813f9e35427e8a71d49464621855a7b8875d40a62e982603746d6ca95c43a98d",
       "aggregate": {
-        "descendant_count": 20,
+        "descendant_count": 21,
         "own_api_count": 0,
         "inherited_api_count": 14,
         "dep_out": 0,
@@ -36772,9 +36772,9 @@
           "end_line": 273
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.701Z",
-      "fingerprint": "742f9347fe011ccd8b3d9b4d7a5b47299572c8519171043c17794347024680d2",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.371Z",
+      "fingerprint": "53be7de77a5fcab2dfaea6b7b7aa6066e9d944a70e434db04c0db1f535ad86a7",
       "apis": [
         {
           "protocol": "rpc",
@@ -36817,7 +36817,7 @@
       "updated_at": "2026-12-08T16:19:45.458Z",
       "fingerprint": "pending",
       "aggregate": {
-        "descendant_count": 9,
+        "descendant_count": 10,
         "own_api_count": 0,
         "inherited_api_count": 6,
         "dep_out": 0,
@@ -37268,6 +37268,51 @@
         "dep_in": 0
       }
     },
+    "modecontroller.backend.store.usecases.installed": {
+      "uid": "3a7c9e21",
+      "id": "modecontroller.backend.store.usecases.installed",
+      "parent": "modecontroller.backend.store.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "store",
+        "library"
+      ],
+      "name": {
+        "zh": "商城「已安装」判据（按库中现有 Mod）",
+        "en": "Store Installed Verdict (current library)"
+      },
+      "description": {
+        "zh": "把库中现有 Mod 归成两份查表（香蕉网 id / 规范化名字），据此判「已安装」与「有更新」；id 优先、名字兜底，本地时间取不到时不判有更新。\n",
+        "en": "Indexes the current library into two lookups (GameBanana id / normalized name) to decide installed / update-available; id first, name fallback, and no update verdict without a known local time.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/store/installed.py"
+        }
+      ],
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.372Z",
+      "fingerprint": "061bafa094f7a1dd708d0415dcb8e76aa84a7bbb3bb8852c7b50835ec903473d",
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.store.usecases.updates",
+          "label": {
+            "zh": "下载时间解析",
+            "en": "Download-time parsing"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 0,
+        "inherited_api_count": 0,
+        "dep_out": 1,
+        "dep_in": 0
+      }
+    },
     "modecontroller.backend.store.usecases.names": {
       "uid": "5f0ab203",
       "id": "modecontroller.backend.store.usecases.names",
@@ -37464,7 +37509,7 @@
         "own_api_count": 0,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.backend.upkeep": {
@@ -39547,9 +39592,9 @@
           "path": "tests/architecture/test_store_module_layout.py"
         }
       ],
-      "revision": "2d840498ead029240c7d525a105b86e3b07d9c45",
-      "updated_at": "2026-12-12T03:08:29.870Z",
-      "fingerprint": "64006d97195b98247de1d262ffb68067f919585ae2f4d8c686623d28305b09ad",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.378Z",
+      "fingerprint": "c63b7ae3510d82ca5ac397022887104ae0867bb58b11c21b6b9cb280260f0484",
       "apis": [
         {
           "protocol": "rpc",
@@ -40020,9 +40065,9 @@
           "path": "tests/downloads/test_slow_line_parallel.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.728Z",
-      "fingerprint": "95ea93931de5f1fbc8e509dfa6c28d37cb4fae7f285885a5dbb25a6616ebbf4f",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.383Z",
+      "fingerprint": "f69c325009d763cf8cb706cdbd56b697c70d929ebfd12d83299c8f29f9b6efcc",
       "deps": [
         {
           "kind": "reference",
@@ -40199,9 +40244,9 @@
           "path": "frontend/vitest.config.js"
         }
       ],
-      "revision": "50ff2ef3bc25b2aada8bc44a344d3d12c44bee09",
-      "updated_at": "2026-12-12T04:22:33.381Z",
-      "fingerprint": "e96982421c2bfd4718aff9924938394964294c5527fe788e453b0d24422e1f6b",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:04:58.162Z",
+      "fingerprint": "14cbdd04418d50d6a1011339dc76b4a494cc52bad76256fa29a9014874ab8654",
       "deps": [
         {
           "kind": "reference",
@@ -40553,9 +40598,9 @@
           "path": "tests/library/test_texture_only_group.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.744Z",
-      "fingerprint": "8ee987fc096cec022685a4cba509fa4b853360b258aeeba9674820b2355dda68",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.389Z",
+      "fingerprint": "28f3cc20156d89571fad4c5f2a9dce7edee357e83ad1b6e3e5248a3ddf17b8d6",
       "deps": [
         {
           "kind": "reference",
@@ -40955,10 +41000,10 @@
           "path": "tests/store/test_moddl_gamebanana.py"
         },
         {
-          "path": "tests/store/test_modstore.py"
+          "path": "tests/store/test_modstore_counts.py"
         },
         {
-          "path": "tests/store/test_modstore_counts.py"
+          "path": "tests/store/test_modstore.py"
         },
         {
           "path": "tests/store/test_site_category_inference.py"
@@ -40967,15 +41012,18 @@
           "path": "tests/store/test_store_detail_images.py"
         },
         {
+          "path": "tests/store/test_store_installed.py"
+        },
+        {
           "path": "tests/store/test_store_refresh_and_lightbox.py"
         },
         {
           "path": "tests/store/test_store_scroll_and_speed_format.py"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.755Z",
-      "fingerprint": "2334aee6afe3b56b83dbdb5dbafaf8c00c7c32273c6531e561857f1a6e9459db",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.391Z",
+      "fingerprint": "51af0f7d3ecc9a552450d409860c3f927a458b8b282391a99371b873e8f4cd16",
       "deps": [
         {
           "kind": "reference",
@@ -43053,9 +43101,9 @@
           "path": "frontend/src/domain/downloads.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.769Z",
-      "fingerprint": "faba2af9a2dd6aed83ab23a8da14a1625fe15ed91e6ebc427444b5db662f98da",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.392Z",
+      "fingerprint": "3647bb73ea07dea08b34eacbf8826becf7af4c85605c0966dc6ca4a585100514",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -43614,9 +43662,9 @@
           "path": "frontend/src/components/downloads/QueueItem.vue"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.772Z",
-      "fingerprint": "768becd78b130fc784f497090b5da7442d74018d4474f31eecfe3069f24723a2",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.392Z",
+      "fingerprint": "47a0bff7e130078189fb4667ea014d8a74cdd1961eb4ecbe3eadce08a6fb2273",
       "deps": [
         {
           "kind": "event",
@@ -44602,9 +44650,9 @@
           "end_line": 547
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.779Z",
-      "fingerprint": "69f468d941ce22f5c901b90cf833d01452fd014fee0be9e0822992d0a574f729",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.631Z",
+      "fingerprint": "ac4fb2a84489d0ed76037fd42fa5cc1070f109365a79b45b4b3a7f7d39ccf9ba",
       "deps": [
         {
           "kind": "call",
@@ -45323,9 +45371,9 @@
           "path": "frontend/src/overlay/overlay.css"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.780Z",
-      "fingerprint": "f4ded6924bdf87fde3b132ac1a76c1e6a624a01d51c7560954a30d54dcb27f16",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.631Z",
+      "fingerprint": "1f668e199af2fa3331b9ab5b6c0954271023a7542612ee0344d09949231f34bc",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -46269,9 +46317,9 @@
           "end_line": 1034
         }
       ],
-      "revision": "50ff2ef3bc25b2aada8bc44a344d3d12c44bee09",
-      "updated_at": "2026-12-12T04:22:33.385Z",
-      "fingerprint": "fc03e14e84a6f4ef1ac1217ae650af23f26541c69af953f14e65f54851c6b228",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.632Z",
+      "fingerprint": "fe0c94adb2209154628546f2806a38b7ad2ff5ca74d90aad7b6872a366d4d65e",
       "deps": [
         {
           "kind": "call",
@@ -46580,9 +46628,9 @@
           "path": "frontend/src/pages/StorePage.vue"
         }
       ],
-      "revision": "50ff2ef3bc25b2aada8bc44a344d3d12c44bee09",
-      "updated_at": "2026-12-12T04:22:33.385Z",
-      "fingerprint": "fc03e14e84a6f4ef1ac1217ae650af23f26541c69af953f14e65f54851c6b228",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.632Z",
+      "fingerprint": "fe0c94adb2209154628546f2806a38b7ad2ff5ca74d90aad7b6872a366d4d65e",
       "deps": [
         {
           "kind": "call",
@@ -46702,9 +46750,9 @@
           "path": "frontend/src/styles/components.css"
         }
       ],
-      "revision": "50ff2ef3bc25b2aada8bc44a344d3d12c44bee09",
-      "updated_at": "2026-12-12T04:22:33.386Z",
-      "fingerprint": "413849a9867f6409f9bf13f2ac8a82891add55abb685fd4a8c28ea531fc02063",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.632Z",
+      "fingerprint": "b9599d71118ad613aaf12bdc9a639fa7cc6a379bcc0945cc2541f3ff5ebe851c",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -46766,9 +46814,9 @@
           "path": "frontend/src/styles/pages/deps.css"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.787Z",
-      "fingerprint": "bc4636b9582a17bee04208db2ea1dd60ae01d8714dc8e78d0e85c765f6782280",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.633Z",
+      "fingerprint": "1a8c72f9a536ed6e5c9fc3c5495665b43fbf8eb56c9bb916a34142c46b344bfd",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -46902,9 +46950,9 @@
           "path": "frontend/src/styles/pages/store.css"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.788Z",
-      "fingerprint": "cde47eed54fc182d0320d41ca46d86e5cb57cf5c003dea12253c8ac5909c4a49",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.633Z",
+      "fingerprint": "a927177d9cd7534811436ba87f6d7576132803b11ee0b62579965ad9e8771aef",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -47582,9 +47630,9 @@
           "path": "frontend/src/viewmodels/useModLibrary.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.791Z",
-      "fingerprint": "35a8c77db54b2fcd75eac6328a3814554689e2bdae0de764b2d23f23eca2d404",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:24.392Z",
+      "fingerprint": "e8b6e10e9beae3b3a46af1ac2e3aeecbd928df5912ee15413c83eeb173b4d601",
       "aggregate": {
         "descendant_count": 0,
         "own_api_count": 0,
@@ -47746,9 +47794,9 @@
           "path": "frontend/src/viewmodels/useStore.ts"
         }
       ],
-      "revision": "4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8",
-      "updated_at": "2026-12-12T01:17:33.792Z",
-      "fingerprint": "ff3da37af3a1dd30d45978383c42ad25d353910f683d7f3ccb1364303b3b639d",
+      "revision": "ba25faff386a2e782de9a5920aaef53c9a298a53",
+      "updated_at": "2026-12-12T05:02:37.633Z",
+      "fingerprint": "34ac0e36814d5363da2b3128d2a36b6eb2dfbb18a7e9a6dc98ed4dac208c0408",
       "deps": [
         {
           "kind": "call",
@@ -58060,6 +58108,16 @@
       "label": {
         "zh": "按 id 合并",
         "en": "Merge by id"
+      }
+    },
+    {
+      "from": "modecontroller.backend.store.usecases.installed",
+      "to": "modecontroller.backend.store.usecases.updates",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "下载时间解析",
+        "en": "Download-time parsing"
       }
     },
     {

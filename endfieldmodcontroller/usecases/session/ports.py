@@ -32,6 +32,7 @@ STATE_KEYS: dict[str, str] = {
     # ── Mod 列表缓存（见 `usecases/session/state.py` 的代次规则）──
     "mods_cache": "Mod 列表缓存本体（None = 已失效，下次重扫）",
     "mods_gen": "缓存代次：失效时 +1，正在扫的那份据此判断是否过期",
+    "installed_rows": "商城「已安装」用的库中 Mod 名单（None = 已失效，下次重扫）",
     # ── 后台任务表（见 `usecases/session/tasks.py`）──
     "dep_task": "组件/依赖更新任务的进度快照",
     "dep_pending": "依赖更新待跑队列",

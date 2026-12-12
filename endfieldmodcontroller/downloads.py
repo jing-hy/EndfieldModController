@@ -22,6 +22,8 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from .usecases.session import tasks as uc_tasks
+
 #: "还在跑"的状态集合。
 #:
 #: ⚠️ **这份集合以前在 `api/mixins/download.py`（原 `api.py`）里硬编码了两遍**（`active_download_count` 与
@@ -81,7 +83,9 @@ def normalize_mod_task(mod_dl: dict, *, downloads_dir: Any = "", counts: dict | 
     items = [mod_item(item) for item in (mod_dl or {}).get("items", [])]
     total_bytes = sum(int(item.get("size") or 0) for item in (mod_dl or {}).get("items", []))
     done_bytes = sum(int(item.get("received") or 0) for item in (mod_dl or {}).get("items", []))
-    speed = sum(float(item.get("speed_bps") or 0.0) for item in (mod_dl or {}).get("items", []))
+    # ⚠️ 总速度只算**正在下载**的项（口径见 `uc_tasks.downloading_speed`）：
+    #    已入库 / 解压中 / 暂停 的项还挂着最后一次回调的速度，求和会偏大。
+    speed = uc_tasks.downloading_speed((mod_dl or {}).get("items", []))
     active = [item for item in items if is_active(item)]
     done = bool((mod_dl or {}).get("done", True))
     if active:

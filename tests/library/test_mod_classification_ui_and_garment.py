@@ -68,6 +68,35 @@ def test_texture_only_with_garment_word_stays_skin(tmp_path, name):
     assert group == "萤石"
 
 
+# ── 香蕉网 UI 分类里的加载页要二次区分（2026-12-12 用户要求）──────────────────
+# 用户原话：「有一个应该是加载页面类的因为从香蕉网下载所以被归到了界面功能类，
+#           **香蕉网的界面功能类包含加载页面**，这个要**二次区分**」。
+# 香蕉网的 UI 根分类不分细类，所以「加载页」只能靠名字再判一次；
+# 而名字里常带空格（Gayfield loading screen）⇒ 比对前必须折叠分隔符。
+@pytest.mark.parametrize("name", [
+    "Gayfield loading screen",
+    "MGE Loading screen for ENDFIELD!",
+    "Dynamic Login Screen",
+    "Antek-Antek Asheng Mainscreen",
+    "加载页面替换",
+])
+def test_loading_page_under_ui_category_is_not_hide_ui(tmp_path, name):
+    """★ 网站分类是 UI、但名字说的是加载页 ⇒ 落「加载页与壁纸」，不是「界面功能类」。"""
+    folder = _dds_only_mod(tmp_path, "loading_pack")
+    meta = {"name": name, "site_category": "UI", "site_category_root": "UI"}
+    kind, group = core.infer_kind_and_group(["loading_pack"], meta, folder)
+    assert kind == "assist"
+    assert group == core.WALLPAPER_GROUP, f"加载页应归加载页与壁纸，实际 {group!r}"
+
+
+def test_loading_page_name_without_ui_category_still_wallpaper(tmp_path):
+    """对照：没有网站分类、名字就是加载页的包照旧归「加载页与壁纸」。"""
+    folder = _dds_only_mod(tmp_path, "gayfield_loading_screen")
+    kind, group = core.infer_kind_and_group(
+        ["gayfield_loading_screen"], {"name": "Gayfield loading screen"}, folder)
+    assert kind == "assist" and group == core.WALLPAPER_GROUP
+
+
 def test_plain_texture_only_still_assist(tmp_path):
     """对照：**不含**服装词的纯贴图包照旧归辅助（原语义不变）。"""
     name = "饮料罐贴图替换690308"

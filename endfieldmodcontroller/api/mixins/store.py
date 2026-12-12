@@ -16,6 +16,8 @@ from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...usecases.session import index_tasks as uc_index
+from ...usecases.session import state as uc_state
+from ...usecases.store import installed as uc_installed
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 class StoreMixin:
@@ -171,47 +173,47 @@ class StoreMixin:
             result, counts=modstore.category_counts(items, nsfw=mode), index=state_now)
 
     def mod_store_installed_list(self) -> list[dict[str, Any]]:
-        """库里**从香蕉网下载来的** Mod 清单（含"本地这份是什么时候下的"）。
+        """**库中现有**的 Mod 清单（商城卡片据此标「已安装」）。
 
-        判据只认 `mod.meta.json` 里的 `source == "gamebanana"` + 数字 `source_id`
-        （下载入库时写进去的，见 `_write_source_sidecar`）。**手工放进库的、或没有来源记录的
-        一律不参与** —— 宁可漏标"已安装"，也不要把用户自己整理的 Mod 说成"网上那个"。
+        ⚠️ 2026-12-12 改口径（用户：「商城中显示已下载似乎不是依靠现有库中 mod 搜索而是依靠
+        曾经下载搜索，这个要改成依靠库中现有搜索」）：旧实现**只收**带下载来源记录的
+        （`source == gamebanana` + 数字 `source_id`），等于按"我曾经下载过"打标；
+        用户手动整理过、改过名、或早期版本下进来的 Mod 就永远标不出来。现在**库里有什么就是
+        什么**：每一份都进名单，来源 id 有就带上（最准），没有就让名字匹配兜底
+        （`usecases/store/installed.py` 的两级比对）。
+
+        名单本身走会话态缓存（启动预热建一次、库一变就失效），见 UC_STATE.installed_rows_snapshot。
         """
-        rows: list[dict[str, Any]] = []
+        facts: list[dict[str, Any]] = []
         for mod in self._mods():
-            source = str(getattr(mod, "source", "") or "").strip().lower()
             folder = Path(str(getattr(mod, "path", "") or ""))
-            info = fsutil.read_json(folder / moddl.DOWNLOAD_INFO_NAME)
-            sid = str(getattr(mod, "source_id", "") or "").strip()
-            if not sid.isdigit():
-                # ⚠️ **老版本下载进来的 Mod 没有 `source_id`**（那个字段 2026-10-04 才写进
-                # `mod.meta.json`）—— 但给人看的 `download-info.json` 里一直留着"页面"地址。
-                # 从那儿解析出来（**纯读，绝不改用户文件**）。
-                # 不这么做的话，商城卡片上的「已安装」对老库永远不会亮（2026-10-07 实测：
-                # 工作区那份库 36 个 Mod，光看 meta 一个都匹配不上）。
-                sid = str(moddl.gamebanana_id(str(info.get("页面") or "")) or "")
-            if not uc_index.installed_source_ok(source, sid):
-                continue          # 没有来源信息 / 明确标了别的来源 ⇒ 不猜、不算
             try:
                 mtime = folder.stat().st_mtime
             except OSError:
                 mtime = 0.0
-            installed_at = uc_index.installed_time(
-                modstore.parse_download_time(info.get("下载时间")), mtime)
-            rows.append({
-                "source_id": sid,
-                "id": mod.id,
-                "name": mod.name,
-                "folder": str(folder),
-                "installed_at": installed_at,
-                "installed_version": str(info.get("版本") or ""),
+            facts.append({
+                "id": mod.id, "name": mod.name, "folder": str(folder),
+                "source": str(getattr(mod, "source", "") or ""),
+                "source_id": str(getattr(mod, "source_id", "") or ""),
                 "source_page": str(getattr(mod, "source_page", "") or ""),
+                "info": fsutil.read_json(folder / moddl.DOWNLOAD_INFO_NAME),
+                "mtime": mtime,
             })
-        return rows
+        return uc_installed.build_rows(facts, banana_id_of=moddl.gamebanana_id)
+
+    def _installed_maps(self) -> dict[str, Any]:
+        """库中 Mod 名单 → 两份查表（带会话态缓存：启动预热建、库一变就失效）。
+
+        用户 2026-12-12：「可以在启动和 mod 库变更时刷新一份库中 mod 列表」——
+        商城页每次滚动都会问它，绝不能每次把整个库连同每个 download-info.json 重读一遍。
+        """
+        rows = uc_state.installed_rows_snapshot(
+            self.session_ports, self.mod_store_installed_list, self._mods_lock)
+        return uc_installed.build_maps(rows)
 
     def mod_store_installed_map(self) -> dict[str, Any]:
-        """给商城卡片标注用：`{香蕉网 mod id(字符串): {...}}`。"""
-        return {row["source_id"]: row for row in self.mod_store_installed_list()}
+        """给商城卡片标注用：`{香蕉网 mod id(字符串): {...}}`（只含认得出 id 的那些）。"""
+        return self._installed_maps()["by_id"]
 
     @staticmethod
     def _store_filter(items: list[dict[str, Any]], *, category: int = 0, character: str = "",
@@ -258,21 +260,17 @@ class StoreMixin:
         """
         out: list[dict[str, Any]] = []
         for row in rows:
-            local = installed.get(str(row.get("id") or ""))
+            # 「已安装」以**库里现在有没有**为准（id 优先、名字兜底，口径只在用例层）
             item = dict(row)
-            item["installed"] = bool(local)
-            item["installed_version"] = str((local or {}).get("installed_version") or "")
-            item["installed_folder"] = str((local or {}).get("folder") or "")
-            # "有更新"与批量扫描同一判据（远端更新时间晚于本地下载时间），
-            # 只是这里逐条比、不发额外请求、也不写盘。
-            item["update_available"] = bool(
-                local and float(row.get("updated") or 0) > float((local or {}).get("installed_at") or 0))
+            item.update(uc_installed.installed_flags(
+                installed, row, remote_updated=row.get("updated")))
             out.append(item)
         count = int(total or 0)
         payload = {
             "ok": True, "items": out, "total": count, "page": page, "per_page": per_page,
             "has_more": (page * per_page < count) if has_more is None else bool(has_more),
-            "source": source, "indexed": bool(indexed), "installed_count": len(installed),
+            "source": source, "indexed": bool(indexed),
+            "installed_count": int((installed or {}).get("count") or 0),
         }
         if counts is not None:
             payload["counts"] = counts
@@ -314,7 +312,7 @@ class StoreMixin:
         nsfw = str(opts.get("nsfw") or "blur").lower()
         if nsfw not in ("show", "blur", "hide"):
             nsfw = "blur"
-        installed = self.mod_store_installed_map()
+        installed = self._installed_maps()
 
         index = self._store_index(allow_build=False)
         if index.get("items") and not query:
@@ -392,12 +390,10 @@ class StoreMixin:
             return {"ok": False, "unreachable": True,
                     "message": "访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— "
                                "建议检查 VPN 或加速器后重试。"}
-        local = self.mod_store_installed_map().get(str(int(mod_id)))
-        data["installed"] = bool(local)
-        data["installed_version"] = str((local or {}).get("installed_version") or "")
-        data["installed_folder"] = str((local or {}).get("folder") or "")
-        data["update_available"] = bool(
-            local and float(data.get("updated") or 0) > float((local or {}).get("installed_at") or 0))
+        # 详情同样按「库里现在有没有」标（id 与标题都参与，口径见用例层 installed_flags）
+        data.update(uc_installed.installed_flags(
+            self._installed_maps(), {"id": mod_id, "name": data.get("name")},
+            remote_updated=data.get("updated")))
         # 更新记录（用户 2026-10-07：「详情内容也参考 jasm」—— JASM 详情里有 Updates 页签）。
         # 直接复用现成实现：下载链路早就在用它决定"这一版需要下哪些文件"。
         try:
@@ -653,8 +649,10 @@ class StoreMixin:
 
                 index = modstore.ensure_index(
                     self.config, progress=progress, log=self.session_ports.observe.log)
-                verdict = modstore.compare_updates(
-                    self.mod_store_installed_list(), index.get("items") or [])
+                # 只比**认得出香蕉网编号**的那些：名字兜底匹配出来的没有远端 id，没得比
+                # （compare_updates 也会跳过它们，这里先滤掉免得把"检查了几个"算大）。
+                known = [row for row in self.mod_store_installed_list() if row.get("source_id")]
+                verdict = modstore.compare_updates(known, index.get("items") or [])
                 payload = uc_index.scan_payload(
                     verdict, checked_at=self.session_ports.clock.stamp(),
                     index_size=len(index.get("items") or []))

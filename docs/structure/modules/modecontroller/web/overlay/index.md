@@ -11,9 +11,9 @@ description:
   en: >
       The in-game overlay frontend: its own single-file build plus dedicated styles. The page background lives in the non-scoped base.css (tokens.css paints an opaque body that would square off the corners); the whole panel drags except the .ov-body scroller and buttons. Mod groups with one row per action; unsupported actions grey out with a reason; failures stay inside the panel.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.779Z"
-fingerprint: 69f468d941ce22f5c901b90cf833d01452fd014fee0be9e0822992d0a574f729
+revision: ba25faff386a2e782de9a5920aaef53c9a298a53
+updated_at: "2026-12-12T05:02:37.631Z"
+fingerprint: ac4fb2a84489d0ed76037fd42fa5cc1070f109365a79b45b4b3a7f7d39ccf9ba
 source:
   - path: "frontend/overlay.html"
     line: 1

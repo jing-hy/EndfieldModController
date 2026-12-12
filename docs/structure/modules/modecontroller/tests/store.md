@@ -11,16 +11,17 @@ description:
   en: >
       Store catalog / search / details, site category inference, GameBanana file selection, store-page scrolling and slow image loading. Per-domain frontend behaviour stays here.
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.755Z"
-fingerprint: 2334aee6afe3b56b83dbdb5dbafaf8c00c7c32273c6531e561857f1a6e9459db
+revision: ba25faff386a2e782de9a5920aaef53c9a298a53
+updated_at: "2026-12-12T05:02:24.391Z"
+fingerprint: 51af0f7d3ecc9a552450d409860c3f927a458b8b282391a99371b873e8f4cd16
 source:
   - path: "tests/store/test_gamebanana_no_split.py"
   - path: "tests/store/test_moddl_gamebanana.py"
-  - path: "tests/store/test_modstore.py"
   - path: "tests/store/test_modstore_counts.py"
+  - path: "tests/store/test_modstore.py"
   - path: "tests/store/test_site_category_inference.py"
   - path: "tests/store/test_store_detail_images.py"
+  - path: "tests/store/test_store_installed.py"
   - path: "tests/store/test_store_refresh_and_lightbox.py"
   - path: "tests/store/test_store_scroll_and_speed_format.py"
 apis: []

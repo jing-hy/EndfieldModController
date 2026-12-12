@@ -111,8 +111,11 @@ export function useModLibrary(deps: ModLibraryDeps) {
     }
   }
 
+  // 切回本页：角色墙要重拉；**封面也要补一轮**（在别的页下载完再切回来时，
+  // 挂载时的队列早跑完了，新入库的那些没有图 —— 2026-12-12 用户实测）。
   onActivated(() => {
     if (characterView.value) loadGallery();
+    queueCovers((store.state.mods || []) as Array<{ id?: string }>);
   });
 
   // 头像文件名在**每一行的 c.avatar** 上（不是 result.files 那个映射）。
@@ -376,6 +379,11 @@ export function useModLibrary(deps: ModLibraryDeps) {
       await call("scan");
       await refreshState();
       loadSettings();
+      // ⚠️ 重新扫描之后**必须补一次封面队列**（2026-12-12 用户实测：「商城下载入库后
+      // 列表不显示图片，点重新扫描也无效」）：封面是按 id 一张张问后端的，
+      // 队列只在挂载时排过一次 ⇒ 新入库的 Mod 永远没人去要图。
+      // 与辅助页的 rescan() 同一做法（那边早就有这一行）。
+      queueCovers((store.state.mods || []) as Array<{ id?: string }>);
     } catch {
       /* call 已弹窗 */
     } finally {
@@ -420,6 +428,15 @@ export function useModLibrary(deps: ModLibraryDeps) {
       queueCovers((store.state.mods || []) as Array<{ id?: string }>);
     },
     { immediate: true },
+  );
+
+  // ⚠️ **列表里出现新 Mod 就要补图**（2026-12-12 用户实测：「商城下载入库后列表不显示
+  // 图片，点重新扫描也无效」）。旧实现只在挂载时排一次队列，而下载入库 / 重新扫描 /
+  // 切页回来都会换一批 id ⇒ 新来的那些卡片永远是空图。用 id 串做依赖：
+  // 同一批 id 重排时不重复进队（queueCovers 自己也按已缓存过滤）。
+  watch(
+    () => ((store.state.mods || []) as Array<{ id?: string }>).map((mod) => String((mod && mod.id) || "")).join("|"),
+    () => queueCovers((store.state.mods || []) as Array<{ id?: string }>),
   );
 
   return {

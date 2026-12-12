@@ -14,6 +14,15 @@ export const DONE_STATUS = "已入库";
 /** 后端 downloads.ACTIVE_STATUSES 的镜像：这些状态算"还在跑"。 */
 export const ACTIVE_STATUSES: readonly string[] = ["等待中", "读取香蕉网信息", "下载中", "解压中"];
 
+/**
+ * **只有这个状态真的在传字节**（后端 `tasks.SPEED_STATUSES` 的镜像）。
+ *
+ * 为什么单列一条：进度回调只在下载时来，离开「下载中」之后任务项上的 `speed_bps`
+ * 会停在最后一次的值上永不清零 —— 单项卡片如果照旧显示它，用户就会把解压中 / 已入库
+ * 的那些也算进「单项速度之和」，跟总速度对不上（2026-12-12 用户实测）。
+ */
+export const DOWNLOADING_STATUS = "下载中";
+
 /** 状态 → 徽章色调（与后端 moddl.summarize() 的口径对齐）。 */
 const STATUS_TONES: Readonly<Record<string, string>> = {
   "已入库": "success",
@@ -107,6 +116,14 @@ export function itemTone(status: unknown): string {
 /** 这个状态算不算"还在跑"（等待中 / 读取香蕉网信息 / 下载中 / 解压中）。 */
 export function isActiveStatus(status: unknown): boolean {
   return ACTIVE_STATUSES.includes(String(status == null ? "" : status));
+}
+
+/** 这一项此刻要不要显示速度（只有「下载中」有真实速度，其余是残留值）。 */
+export function showsSpeed(item: Pick<DownloadItem, "speed_bps" | "status"> | null | undefined): boolean {
+  if (!item) return false;
+  if (String(item.status || "") !== DOWNLOADING_STATUS) return false;
+  const speed = Number(item.speed_bps || 0);
+  return Number.isFinite(speed) && speed > 0;
 }
 
 /** 这一项是不是已经完结入库（已入库 = 从队列移出、只出现在「已下载」）。 */

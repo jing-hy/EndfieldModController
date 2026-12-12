@@ -20,6 +20,13 @@ from typing import Any, Callable, Iterable, Sequence
 
 #: 还在"干活"的下载状态（卡死判定只认这几个：等着的任务本来就没数据往来）。
 STALLABLE_STATUSES = ("下载中", "解压中")
+#: **算进「总速度」的唯一状态**：只有它真的在传字节。
+#:
+#: ⚠️ 2026-12-12（用户：「下载总速度与单个 mod 速度和不一致」）：进度回调只在下载时来，
+#: 一旦离开「下载中」（解压中 / 已入库 / 已暂停 / 已终止 / 失败 / 需手动解压），
+#: 任务项上的 speed_bps 会**停在最后一次回调的值**上永不清零 ⇒ 把整队列求和
+#: 就会把早就下完的那几个也算进去，总速度永远比单项之和大。
+SPEED_STATUSES = ("下载中",)
 #: 「继续」要放回待办队列的状态。
 RESUMABLE_STATUSES = ("已暂停", "已终止")
 #: 暂停时给用户看的那半句（**保留断点**是这里唯一的承诺）。
@@ -189,12 +196,23 @@ def worker_crashed(exc: BaseException) -> str:
 # ─────────────────────── ④ 进度聚合与卡死判定 ───────────────────────
 
 
+def downloading_speed(items: Iterable[dict[str, Any]]) -> float:
+    """这些项里**真正在传字节**的那些的速度之和（总速度口径只此一份）。
+
+    只统计 SPEED_STATUSES 里的项：其余状态的 speed_bps 是最后一次进度回调留下的
+    残留值（没有谁去清零），求和会让总速度比「各个单项之和」偏大 —— 2026-12-12 用户实测。
+    单项卡片也按同一口径决定「要不要显示速度」（前端 showsSpeed）。
+    """
+    return sum(float(item.get("speed_bps") or 0.0) for item in items
+               if str(item.get("status") or "") in SPEED_STATUSES)
+
+
 def progress_totals(items: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """字节口径的总进度与总速度（下载页与依赖页那根进度条读它）。"""
     return {
         "done_bytes": sum(int(item.get("received") or 0) for item in items),
         "total_bytes": sum(int(item.get("size") or 0) for item in items),
-        "speed_bps": sum(float(item.get("speed_bps") or 0.0) for item in items),
+        "speed_bps": downloading_speed(items),
     }
 
 

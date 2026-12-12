@@ -11,9 +11,9 @@ description:
   en: >
       Mod 分类/辅助/壁纸/贴图/服装/触摸的判定词表，控制器与面板的协议常量，默认依赖表。
       
-revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
-updated_at: "2026-12-12T01:17:33.661Z"
-fingerprint: 0d555e83dddf6d5cd4cedbb2bc85bd450c5ab230290dd0bf73f40658f595234b
+revision: ba25faff386a2e782de9a5920aaef53c9a298a53
+updated_at: "2026-12-12T05:02:24.371Z"
+fingerprint: cb3f185a229f66e2a3c79ebf4d079fa597ddede89f63e5deed0550b1f7b44047
 source:
   - path: "endfieldmodcontroller/mods/constants.py"
     line: 1
@@ -24,6 +24,8 @@ apis:
     description:
       zh: >
           HOTKEY_LOCK_ENABLED
+          
       en: >
           HOTKEY_LOCK_ENABLED
+          
 ---

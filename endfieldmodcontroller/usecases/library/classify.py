@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Any, Sequence
 
@@ -22,6 +23,7 @@ from ...mods.constants import (
     ASSIST_SKIP_RE,
     DEPENDENCY_NAME_HINTS,
     GARMENT_HINTS,
+    LOADING_PAGE_HINTS,
     MESH_DIR_HINTS,
     TEXTURE_DIR_HINTS,
     TOUCH_INI_NAME,
@@ -136,15 +138,38 @@ def is_touch_mod(path: Path | None, rel_parts: Sequence[str] = ()) -> bool:
         return False
 
 
+def fold_name(text: Any) -> str:
+    """把名字 / 目录名折叠成**只有小写字母、数字与汉字**的形式再做词表比对。
+
+    为什么不能直接比：目录名与标题里常带空格、下划线、连字符、括号
+    （Gayfield loading screen / female_images_dark_mode / MGE Loading screen!），
+    而词表写的是连写形式（loadingscreen）—— 不折叠就会**明明写着 loading screen
+    却匹配不上**（2026-12-12 用户实测：香蕉网 UI 分类里的加载页 Mod 落进了「界面功能类」）。
+    """
+    return re.sub(r"[^0-9a-z\u4e00-\u9fff]+", "", str(text or "").lower())
+
+
+def is_loading_page(rel_parts: Sequence[str], meta: dict[str, Any]) -> bool:
+    """是不是「加载页 / 登录画面 / 标题画面」这类**整张界面图**（判据见 LOADING_PAGE_HINTS）。
+
+    用途：香蕉网把加载页 Mod 也归在 UI 根分类下（那里不分细类），
+    所以「是不是加载页」只能在**名字**上二次区分，不能只看网站分类。
+    """
+    lowered = fold_name(" ".join(str(part) for part in rel_parts)
+                        + " " + str(meta.get("name", "")))
+    return any(fold_name(hint) in lowered for hint in LOADING_PAGE_HINTS)
+
+
 def looks_like_wallpaper(path: Path | None, rel_parts: Sequence[str]) -> bool:
     """是不是「加载页 / 壁纸」类（整包只换界面背景、不换角色衣服）。
 
     判据 = 命中已知的界面类目录名，且**不含**角色换装目录（Meshes/Textures）。
+    （比对前两边都折叠分隔符，见 fold_name —— 否则 loading screen 这类带空格的名字会漏判。）
     """
-    lowered = "/".join(str(p) for p in rel_parts).lower()
-    if not any(hint in lowered for hint in WALLPAPER_DIR_HINTS):
+    lowered = fold_name("/".join(str(p) for p in rel_parts))
+    if not any(fold_name(hint) in lowered for hint in WALLPAPER_DIR_HINTS):
         return False
-    if any(neg in lowered for neg in WALLPAPER_NEGATIVE_HINTS):
+    if any(fold_name(neg) in lowered for neg in WALLPAPER_NEGATIVE_HINTS):
         return False
     return True
 
@@ -153,9 +178,14 @@ def assist_group_of(rel_parts: Sequence[str], meta: dict[str, Any]) -> str:
     """辅助 Mod 的**子类**（用于页内分组）。
 
     顺序有意义：**加载页/壁纸**优先（壁纸包也常含 ui 字样，但它是背景资源而不是改界面行为）。
+    加载页单独先判：香蕉网的 UI 分类里混着加载页 Mod，名字里带 loading screen / 登录画面
+    的要落「加载页与壁纸」，不能和「隐藏 HUD」挤在「界面功能类」里（2026-12-12 用户要求）。
     """
-    lowered = "/".join(str(x) for x in rel_parts).lower() + " " + str(meta.get("name", "")).lower()
-    if any(hint in lowered for hint in WALLPAPER_DIR_HINTS):
+    lowered = fold_name("/".join(str(x) for x in rel_parts)
+                        + " " + str(meta.get("name", "")))
+    if is_loading_page(rel_parts, meta):
+        return WALLPAPER_GROUP
+    if any(fold_name(hint) in lowered for hint in WALLPAPER_DIR_HINTS):
         return WALLPAPER_GROUP
     if any(k in lowered for k in ASSIST_FUNC_HINTS):
         return ASSIST_GROUP_HIDE
@@ -349,7 +379,10 @@ def infer_kind_and_group(
               and not matched
               and looks_like_texture_only(ports, path, rel_parts, meta, matched)):
             kind = "assist"
-            group = ASSIST_GROUP_HIDE
+            # ⚠️ 香蕉网的 UI 根分类**不分细类**（实测 23 个 UI Mod 的 category_path 全是 UI），
+            #    所以「加载页 / 登录画面」也在里面 ⇒ 必须拿名字**二次区分**，
+            #    否则它们会和「隐藏 HUD」一起堆在「界面功能类」里（2026-12-12 用户实测）。
+            group = WALLPAPER_GROUP if is_loading_page(rel_parts, meta) else ASSIST_GROUP_HIDE
         elif looks_like_wallpaper(path, rel_parts):
             kind = "assist"
             group = WALLPAPER_GROUP

@@ -36,8 +36,8 @@ UC = PKG / "usecases" / "store"
 #: 接口层文件（怎么动手）
 STORE_MODULES = {"constants", "errors", "http", "paths", "images"}
 #: 用例层文件（顺序 + 判断）
-UC_MODULES = {"catalog", "categories", "detail", "images", "index", "names",
-              "ports", "records", "updates"}
+UC_MODULES = {"catalog", "categories", "detail", "images", "index", "installed",
+              "names", "ports", "records", "updates"}
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
 #: 用例层允许 import 的接口层模块（纯数据 / 异常定义 / 纯路径推导，都不碰 IO）。
