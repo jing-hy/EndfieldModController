@@ -271,11 +271,10 @@
 
 .store-layout {
   display: flex;
-  /* 两栏等高：分类栏要一直到底（设计稿预览里它吃满 620px 容器；这里靠拉伸达到同样观感，
-     否则内容少时分类栏只画到最后一个分类，下面露出一截没有边框的空档） */
   align-items: stretch;
   gap: 0;
-  overflow: hidden;
+  /* ⚠️ 不能用 overflow:hidden：会让 sticky 失效（分类栏要粘在滚动容器顶部，不能被祖先裁剪）。 */
+  overflow: visible;
 }
 
 /* 左：分类栏（C1）*/
@@ -286,8 +285,12 @@
   background: var(--surface);
   display: flex; flex-direction: column;
   overflow-y: auto;
-  /* max-height 由外层容器控制，这里只给声明 */
   min-height: 0;
+  /* 悬浮：右侧网格滚多长它都不跟着滑走，始终停在视口里（滚动容器 = 内容区）。 */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  max-height: calc(100vh - 120px);
 }
 
 [data-page="store"] .catbar-head {

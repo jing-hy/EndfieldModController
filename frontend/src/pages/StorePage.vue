@@ -113,7 +113,6 @@ const {
              设计稿把高度交给外层容器，落地这里用行内 max-height 给同样的效果，
              不为它单造一个类名（见 design-ref README §6）。 -->
         <StoreRail
-          style="max-height: max(420px, calc(100vh - 320px))"
           :total="catalogTotal"
           :roots="rootRows"
           :characters="characterRows"
