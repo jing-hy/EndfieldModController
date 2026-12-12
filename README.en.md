@@ -3,9 +3,9 @@
 
 <h1>EndfieldModController</h1>
 
-<p>An all-in-one mod manager for <b>Arknights: Endfield</b> — one click brings <b>DLSS5 neural rendering +
-first-person view + outfit mods + physics + posing / MMD playback</b> together, with the runtime installed
-from scratch and <b>zero configuration to get started</b>.</p>
+<p>An all-in-one mod manager for <b>Arknights: Endfield</b> — one click brings <b>outfit mods + physics +
+posing / MMD playback + store downloads</b> together, with the runtime installed from scratch and
+<b>zero configuration to get started</b>.</p>
 
 <p>
   <a href="https://www.python.org/"><img alt="Python 3" src="https://img.shields.io/badge/Python-3-3776AB?logo=python&amp;logoColor=white"></a>
@@ -18,7 +18,7 @@ from scratch and <b>zero configuration to get started</b>.</p>
 
 <p>🌐 <a href="README.md">中文</a> | English</p>
 
-<p>📖 Install, pages and troubleshooting → <b><a href="docs/README.en.md">Detailed docs</a></b><br>
+<p>📖 Install, pages and troubleshooting → <b><a href="docs/README.en.md">Detailed docs</a></b>　·　❓ FAQ → <b><a href="docs/FAQ.en.md">FAQ</a></b><br>
 🆕 What changed in this release → <b><a href="RELEASE_NOTES.md">Release notes</a></b><br>
 🛠 Want to work on the code / open a PR → <b><a href="CONTRIBUTING.md">Contributor guide</a></b></p>
 
@@ -36,11 +36,19 @@ from scratch and <b>zero configuration to get started</b>.</p>
 
 ## Which edition?
 
+**Universal = everything in Lite + the ReShade quality chain + DLSS5 neural rendering** — those two are the only functional differences.
+(First-person is not a difference: Universal has the switch, and in Lite the **Poser page** gets you the same look.)
+
 | Your case | Pick |
 | --- | --- |
-| You want **DLSS5 neural rendering / super resolution**, first-person view or the ReShade quality chain | **Universal** `EndfieldModController.exe` (the unified panel is in both editions) |
-| You only use **outfit mods** (+ jiggle / posing / store downloads) and would rather keep ReShade out of the game | **Lite** `EndfieldModController-Lite.exe` |
-| The game crashes on launch, you got an anti-cheat warning, or you want to rule ReShade out first | **Lite** (no ReShade at all: never downloaded, installed or injected; ReShade leftovers already in the game folder are moved away with backups and can be restored) |
+| Outfit / jiggle / posing / store downloads (most people) | **Lite** `EndfieldModController-Lite.exe` — no ReShade at all: never downloaded, installed or injected |
+| You also want the ReShade quality chain or DLSS5, your GPU can take it and you accept the risk | **Universal** `EndfieldModController.exe` |
+| The game crashes on launch, you got an anti-cheat warning, or you want to rule ReShade out first | **Lite** (ReShade leftovers already in the game folder are moved away with backups and can be restored) |
+
+> ⚠️ **DLSS5 and ReShade are no longer separately adapted or maintained**: they carry a higher risk with the
+> game and higher hardware requirements (DLSS5 needs RTX 20 series or newer), and **they are not guaranteed to
+> keep working in future versions**. On Universal, the "Disable all ReShade injections" master switch stops the
+> whole chain (reversible).
 
 Both editions **share one data root** (`config.json` / `runtime\` / `library\`) — keep both exes in the same folder and swap freely; your mod library, backups and download history carry over.
 
@@ -50,7 +58,7 @@ Both editions **share one data root** (`config.json` / `runtime\` / `library\`) 
 2. Put it in a **normal writable folder** (not `Program Files`, not a temp folder) and double-click.
 3. Click **One-click Launch**. The first run installs the runtime; if it asks you to click again, do so (the injector generates its own config on first run).
 
-Then start the game: in Universal, DLSS5 needs no manual setup — check that "successful NR frames" in the ReShade panel is counting up. Lite has no DLSS5; outfit mods work directly. A step-by-step tour runs on first launch.
+Then start the game: in Lite, outfit mods work directly; on Universal you can check whether "successful NR frames" in the ReShade panel is counting up (no guarantee that it still works). A step-by-step tour runs on first launch.
 
 ## Day to day
 
@@ -61,15 +69,8 @@ Then start the game: in Universal, DLSS5 needs no manual setup — check that "s
 
 ## FAQ
 
-**Q: The DLSS5 switch is off by default / won't turn on?** It needs **RTX 20 series or newer** (no tensor cores = it cannot render a frame, so the app disables it). RTX 20/30/40/50 get the matching runtime automatically.
-
-**Q: The game crashes / closes while loading?** The app produces a crash bundle with attribution: for mod resource conflicts it lists the two mods — untick one and relaunch; for other causes, attach the bundle to an issue.
-
-**Q: Many mods installed but nothing changes in game?** Check the relevant switches (outfit / physics / DLSS5 are independent) and keep only one mod per character; then run One-click Launch once to rebuild the controller.
-
-**Q: Self-check keeps reporting missing files?** Your antivirus is likely quarantining them; the dialog names the file and the folder to whitelist.
-
-**Q: I already have my own injector environment?** Point Settings → Paths at it and disable "use built-in runtime".
+Which edition, the panel hotkey not working, mods not taking effect, antivirus eating files, crashes — all in the **[FAQ](docs/FAQ.en.md)**;
+for step-by-step repair see "Troubleshooting" in the **[detailed docs](docs/README.en.md)**.
 
 ## Third-party components & license
 

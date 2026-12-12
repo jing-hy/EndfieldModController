@@ -12,10 +12,14 @@ Current version **1.7.5** ｜ [Download](https://github.com/jing-hy/EndfieldModC
 
 **Which file** ([Releases](https://github.com/jing-hy/EndfieldModController/releases)):
 
-- `EndfieldModController.exe` — **Universal**: DLSS5 neural rendering + first-person view + outfit mods;
-- `EndfieldModController-Lite.exe` — **Lite**: no ReShade at all (never downloaded, installed or injected; ReShade leftovers in the game folder are backed up and moved away), keeping only outfit mods / jiggle / posing / store downloads.
+- `EndfieldModController-Lite.exe` — **Lite** (recommended): outfit mods / jiggle / posing / store downloads, with no ReShade at all (never downloaded, installed or injected; leftovers in the game folder are backed up and moved away);
+- `EndfieldModController.exe` — **Universal**: **everything in Lite** + the ReShade quality chain + DLSS5 neural rendering. Those two are the only functional differences.
 
 Both editions can share one folder and be swapped freely — they **share the same data root**; Lite never rewrites your ReShade switches, so switching back keeps them as-is.
+
+> ⚠️ **DLSS5 and ReShade are no longer separately adapted or maintained**: they carry a higher risk with the game and higher hardware requirements (DLSS5 needs RTX 20 series or newer), and **they are not guaranteed to keep working in future versions**.
+> If you only need outfits / jiggle / posing / the store, use Lite.
+> First-person is not a difference: Universal gets it from a ReShade plug-in, while in Lite the **Poser page** gets you the same look.
 
 > **The data root is the folder the exe lives in**: `config.json`, `runtime\`, `library\` and `mod-backup\` all sit next to the exe.
 > Do not put it in a read-only folder such as `Program Files`, and not in a temp folder (cleaners would delete your mod library too). To move machines, copy the whole folder.
@@ -23,7 +27,9 @@ Both editions can share one folder and be swapped freely — they **share the sa
 **First run**: place the exe → double-click (it asks for admin rights; the injector itself needs them) → click **One-click Launch**. The first run installs the runtime (verified).
 The injector generates its own config on first run, so the app starts it once, closes it, and tells you to **click Launch again** — that second click is what really writes the injection library and starts the injector (the hint is not repeated).
 
-In game: Universal needs no manual DLSS5 setup — just watch "successful NR frames" in the ReShade panel. Lite has no such stage; outfit mods work directly. A step-by-step tour runs on first launch.
+In game: in Lite, outfit mods work directly; on Universal you can watch "successful NR frames" in the ReShade panel to see whether DLSS5 is alive (no guarantee that it works). A step-by-step tour runs on first launch.
+
+When something breaks, check the **[FAQ](FAQ.en.md)** first (which edition, the panel not showing up, mods not taking effect, antivirus quarantine…); for step-by-step repair read the Troubleshooting section below.
 
 ## 2. Pages
 
@@ -68,7 +74,7 @@ Component status (green = present / red = missing). The main action is `Download
 
 - **One-click Launch**: gate → built-in components → version table → VC++ → start the injector → follow the log → check the result. The current step is shown under the button; it does **not** start the game for you.
 - **Hot reload**: appears on the right while the game is running.
-- **8 injection switches** (5 in Lite): `Disable all ReShade injections` (master switch: DLSS5 and first-person become unavailable and existing ReShade injections are cleaned out of the game, restorable), `DLSS5 neural rendering`, `First-person view`, `Unified panel`, `Mod hotkey locking`, `Skin Mods`, `ShakingBreastManager`, `Endfield Poser`. Implemented by moving files, fully reversible.
+- **8 injection switches** (5 in Lite): `Disable all ReShade injections` (master switch: DLSS5 and first-person become unavailable and existing ReShade injections are cleaned out of the game, restorable), `DLSS5 neural rendering`, `First-person view` (absent in Lite — use the Poser page for the same look), `Unified panel`, `Mod hotkey locking`, `Skin Mods`, `ShakingBreastManager`, `Endfield Poser`. Implemented by moving files, fully reversible.
 - **Diagnostics & tools**: open the jiggle manager UI, open the Poser page, check/repair integrity, audit game-folder injections; on the right, the render API seen on the last launch (Vulkan / D3D12 is the usual reason outfit mods do nothing).
 - **Runtime log**: follows the tail only when you are already at the bottom.
 
@@ -127,7 +133,12 @@ Every newly imported mod is **copied in full** to the backup store (default `<da
 
 ## 6. Troubleshooting
 
+> Frequently asked questions are in the **[FAQ](FAQ.en.md)**; this section is the step-by-step repair guide.
+
 ### DLSS5 does not render frames
+
+> These two (DLSS5 / ReShade) are **no longer separately adapted or maintained and are not guaranteed to work in
+> future versions** — the steps below may still rescue them, but success is not promised.
 
 1. Make sure `runtime\dlss5\` contains `nvngx_dlss.dll` and `nvngx_dlssnr.dll`; **keep the game folder on its original files**. `Failed to find NVSDK_NGX_D3D12_EvaluateFeature_C` in the log is normal — watch `EvaluateFeature hooked` next to it.
 2. Open `runtime\dlss5\dlss5-feed.log` and check in order:
