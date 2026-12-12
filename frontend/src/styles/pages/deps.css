@@ -60,6 +60,12 @@
 
   /* ── 被引用依赖名徽章行间距 ─────────────────────────────────────────── */
   --dep-ref-gap: var(--sp-1);
+
+  /* ── emerald / cyan 配色下 badge-success 的防撞色偏置色 ─────────────────── */
+  /* 设计稿直接把这个值写在 color-mix 里（design-ref/pages/settings/preview.html 的
+   * --badge-success-tint），落地时收敛成令牌：色值本身是「令牌定义」，不算页面写死颜色。
+   * 它只是用来把 hue 往黄绿拉一点，深浅两套共用同一个值，所以不放进 themes。 */
+  --dep-badge-success-tint: #80ff00;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -125,7 +131,8 @@
 [data-theme-accent="emerald"] .badge-success,
 [data-theme-accent="cyan"]    .badge-success {
   /* hsl 偏移拉开 hue 差异，不影响 badge-accent */
-  background: color-mix(in srgb, var(--success) 15%, color-mix(in hsl, var(--success), #80ff00 15%));
+  background: color-mix(in srgb, var(--success) 15%,
+    color-mix(in hsl, var(--success), var(--dep-badge-success-tint) 15%));
   border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
 }
 
@@ -393,7 +400,7 @@
 [data-theme-accent="emerald"] .badge-success,
 [data-theme-accent="cyan"]    .badge-success {
   background: color-mix(in srgb, var(--success) 15%,
-    color-mix(in hsl, var(--success), #80ff00 15%));
+    color-mix(in hsl, var(--success), var(--dep-badge-success-tint) 15%));
   border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
 }
 
