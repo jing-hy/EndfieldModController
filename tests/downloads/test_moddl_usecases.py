@@ -194,8 +194,11 @@ def _download_ports(transfers: dict, paths: dict):
                                     "unquote": lambda text: text})
 
 
-def test_failed_download_cleans_partial_and_keeps_other_files(tmp_path: Path):
-    """失败要清掉**这次任务自己的**续传产物；目录里别人的文件一个字节都不动。"""
+def test_network_failure_keeps_partial_and_other_files(tmp_path: Path):
+    """**网络类失败不清半成品**（2026-12-12 用户要求：失败也要能接着下）。
+
+    目录里别人的文件更是一个字节都不许动（老约定不变）。
+    """
     keep = tmp_path / "1820618"
     keep.write_bytes(b"previous-download")
 
@@ -211,9 +214,25 @@ def test_failed_download_cleans_partial_and_keeps_other_files(tmp_path: Path):
     assert path is None
     assert "timed out" in message
     assert slow is True, "超时归到网太慢，否则前端弹不出开 VPN 的提示"
-    cleaned = ports.calls[("paths", "discard_partial")][0]["args"][0]
-    assert Path(cleaned).name == "1820618", "清理要看准这次的目标：%s" % (cleaned,)
+    assert not ports.calls.get(("paths", "discard_partial")), "网络断线要留着断点"
     assert keep.read_bytes() == b"previous-download", "目录里已有的文件绝不许动"
+
+
+def test_content_failure_cleans_partial(tmp_path: Path):
+    """**内容类失败**（sha256 不符）才清半成品：留着只会再拿到同一份坏内容。"""
+    def _raise(*_args, **_kwargs):
+        raise OSError("sha256 校验失败（期望 ab…，实际 cd…），已丢弃下载内容")
+
+    ports = _download_ports(
+        {"transfer": _raise, "policy": lambda: "auto"},
+        {"discard_partial": lambda target, log=None: ["x.mcdownload"]},
+    )
+    path, message, _slow = uc_download.download(
+        ports, "https://gamebanana.com/dl/1", tmp_path)
+    assert path is None
+    assert "sha256" in message
+    cleaned = ports.calls[("paths", "discard_partial")][0]["args"][0]
+    assert Path(cleaned).name == "1", "清理要看准这次的目标：%s" % (cleaned,)
 
 
 def test_pause_keeps_partial_files(tmp_path: Path):

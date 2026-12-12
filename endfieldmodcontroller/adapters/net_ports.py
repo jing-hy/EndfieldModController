@@ -147,6 +147,9 @@ class FilesAdapter:
     def is_file(self, path: Any) -> bool:
         return _files.is_file(path)
 
+    def done_bytes(self, dest: Any, size: int) -> int:
+        return _files.done_bytes(dest, size)
+
     def unlink(self, path: Any) -> None:
         return _files.unlink(path)
 

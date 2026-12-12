@@ -365,7 +365,11 @@ class DownloadMixin:
                 item["status"], item["message"] = uc_tasks.stop_labels(
                     error == "已暂停", cleaned=False)
                 return
-            item.update(uc_tasks.download_failed(error, slow=bool(slow)))
+            item.update(uc_tasks.download_failed(
+                error, slow=bool(slow),
+                # 半成品保留了（网络断线）⇒ 这一行可以点「继续」接着下，别逼用户从 0 重来。
+                # 判据与"要不要清半成品"是**同一个函数**，不另抄一份规则。
+                resumable=moddl.keeps_partial(error)))
             return
 
         item["name"] = path.name

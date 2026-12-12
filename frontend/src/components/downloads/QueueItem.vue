@@ -66,6 +66,11 @@ const fillTone = () => (failed() ? "danger" : "");
         <span class="dl-stall-hint">{{ t("线路很慢，可稍等或换线。") }}</span>
       </div>
 
+      <!-- 网络断线失败但**半成品还在**：明确告诉用户点「继续」能接着下（不用重来） -->
+      <div v-if="failed() && item.resumable" class="dl-cond-row">
+        <span class="dl-stall-hint">⚠ {{ t("已下的部分留着，点「继续」能接着下。") }}</span>
+      </div>
+
       <div v-if="manual()" class="dl-cond-row">
         <span class="dl-stall-hint">
           {{ t("已保留原包：") }}{{ item.source_path }} → {{ t("手动解压到") }} {{ item.target_dir }}

@@ -28,8 +28,9 @@ const stats = computed(() => queueStats(
   (props.task && props.task.counts) || null,
 ));
 const running = computed(() => !!(props.task && props.task.running));
-/** 「继续」在暂停/终止之后才有意义；跑着的队列不给一个点了没反应的继续。 */
-const canResume = computed(() => !running.value);
+/** 「继续」在暂停/终止/可续的失败之后才有意义；跑着的队列不给一个点了没反应的继续。 */
+const canResume = computed(() => !running.value
+  || (props.pending || []).some((item) => item && item.resumable));
 const busy = (act) => props.busyAction === act;
 const stallOf = (item) => (props.stalls && props.stalls[String(item && item.id)]) || { verdict: "idle", seconds: 0 };
 </script>

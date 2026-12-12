@@ -184,6 +184,7 @@ export default {
   "确定终止吗？": "Terminate anyway?",
   "继续下载": "Keep downloading",
   "已暂停（断点保留，点「继续」可接着下）": "Paused (resume point kept; click \"Resume\" to continue)",
+  "已下的部分留着，点「继续」能接着下。": "Downloaded part kept; click Resume to continue.",
   "已继续下载": "Download resumed",
   "已终止（半成品已清掉）": "Terminated (partial files deleted)",
   "已清除下载记录": "Download history cleared",

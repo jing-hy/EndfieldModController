@@ -407,11 +407,12 @@ def test_slow_speed_is_distinguished_from_broken_file(env_download_flow) -> None
     assert (slow)
 
 
-def test_failed_download_leaves_no_partial_files(env_download_flow) -> None:
-    """下载失败要清掉半成品（用户 2026-10-02：「下载失败要清理掉失败的半成品」）。
+def test_network_failure_keeps_partial_files(env_download_flow) -> None:
+    """**网络类失败要留着半成品**（2026-12-12 用户：「失败不清半成品，而且也要能继续下载」）。
 
-        现场：失败后下载目录里留下 `1820618.mcdownload`（fastnet 的断点续传文件）。
-        """
+    旧口径「失败一律清干净」的代价：香蕉网那条唯一线路每 300~500 MB 就掐一次长连接，
+    清掉 ⇒ 每次都从 0 重来，1 GB 的包永远下不完（日志里三次断在 377/544/398 MB）。
+    """
     from endfieldmodcontroller import dependencies
 
     dest = Path(env_download_flow.tmp.name) / "dl"
@@ -420,9 +421,24 @@ def test_failed_download_leaves_no_partial_files(env_download_flow) -> None:
     # 所以失败现场通常是"目标不存在 + 续传文件存在"。
     (dest / "1820618.mcdownload").write_bytes(b"x" * 32)
     with mock.patch.object(dependencies, "_http_get", side_effect=OSError("timed out")):
+        path, message, _slow = moddl.download("https://gamebanana.com/dl/1820618", dest)
+    assert (path is None)
+    assert [p.name for p in dest.iterdir()] == ["1820618.mcdownload"], "网络断线要留着断点"
+    assert message, "失败原因要如实回报"
+
+
+def test_content_failure_cleans_partial_files(env_download_flow) -> None:
+    """**内容类失败**（sha256 不符 / 下回来的不是安装包）才清半成品 —— 留着只会再拿到同一份坏内容。"""
+    from endfieldmodcontroller import dependencies
+
+    dest = Path(env_download_flow.tmp.name) / "dl3"
+    dest.mkdir()
+    (dest / "1820618.mcdownload").write_bytes(b"x" * 32)
+    with mock.patch.object(dependencies, "_http_get",
+                           side_effect=OSError("sha256 校验失败（期望 ab…，实际 cd…），已丢弃下载内容")):
         path, _message, _slow = moddl.download("https://gamebanana.com/dl/1820618", dest)
     assert (path is None)
-    assert (list(dest.iterdir()) == []), "失败后不该留下任何半成品"
+    assert (list(dest.iterdir()) == []), "内容不对 ⇒ 半成品要清掉"
 
 
 def test_failed_download_does_not_touch_existing_files(env_download_flow) -> None:

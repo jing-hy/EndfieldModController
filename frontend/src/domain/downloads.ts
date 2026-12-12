@@ -33,6 +33,7 @@ const STATUS_TONES: Readonly<Record<string, string>> = {
   "需手动解压": "warn",
   "已暂停": "warn",
   "已终止": "muted",
+  // 失败但半成品还在（网络断线）：黄色提醒"能接着下"，不是不可挽回的红色
   "失败": "danger",
 };
 

@@ -60,6 +60,18 @@ def stat_size(path: Path) -> int:
         return 0
 
 
+def done_bytes(dest: Path, size: int) -> int:
+    """这个目标**已经真正下到磁盘**的字节数（已完成块 + 未完成块里已落盘的那一段）。
+
+    分块是 seek 写的，文件长度可能已经等于总量却带空洞 ⇒ 不能拿 stat_size 当进度；
+    单连接/续传混着用时也只有它能把两边的进度合起来（2026-12-12 加，给爬坡换档用）。
+    """
+    done_spans, partial = _parts._load_parts(Path(dest), int(size or 0))
+    total = sum(b - a + 1 for a, b in done_spans)
+    total += sum(int(end_at) - start_at + 1 for start_at, end_at in partial.items())
+    return int(total)
+
+
 def is_file(path: Path) -> bool:
     return Path(path).is_file()
 

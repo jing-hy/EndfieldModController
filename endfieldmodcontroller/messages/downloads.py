@@ -159,6 +159,8 @@ MESSAGES: dict[str, str] = {
     "download.gamebanana_no_file_listed": "无",
     # 下完的字节数与期望不符
     "download.incomplete_bytes": "下载不完整：{actual:,} / {expected:,} 字节",
+    # 失败但保留了半成品（网络断线）—— 提示可以接着下
+    "task.failed_kept_partial": "（已下的部分留着，点「继续」能接着下）",
     # 连接建立后一直没有数据
     "download.no_data_after_connect": "连接建立后 {waited}s 内没有收到任何数据（线路不通）",
     # 探测速度低于可用线，放弃这条线路

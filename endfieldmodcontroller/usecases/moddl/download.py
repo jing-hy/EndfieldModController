@@ -86,9 +86,15 @@ def download(ports: _ports.Ports, url: str, dest_dir: Any, *, progress: Progress
         return None, (STOP_PAUSED if paused else STOP_TERMINATED), False
     except Exception as exc:  # noqa: BLE001 —— 网络/校验/磁盘，一律如实回报
         message = str(exc)
-        ports.paths.discard_partial(target, log=log)      # 失败不留半成品
-        if log:
-            log(f"下载失败 {url}：{message}")
+        # ⚠️ 2026-12-12：**网络类失败保留半成品**（断点接着下），只有"内容不对"才清。
+        # 见 `_errors.keeps_partial`：旧口径"失败一律清干净"会让每次断线都从 0 重来。
+        if _errors.keeps_partial(message):
+            if log:
+                log(f"下载失败 {url}：{message} —— 已下的部分留着，点「继续」能接着下")
+        else:
+            ports.paths.discard_partial(target, log=log)
+            if log:
+                log(f"下载失败 {url}：{message}")
         return None, message, _errors.looks_like_slow(message)
 
     renamed = _formats.ensure_known_suffix(ports, target)

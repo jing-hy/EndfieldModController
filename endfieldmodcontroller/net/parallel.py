@@ -66,6 +66,11 @@ def _download_parallel(
     # 原来固定 2 MB：大文件会切成上千块（每块一次 Range 请求），
     # 而且线程数一多，尾部总有几个块在单独跑、其它线程空转。
     piece_chunk = max(CHUNK_BYTES, -(-size // max(1, threads * PIECES_PER_THREAD)))
+    # ⚠️ 2026-12-12：**调用方显式给的 chunk 是上界**（爬坡要"每档 8 秒能测出速度"，
+    #    而 2 路时按上式切出来的块能有 130 MB —— 一块就要半分钟，档位根本测不准）。
+    #    不传或传默认值时行为与以前完全一致。
+    if chunk and chunk > CHUNK_BYTES:
+        piece_chunk = max(CHUNK_BYTES, min(piece_chunk, int(chunk)))
     piece_chunk = max(piece_chunk, -(-size // MAX_PIECES))
     spans = [(pos, min(pos + piece_chunk - 1, size - 1)) for pos in range(0, size, piece_chunk)]
     done_spans, partial_spans = _parts._load_parts(dest, size)
@@ -141,10 +146,12 @@ def _download_parallel(
             return target
 
     def _flush_partial(span: tuple[int, int], from_offset: int, data: bytes) -> None:
-        """暂停/取消时把**块内已经读到**的那一段先落盘，并记进 `partial`。
+        """把**块内已经读到**的那一段先落盘，并记进 `partial`。
 
-        为什么要有：块是 2 MiB 起、块内数据原来只存在内存里 ⇒ 点一次暂停就白读一整块，
-        续传起点退回上一个整块（几 MB 的文件等于从头来），进度条也跟着回零。
+        什么时候用：用户暂停/终止，以及**分块失败要重试之前**。块最小 2 MiB，不落盘就是
+        "点一次暂停白读一整块"、"失败一次白下好几 MB"（2026-12-13 用户：
+        「有没有办法如果下失败只删除每块最后一点」——落盘之后重试从它后面接着下，
+        失败的代价就只剩"这一块里还没下到的那一小截"）。
         """
         if not data:
             return
@@ -303,6 +310,22 @@ def _download_parallel(
                 if isinstance(exc, urllib.error.HTTPError):
                     exc.close()      # 带文件体：不关会漏句柄（ResourceWarning）
                 last_error = exc
+                # ⚠️⚠️ 2026-12-13（用户：「有没有办法如果下失败只删除每块最后一点」）：
+                #   这一轮已经读到的字节**先落盘，然后从它后面接着重试** —— 而不是整块重来。
+                #   以前这些字节只活在内存的 `buf` 里，一失败就整段丢弃，重试又从块首下
+                #   ⇒ 慢线路上每块 4 MB，失败一次白下 4 MB（还是最容易出事的那 4 MB）。
+                #   现在失败的代价 = **这一块里还没下到的那一小截**，其它一个字节都不重下。
+                #   （重试用的是**更靠后的 Range 起点**，服务端按偏移返回的字节是确定的，
+                #     所以"接着下"不会拼出错位内容 —— 这一点和暂停续传是同一个道理。）
+                flushed = 0
+                if "buf" in locals() and buf:
+                    flushed = len(buf)
+                    _flush_partial(span, begin, bytes(buf))
+                    with lock:
+                        new_begin = state["written_partial"].get(span)
+                    if new_begin is not None and new_begin >= begin:
+                        begin = min(end + 1, new_begin + 1)
+                    buf = bytearray()
                 # 多线路：连续失败两次就淘汰这条（只淘汰它的 URL，不影响别人）
                 if len(urls) > 1:
                     line_fails[target_url] = line_fails.get(target_url, 0) + 1
@@ -312,11 +335,15 @@ def _download_parallel(
                 with lock:
                     state["retries"] += 1
                     retry_no = state["retries"]
+                    if flushed:
+                        # 这些字节已经真的写进文件了 ⇒ 从"已接收未落盘"挪进"已完成"
+                        state["n"] += flushed
+                        state["live"] = max(0, int(state.get("live") or 0) - flushed)
                     # ⚠️⚠️ 2026-11-28 修「进度显示 994.9/994.9 MB，结果整单报失败」：
                     #   这一块本轮读到但**没有落盘**的字节必须先扣回去 —— 否则重试会再读一遍，
                     #   `n + live` 越滚越高、一路顶到 size（进度条满格），而块本身仍然没完成。
                     #   扣减在锁内做，别的线程的 live 不受影响。
-                    _pacing._discard_unflushed(state, attempt_read)
+                    _pacing._discard_unflushed(state, attempt_read - flushed)
                 # ⚠️ **失败必须可见**（原来这条路径一声不响：20 个连接全挂、日志里什么都没有，
                 # 用户只能看到"下载中但进度条不动"）。前几次记一条，避免刷屏。
                 if retry_no <= 6:

@@ -29,3 +29,24 @@ def looks_like_slow(error: str) -> bool:
     """这条报错是不是"网太慢/连不上"那一类？"""
     text = (error or "").lower()
     return any(hint in text for hint in SLOW_HINTS)
+
+
+#: 这些失败是"**内容**不对"，半成品留着也没用（下次只会再拿到同一份坏内容）——
+#: 其余一律当"网络断了"，**保留半成品**，点「继续」能接着下（2026-12-12 用户要求）。
+CONTENT_FAILURE_HINTS: tuple[str, ...] = (
+    "sha256 校验失败", "sha256_mismatch",
+    "这条线路给的不是安装包", "内容不是 .zip", "内容不是 .7z", "内容不是 .rar",
+    "返回的是网页", "返回的内容是 HTML",
+)
+
+
+def keeps_partial(error: str) -> bool:
+    """这次失败要不要**保留**半成品（工作文件 + 分块记录）？
+
+    ⚠️ 2026-12-12 改口径（用户：「失败不清半成品，而且也要能继续下载」）：
+    旧口径是"失败一律清干净"，代价是**每次断线都从 0 重来** —— 香蕉网那条唯一线路
+    每 300~500 MB 就掐一次长连接，1 GB 的包永远下不完（日志里三次断在 377/544/398 MB）。
+    现在只有"内容不对"才清；网络类失败保留，下次同源下载会直接续传。
+    """
+    text = (error or "").lower()
+    return not any(hint.lower() in text for hint in CONTENT_FAILURE_HINTS)

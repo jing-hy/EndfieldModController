@@ -136,10 +136,12 @@ def resume_plan(items: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     ⚠️ 2026-10-07 起「继续」与「追加任务」共用同一套机制（放回待办 + 按 worker 标记
     决定要不要起线程）；以前两条路各写一份判断，正是两个 worker 并发的温床。
     """
-    pending = [item for item in items if item.get("status") in RESUMABLE_STATUSES]
+    pending = [item for item in items
+               if item.get("status") in RESUMABLE_STATUSES or item.get("resumable")]
     for item in pending:
         item["status"] = "等待中"
         item["message"] = ""
+        item["resumable"] = False
     return pending
 
 
@@ -404,11 +406,19 @@ def banana_unreachable(exc: BaseException) -> tuple[dict[str, Any], str]:
     return fields, f"Mod 下载: 香蕉网 访问失败：{exc}"
 
 
-def download_failed(error: str, *, slow: bool) -> dict[str, Any]:
-    """下载没拿到文件时写进任务行的字段（「慢到被放弃」要能和「文件坏了」区分开）。"""
+def download_failed(error: str, *, slow: bool, resumable: bool = False) -> dict[str, Any]:
+    """下载没拿到文件时写进任务行的字段（「慢到被放弃」要能和「文件坏了」区分开）。
+
+    *resumable*：这次失败**保留了半成品**（网络断线），点「继续」能接着下 ——
+    界面据此把这一行当成可续的任务，而不是逼用户从 0 重来（2026-12-12 用户要求）。
+    """
     fields: dict[str, Any] = {"status": "失败", "message": error or msg("task.download_failed")}
     if slow:
         fields["slow"] = True
+    if resumable:
+        fields["resumable"] = True
+        fields["message"] = (fields["message"]
+                             + msg("task.failed_kept_partial"))
     return fields
 
 

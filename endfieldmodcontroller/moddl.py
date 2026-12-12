@@ -51,6 +51,7 @@ Progress = Callable[[int, int], None] | None
 
 # 纯判断与纯数据是**同一个对象**（patch 与状态共享才不会失真）：
 looks_like_slow = _errors.looks_like_slow
+keeps_partial = _errors.keeps_partial
 is_extractable = _formats.is_extractable
 suffix_of = _urls.suffix_of
 gamebanana_category = _gamebanana.category
@@ -145,6 +146,6 @@ __all__ = [
     "MOD_DOWNLOAD_STALL_SECONDS", "_cleanup_partial", "download", "download_cover",
     "downloads_dir", "ensure_known_suffix", "file_name_from", "gamebanana_category",
     "gamebanana_id", "gamebanana_profile", "gamebanana_updates", "is_extractable",
-    "loads_tolerant", "looks_like_slow", "parse_urls", "sniff_suffix",
+    "loads_tolerant", "looks_like_slow", "keeps_partial", "parse_urls", "sniff_suffix",
     "split_mod_files", "suffix_of", "summarize", "unique_path", "write_download_info",
 ]
