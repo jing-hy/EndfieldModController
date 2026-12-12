@@ -4,7 +4,7 @@
      游戏没在跑时后端不会给 intro_pending ⇒ 不会白消耗这一次说明。 -->
 <template>
   <div class="ov-intro">
-    <div class="ov-intro-title">{{ t("首次使用 · 统一面板") }}</div>
+    <div class="ov-intro-title">{{ t("首次使用说明") }}</div>
     <div class="ov-intro-scroll">
       <p class="ov-intro-h">{{ t("免责声明") }}</p>
       <p class="ov-intro-p">{{ t("· 第三方工具的游戏内面板，与官方和 Mod 作者无关。") }}</p>
@@ -20,7 +20,7 @@
     </div>
     <div class="ov-intro-foot">
       <button class="ov-intro-ok" type="button" @click="$emit('confirm')">
-        {{ t("我知道了，开始使用") }}
+        {{ t("好，开始") }}
       </button>
     </div>
   </div>

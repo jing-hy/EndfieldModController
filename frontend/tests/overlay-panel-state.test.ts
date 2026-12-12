@@ -89,7 +89,7 @@ describe("三态：加载 / 出错 / 空", () => {
   it("没有可切换的动作 ⇒ 空态给下一步动作", async () => {
     await mountWith({ ok: true, status: baseStatus, groups: [], actions: [] });
 
-    expect(wrapper!.find(".ov-empty").text()).toContain("这个角色还没有可切换的动作。");
+    expect(wrapper!.find(".ov-empty").text()).toContain("这里还没有可切换的动作。");
     expect(wrapper!.find(".ov-muted").text()).toContain("先在管理器里准备好 Mod");
   });
 });

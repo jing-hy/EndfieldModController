@@ -25,7 +25,12 @@ BASE = ROOT / "endfieldmodcontroller"
 MESSAGES_DIR = BASE / "messages"
 
 #: 还没搬完的处数（只许变小；0 之后这条测试就是纯回归防线）。
-MAX_PENDING = 739
+#:
+#: 739 → 75（#64 / 2026-12-12）：接口层、界面会话、Mod 库与激活、下载与组件、诊断与崩溃、
+#: 启动与覆盖层与面板都搬完了。剩下的 75 处分在 misc 工具模块（GitHub 请求、热重载、
+#: Mod 备份、压缩包检查、桌面迁移、时长格式化等），下一轮按同样判据收口 ——
+#: 一次批量机械替换在这些文件上会踩到多行 f-string，改坏了比留着重。
+MAX_PENDING = 75
 
 CJK = ("\u4e00", "\u9fff")
 MESSAGE_KEYS = {

@@ -3,7 +3,7 @@
      （设计稿没有额外的行容器类），所以这里是无根节点的片段。 -->
 <template>
   <div class="ov-back-bar">
-    <button class="ov-back" type="button" @click="$emit('back')">‹ {{ t("返回 Mod 列表") }}</button>
+    <button class="ov-back" type="button" @click="$emit('back')">‹ {{ t("返回列表") }}</button>
     <span class="ov-back-count">{{ rows.length }} {{ t("项") }}</span>
   </div>
   <div class="ov-mod-head">

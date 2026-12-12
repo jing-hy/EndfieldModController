@@ -188,6 +188,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/adapters/appupdate_ports.py",
     ),
     "tools": ("scripts/",),
+    # 提示文案包（纯数据）：任何域都可能改到取值，改它就跑架构守护 + 前端用例
+    "architecture": ("endfieldmodcontroller/messages/", "tests/architecture/"),
     "misc": (
         "endfieldmodcontroller/app.py", "endfieldmodcontroller/winlocks.py",
         "endfieldmodcontroller/filewatch.py", "endfieldmodcontroller/antivirus.py",

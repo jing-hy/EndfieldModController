@@ -11,7 +11,7 @@
       {{ reloadBusy ? t("重载中…") : t("重载") }}
     </button>
     <span class="ov-hint">
-      {{ gameRunning ? t("游戏运行中") : t("游戏未运行 · 下次启动生效") }}
+      {{ gameRunning ? t("游戏运行中") : t("未运行 · 下次生效") }}
       <template v-if="hotkey"> · {{ hotkey }}</template>
     </span>
   </footer>

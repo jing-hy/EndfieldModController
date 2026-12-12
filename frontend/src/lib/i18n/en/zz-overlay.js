@@ -17,14 +17,11 @@ export default {
   // ── 主体三态 ──
   "正在读取动作清单…": "Reading the action list…",
   "动作清单读不出来": "Couldn't read the action list",
-  "这个角色还没有可切换的动作。": "This character has no switchable actions yet.",
 
   // ── 两级列表 ──
-  "返回 Mod 列表": "Back to mod list",
   "共": "total",
   "项": "items",
   "未记录": "Not recorded",
-  "这个动作不在清单里了": "This action is no longer in the list",
   "不能从面板切换": "Can't be switched from the panel",
 
   // ── 底部与提示 ──
@@ -39,10 +36,8 @@ export default {
   "说明没能记住，下次会再提示一次": "Couldn't save that; it will show once more next time",
 
   // ── 首次使用说明 ──
-  "首次使用 · 统一面板": "First run · Unified panel",
   "免责声明": "Disclaimer",
   "怎么用": "How to use",
   "游戏内按": "In game press",
   "一行就是一个档位，点一下切到下一档。": "One row is one option level — press it to switch to the next level.",
-  "我知道了，开始使用": "Got it, start using it",
 };

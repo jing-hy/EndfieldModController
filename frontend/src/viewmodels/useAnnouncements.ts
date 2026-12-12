@@ -52,12 +52,12 @@ export function useAnnouncements() {
       await showModalDialog({
         title: t("没搬成：程序还在桌面"),
         message: [
-          t("这个 exe 在桌面运行，而它的 config.json、runtime、assets 都会生成在 exe 旁边 —— 也就是全部铺在桌面。"),
+          t("在桌面运行会把配置和数据全铺在桌面。"),
           "",
-          t("本来应该自动搬到磁盘根目录再启动，这次没搬成：") + (info.relocate_reason || t("原因未知")),
+          t("没能自动搬走：") + (info.relocate_reason || t("原因未知")),
           "",
-          t("可以手动把整个程序文件夹挪到 D:\\EndfieldModController（没有 D 盘就用 C:\\EndfieldModController），"),
-          t("再启动里面的 exe；桌面上留一个快捷方式就行。"),
+          t("手动把整个文件夹挪到 D:\\EndfieldModController（没 D 盘就 C 盘），"),
+          t("再运行里面的 exe。"),
         ].join("\n"),
         okText: t("知道了"),
         showCancel: false,
