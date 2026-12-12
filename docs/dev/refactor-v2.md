@@ -135,7 +135,7 @@
 | 整体审核（跨模块六条：依赖单向 / 一件事一个入口 / 门面唯一 / 容器单领域 / 叶子归属 / 树干净）—— 全部对象 `done` 后总审一次。**2026-12-12 总审完成**：六条全过；结构树警告 235 → 18（叶子无接口 193→0、容器缺布局 16→0、布局顺序 8→0），`validate` 0 error；另清掉 5 处重复实现与 1 处反向写盘。证据见第五节；剩余已知项（叶子过粗按项目 700 行阈值不算欠账、两个叶子归属待搬家）已写进 #56 | `done` | #56 |
 | 文案与按钮审查（全站文案 `t()` 化与双语齐全 / 同义异形收敛 / 按钮主次层级与危险语义 / 禁用态可解释 / 图标按钮可达性）**＋后端提示文案集中到 `messages/`**（2026-12-12 从 #56 移入）；落地要点：开关说明一句话（≤24 字）、删掉重复与一次性按钮、`scripts/check_copy.py` 与 `test_messages_centralized.py` 两道门禁 | `done` | #64 |
 | 测试体系补强（把判据从「人脑」变成「命令」） | `done` | #51（2026-12-12：`check_all.py` 一条命令 + pre-push、`--changed` 组映射守护、重试留痕 + 全量预算、构建默认跑改动测试）；**未做**：自动化盲区脚本、增量覆盖（另开卡） |
-| 用例层直连文件系统收口（177 处 / 50 文件；崩溃域已清成 0 并有守护，当样板） | `todo` | #65（#56 总审时新开） |
+| 用例层直连文件系统收口（**147 处 / 33 文件 → 0**；13 个域逐个改走端口，共用判据 `_fs_guard`） | `done` | #65（证据见第五节） |
 | 合回 main + 清理临时设施 | `todo` | #54 |
 
 
@@ -159,6 +159,18 @@
 | 13 | 设计稿新增令牌未收编 | 设置 / 下载 / 商城三份设计稿各提了自己的新令牌（进度高、封面宽、停滞底），落地全在页面 scoped 里用既有阶梯凑 | 决定哪些进 `tokens.css`、哪些永久留在页面，别两边各写一份 |
 
 ## 五、完成证据（按对象记，`done` 必须能复现）
+
+### 用例层直连文件系统收口（#65，2026-12-12）
+
+| 判据 | 证据 |
+| --- | --- |
+| ① 清零 | AST 扫描（`write_text/read_text/mkdir/iterdir/glob/unlink/is_file/is_dir/exists/stat/shutil.*`，只认 `ports.*`）：**147 处 / 33 文件 → 0**，13 个域全部清空（自检 73、Mod 库 26、下载器 19、组件更新 15、诊断 7、依赖 3、面板 3，其余各 1） |
+| ② 共用判据 | 新增 `tests/architecture/_fs_guard.py`：一条判据给所有域用，各域只在自己的 `test_<域>_module_layout.py` 里加一行 `assert_no_direct_fs_calls`。**口径比原来严**：只读探测（`is_file/is_dir/exists/stat`）也算「动手」—— 只读看似无害，但同样让领域伸到文件系统里，换存储形态就得改领域代码 |
+| ③ 端口 | 各域自己声明、接口层实现、适配器一行薄转发：Mod 库 `Files` 补 7 个（`is_dir/is_file/exists/subdirs/children/glob_children/rel_path`）、组件更新补 4 个、诊断补 2 个（`ensure_dir/glob_paths`）、依赖补 2 个；自检 / 下载器 / 面板 / 配置 / 激活 / ReShade / 会话**一个都没补** —— 端口早就有，缺的是用例层没用 |
+| ④ 消掉的重复实现 | 下载器「把已存在目标搬成工作文件」用例层与接口层各一份（接口层那份 `adopt_existing` 一直没人调）；Mod 库热键与动作清单各拼一份「相对路径 + 反斜杠转向」；ReShade 面板自己开文件数行数与接口层读文本两份；诊断适配器里自带一份建目录。全部收敛到接口层唯一实现 |
+| ⑤ 反向验证 | 13 个域各变红一次（每域抽一处改回直连 → 该域守护红 → 还原绿）。抽样：`scan.py:50 library_root.iterdir()`、`views.py:150 path.read_text()`、`persist.py:35 path.parent.mkdir()`、`versions.py:34 dlss5_dir.glob()`、`transfer.py:94 dest.parent.mkdir()` |
+| ⑥ 顺带修的真缺陷 | `archive_check` 读 7z 文件头后没关句柄（每个压缩包漏一个）；`net` 三条下载路径 + `github` + 官方基线 + Poser 探测 + UI 自动化一共 9 处捕获 `HTTPError` 后没关（它带文件体）；4 个下载测试的本地服务只 `shutdown` 没 `server_close`。这些是 `pytest -W default` 里 18 条 `ResourceWarning` 的来源，现已 **0 条** |
+| ⑦ 回归 | 后端 **2307 passed**、前端 **320 passed**、`tests/architecture` **409 passed**；`vue-tsc` 0 error、`eslint` **0 warning**（原 6 条 `any` 已去）；`check_copy`/`check_docs` 绿；结构树 `validate` 0 error；`build_release.py --no-push` → **2.0.0-beta.36** |
 
 ### 整体审核（#56，2026-12-12 总审）
 
