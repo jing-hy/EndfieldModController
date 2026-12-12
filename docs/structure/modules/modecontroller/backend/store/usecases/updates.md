@@ -11,8 +11,8 @@ description:
   en: >
       Parses the local download time and compares it with the remote index into updated / current / missing; entries without a source_id are never guessed.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.570Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.585Z"
 fingerprint: 18d144826b8d3822f9805f6299ac2b588aad233a0a0589dd90bf8fcfec438a49
 source:
   - path: "endfieldmodcontroller/usecases/store/updates.py"

@@ -13,8 +13,8 @@ description:
   en: >
       Historical compatibility anchor; implementation moved to asset-runtime use cases.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.475Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.497Z"
 fingerprint: df1f3fb0b6ce6a1dc7a9e51a335d7d24740e159aa66e9660b42e4053edd6b634
 source:
   - path: "endfieldmodcontroller/usecases/assets/baseline.py"

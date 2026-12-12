@@ -10,8 +10,8 @@ description:
   en: >
       Decides whether a controller instance is running from four independent signals (visible window, same-name process, .mc.lock PID fingerprint, exe exclusivity) instead of the process name alone.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.576Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.591Z"
 fingerprint: 1b070d6704a5e6396f6d737e8aff3ec1fe2c60c92dbcb638b7862d3d7cce2670
 source:
   - path: "scripts/who_is_running.py"

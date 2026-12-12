@@ -11,8 +11,8 @@ description:
   en: >
       Skip, safe target, compare versions, download, place, write the marker.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.494Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.514Z"
 fingerprint: 2a42630efe9eb4908ac871b5de1998dafaf82ea5169bddea14e64cc1ef3b0f45
 source:
   - path: "endfieldmodcontroller/usecases/deps/update.py"

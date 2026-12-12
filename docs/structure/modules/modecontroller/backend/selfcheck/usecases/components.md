@@ -11,8 +11,8 @@ description:
   en: >
       Poser / 乳摇 / Jiggle / 控制器 的状态自检。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.560Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.575Z"
 fingerprint: 3aa02a8a95d9b8e006c6f68b31e9d626defa918a197d3f3f39c6b9db5d9abbef
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/components.py"

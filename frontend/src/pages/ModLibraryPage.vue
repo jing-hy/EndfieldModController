@@ -47,10 +47,7 @@ const {
         <div class="switch-row has-sub" @click="saveSetting('efmi_injection', !settings.efmi_injection)">
           <span class="switch-row-left">
             <span class="switch-row-label">{{ t("开启皮肤 Mod") }}</span>
-            <span class="switch-row-sub">
-              {{ t("关掉后不加载任何皮肤，随时可开回来。") }}
-              {{ t("别和启动页的注入开关混为一谈。") }}
-            </span>
+            <span class="switch-row-sub">{{ t("关掉后不加载皮肤。") }}</span>
           </span>
           <span class="switch-row-right">
             <span class="switch-state">{{ settings.efmi_injection ? t("已开启") : t("已关闭") }}</span>
@@ -61,7 +58,7 @@ const {
           <span class="switch-row-left">
             <span class="switch-row-label">{{ t("强行关闭角色 Mod 互斥") }}</span>
             <span class="switch-row-sub">
-              {{ t("开启后同角色多个 Mod 可同时勾选。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 两个同角色 Mod 同时开会崩。") }}
+              {{ t("开启后同角色可同时勾选；两个同时开会崩。") }}
             </span>
           </span>
           <span class="switch-row-right">
@@ -79,13 +76,12 @@ const {
       <div class="switch-row has-sub" @click="setCharacterView(!characterView)">
         <span class="switch-row-left">
           <span class="switch-row-label">{{ t("角色视图") }}</span>
-          <span class="switch-row-sub">
-            {{ t("开启后先按") }}<b>{{ t("角色") }}</b>{{ t("角色排列（头像 + Mod 数），") }}<b>{{ t("点进去看该角色的 Mod") }}</b>{{ t("。") }}<b>{{ t("默认关闭") }}</b>{{ t(" —— 关掉就是列表视图。") }}
-          </span>
+          <span class="switch-row-sub">{{ t("按角色分组显示，点进去看该角色的 Mod。") }}</span>
         </span>
         <span class="switch-row-right">
           <span class="switch-state">{{ characterView ? t("已开启") : t("已关闭") }}</span>
-          <!-- 2026-12-11 用户：角色视图有两个开关冗余 —— 只留一个能用的开关。 -->
+          <!-- 整行可点之外，右侧那个开关本身也要在（2026-12-12：删冗余时把开关控件删没了，用户找不到怎么切） -->
+          <Switch :model-value="!!characterView" @update:model-value="(v) => setCharacterView(v)" />
         </span>
       </div>
     </Card>

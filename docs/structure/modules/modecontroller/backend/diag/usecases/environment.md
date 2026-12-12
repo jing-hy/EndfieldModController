@@ -11,8 +11,8 @@ description:
   en: >
       事件日志/反作弊/安全软件/驱动/转储/版本/进程。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.499Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.517Z"
 fingerprint: aa2c6c4787bc829e422b694038c7b27685007339251c3ac76377cb104eabbe58
 source:
   - path: "endfieldmodcontroller/usecases/diag/environment.py"

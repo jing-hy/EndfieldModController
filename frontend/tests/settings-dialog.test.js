@@ -63,7 +63,7 @@ import SettingsDialog from "../src/components/SettingsDialog.vue";
 import { i18n, applyLang } from "../src/lib/i18n.js";
 import { PAGE_IDS, backToSettings, closeSettings, openSettings, showAbout, store } from "../src/store.js";
 
-const SETTINGS_SECTIONS = ["general", "appearance", "paths", "downloads", "webserver", "maintenance", "about"];
+const SETTINGS_SECTIONS = ["general", "appearance", "paths", "downloads", "webserver", "maintenance", "log", "about"];
 
 const flush = async () => {
   for (let i = 0; i < 4; i += 1) { await Promise.resolve(); await nextTick(); }
@@ -124,7 +124,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
     wrapper.unmount();
   });
 
-  it("左栏渲染 7 个分类、底部「说明」入口与关闭按钮", async () => {
+  it("左栏渲染 8 个分类、底部「说明」入口与关闭按钮", async () => {
     openSettings();
     const wrapper = mountDialog();
     await flush();
@@ -133,7 +133,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
       SETTINGS_SECTIONS.map((id) => "settings:section:" + id),
     );
     const text = wrapper.text();
-    for (const label of ["通用", "外观", "路径", "下载", "Web 服务", "维护", "关于"]) {
+    for (const label of ["通用", "外观", "路径", "下载", "Web 服务", "维护", "日志", "关于"]) {
       expect(text).toContain(label);
     }
     expect(wrapper.find('[data-mc-id="settings:about"]').exists()).toBe(true);
@@ -230,7 +230,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
 describe("设置正文（SettingsPage）", () => {
   const mountPage = () => mount(SettingsPage);
 
-  it("7 个分组锚点同时存在：内容是一页连续滚动，不随分类切换", async () => {
+  it("8 个分组锚点同时存在：内容是一页连续滚动，不随分类切换", async () => {
     const wrapper = mountPage();
     await flush();
     const idsOf = () => wrapper.findAll('section[id^="settings-section-"]').map((s) => s.attributes("id"));
@@ -238,8 +238,8 @@ describe("设置正文（SettingsPage）", () => {
 
     store.settingsSection = "maintenance";
     await flush();
-    // 换分类只影响左栏高亮与滚动位置，正文里 7 段必须**仍然都在**
-    expect(idsOf()).toHaveLength(7);
+    // 换分类只影响左栏高亮与滚动位置，正文里 8 段必须**仍然都在**
+    expect(idsOf()).toHaveLength(8);
     wrapper.unmount();
   });
 

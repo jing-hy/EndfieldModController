@@ -11,8 +11,8 @@ description:
   en: >
       面板热键冲突与面板协议 lint。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.561Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.576Z"
 fingerprint: 8060c091cb913952be15df269914efb03e3fcf133d27991babfcd5ad8b6aec30
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/panel.py"

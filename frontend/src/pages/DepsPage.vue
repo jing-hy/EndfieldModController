@@ -17,7 +17,7 @@ import { useDeps } from "../viewmodels/useDeps";
 
 const {
   components, required, summary, downloading, headline, busy, running, loadError, percent,
-  refresh, goDownloads, startDownloadAll, dryRunCheck,
+  refresh, goDownloads, startDownloadAll,
   importDepsBundle, installVariant, updateComponent,
 } = useDeps();
 </script>
@@ -27,12 +27,8 @@ const {
     <!-- ① 操作条：主操作只有一个（下载并补齐组件），其余全次按钮 -->
     <DepsToolbar
       :busy="busy"
-      :running="running"
-      @rescan="refresh"
-      @dryrun="dryRunCheck"
       @start="startDownloadAll"
       @import-bundle="importDepsBundle"
-      @downloads="goDownloads"
     />
 
     <!-- ② 状态摘要三格（第三格 = 去「下载」页的入口） -->

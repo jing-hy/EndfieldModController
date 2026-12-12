@@ -11,8 +11,8 @@ description:
   en: >
       Fetches assets-bundle.zip from this repository's Release when no group has a source: web route first, API only on failure, the API digest used to detect mirror tampering, download through the multi-line downloader with safe extraction. The trigger is every group needing a source, throttled for 24 hours; Lite takes only its own bundle.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.478Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.500Z"
 fingerprint: 185eba1b908e1f1291a8de2e49863479f95d42367e7635bc12b08a15648043b7
 source:
   - path: "endfieldmodcontroller/usecases/assets/bundle.py"

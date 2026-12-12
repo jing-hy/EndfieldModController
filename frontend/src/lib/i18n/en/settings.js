@@ -190,7 +190,6 @@ export default {
   "已就位": "Ready",
   "未就位": "Not ready",
   "还原游戏本体": "Restore the game to vanilla",
-  "导出诊断包": "Export diagnostics bundle",
   "程序更新检查": "App update check",
   "版本": "Version",
   "打包 exe": "Packaged exe",

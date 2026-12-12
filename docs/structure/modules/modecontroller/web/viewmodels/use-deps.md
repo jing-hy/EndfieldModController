@@ -11,9 +11,9 @@ description:
   en: >
       Polling, six actions, retry.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.645Z"
-fingerprint: 9cd164a827d8740a638040c7fe3db968e6084ced89f324a1737515438a241c48
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.658Z"
+fingerprint: 9981133de4938ea79a539d378121b878b017b0fcb8769de89c03d6e39596117e
 source:
   - path: "frontend/src/viewmodels/useDeps.ts"
 apis: []

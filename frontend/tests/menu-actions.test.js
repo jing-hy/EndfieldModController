@@ -113,22 +113,22 @@ describe("服装 Mod 页的菜单动作（ModLibraryPage）", () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "更改角色…");
+    await clickMenuItem(wrapper, "更改归属…");
     expect(mocks.calls.some((c) => c[0] === "known_characters")).toBe(true);
     expect(mocks.openFor).toHaveBeenCalledTimes(1);
     expect(mocks.openFor.mock.calls[0][0].id).toBe("m1");
-    expect(wrapper.text()).not.toContain("更改角色…");   // 菜单必须收起来
+    expect(wrapper.text()).not.toContain("更改归属…");   // 菜单必须收起来
     wrapper.unmount();
   });
 
-  it("「移到「辅助 Mod」」把类型改成 assist 并提示成功", async () => {
+  it("菜单里不再单列「移到辅助 / 移到服装」—— 归属统一走「更改归属…」", async () => {
+    // 2026-12-12 用户：「更改归属里本来就能换到辅助/服装，不需要单独按钮」。
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移到辅助");
-    expect(calledWith("set_mod_kind", "m1", "assist")).toBe(true);
-    expect(mocks.showToast).toHaveBeenCalled();
-    expect(String(mocks.showToast.mock.calls[0][0])).toContain("已移到辅助");
+    expect(wrapper.findAll("button").some((b) => b.text() === "移到辅助")).toBe(false);
+    expect(wrapper.findAll("button").some((b) => b.text() === "移到服装")).toBe(false);
+    expect(wrapper.findAll("button").some((b) => b.text() === "更改归属…")).toBe(true);
     wrapper.unmount();
   });
 
@@ -261,23 +261,23 @@ describe("辅助 Mod 页的菜单动作（AssistPage）", () => {
   });
   const mountPage = () => mount(AssistPage, { global: { stubs: STUBS } });
 
-  it("「更改分类…」交给选分类窗，且传的是带 kind=assist 的完整那一条", async () => {
+  it("「更改归属…」交给选分类窗，且传的是带 kind=assist 的完整那一条", async () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "更改分类…");
+    await clickMenuItem(wrapper, "更改归属…");
     expect(mocks.openFor).toHaveBeenCalledTimes(1);
     expect(mocks.openFor.mock.calls[0][0].id).toBe("a1");
     expect(mocks.openFor.mock.calls[0][0].kind).toBe("assist");
     wrapper.unmount();
   });
 
-  it("「移到「服装 Mod」」把类型改成 character", async () => {
+  it("辅助页菜单同样只有「更改归属…」，没有单向的「移到服装」", async () => {
     const wrapper = mountPage();
     await flush();
     await openMenu(wrapper);
-    await clickMenuItem(wrapper, "移到服装");
-    expect(calledWith("set_mod_kind", "a1", "character")).toBe(true);
+    expect(wrapper.findAll("button").some((b) => b.text() === "移到服装")).toBe(false);
+    expect(wrapper.findAll("button").some((b) => b.text() === "更改归属…")).toBe(true);
     wrapper.unmount();
   });
 

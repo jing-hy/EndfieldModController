@@ -42,7 +42,6 @@ const placeholder = "https://gamebanana.com/mods/721442\nhttps://example.com/ano
     ></textarea>
     <div style="display:flex;align-items:center;gap:var(--sp-2);margin-top:var(--sp-3);flex-wrap:wrap;">
       <Btn variant="primary" data-dl="submit" :disabled="busy" @click="emit('submit')">{{ t("开始下载") }}</Btn>
-      <Btn data-dl="open-dir" @click="emit('open-dir')">{{ t("打开下载目录") }}</Btn>
       <span class="dl-footer-note" style="margin-top:0;">{{ t("后台下载，切页不中断。") }}</span>
     </div>
   </Card>

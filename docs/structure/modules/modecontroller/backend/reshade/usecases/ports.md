@@ -11,8 +11,8 @@ description:
   en: >
       The four capabilities ReShade needs from outside: files, layout, machine environment, logging. Shapes only.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.553Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.568Z"
 fingerprint: 31dc864f384360818af74403f4ed64546abad329ea8f8a66e6c20a9f5bb296e9
 source:
   - path: "endfieldmodcontroller/usecases/reshade/ports.py"

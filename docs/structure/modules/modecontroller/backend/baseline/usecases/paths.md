@@ -11,8 +11,8 @@ description:
   en: >
       基线根、清单、官方清单、文件目录、游戏目录、受管模块——全项目同一口径，只在这里定义。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.471Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.493Z"
 fingerprint: bd4678dff8c0e288de48cd8b747e9780ac97b82922a8cdb296b146100c3408fe
 source:
   - path: "endfieldmodcontroller/usecases/baseline/paths.py"

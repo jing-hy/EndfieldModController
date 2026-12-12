@@ -11,8 +11,8 @@ description:
   en: >
       Find a PID by image name, enumerate loaded modules, LoadLibraryW via a remote thread, check the exit code, wait for process and module.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.555Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.570Z"
 fingerprint: 6ecf9e747b8b15538787abb82eafa5fc2f9ae4c0f25eb2e6ce3e06121f0bc68a
 source:
   - path: "endfieldmodcontroller/sbm/inject.py"

@@ -78,10 +78,6 @@ function act(name) {
 
         <div style="display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap">
           <Btn size="sm" @click="act('force-close')">{{ t("结束残留进程") }}</Btn>
-          <Btn size="sm" @click="act('export-diagnostics')">{{ t("导出诊断包") }}</Btn>
-        </div>
-        <div class="text-muted text-xs" style="line-height: 1.6">
-          {{ t("反馈问题时附上诊断包。") }}
         </div>
 
         <hr />

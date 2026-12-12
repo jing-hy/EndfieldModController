@@ -11,9 +11,9 @@ description:
   en: >
       frontend/tests/*.test.js: vitest + @vue/test-utils + jsdom. Mounts components and asserts state, backend calls (bridge.call method and args), state transitions and computed styles — never source text, never literal UI copy. Separate entry (cd frontend && npm test); the full run_tests.py run includes it.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.595Z"
-fingerprint: f4544ccfae8cbb1fb4091cbcf606f6e90d066d60c217cdb2155433f509b3bda0
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.611Z"
+fingerprint: 3111885d6242ae4073dfe0db42049c3fadf2bd77f6257b29278ef0688f319c2a
 source:
   - path: "frontend/tests/app-nav.test.js"
   - path: "frontend/tests/deps-progress.test.js"

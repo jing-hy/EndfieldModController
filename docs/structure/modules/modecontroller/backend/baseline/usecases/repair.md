@@ -11,8 +11,8 @@ description:
   en: >
       核对游戏目录与官方后产出可执行修复计划（先只读），以及单模块还原与官方单文件下载（临时文件校验通过再原子替换）。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.471Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.493Z"
 fingerprint: ee63854fdec93cdfa259ce0413853ce82a4d39d6c5ef74b7e3a8c8e4b88fbc24
 source:
   - path: "endfieldmodcontroller/usecases/baseline/repair.py"

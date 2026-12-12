@@ -11,8 +11,8 @@ description:
   en: >
       Where caches live: the index, the category tree, the batch-scan result, the image directory and URL-hashed image file names. Pure derivation, no IO.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.568Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.582Z"
 fingerprint: 567092a12980785cf5b4421887dd0f55bcb76b37e776b165459e5b410eeefe7e
 source:
   - path: "endfieldmodcontroller/store/paths.py"

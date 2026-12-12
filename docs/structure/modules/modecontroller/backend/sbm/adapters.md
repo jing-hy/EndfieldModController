@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding for nine ports with zero judgement; threading and sleeps live only here.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.554Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.569Z"
 fingerprint: c7a6511a528510c8a24d303af739283c464fae146f25e72c254d6f4776dfb1a6
 source:
   - path: "endfieldmodcontroller/adapters/sbm_ports.py"

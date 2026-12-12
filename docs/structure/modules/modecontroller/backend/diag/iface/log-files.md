@@ -11,8 +11,8 @@ description:
   en: >
       会话/每日/启动日志路径、追加写、轮转与清理原语。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.496Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.515Z"
 fingerprint: c13d7d6bb9cee83d15c3c024b942f53768e702571c1c6f146c8d062ed468a6e6
 source:
   - path: "endfieldmodcontroller/diag/log_files.py"

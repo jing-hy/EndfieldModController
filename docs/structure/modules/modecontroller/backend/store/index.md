@@ -11,8 +11,8 @@ description:
   en: >
       In-app mod store and download-task model. Since the 2026-12-08 split the store has three layers: a facade/composition root that only injects ports, use cases that decide which pages to fetch, how to merge an incomplete result and when images are ready, and an interface layer of endpoint constants, requests, cache paths and the local read-only image server, forwarded by port adapters. Consumes metadata and links only; the download-task shaping still lives in tasks.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.567Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.581Z"
 fingerprint: cbb669fb76400347a5a2b1dc81c77ec962d84ad76033922187f630180e44d060
 source:
   - path: "endfieldmodcontroller/modstore.py"

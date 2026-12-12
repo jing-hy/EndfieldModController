@@ -11,8 +11,8 @@ description:
   en: >
       目录复制与删除、原子文本写、目录廉价指纹（文件数-总字节）。删不掉时如实抛出，不静默放过。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.454Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.477Z"
 fingerprint: cb86d900333a88a1dc310545aa3e887f4c1607c0d4c916624cf6bf644b6b7beb
 source:
   - path: "endfieldmodcontroller/staging/files.py"

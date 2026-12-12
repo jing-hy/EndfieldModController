@@ -11,8 +11,8 @@ description:
   en: >
       Re-exports and injection only; every legacy public name and stub point is kept.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.464Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.487Z"
 fingerprint: 7074cafa8683c54ea49cfb534d2657ac20048cc51019aa774fdd41f62cb86a25
 source:
   - path: "endfieldmodcontroller/selfupdate.py"

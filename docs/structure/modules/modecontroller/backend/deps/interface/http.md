@@ -11,8 +11,8 @@ description:
   en: >
       In-memory and on-disk downloads through the multi-line engine with hash verification, plus JSON lookups.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.492Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.512Z"
 fingerprint: 2590e838382ec1867eb88b8233f768626917efe0782383e5db0784f721f0c29c
 source:
   - path: "endfieldmodcontroller/deps/http.py"

@@ -11,8 +11,8 @@ description:
   en: >
       PID 枚举、命令行、句柄存活与退出码、模块枚举（Win32）。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.496Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.515Z"
 fingerprint: a8081b28b9f39543c809fd8b1f19c573e9d44a0ea407b0ccb4854820118d27b7
 source:
   - path: "endfieldmodcontroller/diag/procs.py"

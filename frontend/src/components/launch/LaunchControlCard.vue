@@ -54,7 +54,7 @@ const cls = computed(() => {
     </div>
 
     <!-- 状态行：本屏结论 + 下一步做什么 -->
-    <div class="launch-status"
+    <div v-if="title || sub" class="launch-status"
          :class="{
            'launch-status--ready': cls.ready,
            'launch-status--running': cls.running,

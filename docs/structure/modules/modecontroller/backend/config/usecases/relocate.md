@@ -11,8 +11,8 @@ description:
   en: >
       When the program folder is renamed or moved, rewrite absolute paths pointing at the old root back to relative ones. Three tests, from reliable to conservative: follow the recorded root; without a record only touch paths that no longer exist (or are an empty shell) and look like a data-root layout; never touch in-use or user-defined paths.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.489Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.509Z"
 fingerprint: 20c146a22b3dbd7d110ea8f21fbbf1c824cda6d11947b91f5845f2da8b3622fc
 source:
   - path: "endfieldmodcontroller/usecases/config/relocate.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Run everything once (one failure does not stop the rest), then retry the failures up to three times.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.493Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.513Z"
 fingerprint: f3fd1c7e6f00d67542770f593b3f926244b95a68382348b2d5337556da4789f5
 source:
   - path: "endfieldmodcontroller/usecases/deps/batch.py"

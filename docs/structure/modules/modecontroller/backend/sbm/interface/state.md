@@ -11,8 +11,8 @@ description:
   en: >
       Plugin runtime status, log tail, version.txt and tool-pack version; JSON written by other programs is read tolerantly.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.556Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.570Z"
 fingerprint: b51cc72dea053f69b83c813f8450cbdf6c31ef504105ba06d9eec8b2dc270098
 source:
   - path: "endfieldmodcontroller/sbm/state.py"

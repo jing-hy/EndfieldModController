@@ -11,8 +11,8 @@ description:
   en: >
       The single orchestration for expansion: retire stale engines and filter retired entries, fetch the bundle when a group is missing (with retries), run the ordinary asset batch for real, then place the runtime by GPU architecture while inserting its result first. The whole stretch is serialized by the composition root's lock so two startup paths cannot expand the same 165 MB asset concurrently.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.478Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.500Z"
 fingerprint: 84b6602cd16600ccac6ff05df58bbe01449e23e74d0e59f5c21a24da44dad0f3
 source:
   - path: "endfieldmodcontroller/usecases/assets/expand.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Component shaping, counts, tones (pure).
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.626Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.641Z"
 fingerprint: 7b2d7bbaae6b04b595e8259237e87bf93d7d480ccef7f723ef77f636c80993fe
 source:
   - path: "frontend/src/domain/deps.ts"

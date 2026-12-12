@@ -11,8 +11,8 @@ description:
   en: >
       First-run disclaimer and usage.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.633Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.649Z"
 fingerprint: 534632479242ecb0631a7ae3df59a241cfa5e7c0ac003bef97153a044ac016ef
 source:
   - path: "frontend/src/overlay/components/OverlayIntro.vue"

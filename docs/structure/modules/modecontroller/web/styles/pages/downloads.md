@@ -11,8 +11,8 @@ description:
   en: >
       Download cards and queue rules.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.643Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.656Z"
 fingerprint: 54066a60d1094b31f9a0fdf535385bcb8faf1c4e1374571ce7a029515ad93ca9
 source:
   - path: "frontend/src/styles/pages/downloads.css"

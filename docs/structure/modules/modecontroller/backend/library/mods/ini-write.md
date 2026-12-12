@@ -11,8 +11,8 @@ description:
   en: >
       d3dx_user.ini 里按命名空间读写变量。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.527Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.544Z"
 fingerprint: bce6f645f87622887b94573e115cde8be4977f21478187fc30ad4c0e37443ac8
 source:
   - path: "endfieldmodcontroller/mods/ini_write.py"

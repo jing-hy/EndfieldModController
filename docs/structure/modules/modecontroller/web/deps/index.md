@@ -11,9 +11,9 @@ description:
   en: >
       Dependencies page (Vue): component list from dependency_report.manifest with progress polling and one-click update.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.624Z"
-fingerprint: 9649b379a9db437881740522d3730b4e3174aeba79551218bbf8ff6d9b833fbc
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.640Z"
+fingerprint: d3603cd4b233a70b438dbe351eb6253925e8bbb693577b77ade3859ef64e0636
 source:
   - path: "frontend/src/pages/DepsPage.vue"
     line: 1

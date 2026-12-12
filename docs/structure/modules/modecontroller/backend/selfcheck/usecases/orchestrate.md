@@ -11,8 +11,8 @@ description:
   en: >
       唯一顺序：Lite 分支、先后依赖、末尾所有人按开关归位。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.561Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.576Z"
 fingerprint: 0a8f89a58d5424e973522fefec7a143ae09c5f6a417a2e5092a0f020b274f0a8
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/orchestrate.py"

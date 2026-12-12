@@ -17,7 +17,7 @@ import { refreshState, store } from "../store.js";
 import { showAlert, showModalDialog, showToast } from "../lib/dialog.js";
 import { needsVcRuntime, promptVcRuntimeInstall } from "../lib/vcRuntime.js";
 import {
-  dependencyCheckList, dependencyOutcome, dependencyProgress, depsFromReport,
+  dependencyOutcome, dependencyProgress, depsFromReport,
   requiredNames, summarizeDeps,
   type DepComponent,
 } from "../domain/deps";
@@ -71,38 +71,6 @@ export function useDeps() {
     store.autoStartDepsNote = t("开始安装组件…");
     store.autoStartDeps = true;
     store.tab = "downloads";
-  }
-
-  /** 「检查状态（不下载）」：dry-run，只把"缺什么 / 能更新什么"说清楚。 */
-  async function dryRunCheck() {
-    if (busy.value) return;
-    // 反馈走"按钮禁用 + 卡头角标改字"（`busy` → 「正在检查…」）：不额外弹进度 toast，
-    // 也就不需要 `showProgressToast`（`lib/dialog.d.ts` 没声明它，而那是共享文件）。
-    busy.value = true;
-    try {
-      const result = await call("check_component_updates");
-      const { missing, updatable } = dependencyCheckList(result);
-      await showModalDialog({
-        title: t("检查完成"),
-        message: [
-          missing.length
-            ? t("缺失") + " " + missing.length + t(" 个：") + "\n" + missing.map((name) => "· " + name).join("\n")
-            : t("没有缺失的组件。"),
-          "",
-          updatable.length
-            ? t("有") + " " + updatable.length + t(" 个可以更新：") + "\n" + updatable.map((name) => "· " + name).join("\n")
-            : t("没有可更新的组件。"),
-          "",
-          t("要装或更新，点上面的「下载并补齐」。"),
-        ].join("\n"),
-        okText: t("知道了"), showCancel: false,
-      });
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : t("检查失败"), "danger");
-    } finally {
-      busy.value = false;
-      await refresh();
-    }
   }
 
   /** 「导入依赖包…」：连不上 GitHub 的机器的应急包；后端会先逐条校验再落盘。 */
@@ -231,7 +199,7 @@ export function useDeps() {
   return {
     components, required, summary, downloading, headline,
     running, busy, percent, loadError,
-    refresh, goDownloads, startDownloadAll, dryRunCheck,
+    refresh, goDownloads, startDownloadAll,
     importDepsBundle, installVariant, updateComponent,
   };
 }

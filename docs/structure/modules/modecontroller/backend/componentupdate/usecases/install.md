@@ -11,8 +11,8 @@ description:
   en: >
       ReShade base replacement, SBM tool-pack replacement, and the Poser pack plus its own installer wizard.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.484Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.505Z"
 fingerprint: b3f774a01fd3c4731333503101fdd41b9b52bc19d372c5529cbd814eef77d83f
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/install.py"

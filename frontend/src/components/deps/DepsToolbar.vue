@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // 依赖页顶部操作条：只吃属性、只发事件（判断与调用都在 useDeps）。
 //
-// 层级（不许改）：**「下载并补齐组件」是唯一主操作**，其余一律次按钮；
+// 层级（不许改）：**「下载并补齐」是唯一主操作**，其余一律次按钮；
 // 窄窗口换行，不许把任何一个入口藏进二级菜单。`id="dep-update-all-btn"` 是新手引导
 // 第一步的高亮落点，改名即打回。
 //
-// 2026-12-12（#64）：「检查并补齐」（= 一键启动的自检，第三个说同一件事的入口）下线。
+// 2026-12-12（#64）：只留两个入口 —— 「下载并补齐」与「导入依赖包…」。
+// 原来的「检查并补齐」（= 一键启动自带的自检）、「只检查状态」、「去下载页」都下线：
+// 前两个是同一件事的第三个入口，第三个只是跳页（点主按钮本来就会跳）。
 //
 // 模板照设计稿 `design-ref/pages/deps/preview.html` 的 `.dep-toolbar` 区块：
 // 按钮顺序、类名（btn / btn-primary / btn-secondary / btn-sm）与设计稿一致。
@@ -14,21 +16,14 @@ import { t } from "../../lib/i18n.js";
 
 defineProps({
   busy: { type: Boolean, default: false },
-  running: { type: Boolean, default: false },
 });
-const emit = defineEmits(["rescan", "dryrun", "start", "import-bundle", "downloads"]);
+const emit = defineEmits(["start", "import-bundle"]);
 </script>
 
 <template>
   <div class="dep-toolbar" role="toolbar" :aria-label="t('依赖页操作')">
     <button id="dep-update-all-btn" class="btn btn-primary" :disabled="busy" @click="emit('start')">
       {{ t("下载并补齐") }}
-    </button>
-    <button type="button" class="btn btn-secondary" :disabled="busy" @click="emit('rescan')">
-      {{ t("重新扫描") }}
-    </button>
-    <button type="button" class="btn btn-secondary" :disabled="busy || running" @click="emit('dryrun')">
-      {{ t("只检查状态") }}
     </button>
     <button
       type="button"
@@ -38,9 +33,6 @@ const emit = defineEmits(["rescan", "dryrun", "start", "import-bundle", "downloa
       @click="emit('import-bundle')"
     >
       {{ t("导入依赖包…") }}
-    </button>
-    <button type="button" class="btn btn-secondary btn-sm" @click="emit('downloads')">
-      {{ t("去下载页") }}
     </button>
   </div>
 </template>

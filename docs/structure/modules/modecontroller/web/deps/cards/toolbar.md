@@ -11,9 +11,9 @@ description:
   en: >
       Six entry points.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.624Z"
-fingerprint: 8a1434ecc3250fd060b22267d48f2a125c0613e3acd251108fe29c490da194ad
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.640Z"
+fingerprint: 4c7e2dc1f158bb9b3b32958a1fc22ba093385b5b8e5dcf0b8a3cf56c8d8736bd
 source:
   - path: "frontend/src/components/deps/DepsToolbar.vue"
 apis: []

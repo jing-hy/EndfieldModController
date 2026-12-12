@@ -11,8 +11,8 @@ description:
   en: >
       Observe / State / Clock 三个端口的薄转发（零判断）。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.457Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.479Z"
 fingerprint: ab726e0bd3f9ac48e1c257d2df1e1e10c5fdc698e4aa1c6aa3744efba6fdfa6e
 source:
   - path: "endfieldmodcontroller/adapters/session_ports.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Inline error line.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.634Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.650Z"
 fingerprint: b28fc96a33de04fadc6607ce09e51f9d760d1b23f010d305b3fa070b8aed00d0
 source:
   - path: "frontend/src/overlay/components/OverlayNotice.vue"

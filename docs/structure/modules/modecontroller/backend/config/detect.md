@@ -11,8 +11,8 @@ description:
   en: >
       Find things on a stranger's machine: the game directory (launcher layouts plus a scan), XXMI, a legacy migoto loader, the official launcher, and the jiggle install, each cached in-process. Three rules came from real bugs: never cache an empty result, let the UI read the cache only, and never derive paths from __file__ when frozen.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.486Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.506Z"
 fingerprint: 4bf3aa33b2acd9cb7fc38d13bdcd99289983e2cf5fd3b25f75853d3c50e46f38
 source:
   - path: "endfieldmodcontroller/config_detect.py"

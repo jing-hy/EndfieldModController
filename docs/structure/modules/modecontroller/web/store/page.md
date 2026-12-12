@@ -11,8 +11,8 @@ description:
   en: >
       Assembles toolbar, rail, grid, detail, lightbox.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.642Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.655Z"
 fingerprint: 45166de38673c039a0599d93d692326f4b0cec6ba4dd0cfa23afbb726d0f3036
 source:
   - path: "frontend/src/pages/StorePage.vue"

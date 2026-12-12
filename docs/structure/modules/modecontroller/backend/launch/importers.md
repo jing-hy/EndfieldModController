@@ -11,8 +11,8 @@ description:
   en: >
       XXMI injection library assembly.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.521Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.539Z"
 fingerprint: d0ed0346f8d4daec05bca599e5e4eab09b5d7ebda61a4fe733fb21cb9c10005b
 source:
   - path: "endfieldmodcontroller/launch/importers.py"

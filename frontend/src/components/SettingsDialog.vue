@@ -17,7 +17,7 @@
 // 视图只管结构与样式：导航高亮/滚动联动、版本号、Esc 与焦点归还在
 // viewmodels/useSettingsDialog（纯 TS，可单测）。
 import {
-  Settings2, Palette, FolderOpen, Download, Globe, Wrench, Info, X, ArrowLeft,
+  Settings2, Palette, FolderOpen, Download, Globe, Wrench, FileText, Info, X, ArrowLeft,
 } from "lucide-vue-next";
 import { store, closeSettings, showAbout, backToSettings } from "../store.js";
 import { t } from "../lib/i18n.js";
@@ -33,6 +33,7 @@ const ICONS = {
   downloads: Download,
   webserver: Globe,
   maintenance: Wrench,
+  log: FileText,
   about: Info,
 };
 

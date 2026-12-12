@@ -82,12 +82,6 @@ function set(key, value) {
           @update="(value) => set('auto_adopt_manual_mods', value)"
         />
         <SettingsRowSwitch
-          :label="t('补齐 loader 时也铺 vulkan-1.dll')"
-          :hint="t('默认关：新装的游戏目录本来没有它。')"
-          :model-value="!!values.poser_loader_vulkan"
-          @update="(value) => set('poser_loader_vulkan', value)"
-        />
-        <SettingsRowSwitch
           :label="t('优先用内置依赖')"
           :hint="t('同一依赖只允许一份生效。')"
           :model-value="!!values.prefer_internal_dependencies"

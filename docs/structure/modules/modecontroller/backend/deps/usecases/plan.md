@@ -11,8 +11,8 @@ description:
   en: >
       Whether the source is supported, the skip reason, whether it is current, and the dry-run status.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.494Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.514Z"
 fingerprint: bb226126a6c97efa3b6d6a46ac77f678149b4292ca7ebaa26ebbcad061fe872c
 source:
   - path: "endfieldmodcontroller/usecases/deps/plan.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Pure data shapes for check results and the install record.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.467Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.490Z"
 fingerprint: f48874774e728f5e7a9feabc747d8b49eab5539d9b423dad0a7c89c16bf9e8a4
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/models.py"

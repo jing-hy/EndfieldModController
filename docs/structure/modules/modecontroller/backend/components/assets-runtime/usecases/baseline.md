@@ -11,8 +11,8 @@ description:
   en: >
       Differences between bundled components and the measured-good baseline: missing, size mismatch, content mismatch, judged by file size plus optional sha256 (never the memory-image size from crash logs). The DLSS5 runtime is judged only against the variant in effect, otherwise 165 MB would be swapped back and forth. Also renders a fingerprinted runtime inventory and a diagnostic-bundle text block.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.478Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.500Z"
 fingerprint: df1f3fb0b6ce6a1dc7a9e51a335d7d24740e159aa66e9660b42e4053edd6b634
 source:
   - path: "endfieldmodcontroller/usecases/assets/baseline.py"

@@ -11,8 +11,8 @@ description:
   en: >
       注册全局热键并跑自己的消息循环，退出时投递消息唤醒线程收工；注册失败如实返回实际换用的备用组合。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.545Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.561Z"
 fingerprint: 8ea2461f37c32c3e7816b14d9c078852419d3ef59fb6efc135ee4fa88f3797a1
 source:
   - path: "endfieldmodcontroller/overlay/hotkey.py"

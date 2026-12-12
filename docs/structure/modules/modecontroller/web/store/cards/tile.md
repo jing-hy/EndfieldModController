@@ -11,8 +11,8 @@ description:
   en: >
       Cover tiers, R18 states, badges, actions.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.641Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.654Z"
 fingerprint: ca4d7bf5447e72bf418d1d3dc4a55deb067ed6077c41c7c547673fc39088810b
 source:
   - path: "frontend/src/components/store/StoreTile.vue"

@@ -82,12 +82,6 @@ const isMenuOpen = (mod) => !!menu.value && String(menu.value.id) === String(mod
         </div>
 
         <template v-else>
-          <!-- 一句定位说明 -->
-          <div class="assist-hint">
-            {{ t("这里是") }}<strong>{{ t("不绑角色") }}</strong>{{ t("的 Mod：加载页、隐藏 UI、去水印等。") }}
-            {{ t("不参与换装，也不占服装页的角色分组。") }}
-          </div>
-
           <div v-for="group in groups" :key="group.name" class="group-box">
             <div class="group-head">
               <span>{{ t(group.name) }}</span>

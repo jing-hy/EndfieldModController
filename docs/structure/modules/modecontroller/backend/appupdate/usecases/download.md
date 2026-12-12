@@ -11,8 +11,8 @@ description:
   en: >
       Re-verify after download.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.467Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.490Z"
 fingerprint: 16df606333b03d162cf18bb0ff28bb524b6f629db69fae84fc1138161fabf2ea
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/download.py"

@@ -11,8 +11,8 @@ description:
   en: >
       把文件、探针、ini、安全四类端口逐个薄转发到接口层与既有门面（Mod 库的扫描/生成/侧车/用户变量、fsutil 的库安全），零判断。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.454Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.477Z"
 fingerprint: 602e84faa81f7ca96d24c50940b3d10f7263a3d8f10813c45f0a83f93fba16bc
 source:
   - path: "endfieldmodcontroller/adapters/activation_ports.py"

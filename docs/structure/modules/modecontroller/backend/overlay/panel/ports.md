@@ -11,8 +11,8 @@ description:
   en: >
       面板动作需要的四件外部能力：读清单文件、写用户变量、发 F10、读游戏与动作状态。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.548Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.563Z"
 fingerprint: 31cb4f66dd10d625712295a810da734987f2fcdde968e0afe675caec76441a23
 source:
   - path: "endfieldmodcontroller/usecases/panel/ports.py"

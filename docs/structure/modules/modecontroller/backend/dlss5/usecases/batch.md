@@ -11,8 +11,8 @@ description:
   en: >
       Runs every component in order, keeps going on failure, retries the failures at the end, and labels results as installed/current/failed/skipped.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.505Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.523Z"
 fingerprint: 443707813e845e30ebda11d1795d2f2da2bfabb614f4902bb38f31ad09b450f8
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/batch.py"

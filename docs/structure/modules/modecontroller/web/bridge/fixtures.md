@@ -11,8 +11,8 @@ description:
   en: >
       Fixtures for five scenarios.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.621Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.637Z"
 fingerprint: cd1e86e605af4d3fef4cd128724dacc1b04f7f6a7b66c340d7953ef7d31cdbec
 source:
   - path: "frontend/src/lib/bridge/fixtures.ts"

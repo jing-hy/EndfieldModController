@@ -11,8 +11,8 @@ description:
   en: >
       Clear the old copy, extract or copy, and write the source marker; also temp folders.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.492Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.512Z"
 fingerprint: 05409e723680b8ada3375b7d7e1d97bff463e74873b51fececf97367c5ef5d39
 source:
   - path: "endfieldmodcontroller/deps/install_files.py"

@@ -12,7 +12,6 @@ export default {
   "游戏在跑": "Game running",
   "正在读取启动环境…": "Reading the launch environment…",
   "等待状态": "Waiting for state",
-  "就绪。": "Ready.",
   "就绪": "Ready",
 
   // ── 运行日志卡 ────────────────────────────────────────────────────────────

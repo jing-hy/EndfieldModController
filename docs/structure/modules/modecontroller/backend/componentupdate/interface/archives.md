@@ -11,8 +11,8 @@ description:
   en: >
       Official installers are read as plain zip first; 7z is only a fallback.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.482Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.503Z"
 fingerprint: 86ac64585aec3c36df7173f3453cae9b8ec07ce8192edce5e387192d5e84430d
 source:
   - path: "endfieldmodcontroller/componentupdate/archives.py"

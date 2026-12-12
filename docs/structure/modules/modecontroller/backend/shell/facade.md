@@ -11,8 +11,8 @@ description:
   en: >
       The only public face: composition root (injects the 14 port groups) plus compatibility aliases for the old names tests and scripts patch or read as app.xxx, each forwarding to the same interface-layer object. The real startup, shutdown and lock ordering lives in the use cases.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.563Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.577Z"
 fingerprint: ddf76610029118229f9a2e6dcff22783f5f9a0374135b07dcb3a49105f6d3253
 source:
   - path: "endfieldmodcontroller/app.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Landing folder, extractable suffixes, stall threshold, slow-network gate, GameBanana endpoints and root category ids, file-header magic.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.532Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.549Z"
 fingerprint: aa1facaa96cf354d2c639d5d70f9e1375d86e54ea6378b1897e3dcc03cd3f3e2
 source:
   - path: "endfieldmodcontroller/moddownload/constants.py"

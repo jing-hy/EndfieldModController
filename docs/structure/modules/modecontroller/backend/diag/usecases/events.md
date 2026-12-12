@@ -11,8 +11,8 @@ description:
   en: >
       事件日志、异常、系统信息、环境摘要、启动阶段。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.499Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.517Z"
 fingerprint: 63e61f26522f82db80236ce32d43cf65a4f2bd716608ace6fe72917f2162f71d
 source:
   - path: "endfieldmodcontroller/usecases/diag/events.py"

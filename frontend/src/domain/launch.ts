@@ -243,10 +243,11 @@ export function launchStatus(input: LaunchStatusInput): LaunchStatus {
       badge: "等待状态",
     };
   }
+  // 就绪态不再重复：右上角徽章已经写「就绪」，按钮自己就叫「一键启动」。
   return {
     tone: "ready",
-    title: "就绪。",
-    sub: "点「一键启动」：自检补齐后拉起 XXMI。",
+    title: "",
+    sub: "",
     badge: "就绪",
   };
 }

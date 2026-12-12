@@ -203,11 +203,7 @@ export function useAssist(deps: AssistDeps) {
         await deps.openAssign(full || current);
         return;
       }
-      if (act === "toSkin") {
-        const result = (await call("set_mod_kind", current.id, "character")) as Record<string, unknown> | null;
-        if (result && result.ok === false) await showAlert(t("移动失败"), String(result.message || t("未知原因")));
-        else showToast(`${t("「")}${current.name}${t("」已移到服装")}`, "success");
-      } else if (act === "open") {
+      if (act === "open") {
         const mod = findMod(current.id);
         if (mod && mod.path) await call("open_path_in_explorer", mod.path);
       } else if (act === "delete") {

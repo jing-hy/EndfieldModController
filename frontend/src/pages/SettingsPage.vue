@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 设置正文：一页连续滚动，7 个分区（顺序即信息架构，冻结）。
+// 设置正文：一页连续滚动，8 个分区（顺序即信息架构，冻结）。
 //
 // 这个文件只做**装配**：把视图模型的数据交给分区子组件，把它们的 emit 转成动作。
 // 判断在 domain/settings，编排在 viewmodels/useSettings，保存顺序也只有那一份。
@@ -24,6 +24,7 @@ import SettingsPathsSection from "../components/settings/SettingsPathsSection.vu
 import SettingsDownloadsSection from "../components/settings/SettingsDownloadsSection.vue";
 import SettingsWebServerSection from "../components/settings/SettingsWebServerSection.vue";
 import SettingsMaintenanceSection from "../components/settings/SettingsMaintenanceSection.vue";
+import SettingsLogSection from "../components/settings/SettingsLogSection.vue";
 import SettingsAboutSection from "../components/settings/SettingsAboutSection.vue";
 
 const vm = useSettings();
@@ -116,6 +117,8 @@ const channels = computed(() => updateChannelOptions(t));
     @save="save"
     @act="act"
   />
+
+  <SettingsLogSection @act="act" />
 
   <SettingsAboutSection
     :version-line="versionLine"

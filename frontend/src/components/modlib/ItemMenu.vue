@@ -18,12 +18,8 @@ defineExpose({ el });
 <template>
   <div ref="el" class="menu-popup" :style="{ left: menu.x + 'px', top: menu.y + 'px' }"
        @mouseenter="emit('hover-in')" @mouseleave="emit('hover-out')">
-    <button class="menu-item" @click="emit('act', 'character')">{{ t("更改角色…") }}</button>
-    <!-- ⚠️ 模板作用域里没有 `m`：要用就用 menu（它带 id/name/kind） -->
-    <button v-if="menu.kind !== 'assist'" class="menu-item" @click="emit('act', 'toAssist')">
-      {{ t("移到辅助") }}
-    </button>
-    <button v-else class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到服装") }}</button>
+    <!-- 归属（服装 / 辅助）在「更改归属…」里一次选完，不再单列「移到辅助 / 移到服装」 -->
+    <button class="menu-item" @click="emit('act', 'character')">{{ t("更改归属…") }}</button>
     <button class="menu-item" @click="emit('act', 'open')">{{ t("打开目录") }}</button>
     <div class="menu-sep"></div>
     <button class="menu-item" @click="emit('act', 'rename')">{{ t("重命名…") }}</button>

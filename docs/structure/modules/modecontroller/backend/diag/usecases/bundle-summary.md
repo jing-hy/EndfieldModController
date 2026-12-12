@@ -11,8 +11,8 @@ description:
   en: >
       summary 各段的顺序与内容（全仓唯一处）。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.497Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.516Z"
 fingerprint: 85a664b2f61d466ec4846471d075f5632ae0690d273595346e2e68ce88c01822
 source:
   - path: "endfieldmodcontroller/usecases/diag/bundle_summary.py"

@@ -11,8 +11,8 @@ description:
   en: >
       stage_and_prepare 的唯一顺序：安全闸 → 扫 → 清 → 复制（未变跳过 / 失败重试不打断 / 同角色手动残留跳过）→ 记指纹 → 探针 → 热键 → addon 底座 → 报告。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.457Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.479Z"
 fingerprint: f4c5e7abfae1ff843fb6a6c845684af313515e59fef05de7576a1dab568d1f24
 source:
   - path: "endfieldmodcontroller/usecases/activation/stage.py"

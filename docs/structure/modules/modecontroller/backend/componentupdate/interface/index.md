@@ -11,8 +11,8 @@ description:
   en: >
       PE version reading, download and its cache, installer unpacking, upstream version lookups, and backup-then-atomic-replace.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.483Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.504Z"
 fingerprint: 87aec7f3f2f3899c60504aa4de63029ac96c67b8666ea6399bfd70ce1746bd29
 source:
   - path: "endfieldmodcontroller/componentupdate/constants.py"

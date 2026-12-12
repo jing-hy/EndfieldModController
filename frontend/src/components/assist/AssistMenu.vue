@@ -34,8 +34,7 @@ defineExpose({ el });
     @mouseenter="emit('hover-in')"
     @mouseleave="emit('hover-out')"
   >
-    <button type="button" class="menu-item" @click="emit('act', 'character')">{{ t("更改分类…") }}</button>
-    <button type="button" class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到服装") }}</button>
+    <button type="button" class="menu-item" @click="emit('act', 'character')">{{ t("更改归属…") }}</button>
     <!-- ⚠️ 2026-12-12：「更新到最新版」已删除 —— 触摸形变 Mod 不再由本程序下载，
          用户自己到上游仓库下载后拖进 Mod 库即可被识别（卡片上不再有更新入口）。 -->
     <div class="menu-sep"></div>

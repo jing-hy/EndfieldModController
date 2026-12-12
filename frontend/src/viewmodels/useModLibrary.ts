@@ -353,13 +353,6 @@ export function useModLibrary(deps: ModLibraryDeps) {
         }
         await deps.openAssign(m);
         return;
-      } else if (act === "toAssist" || act === "toSkin") {
-        const want = act === "toAssist" ? "assist" : "character";
-        const r = (await call("set_mod_kind", m.id, want)) as Record<string, unknown> | null;
-        if (r && r.ok === false) await showAlert(t("移动失败"), String(r.message || t("未知原因")));
-        else showToast(want === "assist"
-          ? `${t("「")}${m.name}${t("」已移到辅助")}`
-          : `${t("「")}${m.name}${t("」已移到服装")}`, "success");
       } else if (act === "open") {
         const mod = ((store.state.mods || []) as ModItem[]).find((x) => String(x.id) === m.id);
         if (mod && mod.path) await call("open_path_in_explorer", mod.path);

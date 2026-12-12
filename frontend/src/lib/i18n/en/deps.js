@@ -36,10 +36,7 @@ export default {
 
   // ---- dry-run「检查状态」-------------------------------------------------
   " 个：": ":",
-  "没有缺失的组件。": "No missing components.",
   "有": "Found",
-  " 个可以更新：": " to update:",
-  "没有可更新的组件。": "No components to update.",
   "知道了": "Got it",
   "检查失败": "Check failed",
 

@@ -11,8 +11,8 @@ description:
   en: >
       Domain-declared bridge port.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.621Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.637Z"
 fingerprint: 85255cb5ce42f79774981d6a13fd9ab10c7c4ab9df93bbfee912ac910cd3053b
 source:
   - path: "frontend/src/lib/bridge/ports.ts"

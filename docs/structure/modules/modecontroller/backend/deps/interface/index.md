@@ -11,8 +11,8 @@ description:
   en: >
       Manifest reading, HTTP, cached downloads, archive-tool lookup, unpacking, safe placement and upstream file picking.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.492Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.512Z"
 fingerprint: 3c3e70b1fb534fea3cace304713b0d01ecbac1f71628a36db5680f80213ea9ab
 source:
   - path: "endfieldmodcontroller/deps/constants.py"

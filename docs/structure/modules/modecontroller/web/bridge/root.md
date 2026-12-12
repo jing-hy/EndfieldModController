@@ -11,8 +11,8 @@ description:
   en: >
       Composition root choosing the port.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.622Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.638Z"
 fingerprint: 7b183879dcbec9820234f1a4b544706b9c700e244e26c8f766608b1dfccae8bf
 source:
   - path: "frontend/src/lib/bridge/index.ts"

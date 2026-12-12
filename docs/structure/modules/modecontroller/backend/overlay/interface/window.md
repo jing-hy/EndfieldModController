@@ -11,8 +11,8 @@ description:
   en: >
       把面板做成无标题栏、不进任务栏、半透明、圆角的浮窗，并负责显隐原语、前台归还、句柄解析。改完让系统重算非客户区并回读结果——设置了不等于生效了。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.547Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.562Z"
 fingerprint: 9c1a38d62b8cb7182da9ae85365ed2c3eed154fce4d6b6c1b4647b6f8e2671bf
 source:
   - path: "endfieldmodcontroller/overlay/window.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Seven Protocols: upstream, files, payload, runtime env, script, download and observe.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.468Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.490Z"
 fingerprint: f271288efdb43e0e842fc2c6a82ee25a00f2c318c7757b34445d5816b698a03b
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/ports.py"

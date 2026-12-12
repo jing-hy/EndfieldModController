@@ -12,8 +12,8 @@ description:
   en: >
       Whether an archive can be imported automatically and how to fix its suffix.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.534Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.551Z"
 fingerprint: 40d9380cc12efb2f15466e0e51c3a9b8c207f9c505c06de6d7dcd2d521299283
 source:
   - path: "endfieldmodcontroller/usecases/moddl/formats.py"

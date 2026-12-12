@@ -11,8 +11,8 @@ description:
   en: >
       One row per action tier.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.632Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.648Z"
 fingerprint: 0536c828e932cdd0ccec93ddb36531af1381ec7d908243d163eb0597c7f73b19
 source:
   - path: "frontend/src/overlay/components/OverlayActionRow.vue"

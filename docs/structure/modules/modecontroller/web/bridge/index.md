@@ -11,8 +11,8 @@ description:
   en: >
       The only frontend-to-backend channel: domain-declared port, pywebview implementation, mock implementation, chosen by the composition root.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.621Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.637Z"
 fingerprint: c469de812142030bb490e69fb1c7fb48ed2490dcb5449c4ca2ec60fae0ab1f84
 source:
   - path: "frontend/src/lib/bridge.js"

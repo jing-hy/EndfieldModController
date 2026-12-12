@@ -11,8 +11,8 @@ description:
   en: >
       覆盖层页面位置的唯一真源：源码布局与打包布局两种都认，返回真的存在的那条（都不存在返回源码布局供报错展示）。
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.545Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.561Z"
 fingerprint: 9e65d700aff7f0a9a1a74ba9e5eab0a734984cd8f4530bd8cb14ab0a85319837
 source:
   - path: "endfieldmodcontroller/overlay/html.py"

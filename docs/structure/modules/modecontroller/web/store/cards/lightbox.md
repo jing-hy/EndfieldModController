@@ -11,8 +11,8 @@ description:
   en: >
       Full-size image viewer.
       
-revision: 4b9b8fb5d6ce18dde4696d9d0e2393070112dae0
-updated_at: "2026-12-12T06:22:09.641Z"
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.654Z"
 fingerprint: 50b02c5be0a07f0f80b3497b6af886258e5fed131ab4eddc18cef77fc2f99249
 source:
   - path: "frontend/src/components/store/StoreLightbox.vue"
