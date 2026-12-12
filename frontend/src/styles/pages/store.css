@@ -291,6 +291,7 @@
 }
 
 [data-page="store"] .catbar-head {
+  flex: none;
   padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -303,6 +304,9 @@
 /* 分类条目 */
 [data-page="store"] .cat-item {
   display: flex; align-items: center;
+  /* ⚠️ 必须不许压缩：分类栏是 flex column 且高度受窗口限制，
+     真实索引下角色有几十个，不给 flex-shrink:0 的话每个按钮都会被压扁（36px 塌成 19px）。 */
+  flex: none;
   gap: var(--sp-1);
   height: 36px;
   padding: 0 var(--sp-3);
@@ -342,12 +346,14 @@
 }
 /* 分隔线 */
 [data-page="store"] .catbar-sep {
+  flex: none;
   height: 1px;
   background: var(--border);
   margin: var(--sp-1) 0;
 }
 /* 「角色」小节标题 */
 [data-page="store"] .catbar-section {
+  flex: none;
   padding: var(--sp-2) var(--sp-3) var(--sp-1);
   font-size: var(--fs-xs);
   font-weight: 700;
