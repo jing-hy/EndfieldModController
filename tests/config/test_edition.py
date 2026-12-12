@@ -5,6 +5,8 @@
 把 ReShade 链路整体关掉。这里只钉"形态怎么判定"，以及最关键的"总闸语义"：
 Lite 必须无视配置里的 `reshade_disabled=False`（否则用户切到 Lite 时 ReShade 还会被注入）。
 """
+# 打桩迁移（卡 #41）：_pick_asset 的判据在 usecases/appupdate/choose.py，
+# 门面 selfupdate._pick_asset(release) 仍按旧签名注入端口后转调它（形态由 edition 决定）。
 from __future__ import annotations
 
 import json

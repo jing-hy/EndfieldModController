@@ -13,6 +13,10 @@
 * 装过却没生效 ⇒ 不再重复提示（否则用户点多少次都没用）；
 * **重打后的附件仍能被正常更新**（自愈通道不能被这条判据堵死）。
 """
+# 打桩迁移（卡 #41）：apply_update 的顺序在 usecases/appupdate/apply.py，落盘在
+# appupdate/files.py。这里打的仍是门面老打桩点 —— is_frozen / executable_path 由组合根
+# 注入进 runtime_env 端口，selfupdate.subprocess.Popen 仍是同一个 subprocess 模块对象
+# （接口层 runtime_env.spawn_script 调的就是它），三个桩都照旧生效。
 from __future__ import annotations
 
 import hashlib

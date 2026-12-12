@@ -26,6 +26,7 @@ import typing
 from typing import Any, Callable
 
 from endfieldmodcontroller.usecases import ports as launch_ports
+from endfieldmodcontroller.usecases.appupdate import ports as appupdate_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
 from endfieldmodcontroller.usecases.deps import ports as deps_ports
 from endfieldmodcontroller.usecases.diag import ports as diag_ports
@@ -124,6 +125,17 @@ def _make_ports(container: type, prefix: str, recorder: _Recorder,
     return ports
 
 
+def fake_appupdate_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """程序自更新的一整组假端口（7 个端口，见 `usecases/appupdate/ports.py`）。
+
+    用法：`fake_appupdate_ports(observe={"is_lite": lambda: True},
+    files={"read_cache": lambda cfg: {"latest": "9.9.9"}})`
+    —— "按通道隔离缓存 / 只读窥视不联网 / 载荷过期 / 装过没生效"这些判断可以直接测，
+    不必真联网、也不必碰真实 runtime。
+    """
+    return _make_ports(appupdate_ports.Ports, "AppUpdate", _Recorder(), **overrides_by_group)
+
+
 def fake_crash_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     """崩溃取证的一整组假端口（9 个端口，见 `usecases/crash/ports.py`）。
 
@@ -180,5 +192,5 @@ def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     return _make_ports(diag_ports.Ports, "Diag", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_crash_ports", "fake_deps_ports", "fake_diag_ports", "fake_dlss5_ports",
-           "fake_launch_ports", "fake_reshade_ports", "fake_store_ports"]
+__all__ = ["fake_appupdate_ports", "fake_crash_ports", "fake_deps_ports", "fake_diag_ports",
+           "fake_dlss5_ports", "fake_launch_ports", "fake_reshade_ports", "fake_store_ports"]

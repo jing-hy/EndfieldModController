@@ -24,6 +24,9 @@
 `app_update` 任务、且必须 `pending_apply` 才算"包已下载"（前端那份回归在
 `tests/test_update_badge_frontend.py`）。
 """
+# 打桩迁移（卡 #41）：入口冲突判定在 usecases/session/diagnostics_ui.py，自更新检查已搬到
+# usecases/appupdate/check.py；这里打的是门面 selfupdate.check_update（API 层就是按门面
+# 属性调用的），所以桩照旧生效。
 from __future__ import annotations
 
 import time

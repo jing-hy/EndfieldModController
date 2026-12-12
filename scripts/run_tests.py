@@ -158,6 +158,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "selfupdate": (
         "endfieldmodcontroller/selfupdate.py", "endfieldmodcontroller/updates.py",
         "endfieldmodcontroller/alerts.py", "endfieldmodcontroller/version.py",
+        # 程序自更新分层（卡 #41）：接口层 appupdate/ + 用例层 usecases/appupdate/ + 适配器
+        "endfieldmodcontroller/appupdate/", "endfieldmodcontroller/usecases/appupdate/",
+        "endfieldmodcontroller/adapters/appupdate_ports.py",
     ),
     "tools": ("scripts/",),
     "misc": (
