@@ -6,12 +6,12 @@
 //   · 正式包（PROD）→ 永远是真实端口，**绝不降级**（否则"桥没起来"会被静默掩盖）；
 //   · 开发服务器里浏览器直开（没有 pywebview）→ 模拟端口，方便调界面与截图。
 import type { BridgeErrorSink, BridgePort } from "./ports";
-import type { ApiMethod } from "./types.gen";
+import type { ApiArgs, ApiMethod, ApiResult } from "./types.gen";
 import { createPywebviewPort } from "./pywebview";
 
 export type { BridgePort, BridgeErrorSink } from "./ports";
-export type { ApiMethod } from "./types.gen";
-export { API_METHODS } from "./types.gen";
+export type { ApiArgs, ApiMethod, ApiResult, ApiSignatureMap } from "./types.gen";
+export { API_METHODS, API_METHODS_BY_GROUP } from "./types.gen";
 
 /** 等桥就绪的上限（旧实现 15 秒）。 */
 export const READY_TIMEOUT_MS = 15000;
@@ -95,8 +95,17 @@ export async function waitForBridge(
  * 调一个后端方法。
  *
  * 行为与旧 `lib/bridge.js` 一致：方法没就绪就先等；失败先告诉用户（注入的 sink），再原样抛。
- * `method` 只能是后端接口层真实存在的方法名（`types.gen.ts` 生成），写错编译期就红。
+ *
+ * 两条重载（顺序不能换）：
+ *   ① **带签名的调用**：方法名写死成字面量时，实参按后端注解检查、返回值按后端注解推断；
+ *   ② **兜底**：方法名是变量（按设置项 / 开关表分派）时照旧宽松，调用方自己写 `as X` 收窄。
+ * 显式泛型 `call<X>(...)` 走的是②，只换返回类型、不额外收紧实参。
  */
+export async function call<K extends ApiMethod>(
+  method: K,
+  ...args: ApiArgs<K>
+): Promise<ApiResult<K>>;
+export async function call<R = unknown>(method: ApiMethod, ...args: unknown[]): Promise<R>;
 export async function call<R = unknown>(method: ApiMethod, ...args: unknown[]): Promise<R> {
   const port = await ensureBridge();
   if (!port.ready(method)) {
@@ -124,6 +133,14 @@ export async function call<R = unknown>(method: ApiMethod, ...args: unknown[]): 
  * 给轮询类调用用（界面自动化每 300ms 一次、崩溃轮询每 3 秒一次）：这类调用失败是常态
  * （桥刚起、窗口正在关），弹窗会把用户淹掉，调用方自己决定记不记日志。
  */
+export async function callQuiet<K extends ApiMethod>(
+  method: K,
+  ...args: ApiArgs<K>
+): Promise<ApiResult<K>>;
+export async function callQuiet<R = unknown>(
+  method: ApiMethod,
+  ...args: unknown[]
+): Promise<R>;
 export async function callQuiet<R = unknown>(
   method: ApiMethod,
   ...args: unknown[]
