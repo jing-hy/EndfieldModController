@@ -1,6 +1,6 @@
 ---
 name: emc-release-ops
-description: 给 EndfieldModController 做对外动作时用：推送分支、发公告/预警、写发布说明与 README、走发布链路、把重构线合回 main。先确认当前基线再决定推哪、能不能发；对外文字怎么写（简化、按功能、不写机制）也在这里。仅在处理 D:\zmdmod\modecontroller 时使用。
+description: 给 EndfieldModController 做对外动作时用：推送分支、发公告/预警、写发布说明与 README、走发布链路、合并分支。先确认当前基线再决定推哪、能不能发；对外文字怎么写（简化、按功能、不写机制）也在这里。仅在处理 D:\zmdmod\modecontroller 时使用。
 ---
 
 # EMC 对外动作（推送 / 公告 / 发布）
@@ -20,7 +20,7 @@ git branch --show-current && ls RELEASE_DISABLED
 
 ```bash
 python scripts/push.py --dry-run   # 预检：快照 + 同步结构树 + 目标分支
-python scripts/push.py             # 默认推当前基线（v2 期即 v2）
+python scripts/push.py             # 默认推 main
 ```
 
 - 业务文件**自己** `git add` + commit；push.py 只提交结构树与日志。
@@ -51,16 +51,6 @@ python scripts/push.py             # 默认推当前基线（v2 期即 v2）
 - 必填 `id`（唯一，即已读键）；`until` 用 `YYYY-MM-DD`（写错=永不过期）；`level` 拼错静默降级 info。
 - 改完**本地真跑** `alerts.overview`（临时 `runtime_path`）证明会弹，再只提交这一个文件（`git diff --stat` 应为 1 file changed）。
 - 推上去后**对线上文档**再跑一次 overview，确认线上会弹。
-
-## 5. 合回 main（重构验收后）
-
-```bash
-git switch main && git merge --ff-only v2
-python scripts/push.py --branch main
-git branch -d v2 && git push origin --delete v2
-```
-
-收尾：`push.py` 默认分支改回 main、删 `RELEASE_DISABLED`、按规则升 1.7.6 发 beta 验证。
 
 ## 验收
 

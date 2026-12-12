@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-"""推送指定分支到 GitHub（默认 v2）—— **每次推送前先做一次状态快照**。
+"""推送指定分支到 GitHub（默认 main）—— **每次推送前先做一次状态快照**。
 
 用户 2026-10-01 的要求：「**你在推送脚本改一下，每次推 github 都要做快照**」。
 起因是当天排查一个 bug 时环境被改了多处，之后每一次"还是不行"都不再是同一条件下的
@@ -12,7 +12,7 @@
 3. `git push https://<token>@github.com/<repo>.git <local>:<remote>`；
 4. 打印**推送前后**的本地/远端 hash 以便核对（**token 在输出里一律打码**）。
 
-**默认推 v2（重构期的新基线），不会建 Release** —— 要推 main 请显式 `--branch main`；
+**默认推 main（发布基线），不会建 Release** —— 要推别的分支请显式 `--branch <名>`；
 发 Release 要用户明确说了才做（那是另一条流程：
 `prepare_release.py` → `upload_release_assets.py` → `gh release edit --latest`）。
 
@@ -130,10 +130,10 @@ def _refresh_structure(version: str, *, dry_run: bool = False) -> None:
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="快照 + 推分支到 GitHub（默认 v2）")
+    ap = argparse.ArgumentParser(description="快照 + 推分支到 GitHub（默认 main）")
     ap.add_argument("--dry-run", action="store_true", help="只打印将执行的命令，不真的推")
     ap.add_argument("--skip-snapshot", action="store_true", help="跳过快照（不推荐）")
-    ap.add_argument("--branch", default="v2", help="推哪个分支（默认 v2：重构期基线；推 main 用 --branch main）")
+    ap.add_argument("--branch", default="main", help="推哪个分支（默认 main：发布基线）")
     args = ap.parse_args(argv)
 
     _fix_console()
