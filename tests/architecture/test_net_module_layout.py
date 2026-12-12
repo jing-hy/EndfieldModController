@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import fastnet
@@ -24,6 +25,10 @@ from endfieldmodcontroller.net import constants as net_constants
 from endfieldmodcontroller.net import pacing as net_pacing
 from endfieldmodcontroller.usecases.net import ports as ports_module
 from endfieldmodcontroller.usecases.net import state as uc_state
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 NET = PKG / "net"
@@ -113,6 +118,14 @@ def test_usecases_do_not_touch_os():
         if bad:
             offenders.append("%s: %s" % (path.name, sorted(bad)))
     assert not offenders, "用例层出现 OS 依赖（应当由端口提供）：\n  " + "\n  ".join(offenders)
+
+
+def test_usecases_do_not_touch_the_filesystem_directly():
+    """用例层只经端口碰文件系统 —— 直连读写 = 第二份实现（改一处漏一处）。
+
+    判据抽在 `_fs_guard.py`（各域共用同一条，各域自己再写一份 AST 扫描就会漂移）。
+    """
+    assert_no_direct_fs_calls(UC, "多线下载器")
 
 
 def test_usecases_only_touch_pure_net_modules():

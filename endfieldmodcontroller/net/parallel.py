@@ -254,6 +254,8 @@ def _download_parallel(
                         progress(state["reported"], size)
                 return
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
+                if isinstance(exc, urllib.error.HTTPError):
+                    exc.close()      # 带文件体：不关会漏句柄（ResourceWarning）
                 last_error = exc
                 # 多线路：连续失败两次就淘汰这条（只淘汰它的 URL，不影响别人）
                 if len(urls) > 1:

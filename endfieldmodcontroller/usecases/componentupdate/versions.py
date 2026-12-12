@@ -26,30 +26,30 @@ def component_versions(ports: _ports.Ports, config: AppConfig) -> dict[str, Any]
             "path": str(dll),
             "version": ports.versions.file_version(dll) if ports.files.is_file(dll) else "",
             "exists": ports.files.is_file(dll),
-            "size": dll.stat().st_size if dll.is_file() else 0,
+            "size": ports.files.stat_size(dll),
         },
         "dlss5_addon": {
             "name": "RenoDX DLSS5 插件",
             "version": ports.versions.version_from_filename(dlss5_dir, "renodx-dlss5"),
-            "exists": any(dlss5_dir.glob("renodx-dlss5*.addon64")),
+            "exists": bool(ports.files.glob(dlss5_dir, "renodx-dlss5*.addon64")),
         },
         "enhancer": {
             "name": "第一人称插件 (Enhancer)",
-            "exists": config.dlss5_enhancer_addon_path.is_file(),
+            "exists": ports.files.is_file(config.dlss5_enhancer_addon_path),
             "path": str(config.dlss5_enhancer_addon_path),
         },
         "feed": {
             "name": "DLSS5-Feeder",
-            "exists": (dlss5_dir / "dlss5-feed.addon64").is_file(),
+            "exists": ports.files.is_file(dlss5_dir / "dlss5-feed.addon64"),
         },
         "shaders": {
             "name": "reshade-shaders",
-            "exists": (dlss5_dir / "reshade-shaders" / "Shaders").is_dir(),
+            "exists": ports.files.is_dir(dlss5_dir / "reshade-shaders" / "Shaders"),
         },
         "nvngx": {
             "name": "DLSS 运行库 (nvngx)",
-            "dlss": (dlss5_dir / "nvngx_dlss.dll").stat().st_size if (dlss5_dir / "nvngx_dlss.dll").is_file() else 0,
-            "dlssnr": (dlss5_dir / "nvngx_dlssnr.dll").stat().st_size if (dlss5_dir / "nvngx_dlssnr.dll").is_file() else 0,
+            "dlss": ports.files.stat_size(dlss5_dir / "nvngx_dlss.dll"),
+            "dlssnr": ports.files.stat_size(dlss5_dir / "nvngx_dlssnr.dll"),
             # 本机在用哪个变体 + 本机架构：运行库现在是**按显卡架构自动选**的，
             # 光看字节数说明不了"对不对"—— 这一行才是判据。
             "variant": ports.versions.dlssnr_variant_tag(config),
@@ -66,8 +66,8 @@ def component_versions(ports: _ports.Ports, config: AppConfig) -> dict[str, Any]
             "name": "Endfield Poser (摆姿 / MMD 播放)",
             "version": ports.versions.poser_local_version(config),
             "path": str(config.poser_path),
-            "exists": ((config.poser_path / "plugin" / "poser.dll").is_file()
-                       or (config.poser_path / "poser.dll").is_file()),
+            "exists": (ports.files.is_file(config.poser_path / "plugin" / "poser.dll")
+                       or ports.files.is_file(config.poser_path / "poser.dll")),
             "repository": "https://github.com/OedoSoldier/Endfield-Poser",
             "license": "AGPL-3.0",
         },

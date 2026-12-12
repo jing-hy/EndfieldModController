@@ -90,8 +90,8 @@ def download_file(
     # 就会 UnboundLocalError（2026-10-02 当场踩到）。
     dead_mbps = DEAD_MBPS if dead_mbps is None else max(0.0, float(dead_mbps))
 
-    dest = Path(dest)
-    dest.parent.mkdir(parents=True, exist_ok=True)
+    # 建目标目录属于「怎么动手」：接口层的 prepare_target 就干这件事，这里不自己动手。
+    dest = ports.files.prepare_target(dest)
     lines = _lines.resolve_lines(ports, url, mode)
     started = time.time()
     errors: list[str] = []

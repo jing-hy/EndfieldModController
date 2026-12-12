@@ -48,6 +48,10 @@ def probe(url: str, *, timeout: int = 30) -> tuple[int, bool, str, bytes, str]:
             total = int(content_range.rsplit("/", 1)[1])
             return total, True, final, head, ctype
         return int(length), False, final, head, ctype
+    except urllib.error.HTTPError as exc:
+        # HTTPError 是 URLError 的子类，会被下面那条一起吞掉 —— 但它**带文件体**，
+        # 必须显式 close（实测：探测 404 时每个请求漏一个句柄，报 ResourceWarning）。
+        exc.close()
     except (urllib.error.URLError, OSError, ValueError):
         pass
     try:
@@ -57,6 +61,9 @@ def probe(url: str, *, timeout: int = 30) -> tuple[int, bool, str, bytes, str]:
             ctype = (response.headers.get("Content-Type") or "").split(";")[0].strip()
             head = response.read(64) or b""
             return total, ranges, response.geturl(), head, ctype
+    except urllib.error.HTTPError as exc:
+        exc.close()
+        return 0, False, url, b"", ""
     except (urllib.error.URLError, OSError, ValueError):
         return 0, False, url, b"", ""
 
@@ -78,6 +85,11 @@ def _probe_lines(urls: list[str], *, timeout: float = 3.0, log: Log = None) -> l
         try:
             with _open(target, headers={"Range": "bytes=0-0"}, timeout=timeout) as response:
                 return bool(response.read(1))
+        except urllib.error.HTTPError as exc:
+            # 4xx/5xx 也是"这条不能用"，但它是 URLError 的子类、**带文件体**，
+            # 不关会漏句柄（ResourceWarning）。
+            exc.close()
+            return False
         except Exception:  # noqa: BLE001 —— 任何异常都只意味着"这条现在不能用"
             return False
 
@@ -208,11 +220,16 @@ def read_body(
                 waited = 0.0
             return final, b"".join(chunks)
     except urllib.error.HTTPError as exc:
-        if tolerate_error_status:
-            try:
-                body = exc.read()
-            except OSError:
-                body = b""
-            if body:
-                return (exc.geturl() or url), body
-        raise HttpStatusError(exc.code, exc.geturl() or url) from exc
+        # ⚠️ `HTTPError` 是**带文件体**的对象：读完必须 close，否则句柄挂到 GC 才释放
+        # （实测：`ResourceWarning: Implicitly cleaning up <HTTPError 500>`）。
+        try:
+            if tolerate_error_status:
+                try:
+                    body = exc.read()
+                except OSError:
+                    body = b""
+                if body:
+                    return (exc.geturl() or url), body
+            raise HttpStatusError(exc.code, exc.geturl() or url) from exc
+        finally:
+            exc.close()

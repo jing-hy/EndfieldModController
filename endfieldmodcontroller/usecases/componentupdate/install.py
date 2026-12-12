@@ -47,7 +47,7 @@ def update_reshade_base(ports: _ports.Ports, config: AppConfig, version: str = "
     version = version or "6.8.0"
     target_dir = config.dlss5_path
     target_dll = config.dlss5_dll_path
-    if not target_dir.is_dir():
+    if not ports.files.is_dir(target_dir):
         return {"ok": False, "message": msg("component.dlss5_dir_missing", path=target_dir)}
     url = _kd.RESHADE_SETUP_URL.format(version=version)
     try:
@@ -67,9 +67,9 @@ def update_reshade_base(ports: _ports.Ports, config: AppConfig, version: str = "
                     detail = getattr(result, "stderr", "") or getattr(result, "stdout", "")
                     return {"ok": False, "message": msg("component.unpack_failed", detail=detail)}
                 source = extract / "ReShade64.dll"
-                if not source.is_file():
+                if not ports.files.is_file(source):
                     return {"ok": False, "message": msg("component.reshade_dll_missing_in_setup")}
-                payload = source.read_bytes()
+                payload = ports.files.read_bytes(source)
             ports.files.write_bytes_with_backup(target_dll, payload)
     except OSError as exc:
         return {"ok": False, "message": msg("component.download_replace_failed", error=exc)}

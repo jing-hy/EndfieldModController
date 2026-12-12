@@ -28,6 +28,42 @@ def file_version(path: Path) -> str:
     return _pe.file_version(path)
 
 
+# ── 只读的「它在不在 / 多大 / 目录里有什么 / 内容是什么」 ────────────────
+# 用例层判「有没有新版」要看这些东西，但**怎么读**属于这一层：
+# 判断留在领域，动手的写法只在这里有一份。
+
+
+def is_file(path: Path) -> bool:
+    """这个路径是个文件吗。"""
+    return Path(path).is_file()
+
+
+def is_dir(path: Path) -> bool:
+    """这个路径是个目录吗。"""
+    return Path(path).is_dir()
+
+
+def stat_size(path: Path) -> int:
+    """文件大小；读不到（不存在 / 无权限）就是 0。"""
+    try:
+        return Path(path).stat().st_size
+    except OSError:
+        return 0
+
+
+def glob(directory: Path, pattern: str) -> list[Path]:
+    """目录里按通配符列出的条目（目录不存在 ⇒ 空列表，不抛）。"""
+    try:
+        return sorted(Path(directory).glob(pattern))
+    except OSError:
+        return []
+
+
+def read_bytes(path: Path) -> bytes:
+    """整个文件的字节（老安装器走 7z 兜底时要再读一次解出来的文件）。"""
+    return Path(path).read_bytes()
+
+
 def stamp() -> str:
     """备份文件名里的时间戳（`YYYYmmdd-HHMMSS`）。"""
     import time

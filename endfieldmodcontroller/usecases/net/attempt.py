@@ -70,7 +70,8 @@ def attempt_line(
     # 已经下完（大小一致 **且没有未完成的分块记录**）→ 直接跳过。
     # 有 expected_sha256 时必须**核对内容**才算数：大小一致但内容被换掉的文件
     # 不能当成"已下好"，否则镜像/缓存投毒会直接落位（2026-10-01 修）。
-    if dest.is_file() and size and dest.stat().st_size == size and not ports.files.has_partial_parts(dest):
+    if (ports.files.is_file(dest) and size and ports.files.stat_size(dest) == size
+            and not ports.files.has_partial_parts(dest)):
         if not expected_sha256 or ports.files.sha256_file(dest).lower() == ports.files.norm_sha256(expected_sha256):
             report.bytes = size
             report.seconds = 0.0
@@ -79,30 +80,18 @@ def attempt_line(
             emit(log, "已存在且大小一致，跳过下载")
             return report
         emit(log, "已存在的文件 sha256 与期望不符 → 丢弃并重新下载")
-        try:
-            dest.unlink()
-        except OSError:
-            pass
+        ports.files.unlink(dest)
 
     # 一切下载都写"工作文件"，**成功后才落位到目标路径**。
     # 这样任何一条线路失败、任何一次中断都不会破坏已经下到的数据，
     # 换线路 / 重试时还能继续用（之前的写法是直接写目标文件，直连失败那次
     # 就把续传数据截断了，等于白下）。
-    work = dest.with_name(dest.name + ".mcdownload")
-    if not work.exists() and dest.is_file():
-        try:
-            dest.replace(work)
-        except OSError:
-            pass
-    # 分块记录要**跟着工作文件一起搬家**，否则续传信息会"跟不上"目标路径
-    dest_parts = ports.files.parts_path(dest)
-    if dest_parts.is_file() and not ports.files.parts_path(work).is_file():
-        try:
-            dest_parts.replace(ports.files.parts_path(work))
-        except OSError:
-            pass
+    # 「已下到的目标文件连它的分块记录一起搬成工作文件」只在接口层实现一次（`net/files.py`），
+    # 这里只决定"搬不搬"；以前这段在本函数里是第二份拷贝，改一处就漏一处。
+    work = ports.files.work_path(dest)
+    ports.files.adopt_existing(dest)
 
-    partial = work.stat().st_size if work.is_file() else 0
+    partial = ports.files.stat_size(work)
     # sidecar 还在 = 上次分块下载没完成。**此时不能只看大小**：块是 seek 写的，
     # 文件大小可能已经等于总量、里面却是空洞。
     incomplete = ports.files.has_partial_parts(work)
@@ -127,7 +116,7 @@ def attempt_line(
         """
         # ⚠️ 2026-11-07：工作文件可能在收尾前被删（杀软隔离 / 并发清理）。
         # 直接走 sha256_file 只会抛一个光秃秃的 ENOENT，看不出发生了什么。
-        if not work_path.is_file():
+        if not ports.files.is_file(work_path):
             ports.files.clear_parts(work_path)
             raise OSError(msg("download.workfile_vanished_before_move",
                               name=work_path.name))
@@ -138,10 +127,7 @@ def attempt_line(
                 # 内容不符：连同工作文件与分块记录一起丢弃，
                 # 否则下一次续传会把这份错误内容当成"已下好的部分"。
                 ports.files.clear_parts(work_path)
-                try:
-                    work_path.unlink()
-                except OSError:
-                    pass
+                ports.files.unlink(work_path)
                 raise OSError(msg("download.sha256_mismatch_discarded",
                                   expected=expected[:12], actual=actual[:12]))
         ports.files.clear_parts(work_path)
@@ -171,7 +157,7 @@ def attempt_line(
             finally:
                 with _STATE_LOCK:
                     _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)
-            report.bytes = work.stat().st_size if work.is_file() else 0
+            report.bytes = ports.files.stat_size(work)
             if report.bytes != size:
                 raise OSError(msg("download.incomplete_bytes",
                                   actual=report.bytes, expected=size))
@@ -350,7 +336,7 @@ def attempt_line(
         finally:
             with _STATE_LOCK:
                 _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)
-        report.bytes = work.stat().st_size if work.is_file() else 0
+        report.bytes = ports.files.stat_size(work)
         if size and report.bytes != size:
             raise OSError(msg("download.incomplete_bytes",
                               actual=report.bytes, expected=size))
@@ -360,7 +346,7 @@ def attempt_line(
         report.ok = False
         report.message = str(exc)
         # 失败时**保留工作文件**：下次同一条线路（或换线路）还能接着下
-        report.bytes = work.stat().st_size if work.is_file() else 0
+        report.bytes = ports.files.stat_size(work)
         _settle._set_speed(ports, report, started)
         return report
 

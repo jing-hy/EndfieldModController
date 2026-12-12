@@ -58,9 +58,19 @@ class Upstream(Protocol):
 
 
 class Files(Protocol):
-    """文件：先备份、后原子替换；临时目录。"""
+    """文件：存在性 / 大小 / 列目录 / 读字节，先备份、后原子替换；临时目录。
+
+    这些是「怎么动手」，判断一律不上来："有没有新版""要不要装"都由本域用例层决定。"""
 
     def is_file(self, path: Any) -> bool: ...
+
+    def is_dir(self, path: Any) -> bool: ...
+
+    def stat_size(self, path: Any) -> int: ...
+
+    def glob(self, directory: Any, pattern: str) -> list: ...
+
+    def read_bytes(self, path: Any) -> bytes: ...
 
     def write_bytes_with_backup(self, target: Any, data: bytes) -> None: ...
 

@@ -108,7 +108,19 @@ class FilesAdapter:
     """文件：先备份、后原子替换；临时目录。"""
 
     def is_file(self, path: Any) -> bool:
-        return Path(path).is_file()
+        return _files.is_file(Path(path))
+
+    def is_dir(self, path: Any) -> bool:
+        return _files.is_dir(Path(path))
+
+    def stat_size(self, path: Any) -> int:
+        return _files.stat_size(Path(path))
+
+    def glob(self, directory: Any, pattern: str) -> list:
+        return _files.glob(Path(directory), pattern)
+
+    def read_bytes(self, path: Any) -> bytes:
+        return _files.read_bytes(Path(path))
 
     def write_bytes_with_backup(self, target: Any, data: bytes) -> None:
         return _files.write_bytes_with_backup(Path(target), data)

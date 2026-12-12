@@ -125,6 +125,8 @@ def _download_sequential(
                         return written, False, (
                             f"探测超时（{deadline_seconds:.0f}s 内只下到 {written / 1048576:.1f} MB）")
     except (TimeoutError, urllib.error.URLError, OSError) as exc:
+        if isinstance(exc, urllib.error.HTTPError):
+            exc.close()          # 带文件体：不关会漏句柄（ResourceWarning）
         if written:
             # `stalled=True` ⇒ 上层会判定这条线路不行并**自动换镜像线路**（这正是我们要的）
             return written, True, f"读取中断（已下 {written / 1048576:.1f} MB）: {exc}"
