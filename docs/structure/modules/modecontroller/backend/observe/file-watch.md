@@ -11,8 +11,8 @@ description:
   en: >
       Keep an eye on the files the program depends on: if one keeps disappearing (antivirus, another tool), notice it, remember which ones were already acknowledged, and surface a suggestion to whitelist the folder instead of failing silently later.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.559Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.794Z"
 fingerprint: 9aa4b9278d5181acf2f70ef3cbc24e2c2e1af82f9d6cb81a8717e31cf4619b04
 source:
   - path: "endfieldmodcontroller/filewatch.py"

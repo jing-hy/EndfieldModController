@@ -11,8 +11,8 @@ description:
   en: >
       素材来源、找文件/找插件、带备份的解压。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.573Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.828Z"
 fingerprint: fed82414f7141b1be12e9997cb8619fd187bbd6d62fe696ad0241e81b748b349
 source:
   - path: "endfieldmodcontroller/selfcheck/files.py"

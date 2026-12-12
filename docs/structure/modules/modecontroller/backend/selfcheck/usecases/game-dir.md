@@ -11,9 +11,9 @@ description:
   en: >
       路径自愈、系统模块被顶替、proxy 原版备份。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:38:56.384Z"
-fingerprint: e7582c40474f65c11a304811f22d4d8095dd763f18c4609028e46a79e0b15ab6
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.834Z"
+fingerprint: 1eed5f900ec0ba6072950fb7140d2d79848a443f1e1607f693c0f3247e9de89d
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/game_dir.py"
     line: 1

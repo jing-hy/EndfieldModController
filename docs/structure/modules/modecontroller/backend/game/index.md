@@ -11,9 +11,9 @@ description:
   en: >
       Game-folder side integrations: the DLL injector, file-lock holder query, the Poser plugin and shader-cache cleanup. Audit/clean/restore has its own domain.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:39:11.163Z"
-fingerprint: d50801de8b884072957b71f678cd8859241f5dffd8c564f3f39f39056f225270
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.737Z"
+fingerprint: b0afc442f56f0c25a60b1a4de3e9576408af335d79fc153ca0b3defd5168b94e
 source:
   - path: "endfieldmodcontroller/poser.py"
     line: 1

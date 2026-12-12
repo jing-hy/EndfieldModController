@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding for seven ports with zero judgement.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:38:25.308Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.773Z"
 fingerprint: baaf3235fc3be43670d635f6633a53973d437c73420c9a8dace083b6f6ed06f8
 source:
   - path: "endfieldmodcontroller/adapters/moddl_ports.py"

@@ -11,8 +11,8 @@ description:
   en: >
       逐组件的内置报告、预演结果、VC++ 单条结论（它不走重试那套，只报“要不要装”）。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.496Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.674Z"
 fingerprint: dca9b778a25b8dff18aa591e5fc0a37830ba12083f5e1b3bfce48734140ce85b
 source:
   - path: "endfieldmodcontroller/usecases/builtin/report.py"

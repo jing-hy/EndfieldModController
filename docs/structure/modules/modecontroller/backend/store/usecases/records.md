@@ -11,8 +11,8 @@ description:
   en: >
       Flattens the three endpoints' field differences (including the updated fallback), thumbnail tiers, NSFW, local sorting, category counts, id-based merge and HTML-to-text.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:16.437Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.854Z"
 fingerprint: 124aa76f19afee291a87b3b1fe32d9cf0c1042c38d23543c40a56a1f169c210d
 source:
   - path: "endfieldmodcontroller/usecases/store/records.py"
@@ -24,43 +24,55 @@ apis:
     description:
       zh: >
           从列表端点响应里取记录数组（**分类端点返回裸数组**，所以两种都要认）。
+          
       en: >
           Public entry raw_records of Store Records.
+          
   - protocol: rpc
     path: "store.records.meta_count"
     description:
       zh: >
           站点自报的总条数（列表端点才有；分类端点是裸数组，返回 0）。
+          
       en: >
           Public entry meta_count of Store Records.
+          
   - protocol: rpc
     path: "store.records.preview_image"
     description:
       zh: >
           取第一张预览图（可能就是封面）。返回原始 dict，交给 `thumb_url()` 挑尺寸。
+          
       en: >
           Public entry preview_image of Store Records.
+          
   - protocol: rpc
     path: "store.records.thumb_url"
     description:
       zh: >
           按降级链拼缩略图 URL；全都没有才回退原图（实测确有这种图）。
+          
       en: >
           Public entry thumb_url of Store Records.
+          
   - protocol: rpc
     path: "store.records.is_nsfw"
     description:
       zh: >
           内容分级判据：`_sInitialVisibility == "hide"`（JASM 用同一条）。
+          
       en: >
           Public entry is_nsfw of Store Records.
+          
   - protocol: rpc
     path: "store.records.normalize"
     description:
       zh: >
           把列表记录归一化成界面直接可用的形状（三个端点的字段差异在这里抹平）。
+          
       en: >
           Public entry normalize of Store Records.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.store.interface.constants

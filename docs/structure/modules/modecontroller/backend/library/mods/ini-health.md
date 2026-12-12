@@ -11,8 +11,8 @@ description:
   en: >
       控制流清洗与 ASM 条件平衡检查。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.544Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.761Z"
 fingerprint: a12ab2480f57b7a15f8695177e71893175f76be32e0e36c95fd2880bed19a6c0
 source:
   - path: "endfieldmodcontroller/mods/ini_health.py"

@@ -11,8 +11,8 @@ description:
   en: >
       The port shapes declared by the use cases themselves: roots, files, packing, probes, archives, bundle sources, edition shape, GPU, batch retry, the serial lock, and the clock. Shapes only; no implementation imports.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.501Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.658Z"
 fingerprint: 94e711d02552513b9dd28d21e2645af7b273b82ce4ebd57523fc71c2ce8e5f76
 source:
   - path: "endfieldmodcontroller/usecases/assets/ports.py"

@@ -11,8 +11,8 @@ description:
   en: >
       The single public face of the overlay: builds the overlay service (create_service) and re-exports the previously public names (host, gate, geometry, hotkey, style). The entry module only takes the service here and calls start / shutdown / status.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.561Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.801Z"
 fingerprint: 90ab064152701f38a2061471516f20814709a55dccf82b80614115084705705e
 source:
   - path: "endfieldmodcontroller/overlay_host.py"

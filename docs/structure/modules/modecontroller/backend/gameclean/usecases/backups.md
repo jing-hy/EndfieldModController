@@ -11,8 +11,8 @@ description:
   en: >
       Which kind a backup is (clean, libs, ngx_conflict), whether it looks incomplete, and in which order users see them. A backup without a readable manifest is still listed as long as files holds something.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:56.065Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.741Z"
 fingerprint: 631b915c85f0b18c9e8ba4e68ab9449ea312efd52256e5de0cc2d7760e23c5ab
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/backups.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           列出游戏目录备份（**最近的在最前**），并标出它是哪一类备份。
+          
       en: >
           Public entry list_backups of Backup Listing.
+          
 deps:
   - kind: call
     to: modecontroller.backend.gameclean.usecases.paths

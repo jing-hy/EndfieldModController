@@ -11,8 +11,8 @@ description:
   en: >
       Language, launch behaviour, log retention.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:16.115Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.015Z"
 fingerprint: 894ac08f9c092c3f18d53cb145faec3f26d324c4a3e37c05e6455f3430a5d5de
 source:
   - path: "frontend/src/components/settings/SettingsGeneralSection.vue"
@@ -22,41 +22,53 @@ apis:
     description:
       zh: >
           组件入参 values。
+          
       en: >
           Component prop values.
+          
   - protocol: rpc
     path: "settings.SettingsGeneralSection.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "settings.SettingsGeneralSection.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "settings.SettingsGeneralSection.save"
     description:
       zh: >
           组件事件 save。
+          
       en: >
           Component event save.
+          
   - protocol: rpc
     path: "settings.SettingsGeneralSection.language"
     description:
       zh: >
           组件事件 language。
+          
       en: >
           Component event language.
+          
   - protocol: rpc
     path: "settings.SettingsGeneralSection.clear-logs"
     description:
       zh: >
           组件事件 clear-logs。
+          
       en: >
           Component event clear-logs.
+          
 ---

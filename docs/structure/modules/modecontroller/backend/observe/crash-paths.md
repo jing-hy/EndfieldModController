@@ -11,8 +11,8 @@ description:
   en: >
       Path derivation for both vendors, game process lookup, crash log sink and the constants table.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.556Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.788Z"
 fingerprint: e471b673d1731ea7ec3267cd052ca20954a9077af0599ba2dfcc63cf69f597c2
 source:
   - path: "endfieldmodcontroller/crash/paths.py"

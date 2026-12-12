@@ -11,8 +11,8 @@ description:
   en: >
       The sidecar that records finished blocks: its presence means unfinished, clearing it means complete, plus wiping every resume artefact of a target.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:48.484Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.731Z"
 fingerprint: c6528281726f11ea2940487af1dded744f27185602e896a35d39d3b6d87747bf
 source:
   - path: "endfieldmodcontroller/net/parts.py"
@@ -24,13 +24,17 @@ apis:
     description:
       zh: >
           has_partial_parts 的对外入口。
+          
       en: >
           Public entry has_partial_parts of Resume Records.
+          
   - protocol: rpc
     path: "net.parts.discard_partial"
     description:
       zh: >
           删掉某个目标文件的全部续传产物（工作文件 + sidecar + 可能已落位的一半），返回删掉的文件。
+          
       en: >
           Public entry discard_partial of Resume Records.
+          
 ---

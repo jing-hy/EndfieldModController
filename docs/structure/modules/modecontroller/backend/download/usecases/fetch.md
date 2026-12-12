@@ -11,8 +11,8 @@ description:
   en: >
       Reads a small page or JSON blob: line fallback when direct is dead, cancellable every second, and keeps the body even when the site answers with an error status.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:50.813Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.732Z"
 fingerprint: 14215d10eb5fea861ebd9102fd601d37e36bbaa4bf3b401aff2d66e7c69ad929
 source:
   - path: "endfieldmodcontroller/usecases/net/fetch.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           按线路取一小段内容（HTML/JSON 这类小请求），返回 ``(最终 URL, 内容)``。
+          
       en: >
           Public entry fetch_text of Small Fetch.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.usecases.lines

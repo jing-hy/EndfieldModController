@@ -11,8 +11,8 @@ description:
   en: >
       Hotkey hint and close.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:00.723Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.002Z"
 fingerprint: 644b6a14ec928a5b76de9d388c8e6362c386af7f2e1c367a7a043cea3a02c16a
 source:
   - path: "frontend/src/overlay/components/OverlayFooter.vue"
@@ -22,29 +22,37 @@ apis:
     description:
       zh: >
           组件入参 reloadBusy。
+          
       en: >
           Component prop reloadBusy.
+          
   - protocol: rpc
     path: "components.OverlayFooter.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "components.OverlayFooter.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "components.OverlayFooter.gameRunning"
     description:
       zh: >
           组件入参 gameRunning。
+          
       en: >
           Component prop gameRunning.
+          
 deps:
   - kind: event
     to: modecontroller.web.overlay.page

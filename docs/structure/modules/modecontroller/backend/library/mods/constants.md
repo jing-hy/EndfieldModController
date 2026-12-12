@@ -11,8 +11,8 @@ description:
   en: >
       Mod 分类/辅助/壁纸/贴图/服装/触摸的判定词表，控制器与面板的协议常量，默认依赖表。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.543Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.759Z"
 fingerprint: cb3f185a229f66e2a3c79ebf4d079fa597ddede89f63e5deed0550b1f7b44047
 source:
   - path: "endfieldmodcontroller/mods/constants.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Drag-and-drop import (Vue): 1 MB chunked upload, hint layer disappears on release, ownership hint after import.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.646Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.995Z"
 fingerprint: 7a85baeda80d02ddc427b2d2ab72d6b2be0bd658c909dfdfe795b6d1053a7722
 source:
   - path: "frontend/src/lib/importMod.js"

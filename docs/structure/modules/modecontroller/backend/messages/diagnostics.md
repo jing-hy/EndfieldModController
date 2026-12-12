@@ -11,8 +11,8 @@ description:
   en: >
       Copy for diagnostics bundles, crash triage and self-check.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:05.755Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.770Z"
 fingerprint: fdec14a8b5c16d3f8ddb26d4ad8f4d4e71b4c5389c04db6f09f3e10217b6f57f
 source:
   - path: "endfieldmodcontroller/messages/diagnostics.py"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：诊断与崩溃文案；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Diagnostics and crash copy); nothing callable, values are read directly.
+          
 ---

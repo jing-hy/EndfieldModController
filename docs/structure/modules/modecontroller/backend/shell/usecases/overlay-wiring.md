@@ -11,8 +11,8 @@ description:
   en: >
       只做两件事：待命时构造成覆盖层服务（不建窗），关主窗时让服务先收尾再允许关闭。覆盖层编排在覆盖层域一处。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.579Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.844Z"
 fingerprint: 9e604e843d21c92e87bb31cace3f44b6468325e6b55d3175d07be1c0350d1a90
 source:
   - path: "endfieldmodcontroller/usecases/app/overlay_wiring.py"

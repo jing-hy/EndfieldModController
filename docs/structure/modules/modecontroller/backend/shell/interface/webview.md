@@ -11,8 +11,8 @@ description:
   en: >
       建主窗与面板窗、初始底色、允许选中文字、挂关窗回调、启动 GUI 循环。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.579Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.843Z"
 fingerprint: 1ef4638f6215dac34c9fb61b8ce4bff087f67ce34ad3fcbaf014bd82c1b25dd5
 source:
   - path: "endfieldmodcontroller/shell/webview.py"

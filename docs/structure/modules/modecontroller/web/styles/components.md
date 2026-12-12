@@ -11,8 +11,8 @@ description:
   en: >
       Component classes.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:52:15.197Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.023Z"
 fingerprint: b9599d71118ad613aaf12bdc9a639fa7cc6a379bcc0945cc2541f3ff5ebe851c
 source:
   - path: "frontend/src/styles/components.css"

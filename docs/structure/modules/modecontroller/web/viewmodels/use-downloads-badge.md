@@ -11,8 +11,8 @@ description:
   en: >
       Polls the lightweight download counter.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:34.310Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.030Z"
 fingerprint: 232b847a66823520a1791a83a19dde2fa3c96461bf2985fe55ed35514d74d89d
 source:
   - path: "frontend/src/viewmodels/useDownloadsBadge.ts"
@@ -22,13 +22,17 @@ apis:
     description:
       zh: >
           POLL_INTERVAL_MS 的对外入口。
+          
       en: >
           Public entry POLL_INTERVAL_MS of Downloads Badge VM.
+          
   - protocol: rpc
     path: "viewmodels.useDownloadsBadge.useDownloadsBadge"
     description:
       zh: >
           useDownloadsBadge 的对外入口。
+          
       en: >
           Public entry useDownloadsBadge of Downloads Badge VM.
+          
 ---

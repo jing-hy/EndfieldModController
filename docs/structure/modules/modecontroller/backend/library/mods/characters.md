@@ -11,8 +11,8 @@ description:
   en: >
       读随包/运行时角色表，产出按长度降序的别名对；换表时清缓存。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.542Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.759Z"
 fingerprint: fd57f484d794077a357f26fb698236fa4b5ee97d2f5db2a8b50dda2d5534c69c
 source:
   - path: "endfieldmodcontroller/mods/characters.py"

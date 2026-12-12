@@ -11,8 +11,8 @@ description:
   en: >
       Keeps the signing key of the XXMI settings file: recreates it when missing or broken so upstream updates do not wipe the settings.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:39:11.163Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.755Z"
 fingerprint: aa02fb0744ace93b0029782b1d2126c1a64d4ea66e567d636b5745eabb29c293
 source:
   - path: "endfieldmodcontroller/launch/signing.py"

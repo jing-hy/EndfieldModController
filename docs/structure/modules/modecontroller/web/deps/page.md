@@ -11,9 +11,9 @@ description:
   en: >
       Assembles toolbar, tiles, card.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:36.700Z"
-fingerprint: d3603cd4b233a70b438dbe351eb6253925e8bbb693577b77ade3859ef64e0636
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.983Z"
+fingerprint: 2c2f7d37d3797024710e671340c6324c7002769b4ad847e9fdfcef7319687e39
 source:
   - path: "frontend/src/pages/DepsPage.vue"
 apis:
@@ -22,8 +22,10 @@ apis:
     description:
       zh: >
           纯数据/配置：依赖页装配；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Dependency page); nothing callable, values are read directly.
+          
 deps:
   - kind: call
     to: modecontroller.web.deps.cards

@@ -11,8 +11,8 @@ description:
   en: >
       Image batching, polling, scroll restore.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:38.777Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.034Z"
 fingerprint: a31b50d41e9c585e90c4e91009e28d8b047edf2d8b7f7d7043ce2eace8f17c30
 source:
   - path: "frontend/src/viewmodels/useStore.ts"
@@ -22,8 +22,10 @@ apis:
     description:
       zh: >
           useStore 的对外入口。
+          
       en: >
           Public entry useStore of Store flow.
+          
 deps:
   - kind: call
     to: modecontroller.web.domain.store

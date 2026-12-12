@@ -11,8 +11,8 @@ description:
   en: >
       XXMI / XXMI-Libs / EFMI / Poser 四个安装器各自的「查 → 下 → 解 → 落 → 记 marker」。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.496Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.672Z"
 fingerprint: 9f23b330f14c55bb6f9cbea4f766fbaca970693c32a707ab16544d70fd64c4f8
 source:
   - path: "endfieldmodcontroller/usecases/builtin/install.py"

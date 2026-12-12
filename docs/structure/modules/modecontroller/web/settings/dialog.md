@@ -11,8 +11,8 @@ description:
   en: >
       Overlay, columns, footer.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:09.615Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.011Z"
 fingerprint: 68c0aba49c2ac0d82c0fdf95e4b376471aac8f441b40c41995639101c53d6466
 source:
   - path: "frontend/src/components/SettingsDialog.vue"
@@ -22,8 +22,10 @@ apis:
     description:
       zh: >
           纯数据/配置：设置浮窗外壳；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Settings dialog shell); nothing callable, values are read directly.
+          
 deps:
   - kind: call
     to: modecontroller.web.settings.page

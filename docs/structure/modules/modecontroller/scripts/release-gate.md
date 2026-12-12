@@ -11,8 +11,8 @@ description:
   en: >
       Single gate that blocks the release chain while the v2 refactor is in progress (flag file RELEASE_DISABLED).
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.589Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.864Z"
 fingerprint: 6ce8d85255f1600e3ecbb42832ac1b8b9d275730e4e20b8804a11138689b57d7
 source:
   - path: "scripts/release_gate.py"

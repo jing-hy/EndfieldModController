@@ -11,8 +11,8 @@ description:
   en: >
       Copy shared by several domains, so the same sentence is not written twice.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:06.371Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.770Z"
 fingerprint: e3e030300a67a0b9fea276c80d46c8cf848bff561be16b0dda5008937da4cd05
 source:
   - path: "endfieldmodcontroller/messages/domains.py"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：跨域公共文案；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Cross-domain copy); nothing callable, values are read directly.
+          
 ---

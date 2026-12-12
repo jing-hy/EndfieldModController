@@ -11,9 +11,9 @@ description:
   en: >
       One line from head to tail: probe speed, trust the payload, skip if already complete, choose resume/single/trial-boost, then one shared verify-and-place step.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:50.237Z"
-fingerprint: 8e90602aa2168248ca40fb349dd146f59b68c40a52114075f23adb43ec1dc0f7
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.732Z"
+fingerprint: 566ecac0f4b9ff2d833a2efb010ceafaffb2a94beee0df2257194d4c84b406e5
 source:
   - path: "endfieldmodcontroller/usecases/net/attempt.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           在**一条**线路上完成下载；慢/抖时临时上并发。不负责计时汇总与日志收尾。
+          
       en: >
           Public entry attempt_line of Single-line Attempt.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.usecases.gate

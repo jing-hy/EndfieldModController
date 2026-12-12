@@ -11,8 +11,8 @@ description:
   en: >
       Sidebar navigation and entries.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:20.911Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.018Z"
 fingerprint: 18fa4b0b788bbf4513144dae2165403e8cb20adc5ad08c0b07fff2719dbcf9d5
 source:
   - path: "frontend/src/components/shell/SideBar.vue"
@@ -22,34 +22,44 @@ apis:
     description:
       zh: >
           组件入参 tabs。
+          
       en: >
           Component prop tabs.
+          
   - protocol: rpc
     path: "shell.SideBar.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "shell.SideBar.required"
     description:
       zh: >
           组件入参 required。
+          
       en: >
           Component prop required.
+          
   - protocol: rpc
     path: "shell.SideBar.current"
     description:
       zh: >
           组件入参 current。
+          
       en: >
           Component prop current.
+          
   - protocol: rpc
     path: "shell.SideBar.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
 ---

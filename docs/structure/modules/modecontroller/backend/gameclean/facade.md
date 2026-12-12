@@ -11,8 +11,8 @@ description:
   en: >
       The legacy entry 30+ call sites and 12 test files use by name: every constant and function is re-exported unchanged; the real work is in the two sub-packages. The only place that injects ports, and the patch points for _game_running / audit / backup_and_clean / list_backups.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:52:20.378Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.739Z"
 fingerprint: 6081a3bb066f135e45d5a7a4e6f8439d80f9fa1b8dcb90f81cb87840baffd7e9
 source:
   - path: "endfieldmodcontroller/game_clean.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Dialog and section rules.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:29.381Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.025Z"
 fingerprint: 71e6f1e5d9c3ff26be2cc5a430cb755d690b880d26766809689b28f88993ac0f
 source:
   - path: "frontend/src/styles/pages/settings.css"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：设置页样式；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Settings styles); nothing callable, values are read directly.
+          
 ---

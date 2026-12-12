@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding for seven ports; the facade's legacy stub points are injected by the composition root.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.486Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.642Z"
 fingerprint: 34806377fa7262167f1544ac0157afb8cff193d155410d60e5a96cb91134d63b
 source:
   - path: "endfieldmodcontroller/adapters/appupdate_ports.py"

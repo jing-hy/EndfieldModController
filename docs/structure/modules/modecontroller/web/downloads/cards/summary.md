@@ -11,8 +11,8 @@ description:
   en: >
       Four summary tiles.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:52.487Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.993Z"
 fingerprint: 6732865d075ceac1ed1c0091875a414e211f0633d09a5a9eeb8264e735908194
 source:
   - path: "frontend/src/components/downloads/DownloadSummaryCard.vue"
@@ -22,29 +22,37 @@ apis:
     description:
       zh: >
           组件入参 state。
+          
       en: >
           Component prop state.
+          
   - protocol: rpc
     path: "downloads.DownloadSummaryCard.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "downloads.DownloadSummaryCard.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "downloads.DownloadSummaryCard.badge"
     description:
       zh: >
           组件入参 badge。
+          
       en: >
           Component prop badge.
+          
 deps:
   - kind: event
     to: modecontroller.web.downloads.page

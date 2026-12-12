@@ -11,9 +11,9 @@ description:
   en: >
       Four secondary actions and render API notice.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:56.055Z"
-fingerprint: c4168f422d5084ff6bbd42d8a91c1b319f0c174419bc04a51b6adcc4c4dd0048
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.997Z"
+fingerprint: 8b76418bcea42ca1d9638e283f1d0f03489965eb9ab98af2c322fee02b29d8ac
 source:
   - path: "frontend/src/components/launch/LaunchToolsCard.vue"
 apis:
@@ -22,43 +22,55 @@ apis:
     description:
       zh: >
           组件入参 notice。
+          
       en: >
           Component prop notice.
+          
   - protocol: rpc
     path: "launch.LaunchToolsCard.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "launch.LaunchToolsCard.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "launch.LaunchToolsCard.tone"
     description:
       zh: >
           组件入参 tone。
+          
       en: >
           Component prop tone.
+          
   - protocol: rpc
     path: "launch.LaunchToolsCard.run"
     description:
       zh: >
           组件事件 run。
+          
       en: >
           Component event run.
+          
   - protocol: rpc
     path: "launch.LaunchToolsCard.integrity"
     description:
       zh: >
           组件事件 integrity。
+          
       en: >
           Component event integrity.
+          
 deps:
   - kind: event
     to: modecontroller.web.launch.page

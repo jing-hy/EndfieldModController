@@ -11,9 +11,9 @@ description:
   en: >
       Sequential read from offset, streaming progress, per-second cancellation checks, and declaring the line dead when nothing arrives within the window.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:49.079Z"
-fingerprint: f4285040fa4376e60a9b38b4d786e2cb0d78150c8a1dac63a51c5510ee9bab24
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.731Z"
+fingerprint: b5494419abd978ca233297440717f1c1f2dc068c1c5606febab0fba9d5e9f7b4
 source:
   - path: "endfieldmodcontroller/net/sequential.py"
     line: 1
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           纯数据/配置：单连接下载；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Sequential Download); nothing callable, values are read directly.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.net.http

@@ -11,8 +11,8 @@ description:
   en: >
       Real pywebview implementation.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:28.566Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.976Z"
 fingerprint: 5646801aee5a539ecfce8ffc876b13741a102419764c65e58252dc1c930c864d
 source:
   - path: "frontend/src/lib/bridge/pywebview.ts"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           createPywebviewPort 的对外入口。
+          
       en: >
           Public entry createPywebviewPort of Pywebview Port.
+          
 ---

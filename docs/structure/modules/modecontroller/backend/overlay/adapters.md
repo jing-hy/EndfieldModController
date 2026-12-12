@@ -11,8 +11,8 @@ description:
   en: >
       把宿主与面板声明的每个端口方法逐个薄转发到接口层与既有门面（热重载、启动器、Mod 库），零判断；两个组合根分别给出宿主与面板的完整端口集。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.560Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.800Z"
 fingerprint: 6c700f577ccbc61775e89c4978db09a68efcfd3d87f4594a7115a3cd40311ee5
 source:
   - path: "endfieldmodcontroller/adapters/overlay_ports.py"

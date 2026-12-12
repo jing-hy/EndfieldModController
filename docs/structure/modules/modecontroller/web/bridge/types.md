@@ -11,9 +11,9 @@ description:
   en: >
       Generated method names.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:29.815Z"
-fingerprint: 07ee54142388d1b2bff424c8bc1f8324b82e3fefaecdc97a3823f6d33dfeee8e
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.977Z"
+fingerprint: 1d08b48fc4860444c40e4a499af6adc7df3a6779c1a15e6a6068bf0e7b5541b0
 source:
   - path: "frontend/src/lib/bridge/types.gen.ts"
 apis:
@@ -22,13 +22,17 @@ apis:
     description:
       zh: >
           API_METHODS 的对外入口。
+          
       en: >
           Public entry API_METHODS of Bridge Types.
+          
   - protocol: rpc
     path: "bridge.types.gen.API_METHODS_BY_GROUP"
     description:
       zh: >
           API_METHODS_BY_GROUP 的对外入口。
+          
       en: >
           Public entry API_METHODS_BY_GROUP of Bridge Types.
+          
 ---

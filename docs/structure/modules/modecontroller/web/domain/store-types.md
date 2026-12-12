@@ -11,8 +11,8 @@ description:
   en: >
       Type declarations for the JS store.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:47.498Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.990Z"
 fingerprint: 4dcafe46c32246eef8966b8e42f164758c6aa065a0cdff7ba4d33d9bc02caf4f
 source:
   - path: "frontend/src/store.d.ts"
@@ -22,41 +22,53 @@ apis:
     description:
       zh: >
           PAGE_IDS 的对外入口。
+          
       en: >
           Public entry PAGE_IDS of Store Types.
+          
   - protocol: rpc
     path: "src.store.d.SETTINGS_SECTIONS"
     description:
       zh: >
           SETTINGS_SECTIONS 的对外入口。
+          
       en: >
           Public entry SETTINGS_SECTIONS of Store Types.
+          
   - protocol: rpc
     path: "src.store.d.THEME_BASES"
     description:
       zh: >
           THEME_BASES 的对外入口。
+          
       en: >
           Public entry THEME_BASES of Store Types.
+          
   - protocol: rpc
     path: "src.store.d.THEME_ACCENTS"
     description:
       zh: >
           THEME_ACCENTS 的对外入口。
+          
       en: >
           Public entry THEME_ACCENTS of Store Types.
+          
   - protocol: rpc
     path: "src.store.d.store"
     description:
       zh: >
           store 的对外入口。
+          
       en: >
           Public entry store of Store Types.
+          
   - protocol: rpc
     path: "src.store.d.refreshState"
     description:
       zh: >
           refreshState 的对外入口。
+          
       en: >
           Public entry refreshState of Store Types.
+          
 ---

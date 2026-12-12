@@ -11,8 +11,8 @@ description:
   en: >
       只做 ini 里 key 行的纯文本改写（判断在用例层）。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.543Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.761Z"
 fingerprint: 71d4ac6be52e582b460422c1b58daec5610227e0bc262f864dee68db17f9d7c9
 source:
   - path: "endfieldmodcontroller/mods/hotkeys.py"

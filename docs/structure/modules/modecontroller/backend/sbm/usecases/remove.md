@@ -11,8 +11,8 @@ description:
   en: >
       Remove plugin copies; restore a legacy loader only when no other plugin exists, and keep the injection untouched when the original cannot be fetched.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.572Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.825Z"
 fingerprint: 5be1bfa0473c5900e8777586ce4596c7a187e2e60327610f4cad85669ae07f36
 source:
   - path: "endfieldmodcontroller/usecases/sbm/remove.py"

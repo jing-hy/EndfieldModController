@@ -11,8 +11,8 @@ description:
   en: >
       ReShade runtime and effective ini synchronisation.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.540Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.752Z"
 fingerprint: 561d32d82bf0245ac4dd30d291e60f313bffce08f3efa0b0fd24d97f93d085ac
 source:
   - path: "endfieldmodcontroller/launch/reshade_runtime.py"

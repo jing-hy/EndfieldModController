@@ -11,8 +11,8 @@ description:
   en: >
       The VBS template (pure ASCII, no BOM) and writing it: wait, copy, rename, roll back on failure, start, clean up.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.488Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.646Z"
 fingerprint: 035d466af7ae1203e1f89ca7a54b65521b5caf2a6be07f35a14d3cb127a424dd
 source:
   - path: "endfieldmodcontroller/appupdate/script.py"

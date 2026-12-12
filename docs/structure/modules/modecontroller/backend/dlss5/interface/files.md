@@ -11,8 +11,8 @@ description:
   en: >
       Reads and writes the per-component version marker, atomic writes that skip identical content, millisecond-stamped backups, temp dirs and staging names.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.522Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.722Z"
 fingerprint: cf98261f226fcd3004a04352274a64cc639fa0a2030f029e27a3ac2899fb560b
 source:
   - path: "endfieldmodcontroller/dlss5/files.py"

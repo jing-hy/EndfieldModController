@@ -11,8 +11,8 @@ description:
   en: >
       Startup overlay with escape hatch.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:19.544Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.017Z"
 fingerprint: 5232ece8a23162d2c129dc30367e0766a835fa19d5db4f8a2fbc21f115543341
 source:
   - path: "frontend/src/components/shell/BootOverlay.vue"
@@ -22,27 +22,35 @@ apis:
     description:
       zh: >
           组件入参 stuck。
+          
       en: >
           Component prop stuck.
+          
   - protocol: rpc
     path: "shell.BootOverlay.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "shell.BootOverlay.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "shell.BootOverlay.phase"
     description:
       zh: >
           组件入参 phase。
+          
       en: >
           Component prop phase.
+          
 ---

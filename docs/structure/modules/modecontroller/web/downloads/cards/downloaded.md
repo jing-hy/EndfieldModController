@@ -11,9 +11,9 @@ description:
   en: >
       Items finished this session.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:50.067Z"
-fingerprint: f55b591078ab86d72baab4e1986a1ab6940630f16065ba6a5cf70595dabfc3ad
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.992Z"
+fingerprint: b8911cc99afe8431b1ce17200ee0bce3daead7e06ad632cbe1403f948b8f10dd
 source:
   - path: "frontend/src/components/downloads/DownloadedCard.vue"
 apis:
@@ -22,29 +22,37 @@ apis:
     description:
       zh: >
           组件入参 items。
+          
       en: >
           Component prop items.
+          
   - protocol: rpc
     path: "downloads.DownloadedCard.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "downloads.DownloadedCard.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "downloads.DownloadedCard.open-path"
     description:
       zh: >
           组件事件 open-path。
+          
       en: >
           Component event open-path.
+          
 deps:
   - kind: event
     to: modecontroller.web.downloads.page

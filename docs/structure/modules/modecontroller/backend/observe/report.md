@@ -11,9 +11,9 @@ description:
   en: >
       Render the human-readable crash/exit report: process lifetime, injection snapshot, XXMI injection records, CrashSight summary, the game's crash stack excerpt, and the Player.log tail — every fact with its source, no speculation.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.560Z"
-fingerprint: 83446c443726a309b068f546c831c187f35dfdffe94103fdfe554ae496c666e1
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.797Z"
+fingerprint: 40311383485d6b0152f5aeb90ca809668dcdf403dda5f80011f049335dd5bcd8
 source:
   - path: "endfieldmodcontroller/usecases/crash/report.py"
     line: 1

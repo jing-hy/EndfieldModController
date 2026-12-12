@@ -11,8 +11,8 @@ description:
   en: >
       Store page rules plus two page-scoped overrides.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:30.016Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.026Z"
 fingerprint: a927177d9cd7534811436ba87f6d7576132803b11ee0b62579965ad9e8771aef
 source:
   - path: "frontend/src/styles/pages/store.css"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：商城页样式；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Store styles); nothing callable, values are read directly.
+          
 ---

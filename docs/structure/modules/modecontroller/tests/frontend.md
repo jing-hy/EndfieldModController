@@ -11,8 +11,8 @@ description:
   en: >
       Component import integrity, i18n shard merging, theme colors, update badge, open-path fallbacks: the cross-page basics; per-page behaviour lives in its domain group.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:20.039Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.917Z"
 fingerprint: aed6f7cc735256eea125fca78d6b63de2025f297218c35493281ea4a3b21af50
 source:
   - path: "tests/frontend/test_open_path_fallback.py"
@@ -25,43 +25,55 @@ apis:
     description:
       zh: >
           api 的对外入口。
+          
       en: >
           Public entry api of Frontend Infrastructure.
+          
   - protocol: rpc
     path: "frontend.test_open_path_fallback.test_missing_controller_dir_falls_back_to_existing_parent"
     description:
       zh: >
           test_missing_controller_dir_falls_back_to_existing_parent 的对外入口。
+          
       en: >
           Public entry test_missing_controller_dir_falls_back_to_existing_parent of Frontend Infrastructure.
+          
   - protocol: rpc
     path: "frontend.test_open_path_fallback.test_without_fallback_it_still_reports_missing"
     description:
       zh: >
           test_without_fallback_it_still_reports_missing 的对外入口。
+          
       en: >
           Public entry test_without_fallback_it_still_reports_missing of Frontend Infrastructure.
+          
   - protocol: rpc
     path: "frontend.test_open_path_fallback.test_existing_dir_is_opened_directly"
     description:
       zh: >
           test_existing_dir_is_opened_directly 的对外入口。
+          
       en: >
           Public entry test_existing_dir_is_opened_directly of Frontend Infrastructure.
+          
   - protocol: rpc
     path: "frontend.test_open_path_target.test_truncates_log_field_tail"
     description:
       zh: >
           `…launch.log info=… sha256=…` → 只留 `…launch.log`。
+          
       en: >
           Public entry test_truncates_log_field_tail of Frontend Infrastructure.
+          
   - protocol: rpc
     path: "frontend.test_open_path_target.test_keeps_real_paths_with_spaces"
     description:
       zh: >
           含空格的正常路径不许被误截（只认已知字段名 + 等号）。
+          
       en: >
           Public entry test_keeps_real_paths_with_spaces of Frontend Infrastructure.
+          
 deps:
   - kind: reference
     to: modecontroller.web

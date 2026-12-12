@@ -11,8 +11,8 @@ description:
   en: >
       DLSS5 injection targets and switches.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:58.432Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.747Z"
 fingerprint: deb0446c4212b2aefa2f6a0c9b2d93018dbaed4f34fb1904d07e55e5a4e869e2
 source:
   - path: "endfieldmodcontroller/launch/dlss5_targets.py"
@@ -24,15 +24,19 @@ apis:
     description:
       zh: >
           本方案写进 XXMI 注入库的内容：DLSS5 的 d3d12.dll + EFMI 的 d3d11.dll。
+          
       en: >
           Public entry dlss5_injection_targets of DLSS5 Targets.
+          
   - protocol: rpc
     path: "launch.dlss5_targets.configure_dlss5_injection"
     description:
       zh: >
           开/关**注入库**：改写 XXMI 的 EFMI `extra_libraries`（可回滚）。
+          
       en: >
           Public entry configure_dlss5_injection of DLSS5 Targets.
+          
 deps:
   - kind: call
     to: modecontroller.backend.launch.errors

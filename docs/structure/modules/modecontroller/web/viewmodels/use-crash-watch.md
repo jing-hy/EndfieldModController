@@ -11,9 +11,9 @@ description:
   en: >
       Crash polling, exit evidence dialogs, injection notices, strong repair.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:32.476Z"
-fingerprint: eb49560dcc01e1375671ea570f2e3b4daaedf620c66f9a4f73feb184b5fb3ad8
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.030Z"
+fingerprint: d69e5b43c2b55b2350a9d8186718be5007453218ef16272840897356f4cc2dd6
 source:
   - path: "frontend/src/viewmodels/useCrashWatch.ts"
 apis:
@@ -22,13 +22,17 @@ apis:
     description:
       zh: >
           CRASH_POLL_MS 的对外入口。
+          
       en: >
           Public entry CRASH_POLL_MS of Crash Watch VM.
+          
   - protocol: rpc
     path: "viewmodels.useCrashWatch.useCrashWatch"
     description:
       zh: >
           useCrashWatch 的对外入口。
+          
       en: >
           Public entry useCrashWatch of Crash Watch VM.
+          
 ---

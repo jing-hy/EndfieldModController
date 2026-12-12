@@ -11,8 +11,8 @@ description:
   en: >
       On-disk download, HTTP fetches, container sniffing, naming, sidecars, GameBanana fetches, landing paths and partial cleanup.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:38:25.308Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.775Z"
 fingerprint: aa1facaa96cf354d2c639d5d70f9e1375d86e54ea6378b1897e3dcc03cd3f3e2
 source:
   - path: "endfieldmodcontroller/moddownload/constants.py"

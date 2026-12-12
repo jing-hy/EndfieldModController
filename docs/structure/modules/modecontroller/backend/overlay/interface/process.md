@@ -11,8 +11,8 @@ description:
   en: >
       读游戏进程里加载的 d3d11.dll 是否不是系统目录那两份——这是“真的注入了”的硬证据，也是建窗门禁的一半。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.561Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.802Z"
 fingerprint: a4eb9c4e5ba45eb28b54f7f94cbb2798fc0fe19c43acbd2bbe3b820f1eab805b
 source:
   - path: "endfieldmodcontroller/overlay/process.py"

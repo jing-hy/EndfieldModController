@@ -11,8 +11,8 @@ description:
   en: >
       Shared progress block.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:53.071Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.994Z"
 fingerprint: 5e39e6a9998b7def8a5859987f227b9bc950e66ce6c5b85a0166b73bf1cce094
 source:
   - path: "frontend/src/components/downloads/TaskProgressCard.vue"
@@ -22,29 +22,37 @@ apis:
     description:
       zh: >
           组件入参 title。
+          
       en: >
           Component prop title.
+          
   - protocol: rpc
     path: "downloads.TaskProgressCard.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "downloads.TaskProgressCard.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "downloads.TaskProgressCard.badge"
     description:
       zh: >
           组件入参 badge。
+          
       en: >
           Component prop badge.
+          
 deps:
   - kind: event
     to: modecontroller.web.downloads.page

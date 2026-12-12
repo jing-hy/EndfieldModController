@@ -11,8 +11,8 @@ description:
   en: >
       Pure ini rules: parse and render Apps=, set [STYLE] Font= only when empty, read the first-person switch, restore disabled names.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:11.220Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.814Z"
 fingerprint: 98cf8ebf93a8997d65c86be0ce78d7b3d442e49b5e25883c1a8d6f7d985905c7
 source:
   - path: "endfieldmodcontroller/usecases/reshade/ini_rules.py"
@@ -24,34 +24,44 @@ apis:
     description:
       zh: >
           把 `Apps=a;b,c` 解析成路径列表（逗号也当分隔符 —— 两种写法都出现过）。
+          
       en: >
           Public entry parse_apps of INI Text Rules.
+          
   - protocol: rpc
     path: "reshade.ini_rules.render_apps"
     description:
       zh: >
           把路径列表写回成一行 `Apps=...`（`\r\n` 结尾，与 ReShade 自己的写法一致）。
+          
       en: >
           Public entry render_apps of INI Text Rules.
+          
   - protocol: rpc
     path: "reshade.ini_rules.set_style_font"
     description:
       zh: >
           把 `[STYLE] Font=` 指向 `font`。
+          
       en: >
           Public entry set_style_font of INI Text Rules.
+          
   - protocol: rpc
     path: "reshade.ini_rules.camera_firstperson"
     description:
       zh: >
           `[endfield-enhancer] CameraFirstPerson=1` 吗（读不到/没这一项 = 不用第一人称）。
+          
       en: >
           Public entry camera_firstperson of INI Text Rules.
+          
   - protocol: rpc
     path: "reshade.ini_rules.strip_disable_suffix"
     description:
       zh: >
           从"被停用的文件名"里还原出原始文件名。
+          
       en: >
           Public entry strip_disable_suffix of INI Text Rules.
+          
 ---

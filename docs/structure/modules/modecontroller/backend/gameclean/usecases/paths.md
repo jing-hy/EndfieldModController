@@ -11,8 +11,8 @@ description:
   en: >
       How a manifest relative path is labelled (sub-directories keep their name), where the backup area lives, where the manifest and files folder are. No IO at all.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:56.702Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.742Z"
 fingerprint: 49c87ac2dbc6f87e4a0fe6894182a35820ac5630702ee34ec2a6d1ff65f86fe7
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/paths.py"
@@ -24,36 +24,46 @@ apis:
     description:
       zh: >
           基线清单 / 备份清单里的相对路径统一成 `/` 分隔的小写形式（Windows 下比较用）。
+          
       en: >
           Public entry normalize_relative of Pure Path Derivation.
+          
   - protocol: rpc
     path: "gameclean.paths.relative_label"
     description:
       zh: >
           条目在**备份清单**里的相对路径（相对游戏目录，用 `/` 分隔）。
+          
       en: >
           Public entry relative_label of Pure Path Derivation.
+          
   - protocol: rpc
     path: "gameclean.paths.backup_root"
     description:
       zh: >
           净化备份区（`runtime\game_backup\`）：**在游戏目录之外**，只移动不删除。
+          
       en: >
           Public entry backup_root of Pure Path Derivation.
+          
   - protocol: rpc
     path: "gameclean.paths.manifest_path"
     description:
       zh: >
           某一份备份的清单。
+          
       en: >
           Public entry manifest_path of Pure Path Derivation.
+          
   - protocol: rpc
     path: "gameclean.paths.files_dir"
     description:
       zh: >
           某一份备份里**保存文件的地方**（清单里的相对路径就是这里的路径）。
+          
       en: >
           Public entry files_dir of Pure Path Derivation.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.gameclean.interface.constants

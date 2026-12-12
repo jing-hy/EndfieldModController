@@ -11,8 +11,8 @@ description:
   en: >
       Minimal bridge that never opens a system dialog over the game.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:58.610Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.001Z"
 fingerprint: b141e856463bbc148543d0b4d9dcc06c3999802246051c077eb48bb3cff1259c
 source:
   - path: "frontend/src/overlay/bridge.js"
@@ -22,20 +22,26 @@ apis:
     description:
       zh: >
           ready 的对外入口。
+          
       en: >
           Public entry ready of Overlay bridge.
+          
   - protocol: rpc
     path: "overlay.bridge.waitReady"
     description:
       zh: >
           waitReady 的对外入口。
+          
       en: >
           Public entry waitReady of Overlay bridge.
+          
   - protocol: rpc
     path: "overlay.bridge.call"
     description:
       zh: >
           call 的对外入口。
+          
       en: >
           Public entry call of Overlay bridge.
+          
 ---

@@ -11,8 +11,8 @@ description:
   en: >
       js_api surface of the UI automation channel.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.484Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.637Z"
 fingerprint: 565414cb6fa56cc9c3fea931ac9cadfa7ae6d9365f734a4cd08652a6507a90e8
 source:
   - path: "endfieldmodcontroller/api/mixins/ui_automation.py"

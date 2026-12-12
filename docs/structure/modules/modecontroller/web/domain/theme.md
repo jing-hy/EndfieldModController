@@ -11,8 +11,8 @@ description:
   en: >
       Theme whitelists and normalisation.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:48.132Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.990Z"
 fingerprint: d82028254e15b3ff4555c02486872a11e6109189b28cd102ffcb9914a521d52c
 source:
   - path: "frontend/src/domain/theme.ts"
@@ -22,20 +22,26 @@ apis:
     description:
       zh: >
           THEME_BASES 的对外入口。
+          
       en: >
           Public entry THEME_BASES of Theme Whitelist.
+          
   - protocol: rpc
     path: "domain.theme.THEME_ACCENTS"
     description:
       zh: >
           THEME_ACCENTS 的对外入口。
+          
       en: >
           Public entry THEME_ACCENTS of Theme Whitelist.
+          
   - protocol: rpc
     path: "domain.theme.normalizeTheme"
     description:
       zh: >
           normalizeTheme 的对外入口。
+          
       en: >
           Public entry normalizeTheme of Theme Whitelist.
+          
 ---

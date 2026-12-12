@@ -11,8 +11,8 @@ description:
   en: >
       Runs every component in order, keeps going on failure, retries the failures at the end, and labels results as installed/current/failed/skipped.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:43.183Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.723Z"
 fingerprint: 443707813e845e30ebda11d1795d2f2da2bfabb614f4902bb38f31ad09b450f8
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/batch.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           按顺序安装/更新所有在线组件。默认只补缺失的，不动已就位的。
+          
       en: >
           Public entry ensure_all of Install Everything.
+          
 deps:
   - kind: call
     to: modecontroller.backend.dlss5.usecases.catalog

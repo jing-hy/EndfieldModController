@@ -11,8 +11,8 @@ description:
   en: >
       Section heading plus anchor id.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:12.260Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.013Z"
 fingerprint: 5585ba53d78c61e0f699fd4a9467e12dfbf5d04daa9b4666ff33597bb854e2c5
 source:
   - path: "frontend/src/components/settings/SettingsSection.vue"
@@ -22,27 +22,35 @@ apis:
     description:
       zh: >
           组件入参 id。
+          
       en: >
           Component prop id.
+          
   - protocol: rpc
     path: "settings.SettingsSection.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "settings.SettingsSection.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "settings.SettingsSection.title"
     description:
       zh: >
           组件入参 title。
+          
       en: >
           Component prop title.
+          
 ---

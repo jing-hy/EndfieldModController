@@ -11,8 +11,8 @@ description:
   en: >
       Exception type for the launch pipeline.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:00.200Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.749Z"
 fingerprint: af5f4a80433230ff7bebb94a3ed674fde2f9ecec610cb7fa991d84c14b7433b9
 source:
   - path: "endfieldmodcontroller/launch/errors.py"
@@ -27,6 +27,8 @@ apis:
     description:
       zh: >
           启动无法继续（要中止并告诉用户原因）。
+          
       en: >
           Public entry LaunchError of Launch Errors.
+          
 ---

@@ -11,8 +11,8 @@ description:
   en: >
       How the work is done: payload sources, file actions, layout, state files, injection primitives, archives, processes and original-file retrieval.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.569Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.819Z"
 fingerprint: 1863118303f0daab08c27c0179bcaabed860d65925cded413cf8e84285c7fff2
 source:
   - path: "endfieldmodcontroller/sbm/constants.py"

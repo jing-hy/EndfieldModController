@@ -11,8 +11,8 @@ description:
   en: >
       Overlay tokens and all .ov-* rules from the design.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:08.088Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.010Z"
 fingerprint: 1f668e199af2fa3331b9ab5b6c0954271023a7542612ee0344d09949231f34bc
 source:
   - path: "frontend/src/overlay/overlay.css"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：面板样式；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Overlay styles); nothing callable, values are read directly.
+          
 ---

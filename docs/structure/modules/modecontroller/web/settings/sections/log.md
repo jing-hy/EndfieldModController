@@ -11,9 +11,9 @@ description:
   en: >
       One large button that exports the log bundle used for bug reports.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:16.754Z"
-fingerprint: 0484fc33c5c783312f9595ec424a6a9acc4cb00493e8b722118df489baa9ee4e
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.016Z"
+fingerprint: 9e5c50cbd126270b627f2425f63828b32f98352ed133b59e3b3bd15860289c65
 source:
   - path: "frontend/src/components/settings/SettingsLogSection.vue"
 apis:
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           组件事件 act。
+          
       en: >
           Component event act.
+          
 ---

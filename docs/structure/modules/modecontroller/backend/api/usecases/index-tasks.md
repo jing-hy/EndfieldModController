@@ -11,8 +11,8 @@ description:
   en: >
       该不该拉、进度、结束文案。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:38:44.983Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.639Z"
 fingerprint: f47f5256b3a0c8a0c4b5d5396924d5edb030d3016c8fd3c9b62a4acf1e9cecf1
 source:
   - path: "endfieldmodcontroller/usecases/session/index_tasks.py"

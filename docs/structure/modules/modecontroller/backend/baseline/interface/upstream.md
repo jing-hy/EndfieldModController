@@ -11,9 +11,9 @@ description:
   en: >
       官方最新版本、单文件地址、HEAD 比大小、按址下载；urllib 只在这里，且显式不走系统代理。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.492Z"
-fingerprint: 22f638f2d5b26d297ce26fa5912debfb78c1ad03a65e6518b63c0ecfd30bee66
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.663Z"
+fingerprint: 82ebe22c9bf67b62c8454be488782999f71925494cec970b4a5c156fc996d146
 source:
   - path: "endfieldmodcontroller/baseline/upstream.py"
 apis:

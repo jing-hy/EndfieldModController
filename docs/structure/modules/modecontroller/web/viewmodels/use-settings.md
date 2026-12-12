@@ -11,9 +11,9 @@ description:
   en: >
       Single save pipeline plus probes.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:37.504Z"
-fingerprint: d52df6c1227a25b96e50bd38f2df8c91b7be382bda1cb905d534933a9c479668
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.033Z"
+fingerprint: baa3dcf9660134a625f2c44eadcc99f5346ea7a92fa2d7ac321bb7600bd527e5
 source:
   - path: "frontend/src/viewmodels/useSettings.ts"
 apis:
@@ -22,8 +22,10 @@ apis:
     description:
       zh: >
           useSettings 的对外入口。
+          
       en: >
           Public entry useSettings of Settings save flow.
+          
 deps:
   - kind: call
     to: modecontroller.web.domain.settings

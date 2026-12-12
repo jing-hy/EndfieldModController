@@ -11,8 +11,8 @@ description:
   en: >
       Next tier, greyed rows, status tones, reload window, group order (pure).
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:45.578Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.989Z"
 fingerprint: 09dfb4bec49791f016b6e54284233f368d87b3b06bd9f67e296848cc8248e07e
 source:
   - path: "frontend/src/domain/overlay.ts"
@@ -22,41 +22,53 @@ apis:
     description:
       zh: >
           panelPhase 的对外入口。
+          
       en: >
           Public entry panelPhase of Overlay judgement.
+          
   - protocol: rpc
     path: "domain.overlay.nextIndex"
     description:
       zh: >
           nextIndex 的对外入口。
+          
       en: >
           Public entry nextIndex of Overlay judgement.
+          
   - protocol: rpc
     path: "domain.overlay.isActionDisabled"
     description:
       zh: >
           isActionDisabled 的对外入口。
+          
       en: >
           Public entry isActionDisabled of Overlay judgement.
+          
   - protocol: rpc
     path: "domain.overlay.disabledReason"
     description:
       zh: >
           disabledReason 的对外入口。
+          
       en: >
           Public entry disabledReason of Overlay judgement.
+          
   - protocol: rpc
     path: "domain.overlay.displayName"
     description:
       zh: >
           displayName 的对外入口。
+          
       en: >
           Public entry displayName of Overlay judgement.
+          
   - protocol: rpc
     path: "domain.overlay.progressText"
     description:
       zh: >
           progressText 的对外入口。
+          
       en: >
           Public entry progressText of Overlay judgement.
+          
 ---

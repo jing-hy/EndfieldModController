@@ -11,8 +11,8 @@ description:
   en: >
       Where the five state files live (integration, safe mode, dxgi swap, global apps, injection clean-up): pure path derivation, zero IO.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:11.874Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.815Z"
 fingerprint: 5a7bb2303fec235babc1a3ffe789b1232ced5d852352de3b1fad3e92434daa5a
 source:
   - path: "endfieldmodcontroller/usecases/reshade/paths.py"
@@ -24,36 +24,46 @@ apis:
     description:
       zh: >
           我们装进游戏目录的那套集成文件（装了什么、原件备份叫什么的索引）。
+          
       en: >
           Public entry existing_manifest_path of Manifest Locations.
+          
   - protocol: rpc
     path: "reshade.paths.safe_mode_manifest_path"
     description:
       zh: >
           安全模式动过哪些文件（代理改名 / 收编 dll / 全局应用项）。
+          
       en: >
           Public entry safe_mode_manifest_path of Manifest Locations.
+          
   - protocol: rpc
     path: "reshade.paths.d3d12_swap_manifest_path"
     description:
       zh: >
           dxgi→d3d12 代理交换的原状。
+          
       en: >
           Public entry d3d12_swap_manifest_path of Manifest Locations.
+          
   - protocol: rpc
     path: "reshade.paths.global_reshade_manifest_path"
     description:
       zh: >
           全局 `ReShadeApps.ini` 的改动记录。
+          
       en: >
           Public entry global_reshade_manifest_path of Manifest Locations.
+          
   - protocol: rpc
     path: "reshade.paths.injection_manifest_path"
     description:
       zh: >
           被停用的注入物（proxy / plugin 载荷）怎么还回去。
+          
       en: >
           Public entry injection_manifest_path of Manifest Locations.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.reshade.interface.constants

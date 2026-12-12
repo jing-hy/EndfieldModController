@@ -11,8 +11,8 @@ description:
   en: >
       Downloads the official ReShade installer and pulls ReShade64.dll out with the standard-library zipfile; 7z is only a fallback for old builds.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.566Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.812Z"
 fingerprint: 82cda39ef994dbb62697856284e043c03f4689c4605537f2ab932c7cc40e355b
 source:
   - path: "endfieldmodcontroller/reshade/download.py"

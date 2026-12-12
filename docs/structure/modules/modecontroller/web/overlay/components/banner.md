@@ -11,8 +11,8 @@ description:
   en: >
       Post-apply hint banner.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:00.054Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.002Z"
 fingerprint: ab782678a0a59f70d0863247b192c2ff34c703cd8dd0f8929feff6ff789c9039
 source:
   - path: "frontend/src/overlay/components/OverlayBanner.vue"
@@ -22,22 +22,28 @@ apis:
     description:
       zh: >
           组件入参 text。
+          
       en: >
           Component prop text.
+          
   - protocol: rpc
     path: "components.OverlayBanner.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "components.OverlayBanner.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
 deps:
   - kind: event
     to: modecontroller.web.overlay.page

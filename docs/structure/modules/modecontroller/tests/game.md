@@ -11,8 +11,8 @@ description:
   en: >
       Clean and restore (backup-based, content-level), vanilla baselines, system-module hijacking, integrity self-check, shader cache cleanup.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:21.351Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.923Z"
 fingerprint: c7ef870e33bc84f19e5b944d86c8760289bb799a8ac1edb0f113500dda1496cc
 source:
   - path: "tests/game/test_baseline_repair.py"
@@ -36,43 +36,55 @@ apis:
     description:
       zh: >
           env 的对外入口。
+          
       en: >
           Public entry env of Game Directory.
+          
   - protocol: rpc
     path: "game.test_baseline_repair.test_repair_restores_the_baseline_and_keeps_a_backup"
     description:
       zh: >
           test_repair_restores_the_baseline_and_keeps_a_backup 的对外入口。
+          
       en: >
           Public entry test_repair_restores_the_baseline_and_keeps_a_backup of Game Directory.
+          
   - protocol: rpc
     path: "game.test_baseline_repair.test_repair_never_touches_online_components"
     description:
       zh: >
           在线组件（`dlss5-feed.addon64`）**不自动修** —— 它本来就允许换成上游最新版。
+          
       en: >
           Public entry test_repair_never_touches_online_components of Game Directory.
+          
   - protocol: rpc
     path: "game.test_baseline_repair.test_missing_asset_is_repaired_too"
     description:
       zh: >
           整个文件丢了也能补回来（"缺失"同样属于随包不一致）。
+          
       en: >
           Public entry test_missing_asset_is_repaired_too of Game Directory.
+          
   - protocol: rpc
     path: "game.test_baseline_repair.test_inventory_lists_files_with_hash_and_baseline_mark"
     description:
       zh: >
           test_inventory_lists_files_with_hash_and_baseline_mark 的对外入口。
+          
       en: >
           Public entry test_inventory_lists_files_with_hash_and_baseline_mark of Game Directory.
+          
   - protocol: rpc
     path: "game.test_clean_and_backup_judgements.env"
     description:
       zh: >
           假数据根 + 假游戏目录（净化判据全都对着它跑）。
+          
       en: >
           Public entry env of Game Directory.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.game

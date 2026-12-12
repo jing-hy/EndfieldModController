@@ -11,9 +11,9 @@ description:
   en: >
       Build and release pipeline, version bumping, asset upload, structure sync, addon build shell (skipped when no compiler).
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.635Z"
-fingerprint: fb5c31eba3adb530a67420f91b941827ba579523c0834f3adc6ad652655e60bc
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.972Z"
+fingerprint: 5a3076bd08a57945ba5427323cc8a74a98a29530dadd8da5d83651f07f14d5b7
 source:
   - path: "tests/tools/test_addon_hook.py"
   - path: "tests/tools/test_build_release_editions.py"

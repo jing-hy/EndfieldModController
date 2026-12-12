@@ -11,8 +11,8 @@ description:
   en: >
       Full-size image viewer.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:22.949Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.020Z"
 fingerprint: 50b02c5be0a07f0f80b3497b6af886258e5fed131ab4eddc18cef77fc2f99249
 source:
   - path: "frontend/src/components/store/StoreLightbox.vue"
@@ -22,29 +22,37 @@ apis:
     description:
       zh: >
           组件入参 src。
+          
       en: >
           Component prop src.
+          
   - protocol: rpc
     path: "store.StoreLightbox.type"
     description:
       zh: >
           组件入参 type。
+          
       en: >
           Component prop type.
+          
   - protocol: rpc
     path: "store.StoreLightbox.default"
     description:
       zh: >
           组件入参 default。
+          
       en: >
           Component prop default.
+          
   - protocol: rpc
     path: "store.StoreLightbox.slow"
     description:
       zh: >
           组件入参 slow。
+          
       en: >
           Component prop slow.
+          
 deps:
   - kind: event
     to: modecontroller.web.store.page

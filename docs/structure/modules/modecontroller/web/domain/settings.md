@@ -11,8 +11,8 @@ description:
   en: >
       Sections, normalisation (pure).
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:46.215Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.989Z"
 fingerprint: be504fb3c0be1db0ad95f2df98503634a2e1e6b9d20df2222042345b654f8711
 source:
   - path: "frontend/src/domain/settings.ts"
@@ -22,41 +22,53 @@ apis:
     description:
       zh: >
           SETTINGS_SECTIONS 的对外入口。
+          
       en: >
           Public entry SETTINGS_SECTIONS of Settings judgement.
+          
   - protocol: rpc
     path: "domain.settings.isSettingsSection"
     description:
       zh: >
           isSettingsSection 的对外入口。
+          
       en: >
           Public entry isSettingsSection of Settings judgement.
+          
   - protocol: rpc
     path: "domain.settings.isLiteEdition"
     description:
       zh: >
           isLiteEdition 的对外入口。
+          
       en: >
           Public entry isLiteEdition of Settings judgement.
+          
   - protocol: rpc
     path: "domain.settings.usesBuiltinRuntime"
     description:
       zh: >
           usesBuiltinRuntime 的对外入口。
+          
       en: >
           Public entry usesBuiltinRuntime of Settings judgement.
+          
   - protocol: rpc
     path: "domain.settings.clampPort"
     description:
       zh: >
           clampPort 的对外入口。
+          
       en: >
           Public entry clampPort of Settings judgement.
+          
   - protocol: rpc
     path: "domain.settings.normalizeRetentionDays"
     description:
       zh: >
           normalizeRetentionDays 的对外入口。
+          
       en: >
           Public entry normalizeRetentionDays of Settings judgement.
+          
 ---

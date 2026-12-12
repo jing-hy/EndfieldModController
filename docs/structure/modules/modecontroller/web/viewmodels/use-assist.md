@@ -11,8 +11,8 @@ description:
   en: >
       Cover queue, menu placement.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:31.852Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.029Z"
 fingerprint: d87c617726a620f06518ede8596313ce3cbb46f5ecd7750551fe582afe3a5a1f
 source:
   - path: "frontend/src/viewmodels/useAssist.ts"
@@ -22,8 +22,10 @@ apis:
     description:
       zh: >
           useAssist 的对外入口。
+          
       en: >
           Public entry useAssist of Assist flow.
+          
 deps:
   - kind: call
     to: modecontroller.web.domain.assist

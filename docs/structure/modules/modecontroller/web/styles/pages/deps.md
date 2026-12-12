@@ -11,9 +11,9 @@ description:
   en: >
       Tokens plus full design rules for both pages.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:27.471Z"
-fingerprint: 1a8c72f9a536ed6e5c9fc3c5495665b43fbf8eb56c9bb916a34142c46b344bfd
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.024Z"
+fingerprint: 344679330becc37ebd58987a5921091a72358958fca720ff2c46e537c0638964
 source:
   - path: "frontend/src/styles/pages/deps.css"
 apis:
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：依赖与辅助页样式；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Dependency and assist styles); nothing callable, values are read directly.
+          
 ---

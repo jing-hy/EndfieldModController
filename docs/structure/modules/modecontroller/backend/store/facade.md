@@ -11,8 +11,8 @@ description:
   en: >
       The only public entry: builds the five ports, hands work to the use cases, and keeps pre-split names and constants so the API layer, avatar downloads and tests keep working. The shared image server, six-slot gate and index lock are re-exported as the same objects.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:13.071Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.847Z"
 fingerprint: 559cd61068faa2cf13e1acc4072b6de61da1bcbc1f7437a518620cad2e0bc260
 source:
   - path: "endfieldmodcontroller/modstore.py"
@@ -24,43 +24,55 @@ apis:
     description:
       zh: >
           把列表记录归一化成界面直接可用的形状（三个端点的字段差异在这里抹平）。
+          
       en: >
           Public entry normalize of Store Facade.
+          
   - protocol: rpc
     path: "modstore.chinese_character"
     description:
       zh: >
           香蕉网的英文角色名 → 中文显示名（对不上就原样返回，不猜）。
+          
       en: >
           Public entry chinese_character of Store Facade.
+          
   - protocol: rpc
     path: "modstore.list_mods"
     description:
       zh: >
           按游戏（可再按分类）翻页 —— 商城的"浏览全部"（**不支持排序**，排序在本地做）。
+          
       en: >
           Public entry list_mods of Store Facade.
+          
   - protocol: rpc
     path: "modstore.list_recent"
     description:
       zh: >
           最新 / 最近更新 —— **唯一能排序**的端点（每页固定 15，传什么都改不了）。
+          
       en: >
           Public entry list_recent of Store Facade.
+          
   - protocol: rpc
     path: "modstore.search"
     description:
       zh: >
           关键词搜索（空搜索词就地拒绝，不发无效请求）。
+          
       en: >
           Public entry search of Store Facade.
+          
   - protocol: rpc
     path: "modstore.categories"
     description:
       zh: >
           根分类 + 角色名单（商城的两个下拉框）。
+          
       en: >
           Public entry categories of Store Facade.
+          
 deps:
   - kind: call
     to: modecontroller.backend.store.usecases

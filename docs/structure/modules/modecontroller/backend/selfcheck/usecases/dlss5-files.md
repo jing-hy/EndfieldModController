@@ -11,9 +11,9 @@ description:
   en: >
       底座文件、shader/贴图清单与补齐。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.575Z"
-fingerprint: 76a539f5fc0fb193bd116b9973f7f552ec6bdcf15edc5b47ee1a8befa643a63a
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.833Z"
+fingerprint: aa606cb30060c7c4eae8ab8a68f7e1243723c5b62258fc8b7304e444483675d6
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_files.py"
     line: 1

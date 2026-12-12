@@ -11,9 +11,9 @@ description:
   en: >
       Everything shipped with the app or fetched from upstream: the bundled component version table, the offline dependency bundle, bundled RabbitFX, and the shared GitHub release/asset query primitive. The runtime-asset subsystem lives in its own domain.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:39:11.163Z"
-fingerprint: 04bf41d58958a7efa99daa33126e10c5ab7e89195e966d976f6cc360becdf043
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.676Z"
+fingerprint: 32832e14e8cead8a78149c0cb13673c89954d780e9bb70fcbd366166bf81a6ce
 source:
   - path: "endfieldmodcontroller/dependencies.py"
     line: 1

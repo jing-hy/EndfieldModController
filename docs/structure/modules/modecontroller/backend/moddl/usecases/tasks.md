@@ -11,8 +11,8 @@ description:
   en: >
       Counting semantics for the five states; batch progression still belongs to the existing queue state machine.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:38:25.311Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.780Z"
 fingerprint: 4b9a22afd5f97826ff80cafa17ac4690a470549bebda8e0ec7664417da63afbc
 source:
   - path: "endfieldmodcontroller/usecases/moddl/tasks.py"

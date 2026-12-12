@@ -11,9 +11,9 @@ description:
   en: >
       First-run onboarding (Vue): gated on the backend's first_run + onboarding_done so it only ever shows once.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:39:05.944Z"
-fingerprint: ebfcac67f706a6b093706afe602a0d6d6632b753b9d459afb0292da4e06edeb4
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.028Z"
+fingerprint: 3e2e31c628c12b2afaaa533a8356088c03e8e6cdccbebfd7c6938c1a3ee2c456
 source:
   - path: "frontend/src/components/OnboardingTour.vue"
     line: 1

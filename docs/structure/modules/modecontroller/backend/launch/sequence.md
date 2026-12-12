@@ -11,8 +11,8 @@ description:
   en: >
       The launch sequence itself.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:02.566Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.753Z"
 fingerprint: 97a3fe012832a626ae773b6a6b48e09cf370f8e4f25e970cdd80812ff6ea687a
 source:
   - path: "endfieldmodcontroller/launch/sequence.py"
@@ -24,36 +24,46 @@ apis:
     description:
       zh: >
           把当前环境快照交给纯函数算启动环境（`os.environ` 的读取在端口里）。
+          
       en: >
           Public entry build_launch_env of Launch Sequence.
+          
   - protocol: rpc
     path: "launch.sequence.build_launch_command"
     description:
       zh: >
           build_launch_command 的对外入口。
+          
       en: >
           Public entry build_launch_command of Launch Sequence.
+          
   - protocol: rpc
     path: "launch.sequence.launch_official_gui"
     description:
       zh: >
           launch_official_gui 的对外入口。
+          
       en: >
           Public entry launch_official_gui of Launch Sequence.
+          
   - protocol: rpc
     path: "launch.sequence.install_missing_dependencies"
     description:
       zh: >
           install_missing_dependencies 的对外入口。
+          
       en: >
           Public entry install_missing_dependencies of Launch Sequence.
+          
   - protocol: rpc
     path: "launch.sequence.launch"
     description:
       zh: >
           launch 的对外入口。
+          
       en: >
           Public entry launch of Launch Sequence.
+          
 deps:
   - kind: call
     to: modecontroller.backend.launch.adapters

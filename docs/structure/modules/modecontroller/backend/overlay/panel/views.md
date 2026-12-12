@@ -11,9 +11,9 @@ description:
   en: >
       把动作清单变成界面能直接渲染的按钮视图：显示名、进度、状态点、可切换性，以及按“角色 → Mod”分组。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.564Z"
-fingerprint: 2d7b4a41d2427a9cd0a6baffd9807bd0f0d889cfc8cfe0b337a11712fa4e79d2
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.807Z"
+fingerprint: 101c7a97b48be238fe53c4284ede31a4d842008af445b7ae1674502a9c81a193
 source:
   - path: "endfieldmodcontroller/usecases/panel/views.py"
 apis:

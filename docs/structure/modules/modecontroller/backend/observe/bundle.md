@@ -11,9 +11,9 @@ description:
   en: >
       Package the scene for a human or an issue: copy controller logs, game logs, crash dumps, event-log slice, config excerpts and the mods tree into one zip plus a rendered report — because the user gets one shot at reporting.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.552Z"
-fingerprint: bfda4bb0966ea5491f7a67b7413622af0e21fb42a89c987c6c02ca9914ac0972
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.780Z"
+fingerprint: 9453efa8bf8dbf539031a176ca604c5d74d76e2c01e6c399665c5ea9b6710bd5
 source:
   - path: "endfieldmodcontroller/usecases/crash/bundle.py"
     line: 1

@@ -11,8 +11,8 @@ description:
   en: >
       frontend/tests/*.test.js: vitest + @vue/test-utils + jsdom. Mounts components and asserts state, backend calls (bridge.call method and args), state transitions and computed styles — never source text, never literal UI copy. Separate entry (cd frontend && npm test); the full run_tests.py run includes it.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:20.682Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.915Z"
 fingerprint: 3111885d6242ae4073dfe0db42049c3fadf2bd77f6257b29278ef0688f319c2a
 source:
   - path: "frontend/tests/app-nav.test.js"
@@ -46,8 +46,10 @@ apis:
     description:
       zh: >
           纯数据/配置：前端行为用例；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Frontend Behaviour Tests); nothing callable, values are read directly.
+          
 deps:
   - kind: reference
     to: modecontroller.web

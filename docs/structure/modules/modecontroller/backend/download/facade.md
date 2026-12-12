@@ -11,8 +11,8 @@ description:
   en: >
       The single public entry: builds the port set, hands work to the use cases, and keeps the pre-merge names so existing callers and tests keep working.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:18.043Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.727Z"
 fingerprint: 8dc7a1536e397ccf546d6ca9c58d14a8fed077fa63fc6d44de5870735dce2750
 source:
   - path: "endfieldmodcontroller/fastnet.py"
@@ -24,15 +24,19 @@ apis:
     description:
       zh: >
           下载一个文件：慢/抖时临时上并发，直连不通时换镜像线路。
+          
       en: >
           Download one file, temporarily raising concurrency and switching mirrors when the link is slow.
+          
   - protocol: rpc
     path: "download.facade.fetch_text"
     description:
       zh: >
           抓一段网页文本（解析上游清单用）。
+          
       en: >
           Fetch a page as text for upstream manifests.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.usecases

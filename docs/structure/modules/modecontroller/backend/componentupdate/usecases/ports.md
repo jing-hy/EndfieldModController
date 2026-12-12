@@ -11,9 +11,9 @@ description:
   en: >
       Seven Protocols including the cross-domain installer port.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.505Z"
-fingerprint: c240bb971f5dd1f76b28341e68e801dec8689da06fbed411b64a79123af4cf29
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.684Z"
+fingerprint: 48ce82ee3088df09435ebdd2dccca40ad856a42f3e91abaee06443ca430a2d5a
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/ports.py"
     line: 1

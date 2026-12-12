@@ -11,9 +11,9 @@ description:
   en: >
       默认依赖表、需要的依赖名汇总与缺失判定。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.546Z"
-fingerprint: e2dfee9793fb881c79a318f7bbae55e5b3393b0a30978195e07cdfbc722ce4ca
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.765Z"
+fingerprint: 3a1e0b96bdd63882b632d0f736adb6f9c4f286d255baeb79088cd4e9acf038f0
 source:
   - path: "endfieldmodcontroller/usecases/library/deps.py"
     line: 1

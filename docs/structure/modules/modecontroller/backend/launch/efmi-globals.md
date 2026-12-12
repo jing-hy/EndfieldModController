@@ -11,8 +11,8 @@ description:
   en: >
       EFMI d3dx.ini global keys and early-include correction.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:59.020Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.748Z"
 fingerprint: dba550cb3c8a28c5f8be16a8026b260ae36a4c43f34aac108a4470f274d60d95
 source:
   - path: "endfieldmodcontroller/launch/efmi_globals.py"
@@ -24,29 +24,37 @@ apis:
     description:
       zh: >
           纯函数：从若干份 ini 文本里抽出 `global $xxx` 声明的键（统一小写）。
+          
       en: >
           Public entry extract_global_keys of EFMI Globals.
+          
   - protocol: rpc
     path: "launch.efmi_globals.ensure_efmi_library_globals"
     description:
       zh: >
           Copy global variable definitions from library-level d3dx.ini files.
+          
       en: >
           Public entry ensure_efmi_library_globals of EFMI Globals.
+          
   - protocol: rpc
     path: "launch.efmi_globals.ensure_efmi_early_includes"
     description:
       zh: >
           ensure_efmi_early_includes 的对外入口。
+          
       en: >
           Public entry ensure_efmi_early_includes of EFMI Globals.
+          
   - protocol: rpc
     path: "launch.efmi_globals.enable_efmi_debug_logging"
     description:
       zh: >
           Set a light EFMI/3DMigoto log profile: calls on, per-frame debug off.
+          
       en: >
           Public entry enable_efmi_debug_logging of EFMI Globals.
+          
 deps:
   - kind: call
     to: modecontroller.backend.launch.fs

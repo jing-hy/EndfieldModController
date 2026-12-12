@@ -11,8 +11,8 @@ description:
   en: >
       Process layer: detect, kill, multi-instance checks.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:38:52.015Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.752Z"
 fingerprint: 5de15c704dd060529bf72a9d0498d53c256914adcba7df77f0c55e71e660a1a1
 source:
   - path: "endfieldmodcontroller/launch/procs.py"

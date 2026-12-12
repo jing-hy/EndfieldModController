@@ -11,8 +11,8 @@ description:
   en: >
       Decides whether the returned bytes are really an installer: Content-Type plus magic bytes, judged at probe time instead of after a full download.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:53.123Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.734Z"
 fingerprint: 0a3a64585a1c10e3e3969361c666feda67778d7aea2d532ffb3585e0ff80349d
 source:
   - path: "endfieldmodcontroller/usecases/net/payload.py"
@@ -24,8 +24,10 @@ apis:
     description:
       zh: >
           这条线路返回的**是不是真安装包**？返回 `(可信, 原因)`。
+          
       en: >
           Public entry validate_payload of Payload Guard.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.net.constants

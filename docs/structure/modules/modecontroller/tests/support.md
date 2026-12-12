@@ -11,8 +11,8 @@ description:
   en: >
       Test support (not cases): a fake-port kit that builds a full set of stubs from the usecases Protocols (annotation-derived defaults, call recording, keyword overrides) so domain tests inject fakes instead of monkeypatching real implementations.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.634Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.969Z"
 fingerprint: 5d2c73265a6eba35837ee2eb79803da8cc8a9e7789fd7149d78189ecb48e8611
 source:
   - path: "tests/support/fakes.py"

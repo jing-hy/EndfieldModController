@@ -11,8 +11,8 @@ description:
   en: >
       Copy for launch orchestration, overlay and panel, plugins, ReShade and updates.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:08.209Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.772Z"
 fingerprint: beac9e1e94d86e056cbcaae58a8e976f3fb013cabc5b96a4cd1d5678648efb00
 source:
   - path: "endfieldmodcontroller/messages/runtime.py"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：启动与运行时文案；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (Launch and runtime copy); nothing callable, values are read directly.
+          
 ---

@@ -11,8 +11,8 @@ description:
   en: >
       Channels, checks, read-only peek, payload selection, pending verdicts, download, replacement (single sequence) and startup cleanup.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.490Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.649Z"
 fingerprint: f271288efdb43e0e842fc2c6a82ee25a00f2c318c7757b34445d5816b698a03b
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/ports.py"

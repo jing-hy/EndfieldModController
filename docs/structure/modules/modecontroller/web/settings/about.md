@@ -11,9 +11,9 @@ description:
   en: >
       Eight about cards.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:51:08.899Z"
-fingerprint: 428a56ae9b03606079f47bda00996557ba6942001f7d68e8812238208b0345cd
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:33.011Z"
+fingerprint: 0098b777b1dc551575e676a034863b92d201db2e9b524f229cd55510556e3100
 source:
   - path: "frontend/src/pages/AboutPage.vue"
 apis:
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           纯数据/配置：说明页；没有可调用入口，值直接从这里取。
+          
       en: >
           Pure data or configuration (About page); nothing callable, values are read directly.
+          
 ---

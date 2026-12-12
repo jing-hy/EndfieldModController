@@ -11,9 +11,9 @@ description:
   en: >
       Multi-line downloader (probe / line ordering / pieces / progress / pause / cancel / lock), download center, Mod download tasks. IO-heavy, so always run serially.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:19.443Z"
-fingerprint: f69c325009d763cf8cb706cdbd56b697c70d929ebfd12d83299c8f29f9b6efcc
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.906Z"
+fingerprint: 9141fc0e747130533ae2c4dc1911b759c1a69b3e14c04462fe2aef19e9e285a0
 source:
   - path: "tests/downloads/test_download_center.py"
   - path: "tests/downloads/test_download_mirror.py"
@@ -44,43 +44,55 @@ apis:
     description:
       zh: >
           api 的对外入口。
+          
       en: >
           Public entry api of Downloads.
+          
   - protocol: rpc
     path: "downloads.test_download_center.test_active_statuses_are_the_only_definition"
     description:
       zh: >
           「还在跑」的状态集合**只有这一份**（以前 api 里硬编码了两遍，漏一处就出 bug）。
+          
       en: >
           Public entry test_active_statuses_are_the_only_definition of Downloads.
+          
   - protocol: rpc
     path: "downloads.test_download_center.test_mod_task_normalises_items_and_totals"
     description:
       zh: >
           test_mod_task_normalises_items_and_totals 的对外入口。
+          
       en: >
           Public entry test_mod_task_normalises_items_and_totals of Downloads.
+          
   - protocol: rpc
     path: "downloads.test_download_center.test_finished_mod_task_reads_as_complete"
     description:
       zh: >
           test_finished_mod_task_reads_as_complete 的对外入口。
+          
       en: >
           Public entry test_finished_mod_task_reads_as_complete of Downloads.
+          
   - protocol: rpc
     path: "downloads.test_download_center.test_empty_queue_is_idle_not_broken"
     description:
       zh: >
           test_empty_queue_is_idle_not_broken 的对外入口。
+          
       en: >
           Public entry test_empty_queue_is_idle_not_broken of Downloads.
+          
   - protocol: rpc
     path: "downloads.test_download_center.test_dep_task_is_none_when_there_is_no_such_task"
     description:
       zh: >
           test_dep_task_is_none_when_there_is_no_such_task 的对外入口。
+          
       en: >
           Public entry test_dep_task_is_none_when_there_is_no_such_task of Downloads.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.bundle

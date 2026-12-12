@@ -11,8 +11,8 @@ description:
   en: >
       Read, write, copy, rename, delete, list, hash, unique backup names, manifest JSON. All four manifests share one semantic.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:10.625Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.812Z"
 fingerprint: ae4cfb3eec7d0ed3822260e1827b8609bb183bb0946b7aab4c292093484dbc19
 source:
   - path: "endfieldmodcontroller/reshade/files.py"
@@ -24,43 +24,55 @@ apis:
     description:
       zh: >
           is_file 的对外入口。
+          
       en: >
           Public entry is_file of File & Manifest Primitives.
+          
   - protocol: rpc
     path: "reshade.files.is_dir"
     description:
       zh: >
           is_dir 的对外入口。
+          
       en: >
           Public entry is_dir of File & Manifest Primitives.
+          
   - protocol: rpc
     path: "reshade.files.exists"
     description:
       zh: >
           exists 的对外入口。
+          
       en: >
           Public entry exists of File & Manifest Primitives.
+          
   - protocol: rpc
     path: "reshade.files.read_text"
     description:
       zh: >
           read_text 的对外入口。
+          
       en: >
           Public entry read_text of File & Manifest Primitives.
+          
   - protocol: rpc
     path: "reshade.files.read_bytes"
     description:
       zh: >
           read_bytes 的对外入口。
+          
       en: >
           Public entry read_bytes of File & Manifest Primitives.
+          
   - protocol: rpc
     path: "reshade.files.read_head"
     description:
       zh: >
           只读文件头 `limit` 字节（判"这 DLL 是谁的"时不必整份读进来）。
+          
       en: >
           Public entry read_head of File & Manifest Primitives.
+          
 deps:
   - kind: call
     to: modecontroller.backend.config.fsutil

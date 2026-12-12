@@ -11,8 +11,8 @@ description:
   en: >
       Normalises announcement payloads.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:39.847Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.984Z"
 fingerprint: b89d91ca77cc529ed8382fc0babfb123b672e61c0d508ae5009a21d77f915dba
 source:
   - path: "frontend/src/domain/announce.ts"
@@ -22,6 +22,8 @@ apis:
     description:
       zh: >
           normalizeAnnouncements 的对外入口。
+          
       en: >
           Public entry normalizeAnnouncements of Announcements.
+          
 ---

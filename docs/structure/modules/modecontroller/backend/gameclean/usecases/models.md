@@ -11,8 +11,8 @@ description:
   en: >
       One finding: category, relative path, absolute path, size, sha256, detail. It is the only hand-off between audit and purge, and the shape of manifest entries (old manifests must still load).
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.532Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.742Z"
 fingerprint: bfe31f5de9877ee204aa6de1dbef303d01318e79c6a957a51bc7a61b50a92da8
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/models.py"

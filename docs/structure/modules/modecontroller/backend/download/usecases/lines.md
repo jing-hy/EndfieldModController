@@ -11,8 +11,8 @@ description:
   en: >
       Which line to try first and which to skip: cooldown per failure kind, direct yields when measured slower than mirrors, a hand-picked mirror goes first without dropping fallbacks.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:51.972Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.733Z"
 fingerprint: a3e91243da1409195ec3e58a16dc015ed6d24cde67744dc910625e414b797e18
 source:
   - path: "endfieldmodcontroller/usecases/net/lines.py"
@@ -24,22 +24,28 @@ apis:
     description:
       zh: >
           界面用：内置镜像表 + 每条的实测情况（速度/是否被封锁）。
+          
       en: >
           Public entry mirror_table of Line Ordering.
+          
   - protocol: rpc
     path: "net.lines.line_status"
     description:
       zh: >
           line_status 的对外入口。
+          
       en: >
           Public entry line_status of Line Ordering.
+          
   - protocol: rpc
     path: "net.lines.resolve_lines"
     description:
       zh: >
           按策略给出尝试顺序（只在需要时才有镜像）。
+          
       en: >
           Public entry resolve_lines of Line Ordering.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.usecases.state

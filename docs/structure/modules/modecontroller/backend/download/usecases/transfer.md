@@ -11,9 +11,9 @@ description:
   en: >
       Runs one download end to end: serialises the same target file, walks the line order, books failures per kind (cert / rate limit / DNS), and falls back to a single direct connection at the end.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:49:54.238Z"
-fingerprint: d170809c6995fc30ca1c9c080819f748f0201de814d21e26785eff8aac60af60
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.736Z"
+fingerprint: 8ca5b844cecf5f6e7644dd107643c4c7608f6bfcbe2b5554dbc7fac3caa023ca
 source:
   - path: "endfieldmodcontroller/usecases/net/transfer.py"
     line: 1
@@ -24,15 +24,19 @@ apis:
     description:
       zh: >
           下载一个文件（完整说明见 `_download_impl`）。
+          
       en: >
           Public entry download of Multi-line Transfer.
+          
   - protocol: rpc
     path: "net.transfer.download_file"
     description:
       zh: >
           下载一个文件；慢/抖时**临时**启用并发分块，直连不通时**临时**换镜像线路。
+          
       en: >
           Public entry download_file of Multi-line Transfer.
+          
 deps:
   - kind: call
     to: modecontroller.backend.download.usecases.attempt

@@ -11,9 +11,9 @@ description:
   en: >
       Normal-exit unload markers, crash sections, and error lines aggregated by signature.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.557Z"
-fingerprint: 29e2385679756da43f0251fcfb4d4d614242c4cc1d0524fdc7b217bf0e0ce104
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.789Z"
+fingerprint: 1d8e3b1d4f3488a7fb2ee90c1d4050ebec7f27f1c77aa18f0d90339979920635
 source:
   - path: "endfieldmodcontroller/crash/player_log.py"
     line: 1

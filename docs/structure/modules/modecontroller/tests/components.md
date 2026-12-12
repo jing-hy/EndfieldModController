@@ -11,8 +11,8 @@ description:
   en: >
       Builtin component manifest and install, bundled asset expansion and baselines, version tables, offline dependency bundles, PE deps, XXMI / RabbitFX update following.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:17.649Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.888Z"
 fingerprint: dec3c8d5a3ba28af324c884d4bcec0c2b4e70681304af933cc4eeb9bb073f0ed
 source:
   - path: "tests/components/test_asset_expand_idempotent.py"
@@ -40,43 +40,55 @@ apis:
     description:
       zh: >
           env 的对外入口。
+          
       en: >
           Public entry env of Components & Assets.
+          
   - protocol: rpc
     path: "components.test_asset_expand_idempotent.test_second_round_does_not_redecompress"
     description:
       zh: >
           ★★ 第二轮必须是 `present`（跳过），不能被强制重解压。
+          
       en: >
           Public entry test_second_round_does_not_redecompress of Components & Assets.
+          
   - protocol: rpc
     path: "components.test_asset_expand_idempotent.test_explicit_force_still_forces"
     description:
       zh: >
           ★ 反向对照：依赖页「一键更新全部组件」传 `force=True` ⇒ 照旧强制重解。
+          
       en: >
           Public entry test_explicit_force_still_forces of Components & Assets.
+          
   - protocol: rpc
     path: "components.test_asset_expand_idempotent.test_source_no_longer_multiplies_by_fixed_items"
     description:
       zh: >
           ★ 静态判据：不许再出现 `force=force or bool(fixed_items)` 那种写法。
+          
       en: >
           Public entry test_source_no_longer_multiplies_by_fixed_items of Components & Assets.
+          
   - protocol: rpc
     path: "components.test_asset_fetch_fallback.test_fetch_bundle_prefers_web_route"
     description:
       zh: >
           网页路线能拿到 release 时，**不允许**再去打 API（API 额度用尽正是那台机器卡死的点）。
+          
       en: >
           Public entry test_fetch_bundle_prefers_web_route of Components & Assets.
+          
   - protocol: rpc
     path: "components.test_asset_fetch_fallback.test_fetch_bundle_falls_back_to_api_when_web_fails"
     description:
       zh: >
           网页路线不通 → 回退 API（而不是直接放弃）。
+          
       en: >
           Public entry test_fetch_bundle_falls_back_to_api_when_web_fails of Components & Assets.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.bundle

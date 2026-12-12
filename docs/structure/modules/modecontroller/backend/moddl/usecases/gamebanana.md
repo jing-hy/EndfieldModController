@@ -11,8 +11,8 @@ description:
   en: >
       Mod id detection, category normalisation, update-record parsing and which files this version needs.
       
-revision: a178087f16b0edec86a84ef8add302c342594708
-updated_at: "2026-12-12T07:38:25.310Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.778Z"
 fingerprint: 972e7e04b2fd0f7346d6517914d2c2751600c67b92c724fd467c03dbe4961975
 source:
   - path: "endfieldmodcontroller/usecases/moddl/gamebanana.py"

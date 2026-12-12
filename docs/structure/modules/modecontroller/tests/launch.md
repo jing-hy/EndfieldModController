@@ -11,8 +11,8 @@ description:
   en: >
       Launch ordering and port injection, hotkey/unified panel protocol, overlay host, first-person and injection switches, first-screen no-network, offline end-to-end. Launch regressions are caught here before a user sees them.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T07:50:22.018Z"
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.935Z"
 fingerprint: d8dc740b39f1db09a81be954106d18245ea5940ccd4a0204ed20f0ffe8523a72
 source:
   - path: "tests/launch/test_component_position_alignment.py"
@@ -49,43 +49,55 @@ apis:
     description:
       zh: >
           env 的对外入口。
+          
       en: >
           Public entry env of Launch & Panel.
+          
   - protocol: rpc
     path: "launch.test_component_position_alignment.test_disabled_component_must_not_stay_in_root"
     description:
       zh: >
           ★ 关着的组件不能留在根目录（留在那儿 = ReShade 会加载它 = 开关形同虚设）。
+          
       en: >
           Public entry test_disabled_component_must_not_stay_in_root of Launch & Panel.
+          
   - protocol: rpc
     path: "launch.test_component_position_alignment.test_expand_is_followed_by_a_realign"
     description:
       zh: >
           ★★ **顺序判据**（这次的真根因）：`ensure_all` 之后必须再对齐一次插件位置。
+          
       en: >
           Public entry test_expand_is_followed_by_a_realign of Launch & Panel.
+          
   - protocol: rpc
     path: "launch.test_component_position_alignment.test_unified_manager_panel_is_moved_out_when_off"
     description:
       zh: >
           ★ 「统一管理器」关掉 ⇒ **面板 addon 不能留在根目录**（2026-10-06 用户现场）。
+          
       en: >
           Public entry test_unified_manager_panel_is_moved_out_when_off of Launch & Panel.
+          
   - protocol: rpc
     path: "launch.test_component_position_alignment.test_unified_manager_panel_comes_back_when_on"
     description:
       zh: >
           对照：打开统一管理器 ⇒ 面板回到根目录。
+          
       en: >
           Public entry test_unified_manager_panel_comes_back_when_on of Launch & Panel.
+          
   - protocol: rpc
     path: "launch.test_component_position_alignment.test_panel_realign_also_happens_after_expand"
     description:
       zh: >
           ★★ 顺序判据（第二处）：`ensure_all` 之后必须**也**再归位一次面板。
+          
       en: >
           Public entry test_panel_realign_also_happens_after_expand of Launch & Panel.
+          
 deps:
   - kind: reference
     to: modecontroller.backend.launch

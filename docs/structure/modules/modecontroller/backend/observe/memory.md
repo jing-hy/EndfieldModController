@@ -11,9 +11,9 @@ description:
   en: >
       The memory that keeps the program from nagging: which mod combinations crashed before, which ones later proved they run fine (so the warning is withdrawn), and which conflicts were disproved by a successful run — plus the current staged mod list and the pre-launch risk payload.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.559Z"
-fingerprint: 313a680dc47d1709b235fd892f92e30fb4615da311a5006b896eeecd0c96e1bb
+revision: 30434e13256548925679847c28d87f46528950b6
+updated_at: "2026-12-12T11:13:32.796Z"
+fingerprint: ccd94178606fc7210679dbbc8abcf657a285a93e00a71265f546deea57ad467b
 source:
   - path: "endfieldmodcontroller/usecases/crash/memory.py"
     line: 1
