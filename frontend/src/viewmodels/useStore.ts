@@ -803,7 +803,9 @@ export function useStore() {
   const characterRows = computed(() =>
     rowsWithCounts(categories.value.characters, "characters", countLookup.value),
   );
-  const catalogTotal = computed(() => catalogTotalOf(counts.value));
+  // 目录总数：「全部」那一行右侧的数字。后端 counts 缺席时用当前列表 total 兜底 ——
+  // 否则演示数据 / 旧的索引快照下这行是空的（设计稿这里一定有个数）。
+const catalogTotal = computed(() => catalogTotalOf(counts.value) || total.value);
 
   /** 时龄 → 一句话（拼的是既有词典里的键，别新增一堆碎片键）。 */
   function ageText(parts: AgeParts | null, kind: "index" | "head"): string {

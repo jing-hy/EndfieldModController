@@ -271,13 +271,15 @@
 
 .store-layout {
   display: flex;
-  align-items: flex-start;
+  /* 两栏等高：分类栏要一直到底（设计稿预览里它吃满 620px 容器；这里靠拉伸达到同样观感，
+     否则内容少时分类栏只画到最后一个分类，下面露出一截没有边框的空档） */
+  align-items: stretch;
   gap: 0;
   overflow: hidden;
 }
 
 /* 左：分类栏（C1）*/
-.catbar {
+[data-page="store"] .catbar {
   width: var(--catbar-w);       /* 198px 固定 */
   flex: none;
   border-right: 1px solid var(--border);
@@ -288,7 +290,7 @@
   min-height: 0;
 }
 
-.catbar-head {
+[data-page="store"] .catbar-head {
   padding: var(--sp-2) var(--sp-3);
   font-size: var(--fs-xs);
   font-weight: 700;
@@ -299,7 +301,7 @@
 }
 
 /* 分类条目 */
-.cat-item {
+[data-page="store"] .cat-item {
   display: flex; align-items: center;
   gap: var(--sp-1);
   height: 36px;
@@ -314,11 +316,11 @@
   /* 左侧 2px 选中指示条 */
   border-left: 2px solid transparent;
 }
-.cat-item:hover {
+[data-page="store"] .cat-item:hover {
   background: var(--surface-2);
   color: var(--text);
 }
-.cat-item.active {
+[data-page="store"] .cat-item.active {
   background: var(--accent-soft);
   color: var(--accent);
   font-weight: 600;
@@ -326,26 +328,26 @@
   /* amber/violet 浅色下 accent-soft 对比度不足：加 border-left 双保底，
      同时加 outline-offset 应对白底截图视觉融合，见 README.md §三 */
 }
-.cat-item:focus-visible {
+[data-page="store"] .cat-item:focus-visible {
   outline: 1px solid var(--accent);
   outline-offset: -2px;
   box-shadow: none;
 }
 /* 条数徽标 */
-.cat-count {
+[data-page="store"] .cat-count {
   margin-left: auto;
   font-size: var(--fs-xs);
   color: var(--text-muted);
   min-width: 20px; text-align: right;
 }
 /* 分隔线 */
-.catbar-sep {
+[data-page="store"] .catbar-sep {
   height: 1px;
   background: var(--border);
   margin: var(--sp-1) 0;
 }
 /* 「角色」小节标题 */
-.catbar-section {
+[data-page="store"] .catbar-section {
   padding: var(--sp-2) var(--sp-3) var(--sp-1);
   font-size: var(--fs-xs);
   font-weight: 700;
