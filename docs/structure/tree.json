@@ -9,7 +9,7 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-12T12:57:28.822Z",
+    "compiled_at": "2026-12-12T13:05:31.594Z",
     "stats": {
       "tree_count": 1,
       "module_count": 758,
@@ -13122,9 +13122,9 @@
           "end_line": 101
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.692Z",
-      "fingerprint": "491e480cb976c7abd8b4cfab7bcb31273b6792d4c6521414efbfd48e1dd8c412",
+      "revision": "a2f8b4f89fdb26bbf0d90b11fe19e0f7201350ec",
+      "updated_at": "2026-12-12T13:05:29.835Z",
+      "fingerprint": "049cf650357a8dbc41bd595c739b7a2b4fac89d231869e2c427cffeb85aaeb5e",
       "apis": [
         {
           "protocol": "rpc",
@@ -52774,9 +52774,9 @@
           "path": "frontend/src/viewmodels/useDownloads.ts"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.031Z",
-      "fingerprint": "d528566bf061fcebbe53bb5724cdac307ae5209c57aa22d996842e5f6b36a095",
+      "revision": "a2f8b4f89fdb26bbf0d90b11fe19e0f7201350ec",
+      "updated_at": "2026-12-12T13:05:29.836Z",
+      "fingerprint": "ebbb10cc7b5296d8c9c2c1591564990f56dc031c1fe075b689b97dff4f5dc80d",
       "apis": [
         {
           "protocol": "rpc",
