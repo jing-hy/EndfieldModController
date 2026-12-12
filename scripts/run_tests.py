@@ -109,6 +109,11 @@ GROUPS: dict[str, tuple[str, ...]] = {
         # 内置组件（卡 #34）：清单/安装/校验拆成 builtin/ + usecases/builtin/ + 适配器
         "endfieldmodcontroller/builtin/", "endfieldmodcontroller/usecases/builtin/",
         "endfieldmodcontroller/adapters/builtin_ports.py",
+        # 组件更新与修复备份（卡 #42）：PE/下载/解包/上游/文件 拆成 componentupdate/
+        # + usecases/componentupdate/ + 适配器；门面仍是 updates.py
+        "endfieldmodcontroller/componentupdate/",
+        "endfieldmodcontroller/usecases/componentupdate/",
+        "endfieldmodcontroller/adapters/componentupdate_ports.py",
     ),
     "downloads": (
         "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",

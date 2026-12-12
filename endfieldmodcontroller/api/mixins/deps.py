@@ -52,7 +52,7 @@ class DepsMixin:
             from ... import updates as updates_mod
 
             state = sbm_mod.status(self.config)
-            local = updates_mod._sbm_local_version(self.config)
+            local = (updates_mod.component_versions(self.config).get("secondary_motion") or {}).get("version") or ""
             report["manifest"]["secondary_motion"] = {
                 "display": "ShakingBreastManager（次级运动插件）",
                 # 版本号读不到（工具目录没配 / 文件被删）时**只显示「已安装」** ——
@@ -386,89 +386,30 @@ class DepsMixin:
                 _phase_deps()
                 stage_done()
                 _phase_extras = _phase("乳摇 / Poser")
-                # 乳摇插件（第三方工具）也走同一个更新流程，不再单列按钮
+                # 乳摇插件（第三方工具）也走同一个更新流程，不再单列按钮。
+                # ⚠️ 「未安装 / 可更新 / 跳过 / 已是最新」这套四态判断在**用例层**
+                #    （`usecases/componentupdate/batch.py`，2026-12-12 卡 #42 从本文件搬走）：
+                #    接口层只负责取数与报状态，别再在这里写第二份判断。
+                # ⚠️⚠️ 2026-11-28 用户报「下载到最后会卡好久」：实测 21:20:39「乳摇 / Poser
+                #   开始」→ 21:22:14 完成，**94.6 秒里任务日志一行都没有**（查上游版本 + 下
+                #   乳摇/Poser 包全在同一步，网络慢时就是纯静默）。所以这三步的日志要接上。
+                from types import SimpleNamespace
+
+                from ... import updates as updates_mod
+
+                def _extras_log(message: str) -> None:
+                    self._dep_task["log"].append(str(message))
+
                 try:
-                    from types import SimpleNamespace
-
-                    from ... import updates as updates_mod
-
-                    # ⚠️ 这里原是 `log=progress and None` —— `progress` 是函数（恒真），
-                    # `and None` 让整个表达式**恒等于 None**，等于白写一句。语义就是"不传日志
-                    #   回调"（进度由 progress/byte_progress 两条通道上报）。改成显式 None。
-                    # ⚠️⚠️ 2026-11-28 用户报「下载到最后会卡好久」：实测 21:20:39「乳摇 / Poser
-                    #   开始」→ 21:22:14 完成，**94.6 秒里任务日志一行都没有**（查上游版本 + 下
-                    #   乳摇/Poser 包全在同一步，网络慢时就是纯静默）。现在把这三步的日志接上。
-                    def _extras_log(message: str) -> None:
-                        self._dep_task["log"].append(str(message))
-
                     _extras_log("[组件] 乳摇/Poser：正在检查上游版本…（网络慢时会停在这一步）")
                     ureport = updates_mod.check_updates(self.config, log=_extras_log)
-                    sm = ureport.get("secondary_motion") or {}
-                    current = sm.get("current") or ""
-                    latest = sm.get("latest") or ""
-                    download_url = sm.get("download_url") or ""
-                    # 「没装就装上」+「有新版就更新」。之前只判断 update_available，
-                    # 于是本机**根本没装**时反被判成"已是最新"，用户看到的却是"未找到工具目录"。
-                    need_install = not current
-                    need_update = bool(current and latest and sm.get("update_available"))
-                    if (need_install or need_update) and download_url:
-                        if dry_run:
-                            results.append(SimpleNamespace(
-                                key="secondary_motion",
-                                status="待安装" if need_install else "可更新",
-                                message=(f"未安装 → {latest}" if need_install else f"{current} → {latest}"),
-                            ))
-                        else:
-                            outcome = updates_mod.update_secondary_motion(
-                                self.config, url=download_url, log=_extras_log)
-                            results.append(SimpleNamespace(
-                                key="secondary_motion",
-                                status=(("已安装" if need_install else "已更新")
-                                        if outcome.get("ok") else "失败"),
-                                message=outcome.get("message") or outcome.get("note", ""),
-                            ))
-                    else:
-                        results.append(SimpleNamespace(key="secondary_motion", status="已是最新",
-                                                       message=f"v{current or '?'}"))
-                    # Endfield Poser（摆姿 / MMD 播放）：与乳摇同一条更新流程、共用上面
-                    # 那次 check_updates 结果（不重复联网）。这一步只负责把安装包下到
-                    # runtime\poser；游戏目录里的文件由启动时的自检调它自己的安装向导补齐。
-                    try:
-                        from ... import poser as poser_mod
-
-                        pp = ureport.get("poser") or {}
-                        current_p = str(pp.get("current") or "")
-                        latest_p = str(pp.get("latest") or "")
-                        need_install_p = not current_p
-                        need_update_p = bool(current_p and latest_p and pp.get("update_available"))
-                        if need_install_p or need_update_p:
-                            if dry_run:
-                                results.append(SimpleNamespace(
-                                    key="poser",
-                                    status="待安装" if need_install_p else "可更新",
-                                    message=(f"未安装 → {latest_p}" if need_install_p
-                                             else f"{current_p} → {latest_p}")))
-                            elif not getattr(self.config, "poser_injection", True):
-                                results.append(SimpleNamespace(key="poser", status="跳过",
-                                                               message="启动页已关闭该组件"))
-                            else:
-                                outcome = poser_mod.ensure_pack(self.config, _extras_log)
-                                results.append(SimpleNamespace(
-                                    key="poser",
-                                    status="已安装" if outcome.get("ok") else "失败",
-                                    message=str(outcome.get("message") or outcome.get("version") or "")))
-                        else:
-                            results.append(SimpleNamespace(key="poser", status="已是最新",
-                                                           message=latest_p or current_p or "?"))
-                    except Exception as exc:  # noqa: BLE001
-                        results.append(SimpleNamespace(key="poser", status="跳过", message=str(exc)))
-                    # ⚠️ 2026-10-19：EndfieldJiggle（触摸形变 Mod）已从依赖/组件清单移出 ——
-                    # 它是 Mod 库里的普通辅助 Mod，更新入口在它卡片的「⋯ → 更新到最新版」
-                    #（`api.jiggle_update`），不再参与「一键更新全部组件」。
+                    for row in updates_mod.run_component_updates(
+                            self.config, ureport, dry_run=dry_run, log=_extras_log):
+                        results.append(SimpleNamespace(
+                            key=row["key"], status=row["status"], message=row["message"]))
                 except Exception as exc:  # noqa: BLE001
-                    from types import SimpleNamespace as _NS
-
-                    results.append(_NS(key="secondary_motion", status="跳过", message=str(exc)))
+                    results.append(SimpleNamespace(key="secondary_motion", status="跳过",
+                                                   message=str(exc)))
                 _phase_extras()
                 # 完成：**把分子分母对齐到实际完成项数**，保证"100%"和"N/N 项"一定一致。
                 # ⚠️ 这里踩过两次、两个要求必须同时满足：
