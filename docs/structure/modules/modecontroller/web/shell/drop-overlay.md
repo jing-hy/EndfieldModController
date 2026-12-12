@@ -11,8 +11,8 @@ description:
   en: >
       Drag and drop hint.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.436Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.784Z"
 fingerprint: 228f47bea6541492d4d6e76d6700fc17c4abeb4dff2e6c2dea6df38bcb8cf1a6
 source:
   - path: "frontend/src/components/shell/DropOverlay.vue"

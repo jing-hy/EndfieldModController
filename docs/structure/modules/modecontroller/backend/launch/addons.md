@@ -11,14 +11,21 @@ description:
   en: >
       Add-on parking/enabling, panel and feed switches, panel hotkey parsing.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.350Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.655Z"
 fingerprint: d7bf00ef4ab9defd128da829eaf7744a3fb9ce54d648535385b56380f6f8bda7
 source:
   - path: "endfieldmodcontroller/launch/addons.py"
     line: 1
     end_line: 430
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.addons.DLSS5_ADDON_GLOBS"
+    description:
+      zh: >
+          DLSS5_ADDON_GLOBS
+      en: >
+          DLSS5_ADDON_GLOBS
 deps:
   - kind: call
     to: modecontroller.backend.launch.fs

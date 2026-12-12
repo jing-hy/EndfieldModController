@@ -11,8 +11,8 @@ description:
   en: >
       Minimal bridge that never opens a system dialog over the game.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.430Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.776Z"
 fingerprint: b141e856463bbc148543d0b4d9dcc06c3999802246051c077eb48bb3cff1259c
 source:
   - path: "frontend/src/overlay/bridge.js"

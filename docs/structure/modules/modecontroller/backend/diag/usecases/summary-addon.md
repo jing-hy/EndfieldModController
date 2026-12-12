@@ -11,8 +11,8 @@ description:
   en: >
       ReShade add-on 加载结果、面板 addon 日志。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.338Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.641Z"
 fingerprint: 63cd27e3dbc8d3f040f1f75eb2eb3542fee00fb9849de0835f671e2a8efb89f9
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_addon.py"

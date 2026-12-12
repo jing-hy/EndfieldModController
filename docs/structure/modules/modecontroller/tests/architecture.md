@@ -11,9 +11,9 @@ description:
   en: >
       AST/file-shape guards only: the three clean-architecture red lines, launch/crash module layout and facade exports, undefined-name and frontend free-identifier checks, comment/copy consistency. The only group allowed to assert on source text; every other group asserts on behaviour.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.388Z"
-fingerprint: 4b3799918c54a58bc6ad2d6477d9e348916317d5daaf7f4cfd84ce1c0982cf3c
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.718Z"
+fingerprint: 502945f679968874a4b6413e947ba79ffc13ff45c1f01b80f351cebce7eb3870
 source:
   - path: "tests/architecture/_frontend_freevars.py"
   - path: "tests/architecture/test_arch_layering.py"
@@ -43,7 +43,14 @@ source:
   - path: "tests/architecture/test_net_module_layout.py"
   - path: "tests/architecture/test_reshade_module_layout.py"
   - path: "tests/architecture/test_store_module_layout.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "architecture.architecture.GLOBALS"
+    description:
+      zh: >
+          GLOBALS
+      en: >
+          GLOBALS
 deps:
   - kind: reference
     to: modecontroller.backend

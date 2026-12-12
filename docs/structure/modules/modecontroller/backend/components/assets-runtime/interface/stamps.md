@@ -11,8 +11,8 @@ description:
   en: >
       The bundle-fetch stamp (runtime/_update/bundle-fetch.json) recording one attempt and its outcome. A missing or corrupt stamp reads as absent; write failures are swallowed because it is only a throttle hint.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.324Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.621Z"
 fingerprint: 24e8990db89f0f2be6b8ce8130352d17c44f385b4bd2e830aad5f72044793ad7
 source:
   - path: "endfieldmodcontroller/assets/stamps.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding for the seven ports: one line per method, no decisions, via module attributes so interface-layer patches keep working.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.338Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.641Z"
 fingerprint: 54f8ef788cac6c7094dd7f183d3e990114e6a9de8c8a046355cfe64da9879162
 source:
   - path: "endfieldmodcontroller/adapters/dlss5_ports.py"
@@ -33,7 +33,7 @@ deps:
     to: modecontroller.backend.dlss5.interface
     label: {zh: "接口层原语", en: "Interface primitives"}
   - kind: call
-    to: modecontroller.backend.components.download
+    to: modecontroller.backend.deps.facade
     label: {zh: "批量重试", en: "Batch retry"}
   - kind: call
     to: modecontroller.backend.config.edition

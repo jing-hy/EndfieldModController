@@ -11,12 +11,19 @@ description:
   en: >
       Test support (not cases): a fake-port kit that builds a full set of stubs from the usecases Protocols (annotation-derived defaults, call recording, keyword overrides) so domain tests inject fakes instead of monkeypatching real implementations.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.418Z"
-fingerprint: ca555c10ccc12cfe2b03db1852664fc0809fa740df4e4dfa266d01a795bce501
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.755Z"
+fingerprint: 645dbe2582ab7de17cd6787ff136f96c158f62a8f0310524da1656c7c6bb3a18
 source:
   - path: "tests/support/fakes.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "support.support._Recorder"
+    description:
+      zh: >
+          _Recorder
+      en: >
+          _Recorder
 deps:
   - kind: reference
     to: modecontroller.backend

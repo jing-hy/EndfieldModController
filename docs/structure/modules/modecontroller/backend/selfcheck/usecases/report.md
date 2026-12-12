@@ -11,8 +11,8 @@ description:
   en: >
       每项自检的结果结构（项、状态、证据、可修动作）。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.373Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.692Z"
 fingerprint: 2539c652ba5ab92c95dd9ad90c0c6137d37c404b9f18c618485020af1a925503
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/report.py"

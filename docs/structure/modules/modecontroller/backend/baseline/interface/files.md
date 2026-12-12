@@ -11,8 +11,8 @@ description:
   en: >
       读写下 baseline 清单与官方清单、sha256/md5 与大小、复制、旧基线轮转、原子写。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.318Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.612Z"
 fingerprint: b03fdf5ec084b5852d9c9184f448217d2091a921b2b8e626bfcef816d4a6e126
 source:
   - path: "endfieldmodcontroller/baseline/files.py"

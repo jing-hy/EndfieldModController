@@ -11,8 +11,8 @@ description:
   en: >
       The last gate before launch: a configured path that is missing blocks, and staging overlapping the Mod library must block (staging cleanup is an unconditional rmtree, so overlap deletes the user's library). Lite skips the ReShade base check because it ships without one.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.331Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.630Z"
 fingerprint: e04401380abc35fd915aeed641a19d4b69d00d2eb6df371c9546ee9928d56b89
 source:
   - path: "endfieldmodcontroller/usecases/config/validate.py"

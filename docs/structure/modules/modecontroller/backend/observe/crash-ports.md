@@ -11,12 +11,19 @@ description:
   en: >
       The nine ports declared by the use-case layer; describes what the outside must provide, not how.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.361Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.671Z"
 fingerprint: 3ec418536da40ddbccb93c11d7b7a23657277960a2e81db6902db74bc5df3f09
 source:
   - path: "endfieldmodcontroller/usecases/crash/ports.py"
     line: 1
     end_line: 241
-apis: []
+apis:
+  - protocol: rpc
+    path: "observe.crash-ports.Paths"
+    description:
+      zh: >
+          Paths
+      en: >
+          Paths
 ---

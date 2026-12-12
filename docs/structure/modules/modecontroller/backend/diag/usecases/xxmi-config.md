@@ -11,8 +11,8 @@ description:
   en: >
       脱敏副本、另一份 XXMI 的定位。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.338Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.641Z"
 fingerprint: 128156df702f2b6cfdbf3d468da6b1b1cc7dd049f7a1b17ec9f5c85f339726ad
 source:
   - path: "endfieldmodcontroller/usecases/diag/xxmi_config.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Gather the evidence a crash verdict rests on: the injection snapshot (which dlls sit where), CrashSight markers split into reportException vs uploadCrash, the Player.log tail, the normal-exit marker, and the game's own error lines.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.362Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.673Z"
 fingerprint: c7382fca2178bbd032c65a0d2686c9a24542e40604841c8798243d9c00f8fb1b
 source:
   - path: "endfieldmodcontroller/usecases/crash/evidence.py"
@@ -36,7 +36,7 @@ deps:
     to: modecontroller.backend.observe.classify
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.jiggle
+    to: modecontroller.backend.sbm.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.observe.inject-trace

@@ -11,8 +11,8 @@ description:
   en: >
       The legacy entry point that 30+ call sites and 12 test files use by name: every constant and function is re-exported unchanged; the real work is in the two sub-packages. The only place that injects ports.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.368Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.680Z"
 fingerprint: 13876ca653ed1cc543db763dd82229bcef12b283bcc939909c9ed79ea7794354
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"

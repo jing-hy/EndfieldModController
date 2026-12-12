@@ -11,8 +11,8 @@ description:
   en: >
       离线依赖包里这一项被放在哪、解析出可用路径（离线优先时一个请求都不发）。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.320Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.617Z"
 fingerprint: 3e271a1105c4589be0eff4c25f99442f7a44d239512f68505993f1ccc3fa7a11
 source:
   - path: "endfieldmodcontroller/builtin/offline.py"

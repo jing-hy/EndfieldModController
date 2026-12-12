@@ -11,8 +11,8 @@ description:
   en: >
       Theme whitelists and normalisation.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.427Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.771Z"
 fingerprint: d82028254e15b3ff4555c02486872a11e6109189b28cd102ffcb9914a521d52c
 source:
   - path: "frontend/src/domain/theme.ts"

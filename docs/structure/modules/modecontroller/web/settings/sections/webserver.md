@@ -11,8 +11,8 @@ description:
   en: >
       Local web service switch, port and status.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.436Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.784Z"
 fingerprint: 5688143135a9e2781703835036b55398c6ae4e1dd50041db1ba8cf902abfcc04
 source:
   - path: "frontend/src/components/settings/SettingsWebServerSection.vue"

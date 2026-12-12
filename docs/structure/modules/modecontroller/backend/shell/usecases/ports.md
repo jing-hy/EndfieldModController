@@ -11,8 +11,8 @@ description:
   en: >
       路径、单实例、临时、窗口、桌面、打点、日志、配置、环境、运行时、接口载体、自动化、覆盖层、启动旁观 —— 外壳需要的全部外部能力的形状。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.376Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.696Z"
 fingerprint: 1b1773f35e5bf8489f329af5fe078e4fed738a282124bfc9307428d6affc2f59
 source:
   - path: "endfieldmodcontroller/usecases/app/ports.py"

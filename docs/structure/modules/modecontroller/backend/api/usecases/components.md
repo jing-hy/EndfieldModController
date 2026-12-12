@@ -11,8 +11,8 @@ description:
   en: >
       四道闸门、组件标签表、开关回读。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.315Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.607Z"
 fingerprint: ffae270a30794565ac7b5820640c9680b6f241121aa5680a1847017d15ec6341
 source:
   - path: "endfieldmodcontroller/usecases/session/components.py"

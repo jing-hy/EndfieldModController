@@ -11,9 +11,9 @@ description:
   en: >
       Keeping things healthy over time: trashing user-removed mods, mirroring the library, checking and applying program self-updates, and fetching remote announcements that can gate a launch.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.380Z"
-fingerprint: 186e221bf69a964ab6d243e366539eae8bc57d99e9ebde6e2f53cc2857f89c4d
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.705Z"
+fingerprint: c95909c7503190456bece7053d1d7fc166b5ac4556ba11cfd1f52c9f1b7532aa
 source:
   - path: "endfieldmodcontroller/modlib.py"
     line: 1
@@ -65,6 +65,6 @@ deps:
     to: modecontroller.backend.game.poser
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.upkeep.component-updates
+    to: modecontroller.backend.componentupdate.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

@@ -11,8 +11,8 @@ description:
   en: >
       Compatibility surface plus composition root: orchestration wrappers inject ports, everything else re-exports the same objects.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.360Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.669Z"
 fingerprint: d6095ed3759cecf956e8c29a1cb9e56772a53cc4848390bb629f7aaa24592cf9
 source:
   - path: "endfieldmodcontroller/crashwatch.py"

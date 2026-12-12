@@ -11,8 +11,8 @@ description:
   en: >
       Turns .xz volumes into one file safely: streaming decompression (never loading 165 MB), a unique same-directory staging file, size and sha256 verification before an atomic replace; plus disk-space preflight, plain-dll copy, and a per-target lock primitive.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.323Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.621Z"
 fingerprint: 1bf7da409d33d5d1d0335dc3d2444658b0108ad57c73a8938fec2faeea34a789
 source:
   - path: "endfieldmodcontroller/assets/packing.py"

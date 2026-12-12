@@ -11,8 +11,8 @@ description:
   en: >
       开始/停止/超时、退出判定顺序、退出码解释。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.337Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.640Z"
 fingerprint: b89b4d193aabc349448dfc4a54797c31e604e6a0b338fe19f1535b9a7fc8b768
 source:
   - path: "endfieldmodcontroller/usecases/diag/monitor.py"

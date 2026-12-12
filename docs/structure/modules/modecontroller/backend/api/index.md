@@ -11,8 +11,8 @@ description:
   en: >
       The only door the UI has into the backend: one class carrying dozens of js_api methods — mod-library read/import, dependency manifest and install progress, one-click launch and preview, settings and theme, self-check and repair, crash/diagnostic bundles, announcements and alerts. Construction must stay fast; heavy work goes to background threads with progress polling.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.312Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.604Z"
 fingerprint: e94f2930017fb9db079217e52bdaae6510f94d6cde1a3981e626d8deac416771
 source:
   - path: "endfieldmodcontroller/api/__init__.py"
@@ -95,7 +95,7 @@ deps:
     to: modecontroller.backend.game.clean.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.manifest
+    to: modecontroller.backend.deps.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.api.launch
@@ -110,7 +110,7 @@ deps:
     to: modecontroller.backend.observe.file-watch
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.jiggle
+    to: modecontroller.backend.sbm.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.builtin.facade
@@ -161,9 +161,6 @@ deps:
     to: modecontroller.backend.observe.watch
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.install
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
     to: modecontroller.backend.api.deps
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
@@ -197,7 +194,7 @@ deps:
     to: modecontroller.backend.selfcheck.usecases.orchestrate
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.upkeep.component-updates
+    to: modecontroller.backend.componentupdate.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.github
@@ -215,10 +212,7 @@ deps:
     to: modecontroller.backend.launch.safe-mode
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.upkeep.self-update
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.components.download
+    to: modecontroller.backend.appupdate.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.diag.usecases.events

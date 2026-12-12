@@ -11,8 +11,8 @@ description:
   en: >
       时钟、事件、线程、atexit、硬退出（os._exit）、stdout 编码。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.375Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.694Z"
 fingerprint: 04757eeced37d344984fd199f7181858ea542edbeb806efa74881d9055e86e59
 source:
   - path: "endfieldmodcontroller/shell/runtime.py"

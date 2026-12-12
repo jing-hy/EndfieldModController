@@ -11,8 +11,8 @@ description:
   en: >
       发现用户手动放进 staging 的 Mod、按命名空间识别同一个 Mod、把它们同步进 Mod 库并标记为已开启。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.310Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.602Z"
 fingerprint: f56a2f353d84ff73eae1064c3f2649a7a65d235b558e6df2a0326397c43db48c
 source:
   - path: "endfieldmodcontroller/usecases/activation/manual.py"

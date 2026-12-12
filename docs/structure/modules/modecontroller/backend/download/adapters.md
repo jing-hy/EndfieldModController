@@ -11,14 +11,21 @@ description:
   en: >
       Thin forwarders from the six ports to the interface layer; no decisions, no exception translation.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.340Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.644Z"
 fingerprint: 769ce05bed1f244480047a25c0c6115019d4f3e2d864909b94e0e00b39908fa1
 source:
   - path: "endfieldmodcontroller/adapters/net_ports.py"
     line: 1
     end_line: 221
-apis: []
+apis:
+  - protocol: rpc
+    path: "download.adapters.NetPorts"
+    description:
+      zh: >
+          NetPorts
+      en: >
+          NetPorts
 deps:
   - kind: call
     to: modecontroller.backend.download.net

@@ -4,8 +4,6 @@
   "updated_at": "2026-12-06T02:39:15.995Z",
   "mode": "layers",
   "order": [
-    "modecontroller.backend.upkeep.component-updates",
-    "modecontroller.backend.upkeep.self-update",
     "modecontroller.backend.upkeep.modlib",
     "modecontroller.backend.upkeep.modbackup",
     "modecontroller.backend.upkeep.alerts",

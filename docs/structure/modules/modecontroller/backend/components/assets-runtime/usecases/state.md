@@ -11,8 +11,8 @@ description:
   en: >
       One state judgement shared by the dependency page and the integrity check: in place, pending expansion, parked (moved into _disabled by a switch), spare candidate (a runtime variant not in effect), or bundled asset missing, plus one row for the bundle as a whole. Written only here.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.326Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.622Z"
 fingerprint: 772f300602178e6565a8cfd63fff6d6702c365d7e52aabe54d6cdc4cb87c1f6b
 source:
   - path: "endfieldmodcontroller/usecases/assets/state.py"

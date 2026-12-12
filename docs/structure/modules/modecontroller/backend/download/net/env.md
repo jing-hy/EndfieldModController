@@ -11,8 +11,8 @@ description:
   en: >
       Which proxy to use (user setting, env var, system proxy) and whether this machine has a usable GitHub token.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.341Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.645Z"
 fingerprint: 62430ba358a590ca5b0ebdf62b4934cd8193fe6f9be9f818d43b624fed268442
 source:
   - path: "endfieldmodcontroller/net/env.py"

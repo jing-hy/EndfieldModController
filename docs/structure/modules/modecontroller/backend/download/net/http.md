@@ -11,8 +11,8 @@ description:
   en: >
       Opens connections through the proxy, probes size/Range plus the first bytes, checks TCP reachability, health-checks several lines, polls readability and reads a whole body.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.341Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.645Z"
 fingerprint: e6868f31c22e0c55754272dc0a3dbe0a99b6975f5b9e29e5611e38bc946fcda5
 source:
   - path: "endfieldmodcontroller/net/http.py"

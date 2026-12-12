@@ -11,9 +11,9 @@ description:
   en: >
       ReShade homepage version (tolerates 500 and falls back to a built-in baseline), GitHub releases and commits, installed exe version.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.339Z"
-fingerprint: fbbeb91c26b8450d996685809e1792e194c500e193a3eec9f10e62f51c2a9495
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.642Z"
+fingerprint: a2dac1df1239028bd28b675ec85ba9b858a8f8405adc5b115f30d657712a4d8f
 source:
   - path: "endfieldmodcontroller/dlss5/upstream.py"
     line: 1
@@ -66,13 +66,13 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.components.download
+    to: modecontroller.backend.deps.facade
     label: {zh: "HTTP 抓取", en: "HTTP fetch"}
   - kind: call
     to: modecontroller.backend.components.github
     label: {zh: "release 与提交", en: "Releases and commits"}
   - kind: call
-    to: modecontroller.backend.upkeep.component-updates
+    to: modecontroller.backend.componentupdate.facade
     label: {zh: "读文件版本", en: "File version"}
   - kind: call
     to: modecontroller.backend.dlss5.interface.constants

@@ -11,9 +11,9 @@ description:
   en: >
       Files / Ini / Pe / Registry / Packages / Components / Observe 七组 Protocol。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.373Z"
-fingerprint: 066d92a2efe750ad70aeb54ca8177383e1afcb05641fc5a359794a6ad44a740d
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.691Z"
+fingerprint: 156b7f368ce9b78de86cfc5822fc4745de3a0fa4095c476f6c260bccd0d91904
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/ports.py"
     line: 1

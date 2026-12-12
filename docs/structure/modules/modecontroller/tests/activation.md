@@ -11,8 +11,8 @@ description:
   en: >
       Selection resolution and same-character exclusivity, on-demand dependency activation, staging generation and cleanup, conflict resolution.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.385Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.711Z"
 fingerprint: efe2d8bc621146ad6efb9131a2dcb824a788ac1d6aa7282941ca38bb33dcb99c
 source:
   - path: "tests/activation/test_activation.py"
@@ -20,7 +20,14 @@ source:
   - path: "tests/activation/test_dependency_activation.py"
   - path: "tests/activation/test_dependency_package_detection.py"
   - path: "tests/activation/test_staging_integrity.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "activation.activation._Env_ActivationTests"
+    description:
+      zh: >
+          _Env_ActivationTests
+      en: >
+          _Env_ActivationTests
 deps:
   - kind: reference
     to: modecontroller.backend.activation

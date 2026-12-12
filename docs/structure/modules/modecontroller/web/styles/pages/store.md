@@ -11,8 +11,8 @@ description:
   en: >
       Store page rules plus two page-scoped overrides.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.440Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.788Z"
 fingerprint: cde47eed54fc182d0320d41ca46d86e5cb57cf5c003dea12253c8ac5909c4a49
 source:
   - path: "frontend/src/styles/pages/store.css"

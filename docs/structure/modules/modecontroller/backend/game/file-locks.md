@@ -11,14 +11,21 @@ description:
   en: >
       Uses Windows Restart Manager to find which process holds a game-folder file, so restore can name the process to close.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.347Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.653Z"
 fingerprint: 9b8fc648a101ec91790a799c9428b2e4773953d517f48c781820ca0c2cf3d8d0
 source:
   - path: "endfieldmodcontroller/winlocks.py"
     line: 1
     end_line: 142
-apis: []
+apis:
+  - protocol: rpc
+    path: "game.file-locks._FILETIME"
+    description:
+      zh: >
+          _FILETIME
+      en: >
+          _FILETIME
 ---
 
 「还原游戏本体」失败时报 WinError 5/32 时，用它查出真正的持锁进程（PID + 映像名）。

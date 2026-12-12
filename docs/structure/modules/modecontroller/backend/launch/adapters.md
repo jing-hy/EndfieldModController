@@ -11,14 +11,21 @@ description:
   en: >
       Thin forwarders implementing every declared port method onto existing modules; no business decisions.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.349Z"
-fingerprint: 6c9f3427103fccf0cf74ef6722c8ef3b59a5603c01ce3c13eb95623cabf02988
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.655Z"
+fingerprint: bbee153312591c64d7494e314c68a90da5c8141d490c8d0c73139649f2c9b52a
 source:
   - path: "endfieldmodcontroller/adapters/launch_ports.py"
     line: 1
     end_line: 217
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.adapters.LaunchPorts"
+    description:
+      zh: >
+          LaunchPorts
+      en: >
+          LaunchPorts
 deps:
   - kind: call
     to: modecontroller.backend.launch.procs
@@ -57,7 +64,7 @@ deps:
     to: modecontroller.backend.builtin.facade
     label: {zh: "内置组件自愈", en: "Built-in component healing"}
   - kind: call
-    to: modecontroller.backend.components.install
+    to: modecontroller.backend.deps.facade
     label: {zh: "依赖补齐", en: "Dependency install"}
   - kind: call
     to: modecontroller.backend.diag.usecases.events

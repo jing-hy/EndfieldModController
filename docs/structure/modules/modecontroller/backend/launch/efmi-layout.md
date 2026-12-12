@@ -11,8 +11,8 @@ description:
   en: >
       EFMI/loader location detection and deployment.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.350Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.656Z"
 fingerprint: 1db9cafad879049d3dd227fc927ea2b8ebae06ac5fd4505b4eca1e416482d37d
 source:
   - path: "endfieldmodcontroller/launch/efmi_layout.py"

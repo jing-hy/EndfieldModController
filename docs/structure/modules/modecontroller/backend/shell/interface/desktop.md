@@ -11,8 +11,8 @@ description:
   en: >
       桌面启动时把数据根搬到 D 盘（回退 C 盘）并在那里重启；被搬过来的实例收掉桌面那份旧 exe。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.374Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.694Z"
 fingerprint: 3c9919f6c42844be3d4068f8829067032c3fbb3e8b00c47dc0e49bac8d0f9f19
 source:
   - path: "endfieldmodcontroller/shell/desktop.py"

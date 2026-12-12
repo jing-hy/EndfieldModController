@@ -11,8 +11,8 @@ description:
   en: >
       调用方与测试按 initialize.X 取用；只剩 re-export 与 ensure_all 注入。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.370Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.688Z"
 fingerprint: 684c0e091dbdf455d8368119e271116730e895454a1edee2c9ecb2fffe9b63e6
 source:
   - path: "endfieldmodcontroller/initialize.py"

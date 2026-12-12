@@ -11,12 +11,19 @@ description:
   en: >
       URL templates, upstream repos, runtime variant tags and architectures, marker file name, and ArchiveError that lets the domain catch unpack failures as OSError. No IO.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.339Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.642Z"
 fingerprint: aee4272a4fcfc12d3765d08f41253e71b4269e16d165304cc7ac2b18f3f5fed8
 source:
   - path: "endfieldmodcontroller/dlss5/constants.py"
     line: 1
     end_line: 44
-apis: []
+apis:
+  - protocol: rpc
+    path: "dlss5.constants.ArchiveError"
+    description:
+      zh: >
+          ArchiveError
+      en: >
+          ArchiveError
 ---

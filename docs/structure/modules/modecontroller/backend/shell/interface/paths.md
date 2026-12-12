@@ -11,8 +11,8 @@ description:
   en: >
       只读资源根、主页面（有 Vite 产物用它否则回退）、数据根、锁文件位置。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.374Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.694Z"
 fingerprint: 5279eebb305989cac76195fc14a0f571fcb2e93b9a71c961d6c607a9a25d700e
 source:
   - path: "endfieldmodcontroller/shell/paths.py"

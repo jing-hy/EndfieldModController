@@ -11,8 +11,8 @@ description:
   en: >
       PE 导入表里有没有某个 DLL 名。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.371Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.689Z"
 fingerprint: 60ccb6bf78c580044cf9fa5f6a28454e1e789f58903d2be39a32c7c62e921a09
 source:
   - path: "endfieldmodcontroller/selfcheck/pe.py"

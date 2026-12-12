@@ -11,9 +11,9 @@ description:
   en: >
       Atomic config writes and corruption isolation, data-root relocation, edition, lenient JSON, switch persistence round-trips, desktop-launch relocation.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.391Z"
-fingerprint: 391f766a38e09a0ab867d5410deefaf5e762b154eb1ffd79cf6cd5ce00924cc9
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.722Z"
+fingerprint: eb819297be6f3eb1cb3866053b8d9ce116937d7ae905baf2d18e05a90deaff44
 source:
   - path: "tests/config/test_config_data_root_relocation.py"
   - path: "tests/config/test_config_unsaved_changes.py"
@@ -22,7 +22,14 @@ source:
   - path: "tests/config/test_lenient_json.py"
   - path: "tests/config/test_settings_extras.py"
   - path: "tests/config/test_switch_persist_roundtrip.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "config.config.STAGING_TAIL"
+    description:
+      zh: >
+          STAGING_TAIL
+      en: >
+          STAGING_TAIL
 deps:
   - kind: reference
     to: modecontroller.backend.config

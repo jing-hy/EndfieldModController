@@ -11,8 +11,8 @@ description:
   en: >
       release / 资产 / 下载地址 / digest；Streamline 只认 x64 那份。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.320Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.618Z"
 fingerprint: efdc04b9e8d22d1ecaa328eea16eea770772f2505d5cf1f4a623f81be3c0a4d2
 source:
   - path: "endfieldmodcontroller/builtin/upstream.py"

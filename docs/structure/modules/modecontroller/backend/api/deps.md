@@ -11,9 +11,9 @@ description:
   en: >
       The dependency page's backend: status report, batch install/update with progress polling, per-component versions, and the specialised installers for the DLSS5 runtime and the feeder add-on.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.311Z"
-fingerprint: faa2e140dd6a266b4778499f8f0a2db89c63fc5e2b68eae0ed083ccee5b488b0
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.604Z"
+fingerprint: c134f6f95917a5989b61d81efb40129129b3610afc1e1ffd69a344a26e3274b9
 source:
   - path: "endfieldmodcontroller/api/mixins/deps.py"
     line: 1
@@ -69,19 +69,16 @@ deps:
     to: modecontroller.backend.components
     label: {zh: "安装组件", en: "Installs components"}
   - kind: call
-    to: modecontroller.backend.upkeep.component-updates
+    to: modecontroller.backend.componentupdate.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.manifest
+    to: modecontroller.backend.deps.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.dlss5
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.library.usecases.deps
-    label: {zh: "调用其函数", en: "Calls its functions"}
-  - kind: call
-    to: modecontroller.backend.components.install
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.components.assets-runtime.usecases.expand

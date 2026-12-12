@@ -11,8 +11,8 @@ description:
   en: >
       打开 zip、超限收尾并注明、写文本条目。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.333Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.636Z"
 fingerprint: 6664613c339ffc5486781580c01bf437dad5ea2770e8eb3cac656ef16fcbd422
 source:
   - path: "endfieldmodcontroller/diag/archive.py"

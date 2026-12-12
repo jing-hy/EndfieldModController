@@ -11,8 +11,8 @@ description:
   en: >
       Self-update from the UI: is there a pending update, check GitHub, download the new exe, then apply it by writing a helper script and restarting (the trickiest part of the whole program).
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.314Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.606Z"
 fingerprint: 60edf682cace52987a23e99dc7b22c7070bed01a0b6241ac28cbb6c1c6a891c5
 source:
   - path: "endfieldmodcontroller/api/mixins/update.py"
@@ -69,7 +69,7 @@ deps:
     to: modecontroller.backend.upkeep
     label: {zh: "调自更新实现", en: "Uses updater"}
   - kind: call
-    to: modecontroller.backend.upkeep.self-update
+    to: modecontroller.backend.appupdate.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.api.deps

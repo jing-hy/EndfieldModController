@@ -11,8 +11,8 @@ description:
   en: >
       d3dx_user.ini 定位与写入、动作入队。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.357Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.666Z"
 fingerprint: 341d75f4b951cdb455fab473cecc19467b46351d71074421ce385633f033e6a1
 source:
   - path: "endfieldmodcontroller/usecases/library/uservars.py"

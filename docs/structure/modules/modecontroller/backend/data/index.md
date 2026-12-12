@@ -11,9 +11,9 @@ description:
   en: >
       The data tables the rest of the program reads: the character alias table (official site sync + bundled fallback + pinyin aliases), the jiggle-physics per-character parameters, the panel hotkey wording, and the ini linter that checks generated files against 3DMigoto's parsing rules.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.332Z"
-fingerprint: dec860c273531e6490d1e080869610046a0c5b4304c17256e1d3fc54c9458989
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.632Z"
+fingerprint: 7c01abfb05e6cf3273a684eb61a0cb04cf440be5afbc90eaf99cb080d08f0689
 source:
   - path: "endfieldmodcontroller/character_sync.py"
     line: 1

@@ -11,8 +11,8 @@ description:
   en: >
       Categories and characters with counts.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.438Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.786Z"
 fingerprint: 783957d5a6fcd62c19d121fbed89154f62e14c504f2ed3fc0e84c5bfca221118
 source:
   - path: "frontend/src/components/store/StoreRail.vue"

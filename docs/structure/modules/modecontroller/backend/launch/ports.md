@@ -11,14 +11,21 @@ description:
   en: >
       Protocols declared by the use case: processes, environment, files, third-party components and observation.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.351Z"
-fingerprint: bacc50d2901b9c255c6e10a8aca80d2ec9b137509e2235a9d6917e916ffbe183
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.657Z"
+fingerprint: 98fd5d4a17d7d905f1b97a344e0f27428996f77df4d27f06092354499569377f
 source:
   - path: "endfieldmodcontroller/usecases/ports.py"
     line: 1
     end_line: 105
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.ports.Processes"
+    description:
+      zh: >
+          Processes
+      en: >
+          Processes
 deps:
   - kind: reference
     to: modecontroller.backend.config.model

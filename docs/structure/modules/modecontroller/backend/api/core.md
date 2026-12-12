@@ -11,12 +11,19 @@ description:
   en: >
       Constructor, config hot-reload, window and shared helpers.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.311Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.603Z"
 fingerprint: 09a4397e690a9e77f2f4a9e882d62535fc290cc31f1aeef2b5e91633228b6cd5
 source:
   - path: "endfieldmodcontroller/api/mixins/core.py"
     line: 1
     end_line: 674
-apis: []
+apis:
+  - protocol: rpc
+    path: "api.core.CoreMixin"
+    description:
+      zh: >
+          CoreMixin
+      en: >
+          CoreMixin
 ---

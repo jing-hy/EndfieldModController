@@ -11,8 +11,8 @@ description:
   en: >
       One writer per target file (case and relative paths normalised); a collision is refused instead of sharing a temp file.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.341Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.646Z"
 fingerprint: 18fba135d63f2aec3b5568ff8cc99f05e29036035b6f277b1f3e073c21168a47
 source:
   - path: "endfieldmodcontroller/net/locks.py"

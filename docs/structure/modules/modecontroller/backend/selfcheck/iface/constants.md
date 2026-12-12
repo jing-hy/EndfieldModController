@@ -11,12 +11,19 @@ description:
   en: >
       文件清单、section 名、忽略名单、内置 ReShade.ini 底稿。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.370Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.688Z"
 fingerprint: 56226899ed3a346288bbfa939e7f537a437c176ba96d0c66fd091afa4197c7bc
 source:
   - path: "endfieldmodcontroller/selfcheck/constants.py"
     line: 1
     end_line: 275
-apis: []
+apis:
+  - protocol: rpc
+    path: "selfcheck.constants.DLSS5_REQUIRED_FILES"
+    description:
+      zh: >
+          DLSS5_REQUIRED_FILES
+      en: >
+          DLSS5_REQUIRED_FILES
 ---

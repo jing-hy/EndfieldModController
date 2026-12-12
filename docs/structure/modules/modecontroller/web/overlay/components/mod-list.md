@@ -11,8 +11,8 @@ description:
   en: >
       Level-one mod cards.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.431Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.777Z"
 fingerprint: 64de769a9228cfdc334777057bab5b462861736e9e30035fcef8bf15a8f66c91
 source:
   - path: "frontend/src/overlay/components/OverlayModList.vue"

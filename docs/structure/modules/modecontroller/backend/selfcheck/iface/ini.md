@@ -11,8 +11,8 @@ description:
   en: >
       键值改写、preset 行合并、effect 相对路径、段落插入、按模板重建。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.370Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.688Z"
 fingerprint: 33a61238c28133842ee4143cfeebfafeaf77a861338b6452086418b8a15ae087
 source:
   - path: "endfieldmodcontroller/selfcheck/ini.py"

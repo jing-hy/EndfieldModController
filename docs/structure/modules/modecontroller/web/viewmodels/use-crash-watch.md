@@ -11,8 +11,8 @@ description:
   en: >
       Crash polling, exit evidence dialogs, injection notices, strong repair.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.442Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.790Z"
 fingerprint: 8bfde4ab909fbc5b84d8101c7d474f555734f0db5ce904bf129e15288adb66aa
 source:
   - path: "frontend/src/viewmodels/useCrashWatch.ts"

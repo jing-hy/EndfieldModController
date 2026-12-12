@@ -11,14 +11,21 @@ description:
   en: >
       Whether a boost is running, the last report, DNS cooldown per line, user policy/line-mode/mirror, and the cached token verdict. In-memory only.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.345Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.650Z"
 fingerprint: 2dbe94a1436d007fe68edddd837ef2f50e6a7634432f582e1fcbfa981b0b70ae
 source:
   - path: "endfieldmodcontroller/usecases/net/state.py"
     line: 1
     end_line: 154
-apis: []
+apis:
+  - protocol: rpc
+    path: "download.state.MIRROR_MODES"
+    description:
+      zh: >
+          MIRROR_MODES
+      en: >
+          MIRROR_MODES
 deps:
   - kind: call
     to: modecontroller.backend.download.net.constants

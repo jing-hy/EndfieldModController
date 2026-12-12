@@ -11,8 +11,8 @@ description:
   en: >
       游戏目录注入、NGX 消费者、缺哪个 DLL、注入时间线。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.338Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.641Z"
 fingerprint: df5faee63e27086e9359bacd8b7ca603fb143be9ef84ca7b041fb277dd0b557b
 source:
   - path: "endfieldmodcontroller/usecases/diag/summary_inject.py"

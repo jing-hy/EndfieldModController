@@ -11,12 +11,19 @@ description:
   en: >
       The two public errors: unreachable (tell the user to check the VPN) and bad request (never retry). Raised by the interface layer, imported as pure data by the use cases.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.377Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.700Z"
 fingerprint: 54e8eb90550176ab80b362d5f8e63595694261ff23ebd2196b66fd6d107cdd27
 source:
   - path: "endfieldmodcontroller/store/errors.py"
     line: 1
     end_line: 19
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.errors.StoreUnreachable"
+    description:
+      zh: >
+          StoreUnreachable
+      en: >
+          StoreUnreachable
 ---

@@ -11,9 +11,9 @@ description:
   en: >
       Clean and restore (backup-based, content-level), vanilla baselines, system-module hijacking, integrity self-check, shader cache cleanup.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.402Z"
-fingerprint: 5e7bc23905e0c775cdd8011be73376f445ca4f2c7be932358d478fb2de613cf4
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.736Z"
+fingerprint: c7ef870e33bc84f19e5b944d86c8760289bb799a8ac1edb0f113500dda1496cc
 source:
   - path: "tests/game/test_baseline_repair.py"
   - path: "tests/game/test_clean_and_backup_judgements.py"

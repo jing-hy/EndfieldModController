@@ -11,8 +11,8 @@ description:
   en: >
       整窗透明度档位（深浅主题各一）与面板缩放的换算规则，纯数值，不碰窗口。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.368Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.679Z"
 fingerprint: 979460701bc833dda67b57b31bcac04bee4cd6bb43ad34f21888d94ca9d40510
 source:
   - path: "endfieldmodcontroller/usecases/overlay/style.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Build and release pipeline, version bumping, asset upload, structure sync, addon build shell (skipped when no compiler).
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.418Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.756Z"
 fingerprint: fb5c31eba3adb530a67420f91b941827ba579523c0834f3adc6ad652655e60bc
 source:
   - path: "tests/tools/test_addon_hook.py"
@@ -22,7 +22,14 @@ source:
   - path: "tests/tools/test_release_artifact_version.py"
   - path: "tests/tools/test_sync_structure.py"
   - path: "tests/tools/test_upload_release_assets.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "tools.tools._Env_AddonHookTests"
+    description:
+      zh: >
+          _Env_AddonHookTests
+      en: >
+          _Env_AddonHookTests
 deps:
   - kind: reference
     to: modecontroller.scripts

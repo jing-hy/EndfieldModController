@@ -11,9 +11,9 @@ description:
   en: >
       Self-update query / download / replace, update channel and announcement feeds, estimate, web fallbacks, version semantics. If this breaks users never receive fixes.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.417Z"
-fingerprint: 1308331e20a25d8fad6ff05fbe3d83f2f54bd90d63f2461e4a53b191337ed8e5
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.754Z"
+fingerprint: 3ff07f9ee8672e130fbab86d065edcb2f28aa6ac8a6fce5e429fbca1fd926d5d
 source:
   - path: "tests/selfupdate/test_app_update_cache.py"
   - path: "tests/selfupdate/test_explicit_update_not_blocked.py"
@@ -32,7 +32,7 @@ source:
 apis: []
 deps:
   - kind: reference
-    to: modecontroller.backend.upkeep.self-update
+    to: modecontroller.backend.appupdate.facade
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
     to: modecontroller.backend.api.update

@@ -11,8 +11,8 @@ description:
   en: >
       Single save pipeline plus probes.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.443Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.792Z"
 fingerprint: be6b2a9e871fb311fde3cfb2883381d5dbc561da20fdeb70804c53fc6ab08201
 source:
   - path: "frontend/src/viewmodels/useSettings.ts"

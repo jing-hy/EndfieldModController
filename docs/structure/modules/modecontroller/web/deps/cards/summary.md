@@ -11,8 +11,8 @@ description:
   en: >
       Ready, missing and active-download tiles.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.422Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.762Z"
 fingerprint: 0f0c1b990cc19e274bb389c931d4386595c63f129ad9216da0047b64e3de6370
 source:
   - path: "frontend/src/components/deps/DepSummaryTiles.vue"

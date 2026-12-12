@@ -11,8 +11,8 @@ description:
   en: >
       Switches, layout, status lines, log tones (pure).
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.425Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.770Z"
 fingerprint: 370500a1c859b0e74cefdf65733dbde85535b0fa36d0c47f184d178e2b3ddb8c
 source:
   - path: "frontend/src/domain/launch.ts"

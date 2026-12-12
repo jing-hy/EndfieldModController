@@ -11,14 +11,21 @@ description:
   en: >
       Thinly forwards every port method to the interface layer (requests, cache IO, images, aliases, background threads) with no decisions; patch points therefore stay in the interface layer.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.376Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.698Z"
 fingerprint: 8208ae4557f38ed32b84742ca38b72a47694d0c0fe22e585b9bac5679830de6f
 source:
   - path: "endfieldmodcontroller/adapters/store_ports.py"
     line: 1
     end_line: 94
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.adapter.StorePorts"
+    description:
+      zh: >
+          StorePorts
+      en: >
+          StorePorts
 deps:
   - kind: call
     to: modecontroller.backend.store.interface.http

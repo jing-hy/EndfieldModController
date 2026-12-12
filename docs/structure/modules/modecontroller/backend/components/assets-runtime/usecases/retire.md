@@ -11,8 +11,8 @@ description:
   en: >
       Orchestrate stale asset retirement
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.325Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.622Z"
 fingerprint: 628f6eccfabb644c02d87aeef4e1b674658d8b99b3c3346f8ce725c6036f41fa
 source:
   - path: "endfieldmodcontroller/usecases/assets/retire.py"

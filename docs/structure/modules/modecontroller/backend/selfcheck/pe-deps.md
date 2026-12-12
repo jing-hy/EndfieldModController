@@ -10,8 +10,8 @@ description:
   en: >
       Reads the static import tables of DLLs/EXEs before launch and lists dependencies that cannot be resolved in game dir / System32 / SysWOW64, using only the standard library.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.371Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.689Z"
 fingerprint: c8c73b3385de23846cf5b20ed76ec9fe3ae28c723484dab03ebd9259c51d5b53
 source:
   - path: "endfieldmodcontroller/pedeps.py"

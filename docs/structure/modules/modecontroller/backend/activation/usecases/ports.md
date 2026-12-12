@@ -11,8 +11,8 @@ description:
   en: >
       文件、探针、ini、安全四类能力的形状；需要什么由这里声明，接口层实现。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.310Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.603Z"
 fingerprint: e3b65886ba7843ca0ff532ca5dbd2a8b7a0d87dfb84f242a4774a153eef9ff70
 source:
   - path: "endfieldmodcontroller/usecases/activation/ports.py"

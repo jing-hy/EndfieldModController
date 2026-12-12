@@ -11,14 +11,21 @@ description:
   en: >
       Protocols for the five capabilities (Http / Files / Images / Aliases / Tasks): the use cases know only the shape; the interface layer implements it and the composition root injects it.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.379Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.703Z"
 fingerprint: 045e6f3e67d725c699ef2fc0b7f7b98bde24ffe711cf736dc26b00dc0e134cea
 source:
   - path: "endfieldmodcontroller/usecases/store/ports.py"
     line: 1
     end_line: 83
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.ports.Http"
+    description:
+      zh: >
+          Http
+      en: >
+          Http
 deps:
   - kind: reference
     to: modecontroller.backend.store.interface.constants

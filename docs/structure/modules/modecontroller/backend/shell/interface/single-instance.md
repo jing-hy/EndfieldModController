@@ -11,8 +11,8 @@ description:
   en: >
       锁文件读写、进程指纹（exe 全路径+创建时间）、PID 存活、本程序窗口枚举、结束已确认的残骸进程。
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.375Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.694Z"
 fingerprint: f0043c5b966038904dc8f358a8b54d96faf32b9daff939826313018f17522738
 source:
   - path: "endfieldmodcontroller/shell/single_instance.py"

@@ -2,13 +2,13 @@
   "schema_version": 1,
   "ok": true,
   "project": "normify-modecontroller",
-  "compiled_at": "2026-12-11T18:29:51.167Z",
+  "compiled_at": "2026-12-12T01:23:09.469Z",
   "stats": {
     "tree_count": 1,
-    "module_count": 661,
-    "leaf_count": 578,
-    "api_count": 832,
-    "dep_count": 1155,
+    "module_count": 739,
+    "leaf_count": 644,
+    "api_count": 955,
+    "dep_count": 1141,
     "cross_tree_dep_count": 0,
     "max_depth": 6,
     "layout_count": 52,
@@ -19,7 +19,7 @@
     "open_change_count": 0
   },
   "warnings": {
-    "api/leaf-empty": 231,
+    "api/leaf-empty": 186,
     "dep/unanchored": 1,
     "structure/leaf-too-coarse": 15,
     "structure/leaf-too-coarse-many": 1,
@@ -30,19 +30,19 @@
   },
   "artifacts": {
     "tree.json": {
-      "sha256": "b8c8de3c484039446f44d0f63d4537f9ab83b3a3a1eaa9c55d96dfd6c3ca2083",
-      "bytes": 1873288
+      "sha256": "b4ca329603d04ffe08ff04aaf0c0a20c4eba29976e6843efcea3579734a46321",
+      "bytes": 1997407
     },
     "outline.md": {
-      "sha256": "5c3d9490561c4dc24ec957c71868d72c70baef5c6ab34a3870fcd57546f5b153",
-      "bytes": 164445
+      "sha256": "5f977a0c7adb34bf04c1cf3c553caed81cde76ab2e6b12a78a5e5c15d9eaca77",
+      "bytes": 180552
     },
     "api-index.json": {
-      "sha256": "8ab3bb4a43ea14cbf9ccd4edc752ea15dec89624383b3c075363c965b976b1c6",
-      "bytes": 64347
+      "sha256": "decc32f6c7976276c5410829634b4466edf72f2b657f49b8311c56a5d5a02e52",
+      "bytes": 75112
     },
     "receipt.json": {
-      "sha256": "7571975b4c0bab8fdb02f05be92429c81a7857d7bf535b3962e41fee3fc639fa",
+      "sha256": "a95fb602dbddebbe9175d88a7b710957ddd6b1b2ca5b378501b915f3cd8c4772",
       "bytes": 1157
     }
   }

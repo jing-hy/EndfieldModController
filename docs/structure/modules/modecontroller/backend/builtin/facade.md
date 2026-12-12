@@ -11,8 +11,8 @@ description:
   en: >
       The only public face: re-exports the component constants and predicates, and forwards the 14 orchestration entries (four installers, Streamline fetch and deploy, ensure_all, report, dry run, VC++ verdict, target roots, marker) into the use cases with ports injected.
       
-revision: 4ce986fcd2689694a0f73f0015ccea681c940674
-updated_at: "2026-12-11T18:26:43.319Z"
+revision: 4994d582f89cd6f78cd2a8894dbd5317bc4ab8b8
+updated_at: "2026-12-12T01:17:33.616Z"
 fingerprint: 8fd4a3401b183f59daba909664923d9ae95f76424395a662c88d677bbdff418c
 source:
   - path: "endfieldmodcontroller/runtime_deps.py"
