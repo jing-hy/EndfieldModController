@@ -27,6 +27,7 @@ from typing import Any, Callable
 
 from endfieldmodcontroller.usecases import ports as launch_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
+from endfieldmodcontroller.usecases.deps import ports as deps_ports
 from endfieldmodcontroller.usecases.diag import ports as diag_ports
 from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
 from endfieldmodcontroller.usecases.reshade import ports as reshade_ports
@@ -159,6 +160,16 @@ def fake_store_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any
     return _make_ports(store_ports.Ports, "Store", _Recorder(), **overrides_by_group)
 
 
+def fake_deps_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """依赖清单与下载的一整组假端口（3 个端口，见 `usecases/deps/ports.py`）。
+
+    用法：`fake_deps_ports(files={"read_manifest_json": lambda path: {...}})`
+    —— "清单外还有哪些没声明""按依赖名挑缺失项""批量先全跑再重试"这些判断
+    可以直接测，不必联网、不碰真实 Mod 库。
+    """
+    return _make_ports(deps_ports.Ports, "Deps", _Recorder(), **overrides_by_group)
+
+
 def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     """诊断域的一整组假端口（6 个端口，见 `usecases/diag/ports.py`）。
 
@@ -169,5 +180,5 @@ def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     return _make_ports(diag_ports.Ports, "Diag", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_crash_ports", "fake_diag_ports", "fake_dlss5_ports", "fake_launch_ports",
-           "fake_reshade_ports", "fake_store_ports"]
+__all__ = ["fake_crash_ports", "fake_deps_ports", "fake_diag_ports", "fake_dlss5_ports",
+           "fake_launch_ports", "fake_reshade_ports", "fake_store_ports"]
