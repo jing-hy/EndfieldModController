@@ -1,6 +1,6 @@
 ---
 name: emc-release-ops
-description: 给 EndfieldModController 做对外动作时用：推送分支、发公告/预警、写发布说明、走发布链路、把重构线合回 main。先确认当前基线再决定推哪、能不能发。仅在处理 D:\zmdmod\modecontroller 时使用。
+description: 给 EndfieldModController 做对外动作时用：推送分支、发公告/预警、写发布说明与 README、走发布链路、把重构线合回 main。先确认当前基线再决定推哪、能不能发；对外文字怎么写（简化、按功能、不写机制）也在这里。仅在处理 D:\zmdmod\modecontroller 时使用。
 ---
 
 # EMC 对外动作（推送 / 公告 / 发布）
@@ -32,10 +32,19 @@ python scripts/push.py             # 默认推当前基线（v2 期即 v2）
 - 开闸 = 删仓库根 `RELEASE_DISABLED`；关闸 = 建回并在文件里写原因。**未经用户明确同意不发 Release**。
 - 三条命令（顺序不能反）：`gh release create <tag> --draft --notes-file RELEASE_NOTES.md` → `python scripts/upload_release_assets.py --tag <tag>` → `gh release edit <tag> --draft=false`（beta 加 `--prerelease`，且**不加** `--latest`）。
 - 版本号由 `build_release.py` 自动写 `<最新 Release+1>-beta.N`，不手改。无 beta 推 latest，beta 必须 `--prerelease`。
-- 发布说明只写用户能感知的：两节编号（bug修复 / 功能调整与新增）、每条 ≤30 字、禁写开发侧机制词。动笔前 `git log <上个 tag>..HEAD --oneline` 盘全量。
-- **所有对外文字（README / 发布说明 / 公告与预警 / 对外介绍）一律压缩**：一句能说清不写第二句，只留「变了什么、怎么用」，删背景铺垫、形容词与"优化了体验"这类空话。
+- 发布说明：两节编号（bug修复 / 功能调整与新增）、每条 ≤30 字，写法见下一节。动笔前 `git log <上个 tag>..HEAD --oneline` 盘全量。
 
-## 3. 公告 / 预警（`alerts.json`）
+## 3. 对外文字（README / 发布说明 / 公告 / PR / 回复）
+
+只答两个问题：**要不要用它、能得到什么**。答不上的句子删掉。
+
+- **按功能写，不按页面 / 模块 / 文件写**：「换装」「物理效果」「摆姿」是功能；「某页支持拖入和搜索」是页面。
+- **不写机制**：数据根、`config.json`、注入库 / staging、sha256、进度显示在哪、勾选何时生效、文件放哪 —— 都不进对外文字。
+- 一条一句、动词开头；不写背景铺垫、形容词、"优化了体验"这类空话。
+- README 骨架（照 MaaEnd）：居中标题 + 一句话定位 + 徽章 + 语言切换 + 指路 →「能玩什么」按功能 5~7 条 → 开始使用 3 步 → 两个版本（差异一句、风险一句）→ 反馈 → 许可与免责。**整篇 ≤60 行**，其余全部外链。
+- 返工出处：2026-12 的 README 连改三轮才落到这条（第一轮写页面细节、第二轮写机制细节）。
+
+## 4. 公告 / 预警（`alerts.json`）
 
 - 公告是**数据不是代码**：只改 `alerts.json`，不动 `.py`、不升版本、不发 Release。
 - `level`：`info`/`warning` 首屏一次并记已读；`critical` 每次启动都弹、可拦启动。
@@ -43,7 +52,7 @@ python scripts/push.py             # 默认推当前基线（v2 期即 v2）
 - 改完**本地真跑** `alerts.overview`（临时 `runtime_path`）证明会弹，再只提交这一个文件（`git diff --stat` 应为 1 file changed）。
 - 推上去后**对线上文档**再跑一次 overview，确认线上会弹。
 
-## 4. 合回 main（重构验收后）
+## 5. 合回 main（重构验收后）
 
 ```bash
 git switch main && git merge --ff-only v2

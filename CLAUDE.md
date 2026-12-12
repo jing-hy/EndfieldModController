@@ -16,7 +16,7 @@
 
 | skill | 什么时候用 |
 | --- | --- |
-| [emc-release-ops](.agents/skills/emc-release-ops/SKILL.md) | 对外动作：推送分支、公告/预警、发布说明、发布链路、合回 main；对外文字一律压缩 |
+| [emc-release-ops](.agents/skills/emc-release-ops/SKILL.md) | 对外动作：推送分支、公告/预警、发布说明与 README、发布链路、合回 main；**对外文字怎么写**（按功能、不写机制、≤60 行） |
 | [emc-triage](.agents/skills/emc-triage/SKILL.md) | 用户拿诊断包/日志报故障时的排查路线 |
 | [emc-refactor](.agents/skills/emc-refactor/SKILL.md) | 开始/结束一个模块重构（v2 期临时）：强制整洁架构与模块单一职责、更新重构表与看板、守完成判据 |
 | [emc-feature-dev](.agents/skills/emc-feature-dev/SKILL.md) | 功能编写：分层（编排→领域→接口）、模块单一职责、拆包重构、测试与收尾、受管组件落点 |

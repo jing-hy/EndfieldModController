@@ -60,7 +60,7 @@
 | 用户报故障 / 给诊断包 / 看日志 / 判崩溃 | skill **`emc-triage`** |
 | 写或改功能、拆包重构、加受管组件、改完收尾 | skill **`emc-feature-dev`** |
 | 开始 / 结束一个模块重构（v2 期） | skill **`emc-refactor`** + `docs/dev/refactor-v2.md` + issue 看板（一张卡 = 一个对象） |
-| 推送、发公告、写发布说明、发版、合回 main | skill **`emc-release-ops`** |
+| 推送、发公告、写发布说明 / README、发版、合回 main | skill **`emc-release-ops`** |
 | 提交前检查（测试 / 版本号 / 结构树 / 离线包） | `CONTRIBUTING.md` §二 |
 | 提交与发布流程 | `CONTRIBUTING.md` §三 |
 | 代码约定 / 模块职责 | `CONTRIBUTING.md` §四 §五 |
