@@ -11,9 +11,9 @@ description:
   en: >
       Declares the six capabilities the downloader needs from outside: network, pacing, transfers, disk, line scores and host environment.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.735Z"
-fingerprint: b31eb63f9f1acedb7646e3b5663b1b033364b06131351bb4572b9241f4634a42
+revision: bcde8d899b27721bc212fd0cd9cdfa96d9c8b586
+updated_at: "2026-12-12T12:57:25.871Z"
+fingerprint: ff3fe770beddbfd913862f062979e628ec86826775f31c06e9a9f7869bafcfc1
 source:
   - path: "endfieldmodcontroller/usecases/net/ports.py"
     line: 1
