@@ -27,6 +27,7 @@ from typing import Any, Callable
 
 from endfieldmodcontroller.usecases import ports as launch_ports
 from endfieldmodcontroller.usecases.appupdate import ports as appupdate_ports
+from endfieldmodcontroller.usecases.componentupdate import ports as componentupdate_ports
 from endfieldmodcontroller.usecases.crash import ports as crash_ports
 from endfieldmodcontroller.usecases.deps import ports as deps_ports
 from endfieldmodcontroller.usecases.diag import ports as diag_ports
@@ -136,6 +137,16 @@ def fake_appupdate_ports(**overrides_by_group: dict[str, Callable[..., Any]]) ->
     return _make_ports(appupdate_ports.Ports, "AppUpdate", _Recorder(), **overrides_by_group)
 
 
+def fake_componentupdate_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """组件更新的一整组假端口（7 个端口，见 `usecases/componentupdate/ports.py`）。
+
+    用法：`fake_componentupdate_ports(versions={"sbm_local_version": lambda cfg: "2.3.5"})`
+    —— "没装就装上""已是最新就不下"这类四态判断可以直接测，不必碰真实磁盘或联网。
+    """
+    return _make_ports(componentupdate_ports.Ports, "ComponentUpdate", _Recorder(),
+                       **overrides_by_group)
+
+
 def fake_crash_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     """崩溃取证的一整组假端口（9 个端口，见 `usecases/crash/ports.py`）。
 
@@ -192,5 +203,6 @@ def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     return _make_ports(diag_ports.Ports, "Diag", _Recorder(), **overrides_by_group)
 
 
-__all__ = ["fake_appupdate_ports", "fake_crash_ports", "fake_deps_ports", "fake_diag_ports",
-           "fake_dlss5_ports", "fake_launch_ports", "fake_reshade_ports", "fake_store_ports"]
+__all__ = ["fake_appupdate_ports", "fake_componentupdate_ports", "fake_crash_ports",
+           "fake_deps_ports", "fake_diag_ports", "fake_dlss5_ports", "fake_launch_ports",
+           "fake_reshade_ports", "fake_store_ports"]

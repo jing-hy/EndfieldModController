@@ -10,7 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import fastnet, offline_deps, updates
+from .. import fastnet, offline_deps
+from ..componentupdate import download as _download
 from ..config import AppConfig
 
 
@@ -21,7 +22,7 @@ def resolve_offline(config: AppConfig, key: str) -> tuple[str, str, str, str] | 
 
 def fetch_to(url: str, dest: Path, *, log: Callable[[str], None] | None = None,
              timeout: int = 300) -> Path:
-    return updates.download_file(url, dest, log=log, timeout=timeout)
+    return _download.download_file(url, dest, log=log, timeout=timeout)
 
 
 def download_with_report(url: str, dest: Path, *, log: Callable[[str], None] | None = None,

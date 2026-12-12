@@ -112,6 +112,11 @@ GROUPS: dict[str, tuple[str, ...]] = {
         # 依赖清单与下载（卡 #43）：清单/HTTP/解压/落位拆成 deps/ + usecases/deps/ + 适配器
         "endfieldmodcontroller/deps/", "endfieldmodcontroller/usecases/deps/",
         "endfieldmodcontroller/adapters/deps_ports.py",
+        # 组件更新与修复备份（卡 #42）：PE/下载/解包/上游/文件 拆成 componentupdate/
+        # + usecases/componentupdate/ + 适配器；门面仍是 updates.py
+        "endfieldmodcontroller/componentupdate/",
+        "endfieldmodcontroller/usecases/componentupdate/",
+        "endfieldmodcontroller/adapters/componentupdate_ports.py",
     ),
     "downloads": (
         "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",

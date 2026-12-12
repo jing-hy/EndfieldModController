@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 r"""运行库版本原语（接口层）：**读本机系统目录里的 VC++ 运行库版本、按数字比较版本**。
 
-为什么在接口层：读版本要碰 `System32` 与 `version.dll`（`updates.file_version` 是既有的
+为什么在接口层：读版本要碰 `System32` 与 `version.dll`（`componentupdate/pe.py` 是既有的
 那份实现），而"够不够、要不要报"是判断，留在 `usecases/selfcheck/`。
 
 ⚠️ 读的是 `<SystemRoot>\System32\<dll>` 的**文件版本资源**（不是注册表键）：
@@ -25,7 +25,7 @@ def version_tuple(text: str) -> tuple[int, ...]:
 
 def vc_runtime_versions() -> dict[str, dict[str, Any]]:
     """System32 里三个 VC 运行库的 `{名字: {path, version, missing}}`。"""
-    from .. import updates  # 复用现成的版本读取（ctypes + version.dll），不另写一份
+    from ..componentupdate import pe as _pe  # 复用现成的版本读取（ctypes + version.dll），不另写一份
 
     root = Path(os.environ.get("SystemRoot") or r"C:\Windows") / "System32"
     out: dict[str, dict[str, Any]] = {}
@@ -33,7 +33,7 @@ def vc_runtime_versions() -> dict[str, dict[str, Any]]:
         path = root / name
         if path.is_file():
             try:
-                version = updates.file_version(path) or ""
+                version = _pe.file_version(path) or ""
             except Exception:  # noqa: BLE001
                 version = ""
             out[name] = {"path": str(path), "version": version, "missing": False}

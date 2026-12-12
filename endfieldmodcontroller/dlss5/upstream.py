@@ -10,7 +10,8 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import dependencies, github, updates
+from .. import dependencies, github
+from ..componentupdate import pe as _pe
 from . import constants as _constants
 
 
@@ -62,7 +63,7 @@ def release_by_tag(repo: str, tag: str) -> dict[str, Any]:
 
 def file_version(path: Path) -> str:
     """已装文件的版本（exe / dll 的版本资源）。"""
-    return updates.file_version(path)
+    return _pe.file_version(path)
 
 
 def _log(log: Callable[[str], None] | None, message: str) -> None:
