@@ -3,7 +3,12 @@
 """给演示版前端批量截图：配色矩阵 × 页面状态 × 窗口尺寸。
 
 用途：视觉评审（10 套配色都要能看）、每页改完的回归对照、交给 Sonnet 看图审。
-前置：先跑 `python scripts/ui_demo_build.py` 产出 `_tmp/ui-demo/index.html`。
+前置（缺一条都跑不起来，脚本会直接说缺哪个）：
+  1. 装 Node.js（≥18）加进 PATH，并在 frontend/ 里跑过一次依赖安装（演示版靠 vite 构建）；
+  2. 跑 `python scripts/ui_demo_build.py` 产出 `_tmp/ui-demo/index.html`；
+  3. 装截图引擎：`pip install playwright` 再 `python -m playwright install chromium`
+     （浏览器是单独下载的，只装库不算装完）。
+干净 clone 上这三步都要手动做 —— 它不进 requirements.txt，也不参与构建。
 
 用法：
   python scripts/ui_shots.py                                  # 10 配色 × 默认列表 × 1180x800
@@ -23,7 +28,12 @@ import sys
 import threading
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+try:
+    from playwright.sync_api import sync_playwright
+except ImportError:                     # 干净 clone 最常见的一步：库没装
+    print("缺少截图引擎：先执行 pip install playwright，再执行 python -m playwright install chromium"
+          "（浏览器要另外下载一次），然后重跑本脚本。", file=sys.stderr)
+    raise SystemExit(2)
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_HTML = ROOT / "_tmp" / "ui-demo" / "index.html"
@@ -102,7 +112,12 @@ def shoot(html: Path, out: Path, states, themes, sizes, tabs=("",)) -> int:
     written = 0
     shot_seq = 0
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        try:
+            browser = pw.chromium.launch()
+        except Exception as exc:        # noqa: BLE001 —— 只把"浏览器没装"翻译成人话
+            print("截图引擎装好了，但浏览器还没下载：执行 python -m playwright install chromium"
+                  " 后重跑本脚本。（原因：%s）" % exc, file=sys.stderr)
+            raise SystemExit(2)
         for width, height in sizes:
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
             for tab in tabs:

@@ -9,7 +9,9 @@ r"""改动 → 测试映射的守护（2026-12-12 补）。
 3. `tests/` 下每个测试组目录都在 `GROUPS` 里（新开一组却没人登记 ⇒ --changed 永远挑不到它）；
 4. 每个源码顶层包至少被一个组覆盖（新增模块忘记登记 = 改它时不跑任何测试）；
 5. 源码前缀与文档前缀不重叠（重叠会让"改了源码"被当成"只改文档"而放行）；
-6. `API_MIXIN_GROUPS` 指向的组都真实存在（打错组名 = 静默退化成"跑全部"或 ID 不存在）。
+6. `API_MIXIN_GROUPS` 指向的组都真实存在（打错组名 = 静默退化成"跑全部"或 ID 不存在）；
+7. `web/` 下随包的文件（兜底页 / 图标）与前端源码同组 —— 改它们要能挑出用例；
+8. `--changed` 命中前端组时要额外跑 vitest（pytest 挑不到 `frontend/tests/*.js`，不跑 = 假绿）。
 
 ⚠️ 只看 AST/文件系统与映射表，不 import 被测业务代码。
 """
@@ -144,6 +146,22 @@ def test_source_and_doc_prefixes_do_not_overlap():
     """源码前缀与文档前缀不得重叠（否则改源码会被当成只改文档放行）。"""
     overlaps = [s for s in SOURCE_PREFIXES if any(s.startswith(d) or d.startswith(s) for d in DOC_PREFIXES)]
     assert not overlaps, f"这些前缀同时被当作源码和文档：{overlaps}"
+
+
+def test_web_shell_files_fall_into_frontend_group():
+    """`web/` 下的兜底页与图标随包分发，改它们必须能挑出前端用例。"""
+    from scripts.run_tests import groups_of
+
+    for rel in ("web/index.html", "web/app.ico", "web/dist/index.html"):
+        assert groups_of(rel) == {"frontend"}, f"{rel} 没落到前端组 —— 改它时 --changed 会假绿"
+
+
+def test_ui_shell_group_covers_both_sources():
+    """前端源码与 `web/` 产物都必须落进同一个组（main 靠这个组名决定跑 vitest）。"""
+    from scripts.run_tests import groups_of
+
+    assert groups_of("frontend/src/pages/StorePage.vue") == {"frontend"}
+    assert groups_of("frontend/tests/store-page-filters.test.js") == {"frontend"}
 
 
 def test_api_mixin_groups_are_valid():

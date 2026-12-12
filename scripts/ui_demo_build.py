@@ -9,6 +9,9 @@
   · 演示版：`__UI_DEMO__=true`  ⇒ 模拟端口接管，`?scenario=empty|characters|big|failure` 切场景。
 
 产物写到 `_tmp/ui-demo/index.html`（单文件，`_tmp/` 已 gitignore），不污染 `web/dist`。
+
+前置（干净 clone 要手动补，脚本缺什么就报什么）：装 Node.js（≥18）加进 PATH，
+并在 `frontend/` 里跑过一次依赖安装（`npm install`）—— 演示版靠那里的 vite 构建。
 """
 from __future__ import annotations
 
@@ -33,7 +36,8 @@ def main() -> int:
         return 2
     vite = FRONTEND / "node_modules" / "vite" / "bin" / "vite.js"
     if not vite.is_file():
-        print(f"找不到 {vite}：先在 frontend/ 里跑一次依赖安装", file=sys.stderr)
+        print(f"找不到 {vite}：先在 frontend/ 里跑一次依赖安装（cd frontend && npm install），"
+              "它不进仓库。", file=sys.stderr)
         return 2
 
     env = os.environ.copy()

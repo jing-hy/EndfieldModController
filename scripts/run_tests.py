@@ -36,6 +36,8 @@
      但确实依赖它的测试。
 
 后端的任何改动都会额外带上 `tests/architecture/`（守护测试几秒跑完）。
+命中前端（`frontend/` / `web/`）时额外跑一次前端 vitest（约 6 秒，没装依赖自动跳过）——
+pytest 挑不到 `frontend/tests/*.js`，不跑它就等于放着那一页假绿。
 **防假绿**：改动落在源码路径（`endfieldmodcontroller/` / `frontend/` / `web/` / `scripts/`）
 却一个测试都没挑出来 ⇒ 直接返回 1，而不是报"没有需要跑的测试"就通过。
 
@@ -156,7 +158,9 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/usecases/store/",
         "endfieldmodcontroller/adapters/store_ports.py",
     ),
-    "frontend": ("frontend/", "web/dist/", "endfieldmodcontroller/web/"),
+    # 前端源码 / 产物 / 兜底页：`web/` 一并覆盖 `web/index.html` 与 `web/app.ico`
+    # （两者都在随包清单里，改它们不跑前端用例同样会假绿）
+    "frontend": ("frontend/", "web/", "endfieldmodcontroller/web/"),
     "config": (
         "endfieldmodcontroller/config.py", "endfieldmodcontroller/edition.py",
         "endfieldmodcontroller/desktop_root.py", "endfieldmodcontroller/fsutil.py",
@@ -318,6 +322,14 @@ def changed_test_targets() -> tuple[list[str], str]:
     return targets, f"改动 {len(changed)} 个文件；命中的组：{detail}"
 
 
+def changed_hit_groups() -> set[str]:
+    """改动命中的组（`--changed` 用；只看组映射，不做测试挑选）。"""
+    hit: set[str] = set()
+    for rel in changed_paths():
+        hit |= groups_of(rel)
+    return hit
+
+
 #: 前端用例（vitest）：跑法 `cd frontend && npm install` 之后 `npm test`。
 #: 这些用例测的是"渲染出来是什么"，与 pytest 各管一半；全量时自动带上。
 FRONTEND_DIR = ROOT / "frontend"
@@ -468,9 +480,14 @@ def main(argv: list[str] | None = None) -> int:
     if code != 0:
         return code
     # 全量（没给 targets，或就是默认的 tests/）时顺手跑前端用例；
-    # --changed / --group / 指定单个文件都不跑（那几类是为了快）
+    # --changed 命中前端也跑（pytest 挑不到 vitest 用例，不跑就是假绿）；
+    # --group / 指定单个文件都不跑（那几类是为了快）
     full_run = (not args.targets) or list(args.targets) == list(DEFAULT_TARGETS)
-    if full_run and not args.changed and not args.group and not args.skip_frontend:
+    need_frontend = full_run and not args.changed and not args.group
+    if args.changed and "frontend" in changed_hit_groups():
+        need_frontend = True
+        print("      改动命中前端：额外跑一次 vitest（约 6 秒）", flush=True)
+    if need_frontend and not args.skip_frontend:
         frontend_code = run_frontend()
         if frontend_code:
             return frontend_code
