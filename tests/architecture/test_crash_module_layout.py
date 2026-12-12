@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import crashwatch
@@ -24,6 +25,10 @@ from endfieldmodcontroller.crash import constants as crash_constants
 from endfieldmodcontroller.usecases.crash import ports as ports_module
 from endfieldmodcontroller.usecases.crash import verdict as uc_verdict
 from endfieldmodcontroller.usecases.crash import watch_state as uc_watch_state
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 CRASH = PKG / "crash"
@@ -44,15 +49,6 @@ UC_MODULES = {
 }
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib", "shutil"}
-#: 用例层**不许直接碰文件系统**的调用名（读写、建目录、列目录都算「怎么动手」）。
-#: 端口（ports.reports / ports.memory / ports.failures / ports.evidence）已经覆盖这些动作，
-#: 领域里再写一遍 = 同一段逻辑两份实现（2026-12-12 整体审核在 bundle/memory/report/
-#: launch_failures/evidence 五个文件里各抓到一处）。
-FORBIDDEN_FS_CALLS = {
-    "write_text", "write_bytes", "read_text", "read_bytes", "open",
-    "mkdir", "iterdir", "glob", "rglob", "unlink", "rmdir",
-    "make_zip", "make_archive", "copy2", "copyfile", "copytree",
-}
 
 
 def _py_files(directory: Path) -> list[Path]:
@@ -126,25 +122,9 @@ def test_usecases_do_not_touch_os():
 def test_usecases_do_not_touch_the_filesystem_directly():
     """用例层只经端口碰文件系统 —— 直连读写 = 第二份实现（改一处漏一处）。
 
-    `x.write_text(...)` / `Path(...).mkdir()` 这类调用本身不 import 任何东西，
-    上面那条 OS 依赖检查看不见它们；但领域层自己写盘，就是把「怎么动手」搬回了领域。
+    判据抽在 `_fs_guard.py`（#65 推广到各域时共用同一条，各域自己再写一份就会漂移）。
     """
-    offenders = []
-    for path in _py_files(UC):
-        for node in ast.walk(_tree(path)):
-            if not isinstance(node, ast.Call):
-                continue
-            func = node.func
-            name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-            if name not in FORBIDDEN_FS_CALLS:
-                continue
-            owner = ast.unparse(func.value) if isinstance(func, ast.Attribute) else ""
-            if owner.startswith("ports"):
-                continue
-            offenders.append("%s:%d %s" % (path.name, node.lineno, ast.unparse(node)[:70]))
-    assert not offenders, (
-        "用例层绕过端口直接碰文件系统（应当加到 ports.py 并由 adapters 实现）：\n  "
-        + "\n  ".join(offenders))
+    assert_no_direct_fs_calls(UC, "崩溃取证")
 
 
 def _relative_froms(tree: ast.Module) -> list[tuple[str, list[str]]]:
