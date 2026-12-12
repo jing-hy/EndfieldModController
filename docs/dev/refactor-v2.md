@@ -170,7 +170,8 @@
 | 组映射守护 | 新增 7 条（`tests/architecture/test_changed_group_mapping.py`）：组↔目录一一对应、前缀路径存在、测试组都登记、**每个已入库源码包至少被一个组覆盖**、源码/文档前缀不重叠、mixin 分派真生效。首跑抓出 3 处真实欠账：`sbm_facade_ports.py` 陈旧前缀 ×2（已删）、`nr_autostart.py` 未覆盖（补进 reshade-dlss）、`api` 走 mixin 特判却没有守护（补测试钉住） |
 | 偶发失败留痕 | 重试后才通过 ⇒ 自动追加 `docs/dev/flaky.md`（**不是垃圾桶**：同一处反复出现即真 bug）；全量耗时预算 240s，超了只警告 |
 | 现状（边界） | `#64`（文案集中化）正在另一路进行：`messages/` 未提交、6 条守护因「用例层 import `messages` / 一句文案搬了位置」而红 —— 这些**归该卡**，本卡不动。本轮只按用户许可修掉它带进来的 3 处未闭合字符串（`usecases/activation/dependency.py`，否则全仓 compileall 失败、conftest 导入即崩）；全量绿要等 `#64` 收尾 |
-| 回归 | （本轮实测见提交信息） |
+| 回归 | `test_changed_group_mapping.py` + `tests/tools`：**39 passed**（5s）；`tests/architecture` 全组 **384 passed / 6 failed**（6 条红全来自另一路文案集中化，非本卡）；`compileall endfieldmodcontroller scripts tests` 通过 |
+| 提交 | `b339ba25`（12 文件，+386 / −343） |
 
 ### 后端五卡：内置组件 / 游戏原版基线 / 激活与中转 / 外壳与入口 / 覆盖层面板（#34 #35 #36 #38 #39，2026-12-12）
 
