@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ...messages import msg
 from . import clean as _clean
 from .ports import Logger, Ports
 
@@ -39,11 +40,11 @@ def auto_clean_before_launch(ports: Ports, config: Any, *, log: Logger = None,
     forced = ports.environment.reshade_disabled(config)
     if not forced and not getattr(config, "clear_game_injections_on_launch", True):
         return {"ok": True, "skipped": "switch_off", "moved": [], "backup_dir": "",
-                "message": "设置里关掉了「启动前清除第三方注入」"}
+                "message": msg("gameclean.prelaunch_switch_off")}
     if ports.processes.game_running():
         _log(log, "游戏正在运行 —— 跳过启动前净化（文件被占用，也不该动你正在用的游戏）")
         return {"ok": True, "skipped": "game_running", "moved": [], "backup_dir": "",
-                "message": "游戏正在运行，跳过启动前净化"}
+                "message": msg("gameclean.prelaunch_game_running")}
     run_clean = clean or (lambda cfg, log=None: _clean.backup_and_clean(ports, cfg, log=log))
     report = run_clean(config, log=log)
     moved = report.get("moved") or []

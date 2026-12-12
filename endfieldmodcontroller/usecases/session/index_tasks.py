@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Sequence
 
+from ...messages import msg
+
 #: 商城索引"该不该真去拉"的三种结论。
 INDEX_CACHED = "cached"
 INDEX_STALE_ONLY = "stale"
@@ -45,7 +47,7 @@ def store_task_guard(current: dict[str, Any] | None) -> dict[str, Any] | None:
     """商城后台任务**同一时刻只允许一个**：两个并发会重复拉同一份索引，既慢又给站点添压力。"""
     task = current or {}
     if task.get("running"):
-        return {"ok": False, "message": f"上一个商城任务还在跑（{task.get('message') or ''}）"}
+        return {"ok": False, "message": msg("store.task_busy", message=task.get("message") or "")}
     return None
 
 
@@ -53,7 +55,7 @@ def store_task_record(kind: str, *, started_at: str) -> dict[str, Any]:
     """新任务的状态行（索引刷新与批量扫描共用同一套，开场白也统一 —— 用户 2026-11-07
     要求自动刷新与手动刷新"显示一样"）。"""
     return {"kind": kind, "running": True,
-            "message": STORE_OPENING_LINES.get(kind, "准备中…"),
+            "message": STORE_OPENING_LINES.get(kind, msg("task.preparing")),
             "result": {}, "started_at": started_at}
 
 
@@ -78,12 +80,12 @@ def store_done_fields(message: str, *, result: Any = None) -> dict[str, Any]:
 
 def store_failure_fields(*, what: str, exc: BaseException) -> dict[str, Any]:
     """任务失败时回写状态行：**用中文说清是哪一步失败**，不把英文异常直接给前端。"""
-    return {"running": False, "message": f"{what}失败：{exc}"}
+    return {"running": False, "message": msg("store.task_failed", what=what, error=exc)}
 
 
 def store_failure_log(*, what: str, exc: BaseException) -> str:
     """失败那行日志（同一句给日志页，方便事后对时间线）。"""
-    return f"商城: {what}失败（{exc}）"
+    return msg("store.failure_log", what=what, error=exc)
 
 
 def format_age(seconds: Any) -> str:
@@ -93,12 +95,12 @@ def format_age(seconds: Any) -> str:
     except (TypeError, ValueError):
         value = 0.0
     if value < 120:
-        return "刚刚"
+        return msg("time.just_now")
     if value < 3600:
-        return f"{int(value // 60)} 分钟前"
+        return msg("time.minutes_ago", value=int(value // 60))
     if value < 86400:
-        return f"{int(value // 3600)} 小时前"
-    return f"{int(value // 86400)} 天前"
+        return msg("time.hours_ago", value=int(value // 3600))
+    return msg("time.days_ago", value=int(value // 86400))
 
 
 def index_message(index: dict[str, Any], state: dict[str, Any]) -> str:
@@ -111,8 +113,8 @@ def index_message(index: dict[str, Any], state: dict[str, Any]) -> str:
     total = int(state.get("total") or items)
     if index.get("reused_cache"):
         age_text = format_age(state.get("age"))
-        which = "上次缓存的索引" if age_text == "刚刚" else f"{age_text}的索引"
-        return f"索引刷新失败，暂用{which}（{items} 个 Mod）—— 下次进商城会自动重试"
+        which = msg("store.cached_index") if age_text == msg("time.just_now") else msg("store.index_of_age", age=age_text)
+        return msg("store.index_refresh_failed_using", which=which, count=items)
     if not state.get("complete"):
         parts = [f"索引不完整（{items}/{total} 个 Mod"]
         failed = len(state.get("failed_pages") or [])
@@ -122,7 +124,7 @@ def index_message(index: dict[str, Any], state: dict[str, Any]) -> str:
         if reused:
             parts.append(f"，已补回 {reused} 条旧条目")
         return "".join(parts) + "）—— 稍后会自动重试，也可点「刷新索引」立即重来"
-    return f"索引就绪（{items} 个 Mod）"
+    return msg("store.index_ready", count=items)
 
 
 def prefetch_wanted(state: dict[str, Any], *, has_items: bool,
@@ -148,11 +150,12 @@ def prefetch_cached_payload(state: dict[str, Any]) -> dict[str, Any]:
 def warm_up_log(result: dict[str, Any]) -> str:
     """开机预热刷商城索引之后写的那一行（让人看得出"这次刷了/没刷、为什么"）。"""
     if result.get("ok") and result.get("started"):
-        return "商城索引：程序启动后自动刷新已开始（进度见商城页状态行）"
+        return msg("store.warmup_started")
     if result.get("cached"):
-        return (f"商城索引：{format_age(result.get('age'))}更新过"
-                f"（{result.get('total') or 0} 个 Mod），本次不刷新")
-    return f"商城索引：自动刷新未开始（{result.get('message') or '未知原因'}）"
+        return msg("store.warmup_cached", age=format_age(result.get("age")),
+                   count=result.get("total") or 0)
+    return msg("store.warmup_not_started",
+               reason=result.get("message") or msg("common.unknown_reason"))
 
 
 def head_refresh_skip(result: dict[str, Any]) -> tuple[dict[str, Any], str]:
@@ -165,10 +168,10 @@ def head_refresh_skip(result: dict[str, Any]) -> tuple[dict[str, Any], str]:
     need_full = bool(result.get("need_full"))
     payload: dict[str, Any] = {"ok": False, "added": 0, "busy": busy, "need_full": need_full}
     if busy:
-        return ({**payload, "message": "索引正在全量刷新，稍后自动继续"},
+        return ({**payload, "message": msg("store.head_refresh_busy")},
                 "商城: 顶部增量刷新跳过（正在全量刷新）")
     if need_full:
-        return ({**payload, "message": "还没有本地索引，先做一次全量索引"},
+        return ({**payload, "message": msg("store.head_refresh_need_full")},
                 "商城: 顶部增量刷新跳过（还没有本地索引）")
     return payload, ""
 
@@ -182,7 +185,7 @@ def head_refresh_payload(result: dict[str, Any], *, counts: dict[str, Any],
 
 def head_refresh_log(result: dict[str, Any], *, index_items: int) -> str:
     """成功也要落一行（+N 条）；只写"索引 N 小时前"时用户根本看不出刷没刷。"""
-    return f"商城: 顶部增量刷新 +{int(result.get('added') or 0)} 条（索引 {index_items} 个）"
+    return msg("store.head_refresh_log", added=int(result.get("added") or 0), count=index_items)
 
 
 def scan_payload(verdict: dict[str, Any], *, checked_at: str, index_size: int) -> dict[str, Any]:
@@ -192,38 +195,38 @@ def scan_payload(verdict: dict[str, Any], *, checked_at: str, index_size: int) -
 
 def scan_summary(verdict: dict[str, Any]) -> str:
     """扫描完成时状态行上那句话（有更新几个、远端找不到几个）。"""
-    return (f"扫描完成：{len(verdict.get('updates') or [])} 个有更新，"
-            f"{len(verdict.get('missing') or [])} 个远端已找不到")
+    return msg("store.scan_summary", updates=len(verdict.get("updates") or []),
+               missing=len(verdict.get("missing") or []))
 
 
 def scan_log(verdict: dict[str, Any]) -> str:
     """扫描完成那行日志（多带一个"检查了几个"）。"""
-    return (f"商城: 批量扫描完成 —— 检查 {int(verdict.get('scanned') or 0)} 个，"
-            f"有更新 {len(verdict.get('updates') or [])} 个，"
-            f"远端已找不到 {len(verdict.get('missing') or [])} 个")
+    return msg("store.scan_log", scanned=int(verdict.get("scanned") or 0),
+               updates=len(verdict.get("updates") or []),
+               missing=len(verdict.get("missing") or []))
 
 
 def store_bad_request_message(detail: Any, *, hint: str = "") -> str:
     """站点**明确拒绝**时的中文说明（hint 用于区分"参数问题"这类细分）。"""
-    suffix = f"（{hint}）" if hint else ""
-    return f"香蕉网拒绝了这次请求{suffix}：{detail}"
+    if hint:
+        return msg("store.bad_request_with_hint", hint=hint, detail=detail)
+    return msg("store.bad_request", error=detail)
 
 
 def store_unreachable_message(detail: Any = "") -> str:
     """连不上香蕉网时的中文说明 —— **下一步怎么做写在里面**（检查 VPN / 加速器）。"""
-    text = "访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— 建议检查 VPN 或加速器后重试。"
     suffix = str(detail or "")
-    return text + (f"（{suffix}）" if suffix else "")
+    return msg("store.unreachable") + (msg("store.detail_suffix", detail=suffix) if suffix else "")
 
 
 def store_reject_log(detail: Any) -> str:
     """顶部增量刷新被站点拒绝时那行日志。"""
-    return f"商城: 顶部增量刷新失败（香蕉网拒绝）：{detail}"
+    return msg("store.reject_log", detail=detail)
 
 
 def store_unreachable_log(detail: Any) -> str:
     """顶部增量刷新连不上时那行日志。"""
-    return f"商城: 顶部增量刷新失败（连不上香蕉网）：{detail}"
+    return msg("store.unreachable_log", detail=detail)
 
 
 def update_request(ids: Sequence[Any], *, saved_rows: Sequence[Any]
@@ -236,12 +239,12 @@ def update_request(ids: Sequence[Any], *, saved_rows: Sequence[Any]
     wanted = _int_list(ids)
     if not wanted:
         if not saved_rows:
-            return [], {"ok": False, "message": "还没有可用的扫描结果 —— 先点「索引更新」"}
+            return [], {"ok": False, "message": msg("store.no_scan_result")}
         wanted = _int_list([
             row.get("source_id") if isinstance(row, dict) else 0 for row in saved_rows])
     cleaned = [mod_id for mod_id in wanted if mod_id > 0]
     if not cleaned:
-        return [], {"ok": False, "message": "没有要更新的东西（列表里没有可用的 Mod 编号）"}
+        return [], {"ok": False, "message": msg("store.nothing_to_update")}
     return cleaned, None
 
 

@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ...gameclean.constants import MANIFEST_NAME
+from ...messages import msg
 from . import backups as _backups
 from . import paths as _paths
 from . import rules as _rules
@@ -37,7 +38,7 @@ def restore(ports: Ports, config: Any, *, stamp: str = "", log: Logger = None,
     run_list = backups or (lambda cfg: _backups.list_backups(ports, cfg))
     rows = run_list(config)
     if not rows:
-        return {"ok": False, "message": "没有找到任何游戏目录备份", "restored": []}
+        return {"ok": False, "message": msg("gameclean.no_backups"), "restored": []}
     # ⚠️ 只从 `clean` / `libs` 里挑（见 list_backups 的说明）：ngx-conflict 那份装的是**被移走的**
     #    第三方注入器文件，把它"还原"回游戏目录等于把问题装回去。
     #    ★ 2026-10-06：`libs`（Streamline 运行库替换前的原版）**必须能还原** ——
@@ -50,18 +51,21 @@ def restore(ports: Ports, config: Any, *, stamp: str = "", log: Logger = None,
             # 用户以为还原的是 A，实际还原的是 B —— 而"还原错备份"在游戏目录上是破坏性的。
             stamps = "、".join(str(b["stamp"]) for b in usable[:8])
             return {"ok": False, "restored": [],
-                    "message": f"找不到 stamp 为 {stamp} 的备份。可用的是：{stamps}"}
+                    "message": msg("gameclean.backup_stamp_missing",
+                                   stamp=stamp, stamps=stamps)}
     else:
         target = usable[0]
     root = Path(target["path"])
     try:
         manifest = json.loads(ports.files.read_text(root / MANIFEST_NAME))
     except (OSError, json.JSONDecodeError) as exc:
-        return {"ok": False, "message": f"备份清单损坏: {exc}", "restored": []}
+        return {"ok": False, "message": msg("gameclean.manifest_corrupt", error=exc),
+                "restored": []}
 
     game_dir = Path(manifest.get("game_dir") or "")
     if not ports.files.is_dir(game_dir):
-        return {"ok": False, "message": f"原游戏目录不存在: {game_dir}", "restored": []}
+        return {"ok": False, "message": msg("gameclean.game_dir_missing", game_dir=game_dir),
+                "restored": []}
 
     restored: list[str] = []
     errors: list[str] = []
@@ -139,7 +143,7 @@ def restore(ports: Ports, config: Any, *, stamp: str = "", log: Logger = None,
         "game_dir": str(game_dir),
         "restored": restored,
         "errors": errors,
-        "message": f"已从 {target['stamp']} 的备份还原 {len(restored)} 项",
+        "message": msg("gameclean.restored", stamp=target["stamp"], count=len(restored)),
     }
 
 
@@ -187,7 +191,7 @@ def backup_files(
         })
     except OSError as exc:
         return {"ok": False, "stamp": "", "backup_dir": "", "entries": [],
-                "message": f"创建备份目录失败: {exc}"}
+                "message": msg("gameclean.backup_dir_failed", error=exc)}
 
     for relative in relatives:
         source = game_dir / relative
@@ -231,6 +235,6 @@ def backup_files(
         "backup_dir": str(root),
         "entries": entries,
         "errors": errors,
-        "message": (f"已备份 {len(entries)} 个文件到 {stamp}" if entries
-                    else "游戏目录里没有需要备份的文件"),
+        "message": (msg("gameclean.files_backed_up", count=len(entries), stamp=stamp)
+                    if entries else msg("gameclean.nothing_to_backup")),
     }

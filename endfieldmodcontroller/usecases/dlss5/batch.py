@@ -10,6 +10,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ...config import AppConfig
+from ...messages import msg
 
 from . import catalog as _catalog
 from . import install as _install
@@ -30,7 +31,7 @@ def ensure_all(ports: _ports.Ports, config: AppConfig, *, log: Logger = None,
         state = _state.component_state(ports, config, component)
         if only_missing and state["present"]:
             return {"key": component.key, "ok": True, "changed": False,
-                    "message": "已就位，跳过", "status": "跳过"}
+                    "message": msg("dlss5.already_present_skip"), "status": "跳过"}
         if log:
             log(f"处理组件 {component.display} …" if attempt == 0
                 else f"重试组件 {component.display}（第 {attempt} 次）…")
@@ -39,7 +40,8 @@ def ensure_all(ports: _ports.Ports, config: AppConfig, *, log: Logger = None,
         result["status"] = ("已安装" if result.get("changed") else
                             ("已是最新" if result.get("ok") else "失败"))
         if not result.get("ok"):
-            raise RuntimeError(str(result.get("message") or f"{component.key}: 安装失败"))
+            raise RuntimeError(str(result.get("message")
+                                   or msg("dlss5.install_failed", key=component.key)))
         return result
 
     def on_retry(attempt: int, pending: list[Any]) -> None:

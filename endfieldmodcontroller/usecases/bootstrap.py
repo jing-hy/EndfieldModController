@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import Any, Mapping
 
 from ..config import AppConfig
+from ..messages import msg
 
 from . import errors as _errors
 from . import ports as _ports
@@ -63,8 +64,7 @@ def missing_modules_block(missing_modules: list[str]) -> dict[str, Any] | None:
         "ok": False,
         "code": "system_module_missing",
         "missing_modules": modules,
-        "message": ("缺少系统模块：" + "、".join(modules)
-                    + "（游戏目录里已被净化移走，需要从官方 CDN 补回）"),
+        "message": msg("launch.system_modules_missing", modules="、".join(modules)),
     }
 
 
@@ -96,8 +96,8 @@ def elevated_start_hint(*, frozen: bool) -> str:
     照着旧提示去找是找不到的。
     """
     if frozen:
-        return "右键 EndfieldModController.exe 选「以管理员身份运行」"
-    return "右键 run.bat（或 run.vbs）选「以管理员身份运行」"
+        return msg("launch.elevated_hint_exe")
+    return msg("launch.elevated_hint_source")
 
 
 def reshade_notice(existing_reshade: Mapping[str, Any], *, lite: bool) -> str:
@@ -256,10 +256,7 @@ def launch_official_gui(config: AppConfig, ports: _ports.Ports) -> dict[str, Any
 
     launcher = ports.thirdparty.usable_launcher(config)
     if launcher is None:
-        raise _errors.LaunchError(
-            "找不到可用的 XXMI Launcher。到「依赖」页点「自动安装/更新」装好内置 XXMI，"
-            "或在设置页填上你自己的 XXMI Launcher 路径。"
-        )
+        raise _errors.LaunchError(msg("launch.xxmi_launcher_missing"))
 
     # 用 os.startfile 启动 = **字面意义上的"双击"**：Windows 走 shell 关联，
     # 工作目录 / 权限 / 环境变量全部按系统默认来，不再受本 Python 进程影响。
@@ -272,8 +269,8 @@ def launch_official_gui(config: AppConfig, ports: _ports.Ports) -> dict[str, Any
     except OSError as exc:  # noqa: PERF203
         if getattr(exc, "winerror", None) == 740:
             raise _errors.LaunchError(
-                "XXMI Launcher 需要管理员权限。请关闭本控制器，"
-                + elevated_start_hint(frozen=ports.environment.is_frozen()) + "后重试。"
+                msg("launch.xxmi_needs_admin_short",
+                    hint=elevated_start_hint(frozen=ports.environment.is_frozen()))
             ) from exc
         raise
     # 启动崩溃监控：游戏是 XXMI 拉起来的，这里起个后台线程等进程出现、跟踪到退出，
@@ -287,7 +284,7 @@ def launch_official_gui(config: AppConfig, ports: _ports.Ports) -> dict[str, Any
         "command": [str(launcher)],
         "pid": None,
         "elevated": False,
-        "message": "已以系统默认方式（等同双击）打开 XXMI Launcher；请在它的 EFMI 界面里启动游戏。",
+        "message": msg("launch.xxmi_opened_default"),
     }
 
 # ───────────────────────────────── 一键启动 ─────────────────────────────────
@@ -355,10 +352,7 @@ def launch(
         if need_download:
             names = "、".join(need_download)
             log(f"缺少内置组件：{names} —— 已停止启动，请到「下载」页下载")
-            raise _errors.LaunchError(
-                f"缺少内置组件：{names}。已停止启动（不在启动流程里下载）—— "
-                f"到「下载」页点「下载并补齐组件」装好再启动。"
-            )
+            raise _errors.LaunchError(msg("launch.builtin_components_missing", names=names))
 
     dependency_updates: list[dict[str, Any]] = []
     if not dry_run:
@@ -554,8 +548,8 @@ def launch(
             integrity_report = ports.thirdparty.check_integrity(config)
         if not integrity_report["ok"]:
             raise _errors.LaunchError(
-                "完整性检查失败: "
-                + "; ".join(item["message"] for item in integrity_report["failures"]))
+                msg("launch.integrity_failed",
+                    detail="; ".join(item["message"] for item in integrity_report["failures"])))
         log("完整性检查通过")
 
         # ★★ **修复流程之后必须再按配置对齐一次插件位置**（2026-10-06，实测定案）——

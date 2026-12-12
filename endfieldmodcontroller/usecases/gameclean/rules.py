@@ -31,6 +31,7 @@ from ...gameclean.constants import (
     USER_CONFIG_PATHS_LOWER,
     _PATH_SEPARATORS,
 )
+from ...messages import msg
 
 #: 判定结论：留下（官方原版）。
 KEEP = "keep"
@@ -148,8 +149,8 @@ def plugin_item_category(*, relative: str, name: str, suffix: str,
 def payload_detail(is_disabled: bool) -> str:
     """plugin payload 的说明（停用的副本要单独说，否则用户以为还原干净了）。"""
     if is_disabled:
-        return "已被停用的插件副本（残留，同样不是原版）"
-    return "会被加载器代理注入游戏进程"
+        return msg("gameclean.plugin_payload_disabled")
+    return msg("gameclean.plugin_payload_injected")
 
 
 # ─────────────────────── ReShade 痕迹的内容级判定 ───────────────────────

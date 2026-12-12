@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...messages import msg
 from ...usecases.session import index_tasks as uc_index
 from ...usecases.session import state as uc_state
 from ...usecases.store import installed as uc_installed
@@ -335,12 +336,10 @@ class StoreMixin:
             else:
                 raw = modstore.list_recent(page, "new" if sort == "added" else "updated")
         except modstore.StoreBadRequest as exc:
-            return {"ok": False, "message": f"香蕉网拒绝了这次请求（参数问题）：{exc}"}
+            return {"ok": False, "message": msg("store.bad_request_with_param", error=exc)}
         except modstore.StoreUnreachable as exc:
             return {"ok": False, "unreachable": True,
-                    "message": "访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— "
-                               "建议检查 VPN 或加速器后重试。"
-                               + (f"（{exc}）" if str(exc) else "")}
+                    "message": msg("store.unreachable") + (msg("store.detail_suffix", detail=exc) if str(exc) else "")}
         rows = self._store_filter(raw["items"], sort=sort, nsfw=nsfw, query=query)
         page_size = raw.get("per_page") or modstore.SUBFEED_PER_PAGE
         return self._store_payload(rows, total=raw["total"], page=page, per_page=page_size,
@@ -353,11 +352,10 @@ class StoreMixin:
                 self.config, force=bool(force),
                 log=lambda line: launcher._append_log(self.config, line))
         except modstore.StoreBadRequest as exc:
-            return {"ok": False, "message": f"香蕉网拒绝了这次请求：{exc}"}
+            return {"ok": False, "message": msg("store.bad_request", error=exc)}
         except modstore.StoreUnreachable:
             return {"ok": False, "unreachable": True,
-                    "message": "访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— "
-                               "建议检查 VPN 或加速器后重试。"}
+                    "message": msg("store.unreachable")}
         payload: dict[str, Any] = {"ok": True, **data, "counts_source": "site"}
         # ⚠️ 数字以**本地索引**为准（与列表同源，见 `modstore.category_counts`）。
         #    只有索引还没建好时才退回站点自报的 `_nItemCount`——那份缓存 TTL 一周，
@@ -385,11 +383,10 @@ class StoreMixin:
         try:
             data = modstore.detail(int(mod_id))
         except modstore.StoreBadRequest as exc:
-            return {"ok": False, "message": f"香蕉网拒绝了这次请求：{exc}"}
+            return {"ok": False, "message": msg("store.bad_request", error=exc)}
         except (modstore.StoreUnreachable, ValueError):
             return {"ok": False, "unreachable": True,
-                    "message": "访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— "
-                               "建议检查 VPN 或加速器后重试。"}
+                    "message": msg("store.unreachable")}
         # 详情同样按「库里现在有没有」标（id 与标题都参与，口径见用例层 installed_flags）
         data.update(uc_installed.installed_flags(
             self._installed_maps(), {"id": mod_id, "name": data.get("name")},
@@ -517,7 +514,7 @@ class StoreMixin:
         try:
             missing = len(character_avatars.missing_avatars(self.config))
         except Exception as exc:  # noqa: BLE001 —— 角色表坏了不该让角色墙打不开
-            return {"ok": False, "message": f"读角色表失败：{exc}", "missing": 0, "running": False}
+            return {"ok": False, "message": msg("avatar.read_character_table_failed", error=exc), "missing": 0, "running": False}
         with self._avatar_lock:
             running = bool((self._avatar_task or {}).get("running"))
         return {"ok": True, "missing": missing, "running": running}
@@ -532,10 +529,10 @@ class StoreMixin:
 
         with self._avatar_lock:
             if (self._avatar_task or {}).get("running"):
-                return {"ok": True, "started": False, "message": "角色立绘正在下载中"}
+                return {"ok": True, "started": False, "message": msg("avatar.downloading")}
             missing = character_avatars.missing_avatars(self.config)
             if not missing:
-                return {"ok": True, "started": False, "message": "角色立绘已经全了"}
+                return {"ok": True, "started": False, "message": msg("avatar.all_present")}
             self._avatar_task = {
                 "running": True, "total": len(missing), "done": 0, "failed": 0,
                 "started_at": time.strftime("%Y-%m-%d %H:%M:%S"), "message": "",
@@ -582,7 +579,7 @@ class StoreMixin:
                 self.config, force=True, write=True,
                 log=lambda line: launcher._append_log(self.config, line))
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"官网角色表刷新失败：{exc}"}
+            return {"ok": False, "message": msg("avatar.official_table_refresh_failed", error=exc)}
         total = payload.get("total") if isinstance(payload, dict) else 0
         return {"ok": True, "total": int(total or 0)}
 
@@ -597,7 +594,7 @@ class StoreMixin:
         """
         link = str(url or "").strip()
         if not link:
-            return {"ok": False, "message": "没有图片地址"}
+            return {"ok": False, "message": msg("avatar.no_image_url")}
         try:
             target_width = int(width) or modstore.PREVIEW_WIDTH
         except (TypeError, ValueError):
@@ -613,7 +610,7 @@ class StoreMixin:
                     target.unlink(missing_ok=True)      # 别留半张图当缓存
                 except OSError:
                     pass
-                return {"ok": False, "message": f"图片下载失败：{exc}"}
+                return {"ok": False, "message": msg("avatar.image_download_failed", error=exc)}
         try:
             from PIL import Image  # type: ignore
 
@@ -629,7 +626,7 @@ class StoreMixin:
             except OSError as exc:
                 return {"ok": False, "message": str(exc)}
         if len(raw) > 1_500_000:
-            return {"ok": False, "message": "图片过大"}
+            return {"ok": False, "message": msg("avatar.image_too_large")}
         return {"ok": True,
                 "data_uri": "data:image/jpeg;base64," + base64.b64encode(raw).decode("ascii")}
 

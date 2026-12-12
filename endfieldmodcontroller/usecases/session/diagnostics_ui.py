@@ -15,6 +15,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Sequence
 
+from ...messages import msg
+
 # ─────────────────────────── ① 日志页 ───────────────────────────
 
 #: 日志页默认读多少行、上限多少。
@@ -99,7 +101,7 @@ def export_failed_result() -> dict[str, Any]:
     直接把英文异常丢给前端等于让用户读一段看不懂的栈（项目原则：失败给一句人话 + 下一步）。
     """
     return {"ok": False,
-            "message": "导出诊断包失败。请先点「打开日志目录」确认日志能读，再重试一次。"}
+            "message": msg("diagnostics.export_failed")}
 
 
 # ─────────────────────── ③ 依赖 / 组件 / 自更新任务 ───────────────────────
@@ -146,7 +148,7 @@ def new_dependency_task(*, dry_run: bool, only_missing: bool,
         "current": 0,
         "total": 0,
         "percent": 0.0,
-        "message": "准备安装缺失依赖..." if only_missing else "准备中...",
+        "message": msg("task.preparing_missing_deps") if only_missing else msg("task.preparing"),
         "log": [],
         "results": [],
     }
@@ -159,7 +161,7 @@ def new_app_update_task() -> dict[str, Any]:
         "current": 0,
         "total": 1,
         "percent": 0.0,
-        "message": "正在检查程序更新…",
+        "message": msg("task.checking_app_update"),
         "log": [],
         "results": [],
         APP_UPDATE_TASK: True,
@@ -245,7 +247,7 @@ def dep_progress_handlers(task_of: Callable[[], dict[str, Any] | None], now: Cal
 def no_dep_task_payload(speed_bps: Any) -> dict[str, Any]:
     """还没有任务时的轮询载荷（字段与"有任务"时**一模一样**，前端不需要分支）。"""
     return {"running": False, "current": 0, "total": 0, "percent": 0.0,
-            "message": "未开始", "log": [], "results": [],
+            "message": msg("task.not_started"), "log": [], "results": [],
             "speed_bps": float(speed_bps or 0.0), "bytes_received": 0}
 
 
@@ -296,7 +298,7 @@ REPAIR_STEPS: tuple[str, ...] = ("clean_game_dir", "reset_dependencies")
 
 
 def repair_start_message() -> str:
-    return "强力修复: 开始（还原终末地 → 清空依赖重下）"
+    return msg("repair.start_message")
 
 
 def repair_refusal(game_running: bool) -> dict[str, Any] | None:
@@ -304,7 +306,7 @@ def repair_refusal(game_running: bool) -> dict[str, Any] | None:
     if not game_running:
         return None
     return {"ok": False, "aborted": "game_running",
-            "message": "游戏正在运行 —— 请先完全退出游戏，再点「强力修复」。"}
+            "message": msg("repair.game_running_exit_first")}
 
 
 def repair_clean_abort(exc: BaseException | None = None,
@@ -317,11 +319,10 @@ def repair_clean_abort(exc: BaseException | None = None,
     if cleaned is not None:
         payload["clean"] = cleaned
     if exc is not None:
-        payload["message"] = ("已中止：净化游戏目录时出错，没有清空任何东西。"
-                              "可以再点一次「强力修复」；还不行就点「打开日志目录」把 launch.log 发给我们。")
+        payload["message"] = msg("repair.abort_clean_failed")
         return payload
-    detail = str((cleaned or {}).get("message") or "未知原因")
-    payload["message"] = f"已中止：没能把游戏目录还原成原版（{detail}）。没有清空任何东西。"
+    detail = str((cleaned or {}).get("message") or msg("common.unknown_reason"))
+    payload["message"] = msg("repair.abort_restore_failed", detail=detail)
     return payload
 
 
@@ -329,13 +330,13 @@ def repair_abort_log(exc: BaseException | None, cleaned: dict[str, Any] | None) 
     """中止那一刻写进 launch.log 的那一行（日志留证据，界面只给中文短句）。"""
     detail = f"净化游戏目录出错（{exc}）" if exc is not None else str(
         (cleaned or {}).get("message") or "未知原因")
-    return f"强力修复: 中止 —— {detail}"
+    return msg("repair.abort_log", detail=detail)
 
 
 def repair_cleaned_message(cleaned: dict[str, Any]) -> str:
     moved = list(cleaned.get("moved") or [])
-    return (f"强力修复: 游戏目录已还原成原版（移走第三方注入 {len(moved)} 项，"
-            f"备份 {cleaned.get('backup_dir') or '（本次无需备份）'}）")
+    return msg("repair.cleaned_message", count=len(moved),
+               backup=cleaned.get("backup_dir") or msg("common.no_backup_needed"))
 
 
 def repair_result(cleaned: dict[str, Any], reset: dict[str, Any]) -> dict[str, Any]:
@@ -348,9 +349,9 @@ def repair_result(cleaned: dict[str, Any], reset: dict[str, Any]) -> dict[str, A
         "reset": reset,
         "moved": len(moved),
         "backup_dir": backup_dir,
-        "message": (f"强力修复完成：游戏目录已还原成原版（移走 {len(moved)} 项第三方注入，"
-                    f"备份在 {backup_dir or '（本次无需备份）'}），"
-                    f"依赖已清空（{len(reset.get('removed') or [])} 项）—— 接下来重新下载依赖。"),
+        "message": msg("repair.completed", moved=len(moved),
+                        backup=backup_dir or msg("common.no_backup_needed"),
+                        removed=len(reset.get("removed") or [])),
     }
 
 
@@ -415,8 +416,8 @@ def reset_result(removed: Sequence[str], failed: Sequence[str], restore: dict[st
         "failed": list(failed),
         "restore": restore,
         "kept": ["Mod 库", "Mod 备份仓", "程序 exe", "路径设置"],
-        "message": (f"依赖已清空（{len(removed)} 项），未删掉 {len(failed)} 项{detail}；"
-                    "接着会重新下载依赖"),
+        "message": msg("reset.dependencies_cleared", removed=len(removed),
+                        failed=len(failed), detail=detail),
     }
 
 
@@ -430,11 +431,11 @@ def app_update_already_latest(info: dict[str, Any]) -> str:
     """已是最新版时的那句话（空串 = 有更新，继续下载）。"""
     if info.get("update_available"):
         return ""
-    return f"v{info.get('current')} 已是最新"
+    return msg("task.app_update_already_latest", current=info.get("current"))
 
 
 def app_update_downloading(latest: Any) -> str:
-    return f"正在下载 v{latest}…"
+    return msg("task.app_update_downloading", latest=latest)
 
 
 def app_update_progress(task: dict[str, Any], done: int, total: int, *,
@@ -500,4 +501,4 @@ def app_update_finish(task: dict[str, Any], status: str, message: str) -> str:
     task["percent"] = 100.0
     if status in ("已更新", "已是最新"):
         return ""
-    return f"自更新{status}：{message}"
+    return msg("task.app_update_finished", status=status, message=message)

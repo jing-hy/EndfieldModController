@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ...messages import msg
+
 from . import data as _data
 from . import ports as _ports
 
@@ -71,7 +73,8 @@ def deploy(ports: _ports.Ports, config: Any,
 
     game = ports.layout.game_dir(config)
     if game is None:
-        return {"ok": False, "changed": False, "path": "", "message": "未定位到游戏目录"}
+        return {"ok": False, "changed": False, "path": "",
+                "message": msg("common.game_dir_unresolved")}
     assets = ports.payload.assets_root_of(getattr(config, "base_dir", None))
     candidates = ports.payload.candidates(assets, ports.layout.tool_dir(config))
     source = ports.payload.pick_first(candidates, "plugin", "sbm.dll")

@@ -8,6 +8,7 @@ from typing import Any, Callable
 
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import errors as _errors
 from . import state as _state
@@ -71,9 +72,7 @@ def ensure_xxmi_available(config: AppConfig) -> dict[str, Any]:
             "path": "",
             "installed": False,
             "changed": False,
-            "message": ("没有可用的 XXMI Launcher：当前关掉了「使用内置 XXMI/EFMI」，"
-                        "程序不会自动下载 —— 请在设置页填上你自己的 XXMI Launcher 路径，"
-                        "或者把「使用内置 XXMI/EFMI」打开"),
+            "message": msg("launch.xxmi_unavailable_builtin_off"),
         }
 
     from .. import runtime_deps
@@ -86,7 +85,7 @@ def ensure_xxmi_available(config: AppConfig) -> dict[str, Any]:
             "path": "",
             "installed": False,
             "changed": False,
-            "message": f"内置 XXMI 缺失且自动下载失败：{exc}（可到「依赖」页点「自动安装/更新」重试）",
+            "message": msg("launch.xxmi_builtin_download_failed", error=exc),
         }
 
     path = config.xxmi_launcher_path
@@ -96,14 +95,14 @@ def ensure_xxmi_available(config: AppConfig) -> dict[str, Any]:
             "path": "",
             "installed": True,
             "changed": True,
-            "message": "内置 XXMI 装完却找不到 Launcher exe（安装包结构可能变了），请到「依赖」页重新安装",
+            "message": msg("launch.xxmi_builtin_exe_missing"),
         }
     return {
         "ok": True,
         "path": str(path),
         "installed": True,
         "changed": True,
-        "message": f"已自动安装内置 XXMI：{path}",
+        "message": msg("launch.xxmi_builtin_installed", path=path),
         "version": str(getattr(result, "version", "") or ""),
     }
 
@@ -220,9 +219,10 @@ def ensure_xxmi_game_folder(config: AppConfig, *, log: Callable[[str], None] | N
     try:
         data = json.loads(config_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        return {"ok": False, "changed": False, "message": f"读取 XXMI 配置失败：{exc}"}
+        return {"ok": False, "changed": False,
+            "message": msg("launch.xxmi_config_read_failed", error=exc)}
     if not isinstance(data, dict):
-        return {"ok": False, "changed": False, "message": "XXMI 配置格式异常"}
+        return {"ok": False, "changed": False, "message": msg("launch.xxmi_config_bad_format")}
 
     changed: list[str] = []
     importer = data.setdefault("Importers", {}).setdefault("EFMI", {}).setdefault("Importer", {})
@@ -261,11 +261,12 @@ def ensure_xxmi_game_folder(config: AppConfig, *, log: Callable[[str], None] | N
     #   不需要再靠改这项配置去绕官方启动器。
     if not changed:
         return {"ok": True, "changed": False, "game_dir": str(game_dir),
-                "message": f"XXMI 已指向游戏目录（{game_dir.name}）"}
+                "message": msg("launch.xxmi_already_pointed", name=game_dir.name)}
     try:
         config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     except OSError as exc:
-        return {"ok": False, "changed": False, "message": f"写入 XXMI 配置失败：{exc}"}
+        return {"ok": False, "changed": False,
+            "message": msg("launch.xxmi_config_write_failed", error=exc)}
     # **写完必须回读校验**（2026-10-01 现场教训：写入"成功"但用户那头配置里还是空的 ——
     # 「重下 XXMI 之后终末地的启动按钮没了」。宁可当场报出来，也不要写了个寂寞）。
     try:
@@ -281,13 +282,13 @@ def ensure_xxmi_game_folder(config: AppConfig, *, log: Callable[[str], None] | N
                 "ok": False,
                 "changed": True,
                 "game_dir": str(game_dir),
-                "message": ("已尝试写入 XXMI 配置，但回读不一致 —— 多半是有 XXMI 实例正开着"
-                            "（它退出时会覆盖）。请关掉 XXMI 再点一次「一键启动」。"),
+                "message": msg("launch.xxmi_config_write_unverified"),
             }
     except (OSError, json.JSONDecodeError) as exc:
-        return {"ok": False, "changed": True, "message": f"回读 XXMI 配置失败：{exc}"}
+        return {"ok": False, "changed": True,
+            "message": msg("launch.xxmi_config_reread_failed", error=exc)}
     return {"ok": True, "changed": True, "game_dir": str(game_dir),
-            "message": f"已让 XXMI 指向游戏目录（{', '.join(changed)}）"}
+            "message": msg("launch.xxmi_pointed", fields=", ".join(changed))}
 
 
 def restore_xxmi_extra_libraries(config: AppConfig) -> dict[str, Any]:

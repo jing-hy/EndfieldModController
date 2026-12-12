@@ -18,6 +18,7 @@ from typing import Any
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
+from ...messages import msg
 from ...usecases.session import settings as uc_settings
 from ...usecases.session import state as uc_state
 
@@ -441,7 +442,7 @@ class StateMixin:
             try:
                 self.config.save()
             except Exception as exc:  # noqa: BLE001
-                return {"ok": False, "message": f"检测到了路径但写配置失败：{exc}",
+                return {"ok": False, "message": msg("settings.detected_path_save_failed", error=exc),
                         "filled": filled, "skipped": skipped}
         return {"ok": True, "filled": filled, "skipped": skipped,
                 "message": uc_state.autodetect_message(filled)}

@@ -15,6 +15,7 @@ from typing import Any, Callable
 
 from ...config import AppConfig
 from ...dlss5 import constants as _kd
+from ...messages import msg
 
 from . import catalog as _catalog
 from . import plan as _plan
@@ -41,12 +42,14 @@ def install_reshade_base(ports: _ports.Ports, config: AppConfig, *, version: str
         try:
             latest = version or ports.upstream.reshade_latest_version(log)
         except OSError as exc:
-            return {"ok": False, "changed": False, "message": f"查询 ReShade 版本失败: {exc}"}
+            return {"ok": False, "changed": False,
+                    "message": msg("dlss5.reshade_version_query_failed", error=exc)}
 
     current = ports.upstream.file_version(target) if ports.files.is_file(target) else ""
     if ports.files.is_file(target) and _plan.up_to_date(current, latest) and not force:
         return {"ok": True, "changed": False, "version": current,
-                "message": f"已是 {current}（最新 {latest}），无需下载"}
+                "message": msg("dlss5.already_latest_no_download",
+                               current=current, latest=latest)}
 
     url = _kd.RESHADE_ASSET_URL.format(version=latest)
     try:
@@ -60,20 +63,23 @@ def install_reshade_base(ports: _ports.Ports, config: AppConfig, *, version: str
             with ports.archives.open_archive(setup) as archive:
                 candidates = ports.archives.members_by_basename(archive, "ReShade64.dll")
                 if not candidates:
-                    return {"ok": False, "changed": False, "message": "安装器里没有 ReShade64.dll"}
+                    return {"ok": False, "changed": False,
+                            "message": msg("dlss5.reshade_dll_missing_in_setup")}
                 data = ports.archives.read_member(archive, candidates[0])
             ports.files.write_atomic(target, data, log=log)
     except _kd.ArchiveError:
         # 兜底：某些版本可能是 7z SFX，需要系统 7z
         return {"ok": False, "changed": False,
-                "message": "该 ReShade 安装器不是 ZIP 结构，需要 7z.exe 才能解包（请手动替换 d3d12.dll）"}
+                "message": msg("dlss5.reshade_setup_not_zip")}
     except OSError as exc:
-        return {"ok": False, "changed": False, "message": f"下载/替换失败: {exc}"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.download_replace_failed", error=exc)}
 
     ports.files.write_marker(config, "reshade_base", latest, {"source": _kd.RESHADE_HOMEPAGE})
     _log(log, f"ReShade 底座已更新到 {latest}")
     return {"ok": True, "changed": True, "version": latest, "target": str(target),
-            "message": f"已安装 {latest}", "note": "如 DLSS5 失效，把 d3d12.dll.bak-* 改回 d3d12.dll 即可回退。"}
+            "message": msg("dlss5.installed_version", version=latest),
+            "note": msg("dlss5.reshade_rollback_note")}
 
 
 def install_dlss5_feed(ports: _ports.Ports, config: AppConfig, *,
@@ -89,11 +95,13 @@ def install_dlss5_feed(ports: _ports.Ports, config: AppConfig, *,
         try:
             release = ports.upstream.latest_release(_kd.FEEDER_REPO)
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "changed": False, "message": f"查询 DLSS5-Feeder release 失败: {exc}"}
+            return {"ok": False, "changed": False,
+                    "message": msg("dlss5.feeder_release_query_failed", error=exc)}
         tag = str(release.get("tag_name") or "")
         picked = _plan.pick_asset(release, "DLSS5-Feeder", ".zip")
         if not picked:
-            return {"ok": False, "changed": False, "message": "release 里没有 DLSS5-Feeder 的 zip"}
+            return {"ok": False, "changed": False,
+                    "message": msg("dlss5.feeder_no_zip")}
         asset = picked
         url = str(asset.get("browser_download_url") or "")
 
@@ -101,7 +109,8 @@ def install_dlss5_feed(ports: _ports.Ports, config: AppConfig, *,
     state = _state.component_state(ports, config, component)
     installed = str((ports.files.read_marker(config).get("dlss5_feed") or {}).get("version") or "")
     if state["present"] and installed == tag and not force:
-        return {"ok": True, "changed": False, "version": tag, "message": f"已是最新 {tag}"}
+        return {"ok": True, "changed": False, "version": tag,
+                "message": msg("dlss5.already_latest_tag", tag=tag)}
 
     written: list[str] = []
     try:
@@ -119,18 +128,21 @@ def install_dlss5_feed(ports: _ports.Ports, config: AppConfig, *,
                 ):
                     members = ports.archives.members_by_basename(bundle, basename)
                     if not members:
-                        return {"ok": False, "changed": False, "message": f"压缩包里没有 {basename}"}
+                        return {"ok": False, "changed": False,
+                                "message": msg("dlss5.member_missing_in_archive", name=basename)}
                     ports.files.write_atomic(
                         config.dlss5_path / relative, ports.archives.read_member(bundle, members[0]),
                         log=log)
                     written.append(relative)
     except OSError as exc:
-        return {"ok": False, "changed": False, "message": f"下载/解包失败: {exc}"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.download_unpack_failed", error=exc)}
 
     ports.files.write_marker(config, "dlss5_feed", tag,
                              {"asset": str(asset.get("name") or ""), "files": written})
     _log(log, f"DLSS5-Feeder 已更新到 {tag}")
-    return {"ok": True, "changed": True, "version": tag, "files": written, "message": f"已安装 {tag}"}
+    return {"ok": True, "changed": True, "version": tag, "files": written,
+            "message": msg("dlss5.installed_version", version=tag)}
 
 
 def install_immersse(ports: _ports.Ports, config: AppConfig, *,
@@ -144,15 +156,18 @@ def install_immersse(ports: _ports.Ports, config: AppConfig, *,
         try:
             revision = ports.upstream.latest_commit(_kd.IMMERSE_REPO, _kd.IMMERSE_BRANCH)[:12]
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "changed": False, "message": f"查询 iMMERSE 仓库失败: {exc}"}
+            return {"ok": False, "changed": False,
+                    "message": msg("dlss5.immersse_query_failed", error=exc)}
     if not revision:
-        return {"ok": False, "changed": False, "message": "查不到 iMMERSE 的最新提交"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.immersse_no_commit")}
 
     component = _catalog.BY_KEY["immersse"]
     state = _state.component_state(ports, config, component)
     installed = str((ports.files.read_marker(config).get("immersse") or {}).get("version") or "")
     if state["present"] and installed == revision and not force:
-        return {"ok": True, "changed": False, "version": revision, "message": f"已是最新（{revision}）"}
+        return {"ok": True, "changed": False, "version": revision,
+                "message": msg("dlss5.already_latest_revision", revision=revision)}
 
     url = f"https://codeload.github.com/{_kd.IMMERSE_REPO}/zip/refs/heads/{_kd.IMMERSE_BRANCH}"
     shaders_dir = config.dlss5_path / "reshade-shaders" / "Shaders" / "iMMERSE"
@@ -189,14 +204,16 @@ def install_immersse(ports: _ports.Ports, config: AppConfig, *,
                                                  log=None, backup=True)
                         written.append(f"Textures/iMMERSE/{basename}")
     except OSError as exc:
-        return {"ok": False, "changed": False, "message": f"下载/解包失败: {exc}"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.download_unpack_failed", error=exc)}
 
     if not written:
-        return {"ok": False, "changed": False, "message": "压缩包里没有找到匹配的 shader/贴图"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.no_matching_shader_texture")}
     ports.files.write_marker(config, "immersse", revision, {"files": len(written)})
     _log(log, f"iMMERSE shader 已更新（{revision}，{len(written)} 个文件）")
     return {"ok": True, "changed": True, "version": revision, "files": written,
-            "message": f"已安装 {len(written)} 个文件（{revision}）"}
+            "message": msg("dlss5.installed_files", count=len(written), revision=revision)}
 
 
 def install_dlssnr_variant(ports: _ports.Ports, config: AppConfig, variant: str = "rtx40", *,
@@ -209,7 +226,8 @@ def install_dlssnr_variant(ports: _ports.Ports, config: AppConfig, variant: str 
     """
     tag = _kd.DLSSNR_VARIANT_TAGS.get(variant)
     if not tag:
-        return {"ok": False, "changed": False, "message": f"未知的运行库变体：{variant}"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.unknown_runtime_variant", variant=variant)}
     want_sm = _kd.DLSSNR_VARIANT_ARCH.get(variant)
     dest = _catalog.variant_target(ports, config, variant)
     marker = ports.files.read_marker(config).get(_catalog.variant_key(variant)) or {}
@@ -217,29 +235,33 @@ def install_dlssnr_variant(ports: _ports.Ports, config: AppConfig, variant: str 
         archs = ports.runtime.dll_architectures(dest)
         if _plan.has_architecture(want_sm, archs):
             return {"ok": True, "changed": False, "version": str(marker.get("version") or tag),
-                    "message": f"已就位（{variant}，内含 sm_{want_sm}）"}
+                    "message": msg("dlss5.runtime_in_place",
+                                   variant=variant, want_sm=want_sm)}
     try:
         release = ports.upstream.release_by_tag(_kd.RHI_REPO, tag)
     except Exception as exc:  # noqa: BLE001
         return {"ok": False, "changed": False,
-                "message": f"查询镜像 release 失败（{tag}）: {exc}"}
+                "message": msg("dlss5.mirror_release_query_failed",
+                               tag=tag, error=exc)}
     assets = (release or {}).get("assets") or []
     asset = next((item for item in assets
                   if str(item.get("name") or "").lower().endswith(".zip")
                   and "dlssnr" in str(item.get("name") or "").lower()), None)
     if asset is None:
         return {"ok": False, "changed": False,
-                "message": f"镜像里 {tag} 没有可用的 zip 资产（上游可能已变动）"}
+                "message": msg("dlss5.mirror_no_zip_asset", tag=tag)}
     url = str(asset.get("browser_download_url") or "")
     if not url:
-        return {"ok": False, "changed": False, "message": f"{tag} 的资产没有下载地址"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.asset_no_download_url", tag=tag)}
 
     with ports.files.temporary("mc-dlssnr-") as tmp:
         archive = Path(tmp) / str(asset.get("name") or "dlssnr.zip")
         _log(log, f"下载运行库变体 {variant}（{int(asset.get('size') or 0) / 1048576:.1f} MB）…")
         report = ports.sources.download_with_report(url, archive, log=log, timeout=1800)
         if not report.ok:
-            return {"ok": False, "changed": False, "message": f"下载失败：{report.message}"}
+            return {"ok": False, "changed": False,
+                    "message": msg("dlss5.download_failed", error=report.message)}
         staging = ports.files.staging_path(dest)
         try:
             with ports.archives.open_archive(archive) as bundle:
@@ -251,10 +273,11 @@ def install_dlssnr_variant(ports: _ports.Ports, config: AppConfig, variant: str 
                 )
                 if not member:
                     return {"ok": False, "changed": False,
-                            "message": f"{tag} 的包里没有 nvngx_dlssnr.dll"}
+                            "message": msg("dlss5.archive_missing_dlssnr", tag=tag)}
                 ports.archives.extract_member(bundle, member, staging)
         except OSError as exc:
-            return {"ok": False, "changed": False, "message": f"解包失败：{exc}"}
+            return {"ok": False, "changed": False,
+                    "message": msg("dlss5.unpack_failed", error=exc)}
         archs = ports.runtime.dll_architectures(staging)
         if not _plan.has_architecture(want_sm, archs):
             try:
@@ -262,9 +285,10 @@ def install_dlssnr_variant(ports: _ports.Ports, config: AppConfig, variant: str 
             except OSError:
                 pass
             return {"ok": False, "changed": False,
-                    "message": (f"这个包与变体 {variant} 不符：它内含 "
-                                f"{sorted(archs) or '读不到的架构'}，缺少 sm_{want_sm}"
-                                f"（镜像可能换了内容，已拒绝安装）")}
+                    "message": msg(
+                        "dlss5.variant_mismatch", variant=variant,
+                        archs=sorted(archs) or msg("dlss5.arch_unreadable"),
+                        want_sm=want_sm)}
         ports.files.replace(staging, dest)
     ports.files.write_marker(config, _catalog.variant_key(variant), tag,
                              {"variant": variant, "arch": sorted(archs)})
@@ -275,7 +299,8 @@ def install_dlssnr_variant(ports: _ports.Ports, config: AppConfig, variant: str 
     except Exception as exc:  # noqa: BLE001
         note = f"落位失败：{exc}"
     return {"ok": True, "changed": True, "version": tag,
-            "message": f"已安装 {variant} 变体（内含 sm_{want_sm}）；{note}"}
+            "message": msg("dlss5.installed_variant",
+                           variant=variant, want_sm=want_sm, note=note)}
 
 
 #: key → 安装器。运行库变体（`dlssnr_rtx40` 等）走自己的安装器：它要按**本机架构**
@@ -293,14 +318,15 @@ def install(ports: _ports.Ports, config: AppConfig, key: str, *,
     # ReShade 侧的东西 ⇒ 一律不下载、不解包。
     if ports.environment.is_lite():
         return {"ok": False, "changed": False, "key": key,
-                "message": "轻量版不含 ReShade 相关功能"}
+                "message": msg("dlss5.lite_no_reshade")}
     if key.startswith("dlssnr_"):
         result = install_dlssnr_variant(ports, config, key[len("dlssnr_"):], log=log, force=force)
         result.setdefault("key", key)
         return result
     installer = INSTALLERS.get(key)
     if installer is None:
-        return {"ok": False, "changed": False, "message": f"未知组件: {key}"}
+        return {"ok": False, "changed": False,
+                "message": msg("dlss5.unknown_component", key=key)}
     result = installer(ports, config, log=log, force=force)
     result.setdefault("key", key)
     return result

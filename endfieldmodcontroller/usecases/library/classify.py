@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 from typing import Any, Sequence
 
+from ...messages import msg
 from ...mods.constants import (
     ASSIST_FUNC_HINTS,
     ASSIST_GROUP_HIDE,
@@ -71,7 +72,7 @@ def guess_mod_description(name: str, path: Path | None = None) -> str:
     for key, desc in pairs:
         if key in text:
             return desc
-    return "角色外观替换/切换"
+    return msg("library.default_description")
 
 
 def is_dependency_package(ports: Ports, name: str, path: Path | None = None) -> bool:

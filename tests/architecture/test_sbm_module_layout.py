@@ -40,8 +40,8 @@ UC_MODULES = {
 }
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
-#: 用例层允许 import 的上层模块：数据模型（config）。
-UC_ALLOWED_MODULES = {(3, "config")}
+#: 用例层允许 import 的上层模块：数据模型（config）、文案包（messages）。
+UC_ALLOWED_MODULES = {(3, "config"), (3, "messages")}
 #: 用例层允许认识的接口层纯数据：只有 `sbm.constants`（零 IO）。
 UC_ALLOWED_IFACE = {"constants"}
 

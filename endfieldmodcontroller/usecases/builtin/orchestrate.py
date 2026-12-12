@@ -11,6 +11,7 @@ from typing import Callable
 
 from ...builtin import constants as _kd
 from ...config import AppConfig
+from ...messages import msg
 
 from . import catalog as _catalog
 from . import install as _install
@@ -68,9 +69,10 @@ def ensure_all(
         # 「启动时自动更新」开关限制 —— 那是"启动时"的语义，不是"永远不许更新"。
         result = function(ports, config, progress, byte_progress, log=log, force=force)
         if not isinstance(result, _catalog.BuiltinResult):
-            raise RuntimeError(f"{key}: 安装没有返回结果")
+            raise RuntimeError(msg("builtin.install_no_result", key=key))
         if str(result.status) not in ok_status:
-            raise RuntimeError(result.message or f"{key}: 安装失败（{result.status}）")
+            raise RuntimeError(result.message or msg(
+                "builtin.install_failed", key=key, status=result.status))
         if progress:
             progress(index + 1, total, key, result.status)
         return result

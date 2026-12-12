@@ -9,6 +9,7 @@ import re
 
 from pathlib import Path
 from ..config import AppConfig
+from ..messages import msg
 
 from . import constants as _constants
 
@@ -137,10 +138,8 @@ def nr_engine_driver_mismatch(config: AppConfig) -> str:
         return ""
     if engine > _constants._NR_ENGINE_BAD_MAX or driver < _constants._NR_DRIVER_BAD_MIN:
         return ""
-    return (f"**NR 引擎 {engine[0]}.{engine[1]} × 驱动 {driver[0]}.{driver[1]} 是已知会崩的组合**"
-            f"—— DLSS5-Feeder 官方矩阵里该组合为 **0/300**，失败形态是 evaluate 崩在 "
-            f"`nvngx_dlssnr.dll`（issue #54）。请把随包的 NR 引擎换成 **7.0.0-rc8 或更新**"
-            f"（v6.1+ 起在 617.14 上是 300/300）")
+    return msg("crash.nr.engine_driver_mismatch", engine_major=engine[0], engine_minor=engine[1],
+               driver_major=driver[0], driver_minor=driver[1])
 
 
 
@@ -166,11 +165,8 @@ def nr_provider_conflict(config: AppConfig) -> str:
     if not (reno and rivals):
         return ""
     detail = "；".join(_constants._RIVAL_NR_PROVIDERS[name.lower()] for name in rivals)
-    return (f"**两个 NR provider 同时在场**：{'、'.join(rivals)} 与 {'、'.join(reno)}"
-            f"（{detail}）—— 二者互相顶替，**同装时两个都不工作**（Feeder 的原话："
-            f"neural rendering will come from RenoDX or from nothing）⇒ NR 会停在"
-            f"「未匹配NR功能 / 成功NR帧 0」，evaluate 还可能直接崩在 `nvngx_dlssnr.dll` 里。"
-            f"处理：**二选一**（只留一个），然后完全重启游戏。")
+    return msg("crash.nr.provider_conflict", rivals="、".join(rivals), reno="、".join(reno),
+               detail=detail)
 
 
 
@@ -208,12 +204,12 @@ def nr_evaluate_crash(config: AppConfig) -> str:
             stack = line.split("innermost first)", 1)[-1].lstrip(": ").strip()
     if not (address or stack):
         return ""
-    parts = ["**NR 的 evaluate 崩了**（DLSS5-Feeder 在进程内捕获，带故障模块）"]
+    parts = [msg("crash.nr.evaluate_crash_head")]
     if address:
-        parts.append(f"读地址 `0x{address}`")
+        parts.append(msg("crash.nr.evaluate_address", address=address))
     if stack:
-        parts.append(f"故障栈（内→外）`{stack}`")
-    parts.append("⇒ 这是 NR 运行库里的崩溃，不是游戏自身逻辑")
+        parts.append(msg("crash.nr.evaluate_stack", stack=stack))
+    parts.append(msg("crash.nr.evaluate_crash_tail"))
     return "；".join(parts)
 
 
@@ -261,9 +257,6 @@ def nr_toggle_flap(config: AppConfig, *, window: float = 3.0) -> str:
             last_on = seconds
             continue
         if last_on is not None and 0 <= seconds - last_on <= window:
-            return (f"**NR 被打开后 {seconds - last_on:.1f} 秒又被关掉**"
-                    f"（`NR toggled ON via …` 紧跟 `NR toggled OFF via …`）"
-                    f"—— 用户感受就是「打不开」。看当时是不是有自动按键/重复触发（旧版的"
-                    f"`auto_enable_nr_after_camera_hook` 会替用户按一次 NR 键）")
+            return msg("crash.nr.toggle_flap", seconds=seconds - last_on)
         last_on = None
     return ""

@@ -39,8 +39,8 @@ IFACE_MODULES = {"archives", "constants", "files", "notes", "offline", "procs", 
 UC_MODULES = {"catalog", "install", "orchestrate", "plan", "ports", "report", "streamline"}
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
-#: 用例层允许 import 的上层模块：数据模型（config）。
-UC_ALLOWED_MODULES = {(3, "config")}
+#: 用例层允许 import 的上层模块：数据模型（config）、纯文案包（messages）。
+UC_ALLOWED_MODULES = {(3, "config"), (3, "messages")}
 #: 用例层允许认识的接口层纯数据：只有 `builtin.constants`（仓库名 / 资产模式 / marker 名，零 IO）。
 UC_ALLOWED_IFACE = {"constants"}
 #: 端口协议名 → 注入载体里的属性名（多词的那个要显式映射）。

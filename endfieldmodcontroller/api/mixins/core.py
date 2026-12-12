@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...messages import msg
 from ...usecases.session import state as uc_state
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
@@ -530,7 +531,7 @@ class CoreMixin:
         try:
             import webview  # type: ignore
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"当前环境没有 pywebview（{exc}），请直接把路径填进输入框"}
+            return {"ok": False, "message": msg("dialog.pywebview_missing", error=exc)}
         window = getattr(self, "_window", None)
         if window is None:
             try:
@@ -539,7 +540,7 @@ class CoreMixin:
             except Exception:  # noqa: BLE001
                 window = None
         if window is None:
-            return {"ok": False, "message": "窗口还没就绪，请直接把路径填进输入框"}
+            return {"ok": False, "message": msg("dialog.window_not_ready")}
         dialog_type = webview.FOLDER_DIALOG if directory else webview.OPEN_DIALOG
         # `file_types`（2026-10-05 加）：换预览图时**只列图片**，别让用户在一堆 dll 里翻。
         # pywebview 对空元组不保证兼容 ⇒ 只在真的有过滤条件时才带这个关键字。
@@ -555,7 +556,7 @@ class CoreMixin:
                 except TypeError:
                     picked = window.create_file_dialog(dialog_type)
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"打开选择框失败：{exc}"}
+            return {"ok": False, "message": msg("dialog.open_failed", error=exc)}
         if not picked:
             return {"ok": False, "cancelled": True, "message": "cancelled"}
         path = picked[0] if isinstance(picked, (list, tuple)) else picked
@@ -598,7 +599,7 @@ class CoreMixin:
         import webbrowser
 
         if not isinstance(url, str) or not url.lower().startswith(("http://", "https://")):
-            return {"ok": False, "message": "只支持 http/https 链接"}
+            return {"ok": False, "message": msg("link.http_only")}
         try:
             webbrowser.open(url)
             launcher._append_log(self.config, f"打开链接: {url}")

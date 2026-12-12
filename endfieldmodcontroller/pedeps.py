@@ -22,6 +22,8 @@ from __future__ import annotations
 import struct
 from pathlib import Path
 
+from .messages import msg
+
 # 这些前缀是 API set 虚拟名，不是磁盘上的文件 —— 查它们只会得到假阳性
 _API_SET_PREFIXES = ("api-ms-win-", "ext-ms-win-", "api-ms-onecoreuap-")
 
@@ -190,11 +192,11 @@ def check_paths(
             continue
         machine = pe_machine(path)
         if not machine:
-            skipped.append({"file": str(path), "reason": "不是 PE 文件或读不出来"})
+            skipped.append({"file": str(path), "reason": msg("pedeps.not_pe")})
             continue
         deps = pe_imports(path)
         if not deps:
-            skipped.append({"file": str(path), "reason": "没有静态导入表（或解析失败）"})
+            skipped.append({"file": str(path), "reason": msg("pedeps.no_import_table")})
             continue
         checked.append(str(path))
         for dep in deps:

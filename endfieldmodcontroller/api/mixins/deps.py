@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...messages import msg
 from ...usecases.session import diagnostics_ui as uc_diag
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
@@ -206,7 +207,7 @@ class DepsMixin:
             "current": 0,
             "total": 0,
             "percent": 0.0, "byte_percent": 0.0, "computed_bytes": 0, "expected_bytes": 0,
-            "message": "准备自动安装/更新...",
+            "message": msg("deps.preparing_update"),
             "log": [],
             "results": [],
         }
@@ -311,7 +312,7 @@ class DepsMixin:
                                 status={
                                     "present": "已就位", "extracted": "已展开",
                                     "missing": "缺失", "missing_source": "缺少资产包",
-                                    "skipped": "跳过", "error": "失败", "failed": "失败",
+                                    "skipped": "跳过", "error": msg("common.failed"), "failed": msg("common.failed"),
                                 }.get(str(asset.status), str(asset.status) or "完成"),
                                 message=asset.message,
                             ))
@@ -339,7 +340,7 @@ class DepsMixin:
                                 status={
                                     "installed": "已安装", "up_to_date": "已是最新",
                                     "present": "已就位", "skipped": "跳过",
-                                    "error": "失败", "failed": "失败", "missing": "缺失",
+                                    "error": msg("common.failed"), "failed": msg("common.failed"), "missing": "缺失",
                                 }.get(str(item.status), str(item.status) or "完成"),
                                 message=item.message,
                                 version=item.version,

@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from typing import Callable
 
+from ...messages import msg
 from ...net.constants import DIRECT, DIRECT_TCP_TIMEOUT, LINE_MODES, Cancelled
 from . import lines as _lines
 from . import state as _state
@@ -64,4 +65,4 @@ def fetch_text(
             last_error = exc
             ports.lines.remember_line(line.name, False, 0.0)
             continue
-    raise OSError(f"所有线路都取不到 {url}：{last_error}")
+    raise OSError(msg("net.all_lines_failed", url=url, last_error=last_error))

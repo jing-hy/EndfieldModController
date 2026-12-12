@@ -13,6 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
+from ..messages import msg
 from . import constants as _constants
 
 
@@ -49,8 +50,9 @@ def http_get(
             actual = hashlib.sha256(body).hexdigest()
             expected = fastnet.norm_sha256(expected_sha256)
             if actual != expected:
-                raise urllib.error.URLError(
-                    f"sha256 校验失败（内存下载）：期望 {expected[:12]}…，实际 {actual[:12]}…")
+                raise urllib.error.URLError(msg(
+                    "download.sha256_mismatch_memory",
+                    expected=expected[:12], actual=actual[:12]))
         return body
 
     dest = Path(dest)

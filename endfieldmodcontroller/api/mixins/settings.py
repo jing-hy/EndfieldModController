@@ -18,6 +18,7 @@ from typing import Any
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
+from ...messages import msg
 from ...usecases.session import components as uc_components
 from ...usecases.session import settings as uc_settings
 
@@ -52,7 +53,7 @@ class SettingsMixin:
             _note(uc_settings.backup_overlap_message(status))
             return {"ok": False, "reason": "backup_dir_overlaps_library", **status}
         if gate == "running":
-            return {"ok": True, "skipped": True, "reason": "已有备份任务在跑"}
+            return {"ok": True, "skipped": True, "reason": msg("settings.backup_task_running")}
         if background:
             def worker() -> None:
                 try:
@@ -152,11 +153,11 @@ class SettingsMixin:
         try:
             import webview  # type: ignore
         except Exception:  # noqa: BLE001
-            return {"ok": False, "message": "当前环境没有 pywebview，请直接在输入框里填路径"}
+            return {"ok": False, "message": msg("dialog.pywebview_missing_manual_path")}
         # 统一走原生 helper（原来这里自己实现了一套，与 choose_path 重复）
         native = self._native_file_dialog(True, "选择 Mod 备份目录")
         if native.get("cancelled"):
-            return {"ok": False, "cancelled": True, "message": "已取消"}
+            return {"ok": False, "cancelled": True, "message": msg("common.cancelled")}
         if not native.get("ok"):
             return native
         current = modbackup.backup_dir(self.config)
@@ -174,7 +175,7 @@ class SettingsMixin:
         try:
             target.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            return {"ok": False, "message": f"创建备份目录失败：{exc}"}
+            return {"ok": False, "message": msg("settings.backup_mkdir_failed", error=exc)}
         return self.open_path_in_explorer(str(target))
 
     def set_component_addon(self, component: str, enabled: bool) -> dict[str, Any]:
@@ -231,7 +232,7 @@ class SettingsMixin:
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"写配置失败: {exc}"}
+            return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
         result = launcher.apply_minimal_injection(
             self.config, log=self.session_ports.observe.log)
         # 注入库要跟着重写：统一管理器开着 ⇒ 底座一定列；关掉后按其它插件开关重算
@@ -273,7 +274,7 @@ class SettingsMixin:
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"写配置失败: {exc}"}
+            return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
         # 注入库跟着重写：底座不再列（关掉总闸时按其它开关重算）
         try:
             launcher.configure_dlss5_injection(self.config, enabled=True)
@@ -315,7 +316,7 @@ class SettingsMixin:
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"写配置失败: {exc}"}
+            return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
         self.session_ports.observe.log(
             f"统一面板开关{'开启' if enabled else '关闭'}（重启管理器后生效）")
         return uc_components.panel_enabled_result(bool(enabled))
@@ -333,7 +334,7 @@ class SettingsMixin:
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"写配置失败: {exc}"}
+            return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
         panel_ok = launcher.panel_available(self.config)
         running = False
         try:
@@ -382,9 +383,7 @@ class SettingsMixin:
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"选择路径失败：tkinter 也不可用（{exc}）")
             return {"ok": False,
-                    "message": ("这个版本里没有可用的文件选择框。"
-                                "请直接把路径粘贴到输入框里，或者用「设置」页的"
-                                "「打开文件夹」按钮找到目录后复制路径。")}
+                    "message": msg("dialog.no_file_dialog_available")}
         try:
             root = tk.Tk()
             root.withdraw()
@@ -396,7 +395,7 @@ class SettingsMixin:
             root.destroy()
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"选择路径失败：{exc}")
-            return {"ok": False, "message": f"打开选择框失败：{exc}"}
+            return {"ok": False, "message": msg("dialog.open_failed", error=exc)}
         if not selected:
             return {"ok": False, "message": "cancelled"}
         return {"ok": True, "path": selected}
@@ -418,7 +417,7 @@ class SettingsMixin:
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"写配置失败：{exc}"}
+            return {"ok": False, "message": msg("settings.background_config_save_failed", error=exc)}
         self.session_ports.observe.log(f"界面背景图：{path}")
         return {"ok": True, "path": str(path), "stored": self.config.ui_background_image}
 
@@ -428,7 +427,7 @@ class SettingsMixin:
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"写配置失败：{exc}"}
+            return {"ok": False, "message": msg("settings.background_config_save_failed", error=exc)}
         launcher._append_log(self.config, "界面背景图：已清除")
         return {"ok": True}
 

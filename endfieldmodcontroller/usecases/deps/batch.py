@@ -11,6 +11,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
+from ...messages import msg
 from . import models as _models
 from . import ports as _ports
 from . import update as _update
@@ -93,7 +94,7 @@ def update_all(
             progress(index, total, spec.key, result.status)
         # 只有真正失败的项才交给重试逻辑（已经成功的项不该被重跑）
         if result.status == "error":
-            raise RuntimeError(result.message or f"{spec.key}: 下载失败")
+            raise RuntimeError(result.message or msg("deps.download_failed", key=spec.key))
         return result
 
     def on_retry(attempt: int, pending: list[_models.DependencySpec]) -> None:

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from ...assets import constants as _kd
+from ...messages import msg
 
 from . import dlssnr as _dlssnr
 from . import ports as _ports
@@ -26,12 +27,7 @@ def baseline_hint(name: str) -> str:
     `rtx40` 三个变体（`nvngx_dlssnr.sf.dll` 等），提示不能只认不带后缀那个名字。
     """
     if _dlssnr.variant_from_name(name):
-        return (
-            "；这是 DLSS5 神经渲染(NR)用的**签名运行时**，缺了/被换过就会"
-            "「NR feature 未绑定、成功 NR 帧恒为 0、最新 NR NGX 结果 0xBAD00001」。"
-            "删掉该文件后点「一键启动」会重新展开；若它反复消失，把 runtime\\dlss5 "
-            "加进杀毒软件白名单"
-        )
+        return msg("assets.baseline_hint_dlssnr")
     return ""
 
 
@@ -68,8 +64,8 @@ def baseline_mismatches(ports: _ports.Ports, config: Any, *, check_hash: bool = 
             mismatches.append({
                 "name": name, "group": group, "kind": "missing",
                 "expected": expected, "actual": 0,
-                "message": (f"{name} 不在 runtime\\dlss5（随包基线 {expected:,} 字节）"
-                            + baseline_hint(name)),
+                "message": msg("assets.baseline_missing", name=name,
+                               expected=expected, hint=baseline_hint(name)),
             })
             continue
         actual = ports.files.size(path)
@@ -77,8 +73,9 @@ def baseline_mismatches(ports: _ports.Ports, config: Any, *, check_hash: bool = 
             mismatches.append({
                 "name": name, "group": group, "kind": "size",
                 "expected": expected, "actual": actual,
-                "message": (f"{name} 是 {actual:,} 字节，随包基线 {expected:,} 字节 —— "
-                            f"可能被别的整合包替换或手动升级过" + baseline_hint(name)),
+                "message": msg("assets.baseline_size_mismatch", name=name,
+                               actual=actual, expected=expected,
+                               hint=baseline_hint(name)),
             })
             continue
         if check_hash and want_sha and 0 < expected <= _kd.MAX_HASH_BYTES:
@@ -87,7 +84,7 @@ def baseline_mismatches(ports: _ports.Ports, config: Any, *, check_hash: bool = 
                 mismatches.append({
                     "name": name, "group": group, "kind": "hash",
                     "expected": expected, "actual": actual,
-                    "message": f"{name} 大小对但内容与基线不一致（sha256 不符）",
+                    "message": msg("assets.baseline_hash_mismatch", name=name),
                 })
 
     feed = target_root / _kd.FEED_NAME
@@ -97,10 +94,9 @@ def baseline_mismatches(ports: _ports.Ports, config: Any, *, check_hash: bool = 
             mismatches.append({
                 "name": _kd.FEED_NAME, "group": "online", "kind": "size",
                 "expected": _kd.FEED_BASELINE_SIZE, "actual": size,
-                "message": (f"{_kd.FEED_NAME} 是 {size:,} 字节，**不在已知可用的版本**里"
-                            f"（随包 {_kd.FEED_BASELINE_SIZE:,} = 0.1.0；"
-                            f"上游 1.18.0-beta.1 = 332,800、1.18.0-beta.2 = 344,064）—— "
-                            f"若面板「成功NR帧」长期为 0，点「一键安装/更新全部组件」换回上游版"),
+                "message": msg("assets.feed_unknown_version",
+                               feed=_kd.FEED_NAME, size=size,
+                               baseline=_kd.FEED_BASELINE_SIZE),
             })
         elif check_hash and size == _kd.FEED_BASELINE_SIZE:
             got = ports.files.sha256(feed)
@@ -108,7 +104,7 @@ def baseline_mismatches(ports: _ports.Ports, config: Any, *, check_hash: bool = 
                 mismatches.append({
                     "name": _kd.FEED_NAME, "group": "online", "kind": "hash",
                     "expected": _kd.FEED_BASELINE_SIZE, "actual": size,
-                    "message": f"{_kd.FEED_NAME} 大小对但内容被改过（sha256 与随包基线不一致）",
+                    "message": msg("assets.feed_hash_mismatch", feed=_kd.FEED_NAME),
                 })
     return mismatches
 
@@ -158,7 +154,7 @@ def inventory_text(ports: _ports.Ports, config: Any, *, with_hash: bool = True) 
     """把运行时清单渲染成一段可直接塞进崩溃包 / 诊断包的文本。"""
     rows = runtime_inventory(ports, config, with_hash=with_hash)
     if not rows:
-        return "（runtime\\dlss5 目录不存在）"
+        return msg("assets.dlss5_dir_missing")
     lines = [f"runtime\\dlss5 共 {len(rows)} 个文件（OK=与随包基线一致，!!=偏离基线）", ""]
     for row in rows:
         mark = "OK" if row.get("baseline") == "ok" else "!!"

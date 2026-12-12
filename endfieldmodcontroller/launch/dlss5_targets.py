@@ -9,6 +9,7 @@ from typing import Any
 from .. import edition
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import errors as _errors
 from . import state as _state
@@ -27,7 +28,7 @@ def dlss5_injection_targets(config: AppConfig) -> list[str]:
     dll = config.dlss5_dll_path
     # Lite 不含 ReShade：底座本来就没有，缺它不是故障（不许拦启动），只留 EFMI loader。
     if not lite and not dll.is_file():
-        raise _errors.LaunchError(f"DLSS5 ReShade 底座不存在: {dll}")
+        raise _errors.LaunchError(msg("launch.dlss5_base_missing", dll=dll))
     # 要不要注入底座：**判据唯一来源**是 `reshade_integration.reshade_base_wanted()`
     # ——「Mod 快捷键锁定」的"能不能锁"也读它。两边必须同一口径，否则就会出现
     # "文件在磁盘上所以放行、可实际根本没注入"那种事故（2026-10-06 反馈者现场）。
@@ -116,10 +117,10 @@ def configure_dlss5_injection(config: AppConfig, enabled: bool = True, *,
     """
     launcher = config.xxmi_launcher_path
     if launcher is None or not launcher.is_file():
-        raise _errors.LaunchError("XXMI Launcher 路径未配置")
+        raise _errors.LaunchError(msg("launch.xxmi_path_missing"))
     config_path = reshade_integration.xxmi_config_path(launcher)
     if config_path is None:
-        raise _errors.LaunchError("找不到 XXMI Launcher Config.json")
+        raise _errors.LaunchError(msg("launch.xxmi_config_missing"))
     # ★★ **先把 `importer_folder` 纠正好，再重新读配置**（2026-10-07，lzh18 现场）。
     #    顺序绝不能反：下面写 `extra_libraries` 用的是**手上这份 JSON 副本**，
     #    若"先读后纠正"，纠正结果会被这份旧副本盖回去（项目里已经栽过一次
@@ -129,7 +130,7 @@ def configure_dlss5_injection(config: AppConfig, enabled: bool = True, *,
         folder_state = _efmi_layout.ensure_efmi_importer_folder(config)
     except Exception as exc:  # noqa: BLE001 - 纠正失败不能让整条启动挂掉
         folder_state = {"ok": False, "changed": False,
-                        "message": f"检查 XXMI 的 EFMI 运行目录失败: {exc}"}
+                        "message": msg("launch.efmi_folder_check_failed", error=exc)}
         _state._append_log(config, "注入自检: " + str(folder_state["message"]))
     data = json.loads(config_path.read_text(encoding="utf-8"))
     importer = data.setdefault("Importers", {}).setdefault("EFMI", {}).setdefault("Importer", {})

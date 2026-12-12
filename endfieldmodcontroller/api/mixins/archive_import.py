@@ -19,6 +19,7 @@ from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, down
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
+from ...messages import msg
 from ...usecases.session import imports as uc_imports
 
 from .core import IMPORT_SUFFIXES, IMPORT_HARD_CAP_BYTES, IMPORT_SUFFIX_HINT, _keep_failed_import, _manual_extract_hint, _tree_digest
@@ -51,7 +52,7 @@ class ArchiveImportMixin:
         if not picked.get("ok"):
             if picked.get("cancelled"):
                 return {"ok": False, "cancelled": True, "message": "cancelled"}
-            return {"ok": False, "message": picked.get("message") or "没有选到文件"}
+            return {"ok": False, "message": picked.get("message") or msg("dialog.no_file_picked")}
         archive = str(picked.get("path") or "")
         try:
             if offline_deps.is_deps_bundle(archive):
@@ -63,7 +64,7 @@ class ArchiveImportMixin:
                 result = runtime_assets.import_bundle(self.config, archive)
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"导入依赖包失败：{archive} —— {exc}")
-            return {"ok": False, "message": f"导入失败：{exc}\n文件：{archive}"}
+            return {"ok": False, "message": msg("archive.import_failed", error=exc, file=archive)}
         launcher._append_log(
             self.config,
             f"导入依赖包：{archive} → {result.get('message') or result.get('kind') or ''}",
@@ -97,13 +98,13 @@ class ArchiveImportMixin:
         if not picked.get("ok"):
             if picked.get("cancelled"):
                 return {"ok": False, "cancelled": True, "message": "cancelled"}
-            return {"ok": False, "message": picked.get("message") or "没有选到文件"}
+            return {"ok": False, "message": picked.get("message") or msg("dialog.no_file_picked")}
         archive = str(picked.get("path") or "")
         try:
             result = runtime_assets.import_bundle(self.config, archive)
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"导入本地随包文件失败：{archive} —— {exc}")
-            return {"ok": False, "message": f"导入失败：{exc}\n文件：{archive}"}
+            return {"ok": False, "message": msg("archive.import_failed", error=exc, file=archive)}
         launcher._append_log(
             self.config,
             f"导入本地随包文件：{archive} → {result.get('message') or result.get('kind') or ''}",
@@ -157,7 +158,7 @@ class ArchiveImportMixin:
                         "source_path": str(kept),
                         "target_dir": str(self.config.library_path),
                         "message": _manual_extract_hint(
-                            verdict.get("message") or "压缩包损坏，请重新下载",
+                            verdict.get("message") or msg("archive.corrupt_redownload"),
                             kept, self.config.library_path)}
         except Exception as exc:  # noqa: BLE001 —— 检查本身出问题不该挡住导入
             launcher._append_log(self.config, f"导入: 完整性检查出错（忽略继续）：{exc}")
@@ -223,7 +224,7 @@ class ArchiveImportMixin:
                     "source_path": str(kept),
                     "target_dir": str(self.config.library_path),
                     "message": _manual_extract_hint(
-                        f"解压失败：{exc}", kept, self.config.library_path)}
+                        msg("archive.extract_failed", error=exc), kept, self.config.library_path)}
 
         # 很多 Mod 包外面还套了一层同名目录；若里面只有一个子目录且没有文件，把内容提上来，
         # 否则扫描时会把那一层当成 Mod 名、角色也识别不到。
@@ -320,7 +321,7 @@ class ArchiveImportMixin:
                     # `fsutil.safe_join` 直接拒绝绝对路径 / 盘符 / 任何 `..` 段。
                     target = fsutil.safe_join(dest, member)
                     if target is None:
-                        raise ValueError(f"压缩包里有非法路径: {member}")
+                        raise ValueError(msg("archive.illegal_path", member=member))
                     # ⚠️ **每一次文件系统操作都要带扩展前缀**（2026-10-03 实测教训）：
                     # 第一次写的时候只在 `open()` 上加了前缀，而 `mkdir` 用的是普通路径
                     # ⇒ 超长时**父目录建不出来** ⇒ 整个方案失败。
@@ -354,7 +355,7 @@ class ArchiveImportMixin:
         with zipfile.ZipFile(archive_path) as archive:
             for member in archive.namelist():
                 if fsutil.safe_join(dest, member) is None:
-                    raise ValueError(f"压缩包里有非法路径: {member}")
+                    raise ValueError(msg("archive.illegal_path", member=member))
             archive.extractall(dest)
 
     def import_mod_begin(self, file_name: str) -> dict[str, Any]:

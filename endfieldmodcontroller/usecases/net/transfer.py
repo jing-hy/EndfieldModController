@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from ...messages import msg
 from ...net.constants import (
     DEAD_MBPS,
     DIRECT,
@@ -45,9 +46,7 @@ def download(ports: _Ports, url: str, dest: Path, **kwargs: Any) -> "DownloadRep
     target = Path(dest)
     lock = ports.files.destination_lock(target)
     if not lock.acquire(blocking=False):
-        raise OSError(
-            "同一个文件已经在另一个下载任务里了（避免两个任务共写同一个临时文件）—— "
-            "等它下完再试")
+        raise OSError(msg("download.destination_busy"))
     try:
         return download_file(ports, url, target, **kwargs)
     finally:

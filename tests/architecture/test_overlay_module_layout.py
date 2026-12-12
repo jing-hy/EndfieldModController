@@ -54,8 +54,8 @@ PANEL_MODULES = {"api", "apply", "ports", "reload", "state", "throttle", "views"
 
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib", "ctypes", "webview"}
-#: 用例层允许 import 的上层模块：数据模型（config）。同层兄弟由 level==1 放行。
-UC_ALLOWED_MODULES = {(2, "config")}
+#: 用例层允许 import 的上层模块：数据模型（config）、文案包（messages）。同层兄弟由 level==1 放行。
+UC_ALLOWED_MODULES = {(2, "config"), (3, "messages")}
 #: 接口层不许 import 的模块前缀（反向依赖用例层 / 适配器）。
 IFACE_FORBIDDEN = {"usecases", "adapters"}
 #: 接口层不许按名字认识的**门面**（同层但向上）。

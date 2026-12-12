@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 from urllib.parse import urlsplit
 
+from ..messages import msg
 from . import env as _env
 from .constants import BASE_HEADERS, DIRECT_TCP_TIMEOUT, POLL_SECONDS, Cancelled, HttpStatusError, Log
 from .log import _log
@@ -191,13 +192,14 @@ def read_body(
             chunks: list[bytes] = []
             while True:
                 if cancel and cancel():
-                    raise Cancelled("用户暂停/终止（读取期间）")
+                    raise Cancelled(msg("download.cancelled_pause_reading"))
                 # 用 `select()` 探测可读，**绝不重试 read()** —— http.client 的响应对象
                 # 一旦超时就不能再读（cannot read from timed out object）。
                 if not _readable(response, POLL_SECONDS):
                     waited += POLL_SECONDS
                     if waited >= window:
-                        raise TimeoutError(f"读取 {url} 超时（{waited:.0f}s 无数据）")
+                        raise TimeoutError(
+                            msg("download.read_timeout", url=url, waited=waited))
                     continue
                 chunk = response.read(1 << 16)
                 if not chunk:

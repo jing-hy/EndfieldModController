@@ -13,6 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
+from ..messages import msg
 from . import constants as _constants
 
 
@@ -39,17 +40,18 @@ def fetch_latest(version: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) ->
             payload = resp.read()
     except urllib.error.HTTPError as exc:
         return {"ok": False, "state": "http_error",
-                "message": "官方接口返回 %s（%s）" % (exc.code, exc.reason)}
+                "message": msg("baseline.api_http_error", code=exc.code,
+                                reason=exc.reason)}
     except Exception as exc:  # noqa: BLE001 —— 断网/DNS 失败都要如实报
         return {"ok": False, "state": "network_error",
-                "message": "请求官方接口失败: %s" % exc}
+                "message": msg("baseline.api_request_error", error=exc)}
 
     try:
         data = json.loads(payload.decode("utf-8"))
     except ValueError:
-        return {"ok": False, "state": "bad_json", "message": "官方接口返回的不是 JSON"}
+        return {"ok": False, "state": "bad_json", "message": msg("baseline.api_bad_json")}
     if not isinstance(data, dict):
-        return {"ok": False, "state": "bad_json", "message": "官方接口返回的不是对象"}
+        return {"ok": False, "state": "bad_json", "message": msg("baseline.api_not_object")}
     return {"ok": True, "state": "ok", "message": "", "data": data}
 
 
@@ -65,7 +67,8 @@ def official_file_url(official: dict[str, Any] | None, relpath: str) -> str:
 def probe(url: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) -> dict[str, Any]:
     """用 HEAD 问官方 CDN「这个文件多大」（实测支持 HEAD，返回 Content-Length）。"""
     if not url:
-        return {"exists": False, "size": 0, "state": "no_url", "message": "没有下载基址"}
+        return {"exists": False, "size": 0, "state": "no_url",
+                "message": msg("baseline.no_download_base")}
     try:
         request = urllib.request.Request(url, method="HEAD")
         with _official_opener().open(request, timeout=timeout) as resp:
@@ -74,7 +77,7 @@ def probe(url: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) -> dict[str, 
     except urllib.error.HTTPError as exc:
         if exc.code == 404:
             return {"exists": False, "size": 0, "state": "not_found",
-                    "message": "官方 CDN 上没有这个文件"}
+                    "message": msg("baseline.cdn_file_missing")}
         return {"exists": False, "size": 0, "state": "http_error", "message": "HTTP %s" % exc.code}
     except Exception as exc:  # noqa: BLE001
         return {"exists": False, "size": 0, "state": "network_error", "message": str(exc)}

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...messages import msg
+
 from . import data as _data
 from . import ports as _ports
 
@@ -16,9 +18,7 @@ from . import ports as _ports
 def launch(ports: _ports.Ports, config: Any) -> dict[str, Any]:
     exe = ports.layout.manager_exe(config)
     if not exe or not ports.files.is_file(exe):
-        return {"ok": False,
-                "message": ("未找到 SecondaryMotion.Manager.exe —— 去依赖页装一下乳摇工具"
-                            "（默认装到 <主路径>/runtime/secondary_motion）")}
+        return {"ok": False, "message": msg("sbm.manager_exe_missing")}
     try:
         _data.ensure_plugin_data(ports, config)
     except Exception:  # noqa: BLE001 —— 补不齐也照样让用户打开管理器
@@ -26,7 +26,7 @@ def launch(ports: _ports.Ports, config: Any) -> dict[str, Any]:
     try:
         ports.processes.spawn_detached(exe)
     except OSError as exc:
-        return {"ok": False, "message": f"启动失败: {exc}"}
+        return {"ok": False, "message": msg("sbm.launch_failed", error=exc)}
     return {"ok": True, "exe": str(exe)}
 
 

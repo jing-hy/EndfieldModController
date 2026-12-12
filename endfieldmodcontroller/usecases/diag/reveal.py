@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ...messages import msg
 from .ports import Ports
 
 
@@ -28,9 +29,9 @@ def open_target(ports: Ports, config: Any, path: Any) -> dict[str, Any]:
     try:
         target = ports.files.resolve(Path(path).expanduser())
     except OSError as exc:
-        return {"ok": False, "message": f"路径无法解析: {exc}"}
+        return {"ok": False, "message": msg("diag.reveal.resolve_failed", error=exc)}
     if not ports.files.exists(target):
-        return {"ok": False, "message": f"路径不存在: {target}"}
+        return {"ok": False, "message": msg("diag.reveal.not_found", target=target)}
 
     allowed = [Path(config.runtime_path), Path(config.base_dir), Path(config.library_path)]
     try:
@@ -40,12 +41,12 @@ def open_target(ports: Ports, config: Any, path: Any) -> dict[str, Any]:
     if game_dir is not None:
         allowed.append(Path(game_dir))
     if not any(ports.files.is_under(target, root) for root in allowed):
-        return {"ok": False, "message": f"拒绝打开程序目录之外的路径: {target}"}
+        return {"ok": False, "message": msg("diag.reveal.outside_allowed", target=target)}
 
     try:
         ok, note = ports.files.reveal_target(target)
     except OSError as exc:
-        return {"ok": False, "message": f"打开失败: {exc}"}
+        return {"ok": False, "message": msg("diag.reveal.open_failed", error=exc)}
     if not ok:
         return {"ok": False, "message": note}
     result: dict[str, Any] = {"ok": True, "path": str(target)}

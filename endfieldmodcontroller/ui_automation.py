@@ -35,6 +35,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from .messages import msg
+
 # 前端轮询间隔（毫秒）。前端也用同一数值 —— 别在这里单独调，容易两边漂。
 POLL_INTERVAL_MS = 300
 # 单条命令等前端回传的最长时间（秒）。窗口没开 / 界面卡住时靠它给出可读错误。
@@ -75,10 +77,9 @@ def _enqueue(kind: str, payload: dict, timeout: float = COMMAND_TIMEOUT) -> dict
     try:
         if not entry["event"].wait(timeout):
             return {"ok": False,
-                    "message": (f"界面在 {timeout:.0f} 秒内没有响应这条指令"
-                                "（窗口还没创建好、或者界面正忙）")}
+                    "message": msg("ui_automation.command_timeout", seconds=f"{timeout:.0f}")}
         result = entry["result"]
-        return result if isinstance(result, dict) else {"ok": False, "message": "界面返回了空结果"}
+        return result if isinstance(result, dict) else {"ok": False, "message": msg("ui_automation.empty_result")}
     finally:
         with _STATE_LOCK:
             _PENDING.pop(command_id, None)
@@ -97,13 +98,13 @@ def submit_result(command_id: str, payload: str) -> dict[str, Any]:
     with _STATE_LOCK:
         entry = _PENDING.get(str(command_id))
         if entry is None:
-            return {"ok": False, "message": "这条指令已经超时或不存在"}
+            return {"ok": False, "message": msg("ui_automation.command_expired")}
         if entry["event"].is_set():
             return {"ok": True, "ignored": True}
         try:
             parsed = json.loads(payload) if payload else {}
         except (TypeError, ValueError):
-            parsed = {"ok": False, "message": "前端回传的不是合法 JSON"}
+            parsed = {"ok": False, "message": msg("ui_automation.invalid_json_from_frontend")}
         entry["result"] = parsed if isinstance(parsed, dict) else {"ok": True, "value": parsed}
         entry["event"].set()
     return {"ok": True}
@@ -152,7 +153,7 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if parsed.path in ("/state", "/snapshot"):
             if not self._authorized(query):
-                self._send(401, {"ok": False, "message": "缺少或错误的 token（看 runtime/_state/ui_api.json）"})
+                self._send(401, {"ok": False, "message": msg("ui_automation.bad_token")})
                 return
             self._send(200, snapshot())
             return
@@ -170,25 +171,25 @@ class _Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         query = parse_qs(parsed.query)
         if parsed.path != "/act":
-            self._send(404, {"ok": False, "message": "只有 POST /act"})
+            self._send(404, {"ok": False, "message": msg("ui_automation.post_act_only")})
             return
         if not self._authorized(query):
-            self._send(401, {"ok": False, "message": "缺少或错误的 token（看 runtime/_state/ui_api.json）"})
+            self._send(401, {"ok": False, "message": msg("ui_automation.bad_token")})
             return
         try:
             length = int(self.headers.get("Content-Length") or 0)
             raw = self.rfile.read(length) if length > 0 else b"{}"
             body = json.loads(raw.decode("utf-8") or "{}")
         except (ValueError, UnicodeDecodeError) as exc:
-            self._send(400, {"ok": False, "message": f"请求体不是合法 JSON: {exc}"})
+            self._send(400, {"ok": False, "message": msg("ui_automation.invalid_request_json", error=exc)})
             return
         if not isinstance(body, dict):
-            self._send(400, {"ok": False, "message": "请求体必须是 JSON 对象"})
+            self._send(400, {"ok": False, "message": msg("ui_automation.body_must_be_object")})
             return
         element_id = str(body.get("id") or "").strip()
         action = str(body.get("action") or "click").strip().lower()
         if not element_id and action != "scroll-by":
-            self._send(400, {"ok": False, "message": "缺少 id（先用 GET /state 找元素）"})
+            self._send(400, {"ok": False, "message": msg("ui_automation.missing_id")})
             return
         result = act(element_id, action, body.get("value"))
         self._send(200 if result.get("ok") else 422, result)

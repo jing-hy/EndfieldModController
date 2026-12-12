@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import dependencies, fsutil
+from ..messages import msg
 from . import files as _files
 
 
@@ -70,7 +71,7 @@ def merge_tree(staging: Path, target: Path) -> None:
     """
     entries = [item for item in Path(staging).rglob("*") if item.is_file()]
     if not entries:
-        raise RuntimeError("解压结果为空")
+        raise RuntimeError(msg("builtin.extract_empty"))
     for item in entries:
         destination = Path(target) / item.relative_to(Path(staging))
         destination.parent.mkdir(parents=True, exist_ok=True)
@@ -98,8 +99,9 @@ def install_archive(
             if expected_sha256:
                 got = fsutil.sha256_file(local)
                 if got and got.lower() != expected_sha256.lower():
-                    raise RuntimeError(f"{asset_name}: 离线包里的文件 sha256 不符（期望 "
-                                       f"{expected_sha256[:16]}…，实际 {got[:16]}…）")
+                    raise RuntimeError(msg(
+                        "builtin.offline_sha256_mismatch", asset=asset_name,
+                        expected=expected_sha256[:16], actual=got[:16]))
             if log:
                 log(f"使用离线依赖包：{asset_name}"
                     f"（{local.stat().st_size / 1048576:.1f} MB，跳过下载）")

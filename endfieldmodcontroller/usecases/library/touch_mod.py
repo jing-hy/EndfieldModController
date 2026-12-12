@@ -29,6 +29,7 @@ import re
 from pathlib import Path
 from typing import Any, Callable
 
+from ...messages import msg
 from ...mods.constants import ASSIST_GROUP_OTHER, TOUCH_INI_NAME
 from ...mods.text import stable_id
 from . import classify as _classify
@@ -200,7 +201,7 @@ def _adopt(ports: Ports, source: Path, library_root: Path, *, log: Log = None) -
     guard = ports.files.library_conflict(library_root, source)
     if guard:
         return {"ok": False, "skipped": True, "reason": "library-guard",
-                "message": f"不搬 {source}：{guard}"}
+                "message": msg("library.adopt_blocked", source=source, reason=guard)}
     target = Path(library_root) / MOD_DIR_NAME
     if target.exists():
         target = Path(library_root) / f"{MOD_DIR_NAME}_imported"
@@ -208,7 +209,8 @@ def _adopt(ports: Ports, source: Path, library_root: Path, *, log: Log = None) -
         ports.files.make_dirs(target.parent)
         ports.files.copy_tree(source, target)
     except OSError as exc:
-        return {"ok": False, "message": f"把 {source.name} 收进 Mod 库失败: {exc}"}
+        return {"ok": False, "message": msg("library.adopt_failed", name=source.name,
+                                            error=exc)}
     normalize_sidecar(ports, target, log=log)
     removed = False
     try:
@@ -220,7 +222,7 @@ def _adopt(ports: Ports, source: Path, library_root: Path, *, log: Log = None) -
     return {"ok": True, "changed": True, "adopted": True, "path": str(target),
             "removed_source": removed, "moved_from": str(source),
             "version": read_version(ports, target),
-            "message": "已把旧的 EndfieldJiggle 目录收进 Mod 库（以后由「辅助 Mod」页统一开关）"}
+            "message": msg("library.jiggle_adopted")}
 
 
 # ---------------------------------------------------------------- 对外的两件事
@@ -250,7 +252,7 @@ def ensure_in_library(ports: Ports, config: Any, log: Log = None) -> dict[str, A
                 _log(log, f"WARN 清掉 EFMI\\Mods 里的旧副本失败: {exc}")
         return {"ok": True, "changed": changed, "in_library": True, "path": str(found),
                 "version": read_version(ports, found),
-                "message": "EndfieldJiggle 已在 Mod 库"}
+                "message": msg("library.jiggle_in_library")}
 
     for source in (legacy_payload_dir(config), legacy_staging_dir(config)):
         if not Path(source).is_dir():
@@ -260,8 +262,7 @@ def ensure_in_library(ports: Ports, config: Any, log: Log = None) -> dict[str, A
         return _adopt(ports, Path(source), library_root, log=log)
 
     return {"ok": True, "changed": False, "in_library": False, "skipped": True,
-            "message": "这是可选 Mod：到上游仓库下载后拖进 Mod 库即可被识别"
-                       "（本程序不再代为下载）"}
+            "message": msg("library.jiggle_optional_no_download")}
 
 
 def status(ports: Ports, config: Any) -> dict[str, Any]:
@@ -278,7 +279,7 @@ def status(ports: Ports, config: Any) -> dict[str, Any]:
             "selected": False,
             "upstream": UPSTREAM_URL,
             "license": "GPL-3.0-only",
-            "message": "这是可选 Mod：到上游仓库下载后拖进 Mod 库即可被识别",
+            "message": msg("library.jiggle_optional"),
         }
     meta = ports.files.load_sidecar(found) or {}
     name = _mod_name(meta, found)
@@ -292,5 +293,5 @@ def status(ports: Ports, config: Any) -> dict[str, Any]:
         "id": mod_id,
         "upstream": UPSTREAM_URL,
         "license": "GPL-3.0-only",
-        "message": "已在 Mod 库（「辅助 Mod」页勾选它，一键启动会按普通 Mod 铺进 EFMI\\Mods）",
+        "message": msg("library.jiggle_in_library_hint"),
     }

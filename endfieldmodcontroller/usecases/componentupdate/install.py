@@ -22,6 +22,7 @@ from typing import Any, Callable
 
 from ...componentupdate import constants as _kd
 from ...config import AppConfig
+from ...messages import msg
 
 from . import ports as _ports
 
@@ -42,12 +43,12 @@ def update_reshade_base(ports: _ports.Ports, config: AppConfig, version: str = "
     `zipfile` 直接能读 ⇒ **标准库优先、7z 只作兜底**（判据不变，只是顺序搬过来）。
     """
     if ports.environment.is_lite():
-        return {"ok": False, "message": "轻量版不含 ReShade 底座，无法更新它"}
+        return {"ok": False, "message": msg("component.lite_no_reshade_base")}
     version = version or "6.8.0"
     target_dir = config.dlss5_path
     target_dll = config.dlss5_dll_path
     if not target_dir.is_dir():
-        return {"ok": False, "message": f"DLSS5 目录不存在: {target_dir}"}
+        return {"ok": False, "message": msg("component.dlss5_dir_missing", path=target_dir)}
     url = _kd.RESHADE_SETUP_URL.format(version=version)
     try:
         with ports.files.temporary("mc-reshade-") as tmp:
@@ -59,25 +60,25 @@ def update_reshade_base(ports: _ports.Ports, config: AppConfig, version: str = "
                 # 兜底：老版本安装器可能是 7z SFX —— **到这里才需要 7z**。
                 if not ports.sources.find_7z():
                     return {"ok": False,
-                            "message": "解包 ReShade 安装器失败：它不是标准 ZIP，且这台机器上没有 7z.exe"}
+                            "message": msg("component.reshade_setup_unpack_failed")}
                 extract = tmp_path / "extract"
                 result = ports.archives.extract_with_7z(setup, extract)
                 if result is None or result.returncode != 0:
                     detail = getattr(result, "stderr", "") or getattr(result, "stdout", "")
-                    return {"ok": False, "message": f"解包失败: {detail}"}
+                    return {"ok": False, "message": msg("component.unpack_failed", detail=detail)}
                 source = extract / "ReShade64.dll"
                 if not source.is_file():
-                    return {"ok": False, "message": "安装器里没有 ReShade64.dll"}
+                    return {"ok": False, "message": msg("component.reshade_dll_missing_in_setup")}
                 payload = source.read_bytes()
             ports.files.write_bytes_with_backup(target_dll, payload)
     except OSError as exc:
-        return {"ok": False, "message": f"下载/替换失败: {exc}"}
+        return {"ok": False, "message": msg("component.download_replace_failed", error=exc)}
     _log(log, f"ReShade 底座已更新到 {version}")
     return {
         "ok": True,
         "version": version,
         "target": str(target_dll),
-        "note": "如 DLSS5 神经渲染失效，把 .dll.bak-* 备份改回 d3d12.dll 即可回退。",
+        "note": msg("component.reshade_rollback_note"),
     }
 
 
@@ -88,14 +89,14 @@ def update_secondary_motion(ports: _ports.Ports, config: AppConfig, url: str = "
         report = _check_updates_for_url(ports, config, log)
         url = (report.get("secondary_motion") or {}).get("download_url", "")
     if not url:
-        return {"ok": False, "message": "没有拿到可用的下载地址"}
+        return {"ok": False, "message": msg("common.no_download_url")}
     try:
         with ports.files.temporary("mc-sbm-") as tmp:
             archive = ports.sources.download_file(
                 url, Path(tmp) / "SecondaryMotion.zip", log=log, timeout=900)
             result = ports.installers.import_secondary_motion(config, archive, log)
     except OSError as exc:
-        return {"ok": False, "message": f"下载失败: {exc}"}
+        return {"ok": False, "message": msg("component.download_failed", error=exc)}
     if result.get("ok"):
         result["note"] = "日志/Presets/角色数据已保留，旧版整体备份在旁边 _backup_* 目录。"
     return result
@@ -115,7 +116,7 @@ def update_poser(ports: _ports.Ports, config: AppConfig, url: str = "",
                     url, Path(tmp) / "Endfield-Poser.zip", log=log, timeout=900)
                 result = ports.installers.import_poser(config, archive, log)
         except OSError as exc:
-            return {"ok": False, "message": f"下载失败: {exc}"}
+            return {"ok": False, "message": msg("component.download_failed", error=exc)}
     else:
         result = ports.installers.ensure_poser_pack(config, log)
 

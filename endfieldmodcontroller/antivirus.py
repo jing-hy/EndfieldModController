@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any, Callable, Sequence
 
 from .config import AppConfig
+from .messages import msg
 
 # Defender 的排除项命令在**没有 Defender 模块**的精简系统上会直接失败 —— 一律容错。
 _PS_TIMEOUT = 30.0
@@ -237,16 +238,16 @@ def restore(config: AppConfig, file_path: str, *,
     行为有差异），失败时把原始错误原样带回给界面，**不粉饰成成功**。
     """
     if os.name != "nt":
-        return {"ok": False, "message": "非 Windows 平台"}
+        return {"ok": False, "message": msg("common.not_windows")}
     if not is_admin():
-        return {"ok": False, "message": "需要管理员权限才能从隔离区还原"}
+        return {"ok": False, "message": msg("antivirus.restore_needs_admin")}
     mp = (Path(os.environ.get("ProgramFiles") or r"C:\Program Files")
           / "Windows Defender" / "MpCmdRun.exe")
     if not mp.is_file():
         alt = Path(os.environ.get("ProgramData") or r"C:\ProgramData") / "Microsoft" / "Windows Defender" / "MpCmdRun.exe"
         mp = alt if alt.is_file() else mp
     if not mp.is_file():
-        return {"ok": False, "message": f"找不到 MpCmdRun.exe（{mp}）"}
+        return {"ok": False, "message": msg("antivirus.mpcmdrun_missing", path=mp)}
     try:
         result = subprocess.run(
             [str(mp), "-Restore", "-Path", str(file_path)],

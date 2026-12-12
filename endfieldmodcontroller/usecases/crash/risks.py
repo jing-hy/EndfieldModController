@@ -9,6 +9,7 @@ import json
 
 from typing import Any, Callable
 from ...config import AppConfig
+from ...messages import msg
 
 from .ports import Logger, Ports
 
@@ -43,7 +44,7 @@ def prelaunch_risks(ports: Ports, config: AppConfig) -> dict[str, Any]:
             "memories": [],
             "mods": [],
             "checked_at": "",
-            "note": "当前没有生效的 Mod（staging 为空），跳过冲突检查",
+            "note": msg("crash.risks.no_staging"),
         }
 
     state = ports.diagnostics.mod_conflict_state(config)

@@ -9,6 +9,7 @@ from typing import Any, Callable
 
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import state as _state
 
@@ -443,7 +444,7 @@ def ensure_efmi_loader_deployed(config: AppConfig, *,
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, target)
     except OSError as exc:
-        return f"提前部署 EFMI loader 失败（{exc}）—— 注入库可能会列到错的那份"
+        return msg("launch.efmi_loader_deploy_failed", error=exc)
     message = (f"已把 XXMI 包目录里的 d3d11.dll 提前部署到 {target}"
                f"（避免注入库列到另一条路径 ⇒ 重复注入导致启动中断）")
     return message

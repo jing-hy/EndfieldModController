@@ -31,6 +31,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Iterable
 
+from ...messages import msg
+
 from . import ports as _ports
 
 MANIFEST_NAME = "actions.json"
@@ -85,19 +87,19 @@ class ActionView:
 
 def _unsupported_reason(raw: dict[str, Any], option_values: list[list[str]]) -> str:
     if str(raw.get("kind") or "") == "command":
-        return "按下即复位，没有可保存的档位"
+        return msg("panel.unsupported_command")
     if not option_values:
-        return "解析不出可切换的变量"
+        return msg("panel.unsupported_no_variables")
     if any(not values for values in option_values):
-        return "候选档位为空"
+        return msg("panel.unsupported_empty_values")
     if len({len(values) for values in option_values}) != 1:
-        return "多个变量的档位数不一致，无法合并切换"
+        return msg("panel.unsupported_count_mismatch")
     # 每个目标变量都必须在 targets 里、且与档位一一对应，否则写值会漏掉一半。
     # 2026-11-29 由 tests/launch/test_panel_model.py 抓出：原来只在 option_values>1 时校验，
     # targets 多一个（合并动作解析残缺）会被当成可切换，点击后只写一部分变量。
     targets = raw.get("targets") or []
     if len(targets) != len(option_values):
-        return "目标变量与档位对不齐"
+        return msg("panel.unsupported_targets_misaligned")
     return ""
 
 
@@ -105,7 +107,7 @@ def build_views(manifest: dict[str, Any]) -> list[ActionView]:
     """把 `actions.json` 的 actions 数组变成界面能直接渲染的视图。"""
     raw_actions = manifest.get("actions")
     if not isinstance(raw_actions, list):
-        raise PanelDataError("动作清单里没有 actions 数组")
+        raise PanelDataError(msg("panel.manifest_no_actions"))
 
     views: list[ActionView] = []
     for index, raw in enumerate(raw_actions):
@@ -148,12 +150,12 @@ def load_views(storage: _ports.Storage,
         manifest = json.loads(storage.read_text(path))
     except FileNotFoundError as exc:
         raise PanelDataError(
-            f"动作清单还没生成：{path}（先在管理器里准备好 Mod，再打开面板）"
+            msg("panel.manifest_not_generated", path=path)
         ) from exc
     except (OSError, ValueError) as exc:
-        raise PanelDataError(f"动作清单读不出来：{path}（{exc}）") from exc
+        raise PanelDataError(msg("panel.manifest_unreadable", path=path, error=exc)) from exc
     if not isinstance(manifest, dict):
-        raise PanelDataError(f"动作清单格式不对：{path}")
+        raise PanelDataError(msg("panel.manifest_bad_format", path=path))
     return manifest, build_views(manifest)
 
 

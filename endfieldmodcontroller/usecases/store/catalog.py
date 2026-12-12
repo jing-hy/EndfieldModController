@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...messages import msg
 from ...store.constants import (ENDFIELD_GAME_ID, PAGE_MAX, REQUEST_TIMEOUT,
                                 SUBFEED_PER_PAGE)
 from ...store.errors import StoreBadRequest
@@ -78,7 +79,7 @@ def search(ports: Any, query: str, order: str = "best_match", page: int = 1,
     """
     text = str(query or "").strip()
     if not text:
-        raise StoreBadRequest("搜索词不能为空")
+        raise StoreBadRequest(msg("store.search_query_empty"))
     order = order if order in ("best_match", "popularity", "date", "udate") else "best_match"
     data = ports.http.get(
         "Util/Search/Results",

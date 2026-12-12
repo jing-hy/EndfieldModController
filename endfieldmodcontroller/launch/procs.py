@@ -9,6 +9,7 @@ from typing import Any
 
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import errors as _errors
 from . import state as _state
@@ -105,11 +106,7 @@ def _stop_gryphlink_launcher(config: AppConfig) -> None:
     time.sleep(0.5)
     still = _running_process_names([GRYPHLINK_LAUNCHER_IMAGE])
     if still:
-        raise _errors.LaunchError(
-            "官方启动器（Hypergryph Launcher / Games.exe）没能关掉。XXMI 接管启动前必须先关它，"
-            "否则会报 Failed to stop already running GRYPHLINK launcher process Games.exe。"
-            "请手动关掉启动器（连同托盘图标一起退出）后再点「一键启动」。"
-        )
+        raise _errors.LaunchError(msg("launch.official_launcher_still_running"))
     _state._append_log(config, "已关闭官方启动器，继续启动流程")
 
 
@@ -252,10 +249,7 @@ def _stop_locked_files_processes(config: AppConfig, *, include_game: bool = Fals
     except OSError:
         pass
     if running:
-        raise _errors.LaunchError(
-            "旧游戏或 loader 进程仍占用 runtime 文件（WinError 32）。"
-            "请手动关闭 Endfield.exe / migoto_loader2.exe 后重试。"
-        )
+        raise _errors.LaunchError(msg("launch.stale_process_holding_runtime"))
     return running
 
 
@@ -314,8 +308,7 @@ def check_game_multi_instance(config: AppConfig) -> dict[str, Any]:
         "prevent": prevent,
         "blocked": bool(running) and prevent,
         "message": (
-            f"检测到终末地已在运行（{', '.join(running)}）：同时开两个实例会让 Mod 与 ReShade "
-            f"互相干扰，请先关闭正在运行的那个再启动。"
-            if running else "没有检测到正在运行的终末地"
+            msg("launch.multi_instance_blocked", processes=", ".join(running))
+            if running else msg("launch.multi_instance_none")
         ),
     }

@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dlss5_fetcher, hot_reload, launcher, runtime_assets
+from ...messages import msg
 from ...usecases.session import preflight as uc_preflight
 
 
@@ -273,7 +274,7 @@ class LaunchMixin:
         try:
             pids = launcher._image_pids(Path(str(path)).name)
         except Exception as exc:  # noqa: BLE001
-            return {"running": False, "reason": uc_preflight.failure_text("查看 XXMI 状态", exc)}
+            return {"running": False, "reason": uc_preflight.failure_text(msg("preflight.action_view_xxmi_status"), exc)}
         return {"running": bool(pids), "count": len(pids)}
 
     def game_running(self) -> dict[str, Any]:

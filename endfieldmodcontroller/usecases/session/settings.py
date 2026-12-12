@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from ...messages import msg
+
 #: 保存时**必须按这个顺序**跑的步骤（迁移 → 落盘）。接口层按表派发，别另写第二份。
 #:
 #: 顺序有讲究：
@@ -75,8 +77,8 @@ def ui_api_action(enabled: bool) -> str:
 def restage_message(config: Any, staged: dict[str, Any]) -> str:
     """重铺 staging 的结果文案（`prepare()` **成功时不返回 ok**，判据是"没有明确的 False"）。"""
     if not bool(getattr(config, "efmi_injection", False)):
-        return "皮肤 Mod 已全部关闭（Mods 目录已清空）"
-    return f"皮肤 Mod 已恢复加载（{len(config.effective_selected_mods)} 个）"
+        return msg("settings.skin_all_off")
+    return msg("settings.skin_restored", count=len(config.effective_selected_mods))
 
 
 # ─────────────────────────── 下载设置 ───────────────────────────
@@ -100,7 +102,8 @@ def download_settings_updates(policy: str = "", line_mode: str = "",
 
 
 def download_settings_message(policy: str, line_mode: str, mirror: str) -> str:
-    return f"下载设置: 加速={policy} 线路={line_mode} 镜像源={mirror or '自动'}"
+    return msg("settings.download_settings", policy=policy, line_mode=line_mode,
+               mirror=mirror or msg("settings.mirror_auto"))
 
 
 # ─────────────────────────── 界面背景图 ───────────────────────────
@@ -111,9 +114,10 @@ BACKGROUND_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".webp", ".bmp", ".gif
 def background_image_gate(path: Any, exists: bool) -> str:
     """校验用户选的背景图；返回空串 = 通过，否则是给用户看的中文原因。"""
     if path.suffix.lower() not in BACKGROUND_SUFFIXES:
-        return f"不是支持的图片格式：{path.suffix or '（无扩展名）'}"
+        return msg("settings.background_unsupported_format",
+                   suffix=path.suffix or msg("settings.no_extension"))
     if not exists:
-        return f"找不到这个文件：{path}"
+        return msg("settings.background_file_missing", path=path)
     return ""
 
 
@@ -136,16 +140,16 @@ def backup_gate(enabled: bool, status: dict[str, Any], running: bool) -> str:
 
 
 def backup_overlap_message(status: dict[str, Any]) -> str:
-    return f"WARN Mod 备份：备份目录与 Mod 库/中转目录重叠，已跳过（{status['dir']}）"
+    return msg("settings.backup_overlap", dir=status["dir"])
 
 
 def backup_done_message(result: dict[str, Any], total_mb: float) -> str:
-    return (f"Mod 备份：新增 {len(result['created'])} 个 Mod 备份（{total_mb:.1f} MB）"
-            f" → {result['dir']}")
+    return msg("settings.backup_done", count=len(result["created"]),
+               total_mb=f"{total_mb:.1f}", dir=result["dir"])
 
 
 def backup_failed_message(result: dict[str, Any]) -> str:
-    return f"WARN Mod 备份：{len(result['failed'])} 个打包失败（见上）"
+    return msg("settings.backup_failed", count=len(result["failed"]))
 
 
 # ─────────────────────────── 日志清理 ───────────────────────────
@@ -154,5 +158,6 @@ def backup_failed_message(result: dict[str, Any]) -> str:
 def clear_logs_message(result: dict[str, Any]) -> str:
     removed = result.get("removed") or []
     if removed:
-        return f"已清理 {len(removed)} 个超过 {result.get('kept_days')} 天的日志"
-    return "没有需要清理的旧日志"
+        return msg("settings.logs_cleared", count=len(removed),
+                   kept_days=result.get("kept_days"))
+    return msg("settings.no_logs_to_clear")

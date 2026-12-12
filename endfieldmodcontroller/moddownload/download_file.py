@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
+from ..messages import msg
 from .constants import MOD_DOWNLOAD_DEAD_MBPS, Stopped
 
 
@@ -29,7 +30,7 @@ def transfer(url: str, target: Any, *, progress: Callable[[int, int], None] | No
             url, Path(target), timeout=timeout, chunk_callback=progress, log=log,
             policy=policy, dead_mbps=dead_mbps, cancel=cancel)
     except fastnet.Cancelled as exc:
-        raise Stopped(str(exc) or "用户暂停/终止") from exc
+        raise Stopped(str(exc) or msg("download.cancelled_pause")) from exc
 
 
 def policy() -> str:

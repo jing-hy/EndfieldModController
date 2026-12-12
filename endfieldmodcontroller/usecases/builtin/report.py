@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from ...builtin import constants as _kd
 from ...config import AppConfig
+from ...messages import msg
 
 from . import catalog as _catalog
 from . import ports as _ports
@@ -80,7 +81,8 @@ def builtin_report(ports: _ports.Ports, config: AppConfig) -> dict[str, dict]:
             "enabled": builtin_required,
             # 你指定了外部那份时，把"更新会打到哪里"写在行上（2026-10-16）
             "external": external,
-            "note": (f"更新会打到你正在用的那份：{xxmi_root}" if external else ""),
+            "note": (msg("builtin.xxmi_external_update_note", root=xxmi_root)
+                     if external else ""),
         },
         "XXMI-Libs": {
             "display": _catalog.BY_KEY["XXMI-Libs"].display,

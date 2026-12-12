@@ -45,7 +45,8 @@ MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib", "ctypes", "webview"}
 #: 用例层允许 import 的上层模块：数据模型（config）、库域纯数据（mods.constants）、
 #: 纯解析（mods.text）。
-UC_ALLOWED_MODULES = {(3, "config"), (3, "mods.constants"), (3, "mods.text")}
+UC_ALLOWED_MODULES = {(3, "config"), (3, "mods.constants"), (3, "mods.text"),
+                       (3, "messages")}
 #: 用例层允许认识的**跨域类型**：只有库域的纯数据模型，且只能在 TYPE_CHECKING 下。
 UC_TYPE_ONLY_IMPORTS = {(2, "library.models")}
 

@@ -33,6 +33,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ...gameclean.constants import MANIFEST_NAME, NGX_CONFLICT_KIND
+from ...messages import msg
 from . import paths as _paths
 from . import rules as _rules
 from . import scan as _scan
@@ -96,7 +97,7 @@ def restore_system_module(ports: Ports, config: Any, game_dir: Path, relative: s
         #   restore_module 会按名字匹配到根目录那条、把文件放到错的位置。
         restored = ports.baseline.restore_module(config, relative, log=log)
     except Exception as exc:  # noqa: BLE001
-        restored = {"ok": False, "message": f"读原版基线失败: {exc}"}
+        restored = {"ok": False, "message": msg("gameclean.baseline_read_failed", error=exc)}
     if restored.get("ok"):
         return {"name": relative, "source": "official_cdn",
                 "sha256": restored.get("sha256") or ""}
@@ -122,14 +123,15 @@ def backup_and_clean(
     run_scan = scan or (lambda cfg, log=None: _scan.audit(ports, cfg, log=log))
     report = run_scan(config, log=log)
     if not report.get("game_dir"):
-        return {"ok": False, "message": report.get("message", "没有找到游戏目录"),
+        return {"ok": False,
+                "message": report.get("message", msg("common.game_dir_not_found")),
                 "moved": [], "backup_dir": ""}
     game_dir = Path(report["game_dir"])
     findings = [Finding.from_dict(item) for item in report["findings"]]
     if not include_plugin_data:
         findings = [f for f in findings if f.category != "plugin_data"]
     if not findings:
-        return {"ok": True, "message": "游戏目录已经是干净的（没有发现非原版文件）",
+        return {"ok": True, "message": msg("gameclean.already_clean"),
                 "moved": [], "backup_dir": "", "game_dir": str(game_dir)}
 
     stamp = ports.environment.now_stamp()
@@ -143,7 +145,7 @@ def backup_and_clean(
         return {
             "ok": True, "dry_run": True, "game_dir": str(game_dir), "backup_dir": str(root),
             "moved": [f.to_dict() for f in findings],
-            "message": f"预演：将备份并移走 {len(findings)} 项",
+            "message": msg("gameclean.dry_run_plan", count=len(findings)),
         }
 
     entries: list[dict[str, Any]] = []
@@ -284,7 +286,7 @@ def backup_and_clean(
         "system_module_notes": system_module_notes,
         # 缺了哪些系统模块（需要「还原游戏本体」从官方补回；启动链据此中止）
         "system_module_missing": system_module_missing,
-        "message": (f"已备份并移走 {len(moved)} 项；备份在 {root}"
+        "message": (msg("gameclean.moved_to_backup", count=len(moved), backup_dir=root)
                     + "".join(chr(10) + chr(10) + note for note in system_module_notes)),
     }
 
@@ -315,14 +317,16 @@ def quarantine_injector(
     #    既没用、又会在另一个安装上留下"被我们动过"的痕迹。以"用户实际在玩的那份"为准。
     game_dir = ports.layout.game_dir(config, prefer_actual=True)
     if game_dir is None:
-        return {"ok": False, "changed": False, "moved": [], "message": "没有找到游戏目录"}
+        return {"ok": False, "changed": False, "moved": [],
+                "message": msg("common.game_dir_not_found")}
     try:
         info = ports.layout.optiscaler_present(game_dir)
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "changed": False, "moved": [], "message": f"检测失败：{exc}"}
+        return {"ok": False, "changed": False, "moved": [],
+                "message": msg("gameclean.detect_failed", error=exc)}
     if not info.get("present"):
         return {"ok": True, "changed": False, "moved": [],
-                "message": "未检测到第三方 NGX 注入器"}
+                "message": msg("gameclean.ngx_injector_absent")}
 
     proxy_names = {name.lower() for name in ports.layout.loader_proxy_modules()}
     plan: list[Path] = []
@@ -332,7 +336,7 @@ def quarantine_injector(
             plan.append(path)
     if not plan:
         return {"ok": True, "changed": False, "moved": [],
-                "message": "第三方注入器已不在游戏目录"}
+                "message": msg("gameclean.ngx_injector_gone")}
 
     stamp = ports.environment.now_stamp()
     # ⚠️ 目录名与清单里的 `stamp` **必须一致**（见下面写清单处），且同秒两次调用不能互相覆盖
@@ -381,7 +385,7 @@ def quarantine_injector(
                 "stamp": root.name,
                 "kind": NGX_CONFLICT_KIND,
                 "created_at": int(time.time()),
-                "reason": "OptiScaler 截获 NGX 调用，导致 DLSS5 的神经渲染无法生效（成功NR帧 0 / 0xBAD00001）",
+                "reason": msg("gameclean.ngx_conflict_reason"),
                 "game_dir": str(game_dir),
                 "entries": moved,
                 "restored_modules": restored,
@@ -398,6 +402,6 @@ def quarantine_injector(
         "restored": restored,
         "errors": errors,
         "backup_dir": str(root) if moved and not dry_run else "",
-        "message": (f"已把第三方 NGX 注入器（OptiScaler）备份并移走：{names} → {root}"
-                    if moved else "没有需要处理的文件"),
+        "message": (msg("gameclean.ngx_injector_moved", names=names, backup_dir=root)
+                    if moved else msg("gameclean.ngx_injector_nothing")),
     }

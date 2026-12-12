@@ -9,6 +9,7 @@ import urllib.error
 from pathlib import Path
 from typing import Callable
 
+from ..messages import msg
 from . import http as _http
 from . import pacing as _pacing
 from .constants import POLL_SECONDS, READ_CHUNK, STALL_SECONDS, Cancelled, Log, Progress
@@ -57,7 +58,7 @@ def _download_sequential(
                 _mbps = 0.0
                 while True:
                     if cancel and cancel():
-                        raise Cancelled("用户终止")
+                        raise Cancelled(msg("download.cancelled_user"))
                     # ⚠️ 把 socket 超时压到"块间停顿"这个尺度（2026-10-03）：
                     # 只影响"等下一块"的等待，不会误杀慢速但活着的连接（慢线路只是块间隔长，
                     # 仍在持续给数据）。超时会抛 `TimeoutError`，由下面 except 统一转成

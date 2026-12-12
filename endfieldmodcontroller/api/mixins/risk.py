@@ -6,6 +6,7 @@ from typing import Any
 
 from ... import diagnostics, launcher
 
+from ...messages import msg
 from ...usecases.session import preflight as uc_preflight
 
 
@@ -101,7 +102,7 @@ class RiskMixin:
             return {"ok": False, "message": plan.refuse}
         if not plan.drop:
             return {"ok": True, "changed": False, "dropped": [], "kept": list(plan.keep),
-                    "message": "没有需要取消勾选的 Mod"}
+                    "message": msg("risk.no_conflicts_to_uncheck")}
         names = {mod.id: mod.name for mod in self._mods()}
         dropped_names = [names.get(mod_id, mod_id) for mod_id in plan.drop]
         self.config.selected_mods = list(plan.remaining)
@@ -125,8 +126,9 @@ class RiskMixin:
             "kept": list(plan.keep),
             "selected": list(plan.remaining),
             "prepare": summary,
-            "message": ("已取消勾选 " + "、".join(dropped_names)
-                        + ("；并重新生成了控制器" if plan.remaining else "；已无选中 Mod，跳过生成")),
+            "message": msg("risk.unchecked_mods", names="、".join(dropped_names),
+                            tail=msg("risk.regenerated_controller") if plan.remaining
+                            else msg("risk.no_mod_selected_skipped")),
         }
 
     # ------------------------------------------------------------------

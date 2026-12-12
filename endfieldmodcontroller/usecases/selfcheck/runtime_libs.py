@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ...messages import msg
 from ...selfcheck.constants import (
     GAME_LIBS,
     GAME_LIBS_OPTIONAL,
@@ -43,7 +44,7 @@ def vc_runtime_summary(found: dict[str, dict[str, Any]]) -> str:
                 for n, v in sorted(found.items()) if not v.get("missing")]
     detail = "、".join(versions) or "一个都没找到"
     if missing:
-        return f"缺少 {'、'.join(missing)}；现有：{detail}"
+        return msg("selfcheck.vc_runtime.summary_missing", missing="、".join(missing), detail=detail)
     return detail
 
 

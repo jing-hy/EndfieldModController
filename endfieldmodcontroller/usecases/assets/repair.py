@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ...assets import constants as _kd
+from ...messages import msg
 
 from . import dlssnr as _dlssnr
 from . import install as _install
@@ -32,7 +33,8 @@ def repair_mismatched(
     targets = sorted({str(item.get("name")) for item in mismatches
                       if str(item.get("group") or "") != "online"})
     if not targets:
-        return {"ok": True, "repaired": [], "failed": [], "message": "没有需要自动修复的随包组件"}
+        return {"ok": True, "repaired": [], "failed": [],
+                "message": msg("assets.repair_no_targets")}
     entries = {
         name: (group, root, entry)
         for group, root, name, entry in _sources.manifest_entries(ports, config)
@@ -90,5 +92,5 @@ def repair_mismatched(
         "ok": not failed,
         "repaired": repaired,
         "failed": failed,
-        "message": "；".join(parts) or "无需修复",
+        "message": "；".join(parts) or msg("assets.repair_nothing_to_do"),
     }

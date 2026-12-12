@@ -132,7 +132,7 @@ def test_usecases_only_touch_pure_interface_data():
             return set(names) <= UC_MODULES
         if level == 1 and module:
             return module in UC_MODULES          # from .errors import X / from .models import Y
-        if level == 3 and module == "moddownload.constants":
+        if level == 3 and module in ("moddownload.constants", "messages"):
             return True
         parts = module.split(".")
         return level == 3 and parts[0] == "moddownload" and parts[1] in UC_ALLOWED_IFACE

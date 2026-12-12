@@ -8,6 +8,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Callable
 
+from ..messages import msg
 from . import http as _http
 
 
@@ -109,11 +110,11 @@ def download_for_spec(spec: object, work_dir: Path,
                 for item in (profile.get("_aFiles") or [])[:8]
                 if isinstance(item, dict)
             )
-            raise RuntimeError(
-                f"GameBanana mod {gamebanana_id} 没有可下载文件"
-                f"（file_name_contains={file_name_contains!r} 没匹配上，"
-                f"也没有标 Main File 的文件；页面上的文件：{available or '无'}）"
-            )
+            raise RuntimeError(msg(
+                "download.gamebanana_no_file",
+                mod_id=gamebanana_id, contains=file_name_contains,
+                available=available or msg("download.gamebanana_no_file_listed"),
+            ))
         url = str(file_info.get("_sDownloadUrl") or "")
         if not url:
             raise RuntimeError("GameBanana file has no download URL")

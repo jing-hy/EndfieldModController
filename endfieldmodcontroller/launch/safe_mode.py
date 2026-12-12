@@ -7,6 +7,7 @@ from typing import Any
 
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import errors as _errors
 from . import fs as _fs
@@ -176,13 +177,13 @@ def enable_d3d12_proxy_mode(config: AppConfig) -> dict[str, Any]:
 
     info = reshade_integration.detect_existing_reshade(config)
     if info is None:
-        raise _errors.LaunchError("没有检测到游戏目录 ReShade，无法切换 dxgi→d3d12 模式。")
+        raise _errors.LaunchError(msg("launch.no_game_reshade_dxgi"))
     try:
         swapped = reshade_integration.swap_dxgi_to_d3d12(config, info)
         actions.append(f"disabled {swapped.get('disabled_dxgi')}")
         actions.append(f"kept ReShade d3d12 proxy: {swapped.get('d3d12')}")
     except Exception as exc:  # noqa: BLE001
-        raise _errors.LaunchError(f"切换 dxgi→d3d12 失败: {exc}") from exc
+        raise _errors.LaunchError(msg("launch.dxgi_switch_failed", error=exc)) from exc
 
     # 同上（U4）：切 d3d12 代理模式之前先把原注入方式记下来
     _remember_injection(config)

@@ -8,6 +8,7 @@ from typing import Any, Callable
 from .. import core
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import fs as _fs
 from . import state as _state
@@ -221,7 +222,7 @@ def set_component_addons(config: AppConfig, component: str, enabled: bool) -> di
     """
     globs = COMPONENT_ADDON_GLOBS.get(component)
     if globs is None:
-        return {"ok": False, "message": f"未知组件: {component}"}
+        return {"ok": False, "message": msg("common.unknown_component", key=component)}
     if component == "dlss5" and not enabled:
         # 停用要盖住退役旧名（放回**不盖**）—— 见 `DLSS5_RETIRED_GLOBS` 的说明。
         globs = tuple(globs) + DLSS5_RETIRED_GLOBS
@@ -278,9 +279,9 @@ def apply_minimal_injection(config: AppConfig,
         disabled.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
         return {"ok": False, "enabled": want, "actions": [],
-                "warnings": [f"创建 _disabled 失败: {exc}"], "moved": [],
+                "warnings": [msg("launch.disabled_dir_failed", error=exc)], "moved": [],
                 "status": minimal_injection_status(config),
-                "message": f"创建 _disabled 失败: {exc}"}
+                "message": msg("launch.disabled_dir_failed", error=exc)}
 
     source_dir, target_dir = (disabled, base) if want else (base, disabled)
     moved, removed = _sync_addon_location(source_dir, target_dir, (UNIFIED_PANEL_ADDON,))
@@ -309,7 +310,7 @@ def apply_minimal_injection(config: AppConfig,
         "warnings": warnings,
         "moved": sorted(set(moved)),
         "status": minimal_injection_status(config),
-        "message": "；".join(actions) if actions else "统一管理器状态已确认",
+        "message": "；".join(actions) if actions else msg("launch.unified_panel_confirmed"),
     }
 
 
@@ -335,7 +336,8 @@ def set_feed_addon_enabled(
     try:
         disabled.mkdir(parents=True, exist_ok=True)
     except OSError as exc:
-        return {"ok": False, "enabled": enabled, "moved": [], "message": f"创建 _disabled 失败: {exc}"}
+        return {"ok": False, "enabled": enabled, "moved": [],
+                "message": msg("launch.disabled_dir_failed", error=exc)}
     source_dir, target_dir = (disabled, base) if enabled else (base, disabled)
     moved: list[str] = []
     removed: list[str] = []
@@ -354,7 +356,8 @@ def set_feed_addon_enabled(
                     path.unlink()
                 except OSError as exc:
                     return {"ok": False, "enabled": enabled, "moved": moved, "removed": removed,
-                            "message": f"清理多余副本 {path.name} 失败: {exc}"}
+                            "message": msg("launch.extra_copy_cleanup_failed",
+                                           name=path.name, error=exc)}
                 removed.append(path.name)
                 if log is not None:
                     try:
@@ -366,23 +369,24 @@ def set_feed_addon_enabled(
                 shutil.move(str(path), str(target))
             except OSError as exc:
                 return {"ok": False, "enabled": enabled, "moved": moved,
-                        "message": f"移动 {path.name} 失败: {exc}"}
+                        "message": msg("launch.move_failed", name=path.name, error=exc)}
             moved.append(path.name)
             if log is not None:
                 try:
                     log(f"喂帧组件 dlss5-feed: {'放回' if enabled else '停用'} {path.name}")
                 except Exception:  # noqa: BLE001
                     pass
-    action = "放回" if enabled else "停用"
+    action = msg("launch.feed_action_restore") if enabled else msg("launch.feed_action_stop")
     return {
         "ok": True,
         "enabled": enabled,
         "moved": moved,
         "removed": removed,
-        "message": (f"已{action}喂帧组件（{', '.join(moved)}）" if moved
-                    else (f"已清掉 {len(removed)} 个多余副本（{', '.join(removed)}），状态已到位"
-                          if removed
-                          else f"喂帧组件无需{action}（已经到位）")),
+        "message": (msg("launch.feed_addon_moved", action=action,
+                        files=", ".join(moved)) if moved
+                    else (msg("launch.feed_addon_cleaned", count=len(removed),
+                              files=", ".join(removed)) if removed
+                          else msg("launch.feed_addon_noop", action=action))),
     }
 
 

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import downloads, launcher, moddl
+from ...messages import msg
 from ...usecases.session import tasks as uc_tasks
 
 from .core import _manual_extract_hint
@@ -37,7 +38,7 @@ class DownloadMixin:
         links = moddl.parse_urls(urls if isinstance(urls, str) else list(urls or []))
         if not links:
             return {"ok": False,
-                    "message": "没看到有效的网址 —— 要 http:// 或 https:// 开头的直链，一行一个"}
+                    "message": msg("download.no_valid_urls")}
         started_at = ports.clock.stamp()
         target_dir = str(moddl.downloads_dir(self.config))
         with self._mod_dl_lock:
@@ -389,7 +390,7 @@ class DownloadMixin:
             with self._mod_dl_lock:      # 解压 + 入库串行
                 result = self._import_archive_file(path, path.name)
         except Exception as exc:  # noqa: BLE001
-            result = {"ok": False, "message": f"解压失败：{exc}"}
+            result = {"ok": False, "message": msg("archive.extract_failed", error=exc)}
 
         if not result.get("ok"):
             # ⚠️ **下载侧的解压失败也要给出两个路径**（2026-10-03 用户：「issue 反馈的应该也是
@@ -647,7 +648,7 @@ class DownloadMixin:
         try:
             target.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            return {"ok": False, "message": f"创建下载目录失败：{exc}"}
+            return {"ok": False, "message": msg("download.mkdir_failed", error=exc)}
         return self.open_path(str(target))
 
     def downloads_pause(self, task_id: str = "") -> dict[str, Any]:

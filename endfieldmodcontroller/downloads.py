@@ -22,6 +22,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from .messages import msg
 from .usecases.session import tasks as uc_tasks
 
 #: "还在跑"的状态集合。
@@ -102,7 +103,7 @@ def normalize_mod_task(mod_dl: dict, *, downloads_dir: Any = "", counts: dict | 
     return {
         "id": KIND_MODS,
         "kind": KIND_MODS,
-        "title": "Mod 下载",
+        "title": msg("download.task_title_mods"),
         "status": status,
         "running": bool(active),
         "done": done,
@@ -144,7 +145,7 @@ def normalize_dep_task(dep_task: dict | None) -> dict | None:
     return {
         "id": KIND_DEPS,
         "kind": KIND_DEPS,
-        "title": "依赖 / 组件下载",
+        "title": msg("download.task_title_deps"),
         "status": "下载中" if running else ("已完成" if dep_task.get("total") else "空闲"),
         "running": running,
         "done": not running,
@@ -186,7 +187,7 @@ def normalize_official_task(task: dict | None) -> dict | None:
     return {
         "id": KIND_OFFICIAL,
         "kind": KIND_OFFICIAL,
-        "title": "官方文件修复",
+        "title": msg("download.task_title_official"),
         "status": "下载中" if running else ("已完成" if total else "空闲"),
         "running": running,
         "done": not running,
@@ -225,7 +226,7 @@ def normalize_avatar_task(task: dict | None) -> dict | None:
     return {
         "id": KIND_AVATARS,
         "kind": KIND_AVATARS,
-        "title": "角色立绘",
+        "title": msg("download.task_title_avatars"),
         "status": "下载中" if running else ("已完成" if total else "空闲"),
         "running": running,
         "done": not running,

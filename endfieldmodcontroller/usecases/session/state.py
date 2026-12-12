@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable
 
+from ...messages import msg
 from . import ports as session_ports
 
 #: 预热收尾的**唯一顺序**（接口层按这个列表派发，别再在 mixin 里另写一遍）。
@@ -201,7 +202,7 @@ def autodetect_fill(detected: dict[str, Any], current: dict[str, Any]
 
 
 def autodetect_message(filled: dict[str, str]) -> str:
-    return "已回填 " + "、".join(filled) if filled else "没有发现需要回填的空路径"
+    return msg("state.autodetect_filled", names="、".join(filled)) if filled else msg("state.autodetect_nothing")
 
 
 # ─────────────────────────── 面板状态 ───────────────────────────
@@ -219,20 +220,20 @@ def panel_status(backend: str, enabled: bool, ready: bool, path: str,
         if not enabled:
             return {
                 "backend": "overlay", "enabled": False, "ready": False, "possible": False,
-                "reason": "面板开关已关闭", "path": path, "hotkey": hotkey,
-                "message": "统一面板已关闭（在设置里重新打开后可用）",
+                "reason": msg("state.panel_switch_off"), "path": path, "hotkey": hotkey,
+                "message": msg("state.panel_closed_reopen_in_settings"),
                 "addon_present": False, "actions_present": actions_present,
             }
         return {
             "backend": "overlay", "ready": ready, "possible": ready,
-            "reason": "" if ready else f"缺前端产物：{path}", "path": path, "hotkey": hotkey,
-            "message": (f"统一面板走游戏内覆盖层：游戏运行时按 {hotkey} 呼出"
-                        if ready else f"统一面板不可用：缺 {path}。"),
+            "reason": "" if ready else msg("state.panel_missing_frontend_artifact", path=path), "path": path, "hotkey": hotkey,
+            "message": (msg("state.panel_overlay_ready", hotkey=hotkey)
+                        if ready else msg("state.panel_unavailable_missing", path=path)),
             "addon_present": False, "actions_present": actions_present,
         }
     if backend == "off":
-        return {"backend": "off", "ready": False, "possible": False, "reason": "已关闭",
-                "message": "统一面板已关闭（panel_backend=off）"}
+        return {"backend": "off", "ready": False, "possible": False, "reason": msg("state.panel_backend_off_reason"),
+                "message": msg("state.panel_closed_backend_off")}
     status = dict(reshade_status or {})
     status["backend"] = "reshade"
     status["message"] = ("统一面板（ReShade 内）已经就位" if status.get("ready")
@@ -275,13 +276,11 @@ def stale_staging_names(current_names: Iterable[str], kept_ids: set[str],
 
 
 def selection_prune_message(dropped: list[str], kept_count: int) -> str:
-    return (f"勾选清理：Mod 库里有 {len(dropped)} 个勾选项已经不存在（文件被删/改名）"
-            f"→ 已从勾选里去掉；剩余 {kept_count} 个")
+    return msg("state.selection_prune", dropped=len(dropped), kept=kept_count)
 
 
 def stale_staging_message(stale: list[str], staging_path: Any) -> str:
-    return (f"staging 与当前选择不一致：{len(stale)} 个上次生成的 MC_* 还留在 "
-            f"{staging_path}（库里已没有对应 Mod）→ 一起收掉")
+    return msg("state.stale_staging", count=len(stale), path=staging_path)
 
 
 # ─────────────────────────── 快照装配的零散判断 ───────────────────────────
@@ -317,16 +316,16 @@ def selfupdate_cleanup_message(removed: list[str]) -> str:
 def character_sync_message(report: dict[str, Any]) -> str:
     if not report.get("changed"):
         return ""
-    return (f"角色表已更新：新增 {len(report.get('added') or [])} 位，"
-            f"当前共 {report.get('local_count')} 位（来源：官网）")
+    return msg("state.character_sync_done", added=len(report.get("added") or []),
+               total=report.get("local_count"))
 
 
 def sbm_message(report: dict[str, Any]) -> str:
     if not report.get("changed"):
         return ""
     names = "、".join(str(x) for x in (report.get("added") or [])[:6])
-    return (f"乳摇角色数据已补充：新增 {len(report.get('added') or [])} 个角色"
-            f"（{names}），来源 {report.get('repo')}@{report.get('ref')}")
+    return msg("state.sbm_done", added=len(report.get("added") or []), names=names,
+               repo=report.get("repo"), ref=report.get("ref"))
 
 
 def alerts_message(unread: int, critical: int) -> str:
@@ -342,7 +341,7 @@ def file_watchdog_message(report: dict[str, Any]) -> str:
     """守护正常运行才留痕（真的报警时由 get_state 带给前端弹窗）。"""
     if report.get("alert"):
         return ""
-    return f"文件守护: 盯了 {report.get('checked', 0)} 个关键文件，这次都在"
+    return msg("state.file_watchdog_ok", checked=report.get("checked", 0))
 
 
 def config_reload_needed(has_unsaved: bool, path: Any, mtime: float, last_mtime: Any) -> bool:
@@ -435,7 +434,7 @@ def restage_kept_manual_message(kept_manual: Iterable[Any]) -> str:
 
 
 def restage_failed_message(exc: Any) -> str:
-    return f"重建 staging 失败（已跳过）：{exc}（下次点「一键启动」会再试一次）"
+    return msg("state.restage_failed", error=exc)
 
 
 # ═══════════════════ 后台下载任务互斥 ═══════════════════
@@ -452,23 +451,23 @@ def dep_busy(task: dict[str, Any], wanted: str) -> dict[str, Any] | None:
     if not task.get("running"):
         return None
     if task.get("app_update"):
-        what = "在更新程序自身"
+        what = msg("state.task_what_app_update")
     elif task.get("full"):
-        what = "在一键更新全部组件"
+        what = msg("state.task_what_full_update")
     else:
-        what = "在下载组件 / 依赖"
+        what = msg("state.task_what_downloading")
     return {
         "ok": False,
         "busy": True,
         "running": True,
         "app_update": bool(task.get("app_update")),
         "percent": float(task.get("percent") or 0.0),
-        "message": f"程序当前{what}，等它结束后再{wanted}。",
+        "message": msg("state.dep_busy", what=what, wanted=wanted),
     }
 
 
 def dep_busy_log(wanted: str, message: str) -> str:
-    return f"下载任务：{wanted}被拒绝 —— {message}"
+    return msg("state.dep_busy_log", wanted=wanted, message=message)
 
 
 # ═══════════════════ 打开路径的白名单 ═══════════════════
@@ -482,13 +481,13 @@ def open_path_rejection(*, exists: bool, target: str, name: str, allowed: bool,
     —— 一旦页面里被注入脚本，就是「任意代码执行」。
     """
     if not exists:
-        return {"ok": False, "message": f"路径不存在：{target}（可能已被删除或改名，先刷新再看）"}
+        return {"ok": False, "message": msg("state.path_missing", path=target)}
     if not allowed:
         return {"ok": False,
-                "message": f"出于安全考虑，只允许打开本程序自己的目录：{target}"}
+                "message": msg("state.open_path_not_allowed", path=target)}
     if executable:
         return {"ok": False,
-                "message": f"出于安全考虑，不直接运行可执行文件：{name}（请用对应功能按钮）"}
+                "message": msg("state.open_executable_refused", name=name)}
     return None
 
 
@@ -502,7 +501,7 @@ MOD_CHANGE_ORDER: tuple[str, ...] = ("log", "invalidate")
 
 
 def scan_event_message(total: int) -> str:
-    return f"UI 调用 scan() -> {total} 个 Mod"
+    return msg("state.scan_event", total=total)
 
 
 def selection_without(selected: Iterable[Any], mod_id: str) -> tuple[bool, list[str]]:

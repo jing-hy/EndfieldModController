@@ -16,6 +16,7 @@ from typing import Callable
 
 from ...builtin import constants as _kd
 from ...config import AppConfig
+from ...messages import msg
 
 from . import catalog as _catalog
 from . import plan as _plan
@@ -61,9 +62,7 @@ def ensure_xxmi(
     if external:
         ports.launcher.note(config, f"XXMI：更新目标是**你正在用的那份** —— {root}")
         if ports.processes.launcher_running():
-            raise RuntimeError(
-                "XXMI Launcher 正在运行 —— 先把它关掉再更新"
-                "（它的文件被系统占用，硬覆盖会留下半新半旧的 XXMI）")
+            raise RuntimeError(msg("builtin.xxmi_running"))
     ports.launcher.note(config, f"XXMI：最新版 {version}，准备下载 {asset_name}")
     # 用户自己的 `XXMI Launcher Config.json` 先读进内存，解压完原样写回
     saved_user_files = (ports.files.snapshot_files(root, _kd.XXMI_USER_FILES)
@@ -130,7 +129,7 @@ def ensure_xxmi_libs(
         archive_url, version, zip_name, zip_digest = offline
         manifest_local = ports.offline.find_asset(config, _kd.XXMI_LIBS_MANIFEST)
         if manifest_local is None:
-            raise RuntimeError("离线依赖包里缺 Manifest.json（XXMI Libraries 需要它）")
+            raise RuntimeError(msg("builtin.offline_missing_manifest"))
         ports.launcher.note(config, f"XXMI-Libs：使用离线依赖包里的 {zip_name}（不联网）")
     else:
         release = ports.upstream.release_info(_kd.XXMI_LIBS_REPO)
@@ -263,7 +262,7 @@ def ensure_poser(
                                    expected_sha256=digest, log=log)
     if not (ports.files.is_file(root / "plugin" / "poser.dll")
             or ports.files.is_file(root / "poser.dll")):
-        raise RuntimeError("解压后没找到 plugin\\poser.dll —— 上游安装包结构可能变了，请到上游 Release 页手动下载")
+        raise RuntimeError(msg("builtin.poser_dll_missing"))
     ports.files.write_marker(root, {
         "version": version, "asset": asset_name, "source": _kd.POSER_REPO,
         "prerelease": True, "license": "AGPL-3.0",

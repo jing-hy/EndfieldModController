@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ..messages import msg
+
 from . import errors as _errors
 
 def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
@@ -37,7 +39,7 @@ def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
         from cryptography.hazmat.primitives.asymmetric import ec
     except ImportError as exc:  # pragma: no cover
         return {"ok": False, "generated": False,
-                "message": f"缺少 cryptography，无法生成 XXMI 签名密钥：{exc}"}
+                "message": msg("launch.signing_crypto_missing", error=exc)}
 
     data: dict[str, Any] = {}
     if config_path.is_file():
@@ -54,7 +56,7 @@ def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
 
     if key_file.is_file() and pub_file.is_file() and str(security_block.get("user_signature") or ""):
         return {"ok": True, "generated": False,
-                "message": "XXMI 签名密钥与 user_signature 均已存在"}
+                "message": msg("launch.signing_key_exists")}
 
     try:
         login = os.getlogin()
@@ -62,7 +64,7 @@ def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
         login = os.environ.get("USERNAME") or ""
     if not login:
         return {"ok": False, "generated": False,
-                "message": "取不到当前登录用户名，无法生成 XXMI 的 user_signature"}
+                "message": msg("launch.signing_no_username")}
 
     try:
         security_dir.mkdir(parents=True, exist_ok=True)
@@ -84,9 +86,10 @@ def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
         ).decode("ascii")
         config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     except (OSError, ValueError) as exc:
-        return {"ok": False, "generated": False, "message": f"生成 XXMI 签名密钥失败：{exc}"}
+        return {"ok": False, "generated": False,
+            "message": msg("launch.signing_key_generate_failed", error=exc)}
     return {"ok": True, "generated": True,
-            "message": f"已生成 XXMI 签名密钥并写入 user_signature（{security_dir}）"}
+            "message": msg("launch.signing_key_generated", dir=security_dir)}
 
 
 def sign_xxmi_setting(config_path: Path, value: str) -> str:
@@ -106,14 +109,14 @@ def sign_xxmi_setting(config_path: Path, value: str) -> str:
         from cryptography.hazmat.primitives import hashes, serialization
         from cryptography.hazmat.primitives.asymmetric import ec
     except ImportError as exc:  # pragma: no cover
-        raise _errors.LaunchError("缺少 cryptography，无法为 XXMI 设置签名（pip install cryptography）") from exc
+        raise _errors.LaunchError(msg("launch.signing_crypto_missing_apply")) from exc
     key_file = config_path.parent / "Resources" / "Security" / "private_key.der"
     if not key_file.is_file():
         # 便携包里不带这对密钥；空环境因此写不进注入库（2026-09-29 实测）。
         # XXMI 用同目录的 public_key.der 校验，所以缺了就自己生成一对。
         ensure_xxmi_signing_key(config_path)
     if not key_file.is_file():
-        raise _errors.LaunchError(f"找不到 XXMI 私钥: {key_file}")
+        raise _errors.LaunchError(msg("launch.signing_key_missing", key_file=key_file))
     der = base64.b64decode(key_file.read_bytes().strip())
     key = serialization.load_der_private_key(der, None)
     signature = key.sign(value.encode("utf-8"), ec.ECDSA(hashes.SHA256()))

@@ -8,6 +8,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from ...messages import msg
 from ...net.constants import (
     DEAD_MBPS,
     DEFAULT_LINES,
@@ -36,9 +37,9 @@ def mirror_table(ports: _Ports) -> list[dict[str, Any]]:
     cache = ports.lines.load_cache()
     rows: list[dict[str, Any]] = [
         {"name": "", "label": "自动", "url": "", "selected": selected == "",
-         "hint": "直连优先，慢或不通时自动换镜像（推荐）"},
+         "hint": msg("net.line_hint_auto")},
         {"name": "direct", "label": "仅直连", "url": "", "selected": selected == "direct",
-         "hint": "不走任何镜像（有加速器时用）"},
+         "hint": msg("net.line_hint_direct")},
     ]
     now = time.time()
     for line in DEFAULT_LINES[1:]:

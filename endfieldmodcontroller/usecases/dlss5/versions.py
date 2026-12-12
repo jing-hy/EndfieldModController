@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 from ...config import AppConfig
 from ...dlss5 import constants as _kd
+from ...messages import msg
 
 from . import plan as _plan
 from . import ports as _ports
@@ -29,7 +30,7 @@ def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) ->
             "current": current,
             "latest": latest,
             "update_available": _plan.newer_than(latest, current),
-            "note": "官方新版可能与 DLSS5 插件不兼容（本方案实测版本为 6.8.0），更新前自动备份旧底座。",
+            "note": msg("dlss5.reshade_update_note"),
         }
     except Exception as exc:  # noqa: BLE001
         report["errors"].append(f"ReShade 检查失败: {exc}")
@@ -59,7 +60,7 @@ def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) ->
                     "current": installed,
                     "latest": sha,
                     "update_available": bool(sha and installed and sha != installed),
-                    "note": "仓库没有 release，按 main 分支最新提交比对。",
+                    "note": msg("dlss5.immersse_commit_note"),
                 }
         except Exception as exc:  # noqa: BLE001
             report["errors"].append(f"{key} 检查失败: {exc}")

@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 from ...baseline import constants as _constants
 from ...config import AppConfig
+from ...messages import msg
 
 from . import anchors as _anchors
 from . import paths as _paths
@@ -79,16 +80,18 @@ def compare_official(ports: _ports.Ports, relpath: str, path: Path | None,
     if not expected:
         return {"status": "not_covered"}
     if path is None or not ports.files.is_file(path):
-        return {"status": "mismatch", "detail": "文件不存在"}
+        return {"status": "mismatch", "detail": msg("baseline.file_missing")}
     if expected.get("size") and ports.files.stat_size(path) != expected["size"]:
         return {"status": "mismatch",
-                "detail": f"大小 {ports.files.stat_size(path):,} ≠ 官方 {expected['size']:,}"}
+                "detail": msg("baseline.size_mismatch",
+                              actual_size=f"{ports.files.stat_size(path):,}",
+                              official_size=f"{expected['size']:,}")}
     if expected.get("md5"):
         if _anchors.md5(ports, path) != expected["md5"]:
-            return {"status": "mismatch", "detail": "md5 与官方不一致"}
+            return {"status": "mismatch", "detail": msg("baseline.md5_mismatch")}
     elif expected.get("sha256"):
         if _anchors.sha256(ports, path).lower() != expected["sha256"]:
-            return {"status": "mismatch", "detail": "sha256 与官方不一致"}
+            return {"status": "mismatch", "detail": msg("baseline.sha256_mismatch")}
     return {"status": "ok"}
 
 
@@ -99,13 +102,13 @@ def import_official(ports: _ports.Ports, config: AppConfig, path: str | Path) ->
     """
     source = Path(path)
     if not ports.files.is_file(source):
-        return {"ok": False, "message": f"文件不存在: {source}"}
+        return {"ok": False, "message": msg("baseline.file_missing_path", path=source)}
     try:
         data = json.loads(ports.files.read_text_tolerant(source))
     except (OSError, ValueError) as exc:
-        return {"ok": False, "message": f"读不出来: {exc}"}
+        return {"ok": False, "message": msg("baseline.read_error", error=exc)}
     if not isinstance(data, dict):
-        return {"ok": False, "message": "顶层必须是 JSON 对象"}
+        return {"ok": False, "message": msg("baseline.not_json_object")}
 
     payload: dict[str, Any] = {
         "source": str(data.get("source") or "imported"),
@@ -140,14 +143,14 @@ def import_official(ports: _ports.Ports, config: AppConfig, path: str | Path) ->
         payload["files"] = files_in
     if not (payload.get("anchors") or payload.get("files")):
         return {"ok": False,
-                "message": "没读到任何有用字段（需要 anchors 或 files）"}
+                "message": msg("baseline.no_useful_fields")}
 
     try:
         ports.files.mkdir(_paths.base_dir(config))
         ports.files.write_json(_paths.official_path(config), payload)
     except OSError as exc:
-        return {"ok": False, "message": f"写 official.json 失败: {exc}"}
-    return {"ok": True, "message": f"已导入官方清单（{len(files_in)} 个文件）",
+        return {"ok": False, "message": msg("baseline.official_write_failed", error=exc)}
+    return {"ok": True, "message": msg("baseline.official_imported", count=len(files_in)),
             "files": len(files_in), "anchors": bool(payload.get("anchors"))}
 
 
@@ -164,7 +167,7 @@ def fetch_official(ports: _ports.Ports, config: AppConfig, *,
     got = ports.upstream.fetch_latest(version, timeout=timeout)
     if not got.get("ok"):
         return {"ok": False, "state": got.get("state") or "network_error",
-                "message": got.get("message") or "请求官方接口失败"}
+                "message": got.get("message") or msg("baseline.api_request_failed")}
 
     data = got.get("data") or {}
     pkg = data.get("pkg") or {}
@@ -172,7 +175,7 @@ def fetch_official(ports: _ports.Ports, config: AppConfig, *,
     file_path = str(pkg.get("file_path") or "")
     if not file_path:
         return {"ok": False, "state": "no_file_path",
-                "message": "官方响应里没有 file_path（拿不到单文件下载基址）"}
+                "message": msg("baseline.no_file_path")}
 
     official_version = str(data.get("version") or "")
     record: dict[str, Any] = {
@@ -192,9 +195,10 @@ def fetch_official(ports: _ports.Ports, config: AppConfig, *,
         ports.files.mkdir(_paths.base_dir(config))
         ports.files.write_json(_paths.official_path(config), record)
     except OSError as exc:
-        return {"ok": False, "state": "write_failed", "message": "写 official.json 失败: %s" % exc}
+        return {"ok": False, "state": "write_failed",
+                "message": msg("baseline.official_write_failed", error=exc)}
 
     _log(log, "官方基线：版本 %s，game_files_md5 %s…" % (official_version, game_md5[:8]))
     return {"ok": True, "state": "fetched", "version": official_version,
             "game_files_md5": game_md5, "total_size": record["total_size"],
-            "message": "已获取官方基线（版本 %s）" % official_version}
+            "message": msg("baseline.official_fetched", version=official_version)}

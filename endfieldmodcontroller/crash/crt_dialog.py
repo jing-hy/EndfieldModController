@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 
 
+from ..messages import msg
 from . import constants as _constants
 
 
@@ -66,7 +67,5 @@ def stuck_on_crt_dialog() -> str:
     for pid, title, klass in _visible_windows():
         low = title.lower()
         if klass == _constants._DIALOG_CLASS and any(hint in low for hint in _constants._CRT_DIALOG_HINTS):
-            return (f"**卡在 CRT 弹窗上**：窗口「{title}」（PID {pid}，类 {klass}）"
-                    f"—— 这是 `abort()` / 未捕获 C++ 异常弹的模态框。**进程还活着**，"
-                    f"事件日志与 WER 都不会有记录，所以别按「闪退」去找；先关掉这个弹窗。")
+            return msg("crash.crt_dialog.stuck", title=title, pid=pid, klass=klass)
     return ""

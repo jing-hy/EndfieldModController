@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import NoReturn
 
+from ...messages import msg
 from .ports import Ports
 
 
@@ -28,16 +29,10 @@ def library_conflict(ports: Ports, library_root: Path | None, staging_root: Path
 
 def refuse_staging(conflict: str, library_root: Path) -> NoReturn:
     """staging 前置闸：重叠就**直接拒绝执行**，一个文件都不动，并说清怎么改配置。"""
-    raise LibraryGuardError(
-        f"拒绝 staging：{conflict}。这会动到你的 Mod 库，已中止（库内文件一个都没动）。\n"
-        f"请到设置页把「Staging Mods 目录」改成**不在 Mod 库里、也不包含 Mod 库**的位置"
-        f"（默认的内置 XXMI 就是安全的：runtime\\builtin\\XXMI\\EFMI\\Mods），"
-        f"Mod 库（{library_root}）保持原样。"
-    )
+    raise LibraryGuardError(msg("activation.staging_refused",
+                                conflict=conflict, library_root=library_root))
 
 
 def refuse_clearing(conflict: str) -> NoReturn:
     """空选择分支的前置闸：那个分支会清空 staging 下**所有**目录，同样必须拦。"""
-    raise LibraryGuardError(
-        f"拒绝清空 staging：{conflict}。这会动到你的 Mod 库，已中止（库内文件一个都没动）。"
-    )
+    raise LibraryGuardError(msg("activation.clearing_refused", conflict=conflict))

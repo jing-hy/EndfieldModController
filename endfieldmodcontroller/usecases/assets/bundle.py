@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ...assets import constants as _kd
+from ...messages import msg
 
 from . import ports as _ports
 from . import sources as _sources
@@ -25,7 +26,7 @@ def fetch_bundle(
 ) -> dict[str, Any]:
     """从本仓库 Release 下载 assets-bundle.zip 并解到工作区（得到 assets\\）。"""
     if not force and not _sources.missing_asset_groups(ports, config):
-        return {"ok": True, "changed": False, "message": "本地已有 assets"}
+        return {"ok": True, "changed": False, "message": msg("assets.bundle_present")}
 
     project_root = ports.roots.project_root()
     stamp = Path(project_root) / "runtime" / "_update" / "bundle-fetch.json"
@@ -37,9 +38,9 @@ def fetch_bundle(
                 # 成功时记的是 "ok:N"（见 remember），直接拿它当"失败原因"会输出
                 # "未能获取资产包：ok:5" 这种莫名其妙的话（2026-10-01 修）。
                 if previous.startswith("ok:"):
-                    previous = "上次已成功展开过内置资产；本次未找到资产包，已跳过（可点重试强制重新拉取）"
+                    previous = msg("assets.bundle_previous_ok_skipped")
                 return {"ok": False, "changed": False,
-                        "message": previous or "24 小时内已尝试过，跳过"}
+                        "message": previous or msg("assets.bundle_recently_attempted")}
 
     def remember(message: str) -> None:
         ports.files.write_stamp(stamp, {"at": ports.clock.now(), "message": message})
@@ -62,7 +63,7 @@ def fetch_bundle(
         if isinstance(release, dict):
             break
     if not isinstance(release, dict):
-        message = f"查询 Release 失败：{last_error}"
+        message = msg("assets.bundle_release_query_failed", error=last_error)
         remember(message)
         return {"ok": False, "changed": False, "message": message}
 
@@ -95,8 +96,8 @@ def fetch_bundle(
         candidates = [asset for asset in candidates
                       if "lite" in str(asset.get("name", "")).lower()]
     if not candidates:
-        message = (f"Release {release.get('tag_name') or ''} 里没有 {_kd.BUNDLE_PATTERN}.zip"
-                   "（发布时需把 assets 目录压成该附件一起上传）")
+        message = msg("assets.bundle_no_asset", tag=release.get("tag_name") or "",
+                      pattern=_kd.BUNDLE_PATTERN)
         remember(message)
         return {"ok": False, "changed": False, "message": message}
 
@@ -111,21 +112,22 @@ def fetch_bundle(
         url, target, log=log, expected_sha256=str(asset.get("digest") or ""),
     )
     if not report.ok:
-        message = f"下载资产包失败：{report.message}"
+        message = msg("assets.bundle_download_failed", error=report.message)
         remember(message)
         return {"ok": False, "changed": False, "message": message}
     try:
         written = ports.archives.extract_bundle(target, project_root)
     except Exception as exc:  # noqa: BLE001
-        message = f"解包资产包失败：{exc}"
+        message = msg("assets.bundle_extract_failed", error=exc)
         remember(message)
         return {"ok": False, "changed": False, "message": message}
 
     if not written:
-        message = "资产包里没有 assets\\ 内容，已忽略"
+        message = msg("assets.bundle_no_assets_content")
         remember(message)
         return {"ok": False, "changed": False, "message": message}
 
     remember(f"ok:{written}")
     _ports.emit(log, f"资产包已解出 {written} 个文件")
-    return {"ok": True, "changed": True, "files": written, "message": f"已下载并解出 {written} 个文件"}
+    return {"ok": True, "changed": True, "files": written,
+            "message": msg("assets.bundle_extracted", count=written)}

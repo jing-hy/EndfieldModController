@@ -10,6 +10,7 @@ from __future__ import annotations
 import datetime
 from typing import Sequence
 
+from ...messages import msg
 from .records import _int
 
 
@@ -51,7 +52,7 @@ def compare_updates(installed: Sequence[dict], index_items: Sequence[dict]) -> d
             continue                       # 没有来源 id 的（手工放进来的）**不猜**，直接跳过
         remote = by_id.get(mod_id)
         if remote is None:
-            missing.append({**local, "reason": "远端找不到这个 Mod（可能被作者删除或隐藏）"})
+            missing.append({**local, "reason": msg("store.mod_missing_remote")})
             continue
         row = {
             **local,

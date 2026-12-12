@@ -14,6 +14,8 @@ from __future__ import annotations
 import time
 from typing import Any, Callable
 
+from ...messages import msg
+
 from . import ports as _ports
 
 _KEEP_DIRS = ("logs", "presets", "data", "runtime")
@@ -28,7 +30,7 @@ def import_pack(ports: _ports.Ports, config: Any, archive: Any,
 
     archive_path = paths_of(archive)
     if not ports.files.is_file(archive_path):
-        return {"ok": False, "message": f"压缩包不存在: {archive}"}
+        return {"ok": False, "message": msg("common.archive_missing", path=archive)}
     tool = ports.layout.tool_dir(config)
     if tool is None:
         # 「没装过」也必须能装上：用默认位置 runtime\\secondary_motion\\SecondaryMotion 就地建出来。
@@ -38,7 +40,8 @@ def import_pack(ports: _ports.Ports, config: Any, archive: Any,
         try:
             ports.files.mkdir(tool)
         except OSError as exc:
-            return {"ok": False, "message": f"无法创建工具目录 {tool}: {exc}"}
+            return {"ok": False, "message": msg("sbm.tool_dir_create_failed",
+                                                  path=tool, error=exc)}
         try:
             if not getattr(config, "secondary_motion_dir", ""):
                 config.secondary_motion_dir = config.store_path(tool.parent)
@@ -55,7 +58,7 @@ def import_pack(ports: _ports.Ports, config: Any, archive: Any,
             ports.archives.extract(archive_path, tmp_path)
             root = paths_of(ports.archives.descend_to_manager(tmp_path))
             if not ports.files.is_file(root / "SecondaryMotion.Manager.exe"):
-                return {"ok": False, "message": "压缩包里没找到 SecondaryMotion.Manager.exe"}
+                return {"ok": False, "message": msg("sbm.archive_no_manager")}
             if ports.files.list_dir(tool):
                 ports.files.copytree(tool, backup)     # 先整体备份旧版（首次安装是空目录，不用备）
             removed_dir = backup.with_name(backup.name + "_replaced")
@@ -69,7 +72,7 @@ def import_pack(ports: _ports.Ports, config: Any, archive: Any,
                     _log(f"WARN 无法移走旧文件 {child.name}: {exc}")
             ports.files.copytree(root, tool, dirs_exist_ok=True)
     except Exception as exc:  # noqa: BLE001 —— 解包/搬迁失败一律当成"更新失败"
-        return {"ok": False, "message": f"更新失败: {exc}"}
+        return {"ok": False, "message": msg("common.update_failed", error=exc)}
 
     version = ports.state.version_from_name(archive_path.name)
     if version:

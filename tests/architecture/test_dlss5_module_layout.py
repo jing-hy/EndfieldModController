@@ -34,8 +34,8 @@ IFACE_MODULES = {"archives", "constants", "files", "runtime", "sources", "upstre
 UC_MODULES = {"batch", "catalog", "install", "plan", "ports", "state", "versions"}
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
-#: 用例层允许 import 的上层模块：纯解析（version）、数据模型（config）。
-UC_ALLOWED_MODULES = {(3, "version"), (3, "config")}
+#: 用例层允许 import 的上层模块：纯解析（version）、数据模型（config）、纯文案包（messages）。
+UC_ALLOWED_MODULES = {(3, "version"), (3, "config"), (3, "messages")}
 #: 用例层允许认识的接口层纯数据：只有 `dlss5.constants`（URL 与变体表，零 IO）。
 UC_ALLOWED_IFACE = {"constants"}
 

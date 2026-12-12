@@ -15,6 +15,7 @@ from typing import Callable
 
 from ...builtin import constants as _kd
 from ...config import AppConfig
+from ...messages import msg
 
 from . import catalog as _catalog
 from . import plan as _plan
@@ -136,7 +137,8 @@ def ensure_streamline(
         # ★ **只取 `bin\\x64` 下那几个**（SDK 里还有 include/lib/samples，全不要）
         picked = _plan.streamline_members(ports, staging, _kd.STREAMLINE_WANTED)
         if not picked:
-            raise RuntimeError(f"{asset_name}: 包里没找到 bin\\x64 下的运行库（结构可能变了）")
+            raise RuntimeError(msg("builtin.streamline_no_libs_in_archive",
+                                   asset=asset_name))
         for item in picked:
             ports.files.write_bytes_atomic(target / Path(item).name,
                                            ports.files.read_bytes(item))
@@ -173,7 +175,8 @@ def deploy_streamline_libs(
                if not ports.files.is_file(source_dir / name)]
     if missing:
         return {"ok": False, "deployed": [], "skipped": [], "backup_stamp": "",
-                "message": f"还没下载 Streamline 运行库（缺 {', '.join(missing[:3])}…）"}
+                "message": msg("builtin.streamline_missing_libs",
+                               names=", ".join(missing[:3]))}
 
     try:
         game_dir = Path(ports.game.detect_game_dir(config) or "")
@@ -181,7 +184,7 @@ def deploy_streamline_libs(
         game_dir = Path("")
     if not game_dir or not ports.files.is_dir(game_dir):
         return {"ok": False, "deployed": [], "skipped": [], "backup_stamp": "",
-                "message": "没有找到游戏目录 —— 先用「一键启动」跑一次，或到设置页填游戏目录"}
+                "message": msg("builtin.game_dir_missing")}
 
     # ① 先算"哪些真的需要换"（内容一致的不动）
     to_replace: list[str] = []
@@ -194,12 +197,12 @@ def deploy_streamline_libs(
     if not to_replace:
         return {"ok": True, "deployed": [], "skipped": list(_kd.STREAMLINE_WANTED),
                 "backup_stamp": "", "game_dir": str(game_dir),
-                "message": "运行库已是最新（与原版一致或已替换过）"}
+                "message": msg("builtin.streamline_already_current")}
 
     if dry_run:
         return {"ok": True, "dry_run": True, "deployed": [], "would_replace": to_replace,
                 "skipped": [], "backup_stamp": "", "game_dir": str(game_dir),
-                "message": f"将要替换 {len(to_replace)} 个运行库（含备份）"}
+                "message": msg("builtin.streamline_would_replace", count=len(to_replace))}
 
     # ② **先备份原版**（走管理器统一的备份机制 ⇒ 一键还原能还原）
     backup = ports.game.backup_files(
@@ -212,7 +215,8 @@ def deploy_streamline_libs(
     if not backup.get("ok") and not backed:
         return {"ok": False, "deployed": [], "skipped": [], "backup_stamp": backup_stamp,
                 "game_dir": str(game_dir),
-                "message": f"备份失败，已中止替换（游戏目录未改动）：{backup.get('message')}"}
+                "message": msg("builtin.streamline_backup_failed",
+                               error=backup.get("message"))}
 
     deployed: list[str] = []
     errors: list[str] = []
@@ -238,6 +242,6 @@ def deploy_streamline_libs(
         "backup_stamp": backup_stamp,
         "backup_dir": backup.get("backup_dir", ""),
         "game_dir": str(game_dir),
-        "message": (f"已替换 {len(deployed)} 个运行库（原版已备份，可一键还原）"
-                    if deployed else "没有任何文件被替换"),
+        "message": (msg("builtin.streamline_deployed", count=len(deployed))
+                    if deployed else msg("builtin.streamline_nothing_replaced")),
     }

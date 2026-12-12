@@ -8,6 +8,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable
 
+from ...messages import msg
+
 #: 各组件给用户看的名字（日志里也要用这张表）。
 #:
 #: ⚠️ 曾经写成 `'DLSS5' if component == 'dlss5' else '第一人称'` ⇒ **mfg（DLSS4）被打印成
@@ -113,8 +115,8 @@ def addon_label(component: str) -> str:
 
 
 def addon_message(component: str, enabled: bool, moved: int) -> str:
-    return (f"{addon_label(component)} 插件{'启用' if enabled else '停用'}"
-            f"（移动 {moved} 个文件）")
+    return msg("components.addon_enabled" if enabled else "components.addon_disabled",
+               label=addon_label(component), moved=moved)
 
 
 def addon_config_echo(config: Any) -> dict[str, Any]:
@@ -205,8 +207,8 @@ def minimal_config_echo(config: Any, enabled: bool) -> dict[str, Any]:
 
 
 def minimal_message(enabled: bool, moved: int) -> str:
-    return (f"统一管理器{'开启' if enabled else '关闭'}"
-            f"（移动 {moved} 个面板文件）")
+    return msg("components.minimal_enabled" if enabled else "components.minimal_disabled",
+               moved=moved)
 
 
 def panel_enabled_result(enabled: bool) -> dict[str, Any]:
@@ -220,10 +222,8 @@ def panel_enabled_result(enabled: bool) -> dict[str, Any]:
         "config": {"panel_enabled": bool(enabled)},
         "enabled": bool(enabled),
         "restart_required": True,
-        "message": ("已保存：面板窗口在管理器启动时创建 —— 重启管理器后才会出现/消失。\n\n"
-                    "重启后：游戏里按热键呼出统一面板。"
-                    if enabled
-                    else "已保存：面板窗口在管理器启动时创建 —— 重启管理器后不再创建游戏内面板。"),
+        "message": msg("components.panel_enabled_saved_on" if enabled
+                       else "components.panel_enabled_saved_off"),
     }
 
 
@@ -256,7 +256,7 @@ def hotkey_takeover_result(config: Any, enabled: bool, *, panel_ok: bool,
         "enabled": bool(enabled),
         "possible": bool(panel_ok),
         "ready": possible,
-        "reason": "" if panel_ok else "统一面板不可用",
+        "reason": "" if panel_ok else msg("common.panel_unavailable"),
         "panel": {
             "backend": str(getattr(config, "panel_backend", "overlay") or "overlay"),
             "enabled": bool(getattr(config, "panel_enabled", True)),
@@ -270,6 +270,7 @@ def hotkey_takeover_result(config: Any, enabled: bool, *, panel_ok: bool,
 
 
 def hotkey_takeover_message(enabled: bool, *, panel_ok: bool, possible: bool) -> str:
-    return (f"Mod 快捷键锁定{'开启' if enabled else '关闭'}"
-            f"（锁键{'会' if possible else '不会'}生效；"
-            f"统一面板{'可用' if panel_ok else '不可用'}）")
+    return msg("components.hotkey_takeover_enabled" if enabled
+               else "components.hotkey_takeover_disabled",
+               lock=msg("common.lock_takes_effect") if possible else msg("common.lock_no_effect"),
+               panel=msg("common.panel_available") if panel_ok else msg("common.panel_unavailable"))

@@ -19,6 +19,8 @@ from typing import Any
 from ...version import __version__
 from ...version import parse_version
 
+from ...messages import msg
+
 from . import choose as _choose
 from . import models as _models
 from . import ports as _ports
@@ -71,13 +73,13 @@ def payload_stale_reason(ports: _ports.Ports, config: Any, payload: Any, *,
     try:
         actual_size = int(ports.files.stat_size(payload))
     except OSError as exc:
-        return f"读不到已下载的包：{exc}"
+        return msg("appupdate.payload_unreadable", error=exc)
     if expected_size and actual_size != expected_size:
-        return (f"已下载的包是 {actual_size:,} 字节，而 v{latest} 是 {expected_size:,} 字节"
-                f"（多半是更早版本留下的旧包）")
+        return msg("appupdate.payload_size_stale", actual_size=actual_size,
+                   latest=latest, expected_size=expected_size)
     if check_hash and expected_sha:
         if str(ports.payload.sha256(payload)).lower() != expected_sha:
-            return f"已下载的包与 v{latest} 的 sha256 不一致（内容不是这一版）"
+            return msg("appupdate.payload_digest_stale", latest=latest)
     return ""
 
 
@@ -105,7 +107,6 @@ def pending_payload(ports: _ports.Ports, config: Any) -> dict[str, Any]:
     if applied and identity is not None and (
             applied.get("size"), applied.get("mtime")) == identity.as_tuple():
         return {"pending": False, "ineffective": True, "latest": latest,
-                "reason": "上一次安装的就是这一份，但装完版本号没有变 —— "
-                          "说明发布出来的这个版本自身带了 beta 标识，重复安装也没用"}
+                "reason": msg("appupdate.ineffective_beta")}
     return {"pending": True, "latest": latest, "path": str(payload),
             "size": int(ports.files.stat_size(payload))}

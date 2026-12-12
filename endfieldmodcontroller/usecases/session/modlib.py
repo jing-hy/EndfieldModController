@@ -17,14 +17,15 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+from ...messages import msg
 from . import ports as session_ports  # noqa: F401  —— 领域只认端口（形状约定，见该文件说明）
 
 
 def mod_not_found(mod_id: str = "") -> dict[str, Any]:
     """找不到这个 Mod：列表可能还没刷新（刚删/刚改名），顺带告诉用户下一步。"""
     if mod_id:
-        return {"ok": False, "message": f"找不到 Mod：{mod_id}（刷新列表后再试）"}
-    return {"ok": False, "message": "找不到这个 Mod（库里可能已删除或改名，刷新列表再看）"}
+        return {"ok": False, "message": msg("mod.not_found_with_id", mod_id=mod_id)}
+    return {"ok": False, "message": msg("mod.not_found")}
 
 
 def meta_failed(exc: Any, *, lead: str = "写入失败") -> dict[str, Any]:
@@ -33,7 +34,7 @@ def meta_failed(exc: Any, *, lead: str = "写入失败") -> dict[str, Any]:
     失败几乎都是文件被占用（游戏 / 杀软在读），所以给下一步，而不是把英文异常甩给前端。
     """
     return {"ok": False,
-            "message": f"{lead}：{exc}（关掉游戏再试；还不行就把这个 Mod 重新导入一次）"}
+            "message": msg("mod.meta_write_failed", lead=lead, error=exc)}
 
 
 # ─────────── 拨开关 → 立刻重铺 staging ───────────
@@ -41,7 +42,7 @@ def meta_failed(exc: Any, *, lead: str = "写入失败") -> dict[str, Any]:
 
 def apply_selection_busy() -> dict[str, Any]:
     """上一次同步还没结束：明确回「忙」，不排队也不假装成功。"""
-    return {"ok": True, "busy": True, "message": "上一次同步还没结束，稍等一秒再拨开关"}
+    return {"ok": True, "busy": True, "message": msg("mod.sync_busy")}
 
 
 def apply_selection_payload(result: dict[str, Any], *, running: bool) -> dict[str, Any]:
@@ -115,7 +116,7 @@ PURGE_REASON = "用户彻底删除"
 
 
 def delete_log(mod_name: str) -> str:
-    return f"移出 Mod 库: {mod_name}"
+    return msg("mod.delete_log", name=mod_name)
 
 
 def delete_follow_up(result: dict[str, Any]) -> str:
@@ -143,33 +144,33 @@ def purge_gate(*, confirmed: bool, mod_found: bool, top: str, top_name: str, top
                library: str, is_dir: bool) -> dict[str, Any] | None:
     """彻底删除的护栏**顺序**：没确认 → 找不到 → 不在库 → 库根 → 非顶层 → 依赖目录 → 已不在。"""
     if not confirmed:
-        return {"ok": False, "message": "没有确认：这个动作要在弹窗里输入 ok"}
+        return {"ok": False, "message": msg("mod.purge_needs_confirm")}
     if not mod_found:
         return mod_not_found()
     code = top_dir_code(top=top, top_name=top_name, top_parent=top_parent, library=library)
     if code != TOP_OK:
         return {"ok": False, "message": _TOP_REFUSALS[code].format(top=top, top_name=top_name)}
     if not is_dir:
-        return {"ok": False, "message": f"这个目录已经不在了：{top}"}
+        return {"ok": False, "message": msg("mod.dir_gone", path=top)}
     return None
 
 
 def purge_unselect_failed(exc: Any) -> dict[str, Any]:
     """先把 id 从勾选里去掉这一步失败 ⇒ **一个文件都不删**，别留半截状态。"""
     return {"ok": False,
-            "message": f"先从勾选里去掉这一步失败了，没有删除任何东西：{exc}（稍后再删一次）"}
+            "message": msg("mod.purge_unselect_failed", error=exc)}
 
 
 def purge_message(mod_name: str) -> str:
-    return f"已彻底删除「{mod_name}」"
+    return msg("mod.purged", name=mod_name)
 
 
 def purge_log(mod_name: str, removed: str) -> str:
-    return f"彻底删除 Mod: {mod_name} → {removed}"
+    return msg("mod.purge_log", name=mod_name, path=removed)
 
 
 def purge_failed(exc: Any) -> dict[str, Any]:
-    return {"ok": False, "message": f"删除失败：{exc}（可能被占用，关掉游戏与资源管理器再试）"}
+    return {"ok": False, "message": msg("mod.delete_failed", error=exc)}
 
 
 # ─────────── 改名 ───────────
@@ -185,18 +186,18 @@ def rename_gate(*, mod_found: bool, top: str, top_name: str, top_parent: str, li
     if not mod_found:
         return mod_not_found()
     if top_dir_code(top=top, top_name=top_name, top_parent=top_parent, library=library) != TOP_OK:
-        return {"ok": False, "message": "这个 Mod 不在 Mod 库的顶层，拒绝改名"}
+        return {"ok": False, "message": msg("mod.rename_not_top_level")}
     if not name:
-        return {"ok": False, "message": "名字不能为空"}
+        return {"ok": False, "message": msg("mod.rename_empty")}
     if len(name) > RENAME_MAX_LEN:
-        return {"ok": False, "message": f"名字太长了（最多 {RENAME_MAX_LEN} 个字）"}
+        return {"ok": False, "message": msg("mod.rename_too_long", max_len=RENAME_MAX_LEN)}
     if name in {".", ".."}:
-        return {"ok": False, "message": "这个名字不能用"}
+        return {"ok": False, "message": msg("mod.rename_invalid")}
     bad = [ch for ch in RENAME_BAD_CHARS if ch in name]
     if bad:
-        return {"ok": False, "message": "名字里不能有这些字符：" + " ".join(bad)}
+        return {"ok": False, "message": msg("mod.rename_bad_chars", chars=" ".join(bad))}
     if target_exists:
-        return {"ok": False, "message": f"库里已经有一个叫「{name}」的了，换个名字吧"}
+        return {"ok": False, "message": msg("mod.rename_duplicate", name=name)}
     return None
 
 
@@ -218,16 +219,16 @@ def rename_sidecar(existing: dict[str, Any], new_name: str, mod_id: str) -> dict
 
 
 def rename_log(old_name: str, new_name: str) -> str:
-    return f"重命名 Mod: {old_name} → {new_name}"
+    return msg("mod.rename_log", old=old_name, new=new_name)
 
 
 def rename_unchanged(mod_id: str, name: str, path: str) -> dict[str, Any]:
     return {"ok": True, "id": mod_id, "name": name, "path": path,
-            "unchanged": True, "message": "名字没变"}
+            "unchanged": True, "message": msg("mod.rename_unchanged")}
 
 
 def rename_failed(exc: Any) -> dict[str, Any]:
-    return {"ok": False, "message": f"改名失败（已还原）：{exc}（关了游戏与资源管理器再试）"}
+    return {"ok": False, "message": msg("mod.rename_failed", error=exc)}
 
 
 # ─────────── 换预览图 ───────────
@@ -246,25 +247,25 @@ def cover_pick_gate(picked: dict[str, Any]) -> dict[str, Any] | None:
     if picked.get("ok"):
         return None
     if picked.get("cancelled"):
-        return {"ok": False, "cancelled": True, "message": "已取消"}
+        return {"ok": False, "cancelled": True, "message": msg("common.cancelled")}
     return {"ok": False,
-            "message": str(picked.get("message") or "没能打开选择框（把图片放进 Mod 目录也可以）")}
+            "message": str(picked.get("message") or msg("mod.cover_dialog_failed"))}
 
 
 def cover_source_gate(*, is_file: bool, suffix: str, src: str, dest_dir: str,
                       dest_ready: bool) -> dict[str, Any] | None:
     """选中的这张图能不能用：是文件 → 后缀认得 → Mod 目录还在。"""
     if not is_file:
-        return {"ok": False, "message": f"选的不是文件：{src}"}
+        return {"ok": False, "message": msg("mod.cover_not_a_file", src=src)}
     if suffix not in COVER_SUFFIXES:
-        return {"ok": False, "message": "这个格式不支持，请选 png / jpg / webp / bmp / gif"}
+        return {"ok": False, "message": msg("mod.cover_unsupported_format")}
     if not dest_ready:
-        return {"ok": False, "message": f"Mod 目录不存在：{dest_dir}（重新扫描后再试）"}
+        return {"ok": False, "message": msg("mod.cover_dir_missing", path=dest_dir)}
     return None
 
 
 def cover_copy_failed(exc: Any) -> dict[str, Any]:
-    return {"ok": False, "message": f"复制图片失败：{exc}（换个位置再选一次，或直接放进 Mod 目录）"}
+    return {"ok": False, "message": msg("mod.cover_copy_failed", error=exc)}
 
 
 def cover_meta(existing: dict[str, Any], cover_name: str, *, mod_id: str,
@@ -278,7 +279,7 @@ def cover_meta(existing: dict[str, Any], cover_name: str, *, mod_id: str,
 
 
 def cover_log(mod_name: str, cover_name: str) -> str:
-    return f"换了预览图: {mod_name} → {cover_name}"
+    return msg("mod.cover_log", name=mod_name, cover=cover_name)
 
 
 # ─────────── 类型 / 辅助分组 / 角色归属 ───────────
@@ -292,7 +293,7 @@ def kind_gate(kind: str) -> dict[str, Any] | None:
     if kind in MOD_KINDS:
         return None
     return {"ok": False,
-            "message": "只能移到「辅助 Mod」或「皮肤 Mod」（kind 只能是 assist 或 character）"}
+            "message": msg("mod.kind_unsupported")}
 
 
 def kind_meta(existing: dict[str, Any], kind: str, *, mod_id: str,
@@ -312,7 +313,7 @@ def kind_meta(existing: dict[str, Any], kind: str, *, mod_id: str,
 
 
 def kind_log(kind: str, mod_name: str) -> str:
-    return f"已标记为{KIND_LABELS.get(kind, kind)}: {mod_name}"
+    return msg("mod.kind_log", label=KIND_LABELS.get(kind, kind), name=mod_name)
 
 
 def group_choice(group: Any, *, allowed: Iterable[str],
@@ -322,7 +323,7 @@ def group_choice(group: Any, *, allowed: Iterable[str],
     text = str(group or "").strip() or fallback
     if text not in values:
         return "", {"ok": False,
-                    "message": f"「{text}」不是有效的辅助分组（可选：{' / '.join(values)}）"}
+                    "message": msg("mod.group_invalid", text=text, values=" / ".join(values))}
     return text, None
 
 
@@ -343,7 +344,7 @@ def group_meta(existing: dict[str, Any], group: str, *, mod_id: str,
 
 
 def group_log(mod_name: str, group: str) -> str:
-    return f"辅助分组已设定: {mod_name} -> {group}"
+    return msg("mod.group_log", name=mod_name, group=group)
 
 
 def character_gate(character: str, *, reserved: Iterable[str]) -> dict[str, Any] | None:
@@ -351,8 +352,7 @@ def character_gate(character: str, *, reserved: Iterable[str]) -> dict[str, Any]
     角色）—— 分组名走 set_mod_group，这里只收角色名。"""
     if character in [str(item) for item in reserved]:
         return {"ok": False,
-                "message": (f"「{character}」是**分组名**，不是角色名 —— 请用「分类」来改它，"
-                            "不要用「更改归属」")}
+                "message": msg("mod.character_is_group_name", character=character)}
     return None
 
 
@@ -368,7 +368,7 @@ def character_meta(existing: dict[str, Any], character: str, *, mod_id: str,
 
 
 def character_log(mod_name: str, character: str) -> str:
-    return f"角色归属已确认: {mod_name} -> {character}"
+    return msg("mod.character_log", name=mod_name, character=character)
 
 
 # ─────────── 角色名单 / 待确认清单 ───────────

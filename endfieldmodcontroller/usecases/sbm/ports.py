@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Protocol
 
+from ...messages import msg
+
 #: 日志回调：与既有模块的 `log=` 约定一致。
 Logger = Callable[[str], None]
 
@@ -187,7 +189,7 @@ class Ports(Protocol):
 
 def build_ports() -> Any:
     """组合根（仅在测试里被 `fakes` 替换；生产实现见 `adapters/sbm_ports.build_ports`）。"""
-    raise NotImplementedError("组合根在 adapters/sbm_ports.py；用例层只声明形状")
+    raise NotImplementedError(msg("sbm.ports_composition_root"))
 
 
 __all__ = [

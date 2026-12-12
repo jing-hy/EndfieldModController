@@ -18,6 +18,8 @@ from pathlib import Path
 from typing import Any
 
 from ...reshade import constants as _c
+from ...messages import msg
+
 from . import detect as _detect
 from . import ini_rules as _rules
 from . import paths as _paths
@@ -234,7 +236,8 @@ def audit_game_dir_injections(ports, config: Any, game_dir: Path | None = None) 
     """
     target = _resolve_game_dir(ports, config, game_dir)
     if target is None:
-        return {"ok": False, "message": "没有找到游戏目录", "suspicious": [], "disabled": []}
+        return {"ok": False, "message": msg("common.game_dir_not_found"),
+                "suspicious": [], "disabled": []}
 
     suspicious: list[dict[str, Any]] = []
     disabled: list[dict[str, Any]] = []
@@ -251,7 +254,7 @@ def audit_game_dir_injections(ports, config: Any, game_dir: Path | None = None) 
                     "path": str(path),
                     "size": ports.files.stat_size(path),
                     "backup": str(backup) if ports.files.is_file(backup) else None,
-                    "detail": "第三方加载器 DLL：转发系统导出并注入 plugin/*.dll",
+                    "detail": msg("reshade.loader_proxy_detail"),
                 })
             parked = path.with_name(name + _c.LOADER_PROXY_DISABLED_SUFFIX)
             if ports.files.is_file(parked):
@@ -273,7 +276,7 @@ def audit_game_dir_injections(ports, config: Any, game_dir: Path | None = None) 
                 "path": str(payload),
                 "size": ports.files.stat_size(payload),
                 "backup": None,
-                "detail": "会被加载器代理注入游戏进程的插件 DLL",
+                "detail": msg("reshade.plugin_payload_detail"),
             })
         for parked in ports.files.glob(plugin_dir, "*" + _c.PLUGIN_DISABLED_SUFFIX):
             original = plugin_dir / parked.name[: -len(_c.PLUGIN_DISABLED_SUFFIX)]
@@ -303,7 +306,7 @@ def disable_game_dir_injections(ports, config: Any, game_dir: Path | None = None
     """
     target = _resolve_game_dir(ports, config, game_dir)
     if target is None:
-        return {"ok": False, "message": "没有找到游戏目录", "disabled": [],
+        return {"ok": False, "message": msg("common.game_dir_not_found"), "disabled": [],
                 "restored": [], "plugins": [], "warnings": []}
 
     disabled: list[str] = []
@@ -390,11 +393,13 @@ def restore_game_dir_injections(ports, config: Any) -> dict[str, Any]:
     """
     manifest_path = _paths.injection_manifest_path(config)
     if not ports.files.is_file(manifest_path):
-        return {"ok": False, "message": "没有找到注入清理记录", "restored": [], "warnings": []}
+        return {"ok": False, "message": msg("reshade.no_injection_manifest"),
+                "restored": [], "warnings": []}
     try:
         data = json.loads(ports.files.read_text(manifest_path, encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        return {"ok": False, "message": f"读取清单失败: {exc}", "restored": [], "warnings": []}
+        return {"ok": False, "message": msg("reshade.manifest_read_failed", error=exc),
+                "restored": [], "warnings": []}
 
     game_dir_raw = str(data.get("game_dir") or "")
     game_dir = Path(game_dir_raw) if game_dir_raw else None

@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ...diag.constants import GAME_ORIGINAL_MODULE_SIZES
+from ...messages import msg
 from . import clocks
 from .ports import Ports
 
@@ -21,14 +22,14 @@ from .ports import Ports
 def file_facts_text(ports: Ports, path: Path) -> str:
     """一个文件的大小 / mtime / sha256 前 16（不存在返回 "不在"）。"""
     if not ports.files.is_file(path):
-        return "不在"
+        return msg("diag.graphics.missing")
     try:
         size = ports.files.size(path)
         digest = ports.files.sha256_prefix(path, 16)
         stamp = clocks.minute_text(ports.files.mtime(path))
         return f"{size:,} B  sha256:{digest}…  mtime={stamp}"
     except OSError as exc:
-        return f"读取失败: {exc}"
+        return msg("diag.graphics.unreadable", error=exc)
 
 
 def graphics_stack_report(ports: Ports, config: Any) -> list[str]:

@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...messages import msg
+
 # 游戏起来多久之后才建面板（学 Poser：它要等 GameAssembly 找到 + 约 9 秒 runtime ready
 # 才起 GUI。用户 2026-11-29：「学一下 poser，现在统一管理器出现太早了」——
 # 只在"进程刚出现"就建窗，加载界面阶段就按得开，观感太早）。
@@ -47,17 +49,18 @@ def evaluate_overlay_gate(
     返回 {"show": bool, "reason": str}；reason 是人话，调用方按变化去重后写日志。
     """
     if not running:
-        return {"show": False, "reason": "终末地没在运行"}
+        return {"show": False, "reason": msg("overlay.gate_game_not_running")}
     if running_since <= 0:
-        return {"show": False, "reason": "正在等终末地稳定运行"}
+        return {"show": False, "reason": msg("overlay.gate_waiting_stable")}
     if (now - running_since) < float(delay):
-        return {"show": False, "reason": f"终末地刚启动，等够 {int(delay)} 秒再显示面板"}
+        return {"show": False,
+                "reason": msg("overlay.gate_delay", seconds=int(delay))}
     if launch_intent_at <= 0:
-        return {"show": False, "reason": "这次不是从管理器启动的游戏（没有一键启动记录）"}
+        return {"show": False, "reason": msg("overlay.gate_no_launch_intent")}
     if running_since < launch_intent_at - 1.0:
-        return {"show": False, "reason": "游戏在点「一键启动」之前就已经在跑了"}
+        return {"show": False, "reason": msg("overlay.gate_running_before_launch")}
     if not xxmi_seen:
-        return {"show": False, "reason": "本次启动没有拉起过 XXMI（不是从管理器启动的）"}
+        return {"show": False, "reason": msg("overlay.gate_xxmi_not_seen")}
     if not injected:
-        return {"show": False, "reason": "进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）"}
-    return {"show": True, "reason": "管理器启动 + XXMI 已注入"}
+        return {"show": False, "reason": msg("overlay.gate_not_injected")}
+    return {"show": True, "reason": msg("overlay.gate_ready")}

@@ -18,6 +18,8 @@ import os
 import platform
 from typing import Any
 
+from .messages import msg
+
 # 显卡类的注册表位置：{4d36e968-...} 是 Windows 的「显示适配器」设备类 GUID。
 _DISPLAY_CLASS = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
 _CPU_KEY = r"HARDWARE\DESCRIPTION\System\CentralProcessor\0"
@@ -339,22 +341,18 @@ def _verdict(names_lower: str) -> str:
     known = [(name, sm) for name, sm in cards if sm is not None]
     if not known:
         if rtx_segments:
-            return ("检测到 RTX 显卡但**读不出架构**（型号串里没有可识别的数字）→ 请以游戏面板的"
-                    "「成功NR帧」为准，并把诊断包发我们（`deviceinfo` 需要补一条型号规则）")
+            return msg("deviceinfo.verdict_rtx_unreadable")
         if any("nvidia" in seg for seg in segments):
-            return ("检测到 NVIDIA 显卡但**不是 RTX 系列**（GTX 10 系及以下 / GTX 16 系 / MX 等）"
-                    "→ 这些卡没有 tensor core，DLSS5 神经渲染跑不起来（硬件不支持，不是配置问题）")
-        return ("**未检测到 NVIDIA 显卡**（AMD / Intel / 核显 / 无独显）→ DLSS5 神经渲染在此机器上"
-                "无法启用，属于硬件不支持、不是配置问题")
+            return msg("deviceinfo.verdict_not_rtx")
+        return msg("deviceinfo.verdict_no_nvidia")
     known.sort(key=lambda item: item[1])
     listing = "、".join(f"{name}（{_sm_label(sm)}）" for name, sm in known)
     best_sm = known[-1][1]
     variant = dlss5_runtime_variant(best_sm)
     if len(known) > 1:
-        return (f"检测到多张可用显卡：{listing} → **按架构最高的那张（{_sm_label(best_sm)}）** 准备"
-                f"运行库（变体 `{variant}`）；请让游戏用这张卡跑")
-    return (f"检测到 {_sm_label(best_sm)} → 具备 DLSS5 神经渲染的硬件前提"
-            f"（运行库变体：`{variant}`；若实际不出帧，看诊断包的「运行库指纹」段）")
+        return msg("deviceinfo.verdict_multi", listing=listing, best=_sm_label(best_sm),
+                   variant=variant)
+    return msg("deviceinfo.verdict_single", best=_sm_label(best_sm), variant=variant)
 
 
 def _gb(mb: int) -> str:

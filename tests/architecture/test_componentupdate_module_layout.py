@@ -44,7 +44,7 @@ MAX_LINES = 700
 MAX_FACADE_LINES = 200
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
 #: 用例层允许 import 的上层模块：数据模型（config）、纯解析（version）。
-UC_ALLOWED_MODULES = {(3, "config"), (3, "version")}
+UC_ALLOWED_MODULES = {(3, "config"), (3, "version"), (3, "messages")}
 #: 用例层允许认识的接口层纯数据：只有 `componentupdate.constants`（URL / 仓库名，零 IO）。
 UC_ALLOWED_IFACE = {"constants"}
 

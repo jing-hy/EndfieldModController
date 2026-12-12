@@ -35,6 +35,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+from .messages import msg
+
 REPO = "jing-hy/EndfieldModController"
 FILE_NAME = "alerts.json"
 CACHE_NAME = Path("_state") / "alerts_cache.json"
@@ -110,7 +112,7 @@ def decode_contents(payload: Any) -> dict[str, Any]:
     两种来源都支持：① 线上（`content` 是 base64）；② 测试/本地直接喂文档（顶层有 `alerts`）。
     """
     if not isinstance(payload, dict):
-        raise ValueError("alerts.json 的响应不是对象")
+        raise ValueError(msg("alerts.response_not_object"))
     raw = payload.get("content")
     if isinstance(raw, str) and raw.strip():
         try:
@@ -119,13 +121,13 @@ def decode_contents(payload: Any) -> dict[str, Any]:
             text = base64.b64decode(raw, validate=False).decode("utf-8", errors="replace")
             document = fsutil.loads_tolerant(text)
         except (binascii.Error, ValueError, json.JSONDecodeError) as exc:
-            raise ValueError(f"alerts.json 内容无法解析：{exc}") from exc
+            raise ValueError(msg("alerts.content_unparsable", error=exc)) from exc
     elif isinstance(payload.get("alerts"), list):
         document = payload
     else:
-        raise ValueError("alerts.json 里既没有 content 也没有 alerts 列表")
+        raise ValueError(msg("alerts.content_missing"))
     if not isinstance(document, dict):
-        raise ValueError("alerts.json 顶层必须是一个对象")
+        raise ValueError(msg("alerts.top_level_not_object"))
     return document
 
 
@@ -158,7 +160,7 @@ def normalize(document: dict[str, Any]) -> list[dict[str, Any]]:
         items.append({
             "id": ident,
             "level": level,
-            "title": str(raw.get("title") or "").strip() or "公告",
+            "title": str(raw.get("title") or "").strip() or msg("alerts.default_title"),
             "body": str(raw.get("body") or "").strip(),
             # 可选英文版（2026-11-28 用户要求）：界面语言=en 且填了英文就用英文，
             # 没填则回落中文 —— 老公告（没有这两个字段）照旧显示，完全兼容。
@@ -315,7 +317,7 @@ def fetch_document(*, timeout: int = 20) -> dict[str, Any]:
 
         document = fsutil.loads_tolerant(body.decode("utf-8", errors="replace"))
         if not isinstance(document, dict) or document.get("alerts") is None:
-            raise ValueError("raw 路线拿到的不是合法的 alerts 文档")
+            raise ValueError(msg("alerts.raw_invalid"))
         return document
     except Exception as exc:  # noqa: BLE001
         errors.append(f"网页路线: {exc}")
@@ -450,7 +452,7 @@ def safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> dict[
         "switches_before": previous,
         "injection": injection,
         "clean": clean,
-        "message": "已还原配置：注入开关全部关闭、游戏目录第三方文件已备份移走",
+        "message": msg("alerts.safe_mode_restored"),
     }
 
 
@@ -459,7 +461,7 @@ def undo_safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> 
     point = _read_json(restore_point_path(config))
     switches = point.get("switches") or {}
     if not isinstance(switches, dict) or not switches:
-        return {"ok": False, "message": "没有找到还原点（可能没执行过还原配置）"}
+        return {"ok": False, "message": msg("alerts.no_restore_point")}
     for name in INJECTION_FIELDS:
         if name in switches:
             setattr(config, name, bool(switches[name]))
@@ -476,4 +478,4 @@ def undo_safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> 
         _log(log, f"撤销还原配置：重写注入库失败 {exc}")
     _log(log, "已撤销还原配置：注入开关恢复原状（游戏目录文件请用「一键还原游戏本体」搬回）")
     return {"ok": True, "restored": {k: bool(v) for k, v in switches.items()},
-            "message": "注入开关已恢复；游戏目录文件需用「一键还原游戏本体」搬回"}
+            "message": msg("alerts.switches_restored")}

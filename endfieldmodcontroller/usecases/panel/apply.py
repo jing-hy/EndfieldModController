@@ -9,6 +9,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ...messages import msg
+
 from . import ports as _ports
 from . import state as _state
 from . import views as _views
@@ -26,7 +28,7 @@ def apply_action(storage: _ports.Storage, view: _views.ActionView,
             "ok": False,
             "wire_id": view.wire_id,
             "label": view.label,
-            "error": view.unsupported_reason or "这个动作不能从面板切换",
+            "error": view.unsupported_reason or msg("panel.action_not_switchable"),
         }
 
     option_count = len(view.option_values[0])
@@ -50,7 +52,7 @@ def apply_action(storage: _ports.Storage, view: _views.ActionView,
                 "ok": False,
                 "wire_id": view.wire_id,
                 "label": view.label,
-                "error": f"写 d3dx_user.ini 失败（文件可能被游戏占用）：{exc}",
+                "error": msg("panel.write_user_ini_failed", error=exc),
             }
         changes.append({"key": key, "from": old, "to": value})
 

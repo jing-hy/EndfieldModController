@@ -7,6 +7,7 @@ from typing import Any
 from ... import core, dlss5_fetcher, edition, launcher, reshade
 
 from ...usecases.library import touch_mod
+from ...messages import msg
 from ...usecases.session import components as uc_components
 from ...usecases.session import preflight as uc_preflight
 
@@ -166,7 +167,7 @@ class PluginsMixin:
 
         game = poser.game_dir(self.config)
         if game is None:
-            return {"ok": False, "message": "未定位到游戏目录", "lines": [], "path": ""}
+            return {"ok": False, "message": msg("game.game_dir_not_found"), "lines": [], "path": ""}
         path = game / "plugin" / poser.LOG_NAME
         if not path.is_file():
             # 「功能还没用过」不是错误（用户 2026-11-29：「有些功能没用过，只提示」）：
@@ -300,5 +301,5 @@ class PluginsMixin:
                     self.config, url=url, log=self.session_ports.observe.log)
         except Exception as exc:  # noqa: BLE001
             self.session_ports.observe.log(f"更新 {name} 失败：{exc}")
-            return {"ok": False, "message": uc_preflight.failure_text(f"更新 {name}", exc)}
+            return {"ok": False, "message": uc_preflight.failure_text(msg("component.update_action", name=name), exc)}
         return uc_preflight.unknown_component(str(name))

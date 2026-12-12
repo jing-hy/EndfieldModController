@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path
 from typing import Callable
 
+from ..messages import msg
 from . import tools_7z as _tools
 
 
@@ -54,9 +55,10 @@ def extract_with_tool(archive: Path, target: Path, tool: tuple[str, str],
             return
         raise RuntimeError(message) from exc
     except subprocess.TimeoutExpired as exc:
-        raise RuntimeError(f"{archive.name}: 解压超时（600 秒）") from exc
+        raise RuntimeError(msg("archive.timeout", archive=archive.name)) from exc
     except OSError as exc:
-        raise RuntimeError(f"{archive.name}: 无法调用解压器 {exe}：{exc}") from exc
+        raise RuntimeError(msg("archive.tool_failed", archive=archive.name,
+                               exe=exe, exc=exc)) from exc
 
 
 def extract_archive(archive: Path, target: Path, *, strip_root: bool = True,
@@ -75,9 +77,7 @@ def extract_archive(archive: Path, target: Path, *, strip_root: bool = True,
         elif suffixes.endswith((".7z", ".rar")):
             tool = _tools.find_archive_tool()
             if not tool:
-                raise RuntimeError(
-                    f"{archive.name}: 解压 7z/rar 需要 7-Zip（放 tools/7zip/7z.exe 或装到 PATH）"
-                    f"或 Windows 自带的 tar.exe，两者都没找到")
+                raise RuntimeError(msg("archive.tool_missing", archive=archive.name))
             # 2026-10-01 修（⑩）：加超时与输出捕获 —— 原先没有 timeout，7z 卡住会让
             # 整个"更新依赖"永久挂起（界面假死），而且失败只有 "exit status 2"，
             # 拿不到任何原因（stderr 被丢掉了）。

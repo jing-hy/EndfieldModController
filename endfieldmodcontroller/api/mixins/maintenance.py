@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
+from ...messages import msg
 from ...usecases.session import diagnostics_ui as uc_diag
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
@@ -119,16 +120,14 @@ class MaintenanceMixin:
         if not _is_admin():
             return {
                 "ok": False,
-                "message": ("装 VC++ 运行库需要管理员权限。请用 EndfieldModController.exe 启动"
-                            "（它会自动请求提权），或右键「以管理员身份运行」；也可以手动装："
-                            + _initialize.VC_RUNTIME_URL),
+                "message": msg("vc_runtime.needs_admin", url=_initialize.VC_RUNTIME_URL),
             }
 
         dest_dir = Path(self.config.runtime_path) / "downloads"
         try:
             dest_dir.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            return {"ok": False, "message": f"建下载目录失败: {exc}"}
+            return {"ok": False, "message": msg("vc_runtime.mkdir_failed", error=exc)}
         dest = dest_dir / "VC_redist.x64.exe"
 
         url = _initialize.VC_RUNTIME_URL
@@ -140,9 +139,9 @@ class MaintenanceMixin:
                 timeout=180,
             )
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"下载失败：{exc}（也可以手动装：{url}）"}
+            return {"ok": False, "message": msg("vc_runtime.download_failed", error=exc, url=url)}
         if not dest.is_file() or dest.stat().st_size < 1_000_000:
-            return {"ok": False, "message": f"下载到的文件不对劲（{dest}），已中止；可手动装：{url}"}
+            return {"ok": False, "message": msg("vc_runtime.bad_download", dest=dest, url=url)}
 
         launcher._append_log(self.config, f"VC++ 运行库: 静默安装 {dest.name}")
         try:
@@ -152,7 +151,7 @@ class MaintenanceMixin:
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             )
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"安装程序没能跑起来：{exc}（可手动双击 {dest}）"}
+            return {"ok": False, "message": msg("vc_runtime.installer_failed_to_start", error=exc, dest=dest)}
 
         found = _initialize._vc_runtime_versions()
         # 0 = 成功；3010 = 成功但要重启；1638 = 已经装了不旧的版本（也算成功）
@@ -169,10 +168,10 @@ class MaintenanceMixin:
             "versions": {n: v.get("version", "") for n, v in sorted(found.items())},
             "missing": [n for n, v in found.items() if v.get("missing")],
             "message": (
-                f"现版本：{_initialize.vc_runtime_summary(found)}"
-                + ("（安装程序要求重启后才生效，方便的话重启一次）" if code == 3010 else "")
-                + ("" if ok else f"；安装程序退出码 {code}。可手动双击 {dest} 再试"
-                   + (f"（{detail[:200]}）" if detail else ""))
+                msg("vc_runtime.installed_summary", summary=_initialize.vc_runtime_summary(found))
+                + (msg("vc_runtime.reboot_required_note") if code == 3010 else "")
+                + ("" if ok else msg("vc_runtime.installer_exit_code", code=code, dest=dest)
+                   + (msg("vc_runtime.detail_suffix", detail=detail[:200]) if detail else ""))
             ),
         }
 
@@ -216,10 +215,10 @@ class MaintenanceMixin:
             try:
                 restore_info: dict[str, Any] = self.game_clean_restore("")
             except Exception as exc:  # noqa: BLE001
-                restore_info = {"ok": False, "message": f"还原时出错：{exc}"}
+                restore_info = {"ok": False, "message": msg("game_clean.restore_error", error=exc)}
         else:
             restore_info = {"ok": True, "skipped": True,
-                            "message": "调用方已先净化过游戏目录，这里不再还原（否则会把第三方注入放回）"}
+                            "message": msg("game_clean.restore_skipped_caller_cleaned")}
 
         # ⚠️⚠️ **还原失败就不许往下清**（2026-10-04 审计发现的 P0）。
         #

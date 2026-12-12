@@ -38,6 +38,7 @@ from typing import Any, Callable
 
 from . import edition
 from .config import AppConfig
+from .messages import msg
 
 # 本次进程的唯一标识：同一进程里"一次启动"只采样一次计数
 _PROCESS_STARTED = time.time()
@@ -418,13 +419,7 @@ def _payload(config: AppConfig, items: list[dict[str, Any]], dirs: list[str]) ->
         "acknowledged": not items,
         # ⚠ 这段文字会被前端 `showModalDialog` 用 **textContent** 原样显示
         # （`web/app.js`），所以**不能写 markdown**（星号会露出来）。
-        "note": (
-            "这些文件本来是在的，最近连续几次启动却不见了（补上以后又没了）。\n"
-            "最常见的原因是被安全软件当成威胁隔离了（Windows Defender / 360 / 火绒），"
-            "其次是被「清理垃圾 / 优化」类工具删掉。\n"
-            "建议把下面的目录加入杀毒软件的「白名单 / 排除项」。"
-            "如果用的是 Windows Defender，也可以用下面的按钮一键加。"
-        ),
+        "note": msg("filewatch.missing_files_note"),
     }
 
 

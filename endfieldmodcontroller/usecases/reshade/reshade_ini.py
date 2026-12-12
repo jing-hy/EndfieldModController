@@ -12,6 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any, Callable
 
+from ...messages import msg
+
 from . import ini_rules as _rules
 
 
@@ -48,12 +50,12 @@ def ensure_panel_font(ports, config: Any, *, log: Callable[[str], None] | None =
     """
     # Lite 不写任何 ReShade 文件（ReShade.ini 也算）—— 改字体等于写它，直接不碰。
     if ports.environment.is_lite():
-        return {"changed": False, "reason": "轻量版不含 ReShade"}
+        return {"changed": False, "reason": msg("common.lite_no_reshade")}
     if not getattr(config, "reshade_panel_font", True):
-        return {"changed": False, "reason": "面板字体开关已关闭"}
+        return {"changed": False, "reason": msg("reshade.font_switch_off")}
     ini_path = Path(ini) if ini is not None else config.dlss5_ini_path
     if not ports.files.is_file(ini_path):
-        return {"changed": False, "reason": f"没有 {ini_path}"}
+        return {"changed": False, "reason": msg("reshade.ini_missing", path=ini_path)}
 
     font_dir = ports.environment.system_font_dir()
     chosen: Path | None = None
@@ -63,12 +65,12 @@ def ensure_panel_font(ports, config: Any, *, log: Callable[[str], None] | None =
             chosen = candidate
             break
     if chosen is None:
-        return {"changed": False, "reason": "系统里找不到中文字体（msyh/simhei/…）"}
+        return {"changed": False, "reason": msg("reshade.no_cjk_font")}
 
     try:
         text = ports.files.read_text(ini_path, encoding="utf-8-sig", errors="replace")
     except OSError as exc:
-        return {"changed": False, "reason": f"读取失败: {exc}"}
+        return {"changed": False, "reason": msg("reshade.ini_read_failed", error=exc)}
 
     new_text, changed, reason = _rules.set_style_font(text, str(chosen))
     if not changed:
@@ -82,5 +84,5 @@ def ensure_panel_font(ports, config: Any, *, log: Callable[[str], None] | None =
         if log is not None:
             log(f"统一面板字体: ReShade 字体已指向 {chosen.name}（备份 {backup.name}）")
     except OSError as exc:
-        return {"changed": False, "reason": f"写入失败: {exc}"}
+        return {"changed": False, "reason": msg("reshade.ini_write_failed", error=exc)}
     return {"changed": True, "font": str(chosen), "reason": ""}

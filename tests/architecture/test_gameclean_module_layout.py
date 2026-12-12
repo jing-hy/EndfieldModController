@@ -43,7 +43,7 @@ UC_MODULES = {"backups", "clean", "models", "paths", "ports", "prelaunch",
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
 #: 用例层允许认识的上层模块：数据模型（config）。
-UC_ALLOWED_MODULES = {(2, "config")}
+UC_ALLOWED_MODULES = {(2, "config"), (3, "messages")}
 #: 用例层允许认识的接口层模块：**纯数据**（constants）。
 UC_ALLOWED_IFACE = {"constants"}
 

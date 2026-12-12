@@ -10,6 +10,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ...messages import msg
+
 from . import check as _check
 from . import ports as _ports
 
@@ -37,7 +39,7 @@ def download_update(
         url = str(report.get("download_url") or "")
         digest = digest or str(report.get("digest") or "")
     if not url:
-        return {"ok": False, "message": "没有拿到可用的下载地址"}
+        return {"ok": False, "message": msg("common.no_download_url")}
 
     target_dir = Path(ports.files.update_dir(config))
     ports.files.mkdir(target_dir)
@@ -47,25 +49,28 @@ def download_update(
     report = ports.download.fetch(url, target, digest=digest, log=log,
                                   timeout=timeout, progress=progress)
     if not getattr(report, "ok", False):
-        return {"ok": False, "message": f"下载失败：{getattr(report, 'message', '')}"}
+        return {"ok": False,
+                "message": msg("appupdate.download_failed", error=getattr(report, "message", ""))}
     if getattr(report, "line", "") and report.line != "直连":
         _log(log, f"（本次经镜像线路 {report.line} 下载，已用 Release 提供的 sha256 校验通过）")
 
     actual = ports.payload.sha256(target)
     size = int(ports.files.stat_size(target))
     if size < MIN_PAYLOAD_BYTES:
-        return {"ok": False, "message": f"更新包异常小（{size} 字节），已放弃", "path": str(target)}
+        return {"ok": False, "message": msg("appupdate.payload_too_small", size=size),
+                "path": str(target)}
     expected = str(digest or "").replace("sha256:", "").strip().lower()
     if expected and str(actual).lower() != expected:
         _unlink_quietly(ports, target)
         return {
             "ok": False,
-            "message": f"更新包 sha256 校验失败（期望 {expected[:12]}…，实际 {str(actual)[:12]}…），已删除",
+            "message": msg("appupdate.payload_hash_mismatch",
+                           expected=expected[:12], actual=str(actual)[:12]),
             "path": str(target),
         }
     if not expected and not ports.payload.looks_like_exe(target):
         _unlink_quietly(ports, target)
-        return {"ok": False, "message": "更新包不是有效的 Windows 可执行文件，已删除",
+        return {"ok": False, "message": msg("appupdate.payload_not_exe"),
                 "path": str(target)}
     _log(log, f"下载完成：{target}（{size // 1048576} MB，"
               f"{getattr(report, 'seconds', 0.0):.1f}s / {getattr(report, 'mbps', 0.0):.2f} MB/s"

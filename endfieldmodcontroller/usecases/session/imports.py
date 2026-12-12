@@ -17,6 +17,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ...messages import msg
+
 #: 接收期临时文件的后缀（半截文件一眼能认出来；解压前必须摘掉）。
 PART_SUFFIX = ".part"
 #: 「没 .ini ⇒ 不会成为 Mod 条目」的警告（用户 2026-11-29：「只要提示 mod 可能损坏就行」）。
@@ -25,7 +27,7 @@ MISSING_INI_WARNING = "已解压到 Mod 库，但没在里面找到 .ini，Mod �
 
 def session_expired() -> dict[str, Any]:
     """会话已经没了（进程重启 / 前端重拖）：**说清下一步**是重新拖入。"""
-    return {"ok": False, "message": "导入会话已失效，请重新拖入"}
+    return {"ok": False, "message": msg("import.session_expired")}
 
 
 def begin_record(*, path: Any, name: str) -> dict[str, Any]:
@@ -46,13 +48,9 @@ def unsupported_format(name: str, *, hint: str, library_dir: Any) -> dict[str, A
     所以拿不到"文件在哪"，但**目标库**是明确的 —— 而且用户拖的那个包就在他自己手上。
     """
     return {"ok": False, "target_dir": str(library_dir),
-            "message": (
-                f"这个格式不能自动导入（只支持 {hint}）：{name or '（没拿到文件名）'}\n\n"
-                f"**它应该解压到**（把解压出来的 Mod 文件夹放进这里）：\n"
-                f"  {library_dir}\n\n"
-                "手动做法：把你拖进来的那个包解压，得到里面的 Mod 文件夹"
-                "（如果解压出来套了好几层，保留最外层那一层），"
-                "整个放进上面的目录，再回界面点「重新扫描」。")}
+            "message": msg("import.unsupported_format", hint=hint,
+                            name=name or msg("import.unknown_file_name"),
+                            library_dir=library_dir)}
 
 
 def received(size: int) -> dict[str, Any]:
@@ -72,19 +70,16 @@ def too_large(size: int, *, cap_bytes: int, aborted: bool = False) -> dict[str, 
     limit_gb = max(1, int(cap_bytes) // (1024 ** 3))
     if aborted:
         return {"ok": False, "aborted": True,
-                "message": (f"这个包太大了（已超过 {limit_gb} GB），"
-                            "已中止导入并清理掉临时文件。\n"
-                            "如果确实要装这么大的包，请先解压，"
-                            "再把里面的 Mod 文件夹拖进 Mod 库。")}
+                "message": msg("import.too_large_aborted", limit_gb=limit_gb)}
     return {"ok": False,
-            "message": (f"压缩包太大（{size / 1048576:.1f} MB），超过 {limit_gb} GB —— "
-                        "这么大的包请先解压，再把里面的 Mod 文件夹拖进 Mod 库")}
+            "message": msg("import.too_large_rejected",
+                           size_mb=f"{size / 1048576:.1f}", limit_gb=limit_gb)}
 
 
 def finish_ready(has_content: bool) -> dict[str, Any] | None:
     """分块收尾的判据：**一条字节都没收到**就别拿空文件去解压。"""
     if not has_content:
-        return {"ok": False, "message": "没有收到文件内容"}
+        return {"ok": False, "message": msg("import.no_content")}
     return None
 
 
@@ -113,13 +108,13 @@ def duplicate_payload(base: str, dest: Any) -> dict[str, Any]:
     """同一个包又导入一次：**撤掉刚建的、按"已经在库里"返回**（别在库里躺两份）。"""
     return {"ok": True, "duplicate": True, "name": base, "group": "",
             "dest": str(dest),
-            "message": f"「{base}」已经在 Mod 库里了（内容完全相同），这次没有重复添加。"}
+            "message": msg("import.duplicate", name=base)}
 
 
 def adopt_failed(dest: Any, exc: BaseException) -> dict[str, Any]:
     """已解压但收编/识别阶段失败：**文件已经在库里**，如实说清，不把英文异常丢给前端。"""
     return {"ok": False, "dest": str(dest),
-            "message": f"已解压到 Mod 库，但收编/识别失败：{exc}"}
+            "message": msg("import.adopt_failed", error=exc)}
 
 
 def missing_ini_warning(found: bool) -> str:
@@ -174,19 +169,19 @@ def success_payload(*, dest_name: str, dest: Any, synced: Any, found: dict[str, 
 
 def chunk_decode_failed(exc: BaseException) -> dict[str, Any]:
     """分块 base64 解不开：说清是哪一步，并让用户重拖（别只丢一句英文异常）。"""
-    return {"ok": False, "message": f"分块解码失败：{exc}（请重新拖入这个包）"}
+    return {"ok": False, "message": msg("import.chunk_decode_failed", error=exc)}
 
 
 def archive_decode_failed(exc: BaseException) -> dict[str, Any]:
     """一次性整包解码失败（小包那条老路径）。"""
-    return {"ok": False, "message": f"数据解码失败：{exc}（请重新拖入这个包）"}
+    return {"ok": False, "message": msg("import.archive_decode_failed", error=exc)}
 
 
 def chunk_write_failed(exc: BaseException) -> dict[str, Any]:
     """分块写不进临时文件（磁盘满 / 权限）：告诉用户先清一下空间再试。"""
-    return {"ok": False, "message": f"写入分块失败：{exc}（检查磁盘空间后重新拖入）"}
+    return {"ok": False, "message": msg("import.chunk_write_failed", error=exc)}
 
 
 def temp_file_failed(exc: BaseException) -> dict[str, Any]:
     """连临时文件都建不出来：多半是数据目录不可写。"""
-    return {"ok": False, "message": f"创建临时文件失败：{exc}（检查数据目录是否可写）"}
+    return {"ok": False, "message": msg("import.temp_file_failed", error=exc)}

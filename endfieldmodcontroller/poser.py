@@ -35,6 +35,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import AppConfig
+from .messages import msg
 
 # ---------------------------------------------------------------- 常量
 REPO = "OedoSoldier/Endfield-Poser"
@@ -346,24 +347,25 @@ def ensure_pack(config: AppConfig, log: Log = None, *, force: bool = False) -> d
     try:
         result = runtime_deps.ensure_poser(config, force=force)
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "message": f"Poser 安装包下载失败: {exc}"}
+        return {"ok": False, "message": msg("poser.pack_download_failed", error=exc)}
     if str(result.status) in {"installed", "up_to_date", "present"}:
         _log(log, f"Poser 安装包: {result.status} {result.version}（{result.path}）")
         return {"ok": True, "status": result.status, "version": result.version, "path": result.path}
-    return {"ok": False, "message": result.message or f"Poser 安装包未就位（{result.status}）"}
+    return {"ok": False, "message": result.message
+            or msg("poser.pack_not_ready", status=result.status)}
 
 
 def _run_wizard(config: AppConfig, action: str, log: Log = None) -> dict[str, Any]:
     """调用**上游自己的**安装向导（安全安装.bat 的等价调用，可无人值守）。"""
     root = pack_root(config)
     if root is None:
-        return {"ok": False, "message": f"找不到 Poser 安装包目录：{config.poser_path}"}
+        return {"ok": False, "message": msg("poser.pack_dir_missing", path=config.poser_path)}
     script = root / "tools" / "deploy.ps1"
     if not script.is_file():
-        return {"ok": False, "message": f"安装包里没有 tools\\deploy.ps1：{root}"}
+        return {"ok": False, "message": msg("poser.deploy_script_missing", path=root)}
     game = game_dir(config)
     if game is None:
-        return {"ok": False, "message": "未定位到游戏目录"}
+        return {"ok": False, "message": msg("common.game_dir_unresolved")}
 
     command = [
         "powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script),
@@ -377,9 +379,9 @@ def _run_wizard(config: AppConfig, action: str, log: Log = None) -> dict[str, An
             creationflags=creationflags, cwd=str(root),
         )
     except subprocess.TimeoutExpired:
-        return {"ok": False, "message": f"Poser 向导超时（{WIZARD_TIMEOUT} 秒未结束）"}
+        return {"ok": False, "message": msg("poser.wizard_timeout", seconds=WIZARD_TIMEOUT)}
     except OSError as exc:
-        return {"ok": False, "message": f"启动 Poser 向导失败: {exc}"}
+        return {"ok": False, "message": msg("poser.wizard_start_failed", error=exc)}
 
     out = _decode_output(completed.stdout or b"")
     err = _decode_output(completed.stderr or b"")
@@ -390,11 +392,11 @@ def _run_wizard(config: AppConfig, action: str, log: Log = None) -> dict[str, An
         detail = "；".join(tail[-3:]) or f"退出码 {completed.returncode}"
         return {
             "ok": False,
-            "message": (f"Poser 向导执行失败（exit {completed.returncode}）：{detail}。"
-                        f"手动兜底：双击安装包里的「安全安装.bat」，选含 Endfield.exe 的游戏目录。"),
+            "message": msg("poser.wizard_failed", code=completed.returncode, detail=detail),
             "output": out, "error": err,
         }
-    return {"ok": True, "message": f"Poser 向导 {action} 完成", "output": out, "error": err, "lines": tail}
+    return {"ok": True, "message": msg("poser.wizard_done", action=action),
+            "output": out, "error": err, "lines": tail}
 
 
 def set_enabled(config: AppConfig, enabled: bool, log: Log = None) -> dict[str, Any]:
@@ -405,35 +407,39 @@ def set_enabled(config: AppConfig, enabled: bool, log: Log = None) -> dict[str, 
     """
     game = game_dir(config)
     if game is None:
-        return {"ok": False, "changed": False, "message": "未定位到游戏目录"}
+        return {"ok": False, "changed": False,
+                "message": msg("common.game_dir_unresolved")}
     plugin_dir = game / PLUGIN_DIR_NAME
     target = plugin_dir / PLUGIN_DLL
     parked = plugin_dir / (PLUGIN_DLL + PARKED_SUFFIX)
 
     if enabled:
         if target.is_file():
-            return {"ok": True, "changed": False, "message": "Poser 已经是启用状态", "path": str(target)}
+            return {"ok": True, "changed": False, "message": msg("poser.already_enabled"),
+                "path": str(target)}
         if not parked.is_file():
-            return {"ok": False, "changed": False, "message": "还没装 Poser（先在依赖页安装），没法启用"}
+            return {"ok": False, "changed": False, "message": msg("poser.not_installed_cannot_enable")}
         try:
             os.replace(parked, target)
         except OSError as exc:
             return {"ok": False, "changed": False,
-                    "message": f"启用失败（游戏在运行时文件会被占用，先退出游戏）: {exc}"}
+                    "message": msg("poser.enable_failed", error=exc)}
         _log(log, f"已启用 Poser：{parked.name} → {PLUGIN_DLL}")
-        return {"ok": True, "changed": True, "message": "已启用 Poser", "path": str(target)}
+        return {"ok": True, "changed": True, "message": msg("poser.enabled"), "path": str(target)}
 
     if parked.is_file():
-        return {"ok": True, "changed": False, "message": "Poser 已经是停用状态", "path": str(parked)}
+        return {"ok": True, "changed": False, "message": msg("poser.already_disabled"),
+                "path": str(parked)}
     if not target.is_file():
-        return {"ok": True, "changed": False, "message": "还没装 Poser，无需停用"}
+        return {"ok": True, "changed": False, "message": msg("poser.not_installed_no_disable")}
     try:
         os.replace(target, parked)
     except OSError as exc:
         return {"ok": False, "changed": False,
-                "message": f"停用失败（游戏在运行时文件会被占用，先退出游戏）: {exc}"}
+                "message": msg("poser.disable_failed", error=exc)}
     _log(log, f"已停用 Poser：{PLUGIN_DLL} → {parked.name}（loader 与其它插件保持不动）")
-    return {"ok": True, "changed": True, "message": "已停用 Poser（下次进游戏不再加载）", "path": str(parked)}
+    return {"ok": True, "changed": True, "message": msg("poser.disabled"),
+            "path": str(parked)}
 
 
 LOADER_PROXY_NAMES = ("d3dcompiler_47.dll", "vulkan-1.dll")
@@ -477,7 +483,8 @@ def ensure_loader(config: AppConfig, log: Log = None) -> dict[str, Any]:
     warnings: list[str] = []
     game = game_dir(config)
     if game is None:
-        return {"ok": False, "message": "未定位到游戏目录", "actions": actions, "warnings": warnings}
+        return {"ok": False, "message": msg("common.game_dir_unresolved"),
+                "actions": actions, "warnings": warnings}
 
     # `d3dcompiler_47.dll` 是**必需**的那个 proxy：只要它已经是 loader，游戏就能加载
     # `plugin\*.dll`（各 loader 都是"扫一遍全加载"）⇒ 一个都不动，别去多改系统文件。
@@ -548,13 +555,13 @@ def ensure_injection(config: AppConfig, log: Log = None) -> dict[str, Any]:
     warnings: list[str] = []
     game = game_dir(config)
     if game is None:
-        return {"ok": False, "message": "未定位到游戏目录", "actions": actions, "warnings": warnings}
+        return {"ok": False, "message": msg("common.game_dir_unresolved"),
+                "actions": actions, "warnings": warnings}
     root = pack_root(config)
     if not _payload_present(root):
         return {
             "ok": False, "actions": actions, "warnings": warnings,
-            "message": (f"Poser 安装包未就位（{config.poser_path}）——"
-                        "依赖页点「自动安装/更新」，或直接点「一键启动」会自动下载"),
+            "message": msg("poser.pack_not_ready_hint", path=config.poser_path),
         }
 
     state = status(config, include_web=False)
@@ -581,7 +588,7 @@ def ensure_injection(config: AppConfig, log: Log = None) -> dict[str, Any]:
         if running:
             return {
                 "ok": False, "actions": actions, "warnings": warnings, "state": state,
-                "message": f"游戏正在运行（PID {running}）—— Poser 安装向导要求先完全退出游戏再装",
+                "message": msg("poser.game_running_install", pid=running),
             }
         result = _run_wizard(config, "Install", log=log)
         if not result.get("ok"):
@@ -613,11 +620,12 @@ def remove_injection(config: AppConfig, log: Log = None) -> dict[str, Any]:
     warnings: list[str] = []
     game = game_dir(config)
     if game is None:
-        return {"ok": False, "message": "未定位到游戏目录", "actions": actions, "warnings": warnings}
+        return {"ok": False, "message": msg("common.game_dir_unresolved"),
+                "actions": actions, "warnings": warnings}
     running = _game_running()
     if running:
         return {"ok": False, "actions": [], "warnings": [],
-                "message": f"游戏正在运行（PID {running}）—— 请先完全退出游戏再卸载 Poser"}
+                "message": msg("poser.game_running_uninstall", pid=running)}
 
     state = status(config, include_web=False)
     if state.get("parked") and not state.get("installed"):
@@ -643,14 +651,14 @@ def import_pack(config: AppConfig, archive: Path, log: Log = None) -> dict[str, 
     """用一份现成的 zip 更新安装包本体（保留不了用户数据 —— 用户数据在游戏目录）。"""
     archive = Path(archive)
     if not archive.is_file():
-        return {"ok": False, "message": f"压缩包不存在: {archive}"}
+        return {"ok": False, "message": msg("common.archive_missing", path=archive)}
     try:
         with zipfile.ZipFile(archive) as zf:
             names = [name.replace("\\", "/") for name in zf.namelist()]
     except (OSError, zipfile.BadZipFile) as exc:
-        return {"ok": False, "message": f"压缩包无法读取: {exc}"}
+        return {"ok": False, "message": msg("poser.archive_unreadable", error=exc)}
     if not any(name.endswith(f"{PLUGIN_DIR_NAME}/{PLUGIN_DLL}") or name.endswith(PLUGIN_DLL) for name in names):
-        return {"ok": False, "message": "压缩包里没有 plugin\\poser.dll，不像 Endfield Poser 安装包"}
+        return {"ok": False, "message": msg("poser.archive_not_poser")}
 
     from . import dependencies
 
@@ -662,7 +670,7 @@ def import_pack(config: AppConfig, archive: Path, log: Log = None) -> dict[str, 
             shutil.copytree(root, backup)
         dependencies.extract_archive(archive, root, strip_root=True)
     except (OSError, RuntimeError) as exc:
-        return {"ok": False, "message": f"更新失败: {exc}"}
+        return {"ok": False, "message": msg("common.update_failed", error=exc)}
     _log(log, f"Poser 安装包已更新到 {root}" + (f"（旧版备份 {backup.name}）" if backup.exists() else ""))
     return {"ok": True, "pack_dir": str(root),
             "backup": str(backup) if backup.exists() else "", "archive": str(archive)}
@@ -676,11 +684,11 @@ def open_web_ui(config: AppConfig | None = None) -> dict[str, Any]:
 
         opened = bool(webbrowser.open(WEB_UI_URL))
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "url": WEB_UI_URL, "message": f"打不开浏览器: {exc}"}
+        return {"ok": False, "url": WEB_UI_URL, "message": msg("poser.browser_open_failed", error=exc)}
     if info.get("reachable"):
-        return {"ok": True, "url": WEB_UI_URL, "message": "已在浏览器打开 Poser 摆姿页"}
+        return {"ok": True, "url": WEB_UI_URL, "message": msg("poser.web_ui_opened")}
     return {
         "ok": opened, "url": WEB_UI_URL, "reachable": False,
-        "message": ("游戏还没在跑（或面板未就绪）：先启动游戏并进入可操作角色的场景，再打开摆姿页。"
-                    f"（{info.get('reason') or '读不到 18923 端口'}）"),
+        "message": msg("poser.web_ui_not_ready",
+                       reason=info.get("reason") or msg("poser.web_ui_port_unreadable")),
     }

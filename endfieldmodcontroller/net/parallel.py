@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
+from ..messages import msg
 from . import http as _http
 from . import pacing as _pacing
 from . import parts as _parts
@@ -143,7 +144,7 @@ def _download_parallel(
             attempt_started = time.time()
             attempt_read = 0
             if cancel and cancel():
-                raise Cancelled("用户终止")
+                raise Cancelled(msg("download.cancelled_user"))
             # 换线路：第 1 次用**最快的**主线路，失败才轮到别的（连续失败的已淘汰）。
             # ⚠️ 不要按块序号分散 —— 那等于"静态等分"，会被最慢的线路拖住（实测慢 4.4 倍）
             target_url = _pick_line_url(urls, dead_urls, attempt)
@@ -187,12 +188,12 @@ def _download_parallel(
                     _waited = 0.0
                     while True:
                         if cancel and cancel():
-                            raise Cancelled("用户暂停/终止")
+                            raise Cancelled(msg("download.cancelled_pause"))
                         if not _http._readable(response, POLL_SECONDS):
                             _waited += POLL_SECONDS
                             if _waited >= _window:
-                                raise TimeoutError(
-                                    f"连接建立后 {int(_waited)}s 内没有收到任何数据（线路不通）")
+                                raise TimeoutError(msg(
+                                    "download.no_data_after_connect", waited=int(_waited)))
                             continue
                         # ⚠️⚠️ **真读之前要把超时预算放回去**（2026-10-03 修「下载到最后崩了」）：
                         # `select()` 只是"看一眼有没有数据"，1 秒粒度正好；
@@ -223,7 +224,8 @@ def _download_parallel(
                                 progress(state["reported"], size)
                     data = bytes(buf)
                 if len(data) != end - begin + 1:
-                    raise OSError(f"分块长度不符：{len(data)} != {end - begin + 1}")
+                    raise OSError(msg("download.chunk_length_mismatch",
+                                      actual=len(data), expected=end - begin + 1))
                 # 每个线程自己开句柄 + seek，互不干扰
                 try:
                     with open(dest, "r+b") as fh:
@@ -237,9 +239,8 @@ def _download_parallel(
                     # 那些"已完成"的块对应的字节已经不在文件里了，照旧续传就会写出一份
                     # 内部是空洞、长度却正确的坏包（本项目踩过这个数据损坏级坑）。
                     _parts._clear_parts(dest)
-                    raise OSError(
-                        f"工作文件在下载过程中不见了（{dest.name}）—— "
-                        f"可能是杀软隔离或并发清理；已作废进度，换线/重试会从头下") from exc
+                    raise OSError(msg("download.workfile_vanished_midway",
+                                      name=dest.name)) from exc
                 with lock:
                     done_spans.add(span)
                     state["n"] += len(data)
@@ -273,7 +274,8 @@ def _download_parallel(
                 if retry_no <= 6:
                     _log(log, f"分块 {begin}-{end} 第 {attempt + 1} 次失败：{exc}")
                 time.sleep(0.4 * (attempt + 1))
-        raise OSError(f"分块 {begin}-{end} 重试 4 次仍失败：{last_error}")
+        raise OSError(msg("download.chunk_retries_exhausted",
+                          begin=begin, end=end, last_error=last_error))
 
     if todo:
         with ThreadPoolExecutor(max_workers=max(1, min(threads, len(todo)))) as pool:

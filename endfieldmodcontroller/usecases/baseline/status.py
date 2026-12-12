@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ...config import AppConfig
+from ...messages import msg
 
 from . import anchors as _anchors
 from . import official as _official
@@ -149,7 +150,8 @@ def preflight(ports: _ports.Ports, config: AppConfig, *, log: Log = None) -> dic
     """
     game = _paths.game_dir(ports, config)
     if game is None:
-        return {"ok": False, "state": "no_game_dir", "message": "没有找到游戏目录", "files": []}
+        return {"ok": False, "state": "no_game_dir",
+                "message": msg("common.game_dir_not_found"), "files": []}
 
     current = _anchors.anchors(ports, game)
     official = _official.read_official(ports, config)
@@ -165,11 +167,11 @@ def preflight(ports: _ports.Ports, config: AppConfig, *, log: Log = None) -> dic
     version = str(official.get("version") or "")
     if not expected or not local_md5:
         return {"ok": True, "state": "anchor_unknown",
-                "message": "拿不到 game_files 的 md5（本地或官方缺一项），无法核对版本",
+                "message": msg("baseline.anchor_md5_missing"),
                 "files": [], "anchors": current, "official_version": version}
     if expected == local_md5:
         return {"ok": True, "state": "ok",
-                "message": f"游戏目录与官方基线一致（版本 {version or '?'}）",
+                "message": msg("baseline.anchors_match", version=version or "?"),
                 "files": [], "anchors": current, "official_version": version}
     message = (f"游戏目录的版本锚点与官方基线不一致（本地 {local_md5[:8]}…，"
                f"官方 {expected[:8]}…）—— 游戏更新过，或文件被改过。"

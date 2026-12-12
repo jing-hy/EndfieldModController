@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ..messages import msg
 from .constants import EXTRA_TIMEOUT, Stopped
 
 
@@ -42,5 +43,5 @@ def fetch_json(url: str, *, timeout: int = EXTRA_TIMEOUT,
     try:
         raw = dependencies._http_get(url, timeout=timeout, cancel=cancel)
     except fastnet.Cancelled as exc:
-        raise Stopped(str(exc) or "用户暂停/终止") from exc
+        raise Stopped(str(exc) or msg("download.cancelled_pause")) from exc
     return loads_tolerant_json(raw)

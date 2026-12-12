@@ -9,6 +9,7 @@ from typing import Any, Callable
 from .. import edition
 from .. import reshade_integration
 from ..config import AppConfig
+from ..messages import msg
 
 from . import state as _state
 
@@ -274,7 +275,7 @@ def sync_effective_reshade_ini(config: AppConfig, *, log: Callable[[str], None] 
     if edition.is_lite():
         return {"ok": False, "source": str(config.dlss5_ini_path), "target": "",
                 "created": False, "enhancer": 0, "style": 0, "font": "",
-                "reason": "轻量版不含 ReShade"}
+                "reason": msg("common.lite_no_reshade")}
     source = config.dlss5_ini_path
     target = config.reshade_runtime_path / "ReShade.ini"
     result: dict[str, Any] = {"ok": False, "source": str(source), "target": str(target),

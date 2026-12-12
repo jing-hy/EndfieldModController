@@ -46,7 +46,7 @@ UC_MODULES = {"anchors", "candidates", "capture", "official", "paths", "ports",
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib", "ctypes", "webview"}
 #: 用例层允许认识的上层模块：数据模型（config）。
-UC_ALLOWED_MODULES = {(3, "config")}
+UC_ALLOWED_MODULES = {(3, "config"), (3, "messages")}
 #: 用例层允许认识的接口层模块：**纯数据**（constants）。
 UC_ALLOWED_IFACE = {"constants"}
 #: `preflight` 函数体里绝不许出现的原语（写盘 + 联网）。

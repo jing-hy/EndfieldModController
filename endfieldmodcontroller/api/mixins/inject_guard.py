@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from ... import launcher, reshade_integration
+from ...messages import msg
 from ...usecases.session import preflight as uc_preflight
 
 
@@ -66,7 +67,7 @@ class InjectGuardMixin:
             return launcher.check_game_multi_instance(self.config)
         except Exception as exc:  # noqa: BLE001
             return {"running": False, "processes": [], "blocked": False,
-                    "message": uc_preflight.failure_text("检查多开状态", exc)}
+                    "message": uc_preflight.failure_text(msg("preflight.action_check_multi_instance"), exc)}
 
     # ------------------------------------------------------------------
     # 守卫链第 3 步：游戏目录体检（game_clean）
@@ -219,7 +220,7 @@ class InjectGuardMixin:
         except Exception as exc:  # noqa: BLE001
             self.session_ports.observe.log(uc_preflight.failure_text("读取官方基线状态", exc))
             return {"ok": False, "has_baseline": False, "files": [],
-                    "message": uc_preflight.failure_text("读取官方基线状态", exc)}
+                    "message": uc_preflight.failure_text(msg("preflight.action_read_baseline_status"), exc)}
 
     # 2026-12-04 删除：`game_original_backup`（本地副本采集）随「不再从游戏里搬备份」一起下线。
     # 原版基线现在只来自官方接口，见下面的 game_original_fetch_official。
@@ -242,12 +243,12 @@ class InjectGuardMixin:
 
         path = game_original.base_dir(self.config)
         if not path.is_dir():
-            return {"ok": False, "message": f"基线目录还不存在：{path}"}
+            return {"ok": False, "message": msg("game_original.base_dir_missing", path=path)}
         try:
             os.startfile(str(path))  # type: ignore[attr-defined]
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": uc_preflight.failure_text("打开基线目录", exc)}
-        return {"ok": True, "message": f"已打开 {path}"}
+            return {"ok": False, "message": uc_preflight.failure_text(msg("preflight.action_open_baseline_dir"), exc)}
+        return {"ok": True, "message": msg("common.opened_path", path=path)}
 
     def game_original_import_official(self, json_path: str = "") -> dict[str, Any]:
         """导入官方清单 JSON（预留接口：抓包得到的 latest_games 可直接喂进来）。"""
@@ -259,7 +260,7 @@ class InjectGuardMixin:
             return game_original.import_official(self.config, json_path)
         except Exception as exc:  # noqa: BLE001
             log(uc_preflight.failure_text("导入官方基线", exc))
-            return {"ok": False, "message": uc_preflight.failure_text("导入官方基线", exc)}
+            return {"ok": False, "message": uc_preflight.failure_text(msg("preflight.action_import_baseline"), exc)}
 
     def game_original_fetch_official(self) -> dict[str, Any]:
         """从官方接口拉一次基线（设置页「获取官方基线」按钮；**只在这个动作里联网**）。"""
@@ -271,7 +272,7 @@ class InjectGuardMixin:
             return game_original.fetch_official(self.config, log=log)
         except Exception as exc:  # noqa: BLE001
             log(uc_preflight.failure_text("获取官方基线", exc))
-            return {"ok": False, "message": uc_preflight.failure_text("获取官方基线", exc)}
+            return {"ok": False, "message": uc_preflight.failure_text(msg("preflight.action_fetch_baseline"), exc)}
 
     def game_original_plan_repair(self) -> dict[str, Any]:
         """核对「游戏目录 vs 官方」，给出修复计划（只读；没有官方基线时会先拉一次）。"""
@@ -284,7 +285,7 @@ class InjectGuardMixin:
         except Exception as exc:  # noqa: BLE001
             log(uc_preflight.failure_text("核对官方文件大小", exc))
             return {"ok": False, "state": "error", "need_download": [], "need_remove": [],
-                    "message": uc_preflight.failure_text("核对官方文件大小", exc)}
+                    "message": uc_preflight.failure_text(msg("preflight.action_verify_official_sizes"), exc)}
 
     def game_original_apply_repair(self) -> dict[str, Any]:
         """执行修复：后台把「与官方大小不符」的文件逐个补回，跑完再复检一次。
@@ -296,9 +297,9 @@ class InjectGuardMixin:
 
         with self._official_lock:
             if (self._official_task or {}).get("running"):
-                return {"ok": False, "message": "已经有一个官方文件修复任务在跑"}
+                return {"ok": False, "message": msg("game_original.repair_already_running")}
         if game_clean._game_running():
-            return {"ok": False, "message": "游戏正在运行 —— 先退出再修复（文件被占用会失败）"}
+            return {"ok": False, "message": msg("game_original.game_running_exit_first")}
         plan = game_original.plan_repair(
             self.config, log=self.session_ports.observe.log)
         state = str(plan.get("state") or "")
@@ -320,8 +321,8 @@ class InjectGuardMixin:
                 "done_bytes": 0,
                 "total_bytes": sum(int(item.get("size") or 0) for item in items),
                 "speed_bps": 0.0,
-                "message": (f"正在补回 {len(items)} 个官方文件" if items
-                            else str(plan.get("message") or "与官方一致")),
+                "message": (msg("game_original.repairing_files", count=len(items)) if items
+                            else str(plan.get("message") or msg("game_original.matches_official"))),
                 "log": [],
             }
         if not items:
@@ -329,7 +330,7 @@ class InjectGuardMixin:
                     "message": str(plan.get("message") or "")}
         threading.Thread(target=self._official_repair_worker, daemon=True).start()
         return {"ok": True, "queued": len(items), "plan": plan,
-                "message": f"已开始补回 {len(items)} 个官方文件（进度见下载页）"}
+                "message": msg("game_original.repair_started", count=len(items))}
 
     def _official_repair_worker(self) -> None:
         """官方文件修复的后台线程：**逐项下载 → 复检 → 收尾**（收尾文案见用例层）。"""
@@ -371,7 +372,7 @@ class InjectGuardMixin:
             return game_original.purge_legacy_backup(
                 self.config, log=self.session_ports.observe.log)
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": uc_preflight.failure_text("清理旧备份副本", exc)}
+            return {"ok": False, "message": uc_preflight.failure_text(msg("preflight.action_purge_legacy_backup"), exc)}
 
     # ------------------------------------------------------------------
     # 守卫链第 2 步：停注入 / 恢复注入
@@ -388,7 +389,7 @@ class InjectGuardMixin:
             return reshade_integration.audit_game_dir_injections(self.config)
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "suspicious": [], "disabled": [],
-                    "message": uc_preflight.failure_text("检查游戏目录注入", exc)}
+                    "message": uc_preflight.failure_text(msg("preflight.action_audit_game_injections"), exc)}
 
     def clear_all_game_injections(self) -> dict[str, Any]:
         """**清除游戏目录里所有第三方注入**（先备份，可一键还原）—— 手动触发版。
@@ -434,7 +435,7 @@ class InjectGuardMixin:
             return {"ok": True, "backups": game_clean.list_backups(self.config)}
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "backups": [],
-                    "message": uc_preflight.failure_text("列出游戏目录备份", exc)}
+                    "message": uc_preflight.failure_text(msg("preflight.action_list_game_backups"), exc)}
 
     def clean_game_injections(self) -> dict[str, Any]:
         """Park loader proxies next to the game and restore the original module."""

@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from ...messages import msg
+
 from . import deploy as _deploy
 from . import ini_rules as _rules
 from . import paths as _paths
@@ -345,21 +347,18 @@ def restore_global_reshade_apps(ports, config: Any) -> dict[str, Any]:
     target = Path(str(manifest.get("path") or ""))
     if not target.parts:
         return {"ok": False, "restored": [],
-                "message": "还原清单里没有记录目标路径（global_reshade_apps.json 不完整），未做任何改动"}
+                "message": msg("reshade.manifest_no_target")}
     if not ports.files.is_file(backup):
         return {
             "ok": False, "restored": [],
-            "message": (
-                f"找不到备份文件，**没有做任何改动**：\n  {backup}\n\n"
-                f"你可以手动编辑 {target}，把 Endfield.exe 加回 `Apps=` 那一行"
-                f"（或直接删掉这一行让 ReShade 自己重新收集）。\n"
-                "清单已保留，修好备份后可以再点一次还原。"
-            ),
+            "message": msg("reshade.backup_missing_manual",
+                           backup=backup, target=target),
         }
     try:
         ports.files.copy(backup, target)
     except OSError as exc:
-        return {"ok": False, "restored": [], "message": f"还原 {target} 失败: {exc}"}
+        return {"ok": False, "restored": [],
+                "message": msg("reshade.restore_target_failed", target=target, error=exc)}
     try:
         ports.files.unlink(manifest_path)
     except OSError:

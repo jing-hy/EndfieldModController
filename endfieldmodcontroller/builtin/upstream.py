@@ -9,6 +9,7 @@ from __future__ import annotations
 from typing import Any
 
 from .. import github
+from ..messages import msg
 from . import constants as _constants
 
 
@@ -81,10 +82,12 @@ def streamline_asset() -> tuple[str, str, str, str]:
         and _is_x64(str(asset.get("name") or ""))
     ]
     if not matches:
-        raise RuntimeError(f"{_constants.STREAMLINE_REPO}: 没有找到 x64 的 streamline-sdk 资产")
+        raise RuntimeError(msg("builtin.streamline_no_x64_asset",
+                               repo=_constants.STREAMLINE_REPO))
     asset = max(matches, key=github.asset_sort_key)
     url = str(asset.get("browser_download_url") or "")
     if not url:
-        raise RuntimeError(f"{_constants.STREAMLINE_REPO}: 资产没有下载地址")
+        raise RuntimeError(msg("builtin.streamline_asset_no_url",
+                               repo=_constants.STREAMLINE_REPO))
     return (url, str(release.get("tag_name") or ""), str(asset.get("name") or "streamline.zip"),
             str(asset.get("digest") or ""))

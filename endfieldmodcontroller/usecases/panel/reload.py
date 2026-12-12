@@ -11,6 +11,8 @@ import threading
 import time
 from typing import Any, Callable
 
+from ...messages import msg
+
 #: **只用于合并连点**的窗口，不是"每次点击都要等的延迟"。
 #: 2026-11-29 用户：「感觉切换有点慢，直接 F10 只要 0.2 秒」——原来这里是 0.5 秒，
 #: 而且是"先等 0.5 秒再发 F10"，单次点击硬生生多出半秒。现在改成**领先触发**：
@@ -63,7 +65,7 @@ class ReloadScheduler:
             try:
                 result = self._send()
             except Exception as exc:  # noqa: BLE001 - 重载失败要如实回给界面
-                result = {"ok": False, "message": f"重载失败：{exc}"}
+                result = {"ok": False, "message": msg("panel.reload_failed", error=exc)}
             with self._lock:
                 self._last_result = result
                 self._running = False

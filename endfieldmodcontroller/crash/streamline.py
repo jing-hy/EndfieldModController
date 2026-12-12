@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 from ..config import AppConfig
+from ..messages import msg
 
 from . import constants as _constants
 from . import paths as _paths
@@ -31,7 +32,7 @@ def _broken_config_file(path: Path) -> str:
     except OSError:
         return ""
     if size == 0:
-        return "空文件"
+        return msg("crash.streamline.broken.empty")
     if size > 4 * 1024 * 1024:                       # 大文件不动（那不是"读不懂的清单"）
         return ""
     try:
@@ -39,18 +40,18 @@ def _broken_config_file(path: Path) -> str:
     except OSError:
         return ""
     if b"\x00" in raw:
-        return "含 NUL 字节（不是文本清单）"
+        return msg("crash.streamline.broken.nul")
     if path.suffix.lower() == ".json":
         import json as _json
 
         try:
             _json.loads(raw.decode("utf-8", errors="strict"))
         except Exception as exc:  # noqa: BLE001
-            return f"JSON 解析失败（{type(exc).__name__}）"
+            return msg("crash.streamline.broken.json", kind=type(exc).__name__)
     else:
         printable = sum(1 for b in raw if 9 <= b <= 13 or 32 <= b < 127 or b >= 128)
         if printable < len(raw) * 0.9:
-            return "大量不可打印字节（不是文本清单）"
+            return msg("crash.streamline.broken.unprintable")
     return ""
 
 
@@ -72,9 +73,7 @@ def streamline_manifest_broken(config: AppConfig) -> str:
         hits = sum(1 for line in text.splitlines()
                    if any(mark in line for mark in _constants._STREAMLINE_MANIFEST_MARKERS))
         if hits:
-            return (f"**Streamline 的 server manifest 读不懂**（`Player.log` 里 {hits} 条 "
-                    f"`parseServerManifest Unexpected line in manifest file`）—— "
-                    f"这类失败表现为**内存暴涨 + 启动后很快自己退出**，没有 WER、也不像崩溃")
+            return msg("crash.streamline.manifest_unreadable", hits=hits)
     return ""
 
 

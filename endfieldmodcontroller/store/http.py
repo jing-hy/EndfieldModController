@@ -13,6 +13,7 @@ import time
 import urllib.parse
 from typing import Any, Callable
 
+from ..messages import msg
 from .constants import BASE_URL, REQUEST_INTERVAL, REQUEST_TIMEOUT
 from .errors import StoreBadRequest, StoreUnreachable
 
@@ -78,7 +79,7 @@ def _get(url: str, *, timeout: int = REQUEST_TIMEOUT, cancel: Cancel = None) -> 
     try:
         data = fsutil.loads_tolerant(body.decode("utf-8", "replace"))
     except ValueError as exc:
-        raise StoreUnreachable(f"返回的不是有效数据：{exc}") from exc
+        raise StoreUnreachable(msg("store.invalid_response", error=exc)) from exc
 
     if isinstance(data, dict) and data.get("_sErrorCode"):
         raise StoreBadRequest(f"{data.get('_sErrorCode')}（{url}）")

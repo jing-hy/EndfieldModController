@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from ..config import AppConfig
+from ..messages import msg
 
 from . import constants as _constants
 
@@ -51,10 +52,10 @@ def addon_exit_kind(config: AppConfig) -> str:
             continue
         seen_any = True
         if "DllMain detach" in text:
-            return "自己退出（面板 addon 收到了 `DllMain detach` ⇒ 走到了正常卸载）"
+            return msg("crash.addon_log.exit")
     if not seen_any:
-        return "判不出（没找到面板 addon 的日志）"
-    return "被强杀 / 中途消失（面板 addon **没有** `DllMain detach` ⇒ 不是正常退出）"
+        return msg("crash.addon_log.unknown")
+    return msg("crash.addon_log.killed")
 
 
 
@@ -74,26 +75,25 @@ def reshade_log_verdict(config: AppConfig, *, small_bytes: int = 8192) -> str:
         legacy = Path(config.dlss5_path) / "ReShade.log"
         path = legacy if legacy.is_file() else None
     if path is None:
-        return "没有 ReShade 日志（没进过游戏？）"
+        return msg("crash.reshade_log.absent")
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
         size = path.stat().st_size
     except OSError as exc:
-        return f"读不到 ReShade 日志：{exc}"
+        return msg("crash.reshade_log.unreadable", error=exc)
     marker = "Initializing crosire's ReShade"
     last = text.rfind(marker)
     recent = text[last:] if last >= 0 else text
     lines = [line for line in recent.splitlines() if line.strip()]
     tail = lines[-1].strip() if lines else ""
     registered = recent.count("Registered add-on")
-    verdict = f"{size:,} B / 本次运行 {len(lines)} 行"
+    verdict = msg("crash.reshade_log.size_lines", size=size, lines=len(lines))
     if tail:
-        verdict += f"；最后一行：`{tail[:120]}`"
+        verdict += msg("crash.reshade_log.trailing", tail=tail[:120])
     if registered == 0:
-        verdict += ("；**没有一条 `Registered add-on`** ⇒ 要么崩在 addon 加载之前，"
-                    "要么崩溃时日志缓冲还没落盘（这两者要靠转储区分）")
+        verdict += msg("crash.reshade_log.no_registered")
     else:
-        verdict += f"；已注册 {registered} 个 add-on（崩在 addon 加载之后）"
+        verdict += msg("crash.reshade_log.registered", count=registered)
     if size < small_bytes:
-        verdict += "；日志极短（疑似启动早期就中断）"
+        verdict += msg("crash.reshade_log.too_short")
     return verdict

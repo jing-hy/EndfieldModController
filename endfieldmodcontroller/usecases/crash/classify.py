@@ -9,6 +9,7 @@ import json
 
 from typing import Any, Callable
 from ...config import AppConfig
+from ...messages import msg
 
 from .ports import Logger, Ports
 
@@ -44,12 +45,12 @@ def classify_cause(ports: Ports, config: AppConfig, evidence: dict[str, Any], *,
     #    静态冲突照旧列出来（可能同时成立），只是不再自动当结论。
     record = ports.evidence.dlss5_crash_record(config, started_at)
     if crashed and record and record.get("gpu_compiler"):
-        detail = f"DLSS5 插件记录的崩溃：{record.get('line') or ''}"
+        detail = msg("crash.classify.gpu_compiler_detail", line=record.get("line") or "")
         if conflicts:
-            detail += f"（另外自检还检出过 {len(conflicts)} 组资源相交，但那只是静态推测）"
+            detail += msg("crash.classify.gpu_compiler_conflicts", count=len(conflicts))
         return {
             "kind": "gpu_compiler",
-            "title": "这次崩溃发生在显卡着色器编译器（nvgpucomp64），不是 Mod 冲突",
+            "title": msg("crash.classify.gpu_compiler_title"),
             "detail": detail,
             "conflicts": conflicts,
             "checked_at": str(state.get("at_text") or "") if state else "",
@@ -59,7 +60,7 @@ def classify_cause(ports: Ports, config: AppConfig, evidence: dict[str, Any], *,
     if crashed and has_conflict and fresh:
         return {
             "kind": "mod_conflict",
-            "title": "这次崩溃很可能由 Mod 资源冲突引起",
+            "title": msg("crash.classify.mod_conflict_title"),
             "detail": str(state.get("detail") or ""),
             "conflicts": conflicts,
             "checked_at": str(state.get("at_text") or ""),
@@ -68,7 +69,7 @@ def classify_cause(ports: Ports, config: AppConfig, evidence: dict[str, Any], *,
     if crashed:
         return {
             "kind": "crash",
-            "title": "检测到终末地异常退出",
+            "title": msg("crash.classify.crash_title"),
             "detail": "",
             "conflicts": [],
             "checked_at": str(state.get("at_text") or "") if state else "",
@@ -76,7 +77,7 @@ def classify_cause(ports: Ports, config: AppConfig, evidence: dict[str, Any], *,
         }
     return {
         "kind": "exit",
-        "title": "终末地已退出（未检测到崩溃）",
+        "title": msg("crash.classify.exit_title"),
         "detail": "",
         "conflicts": [],
         "checked_at": "",

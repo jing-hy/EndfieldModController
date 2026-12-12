@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any
 
 from ...diag.constants import STILL_ACTIVE
+from ...messages import msg
 from . import state
 from .events import log_event, log_exception
 from .exit_codes import describe_exit_code
@@ -175,7 +176,7 @@ def monitor_process(ports: Any, config: Any, game_dir: Path | None,
                     extra: dict[str, Any] = {"exit_code": code,
                                              "exit_text": describe_exit_code(code)}
                 else:
-                    extra = {"note": "句柄不可用或进程仍在退出中，只能按「进程名消失」判定 —— 退出码缺失"}
+                    extra = {"note": msg("diag.monitor.exit_code_missing_note")}
                 log_event(ports, config, "游戏进程已结束", category="crash", image=image_name,
                           pid=found_pid, **extra)
                 ports.processes.close_handle(handle)

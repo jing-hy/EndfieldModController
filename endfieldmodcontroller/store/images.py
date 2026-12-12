@@ -20,6 +20,7 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable
 
+from ..messages import msg
 from . import paths
 from .constants import IMAGE_CONCURRENCY
 from .http import user_agent
@@ -150,7 +151,7 @@ def image_get(url: str, *, timeout: int = 20, attempts: int = 2) -> bytes:
             if response.status != 200:
                 raise OSError(f"HTTP {response.status}")
             if not blob:
-                raise OSError("空响应")
+                raise OSError(msg("store.image_empty_response"))
             return blob
         except Exception as exc:  # noqa: BLE001 —— 连接坏了（对端关闭/超时）就丢掉重来
             last = exc
@@ -160,7 +161,7 @@ def image_get(url: str, *, timeout: int = 20, attempts: int = 2) -> bytes:
             except Exception:  # noqa: BLE001
                 pass
             pool.pop(host, None)
-    raise OSError(f"取图失败：{last}")
+    raise OSError(msg("store.image_fetch_failed", last=last))
 
 
 #: **全局**同时连图片 CDN 的上限 —— 所有批次共用这一道闸门（见 `constants.IMAGE_CONCURRENCY`）。

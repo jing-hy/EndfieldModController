@@ -12,6 +12,8 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ...sbm.constants import PROXY_NAMES
+from ...messages import msg
+
 from . import ports as _ports
 from . import status as _status
 
@@ -27,7 +29,8 @@ def remove(ports: _ports.Ports, config: Any,
     warnings: list[str] = []
     game = ports.layout.game_dir(config)
     if game is None:
-        return {"ok": False, "message": "未定位到游戏目录", "actions": [], "warnings": []}
+        return {"ok": False, "message": msg("common.game_dir_unresolved"),
+                "actions": [], "warnings": []}
 
     others = _status.other_plugin_dlls(ports, game)
     for name in PROXY_NAMES:

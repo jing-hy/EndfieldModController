@@ -44,7 +44,7 @@ UC_MODULES = {"apply", "channel", "check", "choose", "cleanup", "download", "mod
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
 #: 用例层允许 import 的上层模块：纯解析（version）。
-UC_ALLOWED_MODULES = {(3, "version")}
+UC_ALLOWED_MODULES = {(3, "version"), (3, "messages")}
 #: 用例层允许认识的接口层**纯数据**：只有 appupdate.constants（目录名 / 通道表，零 IO）。
 UC_ALLOWED_IFACE = {"constants"}
 

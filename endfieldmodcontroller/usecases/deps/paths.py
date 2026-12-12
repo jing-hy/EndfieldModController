@@ -12,6 +12,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ...messages import msg
+
 #: 允许写入的子目录（相对 Mod 库）。
 DEPS_SUBDIR = "_deps"
 
@@ -26,14 +28,14 @@ def safe_install_dir(library_root: Path, raw: object) -> Path:
     """
     name = str(raw or "").strip()
     if not name:
-        raise ValueError("install_dir 为空")
+        raise ValueError(msg("deps.install_dir_empty"))
     candidate = Path(name)
     if candidate.is_absolute() or candidate.drive or ".." in candidate.parts:
-        raise ValueError(f"install_dir 不允许绝对路径或 ..：{name!r}")
+        raise ValueError(msg("deps.install_dir_unsafe_path", name=name))
     root = Path(library_root).resolve()
     resolved = (root / candidate).resolve()
     if resolved == root or not resolved.is_relative_to(root):
-        raise ValueError(f"install_dir 必须位于 Mod 库之内：{name!r}")
+        raise ValueError(msg("deps.install_dir_outside_library", name=name))
     # **只允许装到库的 `_deps\\` 子目录里**（用户 2026-10-01 硬规则：「任何情况（除用户手动
     # 点击移出库外）都不要动用户的 mod 库」）。下游紧接着就是 `shutil.rmtree(install_dir)`：
     # 若清单里写一个普通 Mod 目录名（例如 `陈/夏日`），上面那条"必须在库内"根本挡不住，
@@ -41,9 +43,7 @@ def safe_install_dir(library_root: Path, raw: object) -> Path:
     # （见 dependencies.json），所以把可写范围收紧到那里既安全又不影响功能。
     deps_root = (root / DEPS_SUBDIR).resolve()
     if not resolved.is_relative_to(deps_root):
-        raise ValueError(
-            f"install_dir 只允许位于 <Mod 库>\\_deps\\ 之内（不能是库里的普通 Mod 目录）：{name!r}"
-        )
+        raise ValueError(msg("deps.install_dir_not_under_deps", name=name))
     return resolved
 
 

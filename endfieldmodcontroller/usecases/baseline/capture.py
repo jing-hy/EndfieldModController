@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 from ...baseline import constants as _constants
 from ...config import AppConfig
+from ...messages import msg
 
 from . import anchors as _anchors
 from . import official as _official
@@ -52,7 +53,8 @@ def capture(ports: _ports.Ports, config: AppConfig, *, reason: str = "manual",
     """
     game = _paths.game_dir(ports, config)
     if game is None:
-        return {"ok": False, "state": "no_game_dir", "message": "没有找到游戏目录", "files": []}
+        return {"ok": False, "state": "no_game_dir",
+                "message": msg("common.game_dir_not_found"), "files": []}
 
     entries: list[dict[str, Any]] = []
     skipped: list[dict[str, str]] = []
@@ -75,7 +77,8 @@ def capture(ports: _ports.Ports, config: AppConfig, *, reason: str = "manual",
                 "source": "game_dir",
             })
         except OSError as exc:
-            skipped.append({"relative": name, "reason": f"读不到: {exc}"})
+            skipped.append({"relative": name,
+                            "reason": msg("baseline.read_failed", error=exc)})
 
     if skipped:
         detail = "、".join(f"{item['relative']}（{item['reason']}）" for item in skipped)
@@ -96,7 +99,7 @@ def capture(ports: _ports.Ports, config: AppConfig, *, reason: str = "manual",
         ports.files.mkdir(root)
     except OSError as exc:
         return {"ok": False, "state": "write_failed",
-                "message": f"建基线目录失败: {exc}", "files": []}
+                "message": msg("baseline.base_dir_failed", error=exc), "files": []}
 
     ports.files.rotate_prev(root)
 
@@ -122,11 +125,11 @@ def capture(ports: _ports.Ports, config: AppConfig, *, reason: str = "manual",
         ports.files.write_json(_paths.manifest_path(config), manifest)
     except OSError as exc:
         return {"ok": False, "state": "write_failed",
-                "message": f"写基线清单失败: {exc}", "files": []}
+                "message": msg("baseline.manifest_write_failed", error=exc), "files": []}
 
     _log(log, f"原版基线已{'刷新' if reason == 'game_update' else '采集'}：{len(entries)} 个文件 → {root}")
     return {"ok": True, "state": "captured", "reason": reason,
-            "message": f"已记录 {len(entries)} 个系统模块的基线指纹（不保存文件副本）",
+            "message": msg("baseline.captured", count=len(entries)),
             "files": entries, "skipped": [], "missing": missing,
             "anchors": manifest["anchors"]}
 
@@ -149,8 +152,10 @@ def purge_legacy_backup(ports: _ports.Ports, config: AppConfig, *, log: Log = No
             ports.files.unlink(manifest)
             removed.append(_constants.MANIFEST_NAME)
     except OSError as exc:
-        return {"ok": False, "message": "清理旧备份失败: %s" % exc, "removed": removed}
+        return {"ok": False, "message": msg("baseline.purge_failed", error=exc),
+                "removed": removed}
     if removed:
         _log(log, "已清理旧的本地备份副本: " + "、".join(removed))
     return {"ok": True, "removed": removed,
-            "message": ("已清理 " + "、".join(removed)) if removed else "没有旧的本地备份副本"}
+            "message": (msg("baseline.legacy_backup_removed", names="、".join(removed))
+                        if removed else msg("baseline.legacy_backup_none"))}

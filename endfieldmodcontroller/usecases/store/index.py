@@ -18,6 +18,7 @@ import threading
 import time
 from typing import Any, Callable
 
+from ...messages import msg
 from ...store.constants import (INDEX_HEAD_PAGES, INDEX_INCOMPLETE_RETRY_SECONDS,
                                 INDEX_PAGE_ATTEMPTS, INDEX_TTL_SECONDS, PAGE_MAX,
                                 REQUEST_TIMEOUT, STORE_SCHEMA)
@@ -173,7 +174,7 @@ def ensure_index(ports: Any, config: Any, *, ttl: int = INDEX_TTL_SECONDS, force
         if cached.get("items"):
             return {**cached, "refreshed": False, "reused_cache": False,
                     "reused": 0, "busy": True}
-        raise StoreUnreachable("索引正在刷新，请稍后再试")
+        raise StoreUnreachable(msg("store.index_refreshing"))
     try:
         try:
             fresh = build_index(ports, cancel=cancel, progress=progress, log=log)

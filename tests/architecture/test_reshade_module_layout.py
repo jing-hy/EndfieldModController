@@ -38,8 +38,8 @@ UC_MODULES = {"deploy", "detect", "ini_rules", "injection", "panel", "paths",
               "ports", "reshade_ini", "safe_mode"}
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
-#: 用例层允许认识的上层模块：数据模型（config）。
-UC_ALLOWED_MODULES = {(2, "config")}
+#: 用例层允许认识的上层模块：数据模型（config）、文案包（messages，纯数据零 import）。
+UC_ALLOWED_MODULES = {(2, "config"), (3, "messages")}
 #: 用例层允许认识的接口层模块：纯数据（constants）。
 UC_ALLOWED_IFACE = {"constants"}
 #: 拆包前的公开面（快照）：这些名字一旦消失就是运行时 AttributeError。

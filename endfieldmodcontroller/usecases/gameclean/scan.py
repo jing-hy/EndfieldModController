@@ -23,6 +23,7 @@ from ...gameclean.constants import (
     POSER_DATA_PATHS,
     RESHADE_MARKERS,
 )
+from ...messages import msg
 from . import paths as _paths
 from . import rules as _rules
 from .models import Finding
@@ -436,7 +437,7 @@ def audit(ports: Ports, config: Any, *, log: Logger = None) -> dict[str, Any]:
     #    （含"游戏目录里没有检测到第三方注入 proxy"）都指向一个他根本不玩的安装。
     game_dir = ports.layout.game_dir(config, prefer_actual=True)
     if game_dir is None:
-        return {"ok": False, "message": "没有找到游戏目录", "game_dir": "",
+        return {"ok": False, "message": msg("common.game_dir_not_found"), "game_dir": "",
                 "findings": [], "clean": False}
 
     findings: list[Finding] = []

@@ -6,6 +6,7 @@ import subprocess
 from pathlib import Path
 
 from ..config import AppConfig
+from ..messages import msg
 
 from . import errors as _errors
 from . import state as _state
@@ -63,9 +64,7 @@ def _spawn_command(config: AppConfig, command: list[str], cwd: str, env: dict[st
             # 正确做法是让用户「以管理员身份」启动本控制器，这样 XXMI 由普通
             # CreateProcess 启动，cwd 正确。
             raise _errors.LaunchError(
-                "XXMI Launcher 需要管理员权限。请关闭本控制器，"
-                + _state.elevated_start_hint()
-                + "后重试 —— 自动提权会让它丢失工作目录，导致游戏进不去。"
+                msg("launch.xxmi_needs_admin", hint=_state.elevated_start_hint())
             ) from exc
         raise
 
@@ -87,9 +86,9 @@ def _elevated_target_is_trusted(config: AppConfig, exe: Path) -> str:
     from .. import fsutil
 
     if not exe.is_file():
-        return f"目标不存在：{exe}"
+        return msg("launch.elevated_target_missing", exe=exe)
     if exe.suffix.lower() != ".exe":
-        return f"只允许管理员启动 .exe，收到的是 {exe.name}"
+        return msg("launch.elevated_only_exe", name=exe.name)
     try:
         if fsutil.is_within(config.builtin_runtime_path, exe):
             return ""
@@ -101,8 +100,7 @@ def _elevated_target_is_trusted(config: AppConfig, exe: Path) -> str:
             return ""
     except OSError:
         pass
-    return (f"这个路径既不是内置 XXMI、也不是你配置里的启动器：{exe}\n"
-            f"（配置的是：{configured}）—— 出于安全，未以管理员身份启动它。")
+    return msg("launch.elevated_untrusted_path", exe=exe, configured=configured)
 
 
 def _spawn_elevated(config: AppConfig, exe: str, cwd: str, show_window: int = 0) -> None:
@@ -123,9 +121,9 @@ def _spawn_elevated(config: AppConfig, exe: str, cwd: str, show_window: int = 0)
         reason = _elevated_target_is_trusted(config, target)
         if reason:
             _state._append_log(config, f"拒绝以管理员身份启动：{reason}")
-            raise _errors.LaunchError(f"拒绝以管理员身份启动 —— {reason}")
+            raise _errors.LaunchError(msg("launch.elevated_refused", reason=reason))
     import ctypes
     _state._append_log(config, f"正在以管理员权限启动: {exe}")
     result = ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, None, cwd, show_window)
     if result <= 32:
-        raise _errors.LaunchError(f"请求管理员权限失败，ShellExecuteW 返回 {result}")
+        raise _errors.LaunchError(msg("launch.elevate_request_failed", result=result))

@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Iterable, Mapping, Sequence
 
+from ...messages import msg
 from . import ports as session_ports
 
 # ──────────────────────── 通用：给用户看的中文短句 ────────────────────────
@@ -199,7 +200,7 @@ def alert_choice(action: str) -> tuple[str, str]:
 def antivirus_failure(ports: session_ports.Ports) -> dict[str, Any]:
     """杀毒检测失败时的降级形状 —— 这条线坏掉绝不能影响启动。"""
     return {"supported": False,
-            "note": "检测失败：这条线暂时不可用，重启管理器后再试一次",
+            "note": msg("diagnostics.antivirus_check_failed"),
             "detections": [], "missing": [], "exclusions": [], "wanted": [],
             "applied": None, "admin": False}
 
@@ -298,8 +299,8 @@ def hot_reload_message(sent: Mapping[str, Any]) -> str:
     """热重载给用户的那句话（发 F10 成功/失败两种口径）。"""
     data = dict(sent or {})
     if data.get("ok"):
-        return f"已热重载：配置已重铺 + 已向 {data.get('window')!r} 发送 F10"
-    return str(data.get("message") or "热重载失败")
+        return msg("preflight.hot_reload_ok", window=repr(data.get("window")))
+    return str(data.get("message") or msg("preflight.hot_reload_failed"))
 
 
 def asset_row(item: Any) -> dict[str, Any]:
@@ -453,9 +454,10 @@ def guard_stage(key: str) -> str:
     """链上位置（日志前缀）：亮出「第几步/共几步」，事后能按时间线读顺序。"""
     order = tuple(step.key for step in GUARD_STEPS)
     if key not in order:
-        return f"注入守卫[{key}]"
+        return msg("preflight.guard_stage_unknown", key=key)
     index = order.index(key) + 1
-    return f"注入守卫[{index}/{len(order)} {GUARD_STEPS[index - 1].label}]"
+    return msg("preflight.guard_stage", index=index, total=len(order),
+               label=GUARD_STEPS[index - 1].label)
 
 
 def vanilla_switch_keys(getter: Any) -> list[str]:
@@ -478,15 +480,15 @@ def vanilla_switch_value(key: str) -> bool:
 def switches_disabled_suffix(disabled: Sequence[str]) -> str:
     """净化成功后那半句：告诉用户「下次启动不会再铺回来」。"""
     if disabled:
-        return (f"；已同时关闭 {len(disabled)} 个注入开关"
-                f"（{'、'.join(str(item) for item in disabled)}），下次启动不会再铺回来")
-    return "；注入开关本来就是关的，下次启动不会铺回来"
+        return msg("preflight.switches_disabled_suffix",
+                   count=len(disabled), names="、".join(str(item) for item in disabled))
+    return msg("preflight.switches_already_off_suffix")
 
 
 def audit_failure(detail: Any) -> dict[str, Any]:
     """游戏目录体检失败时的返回体（字段一个不少，前端照常渲染）。"""
     return {"ok": False, "findings": [], "injections": 0, "multi_instance": 0,
-            "message": failure_text("游戏目录体检", detail)}
+            "message": failure_text(msg("preflight.action_game_dir_audit"), detail)}
 
 
 def audit_extras(findings: Any, multi_instance: int) -> dict[str, Any]:
@@ -507,8 +509,8 @@ def cleared_injections_message(result: Mapping[str, Any]) -> str:
     moved = result.get("moved") or []
     if not moved:
         return ""
-    return (f"已清除 {len(moved)} 项第三方注入；备份在 {result.get('backup_dir')}"
-            "（同页「撤销清除」可原样放回）")
+    return msg("preflight.cleared_injections", count=len(moved),
+               backup=result.get("backup_dir"))
 
 
 def _basename(path: Any) -> str:
@@ -587,11 +589,10 @@ VERIFY_FAILED_STATES: tuple[str, ...] = ("no_game_dir", "official_unknown", "err
 def official_verify_message(verify: Mapping[str, Any], remaining: Sequence[Any]) -> str:
     """复检的结论：**下载完再检查大小**，还对不上就指向官方启动器（用户 2026-12-04 的口径）。"""
     if verify.get("ok"):
-        return "官方文件已修复完成：游戏目录与官方一致"
+        return msg("preflight.official_verify_ok")
     if str(verify.get("state") or "") in VERIFY_FAILED_STATES:
         return str(verify.get("message") or "复检失败")
-    return (f"还有 {len(remaining)} 个文件与官方不一致 —— 可能存在其他未完全还原项，"
-            "请通过官方启动器修复剩余部分")
+    return msg("preflight.official_verify_remaining", count=len(remaining))
 
 
 # ──────────────────────── ④ 组件与插件（界面侧编排） ────────────────────────
@@ -655,23 +656,23 @@ def poser_pack_failed(pack: Mapping[str, Any] | None) -> bool:
 def poser_log_missing(path: Any) -> dict[str, Any]:
     """「功能还没用过」不是错误：ok=True + missing=True（以前回 ok=False，设置页每次都弹红 toast）。"""
     return {"ok": True, "missing": True,
-            "message": "还没有 Poser 日志（进过一次游戏才会有）",
+            "message": msg("preflight.poser_log_missing"),
             "lines": [], "path": str(path)}
 
 
 def poser_log_unreadable(reason: Any, path: Any) -> dict[str, Any]:
     """日志读不动（被占用 / 没权限）：说人话 + 下一步，别把 OSError 抛给前端。"""
     return {"ok": False, "path": str(path), "lines": [],
-            "message": f"读不到 Poser 日志：{reason}；关掉占用它的程序后再试一次"}
+            "message": msg("preflight.poser_log_unreadable", reason=reason)}
 
 
 def component_install_failed(key: str, detail: Any) -> dict[str, Any]:
     return {"ok": False, "changed": False, "key": key,
-            "message": failure_text(f"安装 {key}", detail)}
+            "message": failure_text(msg("preflight.action_install_component", key=key), detail)}
 
 
 def unknown_component(name: str) -> dict[str, Any]:
-    return {"ok": False, "message": f"未知组件：{name}（刷新界面后再试一次）"}
+    return {"ok": False, "message": msg("preflight.unknown_component", name=name)}
 
 
 def firstperson_sync_log(result: Mapping[str, Any]) -> str:
@@ -682,5 +683,5 @@ def firstperson_sync_log(result: Mapping[str, Any]) -> str:
     """
     if not (result.get("enhancer") or result.get("style") or result.get("created")):
         return ""
-    return ("第一人称设置已随组件安装写入生效那份 ReShade.ini"
-            f"（第一人称 {result.get('enhancer', 0)} 项、字体 {result.get('style', 0)} 项）")
+    return msg("preflight.firstperson_sync_log",
+               enhancer=result.get("enhancer", 0), style=result.get("style", 0))

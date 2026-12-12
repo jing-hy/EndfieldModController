@@ -14,6 +14,7 @@ from typing import Any, Callable
 
 from ...componentupdate import constants as _kd
 from ...config import AppConfig
+from ...messages import msg
 from ...version import parse_version
 
 from . import ports as _ports
@@ -84,7 +85,7 @@ def _check_reshade(ports: _ports.Ports, config: AppConfig, report: dict[str, Any
                 latest and current
                 and latest != current.split(".")[0] + "." + ".".join(current.split(".")[1:3])),
             "download_url": _kd.RESHADE_SETUP_URL.format(version=latest) if latest else "",
-            "note": "官方新版可能与 DLSS5 插件不兼容（本方案实测版本为 6.8.0），更新前会备份旧底座。",
+            "note": msg("component.reshade_update_note"),
         }
     except Exception as exc:  # noqa: BLE001
         report["errors"].append(f"ReShade 检查失败: {exc}")
@@ -215,7 +216,7 @@ def _check_rabbitfx(ports: _ports.Ports, config: AppConfig,
             "size": int(upstream.get("size") or 0),
             "license": "CC BY-NC-ND 4.0",
             "repository": "https://gamebanana.com/mods/651557",
-            "note": "终末地 Mod 的共享 shader 特效前置；全库只能有一份（多份会崩）。",
+            "note": msg("component.rabbitfx_note"),
         }
     except Exception as exc:  # noqa: BLE001
         report["errors"].append(f"RabbitFX 检查失败: {exc}")

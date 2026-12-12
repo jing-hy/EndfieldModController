@@ -12,6 +12,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from ...messages import msg
+
 EXIT_CODE_NAMES: dict[int, tuple[str, str]] = {
     0xC0000005: ("STATUS_ACCESS_VIOLATION", "访问了非法内存 —— 典型的内存/兼容性问题"),
     0xC0000017: ("STATUS_NO_MEMORY", "内存不足"),
@@ -48,21 +50,21 @@ def describe_exit_code(code: Any) -> str:
     折成无符号再查表（否则 `0xC0000135` 会显示成 `-1073741515`，没人认得出）。
     """
     if code is None:
-        return "（拿不到退出码 —— 进程句柄没打开，或进程已被 TerminateProcess 结束）"
+        return msg("diag.exit_code.no_code")
     try:
         value = int(code)
     except (TypeError, ValueError):
-        return f"（退出码不是整数：{code!r}）"
+        return msg("diag.exit_code.not_int", code=code)
     unsigned = value & 0xFFFFFFFF
     if unsigned == 0:
-        return "0x00000000 正常退出"
+        return msg("diag.exit_code.ok")
     text = f"0x{unsigned:08X}（{unsigned}）"
     known = EXIT_CODE_NAMES.get(unsigned)
     if known:
         return f"{text} {known[0]} —— {known[1]}"
     if unsigned <= 0xFF:
-        return f"{text} 普通非零退出码，含义由程序自己决定"
-    return f"{text} 不是已知的 NTSTATUS —— 需要对照该程序自己的文档"
+        return msg("diag.exit_code.plain", text=text)
+    return msg("diag.exit_code.unknown", text=text)
 
 
 def describe_reason(reason: str) -> str:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ...messages import msg
 from ...store.constants import CSV_PROPERTIES, REQUEST_TIMEOUT
 from ...store.errors import StoreBadRequest, StoreUnreachable
 from . import names, records
@@ -30,7 +31,7 @@ def detail(ports: Any, mod_id: int, *, timeout: int = REQUEST_TIMEOUT,
         data = ports.http.get(f"Mod/{int(mod_id)}/ProfilePage", {},
                               timeout=timeout, cancel=cancel)
     if not isinstance(data, dict):
-        raise StoreUnreachable("详情返回的不是对象")
+        raise StoreUnreachable(msg("store.detail_not_object"))
 
     files: list[dict] = []
     for entry in data.get("_aFiles") or []:

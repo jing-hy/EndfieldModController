@@ -16,6 +16,7 @@ from typing import Any, Callable
 
 from ...assets import constants as _kd
 from ...assets.models import AssetResult, DlssnrChoice
+from ...messages import msg
 
 from . import bundle as _bundle
 from . import dlssnr as _dlssnr
@@ -128,7 +129,9 @@ def _ensure_all_locked(
         # 往往就补上了。只有重试完仍缺，才在结果里如实报"缺失"。
         status = str(getattr(result, "status", "") or "")
         if status not in ("present", "extracted"):
-            raise RuntimeError(getattr(result, "message", "") or f"{name}: {status or '缺失'}")
+            raise RuntimeError(getattr(result, "message", "") or msg(
+                "assets.expand_asset_status", name=name,
+                status=status or msg("assets.status_missing")))
         return result
 
     # 单项失败不中断其它项，失败项再重试（与下载同一套策略）

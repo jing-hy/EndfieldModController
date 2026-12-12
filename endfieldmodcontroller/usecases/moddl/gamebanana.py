@@ -17,6 +17,7 @@ import html as _html
 import re
 from typing import Any, Sequence
 
+from ...messages import msg
 from ...moddownload.constants import (
     AUX_FILE_MAX_BYTES,
     GAMEBANANA_PATH_RE,
@@ -261,11 +262,11 @@ def profile(ports: _ports.Ports, mod_id: int, *, timeout: int = 25,
     except Exception as exc:  # noqa: BLE001 —— 网络层各种异常统一成"访问不上"
         raise GameBananaUnreachable(str(exc)) from exc
     if not isinstance(data, dict):
-        raise GameBananaUnreachable("返回的不是有效数据")
+        raise GameBananaUnreachable(msg("moddl.gamebanana_invalid_payload"))
 
     files = files_from_profile(data)
     if not files:
-        raise GameBananaUnreachable("这个页面里没有可下载的文件")
+        raise GameBananaUnreachable(msg("moddl.gamebanana_no_downloadable_file"))
 
     # 更新记录拿不到不该让整次下载失败（`updates` 已经吞掉所有异常）
     try:

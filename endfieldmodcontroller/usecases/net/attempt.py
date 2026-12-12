@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
+from ...messages import msg
 from ...net.constants import (
     BOOST_FLOOR_MBPS,
     BOOST_KEEP_RATIO,
@@ -128,9 +129,8 @@ def attempt_line(
         # 直接走 sha256_file 只会抛一个光秃秃的 ENOENT，看不出发生了什么。
         if not work_path.is_file():
             ports.files.clear_parts(work_path)
-            raise OSError(
-                f"工作文件在落位前不见了（{work_path.name}）—— 可能是杀软隔离或并发清理；"
-                f"本次重新下载")
+            raise OSError(msg("download.workfile_vanished_before_move",
+                              name=work_path.name))
         if expected_sha256:
             actual = ports.files.sha256_file(work_path).lower()
             expected = ports.files.norm_sha256(expected_sha256)
@@ -142,8 +142,8 @@ def attempt_line(
                     work_path.unlink()
                 except OSError:
                     pass
-                raise OSError(
-                    f"sha256 校验失败（期望 {expected[:12]}…，实际 {actual[:12]}…），已丢弃下载内容")
+                raise OSError(msg("download.sha256_mismatch_discarded",
+                                  expected=expected[:12], actual=actual[:12]))
         ports.files.clear_parts(work_path)
         ports.files.replace(work_path, dest)
 
@@ -173,7 +173,8 @@ def attempt_line(
                     _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)
             report.bytes = work.stat().st_size if work.is_file() else 0
             if report.bytes != size:
-                raise OSError(f"下载不完整：{report.bytes:,} / {size:,} 字节")
+                raise OSError(msg("download.incomplete_bytes",
+                                  actual=report.bytes, expected=size))
             finish(work)
             report.message = "完成（断点续传）"
             _settle._set_speed(ports, report, started)
@@ -190,9 +191,8 @@ def attempt_line(
         if ((incomplete or resume_from) and supports_range and size
                 and policy != "never" and not _gate._may_parallel(url)
                 and 0 < last_mbps < SLOW_MBPS):
-            raise OSError(
-                f"直连上次实测只有 {last_mbps:.2f} MB/s（低于 {SLOW_MBPS} MB/s 可用线）"
-                f"且没有 token → 不在这儿单连接磨，换线路抢块")
+            raise OSError(msg("download.slow_direct_no_token",
+                              mbps=last_mbps, slow=SLOW_MBPS))
 
         # ⚠️⚠️ **不再在这里用 `_may_parallel` 一票否决**（2026-10-05 用户要求：
         # 「只要直连不达到单片 1.5MB/s，而且没有 ghtoken，就直接进动态抢块测试，
@@ -211,7 +211,8 @@ def attempt_line(
             total_written = (partial if (supports_range and partial) else 0) + written
             report.bytes = total_written
             if size and total_written != size:
-                raise OSError(f"下载不完整：{total_written:,} / {size:,} 字节")
+                raise OSError(msg("download.incomplete_bytes",
+                                  actual=total_written, expected=size))
             report.ok = True
             report.message = note or "完成"
             finish(work)
@@ -233,8 +234,8 @@ def attempt_line(
         # 而 Mod 下载（香蕉网之类**没有镜像**的站点）宁可慢也不该直接判死，所以传更宽松的值。
         # `policy="always"`（并行加速）下**根本不判这条**。阈值在函数开头已归一化。
         if report.probe_mbps < dead_mbps and policy != "always":
-            raise OSError(f"探测速度仅 {report.probe_mbps:.2f} MB/s（低于 {dead_mbps} MB/s 可用线），"
-                          f"放弃这条线路")
+            raise OSError(msg("download.probe_too_slow",
+                              mbps=report.probe_mbps, dead=dead_mbps))
         slow = report.probe_mbps < SLOW_MBPS
         # ⚠️⚠️ **2026-10-03 拆掉"太慢就不许并发"这道门槛**。
         #
@@ -291,7 +292,8 @@ def attempt_line(
                 log=log, cancel=cancel)
             report.bytes = written + rest
             if size and report.bytes != size:
-                raise OSError(f"下载不完整：{report.bytes:,} / {size:,} 字节")
+                raise OSError(msg("download.incomplete_bytes",
+                                  actual=report.bytes, expected=size))
             report.message = note2 or "完成"
             finish(work)
             _settle._set_speed(ports, report, started)
@@ -350,7 +352,8 @@ def attempt_line(
                 _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)
         report.bytes = work.stat().st_size if work.is_file() else 0
         if size and report.bytes != size:
-            raise OSError(f"下载不完整：{report.bytes:,} / {size:,} 字节")
+            raise OSError(msg("download.incomplete_bytes",
+                              actual=report.bytes, expected=size))
         finish(work)
         report.message = "完成（并发加速）"
     except (OSError, TimeoutError) as exc:

@@ -20,6 +20,8 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from ...messages import msg
+
 from . import apply as _apply
 from . import ports as _ports
 from . import reload as _reload
@@ -97,7 +99,7 @@ class OverlayApi:
         try:
             result = self._ports.reload.send_f10(self._config, log=self._log)
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "message": f"发 F10 失败：{exc}"}
+            return {"ok": False, "message": msg("panel.send_f10_failed", error=exc)}
         message = str(result.get("message") or "")
         self._log(f"面板重载：{message or result}")
         return result
@@ -158,16 +160,16 @@ class OverlayApi:
         try:
             target_wire = int(wire_id)
         except (TypeError, ValueError):
-            return {"ok": False, "error": f"动作号不合法：{wire_id!r}"}
+            return {"ok": False, "error": msg("panel.bad_action_id", wire_id=wire_id)}
         try:
             views = self._load_views()
         except _views.PanelDataError as exc:
             return {"ok": False, "error": str(exc)}
         view = next((item for item in views if item.wire_id == target_wire), None)
         if view is None:
-            return {"ok": False, "error": f"没有这个动作：{target_wire}"}
+            return {"ok": False, "error": msg("panel.action_not_found", wire_id=target_wire)}
         if not self._throttle.allow(view.action_id):
-            return {"ok": False, "wire_id": target_wire, "error": "点太快了，稍等一下"}
+            return {"ok": False, "wire_id": target_wire, "error": msg("panel.throttled")}
 
         result = _apply.apply_action(
             self._ports.storage, view, Path(self._config.user_ini_path),
@@ -199,9 +201,9 @@ class OverlayApi:
         except Exception:  # noqa: BLE001
             running = False
         if not running:
-            return {"ok": False, "message": "终末地当前没有运行，无法重载"}
+            return {"ok": False, "message": msg("panel.reload_game_not_running")}
         self._reload.schedule()
-        return {"ok": True, "message": "已排队重载", "queued": True}
+        return {"ok": True, "message": msg("panel.reload_queued"), "queued": True}
 
     def status(self) -> dict[str, Any]:
         """面板底部状态行 / 首屏判断用。"""
@@ -246,13 +248,13 @@ class OverlayApi:
         """
         host = self._host
         if host is None:
-            return {"ok": False, "error": "面板还没创建"}
+            return {"ok": False, "error": msg("panel.not_created")}
         try:
             started = host.drag_move()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "error": f"拖动失败：{exc}"}
+            return {"ok": False, "error": msg("panel.drag_failed", error=exc)}
         if not started:
-            return {"ok": False, "error": "面板还没就绪"}
+            return {"ok": False, "error": msg("panel.not_ready")}
         # 位置由宿主在拖动结束时通过 `on_moved` 回写（见组合根的接线）。
         return {"ok": True, "dragging": True}
 
@@ -262,7 +264,7 @@ class OverlayApi:
             self._config.panel_intro_seen = True
             self._config.save()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "error": f"保存失败：{exc}"}
+            return {"ok": False, "error": msg("panel.save_failed", error=exc)}
         self._log("统一面板：首次使用说明已确认")
         return {"ok": True}
 
@@ -282,11 +284,11 @@ class OverlayApi:
         """收起面板（面板上的「收起」按钮 / Esc）。"""
         host = self._host
         if host is None:
-            return {"ok": False, "error": "面板宿主还没就绪"}
+            return {"ok": False, "error": msg("panel.host_not_ready")}
         try:
             host.hide()
         except Exception as exc:  # noqa: BLE001
-            return {"ok": False, "error": f"收起面板失败：{exc}"}
+            return {"ok": False, "error": msg("panel.hide_failed", error=exc)}
         return {"ok": True}
 
     def shutdown(self) -> None:

@@ -14,6 +14,7 @@ from typing import Any, Callable
 
 from ...baseline import constants as _constants
 from ...config import AppConfig
+from ...messages import msg
 
 from . import anchors as _anchors
 from . import candidates as _candidates
@@ -48,7 +49,8 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
     """
     game = _paths.game_dir(ports, config)
     if game is None:
-        return {"ok": False, "state": "no_game_dir", "message": "没有找到游戏目录",
+        return {"ok": False, "state": "no_game_dir",
+                "message": msg("common.game_dir_not_found"),
                 "files": [], "need_download": [], "need_remove": []}
 
     do_candidates = candidates or (lambda cfg: _candidates.candidate_files(ports, cfg))
@@ -61,13 +63,15 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
         got = do_fetch(config, timeout=timeout, log=log)
         if not got.get("ok"):
             return {"ok": False, "state": "official_unknown",
-                    "message": (got.get("message") or "拿不到官方基线")
-                               + "（断网时会这样；稍后再试，或先用官方启动器修复）",
+                    "message": msg("baseline.official_unavailable_hint",
+                                   reason=got.get("message")
+                                   or msg("baseline.official_unavailable")),
                     "files": [], "need_download": [], "need_remove": []}
         official = _official.read_official(ports, config)
         fetched = True
     if not official:
-        return {"ok": False, "state": "official_unknown", "message": "官方基线写盘后读不回来",
+        return {"ok": False, "state": "official_unknown",
+                "message": msg("baseline.official_unreadable"),
                 "files": [], "need_download": [], "need_remove": []}
 
     expected_md5 = str((official.get("anchors") or {}).get("game_files_md5")
@@ -205,10 +209,10 @@ def download_official_file(ports: _ports.Ports, config: AppConfig, relpath: str,
     """把官方 CDN 上的某个文件下载回来，**先写临时文件、校验通过再原子替换**。"""
     game = _paths.game_dir(ports, config)
     if game is None:
-        return {"ok": False, "message": "没有找到游戏目录"}
+        return {"ok": False, "message": msg("common.game_dir_not_found")}
     url = ports.upstream.official_file_url(_official.read_official(ports, config), relpath)
     if not url:
-        return {"ok": False, "message": "没有官方下载基址（先获取官方基线）"}
+        return {"ok": False, "message": msg("baseline.no_download_base_hint")}
     target = game / str(relpath).replace("\\", "/")
     temp = target.with_name(target.name + ".emc-download")
     written = 0
@@ -218,16 +222,18 @@ def download_official_file(ports: _ports.Ports, config: AppConfig, relpath: str,
         if expected_size and written != expected_size:
             ports.files.unlink(temp)
             return {"ok": False,
-                    "message": "%s 下载不完整（%d / %d B）" % (relpath, written, expected_size)}
+                    "message": msg("baseline.download_incomplete", path=relpath,
+                                   written=written, expected_size=expected_size)}
         ports.files.replace(temp, target)
     except Exception as exc:  # noqa: BLE001
         try:
             ports.files.unlink(temp)
         except OSError:
             pass
-        return {"ok": False, "message": "下载 %s 失败: %s" % (relpath, exc)}
+        return {"ok": False, "message": msg("baseline.download_failed",
+                                            path=relpath, error=exc)}
     _log(log, "已从官方补回 %s（%d B）" % (relpath, written))
-    return {"ok": True, "message": "已还原 %s（%d B）" % (relpath, written),
+    return {"ok": True, "message": msg("baseline.restored", path=relpath, size=written),
             "relative": relpath, "size": written, "path": str(target)}
 
 
@@ -245,15 +251,15 @@ def restore_module(ports: _ports.Ports, config: AppConfig, relative: str, *,
     """
     game = _paths.game_dir(ports, config)
     if game is None:
-        return {"ok": False, "message": "没有找到游戏目录"}
+        return {"ok": False, "message": msg("common.game_dir_not_found")}
     manifest = _capture.read_manifest(ports, config)
     if not manifest:
-        return {"ok": False, "message": "没有原版基线 —— 先用官方启动器「校验 / 修复游戏文件」，再备份基线"}
+        return {"ok": False, "message": msg("baseline.no_manifest")}
     wanted = str(relative or "").replace("\\", "/").strip("/").lower()
     entry = next((item for item in manifest.get("files") or []
                   if str(item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted), None)
     if entry is None:
-        return {"ok": False, "message": f"基线里没有 {relative}（它可能是用户没备份过的模块）"}
+        return {"ok": False, "message": msg("baseline.not_in_manifest", relative=relative)}
     # 2026-12-11（用户要求）：不再从本地 `files/` 副本还原 —— 一律按官方下载基址联网取，
     # 下载后仍用清单里的 sha256 校验（防串味/半截文件）。
     relative_path = str(entry.get("relative") or relative)
@@ -263,13 +269,15 @@ def restore_module(ports: _ports.Ports, config: AppConfig, relative: str, *,
     got = do_download(config, relative_path, log=log,
                       expected_size=int(entry.get("size") or 0))
     if not got.get("ok"):
-        return {"ok": False, "message": got.get("message") or f"下载 {relative} 失败"}
+        return {"ok": False,
+                "message": got.get("message") or msg("baseline.download_failed_plain",
+                                                     relative=relative)}
     target = game / relative_path
     if digest:
         actual = _anchors.sha256(ports, target)
         if actual != digest:
             return {"ok": False,
-                    "message": f"官方下载的 {relative} 与基线指纹不一致（拒绝使用）"}
+                    "message": msg("baseline.digest_mismatch", relative=relative)}
     _log(log, f"已从官方补回 {relative}（{ports.files.stat_size(target):,} B）")
     # ★ 2026-12-04（用户指出「EMC 改完之后你也没保存 md5」）：写回之后**把清单里这条的
     #   实际 mtime 同步过去**。内容没变（上面已核过 sha256），变的只是文件时间；
@@ -281,6 +289,7 @@ def restore_module(ports: _ports.Ports, config: AppConfig, relative: str, *,
         ports.files.write_json(_paths.manifest_path(config), manifest)
     except OSError as exc:
         _log(log, f"WARN 同步基线清单的 mtime 失败（不影响本次还原）: {exc}")
-    return {"ok": True, "message": f"已还原 {relative}", "path": str(target),
+    return {"ok": True, "message": msg("baseline.restored_short", relative=relative),
+            "path": str(target),
             "sha256": digest, "size": ports.files.stat_size(target),
             "mtime": int(ports.files.stat_mtime(target))}

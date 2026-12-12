@@ -19,6 +19,7 @@ from typing import Any, Iterator
 
 from .. import deviceinfo, fsutil, rabbitfx, reshade_integration, runtime_assets, runtime_deps
 from ..config import AppConfig
+from ..messages import msg
 from . import pe as _pe
 
 
@@ -129,7 +130,8 @@ def dlssnr_variant_tag(config: AppConfig) -> str:
         sm = deviceinfo.best_rtx_sm()
         marker = runtime_assets.read_dlssnr_marker(config)
         variant = str(marker.get("variant") or "") or deviceinfo.dlss5_runtime_variant(sm)
-        return f"{variant or '?'}（{deviceinfo._sm_label(sm) if sm else '不支持'}）"
+        return msg("component.dlssnr_variant_tag", variant=variant or "?",
+                   label=deviceinfo._sm_label(sm) if sm else msg("component.sm_unsupported"))
     except Exception:  # noqa: BLE001 - 读不到就不显示，不能因此让更新检查整项失败
         return ""
 

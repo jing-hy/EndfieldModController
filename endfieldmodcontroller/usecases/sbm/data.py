@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
+from ...messages import msg
+
 from . import ports as _ports
 
 #: 管理器要"实例化"的三份模板（发布包里只带 `.template.json`）。
@@ -139,14 +141,14 @@ def ensure_manager_settings(ports: _ports.Ports, config: Any) -> dict[str, Any]:
         return {"ok": True, "changed": False, "skipped": "no-tool-dir", "message": ""}
     game = ports.layout.game_dir(config)
     if game is None:
-        return {"ok": False, "message": "未定位到游戏目录"}
+        return {"ok": False, "message": msg("common.game_dir_unresolved")}
     settings_path = ports.layout.manager_settings_path(tool)
     wanted = ports.layout.data_dir(game)
     data = ports.files.read_json(settings_path) if ports.files.is_file(settings_path) else {}
     current = str(data.get("game_data_dir") or "").strip()
     if current and current == str(wanted):
         return {"ok": True, "changed": False, "path": str(settings_path),
-                "message": "乳摇管理器的游戏目录已记录"}
+                "message": msg("sbm.game_dir_already_recorded")}
     data["game_data_dir"] = str(wanted)
     data.setdefault("language", "zh-CN")
     try:
@@ -157,9 +159,9 @@ def ensure_manager_settings(ports: _ports.Ports, config: Any) -> dict[str, Any]:
         ports.files.mkdir(settings_path.parent)
         ports.files.write_json(settings_path, data)
     except OSError as exc:
-        return {"ok": False, "message": f"写入 settings.json 失败: {exc}"}
+        return {"ok": False, "message": msg("sbm.settings_write_failed", error=exc)}
     return {"ok": True, "changed": True, "path": str(settings_path),
-            "message": f"已记录乳摇管理器的游戏目录: {wanted}"}
+            "message": msg("sbm.game_dir_recorded", path=wanted)}
 
 
 __all__ = ["ensure_manager_files", "ensure_manager_settings", "ensure_plugin_data"]

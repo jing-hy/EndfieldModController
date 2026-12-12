@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Iterable
 
+from ...messages import msg
 from ...mods.constants import DEFAULT_DEPENDENCIES, KNOWN_BAD_DEPENDENCIES
 from .ports import Ports
 
@@ -84,7 +85,7 @@ def plan_dependencies(
                     "path": str(getattr(mod, "path", "")),
                     "key": key,
                     "skipped": "known_bad",
-                    "reason": f"已知会导致游戏崩溃，已自动跳过（{bad_reason}）",
+                    "reason": msg("activation.known_bad_skipped", bad_reason=bad_reason),
                 })
             # 库里连一份都没有时，也要留一条"跳过"记录（这样不会被误报成"依赖缺失"）
             if not (internal.get(key) or external.get(key)):
@@ -93,7 +94,7 @@ def plan_dependencies(
                     "path": "",
                     "key": key,
                     "skipped": "known_bad",
-                    "reason": f"已知会导致游戏崩溃，已自动跳过（{bad_reason}）",
+                    "reason": msg("activation.known_bad_skipped", bad_reason=bad_reason),
                 })
             continue
         ins = sorted(internal.get(key, []), key=lambda m: ports.files.installed_at(
@@ -111,14 +112,15 @@ def plan_dependencies(
             blocked.append({
                 "name": str(getattr(mod, "name", "")),
                 "path": str(getattr(mod, "path", "")),
-                "reason": f"{keep_side}优先：同一侧有多份，只启用最后安装的「{picked.name}」",
+                "reason": msg("activation.dedupe_same_side", side=keep_side, name=picked.name),
             })
         if keep and drop:
             for mod in drop:
                 blocked.append({
                     "name": str(getattr(mod, "name", "")),
                     "path": str(getattr(mod, "path", "")),
-                    "reason": f"{keep_side}优先：已屏蔽{drop_side}的「{mod.name}」",
+                    "reason": msg("activation.dedupe_blocked", side=keep_side,
+                                  drop_side=drop_side, name=mod.name),
                 })
     return chosen, blocked
 

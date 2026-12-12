@@ -19,17 +19,21 @@ from pathlib import Path
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 MIXINS = PKG / "api" / "mixins"
 TASKS= PKG / "usecases" / "session" / "index_tasks.py"
+MESSAGES = PKG / "messages"
 
-#: 没有扫描结果时必须给出的那句话（措辞变了要同步这里）。
+#: 没有扫描结果时必须给出的那句话 —— 2026-12-12 起写在文案包里，靠键取用。
+NO_SCAN_KEY = "store.no_scan_result"
 NO_SCAN_MESSAGE = "还没有可用的扫描结果 —— 先点「索引更新」"
 
 
 def test_update_all_without_a_scan_result_tells_the_user_what_to_do() -> None:
     """「一键更新」在没扫过时不许静默失败 —— 后端要返回一句可读的原因。"""
     usecase = TASKS.read_text(encoding="utf-8")
-    assert NO_SCAN_MESSAGE in usecase, (
+    assert NO_SCAN_KEY in usecase, (
         "没有扫描结果时前端只能弹「未知原因」—— 用户不知道下一步该点什么（该句已移到用例层）"
     )
+    catalog = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MESSAGES.glob("*.py")))
+    assert NO_SCAN_MESSAGE in catalog, "那句可读的原因也要真的登记在文案包里（否则界面只会看到键名）"
     text = "\n".join(p.read_text(encoding="utf-8") for p in sorted(MIXINS.glob("*.py")))
     assert "update_request(" in text, (
         "接口层没走用例层的 update_request ⇒ 那句话不会真的回到前端"

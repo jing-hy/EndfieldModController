@@ -134,12 +134,15 @@ def test_session_layer_does_not_touch_os():
 
 
 def test_session_layer_does_not_import_the_interface_side():
-    """领域层只许认识自己的兄弟与 ports；不许摸 adapters / api / 任何门面。"""
+    """领域层只许认识自己的兄弟、ports 与纯数据文案包；不许摸 adapters / api / 任何门面。"""
     offenders = []
     for path in _py_files(SESSION):
         for node in ast.walk(_tree(path)):
             if isinstance(node, ast.ImportFrom):
                 if node.level >= 2:
+                    module = (node.module or "").split(".")[0]
+                    if module == "messages":   # 纯数据文案包（零 import），任何层都可以取用
+                        continue
                     offenders.append("%s -> level %d %s" % (path.name, node.level, node.module or ""))
                 elif node.level == 0 and (node.module or "").startswith("endfieldmodcontroller"):
                     offenders.append("%s -> %s" % (path.name, node.module))

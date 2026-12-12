@@ -147,11 +147,13 @@ def test_usecases_do_not_touch_os():
 
 
 def test_usecases_only_touch_siblings():
-    """用例层只许认识同层兄弟，其余（文件、网络、库域查询）一律走端口。"""
+    """用例层只许认识同层兄弟与纯文案包（messages），其余（文件、网络、库域查询）一律走端口。"""
     offenders = []
     for path in _py_files(UC):
         for level, module, names in _relative_froms(_tree(path)):
             if level == 1 and not module and set(names) <= UC_MODULES:
+                continue
+            if (level, module) == (3, "messages"):
                 continue
             offenders.append("%s -> %s（level=%d）" % (path.name, module or "?", level))
     assert not offenders, "用例层 import 了不该认识的东西（应改走端口）：\n  " + "\n  ".join(offenders)

@@ -24,6 +24,8 @@ from typing import Any
 from ...appupdate.constants import NEW_SUFFIX, PAYLOAD_NAME_PREFIX
 from ...version import REPO_URL
 
+from ...messages import msg
+
 from . import pending as _pending
 from . import ports as _ports
 
@@ -169,5 +171,6 @@ def _start_replacement(log: _ports.Logger, ports: _ports.Ports, config: Any, pay
         "target": str(target),
         "new": str(new_exe),
         "script": str(script),
-        "message": f"正在替换为 v{tag or '新版'}，程序会自动重启。",
+        "message": msg("appupdate.replacing",
+                        tag=tag or msg("appupdate.new_version_fallback")),
     }

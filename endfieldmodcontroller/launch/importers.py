@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import edition
+from ..messages import msg
 from .. import runtime_deps
 from .. import reshade_integration
 from ..config import AppConfig
@@ -414,10 +415,10 @@ def bootstrap_xxmi_config(config: AppConfig, *, wait_seconds: int = 40,
     """
     launcher_path = config.xxmi_launcher_path
     if launcher_path is None or not Path(launcher_path).is_file():
-        return {"ok": False, "created": False, "message": "未配置 XXMI Launcher"}
+        return {"ok": False, "created": False, "message": msg("common.xxmi_not_configured")}
     cfg_path = reshade_integration.xxmi_config_path(launcher_path)
     if cfg_path is not None and cfg_path.is_file():
-        return {"ok": True, "created": False, "message": "XXMI 配置已存在"}
+        return {"ok": True, "created": False, "message": msg("launch.xxmi_config_exists")}
     if log:
         log("XXMI 还没有配置文件（它首次运行才会生成），先启动一次让它生成…")
     image_name = Path(str(launcher_path)).name
@@ -425,7 +426,7 @@ def bootstrap_xxmi_config(config: AppConfig, *, wait_seconds: int = 40,
     try:
         _spawn._spawn_elevated(config, str(launcher_path), str(Path(launcher_path).parent), show_window=0)
     except Exception as exc:  # noqa: BLE001
-        return {"ok": False, "created": False, "message": f"启动 XXMI 失败：{exc}"}
+        return {"ok": False, "created": False, "message": msg("launch.xxmi_start_failed", error=exc)}
     # ★ 注入现场时间线·**时机 2／5：XXMI 拉起后**（用户 2026-10-05 要求）。
     #   此刻 XXMI 已经在跑，而**它自己也会补写配置** —— 这正是"我们写好的注入库被第三方
     #   改掉"的窗口，所以这一张照片是后面所有点里最不能省的一张。
@@ -482,10 +483,9 @@ def bootstrap_xxmi_config(config: AppConfig, *, wait_seconds: int = 40,
         pass
     if created_path is not None and created_path.is_file():
         return {"ok": True, "created": True,
-                "message": ("第一次启动：已临时拉起 XXMI 生成它的配置文件，随后已关闭。"
-                            "**请再点一次「一键启动」**，这一次才会真正进入游戏。")}
+                "message": msg("launch.xxmi_first_run_hint")}
     return {"ok": False, "created": False,
-            "message": f"等了 {wait_seconds}s 仍没等到 XXMI 写出配置"}
+            "message": msg("launch.xxmi_config_timeout", seconds=wait_seconds)}
 
 
 def needs_streamline_repair(manifest_broken: bool | None) -> bool:

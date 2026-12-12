@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from ..config import AppConfig
+from ..messages import msg
 
 from .constants import CHUNK, DLSSNR_TARGET, TMP_SUFFIX
 from .digest import sha256_file
@@ -89,7 +90,7 @@ def decompress_parts(parts: list[Path], dest: Path, *, progress: Progress, name:
             if decompressor.eof:
                 break
         if not decompressor.eof:
-            raise lzma.LZMAError("压缩流不完整（分卷缺失或被截断）")
+            raise lzma.LZMAError(msg("pack.incomplete_stream"))
     return written
 
 
@@ -168,10 +169,11 @@ def ensure_file(
     try:
         written = decompress_parts(parts, tmp, progress=progress, name=name)
         if expected_size and written != expected_size:
-            raise lzma.LZMAError(f"解压大小不符：得到 {written:,} B，清单要求 {expected_size:,} B")
+            raise lzma.LZMAError(msg("pack.size_mismatch", written=written, expected_size=expected_size))
         actual_sha = sha256_file(tmp)
         if expected_sha and actual_sha != expected_sha:
-            raise lzma.LZMAError(f"sha256 校验失败（得到 {actual_sha[:16]}…，期望 {expected_sha[:16]}…）")
+            raise lzma.LZMAError(msg("pack.sha256_mismatch",
+                                      actual=actual_sha[:16], expected=expected_sha[:16]))
         os.replace(tmp, target)
     except (OSError, lzma.LZMAError, EOFError) as exc:
         try:

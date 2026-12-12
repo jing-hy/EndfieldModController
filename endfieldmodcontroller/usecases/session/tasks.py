@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from typing import Any, Callable, Iterable, Sequence
 
+from ...messages import msg
+
 #: 还在"干活"的下载状态（卡死判定只认这几个：等着的任务本来就没数据往来）。
 STALLABLE_STATUSES = ("下载中", "解压中")
 #: **算进「总速度」的唯一状态**：只有它真的在传字节。
@@ -82,13 +84,14 @@ def already_queued(current: Sequence[dict[str, Any]], skipped: int) -> dict[str,
     """一个都没加进去时的载荷（**照样如实回报跳过了几个**）。"""
     items = list(current)
     return {"ok": True, "added": 0, "skipped": skipped, "queued": len(items),
-            "message": "这些已经在下载队列里了", "items": items}
+            "message": msg("task.already_in_queue"), "items": items}
 
 
 def queue_message(*, added: int, skipped: int, queued: int, downloads_dir: str) -> str:
     """「加入了几个、跳过几个、现在队列多长」那一行日志。"""
-    extra = f"（另有 {skipped} 个已在队列里，跳过）" if skipped else ""
-    return f"Mod 下载: 加入 {added} 个任务{extra}，当前队列 {queued} 个 → {downloads_dir}"
+    extra = msg("task.queue_skipped_suffix", count=skipped) if skipped else ""
+    return msg("task.queue_message", added=added, extra=extra, queued=queued,
+               dir=downloads_dir)
 
 
 def add_result(*, added: int, skipped: int, items: Sequence[dict[str, Any]]) -> dict[str, Any]:
@@ -143,7 +146,7 @@ def resume_plan(items: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
 def clear_refusal(active_count: int) -> dict[str, Any] | None:
     """「清除记录」的判据：还有任务在跑就**如实拒绝**（不能把正在下的也抹掉）。"""
     if active_count:
-        return {"ok": False, "message": f"还有 {active_count} 个任务在跑，等它们结束再清"}
+        return {"ok": False, "message": msg("task.clear_refused", count=active_count)}
     return None
 
 
@@ -159,7 +162,7 @@ def control_refusal(task_id: str, *, kind: str, action: str) -> dict[str, Any] |
     没有"停在中间"的语义。
     """
     if task_id and task_id != kind:
-        return {"ok": False, "message": CONTROL_REFUSALS.get(action, "这一类下载暂时不支持该操作")}
+        return {"ok": False, "message": CONTROL_REFUSALS.get(action, msg("task.control_unsupported"))}
     return None
 
 
@@ -180,17 +183,18 @@ def worker_finished_message(*, paused: bool, stopped: bool, counts: dict[str, An
     """
     imported = int(counts.get("imported") or 0)
     if paused or stopped:
-        tail = "其余保留断点，点「继续」接着下" if paused else "半成品已清理"
-        return (f"Mod 下载: 已{'暂停' if paused else '终止'}"
-                f"（本次已完成入库 {imported} 个，{tail}）")
-    return (f"Mod 下载: 全部结束（入库 {imported}，"
-            f"需手动解压 {int(counts.get('manual') or 0)}，"
-            f"失败 {int(counts.get('failed') or 0)}）")
+        tail = msg("task.paused_tail") if paused else msg("task.stopped_tail")
+        return msg("task.stopped_message",
+                   action=msg("task.stopped_paused") if paused else msg("task.stopped_terminated"),
+                   imported=imported, tail=tail)
+    return msg("task.all_finished", imported=imported,
+               manual=int(counts.get("manual") or 0),
+               failed=int(counts.get("failed") or 0))
 
 
 def worker_crashed(exc: BaseException) -> str:
     """worker 崩了的那一行（**故障原文只进日志**，界面上不出现英文异常）。"""
-    return f"Mod 下载: 工作线程异常（{exc}）"
+    return msg("task.worker_crashed", error=exc)
 
 
 # ─────────────────────── ④ 进度聚合与卡死判定 ───────────────────────
@@ -218,8 +222,7 @@ def progress_totals(items: Sequence[dict[str, Any]]) -> dict[str, Any]:
 
 def stall_message(limit_seconds: float) -> str:
     """卡死判定给用户看的那句话（含下一步：可重试、或开加速器后重试）。"""
-    return (f"超过 {int(limit_seconds) // 60} 分钟没有任何数据往来，"
-            "判定为卡死（线路断了 / 站点不通）—— 可重试，或开加速器后重试")
+    return msg("task.stalled", minutes=int(limit_seconds) // 60)
 
 
 def stall_scan(items: Iterable[dict[str, Any]], *, now: float,
@@ -241,7 +244,7 @@ def stall_scan(items: Iterable[dict[str, Any]], *, now: float,
 
 def stall_log(item: dict[str, Any]) -> str:
     """卡死一条的日志行。"""
-    return f"Mod 下载: {item.get('name') or item.get('url')} 卡死（长时间无数据），已判失败"
+    return msg("task.stalled_log", name=item.get("name") or item.get("url"))
 
 
 def progress_tick(item: dict[str, Any], history: list[tuple[float, int]], *, done: int,
@@ -356,7 +359,7 @@ def foreign_game_message(game: str) -> str:
     name = str(game or "")
     if not name or "endfield" in name.lower():
         return ""
-    return f"⚠ 这个 Mod 属于「{name}」，不是终末地的"
+    return msg("task.foreign_game", name=name)
 
 
 def gamebanana_fields(profile: dict[str, Any], *, picked: dict[str, Any], aux_files: Sequence[Any],
@@ -397,14 +400,13 @@ def banana_unreachable(exc: BaseException) -> tuple[dict[str, Any], str]:
     """
     detail = str(exc)[:120]
     fields = {"status": "失败", "unreachable": True,
-              "message": ("访问不上香蕉网（超时 / DNS / 证书 / 地区限制）—— "
-                          "建议检查 VPN 或加速器后重试。" + (f"（{detail}）" if detail else ""))}
+              "message": msg("store.unreachable") + (msg("store.detail_suffix", detail=detail) if detail else "")}
     return fields, f"Mod 下载: 香蕉网 访问失败：{exc}"
 
 
 def download_failed(error: str, *, slow: bool) -> dict[str, Any]:
     """下载没拿到文件时写进任务行的字段（「慢到被放弃」要能和「文件坏了」区分开）。"""
-    fields: dict[str, Any] = {"status": "失败", "message": error or "下载失败"}
+    fields: dict[str, Any] = {"status": "失败", "message": error or msg("task.download_failed")}
     if slow:
         fields["slow"] = True
     return fields
@@ -434,7 +436,7 @@ def import_succeeded(result: dict[str, Any]) -> dict[str, Any]:
         "group": result.get("group", ""),
         "need_confirm": bool(result.get("need_confirm")),
         "warning": warning,
-        "message": warning or result.get("name") or "已解压进 Mod 库",
+        "message": warning or result.get("name") or msg("task.imported_default"),
     }
 
 
