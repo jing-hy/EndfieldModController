@@ -1,0 +1,118 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── 覆盖层专用令牌（overlay tokens）──────────────────────────────────────────
+ * 只在此文件里写具体色值；组件 CSS 只引用 var()。
+ * 所有已有令牌（--bg/--surface/--border/--accent/--fs-*/--sp-*/--r-*/--sh-*/--z-*）
+ * 照抄 scheme-a 的值，不重定义。
+ * 只允许新增覆盖层面板专用令牌（--ov-* 前缀）。
+ * ────────────────────────────────────────────────────────────────────────────
+ * 真机说明：整个窗口会被 Win32 LWA_ALPHA 压到约 82% 透明度，后面是游戏画面。
+ * 页面底色 html/body 给不透明面板色，.ov 本身透明 + 圆角 20px（对齐窗口圆角）。
+ * 设计稿里不再需要 CSS 半透明叠加，视觉上看到的是不透明的面板。
+ * ────────────────────────────────────────────────────────────────────────────
+ * 令牌差异速查（与 scheme-a 相比，只新增，不重定义）：
+ *
+ * --ov-panel-bg       面板不透明底（供 html/body 使用）
+ * --ov-panel-bg-light 浅色底对应值
+ * --ov-row-bg-hover   动作行悬停底色（比 surface-2 更微妙）
+ * --ov-row-busy-opacity  进行中行透明度
+ * --ov-row-disabled-opacity  灰行透明度
+ * --ov-dot-ok         状态点·已连接
+ * --ov-dot-idle       状态点·未连接
+ * --ov-dot-busy       状态点·重载中
+ * --ov-badge-slot     当前档位徽章底
+ * --ov-badge-slot-text 当前档位徽章字
+ * --ov-reload-hint-bg  重载提示条底色
+ * --ov-reload-hint-border 重载提示条边框
+ * --ov-toast-bg       就地 toast 底色
+ * --ov-intro-overlay  首次说明遮罩底色
+ */
+
+/* ── 通用令牌（照抄 scheme-a）────────────────────────────────────────────── */
+:root {
+  --font-sans: system-ui,-apple-system,"Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --font-mono: ui-monospace,"Cascadia Mono",Consolas,monospace;
+  --fs-xs:11px; --fs-sm:12px; --fs-base:13px; --fs-md:14px; --fs-lg:15px; --fs-xl:20px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:28px;
+  --r-sm:4px; --r-md:6px; --r-lg:10px;
+  --z-sticky:100; --z-overlay:200; --z-menu:300; --z-dialog:400; --z-toast:500;
+}
+
+/* ── 浅色主题（同 scheme-a）──────────────────────────────────────────────── */
+:root, [data-theme="light"] {
+  --bg:#f0f1f3; --surface:#f8f9fa; --surface-2:#eceef1;
+  --border:#d2d5da; --border-strong:#b0b4bc;
+  --text:#1a1c20; --text-muted:#6b7280;
+  --accent:#2d6be4; --accent-hover:#1f57c8; --accent-soft:#e8effe;
+  --accent-contrast:#ffffff; --accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);
+  --danger:#c8282a; --success:#0a7a46; --warn:#b86500;
+  --overlay-mask:color-mix(in srgb,#000000 54%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 10%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 12%,transparent);
+  --log-bg:#f0f2f5; --log-text:#2a3340;
+  --scanline-color:transparent;
+
+  /* ── 覆盖层专用令牌（浅色）── */
+  --ov-panel-bg:#f0f1f3;
+  --ov-row-bg-hover:color-mix(in srgb,var(--surface-2) 60%,transparent);
+  --ov-row-busy-opacity:0.45;
+  --ov-row-disabled-opacity:0.42;
+  --ov-dot-ok:var(--success);
+  --ov-dot-idle:var(--text-muted);
+  --ov-dot-busy:var(--warn);
+  --ov-badge-slot:var(--surface-2);
+  --ov-badge-slot-text:var(--text-muted);
+  --ov-reload-hint-bg:color-mix(in srgb,var(--warn) 10%,transparent);
+  --ov-reload-hint-border:color-mix(in srgb,var(--warn) 40%,transparent);
+  --ov-toast-bg:var(--surface);
+  --ov-intro-overlay:var(--surface);
+}
+
+/* ── 深色主题（同 scheme-a）──────────────────────────────────────────────── */
+[data-theme="dark"] {
+  --bg:#0c0d0f; --surface:#141618; --surface-2:#1e2024;
+  --border:#2a2d33; --border-strong:#3c4049;
+  --text:#dde1e8; --text-muted:#7a8294;
+  --accent:#4d8eff; --accent-hover:#6ba3ff; --accent-soft:#0d1e3d;
+  --accent-contrast:#040e22; --accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);
+  --danger:#f26d6f; --success:#2ec87a; --warn:#f5a623;
+  --overlay-mask:color-mix(in srgb,#000000 72%,transparent);
+  --sh-sm:0 1px 3px color-mix(in srgb,#000 55%,transparent);
+  --sh-md:0 4px 12px color-mix(in srgb,#000 55%,transparent);
+  --sh-lg:0 12px 32px color-mix(in srgb,#000 68%,transparent);
+  --log-bg:#070a0e; --log-text:#b8c8de;
+  --scanline-color:color-mix(in srgb,#fff 3%,transparent);
+
+  /* ── 覆盖层专用令牌（深色）── */
+  --ov-panel-bg:#0c0d0f;
+  --ov-row-bg-hover:color-mix(in srgb,var(--surface-2) 70%,transparent);
+  --ov-row-busy-opacity:0.40;
+  --ov-row-disabled-opacity:0.38;
+  --ov-dot-ok:var(--success);
+  --ov-dot-idle:var(--text-muted);
+  --ov-dot-busy:var(--warn);
+  --ov-badge-slot:var(--surface-2);
+  --ov-badge-slot-text:var(--text-muted);
+  --ov-reload-hint-bg:color-mix(in srgb,var(--warn) 12%,transparent);
+  --ov-reload-hint-border:color-mix(in srgb,var(--warn) 35%,transparent);
+  --ov-toast-bg:var(--surface-2);
+  --ov-intro-overlay:var(--surface);
+}
+
+/* ── 强调色覆盖（同 scheme-a，完整照抄）────────────────────────────────── */
+/* amber */
+[data-theme-accent="amber"]{--accent:#c47f00;--accent-hover:#a86c00;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="amber"]{--accent-soft:#fef4dc;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="amber"]{--accent:#f0a832;--accent-hover:#f8c060;--accent-soft:#2e1f04;--accent-contrast:#160d00;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* cyan */
+[data-theme-accent="cyan"]{--accent:#0891b2;--accent-hover:#067490;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="cyan"]{--accent-soft:#e0f7fb;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="cyan"]{--accent:#22d3ee;--accent-hover:#56e0f5;--accent-soft:#042832;--accent-contrast:#01131a;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}
+/* violet */
+[data-theme-accent="violet"]{--accent:#6d3dcc;--accent-hover:#5a2fb0;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="violet"]{--accent-soft:#ece8f8;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="violet"]{--accent:#9d7bf0;--accent-hover:#b49af5;--accent-soft:#1c1136;--accent-contrast:#08041c;--accent-ring:color-mix(in srgb,var(--accent) 40%,transparent);}
+/* emerald */
+[data-theme-accent="emerald"]{--accent:#0a8a56;--accent-hover:#077244;--accent-contrast:#fff;}
+[data-theme="light"][data-theme-accent="emerald"]{--accent-soft:#e0f7ee;--accent-ring:color-mix(in srgb,var(--accent) 28%,transparent);}
+[data-theme="dark"][data-theme-accent="emerald"]{--accent:#2ecc88;--accent-hover:#50dfa2;--accent-soft:#031f10;--accent-contrast:#010f07;--accent-ring:color-mix(in srgb,var(--accent) 32%,transparent);}

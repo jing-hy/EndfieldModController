@@ -11,6 +11,15 @@ import { store } from "../store.js";
 /** 崩溃轮询间隔（旧实现就是 3 秒）。 */
 export const CRASH_POLL_MS = 3000;
 
+// 后端这些方法返回的是自由形状的 dict（后端注解就是 dict[str, Any]），桥接类型只能给到
+// 「通用记录」。这里统一用一条窄化函数收口：拿到的肯定是对象，字段值仍是 unknown，
+// 由调用处按需 String()/Array.isArray() 判断 —— 比到处写 any 更能挡住错别字。
+type Dict = Record<string, unknown>;
+
+function dict(value: unknown): Dict {
+  return (value && typeof value === "object" ? value : {}) as Dict;
+}
+
 export function useCrashWatch() {
   /** 启动后额外补两次（覆盖后端后台线程稍后才写完崩溃包的情况）。 */
   let crashKickTimers: Array<ReturnType<typeof setTimeout>> = [];
@@ -23,7 +32,7 @@ let crashPolling = false;
 // 后端一直判得出来（注入时间线里就写着「缺 d3d12.dll、d3d11.dll」），但以前只写日志，
 // 用户能看到的只有"ReShade 没反应"。这里摊开说清楚，并给出下一步动作。
 const shownInjectionNotices = new Set();
-async function maybeShowInjectionNotice(notice: any) {
+async function maybeShowInjectionNotice(notice: Dict) {
   if (!notice || !notice.key) return;
   const key = String(notice.key);
   if (shownInjectionNotices.has(key)) return;
@@ -78,15 +87,15 @@ async function pollCrash() {
   if (!currentPort()) return;
   crashPolling = true;
   try {
-    const r: any = await call("crash_bundle_status");
-    const fresh = r && r.fresh;
+    const r = dict(await call("crash_bundle_status"));
+    const fresh = r.fresh ? dict(r.fresh) : null;
     // ── 连续启动失败 → 「强力修复」（用户 2026-10-05 要求）───────────────────
     // 用户原话：「**如果连续启动三次失败，加个弹窗，做个强力修复功能，一键还原终末地，
     //            然后清空依赖并重新下载**，注意：**还原终末地需要把其他第三方的也还原掉**」。
     // 判据在后端（`crashwatch.strong_repair_status`）：**崩了**或**静默闪退**都计数，
     // 连续 3 次、且这一档还没提示过时 `ready=true`。
     // ⚠️ 顺序是先 `mark_strong_repair_prompted` 再弹 —— 万一弹窗期间轮询又跑一轮，也不会重复弹。
-    const sr = r && r.strong_repair;
+    const sr = r.strong_repair ? dict(r.strong_repair) : null;
     if (sr && sr.ready) {
       try { await call("mark_strong_repair_prompted"); } catch { /* 忽略 */ }
       const repairChoice = await strongRepairModal(sr, !!fresh);
@@ -107,7 +116,7 @@ async function pollCrash() {
       // 「**一键关闭其中一个（自行选择）**」两个按钮 → 直接接到 `ConflictDialog`。
       // 换代后这里只弹标题/路径/启用的 Mod，**"崩溃之后怎么处理"这条闭环断了** ——
       // 用户看到"崩了、包在这"，然后呢？还是得自己去库里猜是哪两个冲突。
-      const cause = (fresh.cause && typeof fresh.cause === "object") ? fresh.cause : {};
+      const cause = dict(fresh.cause);
       const kind = String(cause.kind || fresh.cause_kind || "");
       // ⚠️ **判据只认 `kind === "mod_conflict"`**（2026-10-04 修）。原先还看
       // `!!cause.conflict_group || !!cause.conflicts`，而后端 `gpu_compiler` 那条归因
@@ -118,7 +127,7 @@ async function pollCrash() {
       // 并重新下载重试」）。后端只在"崩在图形/注入链那层"时才给 advice（实测判据：
       // WER 故障模块 / DLSS5 插件自己的崩溃记录落在 dxgi / d3d11 / d3d12 / nvngx…），
       // 所以这里不自己判断"该不该重装"，只负责把它摆出来 + 给一个能点的按钮。
-      const advice = (fresh.advice && typeof fresh.advice === "object") ? fresh.advice : {};
+      const advice = dict(fresh.advice);
       const canRedownload = String(advice.action || "") === "reset_dependencies_and_redownload";
       const lines = [
         t("游戏启动后异常退出（") + reason + t("）。"),
@@ -132,7 +141,7 @@ async function pollCrash() {
           "",
         );
       } else if (cause.detail || cause.reason) {
-        lines.push(t("原因：") + (cause.detail || cause.reason), "");
+        lines.push(t("原因：") + String(cause.detail || cause.reason || ""), "");
       }
       if (advice.message) {
         lines.push(String(advice.message), "");
@@ -168,8 +177,8 @@ async function pollCrash() {
         // 跳到 Mod 库并让那边自己把冲突窗弹出来（它读 `conflict_groups`）
         store.tab = "library";
         try {
-          const info: any = await call("conflict_groups");
-          const groups = (info && info.groups) || [];
+          const info = dict(await call("conflict_groups"));
+          const groups = Array.isArray(info.groups) ? info.groups : [];
           if (groups.length) showToast(t("发现") + " " + groups.length + " " + t("组冲突，去「Mod 库」页处理。"), "warn");
           else showToast(t("没检测到冲突组（可能是旧记录）。"), "info");
         } catch { /* 忽略 */ }
@@ -177,8 +186,7 @@ async function pollCrash() {
         try { await call("open_path_in_explorer", path); } catch { /* 忽略 */ }
       }
     }
-    // 放在崩溃包之后：崩了更要紧，注入提醒晚 3 秒再弹也不迟（没标记就下轮再弹）。
-    if (r && r.injection_notice) await maybeShowInjectionNotice(r.injection_notice);
+    if (r.injection_notice) await maybeShowInjectionNotice(dict(r.injection_notice));
   } catch { /* 忽略轮询错误 */ } finally {
     crashPolling = false;
   }
@@ -206,12 +214,12 @@ async function redownloadDependencies() {
     focusCancel: true,
   });
   if (!ok) return;
-  let result: any = null;
+  let result: Dict | null = null;
   try {
-    result = await call("reset_dependencies_and_redownload");
+    result = dict(await call("reset_dependencies_and_redownload"));
   } catch { /* call 已经弹过错误窗了 */ }
   if (!result || result.ok === false) {
-    showToast((result && result.message) || t("清空失败，详情见日志。"), "danger");
+    showToast(String((result && result.message) || t("清空失败，详情见日志。")), "danger");
     return;
   }
   showToast(t("已清空 runtime 与 assets，正在跳转下载…"), "success");
@@ -221,9 +229,9 @@ async function redownloadDependencies() {
 
 // 「连续启动失败」的说明窗（用户 2026-10-05 要求）。
 // 返回值：主按钮 → truthy（去修）；`"bundle"` → 用户想先看诊断包；取消 → falsy。
-async function strongRepairModal(sr: any, hasBundle: boolean) {
+async function strongRepairModal(sr: Dict, hasBundle: boolean) {
   const lines = [
-    t("终末地已**连续") + " " + sr.streak + " " + t("次**启动失败（启动后很快退出）。"),
+    t("终末地已**连续") + " " + String(sr.streak ?? "") + " " + t("次**启动失败（启动后很快退出）。"),
     "",
     t("多半是组件坏了或被第三方文件搅了，不是开关。"),
     t("「强力修复」会做两件事："),
@@ -264,15 +272,15 @@ async function forceRepair() {
     focusCancel: true,
   });
   if (!ok) return;
-  let result: any = null;
+  let result: Dict | null = null;
   try {
-    result = await call("force_repair");
+    result = dict(await call("force_repair"));
   } catch { /* call 已经弹过错误窗了 */ }
   if (!result || result.ok === false) {
-    showToast((result && result.message) || t("强力修复失败，详情见日志。"), "danger");
+    showToast(String((result && result.message) || t("强力修复失败，详情见日志。")), "danger");
     return;
   }
-  showToast(result.message || t("强力修复完成，正在跳转下载…"), "success");
+  showToast(String(result.message || t("强力修复完成，正在跳转下载…")), "success");
   store.autoStartDeps = true;
   store.tab = "downloads";   // 2026-10-07：下载统一去「下载」页
 }

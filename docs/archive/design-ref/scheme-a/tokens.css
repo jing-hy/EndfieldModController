@@ -1,0 +1,209 @@
+/* SPDX-License-Identifier: AGPL-3.0-only */
+/* ── Scheme A：冷锻终末地 · 令牌层 ──────────────────────────────────────────
+ * 规则：所有颜色值只在此文件出现；组件层只引用变量。
+ * 遮罩用 --overlay-mask，不写裸 rgba()。
+ * 阴影用 color-mix 承载透明度，不写裸 rgba()。
+ */
+
+/* ── 字体栈 ───────────────────────────────────────────────────────────────── */
+:root {
+  --font-sans: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei UI",
+    "PingFang SC", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+
+  /* ── 字号阶梯（6 档）────────────────────────────────────────────────────── */
+  --fs-xs:   11px;
+  --fs-sm:   12px;
+  --fs-base: 13px;
+  --fs-md:   14px;
+  --fs-lg:   15px;
+  --fs-xl:   20px;
+
+  /* ── 间距阶梯（6 档）────────────────────────────────────────────────────── */
+  --sp-1:  4px;
+  --sp-2:  8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 28px;
+
+  /* ── 圆角（3 档）────────────────────────────────────────────────────────── */
+  --r-sm:  4px;   /* 徽章、kbd、迷你按钮 */
+  --r-md:  6px;   /* 按钮、输入框、导航项、开关行 */
+  --r-lg: 10px;   /* 卡片、浮层、对话框、就地菜单 */
+
+  /* ── 层级 ────────────────────────────────────────────────────────────────── */
+  --z-sticky:  100;
+  --z-overlay: 200;
+  --z-menu:    300;
+  --z-dialog:  400;
+  --z-toast:   500;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 浅色底（light）— 默认强调色：blue
+ * ══════════════════════════════════════════════════════════════════════════════ */
+:root,
+[data-theme="light"] {
+  /* 底色与面色 */
+  --bg:            #f0f1f3;
+  --surface:       #f8f9fa;
+  --surface-2:     #eceef1;
+  --border:        #d2d5da;
+  --border-strong: #b0b4bc;
+
+  /* 文字 */
+  --text:          #1a1c20;
+  --text-muted:    #6b7280;
+
+  /* 强调色（蓝，默认） */
+  --accent:          #2d6be4;
+  --accent-hover:    #1f57c8;
+  --accent-soft:     #e8effe;
+  --accent-contrast: #ffffff;
+  --accent-ring:     color-mix(in srgb, var(--accent) 28%, transparent);
+
+  /* 语义色 */
+  --danger:  #c8282a;
+  --success: #0a7a46;
+  --warn:    #b86500;
+
+  /* 遮罩（不写裸 rgba：用 color-mix 从纯黑混入）*/
+  --overlay-mask: color-mix(in srgb, #000000 54%, transparent);
+
+  /* 阴影（color-mix 承载透明度）*/
+  --sh-sm: 0 1px 3px color-mix(in srgb, #000000 10%, transparent);
+  --sh-md: 0 4px 12px color-mix(in srgb, #000000 10%, transparent);
+  --sh-lg: 0 12px 32px color-mix(in srgb, #000000 12%, transparent);
+
+  /* 日志框专用 */
+  --log-bg:   #f0f2f5;
+  --log-text: #2a3340;
+
+  /* 扫描线：浅色底不用纹理，保持面干净 */
+  --scanline-color: transparent;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 深色底（dark）— 默认强调色：blue
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme="dark"] {
+  /* 底色与面色 */
+  --bg:            #0c0d0f;
+  --surface:       #141618;
+  --surface-2:     #1e2024;
+  --border:        #2a2d33;
+  --border-strong: #3c4049;
+
+  /* 文字 */
+  --text:          #dde1e8;
+  --text-muted:    #7a8294;
+
+  /* 强调色（蓝，默认） */
+  --accent:          #4d8eff;
+  --accent-hover:    #6ba3ff;
+  --accent-soft:     #0d1e3d;
+  --accent-contrast: #040e22;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+
+  /* 语义色 */
+  --danger:  #f26d6f;
+  --success: #2ec87a;
+  --warn:    #f5a623;
+
+  /* 遮罩 */
+  --overlay-mask: color-mix(in srgb, #000000 72%, transparent);
+
+  /* 阴影 */
+  --sh-sm: 0 1px 3px color-mix(in srgb, #000000 55%, transparent);
+  --sh-md: 0 4px 12px color-mix(in srgb, #000000 55%, transparent);
+  --sh-lg: 0 12px 32px color-mix(in srgb, #000000 68%, transparent);
+
+  /* 日志框 */
+  --log-bg:   #070a0e;
+  --log-text: #b8c8de;
+
+  /* 扫描线（暗色层，更明显）*/
+  --scanline-color: color-mix(in srgb, #ffffff 3%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — amber
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="amber"] {
+  --accent:          #c47f00;
+  --accent-hover:    #a86c00;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="amber"] {
+  --accent-soft: #fef4dc;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="amber"] {
+  --accent:          #f0a832;
+  --accent-hover:    #f8c060;
+  --accent-soft:     #2e1f04;
+  --accent-contrast: #160d00;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — cyan
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="cyan"] {
+  --accent:          #0891b2;
+  --accent-hover:    #067490;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="cyan"] {
+  --accent-soft: #e0f7fb;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="cyan"] {
+  --accent:          #22d3ee;
+  --accent-hover:    #56e0f5;
+  --accent-soft:     #042832;
+  --accent-contrast: #01131a;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — violet
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="violet"] {
+  --accent:          #6d3dcc;
+  --accent-hover:    #5a2fb0;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="violet"] {
+  --accent-soft: #ece8f8;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="violet"] {
+  --accent:          #9d7bf0;
+  --accent-hover:    #b49af5;
+  --accent-soft:     #1c1136;
+  --accent-contrast: #08041c;
+  /* violet 深色加强焦点环对比度：40% */
+  --accent-ring:     color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════════
+ * 强调色 — emerald
+ * ══════════════════════════════════════════════════════════════════════════════ */
+[data-theme-accent="emerald"] {
+  --accent:          #0a8a56;
+  --accent-hover:    #077244;
+  --accent-contrast: #ffffff;
+}
+[data-theme="light"][data-theme-accent="emerald"] {
+  --accent-soft: #e0f7ee;
+  --accent-ring: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+[data-theme="dark"][data-theme-accent="emerald"] {
+  --accent:          #2ecc88;
+  --accent-hover:    #50dfa2;
+  --accent-soft:     #031f10;
+  --accent-contrast: #010f07;
+  --accent-ring:     color-mix(in srgb, var(--accent) 32%, transparent);
+}
