@@ -3,6 +3,14 @@
  * 只新增 scheme-a/components.css 没有的设置页专属组件。
  * 不重定义已有类（.btn / .card / .switch-row / .switch / .field / .badge / .log-box 等）。
  * 所有颜色用 var()，不写裸 #hex / rgba()。
+ *
+ * 【落地范围声明】下面这些类本页不再渲染，不参与「落地覆盖率」判据：
+ *   @no-render: probe-group probe-hint probe-log
+ *     —— 详细状态探针整组下线（各组件状态在「依赖」页，支持时用诊断包）。
+ *   @no-render: block-danger checkbox-row checkbox-row-label checkbox-row-sub
+ *     —— 维护区的危险说明块与原生复选框下线（「补齐 loader 时铺 vulkan-1.dll」已改成开关行）。
+ *   @no-render: result-dlg result-dlg-body toast-danger toast-progress toast-success
+ *     —— 全局宿主（DialogHost / ToastHost）的样式，本页只发事件不渲染节点。
  */
 
 /* ══════════════════════════════════════════════════════════════════════════════

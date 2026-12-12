@@ -58,7 +58,6 @@ export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
   { id: "downloads", name: "下载" },
   { id: "webserver", name: "Web 服务" },
   { id: "maintenance", name: "维护" },
-  { id: "debug", name: "调试" },
   { id: "about", name: "关于" },
 ];
 

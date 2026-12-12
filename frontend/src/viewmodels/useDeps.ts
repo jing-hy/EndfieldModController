@@ -73,25 +73,6 @@ export function useDeps() {
     store.tab = "downloads";
   }
 
-  /** 「检查并补齐」：就地补一次，结束要有反馈（原来模板里裸调、结果全丢，2026-10-03 修）。 */
-  async function checkAndComplete() {
-    busy.value = true;
-    try {
-      const result = (await call("ensure_initialized")) as Record<string, unknown> | null;
-      await refresh();
-      await pollProgress();
-      if (result && result.ok === false) {
-        showToast(String(result.message || t("检查失败")), "danger");
-      } else {
-        showToast(t("已检查并补齐缺失组件"), "success");
-      }
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : t("检查失败"), "danger");
-    } finally {
-      busy.value = false;
-    }
-  }
-
   /** 「检查状态（不下载）」：dry-run，只把"缺什么 / 能更新什么"说清楚。 */
   async function dryRunCheck() {
     if (busy.value) return;
@@ -250,7 +231,7 @@ export function useDeps() {
   return {
     components, required, summary, downloading, headline,
     running, busy, percent, loadError,
-    refresh, goDownloads, startDownloadAll, checkAndComplete, dryRunCheck,
+    refresh, goDownloads, startDownloadAll, dryRunCheck,
     importDepsBundle, installVariant, updateComponent,
   };
 }

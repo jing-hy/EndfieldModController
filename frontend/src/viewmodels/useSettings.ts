@@ -17,20 +17,15 @@ import { i18n, setLang as persistLang, t } from "../lib/i18n.js";
 import { loadSettings, saveSetting as persistSetting, settings } from "../lib/settings.js";
 import { humanSize } from "../domain/format";
 import { refreshState, setTheme, setThemeAccent, store } from "../store.js";
-import type { BridgePayload, DownloadStatusView, ProbeMeta, RenderApiInfo, RunDirRow, SettingsPaths, ThemeOption } from "../domain/settings";
+import type { BridgePayload, DownloadStatusView, RenderApiInfo, RunDirRow, SettingsPaths, ThemeOption } from "../domain/settings";
 import {
   backgroundImageUrl,
   describeDownloadStatus,
-  describeGameOriginal,
   describeRenderApi,
   describeRepairPlan,
-  describeSelfCheck,
   formatResult,
-  hasLegacyBaselineBackup,
   isLiteEdition,
   normalizeSettingValue,
-  probeIdleText,
-  probeList,
   repairPlanLine,
   runDirRows,
   settingsPathsOf,
@@ -91,8 +86,6 @@ export function useSettings() {
   const renderApi = computed<RenderApiInfo>(() => describeRenderApi(store.state.render_api, t));
   const themeBases = computed<ThemeOption<ThemeBase>[]>(() => themeBaseOptions(t));
   const themeAccents = computed<ThemeOption<ThemeAccent>[]>(() => themeAccentOptions(t));
-  const probes = computed<ProbeMeta[]>(() => probeList(isLite.value));
-  const probeIdle = computed(() => probeIdleText(isLite.value, t));
   const language = computed(() => i18n.lang);
   const themeBase = computed(() => store.theme);
   const themeAccent = computed(() => store.themeAccent);
@@ -103,13 +96,8 @@ export function useSettings() {
   const mirrorsRead = ref(false);
   const debugInfo = ref<BridgePayload | null>(null);
   const uiApi = ref<BridgePayload | null>(null);
-  const gameOriginal = ref<BridgePayload | null>(null);
-  const probeText = ref("");
-  const probeBusy = ref(false);
   const backupDirNote = ref("");
 
-  const gameOriginalLine = computed(() => describeGameOriginal(gameOriginal.value, t));
-  const legacyBackup = computed(() => hasLegacyBaselineBackup(gameOriginal.value));
   const modBackupCount = computed(() => Number(asPayload((store.state as BridgePayload).mod_backup).count) || 0);
   const modBackupBytes = computed(() => asPayload((store.state as BridgePayload).mod_backup).bytes);
   const modBackupText = computed(() => `${modBackupCount.value} ${t("个")} · ${humanSize(modBackupBytes.value)}`);
@@ -161,7 +149,6 @@ export function useSettings() {
     void loadDownloadStatus();
     void loadDebugInfo();
     void loadUiApi();
-    void loadGameOriginal();
   }
 
   /**
@@ -459,171 +446,6 @@ export function useSettings() {
     await loadDebugInfo();
   }
 
-  // ── 官方基线 ──────────────────────────────────────────────────────────
-  async function loadGameOriginal(): Promise<void> {
-    try {
-      const raw = await call("game_original_status");
-      gameOriginal.value = hasContent(raw) ? asPayload(raw) : null;
-    } catch {
-      gameOriginal.value = null;
-    }
-  }
-
-  async function fetchOfficialBaseline(): Promise<void> {
-    await showResult("game_original_fetch_official", t("获取官方基线"));
-    await loadGameOriginal();
-  }
-
-  async function checkGameOriginal(): Promise<void> {
-    await showResult("game_original_check", t("核对原版基线"));
-    await loadGameOriginal();
-  }
-
-  async function purgeLegacyBackup(): Promise<void> {
-    const ok = await showModalDialog({
-      title: t("清理旧的本地备份副本"),
-      message: t("会删掉 game_original\\files 目录与 manifest.json（官方基线 official.json 保留）。"),
-      okText: t("清理"),
-      cancelText: t("不清了"),
-      focusCancel: true,
-    });
-    if (!ok) return;
-    await showResult("game_original_purge_backup", t("清理旧本地备份"));
-    await loadGameOriginal();
-  }
-
-  // ── 长任务（先确认、再进度、结束如实收尾）──────────────────────────────
-  async function startFullUpdate(): Promise<void> {
-    const ok = await showModalDialog({
-      title: t("一键安装/更新全部组件"),
-      message: [
-        t("会依次检查并补齐：XXMI 本体 / XXMI Libraries / EFMI / Poser / ReShade 底座 / 内置资产。"),
-        "",
-        t("**缺的会下载、旧的有新版会更新**，已经是最新的会跳过。"),
-        t("过程比较长（视网络几分钟到十几分钟）。点「开始」会跳到「依赖」页显示实时日志与进度。"),
-      ].join("\n"),
-      okText: t("开始"),
-      cancelText: t("先不装"),
-    });
-    if (!ok) return;
-    store.autoStartDeps = true;
-    store.tab = "downloads";
-  }
-
-  async function updateReshade(): Promise<void> {
-    const ok = await showModalDialog({
-      title: t("更新 ReShade 底座"),
-      message: [
-        t("会下载最新的 ReShade 运行库并替换 d3d12.dll。"),
-        "",
-        t("**替换前会自动备份旧的那份**，出问题可以还原。"),
-        t("游戏正在运行的话，建议先关掉它。"),
-      ].join("\n"),
-      okText: t("开始更新"),
-      cancelText: t("先不更新"),
-    });
-    if (!ok) return;
-    progressStart("reshade-update", t("正在更新 ReShade 底座…（下载中，可能几分钟）"));
-    try {
-      const result = asPayload(await call("download_reshade"));
-      if (result.ok === false) showToast(String(result.message || t("更新失败")), "danger");
-      else showToast(String(result.message || t("ReShade 底座已就绪")), "success");
-    } catch (e) {
-      showToast(String((e as Error)?.message || t("更新失败")), "danger");
-    } finally {
-      progressStop("reshade-update");
-      await refreshState().catch(() => {});
-    }
-  }
-
-  async function installVcRuntime(): Promise<void> {
-    const ok = await showModalDialog({
-      title: t("安装 / 更新 VC++ 运行库？"),
-      message: [
-        t("会从微软官方下载 VC_redist.x64.exe（约 24 MB）并静默安装（/install /quiet /norestart）。"),
-        t("来源：https://aka.ms/vs/17/release/vc_redist.x64.exe —— 不是第三方站点、也不是 GitHub。"),
-        "",
-        t("ReShade 的插件需要它；装完程序会把新版本号报给你。"),
-      ].join("\n"),
-      okText: t("下载并安装"),
-      cancelText: t("先不装"),
-      focusCancel: true,
-    });
-    if (!ok) return;
-    progressStart("vc-runtime", t("正在下载并安装 VC++ 运行库…（约 24 MB，装的时候会静默进行）"));
-    try {
-      const result = asPayload(await call("install_vc_runtime"));
-      if (result.ok === false) await showAlert(t("没能装好"), String(result.message || t("未知原因")));
-      else await showAlert(t("VC++ 运行库已就绪"), String(result.message || ""));
-    } finally {
-      progressStop("vc-runtime");
-    }
-  }
-
-  async function resetDependencies(): Promise<void> {
-    const ok = await showModalDialog({
-      title: t("依赖清空并重新下载"),
-      message: [
-        t("会依次做三件事："),
-        t("① 从备份区还原终末地本体（没做过净化就跳过）；"),
-        t("② 清掉 runtime 与 assets，然后重新下载并展开；"),
-        t("③ 跳到「下载」页开始一键下载。"),
-        "",
-        t("你的 Mod 库和程序本体不受影响。"),
-        t("清完到装好之间，组件列表会先变空，属于正常现象。"),
-      ].join("\n"),
-      okText: t("清空并重新下载"),
-      cancelText: t("取消，什么都不做"),
-      focusCancel: true,
-    });
-    if (!ok) return;
-    const result = await run("reset_dependencies_and_redownload");
-    if (!result || asPayload(result).ok === false) {
-      showToast(messageOf(result) || t("清空失败，详情见设置页的运行日志"), "danger");
-      return;
-    }
-    showToast(t("已清空 runtime 与 assets，正在跳到下载页重新下载…"), "success");
-    store.autoStartDeps = true;
-    store.tab = "downloads";
-  }
-
-  async function globalRollback(): Promise<void> {
-    const ok = await showModalDialog({
-      title: t("回滚控制器产物"),
-      message: [
-        t("会做两件事："),
-        t("① 删除 staging（EndfieldModControllerManaged，即控制器生成的那份产物）"),
-        t("② 恢复可用的 d3dx_user.ini / XXMI 配置备份"),
-        "",
-        t("**你的 Mod 库、游戏本体、已装组件都不受影响。**"),
-        t("回滚后要重新用「一键启动」或「生成控制器」再铺一次。"),
-      ].join("\n"),
-      okText: t("回滚"),
-      cancelText: t("保持现状"),
-      focusCancel: true,
-    });
-    if (!ok) return;
-    progressStart("global-rollback", t("正在回滚控制器产物…"));
-    try {
-      const result = asPayload(await call("rollback"));
-      if (result.ok === false) {
-        showToast(String(result.message || t("回滚失败")), "danger");
-      } else {
-        await showModalDialog({
-          title: t("已回滚"),
-          message: formatResult("rollback", result, t),
-          okText: t("知道了"),
-          showCancel: false,
-        });
-      }
-    } catch (e) {
-      showToast(String((e as Error)?.message || t("回滚失败")), "danger");
-    } finally {
-      progressStop("global-rollback");
-      await refreshState().catch(() => {});
-    }
-  }
-
   /**
    * 还原游戏本体 = 净化 + **官方核对**：
    * 移走原版没有的文件 → 官方比大小（HEAD，不下载内容）→ 有差异就跳下载页补回 → 全对就报成功。
@@ -729,20 +551,6 @@ export function useSettings() {
     }
   }
 
-  // ── 诊断 ──────────────────────────────────────────────────────────────
-  async function runFullCheck(): Promise<void> {
-    const result = await run("ensure_initialized");
-    if (!result || asPayload(result).ok === false) return;
-    const report = describeSelfCheck(result, t);
-    await showModalDialog({
-      title: report.title,
-      message: report.message,
-      okText: t("知道了"),
-      showCancel: false,
-    });
-    await refreshState().catch(() => {});
-  }
-
   /**
    * 导出诊断包：**必须告诉用户包在哪**，且点击后要立刻有"正在收集"的动态
    * （收集要读日志、算哈希、打 zip，实测 2~4 秒；没有反馈用户会连点）。
@@ -787,6 +595,19 @@ export function useSettings() {
     }
   }
 
+  /** 结束残留的游戏进程：会直接杀进程，所以先确认（默认聚焦取消）。 */
+  async function confirmForceClose(): Promise<void> {
+    const ok = await showModalDialog({
+      title: t("结束残留进程？"),
+      message: t("正在运行的游戏会被强制结束，没保存的进度会丢。"),
+      okText: t("结束进程"),
+      cancelText: t("取消"),
+      focusCancel: true,
+    });
+    if (!ok) return;
+    await showResult("force_close_game", t("结束残留进程"));
+  }
+
   // ── 动作分发（分区组件只发动作名，顺序与提示都在这里）──────────────────
   /**
    * 设置页所有"点了会做事"的入口都从这里走。
@@ -800,49 +621,13 @@ export function useSettings() {
       case "open-dir": await openRunDir(String(arg ?? "")); return;
       case "open-backup": await openModBackupDir(); return;
       case "restore-game": await restoreGameToVanilla(); return;
-      case "reset-deps": await resetDependencies(); return;
-      case "rollback": await globalRollback(); return;
-      case "fetch-baseline": await fetchOfficialBaseline(); return;
-      case "check-baseline": await checkGameOriginal(); return;
-      case "open-baseline": await showResult("game_original_open_dir", t("原版基线目录")); return;
-      case "purge-legacy": await purgeLegacyBackup(); return;
       case "export-diagnostics": await exportDiagnostics(); return;
-      case "full-check": await runFullCheck(); return;
-      case "launch-log": await showResult("read_launch_log", t("启动日志")); return;
-      case "poser-log": await showResult("poser_log_tail", t("Poser 日志")); return;
-      case "official-gui": await run("launch_official_gui"); return;
-      case "jiggle-upstream": await run("open_jiggle_efmi_upstream"); return;
-      case "force-close": await showResult("force_close_game", t("强制结束残留游戏")); return;
-      case "clear-injections": await showResult("clear_all_game_injections", t("清除所有第三方注入")); return;
-      case "restore-injections": await showResult("restore_all_game_injections", t("撤销清除")); return;
-      case "check-components": await showResult("check_component_updates", t("组件更新检查")); return;
-      case "full-update": await startFullUpdate(); return;
+      case "force-close": await confirmForceClose(); return;
       case "check-app-update": await showResult("check_app_update", t("程序更新检查")); return;
-      case "update-reshade": await updateReshade(); return;
-      case "game-audit": await showResult("game_clean_audit", t("游戏目录体检")); return;
-      case "clean-game": await showResult("game_clean_backup_and_clean", t("备份并净化游戏目录")); return;
-      case "restore-game-dir": await showResult("game_clean_restore", t("还原游戏目录")); return;
-      case "vc-status": await showResult("vc_runtime_status", t("VC++ 运行库")); return;
-      case "vc-install": await installVcRuntime(); return;
       case "clear-logs": await clearLogsNow(); return;
       case "open-repo": await run("open_external", "https://github.com/jing-hy/EndfieldModController"); return;
       case "open-issues": await run("open_external", "https://github.com/jing-hy/EndfieldModController/issues"); return;
       default: return;
-    }
-  }
-
-  // ── 探针（一次只查一个）───────────────────────────────────────────────
-  async function probe(method: string): Promise<void> {
-    if (probeBusy.value) return;
-    probeBusy.value = true;
-    probeText.value = t("正在查询") + " " + method + " …";
-    try {
-      const result = await call(method as Parameters<typeof call>[0]);
-      probeText.value = JSON.stringify(result, null, 2);
-    } catch (e) {
-      probeText.value = t("查询失败：") + ((e as Error)?.message || String(e));
-    } finally {
-      probeBusy.value = false;
     }
   }
 
@@ -852,7 +637,6 @@ export function useSettings() {
     void loadDownloadStatus();
     void loadDebugInfo();
     void loadUiApi();
-    void loadGameOriginal();
     void loadVersion();
   });
 
@@ -877,11 +661,10 @@ export function useSettings() {
   return {
     // 派生
     isLite, builtinRuntime, paths, runDirs, backgroundUrl, renderApi,
-    themeBases, themeAccents, probes, probeIdle, language, themeBase, themeAccent,
+    themeBases, themeAccents, language, themeBase, themeAccent,
     // 数据
-    version, download, mirrorsRead, debugInfo, uiApi, gameOriginal,
-    probeText, probeBusy, backupDirNote,
-    gameOriginalLine, legacyBackup, modBackupCount, modBackupBytes, modBackupText, status, versionLine,
+    version, download, mirrorsRead, debugInfo, uiApi,
+    backupDirNote, modBackupCount, modBackupBytes, modBackupText, status, versionLine,
     uiApiRunning, uiApiUrl, uiApiTokenFile,
     // 保存管线
     save, flushSync,
@@ -898,14 +681,12 @@ export function useSettings() {
     openRunDir, openModBackupDir, openDebugPath,
     // 背景图
     chooseBackground, clearBackgroundImage,
-    // 日志 / 基线
-    loadDebugInfo, clearLogsNow, loadGameOriginal,
-    fetchOfficialBaseline, checkGameOriginal, purgeLegacyBackup,
+    // 日志
+    loadDebugInfo, clearLogsNow,
     // 长任务
-    startFullUpdate, updateReshade, installVcRuntime, resetDependencies,
-    globalRollback, restoreGameToVanilla,
+    restoreGameToVanilla,
     // 诊断
-    runFullCheck, exportDiagnostics, probe, loadVersion,
+    exportDiagnostics, loadVersion,
   };
 }
 

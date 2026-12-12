@@ -82,8 +82,11 @@ NO_RENDER_RE = re.compile(r"@no-render:\s*([^*\n]+)")
 
 
 def _no_render(text: str) -> set:
-    m = NO_RENDER_RE.search(text)
-    return set(m.group(1).split()) if m else set()
+    """收集**全部**声明（一个文件里可以按用途分几行写，例如探针下线与全局宿主各一行）。"""
+    names: set[str] = set()
+    for match in NO_RENDER_RE.finditer(text):
+        names.update(match.group(1).split())
+    return names
 
 
 def design_classes(page: str) -> set:

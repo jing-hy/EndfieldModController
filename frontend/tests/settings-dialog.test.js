@@ -63,7 +63,7 @@ import SettingsDialog from "../src/components/SettingsDialog.vue";
 import { i18n, applyLang } from "../src/lib/i18n.js";
 import { PAGE_IDS, backToSettings, closeSettings, openSettings, showAbout, store } from "../src/store.js";
 
-const SETTINGS_SECTIONS = ["general", "appearance", "paths", "downloads", "webserver", "maintenance", "debug", "about"];
+const SETTINGS_SECTIONS = ["general", "appearance", "paths", "downloads", "webserver", "maintenance", "about"];
 
 const flush = async () => {
   for (let i = 0; i < 4; i += 1) { await Promise.resolve(); await nextTick(); }
@@ -124,7 +124,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
     wrapper.unmount();
   });
 
-  it("左栏渲染 8 个分类、底部「说明」入口与关闭按钮", async () => {
+  it("左栏渲染 7 个分类、底部「说明」入口与关闭按钮", async () => {
     openSettings();
     const wrapper = mountDialog();
     await flush();
@@ -133,7 +133,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
       SETTINGS_SECTIONS.map((id) => "settings:section:" + id),
     );
     const text = wrapper.text();
-    for (const label of ["通用", "外观", "路径", "下载", "Web 服务", "维护", "调试", "关于"]) {
+    for (const label of ["通用", "外观", "路径", "下载", "Web 服务", "维护", "关于"]) {
       expect(text).toContain(label);
     }
     expect(wrapper.find('[data-mc-id="settings:about"]').exists()).toBe(true);
@@ -230,7 +230,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
 describe("设置正文（SettingsPage）", () => {
   const mountPage = () => mount(SettingsPage);
 
-  it("8 个分组锚点同时存在：内容是一页连续滚动，不随分类切换", async () => {
+  it("7 个分组锚点同时存在：内容是一页连续滚动，不随分类切换", async () => {
     const wrapper = mountPage();
     await flush();
     const idsOf = () => wrapper.findAll('section[id^="settings-section-"]').map((s) => s.attributes("id"));
@@ -238,8 +238,8 @@ describe("设置正文（SettingsPage）", () => {
 
     store.settingsSection = "maintenance";
     await flush();
-    // 换分类只影响左栏高亮与滚动位置，正文里 8 段必须**仍然都在**
-    expect(idsOf()).toHaveLength(8);
+    // 换分类只影响左栏高亮与滚动位置，正文里 7 段必须**仍然都在**
+    expect(idsOf()).toHaveLength(7);
     wrapper.unmount();
   });
 
@@ -259,7 +259,7 @@ describe("设置正文（SettingsPage）", () => {
     await flush();
     const text = wrapper.text();
     for (const keyword of [
-      "背景图片", "背景不透明度", "启动时自动清理运行日志", "保留天数",
+      "背景图片", "背景不透明度", "启动时自动清理日志", "保留天数",
       "本机 Web 服务（UI 自动化 API）", "运行环境", "关于 终末地 Mod 管理器", "许可与致谢",
     ]) {
       expect(text, "设置里缺少「" + keyword + "」").toContain(keyword);
@@ -332,14 +332,15 @@ describe("轻量版按 edition 分支", () => {
     store.state = { mods: [], config: {}, edition: "lite" };
     const lite = mount(SettingsPage);
     await flush();
-    expect(lite.text()).not.toContain("ReShade 与 DLSS5（仅完整版）");
+    // 断的是"那一行开关在不在"（结构），不是卡片标题怎么措辞
+    expect(lite.text()).not.toContain("自动停用喂帧组件");
     expect(lite.text()).toContain("轻量版");
     lite.unmount();
 
     store.state = { mods: [], config: {}, edition: "full" };
     const full = mount(SettingsPage);
     await flush();
-    expect(full.text()).toContain("ReShade 与 DLSS5（仅完整版）");
+    expect(full.text()).toContain("自动停用喂帧组件");
     full.unmount();
   });
 

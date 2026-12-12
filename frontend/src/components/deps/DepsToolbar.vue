@@ -6,6 +6,8 @@
 // 窄窗口换行，不许把任何一个入口藏进二级菜单。`id="dep-update-all-btn"` 是新手引导
 // 第一步的高亮落点，改名即打回。
 //
+// 2026-12-12（#64）：「检查并补齐」（= 一键启动的自检，第三个说同一件事的入口）下线。
+//
 // 模板照设计稿 `design-ref/pages/deps/preview.html` 的 `.dep-toolbar` 区块：
 // 按钮顺序、类名（btn / btn-primary / btn-secondary / btn-sm）与设计稿一致。
 import { t } from "../../lib/i18n.js";
@@ -14,7 +16,7 @@ defineProps({
   busy: { type: Boolean, default: false },
   running: { type: Boolean, default: false },
 });
-const emit = defineEmits(["rescan", "check", "dryrun", "start", "import-bundle", "downloads"]);
+const emit = defineEmits(["rescan", "dryrun", "start", "import-bundle", "downloads"]);
 </script>
 
 <template>
@@ -24,9 +26,6 @@ const emit = defineEmits(["rescan", "check", "dryrun", "start", "import-bundle",
     </button>
     <button type="button" class="btn btn-secondary" :disabled="busy" @click="emit('rescan')">
       {{ t("重新扫描") }}
-    </button>
-    <button type="button" class="btn btn-secondary" :disabled="busy" @click="emit('check')">
-      {{ t("检查并补齐") }}
     </button>
     <button type="button" class="btn btn-secondary" :disabled="busy || running" @click="emit('dryrun')">
       {{ t("检查状态（不下载）") }}

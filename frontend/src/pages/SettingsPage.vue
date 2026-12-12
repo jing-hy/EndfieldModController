@@ -1,12 +1,11 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 设置正文：一页连续滚动，8 个分区（顺序即信息架构，冻结）。
+// 设置正文：一页连续滚动，7 个分区（顺序即信息架构，冻结）。
 //
-// 这个文件只做**装配**：把视图模型的数据交给 8 个分区子组件，把它们的 emit 转成动作。
+// 这个文件只做**装配**：把视图模型的数据交给分区子组件，把它们的 emit 转成动作。
 // 判断在 domain/settings，编排在 viewmodels/useSettings，保存顺序也只有那一份。
 //
-// 结构照设计稿：一段 <section> 一个分组，8 段**直接**是浮窗里 .settings-content 的子节点
-// （设计稿的 .settings-content > section + section 靠这个层级给分组间距），所以这里不套外层 div。
+// 2026-12-12（#64）：原「调试」分区并进「关于」（运行环境才是真需求，六个探针下线）。
 import { computed } from "vue";
 import { t } from "../lib/i18n.js";
 import { settings } from "../lib/settings.js";
@@ -25,7 +24,6 @@ import SettingsPathsSection from "../components/settings/SettingsPathsSection.vu
 import SettingsDownloadsSection from "../components/settings/SettingsDownloadsSection.vue";
 import SettingsWebServerSection from "../components/settings/SettingsWebServerSection.vue";
 import SettingsMaintenanceSection from "../components/settings/SettingsMaintenanceSection.vue";
-import SettingsDebugSection from "../components/settings/SettingsDebugSection.vue";
 import SettingsAboutSection from "../components/settings/SettingsAboutSection.vue";
 
 const vm = useSettings();
@@ -33,11 +31,11 @@ const vm = useSettings();
 // 解构出来的都是顶层绑定 ⇒ 模板里自动拆 ref（嵌套在对象里不会拆）。
 const {
   isLite, builtinRuntime, paths, runDirs, backgroundUrl, themeBases, themeAccents,
-  probes, probeIdle, language, themeBase, themeAccent,
-  download, mirrorsRead, debugInfo, uiApi, probeText, probeBusy, backupDirNote,
-  gameOriginalLine, legacyBackup, status, versionLine, uiApiRunning, uiApiUrl, uiApiTokenFile,
+  language, themeBase, themeAccent,
+  download, mirrorsRead, debugInfo, uiApi, backupDirNote,
+  status, versionLine, uiApiRunning, uiApiUrl, uiApiTokenFile,
   save, act, changeLang, changeThemeBase, changeThemeAccent, setUiPort, toggleUiApi,
-  browsePath, pickMirror, clearDownloadLines, probe, openDebugPath,
+  browsePath, pickMirror, clearDownloadLines, openDebugPath,
   chooseBackground, clearBackgroundImage,
 } = vm;
 
@@ -114,23 +112,15 @@ const channels = computed(() => updateChannelOptions(t));
     :values="settings"
     :status="status"
     :lite="isLite"
-    :game-original-line="gameOriginalLine"
-    :legacy-backup="legacyBackup"
     :channel-options="channels"
     @save="save"
     @act="act"
   />
 
-  <SettingsDebugSection
+  <SettingsAboutSection
+    :version-line="versionLine"
     :info="debugInfo"
-    :probe-text="probeText"
-    :probe-busy="probeBusy"
-    :probes="probes"
-    :idle-text="probeIdle"
-    @probe="probe"
+    @act="act"
     @open="openDebugPath"
-    @clear-logs="act('clear-logs')"
   />
-
-  <SettingsAboutSection :version-line="versionLine" @act="act" />
 </template>

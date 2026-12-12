@@ -17,7 +17,7 @@ import { useDeps } from "../viewmodels/useDeps";
 
 const {
   components, required, summary, downloading, headline, busy, running, loadError, percent,
-  refresh, goDownloads, startDownloadAll, checkAndComplete, dryRunCheck,
+  refresh, goDownloads, startDownloadAll, dryRunCheck,
   importDepsBundle, installVariant, updateComponent,
 } = useDeps();
 </script>
@@ -29,7 +29,6 @@ const {
       :busy="busy"
       :running="running"
       @rescan="refresh"
-      @check="checkAndComplete"
       @dryrun="dryRunCheck"
       @start="startDownloadAll"
       @import-bundle="importDepsBundle"
