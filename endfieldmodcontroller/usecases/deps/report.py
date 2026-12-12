@@ -23,7 +23,7 @@ def dependency_report(ports: _ports.Ports, library_root: Path, mods: Iterable[An
     installed: dict[str, dict[str, Any]] = {}
     for key, spec in manifest.items():
         path = library_root / spec.install_dir
-        present = _paths.install_dir_looks_valid(path, spec.required_file)
+        present = _paths.install_dir_looks_valid(ports, path, spec.required_file)
         required = key.lower() in required_lower or spec.display.lower() in required_lower
         needed = required or spec.enabled
         installed[key] = {

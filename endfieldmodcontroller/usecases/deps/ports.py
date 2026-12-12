@@ -18,11 +18,15 @@ ChunkCallback = Callable[[int, int], None] | None
 
 
 class Files(Protocol):
-    """文件与来源 marker：读清单原始 JSON、marker 读写、临时目录。
+    """文件与来源 marker：看「在不在」、读清单原始 JSON、marker 读写、临时目录。
 
-    界线：`Path.is_dir()` / `Path.is_file()` 这类**只读查询在领域层直接做**
-    （与 `usecases/library/` 同一口径）；`open()` / 写盘 / 建临时目录才走端口。
+    界线（#65）：**文件系统动作一律经端口**，只读查询也不例外 —— 「上次那份还在位吗」
+    是由接口层去看的事实，领域只拿结论决定「要不要装」（判断留在这里）。
     """
+
+    def is_dir(self, path: Any) -> bool: ...
+
+    def is_file(self, path: Any) -> bool: ...
 
     def read_manifest_json(self, path: Any) -> dict[str, Any]: ...
 

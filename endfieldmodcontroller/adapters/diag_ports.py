@@ -185,8 +185,11 @@ class FilesAdapter:
         _logs.write_text(path, text)
 
     def write_text_atomic(self, path: Any, text: str) -> None:
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        _facts.ensure_dir(Path(path).parent)
         fsutil.write_text_atomic(path, text, newline="\n")
+
+    def ensure_dir(self, path: Any) -> None:
+        _facts.ensure_dir(path)
 
     def remove(self, path: Any) -> bool:
         return _logs.remove(path)
@@ -219,6 +222,9 @@ class FilesAdapter:
 
     def glob_files(self, root: Any, pattern: str) -> list[Path]:
         return _facts.glob_files(root, pattern)
+
+    def glob_paths(self, root: Any, pattern: str) -> list[Path]:
+        return _facts.glob_paths(root, pattern)
 
     def files_under(self, root: Any) -> list[Path]:
         return _facts.files_under(root)

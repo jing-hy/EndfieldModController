@@ -515,7 +515,7 @@ def cleared_injections_message(result: Mapping[str, Any]) -> str:
 
 def _basename(path: Any) -> str:
     """文件名（跨平台：反斜杠也当分隔符，领域层不 import pathlib）。"""
-    text = str(path or "").replace(chr(92), "/")
+    text = str(path or "").replace("\\", "/")
     return text.rsplit("/", 1)[-1] if text else ""
 
 

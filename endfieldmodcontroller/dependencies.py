@@ -74,11 +74,15 @@ _latest_gamebanana_file = _upstream.latest_gamebanana_file
 find_archive_tool = _tools_7z.find_archive_tool
 extract_archive = _archive.extract_archive
 _safe_install_dir = _paths.safe_install_dir
-_install_dir_looks_valid = _paths.install_dir_looks_valid
 run_batch_with_retry = _batch.run_batch_with_retry
 
 
 # ── 编排 wrapper：**组合根**在这里注入端口（顺序与判断在 usecases/deps，不在这）───
+def _install_dir_looks_valid(install_dir: Path, required_file: str = "") -> bool:
+    """上次装的那份还在位吗（判据在 `usecases/deps/paths.py`，看盘经 files 端口）。"""
+    return _paths.install_dir_looks_valid(_build_ports(), Path(install_dir), required_file)
+
+
 def load_manifest(path: Path) -> dict[str, DependencySpec]:
     """读清单 JSON 并转成依赖条目（判据在 `usecases/deps/models.py`）。"""
     return _models.load_manifest(_build_ports(), path)
@@ -115,7 +119,8 @@ def select_missing_dependencies(
     library_root: Path,
     required_names: Iterable[str],
 ) -> dict[str, DependencySpec]:
-    return _missing.select_missing_dependencies(manifest, library_root, required_names)
+    return _missing.select_missing_dependencies(_build_ports(), manifest, library_root,
+                                                required_names)
 
 
 def dependency_report(library_root: Path, mods: Iterable[Any], manifest_path: Path) -> dict:

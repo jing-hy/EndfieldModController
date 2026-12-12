@@ -50,7 +50,9 @@ from .usecases.activation.ports import log_line as _log  # noqa: F401 —— 旧
 
 # 接口层原语（名字沿用拆包前，测试与调用方按旧名取用）
 _dir_fingerprint = _files.dir_fingerprint
-_stage_fingerprint_path = _fingerprint.table_path
+def _stage_fingerprint_path(staging_root: Path) -> Path:
+    """指纹表的位置（推导在 usecases/activation/fingerprint.table_path 里，端口负责看目录）。"""
+    return _fingerprint.table_path(_build_ports(), Path(staging_root))
 _mod_signature = _ini.read_namespaces
 _is_internal_dependency = _dependency._is_internal_dependency
 

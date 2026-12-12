@@ -18,6 +18,16 @@ from . import archive as _archive
 from . import constants as _constants
 
 
+def is_dir(path: Path) -> bool:
+    """目录在不在（只读查询；判断"要不要装"在 `usecases/deps/`）。"""
+    return Path(path).is_dir()
+
+
+def is_file(path: Path) -> bool:
+    """文件在不在（只读查询）。"""
+    return Path(path).is_file()
+
+
 def marker_path(install_dir: Path) -> Path:
     return Path(install_dir) / _constants.SOURCE_MARKER_NAME
 

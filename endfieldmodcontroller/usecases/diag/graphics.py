@@ -63,7 +63,7 @@ def graphics_stack_report(ports: Ports, config: Any) -> list[str]:
         lines.append(f"  System32\\{name}: {file_facts_text(ports, system32 / name)}")
     driver_store = ports.paths.driver_store()
     try:
-        hits = sorted(driver_store.glob("nv*/*NvPresent64.dll"))[:3]
+        hits = sorted(ports.files.glob_files(driver_store, "nv*/*NvPresent64.dll"))[:3]
     except OSError:
         hits = []
     for path in hits:

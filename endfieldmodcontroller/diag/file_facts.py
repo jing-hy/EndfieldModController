@@ -32,6 +32,11 @@ def exists(path: Path) -> bool:
         return False
 
 
+def ensure_dir(path: Path) -> None:
+    """建出目录（含父级；已存在不算错）—— 「怎么建」的唯一实现。"""
+    Path(path).mkdir(parents=True, exist_ok=True)
+
+
 def size(path: Path) -> int:
     try:
         return Path(path).stat().st_size
@@ -184,6 +189,14 @@ def glob_files(root: Path, pattern: str) -> list[Path]:
     """`root.glob(pattern)` 里的文件（读不到返回空表）。"""
     try:
         return [p for p in Path(root).glob(pattern) if p.is_file()]
+    except OSError:
+        return []
+
+
+def glob_paths(root: Path, pattern: str) -> list[Path]:
+    """`root` 下匹配 `pattern` 的**全部条目**（文件与目录都算，读不到返回空表）。"""
+    try:
+        return sorted(Path(root).glob(pattern))
     except OSError:
         return []
 

@@ -29,14 +29,15 @@ def update_dependency(ports: _ports.Ports, spec: _models.DependencySpec, library
     previous_version = _plan.previous_version(ports.files.read_marker(install_dir))
 
     if dry_run:
-        status = _plan.dry_run_status(install_dir.exists())
+        status = _plan.dry_run_status(ports.files.is_dir(install_dir))
         return _models.UpdateResult(key=spec.key, status=status, message="dry run",
                                     version=previous_version, path=str(install_dir))
 
     with ports.files.temporary("mc-dep-") as tmp:
         archive, remote_version = ports.packages.download_for_spec(
             spec, Path(tmp), chunk_callback=chunk_callback)
-        still_valid = _paths.install_dir_looks_valid(install_dir, spec.required_file)
+        still_valid = _paths.install_dir_looks_valid(
+            ports, install_dir, spec.required_file)
         if _plan.is_up_to_date(previous_version, remote_version, still_valid):
             return _models.UpdateResult(key=spec.key, status="up_to_date",
                                         message="already current",

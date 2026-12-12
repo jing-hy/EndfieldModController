@@ -233,9 +233,10 @@ def deploy_panel(ports, config: Any, controller_dir: Path, *,
     )
     action_count = 0
     if ports.files.is_file(actions_source):
+        # 读与数行都是「怎么动手」，一律经 files 端口（原来这里自己 open 一份文件）。
         try:
-            with actions_source.open(encoding="utf-8", errors="replace") as handle:
-                action_count = max(0, sum(1 for _ in handle) - 1)
+            text = ports.files.read_text(actions_source, errors="replace")
+            action_count = max(0, len(text.splitlines()) - 1)
         except OSError:
             action_count = 0
     info_text = (

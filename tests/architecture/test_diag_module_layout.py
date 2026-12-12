@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import diagnostics
@@ -27,6 +28,10 @@ from endfieldmodcontroller.diag import constants as diag_constants
 from endfieldmodcontroller.usecases.diag import exit_codes as uc_exit_codes
 from endfieldmodcontroller.usecases.diag import ports as ports_module
 from endfieldmodcontroller.usecases.diag import state as uc_state
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 DIAG = PKG / "diag"
@@ -207,6 +212,14 @@ def test_usecases_do_not_import_other_domains():
             offenders.append("%s -> %s" % (path.name, sorted(bad)))
     assert not offenders, (
         "用例层直接 import 了别的域（应改走 Observe 端口）：\n  " + "\n  ".join(offenders))
+
+
+def test_usecases_do_not_touch_the_filesystem_directly():
+    """用例层只经端口碰文件系统 —— 直连读/写/建目录/列目录/搬运 = 第二份实现（改一处漏一处）。
+
+    判据抽在 _fs_guard.py（#65 各域共用同一条；各域再各写一份 AST 扫描就会漂移）。
+    """
+    assert_no_direct_fs_calls(UC, "崩溃监控与诊断")
 
 
 def test_usecases_only_touch_diag_constants():

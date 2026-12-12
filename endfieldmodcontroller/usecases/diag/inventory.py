@@ -132,7 +132,8 @@ def game_dir_inventory_text(ports: Ports, config: Any, game_dir: Path | None, *,
     lines.append("== 值得看的子目录内容（最新 8 个）==")
     wanted = list(_WANTED_SUBDIRS)
     try:
-        wanted += [p.name for p in game.glob("_nvngx_before_dlss5*") if p.is_dir()]
+        wanted += [p.name for p in ports.files.glob_paths(game, "_nvngx_before_dlss5*")
+                   if ports.files.is_dir(p)]
     except OSError:
         pass
     for sub in wanted:

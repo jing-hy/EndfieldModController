@@ -42,6 +42,12 @@ def build_ports() -> DepsPorts:
 class FilesAdapter:
     """文件与来源 marker。"""
 
+    def is_dir(self, path: Any) -> bool:
+        return _install_files.is_dir(Path(path))
+
+    def is_file(self, path: Any) -> bool:
+        return _install_files.is_file(Path(path))
+
     def read_manifest_json(self, path: Any) -> dict[str, Any]:
         return _manifest.load_manifest_json(Path(path))
 

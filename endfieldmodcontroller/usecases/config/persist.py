@@ -32,7 +32,7 @@ def save(ports: Any, config: Any, path: Path | None = None) -> None:
     else:
         path = Path(path)
     config._config_path = str(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
+    ports.files.mkdir(path.parent)
     payload = json.dumps(config.to_dict(), ensure_ascii=False, indent=2)
     # **原子写 + 退避重试**：直接 write_text 覆盖时，写到一半被杀/断电会留下半截 JSON，
     # 下次启动解析失败 → 配置静默重置（「配置莫名清空」就是这么来的）。实现在

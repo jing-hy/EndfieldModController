@@ -47,7 +47,7 @@ def create_diagnostic_bundle(
     capture_windows_events(ports, config)
     runtime = ports.paths.runtime_path(config)
     target_dir = ports.paths.logs_dir(config)
-    target_dir.mkdir(parents=True, exist_ok=True)
+    ports.files.ensure_dir(target_dir)
     stamp = clocks.file_stamp()
     # ⚠️ 同秒两次导出的包不能互相覆盖（2026-10-04）：名字是秒级时间戳，
     # `zipfile` 打开同名文件会**合并/覆盖**上一次的内容。收敛到"同名就换一个"。

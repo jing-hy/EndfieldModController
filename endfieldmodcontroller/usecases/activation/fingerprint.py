@@ -18,7 +18,7 @@ TABLE_NAME = "stage_fingerprints.json"
 #    ⚠️ 指纹只用来**决定跳过**，不参与任何校验语义 —— 拿不准（读不到、没有记录）就不跳，走原路。
 
 
-def table_path(staging_root: Path) -> Path:
+def table_path(ports: Ports, staging_root: Path) -> Path:
     r"""指纹表的位置 —— **必须放在 staging 之外**。
 
     ⚠️ 第一版放在 `staging_root / ".mc_stage_fingerprints.json"`，结果**永远命中不了**：
@@ -30,7 +30,7 @@ def table_path(staging_root: Path) -> Path:
     staging_root = Path(staging_root)
     for candidate in (staging_root.parent.parent / "_state", staging_root.parent / "_state"):
         try:
-            if candidate.parent.is_dir():
+            if ports.files.is_dir(candidate.parent):
                 return candidate / TABLE_NAME
         except OSError:
             continue
@@ -39,14 +39,14 @@ def table_path(staging_root: Path) -> Path:
 
 def read_table(ports: Ports, staging_root: Path) -> dict[str, str]:
     """上次 stage 时记下的 `{产物目录名: "源指纹|产物指纹"}`；读不到当空表。"""
-    data = ports.files.read_json(table_path(staging_root))
+    data = ports.files.read_json(table_path(ports, staging_root))
     if not isinstance(data, dict):
         return {}
     return {str(k): str(v) for k, v in data.items()}
 
 
 def write_table(ports: Ports, staging_root: Path, table: dict[str, str]) -> None:
-    path = table_path(staging_root)
+    path = table_path(ports, staging_root)
     try:
         ports.files.mkdirs(path.parent)
         ports.files.write_json(path, table)

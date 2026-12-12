@@ -29,6 +29,14 @@ from endfieldmodcontroller.usecases.deps import update as uc_update
 from support.fakes import fake_deps_ports
 
 
+def _probe_ports():
+    """只看盘、不做别的：把「在不在」的真实实现注入成桩（领域层不再自己摸盘）。"""
+    return fake_deps_ports(files={
+        "is_dir": lambda path: Path(path).is_dir(),
+        "is_file": lambda path: Path(path).is_file(),
+    })
+
+
 def _spec(**kwargs) -> uc_models.DependencySpec:
     payload = dict(key="MyDep", display="MyDep", source="url", install_dir="_deps/MyDep",
                    url="file:///x.zip")
@@ -51,12 +59,13 @@ def test_safe_install_dir_rejects_absolute_dotdot_and_plain_mod_dir(tmp_path):
 
 def test_install_dir_looks_valid_uses_required_file(tmp_path):
     target = tmp_path / "_deps" / "X"
-    assert uc_paths.install_dir_looks_valid(target) is False
+    ports = _probe_ports()
+    assert uc_paths.install_dir_looks_valid(ports, target) is False
     target.mkdir(parents=True)
-    assert uc_paths.install_dir_looks_valid(target) is True
-    assert uc_paths.install_dir_looks_valid(target, "need.dll") is False
+    assert uc_paths.install_dir_looks_valid(ports, target) is True
+    assert uc_paths.install_dir_looks_valid(ports, target, "need.dll") is False
     (target / "need.dll").write_bytes(b"MZ")
-    assert uc_paths.install_dir_looks_valid(target, "need.dll") is True
+    assert uc_paths.install_dir_looks_valid(ports, target, "need.dll") is True
 
 
 # ─────────────── ② 单条更新：跳过 / 已最新 / 装好 ───────────────
@@ -88,6 +97,8 @@ def test_up_to_date_does_not_download_again(tmp_path):
         files={
             "read_marker": lambda d: {"key": "MyDep", "remote_version": "v1"},
             "temporary": lambda prefix: __import__("contextlib").nullcontext(tmp_path),
+            "is_dir": lambda path: Path(path).is_dir(),
+            "is_file": lambda path: Path(path).is_file(),
         },
         packages={"download_for_spec": lambda spec, work, chunk_callback=None: (
             downloads.append("hit") or (tmp_path / "x.zip", "v1"))},
@@ -100,7 +111,9 @@ def test_up_to_date_does_not_download_again(tmp_path):
 def test_fresh_install_writes_marker_and_reports_downloaded(tmp_path):
     ports = fake_deps_ports(
         files={"temporary": lambda prefix: __import__("contextlib").nullcontext(tmp_path),
-               "read_marker": lambda d: {}},
+               "read_marker": lambda d: {},
+               "is_dir": lambda path: Path(path).is_dir(),
+               "is_file": lambda path: Path(path).is_file()},
         packages={"download_for_spec": lambda spec, work, chunk_callback=None: (
             tmp_path / "x.zip", "v9")},
     )
@@ -148,10 +161,11 @@ def test_batch_enabled_only_skips_disabled(tmp_path, monkeypatch):
 def test_select_missing_skips_already_present(tmp_path):
     library = tmp_path / "library"
     manifest = {"MyDep": _spec()}
-    selected = uc_missing.select_missing_dependencies(manifest, library, ["MyDep"])
+    ports = _probe_ports()
+    selected = uc_missing.select_missing_dependencies(ports, manifest, library, ["MyDep"])
     assert "MyDep" in selected and selected["MyDep"].enabled is True
     (library / "_deps" / "MyDep").mkdir(parents=True)
-    assert uc_missing.select_missing_dependencies(manifest, library, ["MyDep"]) == {}
+    assert uc_missing.select_missing_dependencies(ports, manifest, library, ["MyDep"]) == {}
 
 
 def test_dependency_report_flags_unknown_names(tmp_path):
@@ -160,7 +174,9 @@ def test_dependency_report_flags_unknown_names(tmp_path):
     (library / "_deps" / "MyDep").mkdir(parents=True)
     ports = fake_deps_ports(
         files={"read_manifest_json": lambda path: {
-            "MyDep": {"display": "MyDep", "source": "url", "install_dir": "_deps/MyDep"}}},
+            "MyDep": {"display": "MyDep", "source": "url", "install_dir": "_deps/MyDep"}},
+            "is_dir": lambda path: Path(path).is_dir(),
+            "is_file": lambda path: Path(path).is_file()},
         library={"required_dependency_names": lambda mods: ["MyDep", "Ghost"]},
     )
     report = uc_report.dependency_report(ports, library, [object()], tmp_path / "dependencies.json")

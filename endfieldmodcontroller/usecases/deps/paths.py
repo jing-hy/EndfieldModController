@@ -47,11 +47,15 @@ def safe_install_dir(library_root: Path, raw: object) -> Path:
     return resolved
 
 
-def install_dir_looks_valid(install_dir, required_file: str = "") -> bool:
-    """上一次装的那份还在位吗（给了 `required_file` 就要求那个文件在）。"""
+def install_dir_looks_valid(ports, install_dir, required_file: str = "") -> bool:
+    """上一次装的那份还在位吗（给了 `required_file` 就要求那个文件在）。
+
+    「在不在」是**文件系统事实**，一律问 `ports.files`（#65：用例层只经端口碰文件系统）——
+    判断（要不要装）留在这里，怎么看由接口层决定。
+    """
     target = Path(install_dir)
-    if not target.is_dir():
+    if not ports.files.is_dir(target):
         return False
     if required_file:
-        return (target / required_file).is_file()
+        return ports.files.is_file(target / required_file)
     return True

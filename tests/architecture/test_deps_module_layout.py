@@ -19,6 +19,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import dependencies as facade
@@ -32,6 +33,10 @@ from endfieldmodcontroller.deps import upstream as iface_upstream
 from endfieldmodcontroller.usecases.deps import models as uc_models
 from endfieldmodcontroller.usecases.deps import paths as uc_paths
 from endfieldmodcontroller.usecases.deps import ports as ports_module
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 IFACE = PKG / "deps"
@@ -144,6 +149,14 @@ def test_usecases_do_not_touch_os():
         if bad or naked_open:
             offenders.append("%s: os=%s open@%s" % (path.name, sorted(bad), naked_open))
     assert not offenders, "用例层出现 OS 依赖 / 裸 open（应当由端口提供）：\n  " + "\n  ".join(offenders)
+
+
+def test_usecases_do_not_touch_the_filesystem_directly():
+    """用例层只经端口碰文件系统 —— 直连读/写/建目录/列目录/搬运 = 第二份实现（改一处漏一处）。
+
+    判据抽在 _fs_guard.py（#65 各域共用同一条；各域再各写一份 AST 扫描就会漂移）。
+    """
+    assert_no_direct_fs_calls(UC, "依赖清单与下载")
 
 
 def test_usecases_only_touch_siblings():
@@ -270,7 +283,6 @@ def test_facade_reexports_the_same_objects():
     assert facade._latest_gamebanana_file is iface_upstream.latest_gamebanana_file
     assert facade.find_archive_tool is iface_tools.find_archive_tool
     assert facade._safe_install_dir is uc_paths.safe_install_dir
-    assert facade._install_dir_looks_valid is uc_paths.install_dir_looks_valid
     assert facade.DEFAULT_TIMEOUT == iface_constants.DEFAULT_TIMEOUT
     assert facade.USER_AGENT == iface_constants.USER_AGENT
     missing = [name for name in facade.__all__ if not hasattr(facade, name)]

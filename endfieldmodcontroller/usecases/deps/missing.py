@@ -8,9 +8,11 @@ from typing import Iterable
 
 from . import models as _models
 from . import paths as _paths
+from . import ports as _ports
 
 
 def select_missing_dependencies(
+    ports: _ports.Ports,
     manifest: dict[str, _models.DependencySpec],
     library_root: Path,
     required_names: Iterable[str],
@@ -22,7 +24,8 @@ def select_missing_dependencies(
         aliases = {key.lower(), spec.display.lower()}
         if not (aliases & required):
             continue
-        if _paths.install_dir_looks_valid(library_root / spec.install_dir, spec.required_file):
+        if _paths.install_dir_looks_valid(
+                ports, library_root / spec.install_dir, spec.required_file):
             continue
         selected[key] = replace(spec, enabled=True)
     return selected
