@@ -38,9 +38,10 @@ class FakeIntersectionObserver {
 const callsOf = (method) => bridge.calls.filter((row) => row[0] === method);
 
 // 商城卡片里按钮的模板顺序：搜索 → R18 三档 → 索引更新 → 一键更新 ⇒ 末尾两个分别是谁。
-const toolbarButtons = (wrapper) => wrapper.findAll("#store-browse-box button");
-const refreshIndexBtn = (wrapper) => toolbarButtons(wrapper).at(-2);
-const updateAllBtn = (wrapper) => toolbarButtons(wrapper).at(-1);
+// 2026-12-12：两栏并进商城面板后，"卡片里最后两个 button"不再等于索引两键（分类栏也是按钮）。
+// 改用稳定锚点定位 —— 更准确，且改措辞 / 调布局都不会让用例假红。
+const refreshIndexBtn = (wrapper) => wrapper.find('[data-mc-id="store:refresh-index"]');
+const updateAllBtn = (wrapper) => wrapper.find('[data-mc-id="store:update-all"]');
 
 // 列表视图 / 详情视图的结构判据（列表卡片带 data-thumb-tiny）
 const onListView = (wrapper) => wrapper.find("[data-thumb-tiny]").exists();

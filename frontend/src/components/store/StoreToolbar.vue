@@ -46,10 +46,10 @@ const emit = defineEmits([
 
     <div class="toolbar-flex"></div>
 
-    <button class="btn btn-secondary btn-sm" :disabled="scanning" @click="emit('refresh-index')">
+    <button class="btn btn-secondary btn-sm" data-mc-id="store:refresh-index" :disabled="scanning" @click="emit('refresh-index')">
       {{ indexLabel }}
     </button>
-    <button class="btn btn-primary btn-sm" :disabled="scanning" @click="emit('update-all')">
+    <button class="btn btn-primary btn-sm" data-mc-id="store:update-all" :disabled="scanning" @click="emit('update-all')">
       {{ t("一键更新") }}{{ updateCount ? t("（") + updateCount + t("）") : "" }}
     </button>
   </div>

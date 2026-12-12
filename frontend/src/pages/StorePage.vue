@@ -105,22 +105,9 @@ const {
           </template>
           <a class="link" @click="scan.running ? null : refreshIndex()">{{ t("刷新索引") }}</a>
         </div>
-      </section>
 
-      <!-- B. 错误卡（设计稿 §6）：危险描边 + 后端原话 + 排查提示 + 重试。
-           不要只用一行红字贴在卡片里 —— 那与"空态"看起来没区别。 -->
-      <div v-if="errorText" class="error-card">
-        <div class="error-title">{{ t("商城数据没取到") }}</div>
-        <div class="error-body">{{ errorText }}</div>
-        <div class="error-hint">
-          {{ t("先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN 再点重试。") }}
-        </div>
-        <div class="error-actions">
-          <button class="btn btn-primary btn-sm" @click="reload">{{ t("重试") }}</button>
-        </div>
-      </div>
-
-      <!-- C. 两栏（左 198px 分类栏 + 右自适应网格） -->
+        <!-- C. 两栏（左 198px 分类栏 + 右自适应网格）
+             ⚠️ 设计稿 §1：两栏与卡头 / 工具栏 / 状态行在**同一张商城面板**里，分类栏不是独立卡片。 -->
       <div class="store-layout">
         <!-- C1. 分类栏：角色小节跟着窗口高度滚（SPEC：「可滚动，max-height 随窗口」）。
              设计稿把高度交给外层容器，落地这里用行内 max-height 给同样的效果，
@@ -139,7 +126,20 @@ const {
 
         <!-- C2. 内容区（三态：网格 / 首屏加载 / 空态；出错只留错误卡上的「重试」） -->
         <div class="content-area">
-          <div v-if="items.length" class="tile-grid">
+          <!-- B. 错误卡（设计稿 §6）：危险描边 + 后端原话 + 排查提示 + 重试。
+               放在内容区里替换网格 —— 不要在外面另起一张卡，那样和"空态"看起来没区别。 -->
+          <div v-if="errorText" class="error-card">
+            <div class="error-title">{{ t("商城数据没取到") }}</div>
+            <div class="error-body">{{ errorText }}</div>
+            <div class="error-hint">
+              {{ t("先用浏览器确认能不能打开 gamebanana.com；直连不通就开一下加速器/VPN 再点重试。") }}
+            </div>
+            <div class="error-actions">
+              <button class="btn btn-primary btn-sm" @click="reload">{{ t("重试") }}</button>
+            </div>
+          </div>
+
+          <div v-else-if="items.length" class="tile-grid">
             <StoreTile
               v-for="item in items"
               :key="item.id"
@@ -216,6 +216,7 @@ const {
           </div>
         </div>
       </div>
+      </section>
     </template>
 
     <!-- J. 灯箱 -->
