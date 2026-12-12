@@ -121,9 +121,9 @@
 | 技能包 / `.agents/skills/`（4 个） | 31 / 51 / 57 / 64 | 一个任务一张卡，极短 | `done` |
 | 架构文档 / `docs/dev/架构.md` | 61 | 随 launch/api 下一轮改造再更新 | `todo` |
 | 手测清单 / `TESTING.md` | 304 | 按功能分节、清过期条目 | `todo` |
-| 详细使用说明 / `docs/README.detailed.md` | 516 → 200（英 161 → 201，逐节同构） | 与 README 去重、对齐现状 | `doing`（内容已重写，待维护者审中文；审完 done + 关卡 + 构建） |
-| 使用说明 / `README.md` | 94 → 58（英 95 → 58） | 按功能组织（参考 MaaEnd），只答"用它得到什么"；机制与页面细节归详细文档 | `doing`（同上） |
-| 常见问题 / `docs/FAQ.md`（新增，英 `FAQ.en.md`） | 新开各 53 | 从 README 抽出的快问快答；版本差异、DLSS5/ReShade 现状、启动与 Mod、面板、下载 | `doing`（随上一行一起收口） |
+| 详细使用说明 / `docs/README.detailed.md` | 516 → 200（英 161 → 201，逐节同构） | 与 README 去重、对齐现状 | `done` |
+| 使用说明 / `README.md` | 94 → 58（英 95 → 58） | 按功能组织（参考 MaaEnd），只答"用它得到什么"；机制与页面细节归详细文档 | `done` |
+| 常见问题 / `docs/FAQ.md`（新增，英 `FAQ.en.md`） | 新开各 53 | 从 README 抽出的快问快答；版本差异、DLSS5/ReShade 现状、启动与 Mod、面板、下载 | `done` |
 
 ## 四、跨模块改造（不属于单个文件，挂在 issue 上）
 
@@ -472,3 +472,14 @@
 | 结构树 | 删 `backend.game.jiggle-efmi`（5 段 source 全指向已删文件）；4 条入边改指 `backend.library.facade`；新增 `backend.library.usecases.touch-mod` 并补容器布局；`changes/` 与渲染数据里的旧 id 清掉；`validate` **0 error** / 警告 **227 条（与重构前持平）** |
 | 保留项（主控拍板） | `jiggle_efmi_dir` 配置字段保留 —— 现在唯一用途是「找到老版本留在 `_payload` 的那份」做本地收编；`is_touch` 展示字段留在 `ModItem`（前端不再用它，删它要动后端 `to_dict`，不属本卡） |
 | 提交 | 实现 `c51d41f4` + merge `2d840498` |
+### 使用说明 / `README.md` + `docs/README.detailed.md` + `docs/FAQ.md`（#52）
+
+| 判据 | 证据 |
+| --- | --- |
+| 读者口径 | 主 README 按**功能**列（换装 / 物理 / 摆姿 / 商城 / 面板 / 崩溃 / 环境），不按页面、不写机制；详细文档按页面（职责所在），FAQ 单开一份只答"要不要用、会遇到什么" |
+| 事实对齐 | 面板 = 进程内外部分浮窗、默认 `Ctrl+Alt+F9`、两版都能用；服装 Mod 页已无「生成控制器」按钮；开关与设置分区用界面实文；完整版 = 轻量版 + ReShade 画质链 + DLSS5，第一人称在正文夹注（轻量版用 Poser 摆姿页） |
+| 规模 | README 94 → 58（英 95 → 58）、详细 516 → 200（英 161 → 201，逐节同构）、FAQ 新增中英各 53 |
+| 版本行 | 中英四份 + 发布说明标题由 `scripts/check_docs.py` 检查（构建时跑）：`1.7.5`，version.py = 2.0.0-beta.25（未发版停在最新正式 Release） |
+| 检查 | 49 条相对链接与锚点全通；`check_docs.py` 通过（5 份文档 / 4 个 skill）；`tests/tools` 27、`tests/architecture` 368 全绿 |
+| 连带改动 | 对外文字写法固化进 `emc-release-ops` §3（按功能、不写机制、≤60 行）、`emc-feature-dev` §2 加"给用户看的字不写实现"；skill 不许日期与历史，由 `check_docs.py` 拦 |
+| 提交 | `df158056` `39cb8a71` `3b6c702c` `486bc3d1`（文档三稿）+ `7905fa1e`（skill 规则）+ `26ceebb7`（文档闸） |
