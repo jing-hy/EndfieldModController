@@ -28,23 +28,21 @@ def _log(log: Callable[[str], None] | None, message: str) -> None:
 def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
                     log: Callable[[str], None] | None = None) -> None:
     r"""DLSS5 目录里该有的文件（缺了先找素材、再联网补，都不行才如实报）。"""
-    files = ports.files
-    packages = ports.packages
     dlss5 = config.dlss5_path
-    if not files.is_dir(dlss5):
+    if not ports.files.is_dir(dlss5):
         report.add("dlss5_dir", False, f"DLSS5 目录不存在: {dlss5}", manual=True)
         return
 
     for name in DLSS5_REQUIRED_FILES:
         target = dlss5 / name
-        if files.is_file(target):
+        if ports.files.is_file(target):
             report.add(f"dlss5:{name}", True, "已就位")
             continue
         # 被单独停用（挪到 _disabled）的插件不算缺失
-        if files.is_file(dlss5 / "_disabled" / name):
+        if ports.files.is_file(dlss5 / "_disabled" / name):
             report.add(f"dlss5:{name}", True, "已按开关停用（在 _disabled 目录）")
             continue
-        source = files.find_file(config, name)
+        source = ports.files.find_file(config, name)
         if source is not None and name.lower() == "d3d12.dll":
             # ⚠️ 不是所有叫 `d3d12.dll` 的都是 ReShade 底座：反馈者游戏目录里那份 157,520 B 的
             #    就不是（程序当时判"内容不像 ReShade 载荷"并跳过，那个判断是对的）。往 DLSS5
@@ -57,11 +55,11 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
             #    ⇒ 用户看到的就是"填错目录 / 组件不全 ⇒ 注入链静默失效 + 一句提示"。
             #    现在：能下就下（判据与依赖页共用 `dlss5_fetcher.COMPONENTS`），下不动才退回
             #    原来那句清楚的手动指引。
-            key = packages.component_key_for_file(name)
+            key = ports.packages.component_key_for_file(name)
             if key:
                 try:
-                    outcome = packages.install_component(config, key, log=log)
-                    if files.is_file(target):
+                    outcome = ports.packages.install_component(config, key, log=log)
+                    if ports.files.is_file(target):
                         report.add(f"dlss5:{name}", True,
                                    f"已联网下载补齐（组件 {key}）", fixed=True)
                         report.action(f"下载补齐 {name}")
@@ -82,7 +80,7 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
             # 素材来源`，看起来像"修不好"。其实这两个文件上游都有（ReShade 官网 / DLSS5-Feeder），
             # 只是**修复这条路只找本地随包素材、不联网**。文案要点明这一点，好让前端/用户
             # 知道该去依赖页下载（判据 `dlss5_fetcher.downloadable_file_names()`）。
-            downloadable = name.lower() in packages.downloadable_names()
+            downloadable = name.lower() in ports.packages.downloadable_names()
             report.add(
                 f"dlss5:{name}", False,
                 (f"缺失（有公开上游，**可到「依赖」页联网下载补齐**）: {name}" if downloadable
@@ -91,14 +89,14 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
             )
             continue
         try:
-            files.copy(source, target)
+            ports.files.copy(source, target)
         except OSError as exc:
             report.add(f"dlss5:{name}", False, f"复制失败: {exc}", manual=True)
             continue
         report.add(f"dlss5:{name}", True, f"已从 {source.parent} 补齐", fixed=True)
         report.action(f"补齐 {name}")
 
-    plugin = files.find_plugin(config)
+    plugin = ports.files.find_plugin(config)
     if plugin is None:
         report.add("dlss5:plugin", False, "找不到 RenoDX-DLSS5 插件(renodx-dlss5*.addon64)", manual=True)
     else:
@@ -106,17 +104,17 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
 
     # shader 包：只看关键 shader 是否在
     feed_fx = dlss5 / "reshade-shaders" / "Shaders" / DLSS5_FEED_EFFECT
-    if files.is_file(feed_fx):
+    if ports.files.is_file(feed_fx):
         report.add("dlss5:shaders", True, "reshade-shaders 已就位")
     else:
         source_zip = None
-        for directory in files.source_dirs(config):
+        for directory in ports.files.source_dirs(config):
             candidate = directory / "reshade-shaders.zip"
-            if files.is_file(candidate):
+            if ports.files.is_file(candidate):
                 source_zip = candidate
                 break
             parent_zip = directory.parent / "reshade-shaders.zip"
-            if files.is_file(parent_zip):
+            if ports.files.is_file(parent_zip):
                 source_zip = parent_zip
                 break
         if source_zip is None:
@@ -126,7 +124,7 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
             try:
                 # 同名文件先留备份（U6）：这个包里含 ReShade.ini / d3d12.dll，
                 # 用户可能手改过、或换过别的版本
-                backed = files.extract_zip_with_backup(source_zip, dlss5)
+                backed = ports.files.extract_zip_with_backup(source_zip, dlss5)
                 note = f"已从 {source_zip.name} 解压恢复"
                 if backed:
                     note += f"（{len(backed)} 个同名文件已备份为 .mc.bak）"
@@ -139,8 +137,6 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
 def check_dlss5_shaders(ports: _ports.Ports, config: Any, report: Report,
                         log: Callable[[str], None] | None = None) -> None:
     r"""DLSS5 需要的 shader 与 ReShade 标准头必须在位、Textures 目录必须存在。"""
-    files = ports.files
-    observe = ports.observe
     if not config.dlss5_injection:
         report.add("dlss5:shader_deps", True, "DLSS5 已在启动页关闭（跳过 shader 依赖检查）")
         return
@@ -151,10 +147,10 @@ def check_dlss5_shaders(ports: _ports.Ports, config: Any, report: Report,
     # `Failed to compile 'DLSS5_Feed.fx': preprocessor error: could not open included file
     #  'ReShade.fxh'`（2026-09-29 实测）。`assets` 和 config.json / runtime / library 一样位于
     # **数据根**（exe 所在目录），所以走 `config.base_dir`。
-    base_dir = getattr(config, "base_dir", None) or files.project_root()
+    base_dir = getattr(config, "base_dir", None) or ports.files.project_root()
     project_assets = Path(base_dir) / "assets" / "dlss5"
     sources = [project_assets / "shaders", root / "Shaders"]
-    sources = [p for p in sources if files.is_dir(p)]
+    sources = [p for p in sources if ports.files.is_dir(p)]
 
     missing: list[str] = []
     installed: list[str] = []
@@ -162,8 +158,8 @@ def check_dlss5_shaders(ports: _ports.Ports, config: Any, report: Report,
     for relative in DLSS5_SHADER_FILES:
         target = root.joinpath(*relative)
         source = next((base.joinpath(*relative[1:]) for base in sources
-                       if files.is_file(base.joinpath(*relative[1:]))), None)
-        if files.is_file(target):
+                       if ports.files.is_file(base.joinpath(*relative[1:]))), None)
+        if ports.files.is_file(target):
             # ★★ **"文件存在"不等于"内容正确"**（2026-10-13 修，用户现场就是这个）：
             #    本机实测 `runtime\dlss5\reshade-shaders\Shaders\DLSS5_Feed.fx` 是 **5,342 B**
             #    的旧版，而随包 `assets\dlss5\shaders\DLSS5_Feed.fx` 是 **52,600 B**。
@@ -173,11 +169,11 @@ def check_dlss5_shaders(ports: _ports.Ports, config: Any, report: Report,
             if source is None:
                 continue
             try:
-                if files.stat_size(target) == files.stat_size(source):
+                if ports.files.stat_size(target) == ports.files.stat_size(source):
                     continue
-                stamp = observe.now_stamp()
-                files.replace(target, target.with_name(f"{target.name}.mc.bak-{stamp}"))
-                files.copy(source, target)
+                stamp = ports.observe.now_stamp()
+                ports.files.replace(target, target.with_name(f"{target.name}.mc.bak-{stamp}"))
+                ports.files.copy(source, target)
                 installed.append("/".join(relative) + "（内容与随包不一致，已重铺）")
                 report.action(f"重铺 DLSS5 shader 依赖 {relative[-1]}（与随包资产不一致）")
             except OSError as exc:
@@ -187,8 +183,8 @@ def check_dlss5_shaders(ports: _ports.Ports, config: Any, report: Report,
             missing.append("/".join(relative))
             continue
         try:
-            files.mkdir(target.parent)
-            files.copy(source, target)
+            ports.files.mkdir(target.parent)
+            ports.files.copy(source, target)
             installed.append("/".join(relative))
             report.action(f"补齐 DLSS5 shader 依赖 {relative[-1]}")
         except OSError as exc:
@@ -204,37 +200,37 @@ def check_dlss5_shaders(ports: _ports.Ports, config: Any, report: Report,
     # 现在以**随包 `assets\dlss5\textures` 为基准**逐个核对：缺的补、大小不符的备份后重铺。
     textures = root / "Textures"
     try:
-        files.mkdir(textures)
+        ports.files.mkdir(textures)
     except OSError as exc:
         missing.append(f"Textures 目录（创建失败: {exc}）")
     texture_sources = [project_assets / "textures", root / "Textures"]
     texture_base = next((p for p in texture_sources
-                         if files.is_dir(p) and files.list_dir(p)), None)
+                         if ports.files.is_dir(p) and ports.files.list_dir(p)), None)
     missing_textures: list[str] = []
     added_textures: list[str] = []
     patched_textures: list[str] = []
     if texture_base is None:
         # 连基准都没有（随包 assets 不全、别处也没有）⇒ 如实报出，别假装"就绪"。
         try:
-            if not files.list_dir(textures):
+            if not ports.files.list_dir(textures):
                 missing_textures.append("Textures（没有任何可用的贴图来源）")
         except OSError:
             missing_textures.append("Textures（目录不可读）")
     else:
-        for item in files.list_dir(texture_base):
-            if not files.is_file(item):
+        for item in ports.files.list_dir(texture_base):
+            if not ports.files.is_file(item):
                 continue
             target = textures / item.name
             try:
-                if files.is_file(target) and files.stat_size(target) == files.stat_size(item):
+                if ports.files.is_file(target) and ports.files.stat_size(target) == ports.files.stat_size(item):
                     continue
-                if files.is_file(target):
-                    stamp = observe.now_stamp()
-                    files.replace(target, target.with_name(f"{target.name}.mc.bak-{stamp}"))
+                if ports.files.is_file(target):
+                    stamp = ports.observe.now_stamp()
+                    ports.files.replace(target, target.with_name(f"{target.name}.mc.bak-{stamp}"))
                     patched_textures.append(item.name)
                 else:
                     added_textures.append(item.name)
-                files.copy(item, target)
+                ports.files.copy(item, target)
             except OSError as exc:
                 missing_textures.append(f"{item.name}（写入失败: {exc}）")
     if added_textures or patched_textures:

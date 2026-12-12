@@ -39,8 +39,6 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
     * 不自带 DLSS 但它是被"上次按开关停用"的 → **自动放回**（换了游戏/换了版本也能自愈）；
     * 设置页把 `auto_disable_feed_on_native_dlss` 关掉 → 整项跳过（用户自己决定）。
     """
-    files = ports.files
-    components = ports.components
     # ⚠️ **DLSS5 总开关关着 ⇒ 本项整项跳过**（2026-10-05 补）。
     # 原来这里只看 `auto_disable_feed_on_native_dlss`，**完全不看 `dlss5_addon_enabled`** ——
     # 于是"非 50 系显卡 → 自动关掉 DLSS5"之后，这段自愈又会以「游戏跑在 D3D11、喂帧组件是
@@ -59,7 +57,7 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
         return
 
     try:
-        status = components.feed_addon_status(config)
+        status = ports.components.feed_addon_status(config)
     except Exception as exc:  # noqa: BLE001
         report.add("dlss5:feed", True, f"读取喂帧组件状态失败（不影响使用）: {exc}")
         return
@@ -67,10 +65,10 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
         report.add("dlss5:feed", True, "喂帧组件不在位（跳过）")
         return
 
-    game_dir = files.game_dir(config, allow_scan=False)
+    game_dir = ports.files.game_dir(config, allow_scan=False)
     if game_dir is None:
-        game_dir = files.game_dir(config)
-    native = components.native_dlss_present(game_dir)
+        game_dir = ports.files.game_dir(config)
+    native = ports.components.native_dlss_present(game_dir)
     hits = "、".join(native.get("files") or [])
 
     # ⚠️ **光看文件不够**（2026-10-03 核实了用户转来的反馈）：
@@ -81,7 +79,7 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
     # 只有游戏**真的跑在 D3D12 上**、用得上自己那套 DLSS 时，"feeder 多余"才成立。
     # 用的是运行时证据（游戏自己的 Player.log），不是文件存在性。
     try:
-        render_api = components.detect_render_api(game_dir)
+        render_api = ports.components.detect_render_api(game_dir)
     except Exception:  # noqa: BLE001
         render_api = "unknown"
     feed_redundant = render_api == "d3d12"
@@ -98,7 +96,7 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
         return
 
     if native.get("present") and status.get("on"):
-        result = components.set_feed_addon_enabled(config, False, log=log)
+        result = ports.components.set_feed_addon_enabled(config, False, log=log)
         if result.get("ok") and result.get("moved"):
             report.add(
                 "dlss5:feed", True,
@@ -116,7 +114,7 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
     # 需要放回的两种情况：游戏不自带 DLSS；或自带但运行时根本不走它自己的 DLSS
     # （后者正是被 v0.9.5 那个只看文件的判据误停用的机器，必须能自愈）。
     if (not native.get("present") or not feed_redundant) and not status.get("on"):
-        result = components.set_feed_addon_enabled(config, True, log=log)
+        result = ports.components.set_feed_addon_enabled(config, True, log=log)
         if result.get("ok") and result.get("moved"):
             report.add("dlss5:feed", True,
                        ("当前游戏未检测到自带 DLSS" if not native.get("present")
@@ -135,13 +133,12 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
 def check_dlss5_nrstyle(ports: _ports.Ports, config: Any, report: Report,
                         log: Callable[[str], None] | None = None) -> None:
     r"""**只报告** `[RenoDX.DLSS5] NRStyle` 的当前值，不做任何改动。"""
-    files = ports.files
     ini = config.dlss5_ini_path
-    if not files.is_file(ini):
+    if not ports.files.is_file(ini):
         report.add("dlss5:nrstyle", True, "还没有 ReShade.ini（跳过 NRStyle 检查）")
         return
     try:
-        text = files.read_text(ini, encoding="utf-8", errors="replace")
+        text = ports.files.read_text(ini, encoding="utf-8", errors="replace")
     except OSError as exc:
         report.add("dlss5:nrstyle", False, f"读取 ReShade.ini 失败: {exc}", manual=True)
         return

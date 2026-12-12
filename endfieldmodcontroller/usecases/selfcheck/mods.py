@@ -38,15 +38,14 @@ def resource_ids(ports: _ports.Ports, mod_dir: Path, limit_files: int = 40) -> s
     这些标识比"角色名"精确：两个 Mod 撞上同一批标识就一定会互相覆盖。
     返回带类型前缀的集合（`h:` 资源 hash / `g:` 对象 id / `v:` 顶点数）。
     """
-    files = ports.files
     found: set[str] = set()
     try:
-        inis = files.rglob_files(mod_dir, "*.ini")[:limit_files]
+        inis = ports.files.rglob_files(mod_dir, "*.ini")[:limit_files]
     except OSError:
         return found
     for ini in inis:
         try:
-            text = files.read_text(ini, encoding="utf-8", errors="replace")
+            text = ports.files.read_text(ini, encoding="utf-8", errors="replace")
         except OSError:
             continue
         for idx, pattern in enumerate(_RES_ID_PATTERNS):
@@ -93,16 +92,14 @@ def conflict_summary(ports: _ports.Ports, config: Any, mods_dir: Path,
 def check_mod_conflicts(ports: _ports.Ports, config: Any, report: Report,
                         log: Callable[[str], None] | None = None) -> None:
     r"""检测 EFMI\Mods 里的 Mod 冲突。"""
-    files = ports.files
-    components = ports.components
     mods_dir = config.staging_mods_path
-    if not files.is_dir(mods_dir):
+    if not ports.files.is_dir(mods_dir):
         report.add("mod_conflicts", True, "Mods 目录不存在（跳过）")
         return
     ignore_prefix = ("MC_Controller", "MC_Probe", "MC__deps")
     ignore_names = MOD_CONFLICT_IGNORE_NAMES
     try:
-        children = files.list_dir(mods_dir)
+        children = ports.files.list_dir(mods_dir)
     except OSError as exc:
         report.add("mod_conflicts", False, f"读取 Mods 失败: {exc}", manual=True)
         return
@@ -110,7 +107,7 @@ def check_mod_conflicts(ports: _ports.Ports, config: Any, report: Report,
     staged: list[str] = []
     manual: list[str] = []
     for child in children:
-        if not child.is_dir() or child.name in ignore_names or child.name.startswith(ignore_prefix):
+        if not ports.files.is_dir(child) or child.name in ignore_names or child.name.startswith(ignore_prefix):
             continue
         (staged if child.name.startswith("MC_") else manual).append(child.name)
 
@@ -125,7 +122,7 @@ def check_mod_conflicts(ports: _ports.Ports, config: Any, report: Report,
         kept_groups: list[dict[str, Any]] = []
         for item in groups:
             names = [str(x) for x in (item.get("names") or [])]
-            if len(names) == 2 and components.conflict_pair_proven(config, names[0], names[1]):
+            if len(names) == 2 and ports.components.conflict_pair_proven(config, names[0], names[1]):
                 proven_ignored += 1
                 continue
             kept_groups.append(item)
@@ -138,7 +135,7 @@ def check_mod_conflicts(ports: _ports.Ports, config: Any, report: Report,
     try:
         by_char: dict[str, list[str]] = {}
         for name in staged:
-            kind, group = components.infer_kind_and_group([name], {})
+            kind, group = ports.components.infer_kind_and_group([name], {})
             if kind == "character" and group:
                 by_char.setdefault(group, []).append(name)
         for char, group_names in sorted(by_char.items()):
@@ -159,8 +156,8 @@ def check_mod_conflicts(ports: _ports.Ports, config: Any, report: Report,
     if groups:
         try:
             index = {
-                f"MC_{components.safe_name(mod.group)}_{components.safe_name(mod.name)}": mod
-                for mod in components.scan_library(config)
+                f"MC_{ports.components.safe_name(mod.group)}_{ports.components.safe_name(mod.name)}": mod
+                for mod in ports.components.scan_library(config)
             }
         except Exception:  # noqa: BLE001
             index = {}

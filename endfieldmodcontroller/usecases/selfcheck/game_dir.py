@@ -63,28 +63,27 @@ def check_game_path(ports: _ports.Ports, config: Any, report: Report,
       ② 全盘扫描（`config.auto_detect_game_dir(refresh=True)`）。
     找到就**写回配置并落盘**（`fixed=True`），旧值写进日志留痕。
     """
-    files = ports.files
     game_exe_name = "Endfield.exe"
     current = config.game_exe_path
-    if current is not None and files.is_file(current):
+    if current is not None and ports.files.is_file(current):
         return                                   # 路径有效：绝大多数用户走这条，零动作
 
     previous = str(getattr(config, "game_exe", "") or "").strip()
     found: Path | None = None
     try:
-        candidate = files.game_dir(config)
+        candidate = ports.files.game_dir(config)
     except Exception:  # noqa: BLE001 - 探测失败不该让整轮自检炸掉
         candidate = None
-    if candidate is not None and files.is_file(candidate / game_exe_name):
+    if candidate is not None and ports.files.is_file(candidate / game_exe_name):
         found = candidate / game_exe_name
     if found is None:
         try:
-            guess = files.auto_detect_game_dir(refresh=True)
+            guess = ports.files.auto_detect_game_dir(refresh=True)
         except Exception:  # noqa: BLE001
             guess = ""
         if guess:
             candidate = Path(guess) / game_exe_name
-            if files.is_file(candidate):
+            if ports.files.is_file(candidate):
                 found = candidate
 
     if found is None:
@@ -99,7 +98,7 @@ def check_game_path(ports: _ports.Ports, config: Any, report: Report,
 
     config.game_exe = str(found)
     try:
-        files.save_config(config)
+        ports.files.save_config(config)
     except Exception as exc:  # noqa: BLE001 - 找到了但存不下也要说清楚
         report.add("game_path", False, f"已找到游戏本体但写配置失败: {exc}", manual=True)
         return

@@ -35,10 +35,8 @@ def check_dlss5_gpu_support(ports: _ports.Ports, config: Any, report: Report,
     这里**永远判 ok=True**：不支持的机器不是用户的故障（硬件不支持），不需要"待处理"；
     真发现开关还开着就顺手关掉（`fixed` 语义），并在消息里说清为什么。
     """
-    components = ports.components
-    files = ports.files
     try:
-        supported, gpu, reason = components.dlss5_supported()
+        supported, gpu, reason = ports.components.dlss5_supported()
     except Exception as exc:  # noqa: BLE001
         report.add("dlss5:gpu_support", True, f"读不到设备信息（{exc}）—— 跳过显卡代次检查")
         return
@@ -51,14 +49,14 @@ def check_dlss5_gpu_support(ports: _ports.Ports, config: Any, report: Report,
     if getattr(config, "dlss5_addon_enabled", True):
         config.dlss5_addon_enabled = False
         try:
-            files.save_config(config)
+            ports.files.save_config(config)
         except (OSError, ValueError):
             # ValueError = 这份 config 还没落过盘（没有 _config_path）——
             # 自检不能因为"存不下去"就崩，内存里已经改掉了，行为是对的。
             pass
         try:
-            components.set_component_addons(config, "dlss5", False)
-            components.configure_dlss5_injection(config, enabled=True)
+            ports.components.set_component_addons(config, "dlss5", False)
+            ports.components.configure_dlss5_injection(config, enabled=True)
         except Exception:  # noqa: BLE001 - 关不掉文件不影响判词
             pass
         turned_off = True
@@ -86,9 +84,8 @@ def check_dlssnr_arch(ports: _ports.Ports, config: Any, report: Report,
     * 不支持的机器（A 卡 / 核显 / GTX）整项跳过 —— 不制造噪音；
     * 快路径先看 marker（不碰 165 MB），只有对不上才真扫 fatbin（实测 0.1 秒）。
     """
-    components = ports.components
     try:
-        choice = components.select_dlssnr_variant(config)
+        choice = ports.components.select_dlssnr_variant(config)
     except Exception as exc:  # noqa: BLE001
         report.add("dlss5:nr_arch", True, f"读取运行库变体失败（不影响使用）: {exc}")
         return
@@ -97,12 +94,12 @@ def check_dlssnr_arch(ports: _ports.Ports, config: Any, report: Report,
         return
     if choice.source_kind == "installed":
         report.add("dlss5:nr_arch", True,
-                   f"运行库架构与本机显卡匹配（{components.dlssnr_target()} = 变体 "
+                   f"运行库架构与本机显卡匹配（{ports.components.dlssnr_target()} = 变体 "
                    f"`{choice.effective}`，本机 sm_{choice.sm}）")
         return
     # 快路径说"不确定/不匹配" → 慢路径真扫一次（换卡、被替换、marker 丢失都会走到这里）
     try:
-        choice = components.select_dlssnr_variant(config, rescan=True)
+        choice = ports.components.select_dlssnr_variant(config, rescan=True)
     except Exception as exc:  # noqa: BLE001
         report.add("dlss5:nr_arch", True, f"扫描运行库架构失败（不影响使用）: {exc}")
         return
@@ -116,7 +113,7 @@ def check_dlssnr_arch(ports: _ports.Ports, config: Any, report: Report,
                    manual=True)
         return
     try:
-        result = components.ensure_dlssnr(config, log=log, force=True, rescan=True)
+        result = ports.components.ensure_dlssnr(config, log=log, force=True, rescan=True)
     except Exception as exc:  # noqa: BLE001
         report.add("dlss5:nr_arch", False, f"按显卡架构切换运行库失败: {exc}", manual=True)
         return
@@ -145,22 +142,20 @@ def check_dlss5_ngx_consumer(ports: _ports.Ports, config: Any, report: Report,
     现在改成：**检测到就备份移走**（`game_clean.quarantine_injector`，proxy 补回系统原版、
     备份区可还原），并只报一项 `dlss5:ngx_conflict`（`fixed=True`）。
     """
-    files = ports.files
-    components = ports.components
     if not getattr(config, "dlss5_addon_enabled", True):
         report.add("dlss5:ngx_consumer", True, "DLSS5 已在启动页关闭（跳过 NGX 消费者检查）")
         return
-    game_dir = files.game_dir(config, allow_scan=False)
+    game_dir = ports.files.game_dir(config, allow_scan=False)
     if game_dir is None:
-        game_dir = files.game_dir(config)
+        game_dir = ports.files.game_dir(config)
     try:
-        info = components.optiscaler_present(game_dir)
+        info = ports.components.optiscaler_present(game_dir)
     except Exception as exc:  # noqa: BLE001
         report.add("dlss5:ngx_consumer", True, f"检查 NGX 消费者时出错（不影响使用）: {exc}")
         return
     if info.get("present"):
         hits = "、".join(info.get("files") or [])
-        result = components.quarantine_injector(config, log=log)
+        result = ports.components.quarantine_injector(config, log=log)
         if result.get("changed"):
             report.add(
                 "dlss5:ngx_conflict", True,
@@ -208,8 +203,6 @@ def check_dlss5_nr_binding(ports: _ports.Ports, config: Any, report: Report,
     3840x2160 (native)` 与 `inline feature 18 evaluation succeeded` 同时成立）。
     所以这句**绝不能**当失败判据；真正的失败信号是 `feature 18 create failed`。
     """
-    files = ports.files
-    components = ports.components
     if not getattr(config, "dlss5_addon_enabled", True):
         report.add("dlss5:nr_binding", True, "DLSS5 已在启动页关闭（跳过 NR 绑定检查）")
         return
@@ -220,19 +213,19 @@ def check_dlss5_nr_binding(ports: _ports.Ports, config: Any, report: Report,
     #    「还没有 ReShade.log（没进过游戏，跳过）」。**判据读错文件 = 判据不存在**。
     log_path: Any = None
     try:
-        candidate = components.reshade_log_path(config)
-        if files.is_file(candidate):
+        candidate = ports.components.reshade_log_path(config)
+        if ports.files.is_file(candidate):
             log_path = candidate
     except Exception:  # noqa: BLE001 - 取不到就退回旧位置，不能让自检本身崩掉
         log_path = None
     if log_path is None:
         legacy = config.dlss5_path / "ReShade.log"
-        log_path = legacy if files.is_file(legacy) else None
+        log_path = legacy if ports.files.is_file(legacy) else None
     if log_path is None:
         report.add("dlss5:nr_binding", True, "还没有 ReShade.log（没进过游戏，跳过）")
         return
     try:
-        text = files.read_text(log_path, encoding="utf-8", errors="replace")
+        text = ports.files.read_text(log_path, encoding="utf-8", errors="replace")
     except OSError as exc:
         report.add("dlss5:nr_binding", True, f"读不到 ReShade.log（{exc}）")
         return
@@ -278,13 +271,13 @@ def check_dlss5_nr_binding(ports: _ports.Ports, config: Any, report: Report,
         sm = None
         gpu = ""
         try:
-            info = components.device_info()
+            info = ports.components.device_info()
             names = " / ".join(str(a.get("name") or "") for a in (info.get("adapters") or []))
             gpu = "、".join(
                 str(a.get("name")) for a in (info.get("adapters") or [])
                 if "nvidia" in str(a.get("name", "")).lower()
             ) or names
-            sm = components.best_rtx_sm()
+            sm = ports.components.best_rtx_sm()
         except Exception:  # noqa: BLE001
             sm = None
         if sm is None:
@@ -298,9 +291,9 @@ def check_dlss5_nr_binding(ports: _ports.Ports, config: Any, report: Report,
             return
         archs: set[int] = set()
         try:
-            target = config.dlss5_path / components.dlssnr_target()
-            if files.is_file(target):
-                archs = components.dll_architectures(target)
+            target = config.dlss5_path / ports.components.dlssnr_target()
+            if ports.files.is_file(target):
+                archs = ports.components.dll_architectures(target)
         except Exception:  # noqa: BLE001
             archs = set()
         if archs and sm not in archs:

@@ -34,13 +34,12 @@ def check_panel_hotkey_conflicts(ports: _ports.Ports, config: Any, report: Repor
        免得将来谁又用起来时重演 2026-10-01 那次撞车（F6 = DLSS5 的 NR 开关、
        F7 = 第一人称切换，那些 addon 只轮询主键、不看修饰键）。
     """
-    files = ports.files
     staged = config.staging_mods_path / "MC_Controller" / "controller.ini"
     efmi_dll = config.staging_mods_path.parent / "d3d11.dll"
 
     # ① 面板按键通路（新判据）
     injection: bool | None
-    if files.is_file(efmi_dll):
+    if ports.files.is_file(efmi_dll):
         injection = ports.pe.has_import(efmi_dll, "GetAsyncKeyState")
     else:
         injection = None
@@ -49,7 +48,7 @@ def check_panel_hotkey_conflicts(ports: _ports.Ports, config: Any, report: Repor
     elif injection is False:
         note_ok = ("面板按键通路**断了**：EFMI 的 d3d11.dll 里没有 GetAsyncKeyState 入口 —— "
                    "面板按钮会点了没反应（EFMI 大概换了读键方式，请把这条反馈给我们）")
-    elif files.is_file(efmi_dll):
+    elif ports.files.is_file(efmi_dll):
         note_ok = f"面板按键通路：读不了 {efmi_dll.name} 的导入表，无法确认"
     else:
         note_ok = "面板按键通路：还没装 EFMI（面板要靠它在游戏里读键）"
@@ -57,9 +56,9 @@ def check_panel_hotkey_conflicts(ports: _ports.Ports, config: Any, report: Repor
     # ② 旧协议键位的撞车兜底（判据保留）
     ini = config.dlss5_ini_path
     conflicts: list[str] = []
-    if files.is_file(ini):
+    if ports.files.is_file(ini):
         try:
-            text = files.read_text(ini, encoding="utf-8", errors="replace")
+            text = ports.files.read_text(ini, encoding="utf-8", errors="replace")
         except OSError:
             text = ""
         for line in text.splitlines():
@@ -77,9 +76,9 @@ def check_panel_hotkey_conflicts(ports: _ports.Ports, config: Any, report: Repor
             if 124 <= code <= 135:                 # VK_F13..VK_F24
                 conflicts.append(f"{name}=F{code - 111}")
     legacy: list[str] = []
-    if files.is_file(staged):
+    if ports.files.is_file(staged):
         try:
-            current = files.read_text(staged, encoding="utf-8", errors="replace")
+            current = ports.files.read_text(staged, encoding="utf-8", errors="replace")
         except OSError:
             current = ""
         if current and "VK_F13" not in current:
@@ -116,14 +115,13 @@ def check_panel_protocol_lint(ports: _ports.Ports, config: Any, report: Report,
     （同段里本就小写的 `$mc_action_seen` 正常自增），光看这个会误判成链路通了 ——
     所以生成时就用 3DMigoto 的源码规则体检一遍，并在这里报出来。
     """
-    files = ports.files
     lint_file = config.staging_mods_path / "MC_Controller" / "controller.lint.txt"
-    if not files.is_file(lint_file):
+    if not ports.files.is_file(lint_file):
         report.add("panel:protocol_lint", True,
                    "还没有 controller.lint.txt（先跑一次「一键启动」/「生成控制器」）")
         return
     try:
-        text = files.read_text(lint_file, encoding="utf-8", errors="replace").strip()
+        text = ports.files.read_text(lint_file, encoding="utf-8", errors="replace").strip()
     except OSError as exc:
         report.add("panel:protocol_lint", False, f"读不到 controller.lint.txt（{exc}）", manual=True)
         return
@@ -149,8 +147,6 @@ def check_hotkey_panel(ports: _ports.Ports, config: Any, report: Report,
     而面板根本用不了时（没开 ReShade 注入 / 底座缺失 / addon 文件丢了），启动链路
     会拒绝锁键，这里如实报出来，而不是假装一切正常。
     """
-    files = ports.files
-    components = ports.components
     backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
     if backend == "off":
         report.add("hotkey_panel", True, "统一面板已关闭（panel_backend=off）")
@@ -167,8 +163,8 @@ def check_hotkey_panel(ports: _ports.Ports, config: Any, report: Report,
                 "统一面板已关闭（启动页「统一面板」开关关着）—— 此时不会锁 Mod 快捷键",
             )
             return
-        html = components.overlay_html_path()
-        if files.is_file(html):
+        html = ports.components.overlay_html_path()
+        if ports.files.is_file(html):
             report.add("hotkey_panel", True, "统一面板（外部覆盖层）已就绪，游戏内按热键呼出")
         else:
             report.add(
@@ -179,7 +175,7 @@ def check_hotkey_panel(ports: _ports.Ports, config: Any, report: Report,
             )
         return
 
-    status = components.panel_status(config)
+    status = ports.components.panel_status(config)
     if not getattr(config, "hotkey_takeover", False):
         if status["addon_present"]:
             report.add("hotkey_panel", True, "统一面板已就位（「整合 Mod 快捷键」未开启，Mod 自带按键照常生效）")
@@ -196,10 +192,10 @@ def check_hotkey_panel(ports: _ports.Ports, config: Any, report: Report,
         )
         return
 
-    result = components.deploy_panel(config, config.controller_dir, log=log)
+    result = ports.components.deploy_panel(config, config.controller_dir, log=log)
     for warning in result.get("warnings", []):
         report.add("hotkey_panel", False, f"面板部署: {warning}", manual=True)
-    refreshed = components.panel_status(config)
+    refreshed = ports.components.panel_status(config)
     if refreshed["ready"]:
         report.add(
             "hotkey_panel",

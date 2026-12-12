@@ -30,11 +30,10 @@ def stage_and_prepare(ports: _ports.Ports, config: Any,
     否则会把整个 library stage 进 Mods，并把用户自己放进去的 Mod 全部清掉
     （2026-09-27 实测：这个调用点导致"用控制器启动就崩、手动启动正常"）。
     """
-    components = ports.components
-    return components.stage_and_prepare(
+    return ports.components.stage_and_prepare(
         config,
         selected_ids=config.effective_selected_mods,
-        hotkey_takeover=components.resolve_hotkey_takeover(
+        hotkey_takeover=ports.components.resolve_hotkey_takeover(
             config, config.controller_dir, log=log),
         allow_same_character=bool(getattr(config, "allow_same_character_mods", False)),
         prefer_internal_dependencies=bool(getattr(config, "prefer_internal_dependencies", True)),
@@ -43,12 +42,11 @@ def stage_and_prepare(ports: _ports.Ports, config: Any,
 
 def broken_inis(ports: _ports.Ports, mods_dir: Path) -> list[dict[str, Any]]:
     r"""staging 里有没有"被旧版误删了汇编 `endif`"的 ini（我们自己的产物，可以放心重建）。"""
-    files = ports.files
     broken: list[dict[str, Any]] = []
-    if not files.is_dir(mods_dir):
+    if not ports.files.is_dir(mods_dir):
         return broken
-    for child in files.glob(mods_dir, "MC_*"):
-        if not child.is_dir() or child.name == "MC_Controller":
+    for child in ports.files.glob(mods_dir, "MC_*"):
+        if not ports.files.is_dir(child) or child.name == "MC_Controller":
             continue
         for item in ports.components.find_unbalanced_asm_inis(child, limit=8):
             broken.append({"mod": child.name, **item})
@@ -66,23 +64,21 @@ def library_sources_broken(ports: _ports.Ports, config: Any,
     而**用户的 Mod 库是红线：任何情况都不动**（除非他自己点「移出 Mod 库」）——
     所以这种情况只能**如实报告 + 让他重新下载那些 Mod**，绝不自动改库。
     """
-    files = ports.files
-    components = ports.components
     bad: list[dict[str, Any]] = []
     try:
-        mods = components.scan_library(config)
+        mods = ports.components.scan_library(config)
     except Exception:  # noqa: BLE001
         return bad
-    by_dir = {f"MC_{components.safe_name(m.group)}_{components.safe_name(m.name)}": m for m in mods}
+    by_dir = {f"MC_{ports.components.safe_name(m.group)}_{ports.components.safe_name(m.name)}": m for m in mods}
     for item in broken:
         mod = by_dir.get(str(item.get("mod") or ""))
         if mod is None:
             continue
         try:
-            rel = files.relative_to(item["path"], config.staging_mods_path / str(item["mod"]))
+            rel = ports.files.relative_to(item["path"], config.staging_mods_path / str(item["mod"]))
         except (KeyError, ValueError):
             continue
-        detail = components.ini_asm_if_unbalanced(mod.path / rel)
+        detail = ports.components.ini_asm_if_unbalanced(mod.path / rel)
         if detail:
             bad.append({"mod": mod.name, "file": str(rel).replace("\\", "/"), **detail})
     return bad
@@ -95,14 +91,13 @@ def check_staging(ports: _ports.Ports, config: Any, report: Report,
     而**已经生成过的 staging 会一直带着伤**：用户升级到新版后若不重新「一键启动」，
     游戏读到的仍是坏的，他会以为"新版没用"。所以这里主动发现 + **按库里的原件自动重新生成**。
     """
-    files = ports.files
     if not config.effective_selected_mods:
         report.add("staging", True, "没有选中任何 Mod（跳过）")
         return
     mods_dir = config.staging_mods_path
-    existing = ([d for d in files.glob(mods_dir, "MC_*")
-                 if d.is_dir() and d.name not in {"MC_Controller"}]
-                if files.is_dir(mods_dir) else [])
+    existing = ([d for d in ports.files.glob(mods_dir, "MC_*")
+                 if ports.files.is_dir(d) and d.name not in {"MC_Controller"}]
+                if ports.files.is_dir(mods_dir) else [])
     broken = broken_inis(ports, mods_dir) if existing else []
     if existing and not broken:
         report.add("staging", True, f"{len(existing)} 个 MC_ Mod 已 staging")

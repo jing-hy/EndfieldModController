@@ -35,8 +35,7 @@ def check_bundled_assets(ports: _ports.Ports, config: Any, report: Report,
 
     展开是一次性慢操作（合计约 6 秒），所以只补缺失的，并且必须给进度。
     """
-    components = ports.components
-    found = components.manifest_entries(config)
+    found = ports.components.manifest_entries(config)
     # ⚠️ **这里不许提前 return**（2026-10-12 修）：`found` 为空恰恰说明本地一份资产都没有，
     #    而**唯一能补上它的路**就是 `ensure_all` → `fetch_bundle`（从 Release 拉 assets-bundle.zip）。
     #    原来这里直接报一句「请确认源码/便携包完整」就返回了 ⇒ 明明有网也永远补不上，
@@ -54,7 +53,7 @@ def check_bundled_assets(ports: _ports.Ports, config: Any, report: Report,
             state[name] = step
             _log(log, f"  展开 {name}: {step * 25}% ({done // 1048576}/{total // 1048576} MB)")
 
-    results = components.ensure_assets(config, progress=on_progress, log=log)
+    results = ports.components.ensure_assets(config, progress=on_progress, log=log)
     for result in results:
         key = f"{result.group}:{result.name}" if result.group and result.name != "*" else "bundled_assets"
         if result.status == "present":
@@ -72,7 +71,7 @@ def check_bundled_assets(ports: _ports.Ports, config: Any, report: Report,
     # 它是**幂等**的：目标已存在就什么都不做（绝不覆盖用户自己更新过的那份）；
     # 库里已有别的副本时不铺（作者明确警告"多份会导致异常与崩溃"），只如实报出来。
     try:
-        fx = components.rabbitfx_ensure_bundled(config, log=log)
+        fx = ports.components.rabbitfx_ensure_bundled(config, log=log)
         if fx.get("status") == "installed":
             version = fx.get("version") or ""
             report.add("rabbitfx:bundled", True,
@@ -119,14 +118,13 @@ def check_bundled_versions(ports: _ports.Ports, config: Any, report: Report,
     `check_hash=True`：**小文件**逐个校验 sha256，"大小对但内容被换过"也能查出来；
     59/165 MB 的 nvngx 只比大小（全量哈希会把一键启动拖慢几秒，见 runtime_assets）。
     """
-    components = ports.components
     try:
-        bad = components.baseline_mismatches(config, check_hash=True)
+        bad = ports.components.baseline_mismatches(config, check_hash=True)
     except Exception as exc:  # noqa: BLE001
         report.add("bundled_versions", False, f"随包组件基线校验失败: {exc}", manual=True)
         return
     if not bad:
-        total = len(components.manifest_entries(config)) + 1
+        total = len(ports.components.manifest_entries(config)) + 1
         report.add("bundled_versions", True, f"随包组件与基线一致（{total} 项）")
         return
     repairable = [item for item in bad if str(item.get("group") or "") != "online"]
@@ -137,7 +135,7 @@ def check_bundled_versions(ports: _ports.Ports, config: Any, report: Report,
             "随包组件一致；在线组件：" + "；".join(item["message"] for item in online),
         )
         return
-    result = components.repair_mismatched(config, repairable, log=log)
+    result = ports.components.repair_mismatched(config, repairable, log=log)
     detail = str(result.get("message") or "")
     if online:
         detail += "。在线组件（按设计不改）：" + "；".join(item["message"] for item in online)

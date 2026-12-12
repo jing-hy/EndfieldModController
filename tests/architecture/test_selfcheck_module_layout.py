@@ -20,6 +20,7 @@ r"""自检与完整性（selfcheck/ + usecases/selfcheck/）拆完后的**结构
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 
 from endfieldmodcontroller import initialize
@@ -27,6 +28,10 @@ from endfieldmodcontroller.adapters import selfcheck_ports as adapters_module
 from endfieldmodcontroller.selfcheck import constants as iface_constants
 from endfieldmodcontroller.usecases.selfcheck import ports as ports_module
 from endfieldmodcontroller.usecases.selfcheck import report as uc_report
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from _fs_guard import assert_no_direct_fs_calls  # noqa: E402
 
 PKG = Path(__file__).resolve().parents[2] / "endfieldmodcontroller"
 IFACE = PKG / "selfcheck"
@@ -131,6 +136,16 @@ def test_usecases_do_not_touch_os():
         if _has_builtin_open(tree):
             offenders.append("%s: 直接调了 open()（应当走 Files 端口）" % path.name)
     assert not offenders, "用例层出现 OS 依赖（应当由端口提供）：\n  " + "\n  ".join(offenders)
+
+
+def test_usecases_do_not_touch_the_filesystem_directly():
+    """用例层只经端口碰文件系统 —— 直连读写 = 第二份实现（改一处漏一处）。
+
+    判据抽在 `_fs_guard.py`（#65 推广到各域时共用同一条，各域自己再写一份就会漂移）。
+    「领域不摸 OS」只拦 import 是不够的：`x.write_text()` / `Path(...).mkdir()` /
+    `x.iterdir()` / `shutil.copy2()` 让用例层自己动手写盘，等于把「怎么动手」搬回领域。
+    """
+    assert_no_direct_fs_calls(UC, "自检与完整性")
 
 
 def test_usecases_do_not_import_other_domain_facades():

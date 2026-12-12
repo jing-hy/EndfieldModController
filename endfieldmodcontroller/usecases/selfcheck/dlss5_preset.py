@@ -39,21 +39,19 @@ def check_dlss5_preset(ports: _ports.Ports, config: Any, report: Report,
     `DLSS5_Feed.fx` 自身写明还要求 `MartysMods_Launchpad` 启用**且排在上面**，
     所以两条一起写、按此顺序。
     """
-    files = ports.files
-    ini_port = ports.ini
     if not getattr(config, "dlss5_addon_enabled", True):
         report.add("dlss5:preset", True, "DLSS5 已在启动页关闭（跳过 preset 检查）")
         return
 
     dlss5 = config.dlss5_path
     ini = config.dlss5_ini_path
-    if not files.is_file(ini):
+    if not ports.files.is_file(ini):
         report.add("dlss5:preset", False, "ReShade.ini 不存在，无法确定 preset 路径", manual=True)
         return
 
     preset_path: Path | None = None
     try:
-        for line in files.read_text(ini, encoding="utf-8-sig", errors="replace").splitlines():
+        for line in ports.files.read_text(ini, encoding="utf-8-sig", errors="replace").splitlines():
             stripped = line.strip()
             if stripped.startswith("PresetPath="):
                 raw = stripped.split("=", 1)[1].strip()
@@ -71,9 +69,9 @@ def check_dlss5_preset(ports: _ports.Ports, config: Any, report: Report,
         return
 
     body = ""
-    if files.is_file(preset_path):
+    if ports.files.is_file(preset_path):
         try:
-            body = files.read_text(preset_path, encoding="utf-8-sig", errors="replace")
+            body = ports.files.read_text(preset_path, encoding="utf-8-sig", errors="replace")
         except OSError:
             body = ""
 
@@ -88,8 +86,8 @@ def check_dlss5_preset(ports: _ports.Ports, config: Any, report: Report,
     #    `provider MartysMods_Launchpad is installed but DISABLED` ⇒ 神经渲染 UNAVAILABLE。
     #    而旧判据只看"文本里有没有这两行"（两份都写着 `=1`）⇒ 永远报 OK、永不修复。
     shaders_root = dlss5 / "reshade-shaders" / "Shaders"
-    launchpad_name = f"MartysMods_Launchpad@{ini_port.effect_relative_path(shaders_root, DLSS5_PROVIDER_EFFECT)}"
-    feed_name = f"DLSS5_Feed@{ini_port.effect_relative_path(shaders_root, DLSS5_FEED_EFFECT)}"
+    launchpad_name = f"MartysMods_Launchpad@{ports.ini.effect_relative_path(shaders_root, DLSS5_PROVIDER_EFFECT)}"
+    feed_name = f"DLSS5_Feed@{ports.ini.effect_relative_path(shaders_root, DLSS5_FEED_EFFECT)}"
     # ReShade 的 preset 里 technique 有两种写法：`Name@Effect.fx`（**列出即启用**，ReShade
     # 自己写出来的就是这种）与 `Name@Effect.fx=1`/`=0`（显式启用/禁用）。两种都要认 ——
     # 只认 `=1` 会把 ReShade 写的合法格式误判成"没启用"，于是每次启动都去"修"一遍
@@ -185,7 +183,7 @@ def check_dlss5_preset(ports: _ports.Ports, config: Any, report: Report,
     # 各效果的变量表；整体重写会把"已启用"状态一起丢掉 —— 2026-09-29 反复踩）。
     # 同时**不带 `=1`**、与 ReShade 自己写出来的格式保持一致（它认"列出即启用"）。
     updated = body or ""
-    updated = ini_port.merge_line(
+    updated = ports.ini.merge_line(
         updated, "PreprocessorDefinitions",
         [f"DLSS5_MV_PROVIDER={DLSS5_MV_PROVIDER_LAUNCHPAD}"],
     )
@@ -196,10 +194,10 @@ def check_dlss5_preset(ports: _ports.Ports, config: Any, report: Report,
     # ⚠️ **不要写 `=1`** —— 照 ReShade 自己写出来的格式（"列出即启用"）。
     # 2026-09-29 实测：手写 `DLSS5_Feed@DLSS5_Feed.fx=1` 时 addon 一直不开 session，
     # 而 ReShade 自己写成不带 `=1` 之后 `feature ready / frame delivered` 才出现。
-    updated = ini_port.merge_line(updated, "Techniques", [launchpad_name, feed_name])
-    updated = ini_port.merge_line(updated, "TechniqueSorting",
+    updated = ports.ini.merge_line(updated, "Techniques", [launchpad_name, feed_name])
+    updated = ports.ini.merge_line(updated, "TechniqueSorting",
                                   [launchpad_name, feed_name], front=True)
-    updated = ini_port.merge_line(updated, "EffectSorting",
+    updated = ports.ini.merge_line(updated, "EffectSorting",
                                   [DLSS5_PROVIDER_EFFECT, DLSS5_FEED_EFFECT], front=True)
     # ⚠️⚠️ **写入前先确认目标在我们自己的地盘里**（2026-10-04 修的 U5）。
     # `preset_path` 来自 `ReShade.ini` 的 `PresetPath`，而它**可以是任意绝对路径** ——
@@ -207,20 +205,20 @@ def check_dlss5_preset(ports: _ports.Ports, config: Any, report: Report,
     # （原来没有任何护栏，`core.PathGuard` 在生产代码里零调用）。
     # 允许的只有两处：DLSS5 目录（我们自己的 ReShade 底座）与游戏目录。
     allowed_roots = [dlss5]
-    game_dir = files.game_dir(config)
+    game_dir = ports.files.game_dir(config)
     if game_dir is not None:
         allowed_roots.append(Path(game_dir))
-    if not any(files.is_within(root, preset_path) for root in allowed_roots):
+    if not any(ports.files.is_within(root, preset_path) for root in allowed_roots):
         report.add("dlss5:preset", False,
                    f"preset 路径不在 DLSS5/游戏目录内，已拒绝写入: {preset_path}", manual=True)
         return
     try:
         if body:
             backup = preset_path.with_name(f"{preset_path.name}.bak-before-fix")
-            if not files.is_file(backup):
-                files.copy(preset_path, backup)
-        files.mkdir(preset_path.parent)
-        files.write_text(preset_path, updated + "\n", encoding="utf-8", newline="\r\n")
+            if not ports.files.is_file(backup):
+                ports.files.copy(preset_path, backup)
+        ports.files.mkdir(preset_path.parent)
+        ports.files.write_text(preset_path, updated + "\n", encoding="utf-8", newline="\r\n")
     except OSError as exc:
         report.add("dlss5:preset", False, f"写入 preset 失败: {exc}", manual=True)
         return

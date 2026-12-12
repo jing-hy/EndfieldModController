@@ -98,11 +98,10 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
     游戏起不来的风险**，所以 `deploy_new_nvngx` 保持默认 **False**：打开后才在大小不符时
     替换。**不在本地锁存原版**（2026-12-12 用户口径）：要回滚就按官方基线联网取回。
     """
-    files = ports.files
     # ⚠️ `prefer_actual=True`（2026-10-04）：这一步**会把 nvngx 运行库写进游戏目录** ——
     #    打在错的那份安装上毫无意义（反馈者那台正是如此：组件被铺到他根本不玩的 D 盘那份，
     #    而 XXMI 实际跑的是 E 盘）。
-    game = files.game_dir(config, prefer_actual=True)
+    game = ports.files.game_dir(config, prefer_actual=True)
     if game is None:
         report.add("game_dir", False, "未定位到游戏目录", manual=True)
         return
@@ -110,9 +109,9 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
     # "游戏目录"结论一起失效，而用户完全看不到（2026-10-04 反馈者现场就是这样）。
     try:
         configured_exe = config.game_exe_path
-        if configured_exe is not None and files.is_file(configured_exe):
+        if configured_exe is not None and ports.files.is_file(configured_exe):
             configured_dir = configured_exe.parent
-            if not files.same_dir(configured_dir, game):
+            if not ports.files.same_dir(configured_dir, game):
                 report.add(
                     "game_dir:mismatch", False,
                     f"游戏目录以 XXMI 实际启动的那份为准：{game}"
@@ -127,15 +126,15 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
         # nvngx_dlssnr.dll 是 DLSS5 专属、游戏原版**没有**这个文件，
         # 只有显式开启 deploy_new_nvngx 时才考虑放进去；否则"缺失"是正常状态。
         optional = name in GAME_LIBS_OPTIONAL
-        if files.is_file(target):
-            size = files.stat_size(target)
-            if deploy_new and files.is_file(source) and size != files.stat_size(source):
+        if ports.files.is_file(target):
+            size = ports.files.stat_size(target)
+            if deploy_new and ports.files.is_file(source) and size != ports.files.stat_size(source):
                 try:
                     # 2026-12-12（用户口径「官方基线备份完全不在本地备份，还原走网络」）：
                     # **不再把游戏原版锁存成 `<name>.game_original`**。要回滚就按官方基线
                     # 联网取回（`baseline.restore_module` → 官方 CDN + sha256 校验），
                     # 本地留一份既占空间、又可能与新版本对不上。
-                    files.copy(source, target)
+                    ports.files.copy(source, target)
                     report.add(f"game:{name}", True, "已替换为内置新版（deploy_new_nvngx=True）", fixed=True)
                     report.action(f"替换 {name} 为内置新版")
                 except OSError as exc:
@@ -143,14 +142,14 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
                 continue
             report.add(f"game:{name}", True, f"{size} B（保持游戏现有文件不动）")
             continue
-        if not files.is_file(source):
+        if not ports.files.is_file(source):
             report.add(f"game:{name}", False, f"游戏目录缺该文件，内置副本也没有: {source}", manual=True)
             continue
         if optional and not deploy_new:
             report.add(f"game:{name}", True, "游戏原版不含此文件，按设计保持不部署（DLSS5 专属）")
             continue
         try:
-            files.copy(source, target)
+            ports.files.copy(source, target)
             report.add(f"game:{name}", True, "缺失，已从内置副本补齐", fixed=True)
             report.action(f"补齐 {name}")
         except OSError as exc:
