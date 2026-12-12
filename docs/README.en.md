@@ -13,13 +13,11 @@ Current version **1.7.5** ｜ [Download](https://github.com/jing-hy/EndfieldModC
 **Which file** ([Releases](https://github.com/jing-hy/EndfieldModController/releases)):
 
 - `EndfieldModController-Lite.exe` — **Lite** (recommended): outfit mods / jiggle / posing / store downloads, with no ReShade at all (never downloaded, installed or injected; leftovers in the game folder are backed up and moved away);
-- `EndfieldModController.exe` — **Universal**: **everything in Lite** + the ReShade quality chain + DLSS5 neural rendering. Those two are the only functional differences.
+- `EndfieldModController.exe` — **Universal**: adds the ReShade quality chain and DLSS5 neural rendering on top of Lite, plus a "First-person view" switch for it (in Lite the Poser page gives you the same look).
 
 Both editions can share one folder and be swapped freely — they **share the same data root**; Lite never rewrites your ReShade switches, so switching back keeps them as-is.
 
-> ⚠️ **DLSS5 and ReShade are no longer separately adapted or maintained**: they carry a higher risk with the game and higher hardware requirements (DLSS5 needs RTX 20 series or newer), and **they are not guaranteed to keep working in future versions**.
-> If you only need outfits / jiggle / posing / the store, use Lite.
-> First-person is not a difference: Universal gets it from a ReShade plug-in, while in Lite the **Poser page** gets you the same look.
+> DLSS5 and ReShade are no longer separately adapted or maintained: higher risk with the game and higher hardware requirements (DLSS5 needs RTX 20 series or newer), and no guarantee that they keep working in future versions.
 
 > **The data root is the folder the exe lives in**: `config.json`, `runtime\`, `library\` and `mod-backup\` all sit next to the exe.
 > Do not put it in a read-only folder such as `Program Files`, and not in a temp folder (cleaners would delete your mod library too). To move machines, copy the whole folder.
@@ -40,7 +38,7 @@ Six tabs on the left; the gear at the bottom-left opens the **Settings** dialog.
 - **Import**: drop `.zip` / `.7z` / `.rar` anywhere in the window (drag out or Esc to cancel). Broken / encrypted / missing-volume archives get a readable reason and never leave half-extracted folders in `library\`.
 - **Character detection**: guessed from the mod name and ini hints (Chinese names, community nicknames, official English codenames, pinyin; underscores, hyphens, spaces and case do not matter). When unsure it asks you to pick, or use "character unconfirmed" on the card later. The character table follows the official site and is refreshed in the background.
 - **Card "⋯"**: change the mod's character / open its folder / rename / replace the preview image / remove from library.
-- **Ticking a card saves immediately**, and one mod per character is enforced. **There is no "Generate controller" button** — the controller is rebuilt on every One-click Launch and whenever you flip a switch.
+- **Ticking a card saves immediately**, and one mod per character is enforced; the toolbar only offers Rescan, since the controller is rebuilt on every One-click Launch and whenever you flip a switch.
 - **The "Outfit Mods" card** has two switches: `Enable outfit mods` (off = no skins at all; the Mods folder is cleared and you can turn it back on any time) and `Force-disable the one-mod-per-character rule` (off by default; two mods for one character often crash the game).
 - **The "Library view" card**: `Character view` (group by character first, click through to that character's mods).
 - Toolbar: `Rescan` + search box.
@@ -59,7 +57,7 @@ Browse GameBanana: category and character filters, search, sorting; open a card 
 
 ### Downloads
 
-**The only place that shows progress**: URL downloads, the mod queue, downloaded items, character art, official-file repair and dependency downloads.
+URL downloads, the mod queue, downloaded items, character art, official-file repair and dependency downloads all report progress here.
 
 - The paste box takes one `http(s)` direct link per line; up to 4 tasks run in parallel and land in `runtime\_downloads\` first. Extractable archives are unpacked into the library and character-matched (same path as dropping a file).
 - Files that are not archives, or archives that are broken: the file is **kept**, marked "needs manual extraction", with its path shown.

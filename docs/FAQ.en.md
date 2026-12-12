@@ -6,14 +6,13 @@
 ## Editions and risk
 
 **Q: How do Universal and Lite differ?**
-Universal = everything in Lite **+ the ReShade quality chain + DLSS5 neural rendering**; those two are the only functional differences.
-First-person is not one of them: Universal has a switch for it (a ReShade plug-in), while in Lite the **Poser page** gets you the same look.
+Universal = everything in Lite + the ReShade quality chain + DLSS5 neural rendering, plus a first-person switch for it (in Lite the Poser page gives you the same look).
 
 **Q: What is the status of DLSS5 / ReShade?**
-They carry a higher risk with the game and higher hardware requirements (DLSS5 needs RTX 20 series or newer). They are **no longer separately adapted or maintained**, and **not guaranteed to keep working in future versions**. If you only need outfit mods / jiggle / posing / the store, use **Lite** — the lowest risk.
+They carry a higher risk with the game and higher hardware requirements (DLSS5 needs RTX 20 series or newer). They are no longer separately adapted or maintained, and not guaranteed to keep working in future versions. If you only need outfit mods / jiggle / posing / the store, use Lite.
 
 **Q: How do I keep ReShade out entirely?**
-Use Lite (no ReShade at all: never downloaded, installed or injected; leftovers in the game folder are backed up, moved away and restorable).
+Use Lite (no ReShade at all; leftovers in the game folder are backed up, moved away and restorable).
 Already on Universal: turn on the **Disable all ReShade injections** master switch at the top of the Launch page — DLSS5 and first-person stop working along with it (reversible at any time).
 
 **Q: The game crashes on launch / I got an anti-cheat warning?**
@@ -25,7 +24,7 @@ Switch to Lite first, which rules out the whole ReShade chain, then judge whethe
 The first click starts the injector once (it has to generate its own config) and then asks you to click again; the second click really writes the injection library. The hint is shown once.
 
 **Q: Many mods installed but nothing changes in game?**
-Check the relevant switches (outfit / physics are independent) and keep only one mod per character; then run One-click Launch once to rebuild the controller (**there is no "Generate controller" button any more**).
+Check the relevant switches (outfit / physics are independent) and keep only one mod per character; then run One-click Launch once and the controller is rebuilt.
 
 **Q: `Ctrl+Alt+F9` does not bring up the in-game panel?**
 Three conditions must hold: this game session was started from the manager's One-click Launch, XXMI is running, and EFMI is really injected into the game. The window also appears only after about 10 seconds of steady running — hotkeys do nothing during loading screens. The runtime log says why.
