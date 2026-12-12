@@ -121,8 +121,8 @@
 | 技能包 / `.agents/skills/`（4 个） | 31 / 51 / 57 / 64 | 一个任务一张卡，极短 | `done` |
 | 架构文档 / `docs/dev/架构.md` | 61 | 随 launch/api 下一轮改造再更新 | `todo` |
 | 手测清单 / `TESTING.md` | 304 | 按功能分节、清过期条目 | `todo` |
-| 详细使用说明 / `docs/README.detailed.md` | 516 | 与 README 去重、对齐现状 | `todo` |
-| 使用说明 / `README.md` | 94 | 只留入口与下载，暂不动 | `不拆` |
+| 详细使用说明 / `docs/README.detailed.md` | 516 → 193（英 161 → 193，逐节同构） | 与 README 去重、对齐现状 | `doing`（内容已重写，待维护者审中文；审完 done + 关卡 + 构建） |
+| 使用说明 / `README.md` | 94 → 87（英 95 → 88） | 只留入口与下载，详解放详细文档 | `doing`（同上） |
 
 ## 四、跨模块改造（不属于单个文件，挂在 issue 上）
 
