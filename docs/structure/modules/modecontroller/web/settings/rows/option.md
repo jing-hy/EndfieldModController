@@ -12,9 +12,37 @@ description:
       Option row with swatch or dot.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.652Z"
+updated_at: "2026-12-12T07:51:11.622Z"
 fingerprint: 40b3f32efa19d8f7e6adfceaf29a4af3e6a8af11462f34f9b0676797c25deed1
 source:
   - path: "frontend/src/components/settings/SettingsOptionRow.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "settings.SettingsOptionRow.label"
+    description:
+      zh: >
+          组件入参 label。
+      en: >
+          Component prop label.
+  - protocol: rpc
+    path: "settings.SettingsOptionRow.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "settings.SettingsOptionRow.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "settings.SettingsOptionRow.options"
+    description:
+      zh: >
+          组件入参 options。
+      en: >
+          Component prop options.
 ---

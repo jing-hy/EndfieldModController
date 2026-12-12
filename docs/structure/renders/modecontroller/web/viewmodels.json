@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.viewmodels",
+  "updated_at": "2026-12-12T07:49:06.883Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.viewmodels.use-announcements",
+    "modecontroller.web.viewmodels.use-assist",
+    "modecontroller.web.viewmodels.use-crash-watch",
+    "modecontroller.web.viewmodels.use-deps",
+    "modecontroller.web.viewmodels.use-downloads",
+    "modecontroller.web.viewmodels.use-downloads-badge",
+    "modecontroller.web.viewmodels.use-launch",
+    "modecontroller.web.viewmodels.use-mod-download-watch",
+    "modecontroller.web.viewmodels.use-mod-library",
+    "modecontroller.web.viewmodels.use-overlay",
+    "modecontroller.web.viewmodels.use-settings",
+    "modecontroller.web.viewmodels.use-settings-dialog",
+    "modecontroller.web.viewmodels.use-store",
+    "modecontroller.web.viewmodels.use-theme"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.viewmodels.use-announcements",
+        "modecontroller.web.viewmodels.use-assist",
+        "modecontroller.web.viewmodels.use-crash-watch",
+        "modecontroller.web.viewmodels.use-deps",
+        "modecontroller.web.viewmodels.use-downloads",
+        "modecontroller.web.viewmodels.use-downloads-badge",
+        "modecontroller.web.viewmodels.use-launch",
+        "modecontroller.web.viewmodels.use-mod-download-watch",
+        "modecontroller.web.viewmodels.use-mod-library",
+        "modecontroller.web.viewmodels.use-overlay",
+        "modecontroller.web.viewmodels.use-settings",
+        "modecontroller.web.viewmodels.use-settings-dialog",
+        "modecontroller.web.viewmodels.use-store",
+        "modecontroller.web.viewmodels.use-theme"
+      ]
+    }
+  ]
+}

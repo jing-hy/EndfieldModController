@@ -12,9 +12,44 @@ description:
       Local web service switch, port and status.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.653Z"
+updated_at: "2026-12-12T07:51:18.875Z"
 fingerprint: 4775a80a7b6d02aa0f519bb65b7f2f53f559a1140d125dcacee9d3ca35d318ed
 source:
   - path: "frontend/src/components/settings/SettingsWebServerSection.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "settings.SettingsWebServerSection.values"
+    description:
+      zh: >
+          组件入参 values。
+      en: >
+          Component prop values.
+  - protocol: rpc
+    path: "settings.SettingsWebServerSection.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "settings.SettingsWebServerSection.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "settings.SettingsWebServerSection.toggle"
+    description:
+      zh: >
+          组件事件 toggle。
+      en: >
+          Component event toggle.
+  - protocol: rpc
+    path: "settings.SettingsWebServerSection.port"
+    description:
+      zh: >
+          组件事件 port。
+      en: >
+          Component event port.
 ---

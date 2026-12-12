@@ -12,11 +12,18 @@ description:
       Assembles all download cards.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.646Z"
+updated_at: "2026-12-12T07:50:53.639Z"
 fingerprint: 8aa1455a779ab1d2f11022b67926887b2d9e523afa796a842d20a70a57b37124
 source:
   - path: "frontend/src/pages/DownloadsPage.vue"
-apis: []
+apis:
+  - protocol: file
+    path: "DownloadsPage"
+    description:
+      zh: >
+          纯数据/配置：下载页装配；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Downloads page); nothing callable, values are read directly.
 deps:
   - kind: call
     to: modecontroller.web.downloads.cards

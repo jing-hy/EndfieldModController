@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.moddl.interface",
+  "updated_at": "2026-12-12T07:48:55.857Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.moddl.interface.constants",
+    "modecontroller.backend.moddl.interface.download-file",
+    "modecontroller.backend.moddl.interface.gamebanana",
+    "modecontroller.backend.moddl.interface.http",
+    "modecontroller.backend.moddl.interface.naming",
+    "modecontroller.backend.moddl.interface.paths",
+    "modecontroller.backend.moddl.interface.sidecar",
+    "modecontroller.backend.moddl.interface.sniff"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.moddl.interface.constants",
+        "modecontroller.backend.moddl.interface.download-file",
+        "modecontroller.backend.moddl.interface.gamebanana",
+        "modecontroller.backend.moddl.interface.http",
+        "modecontroller.backend.moddl.interface.naming",
+        "modecontroller.backend.moddl.interface.paths",
+        "modecontroller.backend.moddl.interface.sidecar",
+        "modecontroller.backend.moddl.interface.sniff"
+      ]
+    }
+  ]
+}

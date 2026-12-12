@@ -12,13 +12,55 @@ description:
       Creates the target directory, moves between work and target files, hashes, places atomically, removes remnants and reads sizes.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.525Z"
+updated_at: "2026-12-12T07:49:44.440Z"
 fingerprint: 8f022817e6ce0b8355f7cddbbcb2c8806ca3ce6ef7b160ddc1bc0d8fb353208e
 source:
   - path: "endfieldmodcontroller/net/files.py"
     line: 1
     end_line: 82
-apis: []
+apis:
+  - protocol: rpc
+    path: "net.files.sha256_file"
+    description:
+      zh: >
+          对外保留这个入口（多处调用它），实现统一在 fsutil。
+      en: >
+          Public entry sha256_file of Disk Primitives.
+  - protocol: rpc
+    path: "net.files.norm_sha256"
+    description:
+      zh: >
+          把 ``sha256:xxxx`` / 大小写混杂的期望值规范成纯小写十六进制。
+      en: >
+          Public entry norm_sha256 of Disk Primitives.
+  - protocol: rpc
+    path: "net.files.prepare_target"
+    description:
+      zh: >
+          建好目标文件的父目录（不存在就建），返回目标路径。
+      en: >
+          Public entry prepare_target of Disk Primitives.
+  - protocol: rpc
+    path: "net.files.work_path"
+    description:
+      zh: >
+          工作文件：所有下载都写它，**成功后才落位**到目标路径。
+      en: >
+          Public entry work_path of Disk Primitives.
+  - protocol: rpc
+    path: "net.files.adopt_existing"
+    description:
+      zh: >
+          把已存在的目标文件（与它的分块记录）搬成工作文件，别丢已下的数据。
+      en: >
+          Public entry adopt_existing of Disk Primitives.
+  - protocol: rpc
+    path: "net.files.stat_size"
+    description:
+      zh: >
+          文件大小；读不到（不存在 / 无权限）就是 0。
+      en: >
+          Public entry stat_size of Disk Primitives.
 deps:
   - kind: call
     to: modecontroller.backend.download.net.parts

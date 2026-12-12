@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend",
+  "updated_at": "2026-12-12T07:48:50.165Z",
+  "mode": "grid",
+  "max_columns": 4,
+  "reading": {
+    "zh": "后端按领域分容器：先看进程入口与启动链（外壳 → 一键启动 → 激活），再看 Mod 库、商城与下载，然后是取回与组件（依赖 / 随包 / 内置 / 更新），最后是观测与运维（崩溃取证 / 诊断 / 自检 / 配置 / 文案）。",
+    "en": "One container per domain: process entry and launch chain first, then the mod library, store and downloads, then fetching and components, and finally observation and upkeep."
+  },
+  "order": [
+    "modecontroller.backend.shell",
+    "modecontroller.backend.launch",
+    "modecontroller.backend.activation",
+    "modecontroller.backend.library",
+    "modecontroller.backend.store",
+    "modecontroller.backend.moddl",
+    "modecontroller.backend.download",
+    "modecontroller.backend.deps",
+    "modecontroller.backend.bundle",
+    "modecontroller.backend.builtin",
+    "modecontroller.backend.componentupdate",
+    "modecontroller.backend.appupdate",
+    "modecontroller.backend.baseline",
+    "modecontroller.backend.assets",
+    "modecontroller.backend.dlss5",
+    "modecontroller.backend.reshade",
+    "modecontroller.backend.sbm",
+    "modecontroller.backend.game",
+    "modecontroller.backend.gameclean",
+    "modecontroller.backend.observe",
+    "modecontroller.backend.diag",
+    "modecontroller.backend.selfcheck",
+    "modecontroller.backend.config",
+    "modecontroller.backend.messages",
+    "modecontroller.backend.data",
+    "modecontroller.backend.upkeep",
+    "modecontroller.backend.api",
+    "modecontroller.backend.overlay"
+  ]
+}

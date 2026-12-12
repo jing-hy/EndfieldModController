@@ -12,11 +12,39 @@ description:
       Categories and characters with counts.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.654Z"
+updated_at: "2026-12-12T07:51:23.613Z"
 fingerprint: 783957d5a6fcd62c19d121fbed89154f62e14c504f2ed3fc0e84c5bfca221118
 source:
   - path: "frontend/src/components/store/StoreRail.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.StoreRail.total"
+    description:
+      zh: >
+          组件入参 total。
+      en: >
+          Component prop total.
+  - protocol: rpc
+    path: "store.StoreRail.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "store.StoreRail.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "store.StoreRail.roots"
+    description:
+      zh: >
+          组件入参 roots。
+      en: >
+          Component prop roots.
 deps:
   - kind: event
     to: modecontroller.web.store.page

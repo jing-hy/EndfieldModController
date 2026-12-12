@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.sbm.interface",
+  "updated_at": "2026-12-12T07:48:57.741Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.sbm.interface.archives",
+    "modecontroller.backend.sbm.interface.constants",
+    "modecontroller.backend.sbm.interface.files",
+    "modecontroller.backend.sbm.interface.inject",
+    "modecontroller.backend.sbm.interface.layout",
+    "modecontroller.backend.sbm.interface.originals",
+    "modecontroller.backend.sbm.interface.payload",
+    "modecontroller.backend.sbm.interface.procs",
+    "modecontroller.backend.sbm.interface.state"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.sbm.interface.archives",
+        "modecontroller.backend.sbm.interface.constants",
+        "modecontroller.backend.sbm.interface.files",
+        "modecontroller.backend.sbm.interface.inject",
+        "modecontroller.backend.sbm.interface.layout",
+        "modecontroller.backend.sbm.interface.originals",
+        "modecontroller.backend.sbm.interface.payload",
+        "modecontroller.backend.sbm.interface.procs",
+        "modecontroller.backend.sbm.interface.state"
+      ]
+    }
+  ]
+}

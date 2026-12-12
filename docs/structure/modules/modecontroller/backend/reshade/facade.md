@@ -12,13 +12,58 @@ description:
       The legacy entry point that 30+ call sites and 12 test files use by name: every constant and function is re-exported unchanged; the real work is in the two sub-packages. The only place that injects ports.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.565Z"
+updated_at: "2026-12-12T07:52:21.392Z"
 fingerprint: 13876ca653ed1cc543db763dd82229bcef12b283bcc939909c9ed79ea7794354
 source:
   - path: "endfieldmodcontroller/reshade_integration.py"
     line: 1
     end_line: 373
-apis: []
+apis:
+  - protocol: rpc
+    path: "reshade_integration.panel_base_dirs"
+    description:
+      zh: >
+          面板要落地的目录（按优先级）。
+          
+      en: >
+          Public entry panel_base_dirs of ReShade Integration Facade.
+          
+  - protocol: rpc
+    path: "reshade_integration.reshade_base_wanted"
+    description:
+      zh: >
+          当前配置下，ReShade 底座到底会不会被注入进程（判据唯一来源）。
+          
+      en: >
+          Public entry reshade_base_wanted of ReShade Integration Facade.
+          
+  - protocol: rpc
+    path: "reshade_integration.firstperson_camera_wanted"
+    description:
+      zh: >
+          用户要不要用第一人称（读生效那份 ReShade.ini 的 [endfield-enhancer]）。
+          
+      en: >
+          Public entry firstperson_camera_wanted of ReShade Integration Facade.
+          
+  - protocol: rpc
+    path: "reshade_integration.takeover_possible"
+    description:
+      zh: >
+          面板真的能出现在游戏里吗（"锁键"必须先过这一关）。
+          
+      en: >
+          Public entry takeover_possible of ReShade Integration Facade.
+          
+  - protocol: rpc
+    path: "reshade_integration.ensure_panel_font"
+    description:
+      zh: >
+          让 ReShade 用带中文字形的字体（只在原来为空时写）。
+          
+      en: >
+          Public entry ensure_panel_font of ReShade Integration Facade.
+          
 deps:
   - kind: call
     to: modecontroller.backend.reshade.usecases.panel

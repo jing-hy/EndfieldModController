@@ -12,9 +12,16 @@ description:
       TypeScript mirrors of backend payloads.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.644Z"
+updated_at: "2026-12-12T07:50:48.765Z"
 fingerprint: b122bb2d3ed3d907f44059a9b7059287d8ae9d22750a369d07a274cc3f64d024
 source:
   - path: "frontend/src/domain/types.ts"
-apis: []
+apis:
+  - protocol: file
+    path: "types"
+    description:
+      zh: >
+          纯数据/配置：数据形状；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Data Shapes); nothing callable, values are read directly.
 ---

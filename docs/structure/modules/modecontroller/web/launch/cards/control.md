@@ -12,11 +12,46 @@ description:
       Status, primary action, stage chip.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.646Z"
+updated_at: "2026-12-12T07:50:54.215Z"
 fingerprint: cdfa362c656c1de1ac30913ed8d3f85729b4a5d9e9caebbe6cd7c191c3fa2f11
 source:
   - path: "frontend/src/components/launch/LaunchControlCard.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.LaunchControlCard.status"
+    description:
+      zh: >
+          组件入参 status。
+      en: >
+          Component prop status.
+  - protocol: rpc
+    path: "launch.LaunchControlCard.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "launch.LaunchControlCard.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "launch.LaunchControlCard.launch"
+    description:
+      zh: >
+          组件事件 launch。
+      en: >
+          Component event launch.
+  - protocol: rpc
+    path: "launch.LaunchControlCard.hot-reload"
+    description:
+      zh: >
+          组件事件 hot-reload。
+      en: >
+          Component event hot-reload.
 deps:
   - kind: event
     to: modecontroller.web.launch.page

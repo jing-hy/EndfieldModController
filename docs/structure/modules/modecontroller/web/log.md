@@ -12,15 +12,14 @@ description:
       Log display (Vue): pure-black log box fed by dependency progress polling.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.647Z"
+updated_at: "2026-12-12T07:39:03.393Z"
 fingerprint: 4f2e8a2c0b7df0b77b0c9a771e2cd5726be3205cc2d2c32b58cb004d3adf6e4d
 source:
   - path: "frontend/src/lib/autoscroll.js"
     line: 1
     end_line: 61
   - path: "frontend/src/pages/DepsPage.vue"
-    line: 235
-    end_line: 290
+    end_line: 99
 apis:
   - protocol: rpc
     path: "web.logLine"

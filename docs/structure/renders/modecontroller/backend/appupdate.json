@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.appupdate",
+  "updated_at": "2026-12-12T07:48:50.503Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "从左到右：门面与端口实现是入口（谁在调、端口从哪来），接口层只负责真的去读写、起进程、发请求，用例层负责「先做什么、什么条件下跳过」。想查一个行为为什么不生效，先看用例层的判据，再看接口层是不是真做了。",
+    "en": "Left to right: the facade and adapters are the entry, the interface layer only performs the IO, and the use cases decide what happens in which order. To debug a behaviour, check the use-case rules first, then whether the interface layer actually did the work."
+  },
+  "order": [
+    "modecontroller.backend.appupdate.facade",
+    "modecontroller.backend.appupdate.adapters",
+    "modecontroller.backend.appupdate.interface",
+    "modecontroller.backend.appupdate.usecases"
+  ]
+}

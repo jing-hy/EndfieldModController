@@ -12,13 +12,27 @@ description:
       English character name to Chinese display name using the same alias table as ingest, with correct (F)/(M) suffixes; unknown names are returned unchanged, never guessed.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.584Z"
+updated_at: "2026-12-12T07:50:15.880Z"
 fingerprint: 74b13babf957a0b93c41c0db7de39d3840ad989b0bd97c16ffd8af9f38f64274
 source:
   - path: "endfieldmodcontroller/usecases/store/names.py"
     line: 1
     end_line: 68
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.names.chinese_character"
+    description:
+      zh: >
+          香蕉网的英文角色名 → 中文显示名。
+      en: >
+          Public entry chinese_character of Character Names.
+  - protocol: rpc
+    path: "store.names.resolver"
+    description:
+      zh: >
+          给 `records.normalize()` 用的注入式角色名解析（一次请求内复用同一份表）。
+      en: >
+          Public entry resolver of Character Names.
 deps:
   - kind: call
     to: modecontroller.backend.store.usecases.ports

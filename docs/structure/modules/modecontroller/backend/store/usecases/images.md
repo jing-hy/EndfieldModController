@@ -12,13 +12,20 @@ description:
       Cached images return a local URL immediately; missing ones go to a background thread so they appear one by one; an in-flight batch is never duplicated; one failure never blocks the rest.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.583Z"
+updated_at: "2026-12-12T07:50:14.184Z"
 fingerprint: 675e1bce62105a1e73ee93e92c270cbb6096e87d79e9fb21d93a5291bbabc1fe
 source:
   - path: "endfieldmodcontroller/usecases/store/images.py"
     line: 1
     end_line: 83
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.images.prepare_images"
+    description:
+      zh: >
+          确保这批图都在本地，并返回**可以直接交给 `<img src>` 的本地 URL**。
+      en: >
+          Public entry prepare_images of Store Image Preparation.
 deps:
   - kind: call
     to: modecontroller.backend.store.usecases.ports

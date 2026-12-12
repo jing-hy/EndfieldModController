@@ -2,7 +2,6 @@
 uid: 55b85962
 id: modecontroller.backend.moddl.interface
 parent: modecontroller.backend.moddl
-state: planned
 tags: [refactor-v2]
 name: {zh: "下载接口层", en: "Download Interface Layer"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       On-disk download, HTTP fetches, container sniffing, naming, sidecars, GameBanana fetches, landing paths and partial cleanup.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.550Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.308Z"
 fingerprint: aa1facaa96cf354d2c639d5d70f9e1375d86e54ea6378b1897e3dcc03cd3f3e2
 source:
   - path: "endfieldmodcontroller/moddownload/constants.py"

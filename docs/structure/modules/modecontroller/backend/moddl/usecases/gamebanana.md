@@ -2,7 +2,6 @@
 uid: b88d48c5
 id: modecontroller.backend.moddl.usecases.gamebanana
 parent: modecontroller.backend.moddl.usecases
-state: planned
 tags: [refactor-v2]
 name: {zh: "香蕉网归一", en: "GameBanana Normalisation"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Mod id detection, category normalisation, update-record parsing and which files this version needs.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.551Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.310Z"
 fingerprint: 972e7e04b2fd0f7346d6517914d2c2751600c67b92c724fd467c03dbe4961975
 source:
   - path: "endfieldmodcontroller/usecases/moddl/gamebanana.py"

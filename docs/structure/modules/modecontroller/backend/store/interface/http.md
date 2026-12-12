@@ -12,13 +12,27 @@ description:
       Sends one apiv11 request: identifying UA, serialised with a ≥200 ms gap, tolerant of 400 bodies, and translates a refused parameter versus an unreachable host into two error kinds.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.582Z"
+updated_at: "2026-12-12T07:50:13.630Z"
 fingerprint: 074dac501e07f2cac1c64fced75ab0a1c477cb431bd573971242bb211a4609da
 source:
   - path: "endfieldmodcontroller/store/http.py"
     line: 1
     end_line: 87
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.http.user_agent"
+    description:
+      zh: >
+          自报身份的 UA（站点在 Cloudflare 后面，伪装浏览器既没必要也不礼貌）。
+      en: >
+          Public entry user_agent of Store Request Layer.
+  - protocol: rpc
+    path: "store.http.build_url"
+    description:
+      zh: >
+          拼端点 URL。
+      en: >
+          Public entry build_url of Store Request Layer.
 deps:
   - kind: reference
     to: modecontroller.backend.store.interface.constants

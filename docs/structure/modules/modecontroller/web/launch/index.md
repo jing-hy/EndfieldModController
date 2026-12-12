@@ -12,12 +12,12 @@ description:
       Launch page (Vue): one-click start button, six injection toggles sharing settings with the settings page, console log box. The jiggle-physics / Poser toggles apply-and-persist: the backend writes the result back into the config and returns it, so the switch cannot be bounced back by the old value.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.647Z"
+updated_at: "2026-12-12T07:39:02.749Z"
 fingerprint: 60f8ba326045571da4c7e83d71caab31b13af14174f2497769228df561e9fb54
 source:
   - path: "frontend/src/pages/LaunchPage.vue"
     line: 1
-    end_line: 912
+    end_line: 55
 deps:
   - kind: call
     to: modecontroller.backend.api.launch

@@ -2,48 +2,44 @@
   "schema_version": 1,
   "ok": true,
   "project": "normify-modecontroller",
-  "compiled_at": "2026-12-12T07:00:16.154Z",
+  "compiled_at": "2026-12-12T07:52:24.546Z",
   "stats": {
     "tree_count": 1,
-    "module_count": 768,
-    "leaf_count": 669,
-    "api_count": 972,
+    "module_count": 763,
+    "leaf_count": 664,
+    "api_count": 1557,
     "dep_count": 1138,
     "cross_tree_dep_count": 0,
-    "max_depth": 6,
-    "layout_count": 52,
-    "planned_count": 17,
-    "deprecated_count": 5,
+    "max_depth": 5,
+    "layout_count": 99,
+    "planned_count": 0,
+    "deprecated_count": 0,
     "policy_rule_count": 2,
     "change_count": 5,
     "open_change_count": 0
   },
   "warnings": {
-    "api/leaf-empty": 193,
     "dep/unanchored": 1,
     "structure/leaf-too-coarse": 15,
     "structure/leaf-too-coarse-many": 1,
-    "layout/order-incomplete": 8,
-    "layout/missing": 15,
-    "layout/missing-many": 1,
-    "evidence/root-no-source": 1
+    "evidence/checks-skipped": 1
   },
   "artifacts": {
     "tree.json": {
-      "sha256": "6ea7c023be4c9f353490b970efb44a2ed870bd6783b219205ff67cdeffdb81a3",
-      "bytes": 2034416
+      "sha256": "d14dddf4480bd921fd5374c13e54e8c4ecd9b49bac8db35742dfd9b8a5c2dbe3",
+      "bytes": 2326747
     },
     "outline.md": {
-      "sha256": "973a09814c14e09859ab78fbc4be01d2a67b226369df5d5fe80742a34ba693a1",
-      "bytes": 187089
+      "sha256": "e2c1d96d2b0e06407d6d1db7602f040a1b28217c72f324245c06842ea5a64d1c",
+      "bytes": 184965
     },
     "api-index.json": {
-      "sha256": "cdde68dfeb5a1619394372b0d83264cb8824d0f7da2bf8a4c953e72f91cb960a",
-      "bytes": 76547
+      "sha256": "3f8decd9a0c778af50f91b6af9f0f586137eaaf87e6ade2733d546624a4e4f7d",
+      "bytes": 124779
     },
     "receipt.json": {
-      "sha256": "81dcd5c696ba8930b0d72bbea6fee29840a8d1d31ab6063969ac441ad3223103",
-      "bytes": 1158
+      "sha256": "e505462b62f4cdf39f5be931c5383504f3ea625c318fae5b73a2503d1207c8e5",
+      "bytes": 1042
     }
   }
 }

@@ -2,7 +2,6 @@
 uid: 056ca2fa
 id: modecontroller.backend.moddl.interface.naming
 parent: modecontroller.backend.moddl.interface
-state: planned
 tags: [refactor-v2]
 name: {zh: "命名与目录", en: "Naming and Folders"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       URL拆解、唯一命名、建目录。
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.550Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.309Z"
 fingerprint: 79d4a95989f15cfb82a9326d25a93d574fb1c7bdc46aa8822f1768892302bbde
 source:
   - path: "endfieldmodcontroller/moddownload/naming.py"

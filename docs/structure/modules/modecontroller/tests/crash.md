@@ -12,7 +12,7 @@ description:
       Crash verdict and evidence assembly, forensics (crt dialogs / NR / Streamline), risk memory, kernel instability, GPU-driver crashes and device evidence. The did-we-cause-it chain is pinned here.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.602Z"
+updated_at: "2026-12-12T07:50:18.246Z"
 fingerprint: 87cf240a7534b564b26188a5178de0f649d712c6a2d4654d024af9073ebca56e
 source:
   - path: "tests/crash/test_crash_cause.py"
@@ -23,7 +23,49 @@ source:
   - path: "tests/crash/test_gpu_driver_crash.py"
   - path: "tests/crash/test_kernel_instability.py"
   - path: "tests/crash/test_risk_memory.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "crash.test_crash_cause.env"
+    description:
+      zh: >
+          env 的对外入口。
+      en: >
+          Public entry env of Crash Verdict & Forensics.
+  - protocol: rpc
+    path: "crash.test_crash_cause.test_mod_conflict_wins_over_generic_crash"
+    description:
+      zh: >
+          test_mod_conflict_wins_over_generic_crash 的对外入口。
+      en: >
+          Public entry test_mod_conflict_wins_over_generic_crash of Crash Verdict & Forensics.
+  - protocol: rpc
+    path: "crash.test_crash_cause.test_crash_without_conflict_stays_generic"
+    description:
+      zh: >
+          test_crash_without_conflict_stays_generic 的对外入口。
+      en: >
+          Public entry test_crash_without_conflict_stays_generic of Crash Verdict & Forensics.
+  - protocol: rpc
+    path: "crash.test_crash_cause.test_no_conflict_record_at_all_stays_generic"
+    description:
+      zh: >
+          test_no_conflict_record_at_all_stays_generic 的对外入口。
+      en: >
+          Public entry test_no_conflict_record_at_all_stays_generic of Crash Verdict & Forensics.
+  - protocol: rpc
+    path: "crash.test_crash_cause.test_normal_exit_is_not_crash"
+    description:
+      zh: >
+          test_normal_exit_is_not_crash 的对外入口。
+      en: >
+          Public entry test_normal_exit_is_not_crash of Crash Verdict & Forensics.
+  - protocol: rpc
+    path: "crash.test_crash_cause.test_baseline_ok_when_sizes_match"
+    description:
+      zh: >
+          test_baseline_ok_when_sizes_match 的对外入口。
+      en: >
+          Public entry test_baseline_ok_when_sizes_match of Crash Verdict & Forensics.
 deps:
   - kind: reference
     to: modecontroller.backend.observe

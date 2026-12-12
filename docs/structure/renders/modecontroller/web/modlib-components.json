@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.modlib-components",
+  "updated_at": "2026-12-12T07:49:03.750Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.modlib-components.item-menu",
+    "modecontroller.web.modlib-components.mod-card"
+  ]
+}

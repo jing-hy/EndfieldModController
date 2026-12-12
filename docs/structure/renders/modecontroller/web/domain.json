@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.domain",
+  "updated_at": "2026-12-12T07:49:02.214Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.domain.announce",
+    "modecontroller.web.domain.assist",
+    "modecontroller.web.domain.deps",
+    "modecontroller.web.domain.dialog-types",
+    "modecontroller.web.domain.downloads",
+    "modecontroller.web.domain.format",
+    "modecontroller.web.domain.launch",
+    "modecontroller.web.domain.menu-placement",
+    "modecontroller.web.domain.modlib",
+    "modecontroller.web.domain.overlay",
+    "modecontroller.web.domain.settings",
+    "modecontroller.web.domain.store",
+    "modecontroller.web.domain.store-types",
+    "modecontroller.web.domain.theme",
+    "modecontroller.web.domain.types"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.domain.announce",
+        "modecontroller.web.domain.assist",
+        "modecontroller.web.domain.deps",
+        "modecontroller.web.domain.dialog-types",
+        "modecontroller.web.domain.downloads",
+        "modecontroller.web.domain.format",
+        "modecontroller.web.domain.launch",
+        "modecontroller.web.domain.menu-placement",
+        "modecontroller.web.domain.modlib",
+        "modecontroller.web.domain.overlay",
+        "modecontroller.web.domain.settings",
+        "modecontroller.web.domain.store",
+        "modecontroller.web.domain.store-types",
+        "modecontroller.web.domain.theme",
+        "modecontroller.web.domain.types"
+      ]
+    }
+  ]
+}

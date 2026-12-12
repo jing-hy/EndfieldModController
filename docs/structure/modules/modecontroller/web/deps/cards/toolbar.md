@@ -12,11 +12,46 @@ description:
       Six entry points.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.640Z"
+updated_at: "2026-12-12T07:50:36.056Z"
 fingerprint: 4c7e2dc1f158bb9b3b32958a1fc22ba093385b5b8e5dcf0b8a3cf56c8d8736bd
 source:
   - path: "frontend/src/components/deps/DepsToolbar.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "deps.DepsToolbar.busy"
+    description:
+      zh: >
+          组件入参 busy。
+      en: >
+          Component prop busy.
+  - protocol: rpc
+    path: "deps.DepsToolbar.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "deps.DepsToolbar.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "deps.DepsToolbar.start"
+    description:
+      zh: >
+          组件事件 start。
+      en: >
+          Component event start.
+  - protocol: rpc
+    path: "deps.DepsToolbar.import-bundle"
+    description:
+      zh: >
+          组件事件 import-bundle。
+      en: >
+          Component event import-bundle.
 deps:
   - kind: event
     to: modecontroller.web.deps.page

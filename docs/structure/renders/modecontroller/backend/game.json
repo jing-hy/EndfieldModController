@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.game",
-  "updated_at": "2026-12-11T18:17:41.003Z",
+  "updated_at": "2026-12-12T07:37:28.693Z",
   "mode": "groups",
   "max_columns": 3,
   "reading": {
@@ -9,23 +9,12 @@
     "en": "Everything here touches the game folder, so read it in risk order: look first (the clean sub-tree starts read-only), then reversible safety work (whether to purge, and whether an original can be put back, both live in the Audit/Clean/Restore sub-tree; the shader cache is renamed when older than the GPU driver), then the original baseline and file locks, and finally the optional sub-plugins."
   },
   "order": [
-    "modecontroller.backend.game.clean",
     "modecontroller.backend.game.pso-cache",
     "modecontroller.backend.game.file-locks",
     "modecontroller.backend.game.poser",
     "modecontroller.backend.game.dll-injector"
   ],
   "groups": [
-    {
-      "id": "look",
-      "title": {
-        "zh": "动手前先看清",
-        "en": "Look Before Touching"
-      },
-      "children": [
-        "modecontroller.backend.game.clean"
-      ]
-    },
     {
       "id": "safety",
       "title": {

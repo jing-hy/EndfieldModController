@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.moddl.usecases",
+  "updated_at": "2026-12-12T07:48:56.175Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.moddl.usecases.download",
+    "modecontroller.backend.moddl.usecases.errors",
+    "modecontroller.backend.moddl.usecases.formats",
+    "modecontroller.backend.moddl.usecases.gamebanana",
+    "modecontroller.backend.moddl.usecases.models",
+    "modecontroller.backend.moddl.usecases.ports",
+    "modecontroller.backend.moddl.usecases.tasks",
+    "modecontroller.backend.moddl.usecases.urls"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.moddl.usecases.download",
+        "modecontroller.backend.moddl.usecases.errors",
+        "modecontroller.backend.moddl.usecases.formats",
+        "modecontroller.backend.moddl.usecases.gamebanana",
+        "modecontroller.backend.moddl.usecases.models",
+        "modecontroller.backend.moddl.usecases.ports",
+        "modecontroller.backend.moddl.usecases.tasks",
+        "modecontroller.backend.moddl.usecases.urls"
+      ]
+    }
+  ]
+}

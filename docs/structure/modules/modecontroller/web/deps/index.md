@@ -12,12 +12,12 @@ description:
       Dependencies page (Vue): component list from dependency_report.manifest with progress polling and one-click update.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.640Z"
+updated_at: "2026-12-12T07:39:01.467Z"
 fingerprint: d3603cd4b233a70b438dbe351eb6253925e8bbb693577b77ade3859ef64e0636
 source:
   - path: "frontend/src/pages/DepsPage.vue"
     line: 1
-    end_line: 690
+    end_line: 99
 deps:
   - kind: call
     to: modecontroller.backend.api.deps

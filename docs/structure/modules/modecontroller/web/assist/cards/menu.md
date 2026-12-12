@@ -12,11 +12,53 @@ description:
       In-place menu.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.635Z"
+updated_at: "2026-12-12T07:50:24.235Z"
 fingerprint: 0873a945eeca94cd2a279703a04414c703dde0f8353107f074cb5051df855cb7
 source:
   - path: "frontend/src/components/assist/AssistMenu.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "assist.AssistMenu.menu"
+    description:
+      zh: >
+          组件入参 menu。
+      en: >
+          Component prop menu.
+  - protocol: rpc
+    path: "assist.AssistMenu.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "assist.AssistMenu.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "assist.AssistMenu.act"
+    description:
+      zh: >
+          组件事件 act。
+      en: >
+          Component event act.
+  - protocol: rpc
+    path: "assist.AssistMenu.close"
+    description:
+      zh: >
+          组件事件 close。
+      en: >
+          Component event close.
+  - protocol: rpc
+    path: "assist.AssistMenu.hover-in"
+    description:
+      zh: >
+          组件事件 hover-in。
+      en: >
+          Component event hover-in.
 deps:
   - kind: event
     to: modecontroller.web.assist.page

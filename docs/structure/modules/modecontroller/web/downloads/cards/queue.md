@@ -12,11 +12,39 @@ description:
       Controls plus queue items.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.645Z"
+updated_at: "2026-12-12T07:50:51.945Z"
 fingerprint: 761d26ab2cee93d4c52c4414e111bdb54ff9cadfae0f8d3363a2820eb3a40532
 source:
   - path: "frontend/src/components/downloads/QueueCard.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "downloads.QueueCard.task"
+    description:
+      zh: >
+          组件入参 task。
+      en: >
+          Component prop task.
+  - protocol: rpc
+    path: "downloads.QueueCard.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "downloads.QueueCard.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "downloads.QueueCard.pending"
+    description:
+      zh: >
+          组件入参 pending。
+      en: >
+          Component prop pending.
 deps:
   - kind: event
     to: modecontroller.web.downloads.page

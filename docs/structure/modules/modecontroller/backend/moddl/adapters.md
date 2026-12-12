@@ -2,7 +2,6 @@
 uid: "296242e6"
 id: modecontroller.backend.moddl.adapters
 parent: modecontroller.backend.moddl
-state: planned
 tags: [refactor-v2]
 name: {zh: "下载端口实现", en: "Download Port Adapters"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Thin forwarding for seven ports with zero judgement.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.548Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.308Z"
 fingerprint: baaf3235fc3be43670d635f6633a53973d437c73420c9a8dace083b6f6ed06f8
 source:
   - path: "endfieldmodcontroller/adapters/moddl_ports.py"

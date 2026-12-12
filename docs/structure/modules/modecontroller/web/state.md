@@ -12,12 +12,12 @@ description:
       Frontend global state: get_state payload, current tab (hash deep-link + last_tab), theme persistence.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.654Z"
+updated_at: "2026-12-12T07:39:04.623Z"
 fingerprint: c8627de07f8ac5a55642b45a6906e2b7752c5a8604adfa959c0420017de5b532
 source:
   - path: "frontend/src/store.js"
     line: 1
-    end_line: 238
+    end_line: 223
 apis:
   - protocol: rpc
     path: "web.escapeHtml"

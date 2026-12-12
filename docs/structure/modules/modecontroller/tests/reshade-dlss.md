@@ -58,7 +58,7 @@ apis:
           
 deps:
   - kind: reference
-    to: modecontroller.backend.components
+    to: modecontroller.backend.bundle
     label: {zh: "测试覆盖", en: "Covered by tests"}
   - kind: reference
     to: modecontroller.backend.game

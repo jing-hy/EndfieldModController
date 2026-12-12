@@ -12,12 +12,12 @@ description:
       调用方与测试按 initialize.X 取用；只剩 re-export 与 ensure_all 注入。
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.572Z"
+updated_at: "2026-12-12T07:38:55.152Z"
 fingerprint: 55e8957d518dd09d470c3356a4f1d665dc1d076fa6745253651e8128f89867a0
 source:
   - path: "endfieldmodcontroller/initialize.py"
     line: 1
-    end_line: 333
+    end_line: 321
 apis:
   - protocol: rpc
     path: "selfcheck.initialize.vcruntimeoutdated"

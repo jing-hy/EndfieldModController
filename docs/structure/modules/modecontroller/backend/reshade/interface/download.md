@@ -30,6 +30,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.components
+    to: modecontroller.backend.bundle
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

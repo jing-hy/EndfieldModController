@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.shell",
+  "updated_at": "2026-12-12T07:49:05.531Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.shell.boot-overlay",
+    "modecontroller.web.shell.drop-overlay",
+    "modecontroller.web.shell.side-bar",
+    "modecontroller.web.shell.top-bar"
+  ]
+}

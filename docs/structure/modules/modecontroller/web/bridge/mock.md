@@ -12,9 +12,16 @@ description:
       Fixture-driven implementation.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.637Z"
+updated_at: "2026-12-12T07:50:27.325Z"
 fingerprint: ab2b6a275f448e75238ded4995017bf8f14f48ab428c96aef7f7b08ad818ae08
 source:
   - path: "frontend/src/lib/bridge/mock.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "bridge.mock.createMockPort"
+    description:
+      zh: >
+          createMockPort 的对外入口。
+      en: >
+          Public entry createMockPort of Mock Port.
 ---

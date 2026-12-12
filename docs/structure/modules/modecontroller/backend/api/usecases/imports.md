@@ -12,12 +12,12 @@ description:
       分段导入的去重与入库判定。
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.484Z"
+updated_at: "2026-12-12T07:38:44.354Z"
 fingerprint: 7633147139da13cc4d65cff433bad85a88f177d88bf3db9ff12c52110bef0b78
 source:
   - path: "endfieldmodcontroller/usecases/session/imports.py"
     line: 1
-    end_line: 193
+    end_line: 187
 apis:
   - protocol: rpc
     path: "session.imports.session_expired"

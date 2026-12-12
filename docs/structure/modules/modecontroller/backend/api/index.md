@@ -92,7 +92,7 @@ deps:
     to: modecontroller.backend.selfcheck.usecases.dlss5-runtime
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.game.clean.facade
+    to: modecontroller.backend.gameclean.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.deps.facade
@@ -116,7 +116,7 @@ deps:
     to: modecontroller.backend.builtin.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.offline-deps
+    to: modecontroller.backend.bundle.offline-deps
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.upkeep.modbackup
@@ -143,7 +143,7 @@ deps:
     to: modecontroller.backend.launch.hot-reload
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.versions
+    to: modecontroller.backend.bundle.versions
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.game.file-locks
@@ -197,10 +197,10 @@ deps:
     to: modecontroller.backend.componentupdate.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.github
+    to: modecontroller.backend.bundle.github
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-runtime.usecases.expand
+    to: modecontroller.backend.assets.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.api.archive-import

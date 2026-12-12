@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.settings",
+  "updated_at": "2026-12-12T07:49:04.638Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.settings.about",
+    "modecontroller.web.settings.dialog",
+    "modecontroller.web.settings.page",
+    "modecontroller.web.settings.rows",
+    "modecontroller.web.settings.sections"
+  ]
+}

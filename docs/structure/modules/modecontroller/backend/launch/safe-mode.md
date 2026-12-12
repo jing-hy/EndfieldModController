@@ -12,13 +12,48 @@ description:
       Anti-cheat safe mode and d3d12 proxy switching.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.540Z"
+updated_at: "2026-12-12T07:50:02.000Z"
 fingerprint: c658bd5ed1c31f8cb224625aedc08c721c323d3be395336eb8a3c5c8e23759f8
 source:
   - path: "endfieldmodcontroller/launch/safe_mode.py"
     line: 1
     end_line: 263
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.safe_mode.enable_anti_cheat_safe_mode"
+    description:
+      zh: >
+          enable_anti_cheat_safe_mode 的对外入口。
+      en: >
+          Public entry enable_anti_cheat_safe_mode of Safe Mode & Proxy.
+  - protocol: rpc
+    path: "launch.safe_mode.restore_global_reshade_elevated"
+    description:
+      zh: >
+          restore_global_reshade_elevated 的对外入口。
+      en: >
+          Public entry restore_global_reshade_elevated of Safe Mode & Proxy.
+  - protocol: rpc
+    path: "launch.safe_mode.restore_anti_cheat_safe_mode"
+    description:
+      zh: >
+          restore_anti_cheat_safe_mode 的对外入口。
+      en: >
+          Public entry restore_anti_cheat_safe_mode of Safe Mode & Proxy.
+  - protocol: rpc
+    path: "launch.safe_mode.enable_d3d12_proxy_mode"
+    description:
+      zh: >
+          Use the game-directory ReShade as ``d3d12.dll`` and hide ``dxgi.dll``.
+      en: >
+          Public entry enable_d3d12_proxy_mode of Safe Mode & Proxy.
+  - protocol: rpc
+    path: "launch.safe_mode.restore_d3d12_proxy_mode"
+    description:
+      zh: >
+          restore_d3d12_proxy_mode 的对外入口。
+      en: >
+          Public entry restore_d3d12_proxy_mode of Safe Mode & Proxy.
 deps:
   - kind: call
     to: modecontroller.backend.launch.errors

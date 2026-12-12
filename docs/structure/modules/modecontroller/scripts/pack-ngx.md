@@ -30,9 +30,9 @@ apis:
           
 deps:
   - kind: reference
-    to: modecontroller.backend.components.assets-runtime.usecases.expand
+    to: modecontroller.backend.assets.usecases.expand
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: reference
-    to: modecontroller.backend.components.assets-runtime.usecases.baseline
+    to: modecontroller.backend.assets.usecases.baseline
     label: {zh: "导入并使用", en: "Imports and uses"}
 ---

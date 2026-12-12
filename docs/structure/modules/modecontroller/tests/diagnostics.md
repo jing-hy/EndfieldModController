@@ -12,7 +12,7 @@ description:
       Diagnostic bundle scope and zip entries, non-misleading log wording, stale temp cleanup, graphics-stack facts. Whether we can see the user scene at all depends on this group.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.604Z"
+updated_at: "2026-12-12T07:50:18.835Z"
 fingerprint: a7e1d2f1d1eb3e9d9c387ef115dc8c5286b4e56f91a64438ebde63f46a7c3946
 source:
   - path: "tests/diagnostics/test_diagnosis_collects_logs.py"
@@ -22,7 +22,49 @@ source:
   - path: "tests/diagnostics/test_graphics_stack_report.py"
   - path: "tests/diagnostics/test_log_wording_no_misleading.py"
   - path: "tests/diagnostics/test_stale_temp_cleanup.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "diagnostics.test_diagnosis_collects_logs.env"
+    description:
+      zh: >
+          env 的对外入口。
+      en: >
+          Public entry env of Diagnostics & Logs.
+  - protocol: rpc
+    path: "diagnostics.test_diagnosis_collects_logs.test_main_launch_log_is_collected"
+    description:
+      zh: >
+          ★ `runtime\launch.log`（主日志）必须进包 —— 它在 runtime 根、不在 logs\ 里。
+      en: >
+          Public entry test_main_launch_log_is_collected of Diagnostics & Logs.
+  - protocol: rpc
+    path: "diagnostics.test_diagnosis_collects_logs.test_subdirectory_arcnames_do_not_get_silently_dropped"
+    description:
+      zh: >
+          ★★ **带子目录的 arcname 不能静默丢**（这个坑让整批 291 份日志一份都没进包）。
+      en: >
+          Public entry test_subdirectory_arcnames_do_not_get_silently_dropped of Diagnostics & Logs.
+  - protocol: rpc
+    path: "diagnostics.test_diagnosis_collects_logs.test_game_crash_reports_are_collected"
+    description:
+      zh: >
+          ★ 游戏的崩溃报告（**带堆栈**那份）必须收 —— 这是 issue16 查不动的根因。
+      en: >
+          Public entry test_game_crash_reports_are_collected of Diagnostics & Logs.
+  - protocol: rpc
+    path: "diagnostics.test_diagnosis_collects_logs.test_player_prev_log_is_collected"
+    description:
+      zh: >
+          ★ 游戏 `Player-prev.log` 也要（崩溃那次常常只剩它完整）。
+      en: >
+          Public entry test_player_prev_log_is_collected of Diagnostics & Logs.
+  - protocol: rpc
+    path: "diagnostics.test_diagnosis_files.env"
+    description:
+      zh: >
+          env 的对外入口。
+      en: >
+          Public entry env of Diagnostics & Logs.
 deps:
   - kind: reference
     to: modecontroller.backend.observe

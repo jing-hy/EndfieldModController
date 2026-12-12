@@ -12,9 +12,51 @@ description:
       R18 tiers, paging, counts (pure).
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.644Z"
+updated_at: "2026-12-12T07:50:46.850Z"
 fingerprint: 0812d37b8d6ad7ab9b592f59bfd23f22fee00db176183a3294a7f4a0cf2dd646
 source:
   - path: "frontend/src/domain/store.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "domain.store.NSFW_MODES"
+    description:
+      zh: >
+          NSFW_MODES 的对外入口。
+      en: >
+          Public entry NSFW_MODES of Store judgement.
+  - protocol: rpc
+    path: "domain.store.DEFAULT_NSFW"
+    description:
+      zh: >
+          DEFAULT_NSFW 的对外入口。
+      en: >
+          Public entry DEFAULT_NSFW of Store judgement.
+  - protocol: rpc
+    path: "domain.store.PAGE_SIZE"
+    description:
+      zh: >
+          PAGE_SIZE 的对外入口。
+      en: >
+          Public entry PAGE_SIZE of Store judgement.
+  - protocol: rpc
+    path: "domain.store.SORTS"
+    description:
+      zh: >
+          SORTS 的对外入口。
+      en: >
+          Public entry SORTS of Store judgement.
+  - protocol: rpc
+    path: "domain.store.parseNsfw"
+    description:
+      zh: >
+          parseNsfw 的对外入口。
+      en: >
+          Public entry parseNsfw of Store judgement.
+  - protocol: rpc
+    path: "domain.store.resolveNsfw"
+    description:
+      zh: >
+          resolveNsfw 的对外入口。
+      en: >
+          Public entry resolveNsfw of Store judgement.
 ---

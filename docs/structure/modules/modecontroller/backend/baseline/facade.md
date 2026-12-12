@@ -84,13 +84,13 @@ apis:
           
 deps:
   - kind: reference
-    to: modecontroller.backend.game.clean.usecases.clean
+    to: modecontroller.backend.gameclean.usecases.clean
     label: {zh: "净化用它还原原版", en: "Cleaning restores via it"}
   - kind: reference
     to: modecontroller.backend.config.model
     label: {zh: "一次性迁移填注入方式", en: "Migration fills injection mode"}
   - kind: call
-    to: modecontroller.backend.game.clean.usecases.scan
+    to: modecontroller.backend.gameclean.usecases.scan
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---
 

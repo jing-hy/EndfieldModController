@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.assets.usecases",
+  "updated_at": "2026-12-12T07:48:51.804Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.assets.usecases.baseline",
+    "modecontroller.backend.assets.usecases.bundle",
+    "modecontroller.backend.assets.usecases.dlssnr",
+    "modecontroller.backend.assets.usecases.expand",
+    "modecontroller.backend.assets.usecases.importing",
+    "modecontroller.backend.assets.usecases.install",
+    "modecontroller.backend.assets.usecases.ports",
+    "modecontroller.backend.assets.usecases.repair",
+    "modecontroller.backend.assets.usecases.retire",
+    "modecontroller.backend.assets.usecases.sources",
+    "modecontroller.backend.assets.usecases.state"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.assets.usecases.baseline",
+        "modecontroller.backend.assets.usecases.bundle",
+        "modecontroller.backend.assets.usecases.dlssnr",
+        "modecontroller.backend.assets.usecases.expand",
+        "modecontroller.backend.assets.usecases.importing",
+        "modecontroller.backend.assets.usecases.install",
+        "modecontroller.backend.assets.usecases.ports",
+        "modecontroller.backend.assets.usecases.repair",
+        "modecontroller.backend.assets.usecases.retire",
+        "modecontroller.backend.assets.usecases.sources",
+        "modecontroller.backend.assets.usecases.state"
+      ]
+    }
+  ]
+}

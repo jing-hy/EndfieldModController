@@ -12,11 +12,18 @@ description:
       Polling, six actions, retry.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.658Z"
+updated_at: "2026-12-12T07:51:33.122Z"
 fingerprint: 9981133de4938ea79a539d378121b878b017b0fcb8769de89c03d6e39596117e
 source:
   - path: "frontend/src/viewmodels/useDeps.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useDeps.useDeps"
+    description:
+      zh: >
+          useDeps 的对外入口。
+      en: >
+          Public entry useDeps of Dependency flow.
 deps:
   - kind: call
     to: modecontroller.web.domain.deps

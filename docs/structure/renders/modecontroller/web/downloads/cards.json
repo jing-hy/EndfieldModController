@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.downloads.cards",
+  "updated_at": "2026-12-12T07:49:02.833Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.downloads.cards.deps-task",
+    "modecontroller.web.downloads.cards.downloaded",
+    "modecontroller.web.downloads.cards.item",
+    "modecontroller.web.downloads.cards.official-repair",
+    "modecontroller.web.downloads.cards.queue",
+    "modecontroller.web.downloads.cards.summary",
+    "modecontroller.web.downloads.cards.task-progress"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.downloads.cards.deps-task",
+        "modecontroller.web.downloads.cards.downloaded",
+        "modecontroller.web.downloads.cards.item",
+        "modecontroller.web.downloads.cards.official-repair",
+        "modecontroller.web.downloads.cards.queue",
+        "modecontroller.web.downloads.cards.summary",
+        "modecontroller.web.downloads.cards.task-progress"
+      ]
+    }
+  ]
+}

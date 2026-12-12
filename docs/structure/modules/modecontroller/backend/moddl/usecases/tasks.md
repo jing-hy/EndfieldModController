@@ -2,7 +2,6 @@
 uid: 61c5413b
 id: modecontroller.backend.moddl.usecases.tasks
 parent: modecontroller.backend.moddl.usecases
-state: planned
 tags: [refactor-v2]
 name: {zh: "任务计数", en: "Task Counting"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Counting semantics for the five states; batch progression still belongs to the existing queue state machine.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.552Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.311Z"
 fingerprint: 4b9a22afd5f97826ff80cafa17ac4690a470549bebda8e0ec7664417da63afbc
 source:
   - path: "endfieldmodcontroller/usecases/moddl/tasks.py"

@@ -12,13 +12,27 @@ description:
       Keeps the XXMI settings signature key present.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.540Z"
+updated_at: "2026-12-12T07:50:03.145Z"
 fingerprint: aa02fb0744ace93b0029782b1d2126c1a64d4ea66e567d636b5745eabb29c293
 source:
   - path: "endfieldmodcontroller/launch/signing.py"
     line: 1
     end_line: 121
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.signing.ensure_xxmi_signing_key"
+    description:
+      zh: >
+          确保 XXMI 的签名密钥**和** `Security.user_signature` 都在；缺了就生成一对。
+      en: >
+          Public entry ensure_xxmi_signing_key of Signing Key.
+  - protocol: rpc
+    path: "launch.signing.sign_xxmi_setting"
+    description:
+      zh: >
+          用 XXMI 自己的私钥给「危险设置」的值签名。
+      en: >
+          Public entry sign_xxmi_setting of Signing Key.
 deps:
   - kind: call
     to: modecontroller.backend.launch.errors

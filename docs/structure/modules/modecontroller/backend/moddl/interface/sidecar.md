@@ -2,7 +2,6 @@
 uid: c9f01613
 id: modecontroller.backend.moddl.interface.sidecar
 parent: modecontroller.backend.moddl.interface
-state: planned
 tags: [refactor-v2]
 name: {zh: "下载信息侧车", en: "Download Info Sidecar"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Write a human-readable download-info sidecar into the mod folder.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.551Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.309Z"
 fingerprint: 02847bcd91d937585d27c466ddd51cd095189a81fa9f7168fe3dc91454b679f6
 source:
   - path: "endfieldmodcontroller/moddownload/sidecar.py"

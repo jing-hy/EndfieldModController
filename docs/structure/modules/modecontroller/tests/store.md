@@ -12,7 +12,7 @@ description:
       Store catalog / search / details, site category inference, GameBanana file selection, store-page scrolling and slow image loading. Per-domain frontend behaviour stays here.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.634Z"
+updated_at: "2026-12-12T07:50:23.689Z"
 fingerprint: 51af0f7d3ecc9a552450d409860c3f927a458b8b282391a99371b873e8f4cd16
 source:
   - path: "tests/store/test_gamebanana_no_split.py"
@@ -24,7 +24,49 @@ source:
   - path: "tests/store/test_store_installed.py"
   - path: "tests/store/test_store_refresh_and_lightbox.py"
   - path: "tests/store/test_store_scroll_and_speed_format.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.test_gamebanana_no_split.test_gamebanana_subdomains_never_split"
+    description:
+      zh: >
+          ★ 香蕉网全部子域都不许并发分块（后缀匹配 ⇒ 编号动态覆盖，不写死）。
+      en: >
+          Public entry test_gamebanana_subdomains_never_split of Mod Store.
+  - protocol: rpc
+    path: "store.test_gamebanana_no_split.test_other_hosts_still_split"
+    description:
+      zh: >
+          别的域名（镜像线路等）照常允许分块 —— 别把整个机制关掉。
+      en: >
+          Public entry test_other_hosts_still_split of Mod Store.
+  - protocol: rpc
+    path: "store.test_gamebanana_no_split.test_explicit_always_still_wins"
+    description:
+      zh: >
+          用户/调用方显式要求加速时仍然放行（`policy="always"`），不改变既有语义。
+      en: >
+          Public entry test_explicit_always_still_wins of Mod Store.
+  - protocol: rpc
+    path: "store.test_gamebanana_no_split.test_mod_download_preserves_user_policy"
+    description:
+      zh: >
+          ★ Mod 下载入口不得改写用户的档位（2026-12-03 用户反馈的现场）。
+      en: >
+          Public entry test_mod_download_preserves_user_policy of Mod Store.
+  - protocol: rpc
+    path: "store.test_moddl_gamebanana.env_split_mod_files"
+    description:
+      zh: >
+          env_split_mod_files 的对外入口。
+      en: >
+          Public entry env_split_mod_files of Mod Store.
+  - protocol: rpc
+    path: "store.test_moddl_gamebanana.test_picks_newest_not_first"
+    description:
+      zh: >
+          ⭐ 核心回归：不能取列表第一个，要取**更新时间最新**的。
+      en: >
+          Public entry test_picks_newest_not_first of Mod Store.
 deps:
   - kind: reference
     to: modecontroller.backend.store

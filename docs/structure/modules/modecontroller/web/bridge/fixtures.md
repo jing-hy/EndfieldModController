@@ -12,9 +12,44 @@ description:
       Fixtures for five scenarios.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.637Z"
+updated_at: "2026-12-12T07:50:26.704Z"
 fingerprint: cd1e86e605af4d3fef4cd128724dacc1b04f7f6a7b66c340d7953ef7d31cdbec
 source:
   - path: "frontend/src/lib/bridge/fixtures.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "bridge.fixtures.demoState"
+    description:
+      zh: >
+          demoState 的对外入口。
+      en: >
+          Public entry demoState of Mock Fixtures.
+  - protocol: rpc
+    path: "bridge.fixtures.demoGallery"
+    description:
+      zh: >
+          demoGallery 的对外入口。
+      en: >
+          Public entry demoGallery of Mock Fixtures.
+  - protocol: rpc
+    path: "bridge.fixtures.demoConflicts"
+    description:
+      zh: >
+          demoConflicts 的对外入口。
+      en: >
+          Public entry demoConflicts of Mock Fixtures.
+  - protocol: rpc
+    path: "bridge.fixtures.demoScenario"
+    description:
+      zh: >
+          demoScenario 的对外入口。
+      en: >
+          Public entry demoScenario of Mock Fixtures.
+  - protocol: rpc
+    path: "bridge.fixtures.scenarioFromUrl"
+    description:
+      zh: >
+          scenarioFromUrl 的对外入口。
+      en: >
+          Public entry scenarioFromUrl of Mock Fixtures.
 ---

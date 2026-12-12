@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.download.usecases",
+  "updated_at": "2026-12-12T07:48:54.645Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.download.usecases.attempt",
+    "modecontroller.backend.download.usecases.fetch",
+    "modecontroller.backend.download.usecases.gate",
+    "modecontroller.backend.download.usecases.lines",
+    "modecontroller.backend.download.usecases.log",
+    "modecontroller.backend.download.usecases.payload",
+    "modecontroller.backend.download.usecases.ports",
+    "modecontroller.backend.download.usecases.settle",
+    "modecontroller.backend.download.usecases.state",
+    "modecontroller.backend.download.usecases.transfer"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.download.usecases.attempt",
+        "modecontroller.backend.download.usecases.fetch",
+        "modecontroller.backend.download.usecases.gate",
+        "modecontroller.backend.download.usecases.lines",
+        "modecontroller.backend.download.usecases.log",
+        "modecontroller.backend.download.usecases.payload",
+        "modecontroller.backend.download.usecases.ports",
+        "modecontroller.backend.download.usecases.settle",
+        "modecontroller.backend.download.usecases.state",
+        "modecontroller.backend.download.usecases.transfer"
+      ]
+    }
+  ]
+}

@@ -12,11 +12,32 @@ description:
       Launch stage status for the UI and the log outlet.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.541Z"
+updated_at: "2026-12-12T07:50:04.415Z"
 fingerprint: ca428dd220c2403cbfabd2b22459fdc987949f9929893093a3206e2782d981a3
 source:
   - path: "endfieldmodcontroller/launch/state.py"
     line: 1
     end_line: 50
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.state.set_launch_stage"
+    description:
+      zh: >
+          记录"一键启动**当前走到哪一步**"，供界面显示进度（2026-10-07 用户要求）。
+      en: >
+          Public entry set_launch_stage of Launch Stage State.
+  - protocol: rpc
+    path: "launch.state.current_launch_stage"
+    description:
+      zh: >
+          给 `api.get_state()` 用：当前阶段文案 + 开始时刻（空 = 没在启动 / 已过期）。
+      en: >
+          Public entry current_launch_stage of Launch Stage State.
+  - protocol: rpc
+    path: "launch.state.elevated_start_hint"
+    description:
+      zh: >
+          告诉用户「怎么用管理员身份重开本程序」。
+      en: >
+          Public entry elevated_start_hint of Launch Stage State.
 ---

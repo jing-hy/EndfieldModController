@@ -12,11 +12,18 @@ description:
       Assembles the panel from ten components only.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.651Z"
+updated_at: "2026-12-12T07:51:07.294Z"
 fingerprint: e8bb05b621a90b030fff0814bd3332726b256501b5cf9060339719f049ed12b5
 source:
   - path: "frontend/src/overlay/OverlayApp.vue"
-apis: []
+apis:
+  - protocol: file
+    path: "OverlayApp"
+    description:
+      zh: >
+          纯数据/配置：面板装配；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Overlay assembly); nothing callable, values are read directly.
 deps:
   - kind: call
     to: modecontroller.web.overlay.components

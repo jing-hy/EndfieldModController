@@ -12,13 +12,20 @@ description:
       Whether this source may open multiple connections right now: tokenless direct GitHub never boosts itself; only lines slower than 1.5 MB/s may hand over to mirror chunk-grabbing; rate-limited hosts stay single.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.528Z"
+updated_at: "2026-12-12T07:49:51.395Z"
 fingerprint: 649bbdbf2e9b22bbca698c38d1c196a7e7dc768788d66500b1a93945ea4e1d99
 source:
   - path: "endfieldmodcontroller/usecases/net/gate.py"
     line: 1
     end_line: 111
-apis: []
+apis:
+  - protocol: file
+    path: "gate"
+    description:
+      zh: >
+          纯数据/配置：并发门禁；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Parallel Gate); nothing callable, values are read directly.
 deps:
   - kind: call
     to: modecontroller.backend.download.usecases.state

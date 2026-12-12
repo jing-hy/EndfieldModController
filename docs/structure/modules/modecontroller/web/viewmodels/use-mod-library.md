@@ -12,9 +12,16 @@ description:
       Mod library view model: cover queue, character polling, menu orchestration.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.659Z"
+updated_at: "2026-12-12T07:51:36.250Z"
 fingerprint: d9e83f67ebe74dd215fa9830fed91685687f25804d64abef498f43ccbb5a92ab
 source:
   - path: "frontend/src/viewmodels/useModLibrary.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useModLibrary.useModLibrary"
+    description:
+      zh: >
+          useModLibrary 的对外入口。
+      en: >
+          Public entry useModLibrary of Mod Library VM.
 ---

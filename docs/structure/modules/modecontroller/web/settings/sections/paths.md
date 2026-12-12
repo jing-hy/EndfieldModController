@@ -12,9 +12,51 @@ description:
       Workspace, game, component and runtime paths.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.653Z"
+updated_at: "2026-12-12T07:51:18.108Z"
 fingerprint: 2d557d9f99ce2a178cc13cd44eca61df8ad615cf58f412e34d866819f2d6f36e
 source:
   - path: "frontend/src/components/settings/SettingsPathsSection.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "settings.SettingsPathsSection.values"
+    description:
+      zh: >
+          组件入参 values。
+      en: >
+          Component prop values.
+  - protocol: rpc
+    path: "settings.SettingsPathsSection.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "settings.SettingsPathsSection.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "settings.SettingsPathsSection.save"
+    description:
+      zh: >
+          组件事件 save。
+      en: >
+          Component event save.
+  - protocol: rpc
+    path: "settings.SettingsPathsSection.browse"
+    description:
+      zh: >
+          组件事件 browse。
+      en: >
+          Component event browse.
+  - protocol: rpc
+    path: "settings.SettingsPathsSection.act"
+    description:
+      zh: >
+          组件事件 act。
+      en: >
+          Component event act.
 ---

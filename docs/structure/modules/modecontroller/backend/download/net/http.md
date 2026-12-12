@@ -12,13 +12,27 @@ description:
       Opens connections through the proxy, probes size/Range plus the first bytes, checks TCP reachability, health-checks several lines, polls readability and reads a whole body.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.526Z"
+updated_at: "2026-12-12T07:49:45.061Z"
 fingerprint: a70ccba460ece54280a3eeb9275f709cca6c48617691eb3746b979be535032c9
 source:
   - path: "endfieldmodcontroller/net/http.py"
     line: 1
     end_line: 216
-apis: []
+apis:
+  - protocol: rpc
+    path: "net.http.probe"
+    description:
+      zh: >
+          返回 (总大小, 是否支持 Range, 最终 URL, 首字节, Content-Type)。
+      en: >
+          Public entry probe of HTTP and Probing.
+  - protocol: rpc
+    path: "net.http.read_body"
+    description:
+      zh: >
+          读完整正文（HTML / JSON 这类小请求），返回 `(最终 URL, 内容)`。
+      en: >
+          Public entry read_body of HTTP and Probing.
 deps:
   - kind: call
     to: modecontroller.backend.download.net.constants

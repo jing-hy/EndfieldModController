@@ -1,8 +1,12 @@
 {
   "schema_version": 1,
   "id": "modecontroller.scripts",
-  "updated_at": "2026-12-06T02:39:16.220Z",
+  "updated_at": "2026-12-12T07:48:58.981Z",
   "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
   "order": [
     "modecontroller.scripts.build-exe",
     "modecontroller.scripts.exe-entry",
@@ -23,6 +27,39 @@
     "modecontroller.scripts.self-check",
     "modecontroller.scripts.setup-reshade",
     "modecontroller.scripts.ui-ctl",
-    "modecontroller.scripts.who-is-running"
+    "modecontroller.scripts.who-is-running",
+    "modecontroller.scripts.release-gate"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.scripts.build-exe",
+        "modecontroller.scripts.exe-entry",
+        "modecontroller.scripts.build-addon",
+        "modecontroller.scripts.test-addon-hook",
+        "modecontroller.scripts.assets-bundle",
+        "modecontroller.scripts.pack-ngx",
+        "modecontroller.scripts.build-release",
+        "modecontroller.scripts.release-version",
+        "modecontroller.scripts.prepare-release",
+        "modecontroller.scripts.upload-assets",
+        "modecontroller.scripts.push",
+        "modecontroller.scripts.snapshot",
+        "modecontroller.scripts.fetch-characters",
+        "modecontroller.scripts.gen-pinyin",
+        "modecontroller.scripts.gen-hints",
+        "modecontroller.scripts.make-demo",
+        "modecontroller.scripts.self-check",
+        "modecontroller.scripts.setup-reshade",
+        "modecontroller.scripts.ui-ctl",
+        "modecontroller.scripts.who-is-running",
+        "modecontroller.scripts.release-gate"
+      ]
+    }
   ]
 }

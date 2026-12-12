@@ -12,13 +12,55 @@ description:
       Full index and incremental refresh: per-page retries without fail-fast, merge-on-incomplete with complete=False, a 24 h versus 10 min TTL, and one shared read-modify-write lock.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.584Z"
+updated_at: "2026-12-12T07:50:14.762Z"
 fingerprint: 90f218fff255c892f400d8f7119283161abb5642ae9f4b173e74c155fe92b8db
 source:
   - path: "endfieldmodcontroller/usecases/store/index.py"
     line: 1
     end_line: 273
-apis: []
+apis:
+  - protocol: rpc
+    path: "store.index.index_state"
+    description:
+      zh: >
+          索引的**可信状态**（条数 / 站点总数 / 是否完整 / 多久以前拿的 / 失败页）。
+      en: >
+          Public entry index_state of Store Index Refresh.
+  - protocol: rpc
+    path: "store.index.load_index"
+    description:
+      zh: >
+          读本地索引（读不到/坏了当空 —— 状态文件坏了只该导致"这次当没有"）。
+      en: >
+          Public entry load_index of Store Index Refresh.
+  - protocol: rpc
+    path: "store.index.index_age"
+    description:
+      zh: >
+          这份索引距今多少秒（没有索引时等于"很久以前"）。
+      en: >
+          Public entry index_age of Store Index Refresh.
+  - protocol: rpc
+    path: "store.index.build_index"
+    description:
+      zh: >
+          把所有 Mod 拉一遍（2026-11-07 实测站点 796 条 = 16 页 × 50）。
+      en: >
+          Public entry build_index of Store Index Refresh.
+  - protocol: rpc
+    path: "store.index.ensure_index"
+    description:
+      zh: >
+          确保本地索引可用（新鲜就直接用；拉失败**静默回退旧缓存**）。
+      en: >
+          Public entry ensure_index of Store Index Refresh.
+  - protocol: rpc
+    path: "store.index.head_refresh"
+    description:
+      zh: >
+          **增量刷新**：只拉最上面几页，把新 Mod 并进本地索引，其余条目一条都不动。
+      en: >
+          Public entry head_refresh of Store Index Refresh.
 deps:
   - kind: call
     to: modecontroller.backend.store.usecases.ports

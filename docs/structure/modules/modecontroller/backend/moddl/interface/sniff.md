@@ -2,7 +2,6 @@
 uid: "35446184"
 id: modecontroller.backend.moddl.interface.sniff
 parent: modecontroller.backend.moddl.interface
-state: planned
 tags: [refactor-v2]
 name: {zh: "容器格式嗅探", en: "Container Sniffing"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Detect RAR4/RAR5/ZIP/7z/gz from the header and only rename the suffix.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.551Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.310Z"
 fingerprint: 8c15ee85b341892510ed3aba9343b0c494256caad9bfcfcb502c92e443944c5b
 source:
   - path: "endfieldmodcontroller/moddownload/sniff.py"

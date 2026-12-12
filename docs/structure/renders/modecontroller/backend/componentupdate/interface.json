@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.componentupdate.interface",
+  "updated_at": "2026-12-12T07:48:52.431Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.componentupdate.interface.archives",
+    "modecontroller.backend.componentupdate.interface.constants",
+    "modecontroller.backend.componentupdate.interface.download",
+    "modecontroller.backend.componentupdate.interface.files",
+    "modecontroller.backend.componentupdate.interface.pe",
+    "modecontroller.backend.componentupdate.interface.upstream"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.componentupdate.interface.archives",
+        "modecontroller.backend.componentupdate.interface.constants",
+        "modecontroller.backend.componentupdate.interface.download",
+        "modecontroller.backend.componentupdate.interface.files",
+        "modecontroller.backend.componentupdate.interface.pe",
+        "modecontroller.backend.componentupdate.interface.upstream"
+      ]
+    }
+  ]
+}

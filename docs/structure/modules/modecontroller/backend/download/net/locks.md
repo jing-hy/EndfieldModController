@@ -12,11 +12,18 @@ description:
       One writer per target file (case and relative paths normalised); a collision is refused instead of sharing a temp file.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.526Z"
+updated_at: "2026-12-12T07:49:46.154Z"
 fingerprint: 18fba135d63f2aec3b5568ff8cc99f05e29036035b6f277b1f3e073c21168a47
 source:
   - path: "endfieldmodcontroller/net/locks.py"
     line: 1
     end_line: 25
-apis: []
+apis:
+  - protocol: file
+    path: "locks"
+    description:
+      zh: >
+          纯数据/配置：目标锁；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Target Locks); nothing callable, values are read directly.
 ---

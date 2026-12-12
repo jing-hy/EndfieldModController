@@ -12,11 +12,53 @@ description:
       Assist list row.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.636Z"
+updated_at: "2026-12-12T07:50:24.828Z"
 fingerprint: aa02a875b54e77d30450785e0de0d58ee07d1b00918bf111ce2a49c54df7fc41
 source:
   - path: "frontend/src/components/assist/AssistRow.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "assist.AssistRow.mod"
+    description:
+      zh: >
+          组件入参 mod。
+      en: >
+          Component prop mod.
+  - protocol: rpc
+    path: "assist.AssistRow.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "assist.AssistRow.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "assist.AssistRow.toggle"
+    description:
+      zh: >
+          组件事件 toggle。
+      en: >
+          Component event toggle.
+  - protocol: rpc
+    path: "assist.AssistRow.menu"
+    description:
+      zh: >
+          组件事件 menu。
+      en: >
+          Component event menu.
+  - protocol: rpc
+    path: "assist.AssistRow.menu-away"
+    description:
+      zh: >
+          组件事件 menu-away。
+      en: >
+          Component event menu-away.
 deps:
   - kind: event
     to: modecontroller.web.assist.page

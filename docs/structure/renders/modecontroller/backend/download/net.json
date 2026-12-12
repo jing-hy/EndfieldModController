@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.download.net",
+  "updated_at": "2026-12-12T07:48:54.335Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.download.net.constants",
+    "modecontroller.backend.download.net.env",
+    "modecontroller.backend.download.net.files",
+    "modecontroller.backend.download.net.http",
+    "modecontroller.backend.download.net.lines-cache",
+    "modecontroller.backend.download.net.locks",
+    "modecontroller.backend.download.net.log",
+    "modecontroller.backend.download.net.pacing",
+    "modecontroller.backend.download.net.parallel",
+    "modecontroller.backend.download.net.parts",
+    "modecontroller.backend.download.net.sequential",
+    "modecontroller.backend.download.net.urls"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.download.net.constants",
+        "modecontroller.backend.download.net.env",
+        "modecontroller.backend.download.net.files",
+        "modecontroller.backend.download.net.http",
+        "modecontroller.backend.download.net.lines-cache",
+        "modecontroller.backend.download.net.locks",
+        "modecontroller.backend.download.net.log",
+        "modecontroller.backend.download.net.pacing",
+        "modecontroller.backend.download.net.parallel",
+        "modecontroller.backend.download.net.parts",
+        "modecontroller.backend.download.net.sequential",
+        "modecontroller.backend.download.net.urls"
+      ]
+    }
+  ]
+}

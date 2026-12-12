@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.download",
+  "updated_at": "2026-12-12T07:48:54.021Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "左侧是门面与端口实现（谁在调、端口从哪来），右侧是这一层里各自独立的小模块。",
+    "en": "Left is the facade and adapters, right are the individual modules of this layer."
+  },
+  "order": [
+    "modecontroller.backend.download.facade",
+    "modecontroller.backend.download.adapters",
+    "modecontroller.backend.download.usecases",
+    "modecontroller.backend.download.net"
+  ]
+}

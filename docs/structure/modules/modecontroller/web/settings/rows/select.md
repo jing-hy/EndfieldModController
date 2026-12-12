@@ -12,9 +12,37 @@ description:
       Select row with display fallback.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.652Z"
+updated_at: "2026-12-12T07:51:12.895Z"
 fingerprint: a52bbef5e3fa2020050e3d221c3f18538e1734d49badab87c72e7a93da87239f
 source:
   - path: "frontend/src/components/settings/SettingsRowSelect.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "settings.SettingsRowSelect.label"
+    description:
+      zh: >
+          组件入参 label。
+      en: >
+          Component prop label.
+  - protocol: rpc
+    path: "settings.SettingsRowSelect.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "settings.SettingsRowSelect.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "settings.SettingsRowSelect.hint"
+    description:
+      zh: >
+          组件入参 hint。
+      en: >
+          Component prop hint.
 ---

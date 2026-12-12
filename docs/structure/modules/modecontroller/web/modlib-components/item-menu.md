@@ -12,9 +12,51 @@ description:
       Context menu emitting action names.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.648Z"
+updated_at: "2026-12-12T07:50:57.265Z"
 fingerprint: 3144a98df924d7fc2cf0e8bb7304d47a3f7e50e8f12ce3ad1737ac595d357c3b
 source:
   - path: "frontend/src/components/modlib/ItemMenu.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "modlib.ItemMenu.menu"
+    description:
+      zh: >
+          组件入参 menu。
+      en: >
+          Component prop menu.
+  - protocol: rpc
+    path: "modlib.ItemMenu.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "modlib.ItemMenu.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "modlib.ItemMenu.act"
+    description:
+      zh: >
+          组件事件 act。
+      en: >
+          Component event act.
+  - protocol: rpc
+    path: "modlib.ItemMenu.close"
+    description:
+      zh: >
+          组件事件 close。
+      en: >
+          Component event close.
+  - protocol: rpc
+    path: "modlib.ItemMenu.hover-in"
+    description:
+      zh: >
+          组件事件 hover-in。
+      en: >
+          Component event hover-in.
 ---

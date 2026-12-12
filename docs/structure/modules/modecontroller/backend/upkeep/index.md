@@ -12,7 +12,7 @@ description:
       Keeping things healthy over time: trashing user-removed mods, mirroring the library, checking and applying program self-updates, and fetching remote announcements that can gate a launch.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.585Z"
+updated_at: "2026-12-12T07:38:58.250Z"
 fingerprint: e2f92978cee47edf85b2fdd4cedd624e9622724aa773c1114ccbebf85983c824
 source:
   - path: "endfieldmodcontroller/modlib.py"
@@ -23,7 +23,7 @@ source:
     end_line: 366
   - path: "endfieldmodcontroller/updates.py"
     line: 1
-    end_line: 771
+    end_line: 147
 deps:
   - kind: call
     to: modecontroller.backend.config.model
@@ -41,7 +41,7 @@ deps:
     to: modecontroller.backend.builtin.facade
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.components.rabbitfx
+    to: modecontroller.backend.bundle.rabbitfx
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.config.fsutil
@@ -56,7 +56,7 @@ deps:
     to: modecontroller.backend.upkeep.modbackup
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.github
+    to: modecontroller.backend.bundle.github
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.download

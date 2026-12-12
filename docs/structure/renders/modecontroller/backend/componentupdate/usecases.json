@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.componentupdate.usecases",
+  "updated_at": "2026-12-12T07:48:52.739Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.componentupdate.usecases.batch",
+    "modecontroller.backend.componentupdate.usecases.check",
+    "modecontroller.backend.componentupdate.usecases.install",
+    "modecontroller.backend.componentupdate.usecases.models",
+    "modecontroller.backend.componentupdate.usecases.ports",
+    "modecontroller.backend.componentupdate.usecases.versions"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.componentupdate.usecases.batch",
+        "modecontroller.backend.componentupdate.usecases.check",
+        "modecontroller.backend.componentupdate.usecases.install",
+        "modecontroller.backend.componentupdate.usecases.models",
+        "modecontroller.backend.componentupdate.usecases.ports",
+        "modecontroller.backend.componentupdate.usecases.versions"
+      ]
+    }
+  ]
+}

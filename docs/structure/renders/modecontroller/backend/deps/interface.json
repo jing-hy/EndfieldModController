@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.deps.interface",
+  "updated_at": "2026-12-12T07:48:53.404Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.deps.interface.archive",
+    "modecontroller.backend.deps.interface.cache-download",
+    "modecontroller.backend.deps.interface.constants",
+    "modecontroller.backend.deps.interface.http",
+    "modecontroller.backend.deps.interface.install-files",
+    "modecontroller.backend.deps.interface.manifest",
+    "modecontroller.backend.deps.interface.tools-7z",
+    "modecontroller.backend.deps.interface.upstream"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.deps.interface.archive",
+        "modecontroller.backend.deps.interface.cache-download",
+        "modecontroller.backend.deps.interface.constants",
+        "modecontroller.backend.deps.interface.http",
+        "modecontroller.backend.deps.interface.install-files",
+        "modecontroller.backend.deps.interface.manifest",
+        "modecontroller.backend.deps.interface.tools-7z",
+        "modecontroller.backend.deps.interface.upstream"
+      ]
+    }
+  ]
+}

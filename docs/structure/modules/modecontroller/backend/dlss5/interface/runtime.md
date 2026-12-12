@@ -48,7 +48,7 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.components.assets-runtime.usecases.expand
+    to: modecontroller.backend.assets.usecases.expand
     label: {zh: "资产选择与落位", en: "Asset selection"}
   - kind: call
     to: modecontroller.backend.observe.device

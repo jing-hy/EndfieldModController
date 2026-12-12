@@ -12,11 +12,18 @@ description:
       Edge notifications for download states.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.659Z"
+updated_at: "2026-12-12T07:51:35.634Z"
 fingerprint: dd9ef344389d2d7f121f3d8dd7afc5b1930a7faae9a19d91778fd9bb824493f9
 source:
   - path: "frontend/src/viewmodels/useModDownloadWatch.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useModDownloadWatch.useModDownloadWatch"
+    description:
+      zh: >
+          useModDownloadWatch 的对外入口。
+      en: >
+          Public entry useModDownloadWatch of Download watchers.
 deps:
   - kind: call
     to: modecontroller.web.bridge

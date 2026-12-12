@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.assets.interface",
+  "updated_at": "2026-12-12T07:48:51.489Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.assets.interface.archives",
+    "modecontroller.backend.assets.interface.clock",
+    "modecontroller.backend.assets.interface.constants",
+    "modecontroller.backend.assets.interface.digest",
+    "modecontroller.backend.assets.interface.models",
+    "modecontroller.backend.assets.interface.packing",
+    "modecontroller.backend.assets.interface.probes",
+    "modecontroller.backend.assets.interface.roots",
+    "modecontroller.backend.assets.interface.stamps"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.assets.interface.archives",
+        "modecontroller.backend.assets.interface.clock",
+        "modecontroller.backend.assets.interface.constants",
+        "modecontroller.backend.assets.interface.digest",
+        "modecontroller.backend.assets.interface.models",
+        "modecontroller.backend.assets.interface.packing",
+        "modecontroller.backend.assets.interface.probes",
+        "modecontroller.backend.assets.interface.roots",
+        "modecontroller.backend.assets.interface.stamps"
+      ]
+    }
+  ]
+}

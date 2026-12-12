@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.deps.usecases",
+  "updated_at": "2026-12-12T07:48:53.718Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.deps.usecases.batch",
+    "modecontroller.backend.deps.usecases.missing",
+    "modecontroller.backend.deps.usecases.models",
+    "modecontroller.backend.deps.usecases.paths",
+    "modecontroller.backend.deps.usecases.plan",
+    "modecontroller.backend.deps.usecases.ports",
+    "modecontroller.backend.deps.usecases.report",
+    "modecontroller.backend.deps.usecases.update"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.deps.usecases.batch",
+        "modecontroller.backend.deps.usecases.missing",
+        "modecontroller.backend.deps.usecases.models",
+        "modecontroller.backend.deps.usecases.paths",
+        "modecontroller.backend.deps.usecases.plan",
+        "modecontroller.backend.deps.usecases.ports",
+        "modecontroller.backend.deps.usecases.report",
+        "modecontroller.backend.deps.usecases.update"
+      ]
+    }
+  ]
+}

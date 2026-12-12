@@ -2,7 +2,6 @@
 uid: 98e9273c
 id: modecontroller.backend.moddl.facade
 parent: modecontroller.backend.moddl
-state: planned
 tags: [refactor-v2]
 name: {zh: "下载门面与组合根", en: "Download Facade"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Re-exports and injection only; all 20 legacy public names are kept because the download queue and store details call them.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.549Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.308Z"
 fingerprint: a121094fabf5e188845afca2c384d639c16dbfa0421886838d6482777577e541
 source:
   - path: "endfieldmodcontroller/moddl.py"

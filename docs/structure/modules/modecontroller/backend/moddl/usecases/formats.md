@@ -2,7 +2,6 @@
 uid: 45b960ae
 id: modecontroller.backend.moddl.usecases.formats
 parent: modecontroller.backend.moddl.usecases
-state: planned
 tags: [refactor-v2]
 name: {zh: "可解压判定", en: "Extractability Verdict"}
 description:
@@ -12,8 +11,8 @@ description:
   en: >
       Whether an archive can be imported automatically and how to fix its suffix.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.551Z"
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:38:25.310Z"
 fingerprint: 40d9380cc12efb2f15466e0e51c3a9b8c207f9c505c06de6d7dcd2d521299283
 source:
   - path: "endfieldmodcontroller/usecases/moddl/formats.py"

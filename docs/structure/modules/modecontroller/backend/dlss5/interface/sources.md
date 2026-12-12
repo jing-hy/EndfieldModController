@@ -42,7 +42,7 @@ deps:
     to: modecontroller.backend.download
     label: {zh: "下载器", en: "Downloader"}
   - kind: call
-    to: modecontroller.backend.components.offline-deps
+    to: modecontroller.backend.bundle.offline-deps
     label: {zh: "离线包索引", en: "Offline index"}
   - kind: call
     to: modecontroller.backend.componentupdate.facade

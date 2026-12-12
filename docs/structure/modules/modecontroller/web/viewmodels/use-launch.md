@@ -12,11 +12,18 @@ description:
       Launch sequence, polling, dialogs.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.658Z"
+updated_at: "2026-12-12T07:51:34.951Z"
 fingerprint: 8d091365ac73b7be52ad7892911e16d0cbbe2b6e93784ebdb9c3ef8b586f8792
 source:
   - path: "frontend/src/viewmodels/useLaunch.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useLaunch.useLaunch"
+    description:
+      zh: >
+          useLaunch 的对外入口。
+      en: >
+          Public entry useLaunch of Launch flow.
 deps:
   - kind: call
     to: modecontroller.web.domain.launch

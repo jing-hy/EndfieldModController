@@ -12,9 +12,16 @@ description:
       Announcement consumption and desktop-root prompt.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.658Z"
+updated_at: "2026-12-12T07:51:31.284Z"
 fingerprint: 7d1fddd38c823e729e87bbe05a067f36605e2ed3056056efdf7390189d13acc5
 source:
   - path: "frontend/src/viewmodels/useAnnouncements.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useAnnouncements.useAnnouncements"
+    description:
+      zh: >
+          useAnnouncements 的对外入口。
+      en: >
+          Public entry useAnnouncements of Announcements VM.
 ---

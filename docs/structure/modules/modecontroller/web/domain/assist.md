@@ -12,11 +12,53 @@ description:
       Assist filtering and wallpaper exclusion.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.641Z"
+updated_at: "2026-12-12T07:50:40.466Z"
 fingerprint: 67f30d343b36e76c3dc8dad25cbe3a5eff45ca44f88b602dcf8f50e2ad3086a6
 source:
   - path: "frontend/src/domain/assist.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "domain.assist.WALLPAPER_GROUP"
+    description:
+      zh: >
+          WALLPAPER_GROUP 的对外入口。
+      en: >
+          Public entry WALLPAPER_GROUP of Assist judgement.
+  - protocol: rpc
+    path: "domain.assist.ASSIST_GROUP_ORDER"
+    description:
+      zh: >
+          ASSIST_GROUP_ORDER 的对外入口。
+      en: >
+          Public entry ASSIST_GROUP_ORDER of Assist judgement.
+  - protocol: rpc
+    path: "domain.assist.FALLBACK_GROUP"
+    description:
+      zh: >
+          FALLBACK_GROUP 的对外入口。
+      en: >
+          Public entry FALLBACK_GROUP of Assist judgement.
+  - protocol: rpc
+    path: "domain.assist.assistMods"
+    description:
+      zh: >
+          assistMods 的对外入口。
+      en: >
+          Public entry assistMods of Assist judgement.
+  - protocol: rpc
+    path: "domain.assist.isWallpaper"
+    description:
+      zh: >
+          isWallpaper 的对外入口。
+      en: >
+          Public entry isWallpaper of Assist judgement.
+  - protocol: rpc
+    path: "domain.assist.layoutOf"
+    description:
+      zh: >
+          layoutOf 的对外入口。
+      en: >
+          Public entry layoutOf of Assist judgement.
 deps:
   - kind: call
     to: modecontroller.web.domain.modlib

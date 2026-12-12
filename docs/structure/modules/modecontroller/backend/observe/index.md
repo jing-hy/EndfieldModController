@@ -47,7 +47,7 @@ deps:
     to: modecontroller.backend.launch.dlss5-targets
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.versions
+    to: modecontroller.backend.bundle.versions
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.observe.evidence

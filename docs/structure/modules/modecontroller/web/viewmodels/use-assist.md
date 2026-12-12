@@ -12,11 +12,18 @@ description:
       Cover queue, menu placement.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.658Z"
+updated_at: "2026-12-12T07:51:31.852Z"
 fingerprint: d87c617726a620f06518ede8596313ce3cbb46f5ecd7750551fe582afe3a5a1f
 source:
   - path: "frontend/src/viewmodels/useAssist.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useAssist.useAssist"
+    description:
+      zh: >
+          useAssist 的对外入口。
+      en: >
+          Public entry useAssist of Assist flow.
 deps:
   - kind: call
     to: modecontroller.web.domain.assist

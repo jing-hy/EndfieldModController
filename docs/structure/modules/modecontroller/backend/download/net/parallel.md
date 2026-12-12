@@ -12,13 +12,20 @@ description:
       A shared chunk queue: longest-first, block-level resume, multi-line grabbing with eviction, a monotonic progress high-water mark, and line switching per retry.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.527Z"
+updated_at: "2026-12-12T07:49:47.908Z"
 fingerprint: ee916185711385c5759375ed34711432d42478c187cf133e9db8a452fee43d97
 source:
   - path: "endfieldmodcontroller/net/parallel.py"
     line: 1
     end_line: 291
-apis: []
+apis:
+  - protocol: file
+    path: "parallel"
+    description:
+      zh: >
+          纯数据/配置：并发抢块；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Parallel Chunking); nothing callable, values are read directly.
 deps:
   - kind: call
     to: modecontroller.backend.download.net.http

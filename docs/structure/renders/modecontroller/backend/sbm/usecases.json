@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.sbm.usecases",
+  "updated_at": "2026-12-12T07:48:58.047Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.sbm.usecases.data",
+    "modecontroller.backend.sbm.usecases.deploy",
+    "modecontroller.backend.sbm.usecases.inject",
+    "modecontroller.backend.sbm.usecases.manager",
+    "modecontroller.backend.sbm.usecases.models",
+    "modecontroller.backend.sbm.usecases.pack",
+    "modecontroller.backend.sbm.usecases.ports",
+    "modecontroller.backend.sbm.usecases.remove",
+    "modecontroller.backend.sbm.usecases.status",
+    "modecontroller.backend.sbm.usecases.version"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.sbm.usecases.data",
+        "modecontroller.backend.sbm.usecases.deploy",
+        "modecontroller.backend.sbm.usecases.inject",
+        "modecontroller.backend.sbm.usecases.manager",
+        "modecontroller.backend.sbm.usecases.models",
+        "modecontroller.backend.sbm.usecases.pack",
+        "modecontroller.backend.sbm.usecases.ports",
+        "modecontroller.backend.sbm.usecases.remove",
+        "modecontroller.backend.sbm.usecases.status",
+        "modecontroller.backend.sbm.usecases.version"
+      ]
+    }
+  ]
+}

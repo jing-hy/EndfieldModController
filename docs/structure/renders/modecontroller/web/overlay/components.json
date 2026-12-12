@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.overlay.components",
+  "updated_at": "2026-12-12T07:49:04.346Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.overlay.components.action-row",
+    "modecontroller.web.overlay.components.banner",
+    "modecontroller.web.overlay.components.footer",
+    "modecontroller.web.overlay.components.header",
+    "modecontroller.web.overlay.components.intro",
+    "modecontroller.web.overlay.components.mod-card",
+    "modecontroller.web.overlay.components.mod-detail",
+    "modecontroller.web.overlay.components.mod-list",
+    "modecontroller.web.overlay.components.notice",
+    "modecontroller.web.overlay.components.toast"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.overlay.components.action-row",
+        "modecontroller.web.overlay.components.banner",
+        "modecontroller.web.overlay.components.footer",
+        "modecontroller.web.overlay.components.header",
+        "modecontroller.web.overlay.components.intro",
+        "modecontroller.web.overlay.components.mod-card",
+        "modecontroller.web.overlay.components.mod-detail",
+        "modecontroller.web.overlay.components.mod-list",
+        "modecontroller.web.overlay.components.notice",
+        "modecontroller.web.overlay.components.toast"
+      ]
+    }
+  ]
+}

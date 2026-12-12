@@ -12,13 +12,20 @@ description:
       One-line forwarder: writes through the callback when present.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.526Z"
+updated_at: "2026-12-12T07:49:46.720Z"
 fingerprint: eff8d0dc493446bf12c8b0edfc12a12f5a86ff7ab1354dbe4a50c0a41e27aaca
 source:
   - path: "endfieldmodcontroller/net/log.py"
     line: 1
     end_line: 12
-apis: []
+apis:
+  - protocol: file
+    path: "log"
+    description:
+      zh: >
+          纯数据/配置：接口层日志出口；没有可调用入口，值直接从这里取。
+      en: >
+          Pure data or configuration (Interface Logging); nothing callable, values are read directly.
 deps:
   - kind: call
     to: modecontroller.backend.download.net.constants

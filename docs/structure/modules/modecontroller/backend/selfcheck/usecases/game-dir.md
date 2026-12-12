@@ -12,12 +12,12 @@ description:
       路径自愈、系统模块被顶替、proxy 原版备份。
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.576Z"
+updated_at: "2026-12-12T07:38:56.384Z"
 fingerprint: e7582c40474f65c11a304811f22d4d8095dd763f18c4609028e46a79e0b15ab6
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/game_dir.py"
     line: 1
-    end_line: 235
+    end_line: 110
 apis:
   - protocol: rpc
     path: "selfcheck.gamedir.checkgamepath"

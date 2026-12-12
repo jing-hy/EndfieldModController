@@ -12,11 +12,39 @@ description:
       Inline error line.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.650Z"
+updated_at: "2026-12-12T07:51:04.642Z"
 fingerprint: b28fc96a33de04fadc6607ce09e51f9d760d1b23f010d305b3fa070b8aed00d0
 source:
   - path: "frontend/src/overlay/components/OverlayNotice.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "components.OverlayNotice.title"
+    description:
+      zh: >
+          组件入参 title。
+      en: >
+          Component prop title.
+  - protocol: rpc
+    path: "components.OverlayNotice.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "components.OverlayNotice.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "components.OverlayNotice.next"
+    description:
+      zh: >
+          组件入参 next。
+      en: >
+          Component prop next.
 deps:
   - kind: event
     to: modecontroller.web.overlay.page

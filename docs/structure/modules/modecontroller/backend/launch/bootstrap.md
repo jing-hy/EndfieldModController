@@ -12,13 +12,55 @@ description:
       The single launch sequence plus testable pure decisions; reaches the outside only through declared ports.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.537Z"
+updated_at: "2026-12-12T07:49:57.864Z"
 fingerprint: 51eadafa306bc278d9245fd02f289163ffbd9e5b5b91a8fcf503b7d202c948ae
 source:
   - path: "endfieldmodcontroller/usecases/bootstrap.py"
     line: 1
     end_line: 578
-apis: []
+apis:
+  - protocol: rpc
+    path: "usecases.bootstrap.launch_env_from"
+    description:
+      zh: >
+          纯函数：在给定的环境快照上算出启动要用的环境变量（**不读 `os.environ`**）。
+      en: >
+          Public entry launch_env_from of Launch Orchestration (Use Case).
+  - protocol: rpc
+    path: "usecases.bootstrap.missing_modules_block"
+    description:
+      zh: >
+          净化后缺系统模块 ⇒ 返回「停止启动 + 交给下载页补回」的结果（**不是异常**）。
+      en: >
+          Public entry missing_modules_block of Launch Orchestration (Use Case).
+  - protocol: rpc
+    path: "usecases.bootstrap.blocking_builtin_components"
+    description:
+      zh: >
+          哪些内置组件"本地没有、要联网补" ⇒ 启动必须停下（交给下载页）。
+      en: >
+          Public entry blocking_builtin_components of Launch Orchestration (Use Case).
+  - protocol: rpc
+    path: "usecases.bootstrap.elevated_start_hint"
+    description:
+      zh: >
+          告诉用户「怎么用管理员身份重开本程序」。
+      en: >
+          Public entry elevated_start_hint of Launch Orchestration (Use Case).
+  - protocol: rpc
+    path: "usecases.bootstrap.reshade_notice"
+    description:
+      zh: >
+          游戏目录里还残留 ReShade 时的提示语（原样两个版本，Lite 与完整版分开说）。
+      en: >
+          Public entry reshade_notice of Launch Orchestration (Use Case).
+  - protocol: rpc
+    path: "usecases.bootstrap.build_launch_env"
+    description:
+      zh: >
+          壳：把当前环境快照交给纯函数 `launch_env_from`。
+      en: >
+          Public entry build_launch_env of Launch Orchestration (Use Case).
 deps:
   - kind: call
     to: modecontroller.backend.launch.ports

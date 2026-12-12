@@ -12,9 +12,18 @@ description:
       Download cards and queue rules.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.656Z"
+updated_at: "2026-12-12T07:52:18.246Z"
 fingerprint: 54066a60d1094b31f9a0fdf535385bcb8faf1c4e1374571ce7a029515ad93ca9
 source:
   - path: "frontend/src/styles/pages/downloads.css"
-apis: []
+apis:
+  - protocol: file
+    path: "pages.downloads"
+    description:
+      zh: >
+          纯数据/配置：下载页样式；没有可调用入口，值直接从这里取。
+          
+      en: >
+          Pure data or configuration (Downloads styles); nothing callable, values are read directly.
+          
 ---

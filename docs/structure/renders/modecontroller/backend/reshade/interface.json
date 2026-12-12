@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.reshade.interface",
+  "updated_at": "2026-12-12T07:48:56.810Z",
+  "mode": "layers",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.reshade.interface.constants",
+    "modecontroller.backend.reshade.interface.download",
+    "modecontroller.backend.reshade.interface.files",
+    "modecontroller.backend.reshade.interface.layout"
+  ]
+}

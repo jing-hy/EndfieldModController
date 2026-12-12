@@ -12,13 +12,20 @@ description:
       Remembers which line was fast and which was blocked in a small JSON so the next download tries the fast ones first and respects per-failure cooldowns.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.526Z"
+updated_at: "2026-12-12T07:49:45.603Z"
 fingerprint: 2876c1c371dcb8f920c40bc8fcaaefdef087f13de03eca50ed110553e26f2a28
 source:
   - path: "endfieldmodcontroller/net/lines_cache.py"
     line: 1
     end_line: 92
-apis: []
+apis:
+  - protocol: rpc
+    path: "net.lines_cache.clear_line_cache"
+    description:
+      zh: >
+          clear_line_cache 的对外入口。
+      en: >
+          Public entry clear_line_cache of Line Cache.
 deps:
   - kind: call
     to: modecontroller.backend.download.net.constants

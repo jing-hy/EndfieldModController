@@ -32,13 +32,13 @@ deps:
     to: modecontroller.backend.config.detect
     label: {zh: "导入并使用", en: "Imports and uses"}
   - kind: call
-    to: modecontroller.backend.components.rabbitfx
+    to: modecontroller.backend.bundle.rabbitfx
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.overlay.facade
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.assets-runtime.usecases.expand
+    to: modecontroller.backend.assets.usecases.expand
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
     to: modecontroller.backend.dlss5

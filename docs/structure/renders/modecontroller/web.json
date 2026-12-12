@@ -1,8 +1,12 @@
 {
   "schema_version": 1,
   "id": "modecontroller.web",
-  "updated_at": "2026-12-06T02:39:16.446Z",
+  "updated_at": "2026-12-12T07:48:59.611Z",
   "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
   "order": [
     "modecontroller.web.state",
     "modecontroller.web.theme",
@@ -19,6 +23,51 @@
     "modecontroller.web.ui-automation",
     "modecontroller.web.downloads",
     "modecontroller.web.overlay",
-    "modecontroller.web.store"
+    "modecontroller.web.store",
+    "modecontroller.web.assist",
+    "modecontroller.web.build",
+    "modecontroller.web.design-ref",
+    "modecontroller.web.domain",
+    "modecontroller.web.modlib-components",
+    "modecontroller.web.settings",
+    "modecontroller.web.shell",
+    "modecontroller.web.styles",
+    "modecontroller.web.viewmodels"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.state",
+        "modecontroller.web.theme",
+        "modecontroller.web.markup",
+        "modecontroller.web.bridge",
+        "modecontroller.web.boot",
+        "modecontroller.web.import",
+        "modecontroller.web.launch",
+        "modecontroller.web.deps",
+        "modecontroller.web.config-ui",
+        "modecontroller.web.dialogs",
+        "modecontroller.web.log",
+        "modecontroller.web.tour",
+        "modecontroller.web.ui-automation",
+        "modecontroller.web.downloads",
+        "modecontroller.web.overlay",
+        "modecontroller.web.store",
+        "modecontroller.web.assist",
+        "modecontroller.web.build",
+        "modecontroller.web.design-ref",
+        "modecontroller.web.domain",
+        "modecontroller.web.modlib-components",
+        "modecontroller.web.settings",
+        "modecontroller.web.shell",
+        "modecontroller.web.styles",
+        "modecontroller.web.viewmodels"
+      ]
+    }
   ]
 }

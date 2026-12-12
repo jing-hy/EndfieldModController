@@ -6,21 +6,18 @@ tags: [xxmi, signing]
 name: {zh: "XXMI 签名密钥", en: "XXMI Signing Key"}
 description:
   zh: >
-      XXMI 会用自己的用户密钥给配置签名；签名缺失或过期时它会重置密钥并静默清空注入列表。由我们主动生成并写入密钥，才是注入列表不被它抹掉的根据。
+      XXMI 设置文件的签名密钥维护：缺了就补、坏了就重建，避免上游每次更新把设置冲掉。
       
   en: >
-      XXMI signs its own settings with a user key; if that signature is absent or stale it regenerates the key and quietly wipes the injection list. Generating the key ourselves is what keeps our injections from being reset out from under us.
+      Keeps the signing key of the XXMI settings file: recreates it when missing or broken so upstream updates do not wipe the settings.
       
-revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.541Z"
-fingerprint: b45a04c6ca9823df0520ef2001870ccadd02d4e00b835ad0f0b130dd5ec415a1
+revision: a178087f16b0edec86a84ef8add302c342594708
+updated_at: "2026-12-12T07:39:11.163Z"
+fingerprint: aa02fb0744ace93b0029782b1d2126c1a64d4ea66e567d636b5745eabb29c293
 source:
-  - path: "endfieldmodcontroller/launcher.py"
-    line: 1041
-    end_line: 1120
-  - path: "endfieldmodcontroller/launcher.py"
-    line: 1123
-    end_line: 1151
+  - path: "endfieldmodcontroller/launch/signing.py"
+    line: 1
+    end_line: 123
 apis:
   - protocol: rpc
     path: "ensure_xxmi_signing_key"

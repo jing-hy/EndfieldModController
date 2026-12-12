@@ -12,13 +12,20 @@ description:
       How many bytes per read (this is the pause latency), the stall window, thread count, speed math, and discarding unflushed bytes before a retry.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.527Z"
+updated_at: "2026-12-12T07:49:47.320Z"
 fingerprint: b51aea915e4ab9fa8afba73e86cbceb1a3b0a24dc80def4802ce22c418753f56
 source:
   - path: "endfieldmodcontroller/net/pacing.py"
     line: 1
     end_line: 89
-apis: []
+apis:
+  - protocol: rpc
+    path: "net.pacing.recommended_threads"
+    description:
+      zh: >
+          按体积给并发数。
+      en: >
+          Public entry recommended_threads of Pacing.
 deps:
   - kind: call
     to: modecontroller.backend.download.net.constants

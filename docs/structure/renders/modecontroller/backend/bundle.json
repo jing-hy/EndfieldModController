@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.bundle",
+  "updated_at": "2026-12-12T07:37:48.045Z",
+  "order": [
+    "modecontroller.backend.bundle.github",
+    "modecontroller.backend.bundle.offline-deps",
+    "modecontroller.backend.bundle.rabbitfx",
+    "modecontroller.backend.bundle.versions"
+  ]
+}

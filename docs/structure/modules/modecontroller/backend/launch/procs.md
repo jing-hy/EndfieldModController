@@ -12,12 +12,12 @@ description:
       Process layer: detect, kill, multi-instance checks.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.539Z"
+updated_at: "2026-12-12T07:38:52.015Z"
 fingerprint: 5de15c704dd060529bf72a9d0498d53c256914adcba7df77f0c55e71e660a1a1
 source:
   - path: "endfieldmodcontroller/launch/procs.py"
     line: 1
-    end_line: 322
+    end_line: 314
 apis:
   - protocol: rpc
     path: "launch.procs.GRYPHLINK_LAUNCHER_IMAGE"

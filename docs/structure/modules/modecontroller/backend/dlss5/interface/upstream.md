@@ -69,7 +69,7 @@ deps:
     to: modecontroller.backend.deps.facade
     label: {zh: "HTTP 抓取", en: "HTTP fetch"}
   - kind: call
-    to: modecontroller.backend.components.github
+    to: modecontroller.backend.bundle.github
     label: {zh: "release 与提交", en: "Releases and commits"}
   - kind: call
     to: modecontroller.backend.componentupdate.facade

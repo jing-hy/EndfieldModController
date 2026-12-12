@@ -12,12 +12,12 @@ description:
       Poser / 乳摇 / Jiggle / 控制器 的状态自检。
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.575Z"
+updated_at: "2026-12-12T07:38:55.759Z"
 fingerprint: 3aa02a8a95d9b8e006c6f68b31e9d626defa918a197d3f3f39c6b9db5d9abbef
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/components.py"
     line: 1
-    end_line: 224
+    end_line: 197
 apis:
   - protocol: rpc
     path: "selfcheck.components.checkcontroller"

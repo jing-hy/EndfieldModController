@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.backend.messages",
+  "updated_at": "2026-12-12T07:48:55.237Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.backend.messages.diagnostics",
+    "modecontroller.backend.messages.domains",
+    "modecontroller.backend.messages.downloads",
+    "modecontroller.backend.messages.library",
+    "modecontroller.backend.messages.runtime",
+    "modecontroller.backend.messages.ui"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.backend.messages.diagnostics",
+        "modecontroller.backend.messages.domains",
+        "modecontroller.backend.messages.downloads",
+        "modecontroller.backend.messages.library",
+        "modecontroller.backend.messages.runtime",
+        "modecontroller.backend.messages.ui"
+      ]
+    }
+  ]
+}

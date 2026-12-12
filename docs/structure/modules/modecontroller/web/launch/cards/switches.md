@@ -12,11 +12,39 @@ description:
       Switch rows with master emphasis and locked rows.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.646Z"
+updated_at: "2026-12-12T07:50:55.447Z"
 fingerprint: cce0bfb80560d76265700c975cc93451675f7f55e106b15b28a1843f91f23081
 source:
   - path: "frontend/src/components/launch/InjectionSwitchCard.vue"
-apis: []
+apis:
+  - protocol: rpc
+    path: "launch.InjectionSwitchCard.rows"
+    description:
+      zh: >
+          组件入参 rows。
+      en: >
+          Component prop rows.
+  - protocol: rpc
+    path: "launch.InjectionSwitchCard.type"
+    description:
+      zh: >
+          组件入参 type。
+      en: >
+          Component prop type.
+  - protocol: rpc
+    path: "launch.InjectionSwitchCard.default"
+    description:
+      zh: >
+          组件入参 default。
+      en: >
+          Component prop default.
+  - protocol: rpc
+    path: "launch.InjectionSwitchCard.toggle"
+    description:
+      zh: >
+          组件事件 toggle。
+      en: >
+          Component event toggle.
 deps:
   - kind: event
     to: modecontroller.web.launch.page

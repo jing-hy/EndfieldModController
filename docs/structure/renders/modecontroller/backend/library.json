@@ -1,25 +1,27 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.library",
-  "updated_at": "2026-12-10T15:43:09.184Z",
+  "updated_at": "2026-12-12T07:48:54.937Z",
   "mode": "groups",
-  "max_columns": 2,
   "reading": {
-    "zh": "先看门面的组合根，再看接口层（怎么动手）与领域层（怎么判断），适配器只是端口的薄转发。",
-    "en": "Start at the facade, then interface layer and domain layer; the adapter only forwards."
+    "zh": "左侧是门面与端口实现（谁在调、端口从哪来），右侧是这一层里各自独立的小模块。",
+    "en": "Left is the facade and adapters, right are the individual modules of this layer."
   },
   "order": [
     "modecontroller.backend.library.facade",
     "modecontroller.backend.library.adapters",
     "modecontroller.backend.library.mods",
-    "modecontroller.backend.library.usecases"
+    "modecontroller.backend.library.usecases",
+    "modecontroller.backend.library.archive-check",
+    "modecontroller.backend.library.character-avatars",
+    "modecontroller.backend.library.longpath"
   ],
   "groups": [
     {
       "id": "entry",
       "title": {
         "zh": "入口与端口实现",
-        "en": "Entry and port adapter"
+        "en": "Entry and adapters"
       },
       "children": [
         "modecontroller.backend.library.facade",
@@ -27,14 +29,26 @@
       ]
     },
     {
-      "id": "layers",
+      "id": "decide",
       "title": {
-        "zh": "两层：怎么做 / 怎么判断",
-        "en": "Mechanics and decisions"
+        "zh": "判断与顺序",
+        "en": "Decisions"
+      },
+      "children": [
+        "modecontroller.backend.library.usecases"
+      ]
+    },
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
       },
       "children": [
         "modecontroller.backend.library.mods",
-        "modecontroller.backend.library.usecases"
+        "modecontroller.backend.library.archive-check",
+        "modecontroller.backend.library.character-avatars",
+        "modecontroller.backend.library.longpath"
       ]
     }
   ]

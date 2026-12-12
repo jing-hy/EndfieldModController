@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.bridge",
+  "updated_at": "2026-12-12T07:49:00.594Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.bridge.fixtures",
+    "modecontroller.web.bridge.mock",
+    "modecontroller.web.bridge.ports",
+    "modecontroller.web.bridge.pywebview",
+    "modecontroller.web.bridge.root",
+    "modecontroller.web.bridge.types"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.bridge.fixtures",
+        "modecontroller.web.bridge.mock",
+        "modecontroller.web.bridge.ports",
+        "modecontroller.web.bridge.pywebview",
+        "modecontroller.web.bridge.root",
+        "modecontroller.web.bridge.types"
+      ]
+    }
+  ]
+}

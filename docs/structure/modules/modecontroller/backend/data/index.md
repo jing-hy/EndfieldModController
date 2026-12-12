@@ -12,7 +12,7 @@ description:
       The data tables the rest of the program reads: the character alias table (official site sync + bundled fallback + pinyin aliases), the jiggle-physics per-character parameters, the panel hotkey wording, and the ini linter that checks generated files against 3DMigoto's parsing rules.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.510Z"
+updated_at: "2026-12-12T07:38:49.439Z"
 fingerprint: 7c01abfb05e6cf3273a684eb61a0cb04cf440be5afbc90eaf99cb080d08f0689
 source:
   - path: "endfieldmodcontroller/character_sync.py"
@@ -20,7 +20,7 @@ source:
     end_line: 453
   - path: "endfieldmodcontroller/sbm_data_sync.py"
     line: 1
-    end_line: 317
+    end_line: 314
   - path: "endfieldmodcontroller/hotkey_hints.py"
     line: 1
     end_line: 469
@@ -47,6 +47,6 @@ deps:
     to: modecontroller.backend.config.fsutil
     label: {zh: "调用其函数", en: "Calls its functions"}
   - kind: call
-    to: modecontroller.backend.components.github
+    to: modecontroller.backend.bundle.github
     label: {zh: "调用其函数", en: "Calls its functions"}
 ---

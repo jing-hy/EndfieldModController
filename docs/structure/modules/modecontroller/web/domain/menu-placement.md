@@ -12,9 +12,30 @@ description:
       Menu placement maths.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.643Z"
+updated_at: "2026-12-12T07:50:44.273Z"
 fingerprint: d55c23192399bcbc52e97b2b05702b1ed24cec95344576afad792b38535053cb
 source:
   - path: "frontend/src/domain/menu-placement.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "domain.menu-placement.MENU_GAP"
+    description:
+      zh: >
+          MENU_GAP 的对外入口。
+      en: >
+          Public entry MENU_GAP of Menu Placement.
+  - protocol: rpc
+    path: "domain.menu-placement.MENU_MARGIN"
+    description:
+      zh: >
+          MENU_MARGIN 的对外入口。
+      en: >
+          Public entry MENU_MARGIN of Menu Placement.
+  - protocol: rpc
+    path: "domain.menu-placement.placeMenu"
+    description:
+      zh: >
+          placeMenu 的对外入口。
+      en: >
+          Public entry placeMenu of Menu Placement.
 ---

@@ -12,9 +12,16 @@ description:
       Bootstrap, apply flow, drag vs click, intro, inline errors.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.659Z"
+updated_at: "2026-12-12T07:51:36.855Z"
 fingerprint: 2b54666c456972e1a063b808e6960198e5ae264f5c6b3775dfe32e53f00bbb80
 source:
   - path: "frontend/src/viewmodels/useOverlay.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "viewmodels.useOverlay.useOverlay"
+    description:
+      zh: >
+          useOverlay 的对外入口。
+      en: >
+          Public entry useOverlay of Overlay flow.
 ---

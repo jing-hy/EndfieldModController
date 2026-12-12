@@ -1,0 +1,53 @@
+---
+uid: c7a1d016
+id: modecontroller.backend.gameclean.usecases.clean
+parent: modecontroller.backend.gameclean.usecases
+tags: [clean]
+name: {zh: "净化编排", en: "Purge Orchestration"}
+description:
+  zh: >
+      先审计、再写 in_progress 清单、逐条「先备份后移走」、按可信基线补回原版、最后才搬遗留 .bak、写 complete 清单；另有隔离 NGX 注入器（OptiScaler）。顺序与失败怎么算都写在这里。
+      
+  en: >
+      Audit first, write the in_progress manifest, move each finding only after its backup exists, put official modules back from a trusted baseline, move leftover .bak files last, then write the complete manifest. Also quarantines NGX injectors (OptiScaler).
+      
+revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
+updated_at: "2026-12-12T06:55:59.532Z"
+fingerprint: af559d33c2f13afbbd545bb903c77cc7436624cfe7483fd06104157e962fa642
+source:
+  - path: "endfieldmodcontroller/usecases/gameclean/clean.py"
+    line: 1
+    end_line: 405
+apis:
+  - protocol: rpc
+    path: "game_clean.backup_and_clean"
+    description:
+      zh: >
+          把第三方文件移进带时间戳的备份（**从不删除**），并把真正的系统模块补回去。
+          
+      en: >
+          Move third-party files into a timestamped backup (never delete) and put the real system modules back.
+          
+  - protocol: rpc
+    path: "game_clean.quarantine_injector"
+    description:
+      zh: >
+          把抢了 DLSS5 hook 的第三方 NGX 注入器（如 OptiScaler）**备份后移走** —— 可还原。
+          
+      en: >
+          Quarantine a third-party NGX injector (e.g. OptiScaler) that is stealing DLSS5's hook — backed up and reversible.
+          
+deps:
+  - kind: call
+    to: modecontroller.backend.gameclean.usecases.scan
+    label: {zh: "先审计", en: "Audits first"}
+  - kind: call
+    to: modecontroller.backend.gameclean.usecases.models
+    label: {zh: "按发现搬移", en: "Moves per finding"}
+  - kind: call
+    to: modecontroller.backend.gameclean.usecases.paths
+    label: {zh: "备份落点", en: "Backup locations"}
+  - kind: call
+    to: modecontroller.backend.gameclean.usecases.rules
+    label: {zh: "补回判据", en: "Restore judgement"}
+---

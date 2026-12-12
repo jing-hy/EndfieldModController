@@ -12,7 +12,7 @@ description:
       Library scan and layout, character recognition, import (zip / long paths / dedupe / auto-adopt), backups and library-safety guards, assist-Mod and garment classification, selection sync.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.623Z"
+updated_at: "2026-12-12T07:50:22.564Z"
 fingerprint: 28f3cc20156d89571fad4c5f2a9dce7edee357e83ad1b6e3e5248a3ddf17b8d6
 source:
   - path: "tests/library/test_archive_check.py"
@@ -40,7 +40,49 @@ source:
   - path: "tests/library/test_scan_library_layout.py"
   - path: "tests/library/test_selection_sync_and_reveal.py"
   - path: "tests/library/test_texture_only_group.py"
-apis: []
+apis:
+  - protocol: rpc
+    path: "library.test_archive_check.test_good_zip_passes"
+    description:
+      zh: >
+          test_good_zip_passes 的对外入口。
+      en: >
+          Public entry test_good_zip_passes of Mod Library.
+  - protocol: rpc
+    path: "library.test_archive_check.test_crc_corruption_is_detected_with_entry_name"
+    description:
+      zh: >
+          把**文件数据区**改一个字节 → 中央目录仍然完好，`testzip()` 应报 CRC 错。
+      en: >
+          Public entry test_crc_corruption_is_detected_with_entry_name of Mod Library.
+  - protocol: rpc
+    path: "library.test_archive_check.test_truncated_zip_is_rejected"
+    description:
+      zh: >
+          半截包（下到一半/传到一半）要被拦住，而不是等解压时炸。
+      en: >
+          Public entry test_truncated_zip_is_rejected of Mod Library.
+  - protocol: rpc
+    path: "library.test_archive_check.test_empty_file_is_rejected"
+    description:
+      zh: >
+          test_empty_file_is_rejected 的对外入口。
+      en: >
+          Public entry test_empty_file_is_rejected of Mod Library.
+  - protocol: rpc
+    path: "library.test_archive_check.test_missing_file_is_rejected"
+    description:
+      zh: >
+          test_missing_file_is_rejected 的对外入口。
+      en: >
+          Public entry test_missing_file_is_rejected of Mod Library.
+  - protocol: rpc
+    path: "library.test_archive_check.test_7z_header_mismatch_is_rejected"
+    description:
+      zh: >
+          7z/rar 只做文件头粗检；头不对（多半没下完）要拦住。
+      en: >
+          Public entry test_7z_header_mismatch_is_rejected of Mod Library.
 deps:
   - kind: reference
     to: modecontroller.backend.library

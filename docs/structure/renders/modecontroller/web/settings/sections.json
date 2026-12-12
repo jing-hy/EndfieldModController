@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "id": "modecontroller.web.settings.sections",
+  "updated_at": "2026-12-12T07:49:05.242Z",
+  "mode": "groups",
+  "reading": {
+    "zh": "同一层的独立小模块，按名字分组阅读即可。",
+    "en": "Independent modules on the same layer; group them by name while reading."
+  },
+  "order": [
+    "modecontroller.web.settings.sections.about",
+    "modecontroller.web.settings.sections.appearance",
+    "modecontroller.web.settings.sections.downloads",
+    "modecontroller.web.settings.sections.general",
+    "modecontroller.web.settings.sections.log",
+    "modecontroller.web.settings.sections.maintenance",
+    "modecontroller.web.settings.sections.paths",
+    "modecontroller.web.settings.sections.webserver"
+  ],
+  "groups": [
+    {
+      "id": "other",
+      "title": {
+        "zh": "其它模块",
+        "en": "Other modules"
+      },
+      "children": [
+        "modecontroller.web.settings.sections.about",
+        "modecontroller.web.settings.sections.appearance",
+        "modecontroller.web.settings.sections.downloads",
+        "modecontroller.web.settings.sections.general",
+        "modecontroller.web.settings.sections.log",
+        "modecontroller.web.settings.sections.maintenance",
+        "modecontroller.web.settings.sections.paths",
+        "modecontroller.web.settings.sections.webserver"
+      ]
+    }
+  ]
+}

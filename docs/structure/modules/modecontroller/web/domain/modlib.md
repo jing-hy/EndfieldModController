@@ -12,9 +12,51 @@ description:
       Grouping, filtering, selection exclusivity.
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.643Z"
+updated_at: "2026-12-12T07:50:44.948Z"
 fingerprint: 3456508b63a1be26dc0631f3fd58ef15e20a79d15016d85121a704a53f4e514a
 source:
   - path: "frontend/src/domain/modlib.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "domain.modlib.OTHER_GROUP_NAME"
+    description:
+      zh: >
+          OTHER_GROUP_NAME 的对外入口。
+      en: >
+          Public entry OTHER_GROUP_NAME of Mod Library Rules.
+  - protocol: rpc
+    path: "domain.modlib.groupNameOf"
+    description:
+      zh: >
+          groupNameOf 的对外入口。
+      en: >
+          Public entry groupNameOf of Mod Library Rules.
+  - protocol: rpc
+    path: "domain.modlib.isLibraryMod"
+    description:
+      zh: >
+          isLibraryMod 的对外入口。
+      en: >
+          Public entry isLibraryMod of Mod Library Rules.
+  - protocol: rpc
+    path: "domain.modlib.groupLibraryMods"
+    description:
+      zh: >
+          groupLibraryMods 的对外入口。
+      en: >
+          Public entry groupLibraryMods of Mod Library Rules.
+  - protocol: rpc
+    path: "domain.modlib.toggleSelection"
+    description:
+      zh: >
+          toggleSelection 的对外入口。
+      en: >
+          Public entry toggleSelection of Mod Library Rules.
+  - protocol: rpc
+    path: "domain.modlib.selectedIds"
+    description:
+      zh: >
+          selectedIds 的对外入口。
+      en: >
+          Public entry selectedIds of Mod Library Rules.
 ---

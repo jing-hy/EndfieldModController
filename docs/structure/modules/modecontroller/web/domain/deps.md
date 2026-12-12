@@ -12,9 +12,51 @@ description:
       Component shaping, counts, tones (pure).
       
 revision: c85504272f8b99a06fe5bfa2d6aa23d63a787685
-updated_at: "2026-12-12T06:55:59.641Z"
+updated_at: "2026-12-12T07:50:41.101Z"
 fingerprint: 7b2d7bbaae6b04b595e8259237e87bf93d7d480ccef7f723ef77f636c80993fe
 source:
   - path: "frontend/src/domain/deps.ts"
-apis: []
+apis:
+  - protocol: rpc
+    path: "domain.deps.depsFromReport"
+    description:
+      zh: >
+          depsFromReport 的对外入口。
+      en: >
+          Public entry depsFromReport of Dependency judgement.
+  - protocol: rpc
+    path: "domain.deps.requiredNames"
+    description:
+      zh: >
+          requiredNames 的对外入口。
+      en: >
+          Public entry requiredNames of Dependency judgement.
+  - protocol: rpc
+    path: "domain.deps.componentTone"
+    description:
+      zh: >
+          componentTone 的对外入口。
+      en: >
+          Public entry componentTone of Dependency judgement.
+  - protocol: rpc
+    path: "domain.deps.isMissing"
+    description:
+      zh: >
+          isMissing 的对外入口。
+      en: >
+          Public entry isMissing of Dependency judgement.
+  - protocol: rpc
+    path: "domain.deps.rowAction"
+    description:
+      zh: >
+          rowAction 的对外入口。
+      en: >
+          Public entry rowAction of Dependency judgement.
+  - protocol: rpc
+    path: "domain.deps.summarizeDeps"
+    description:
+      zh: >
+          summarizeDeps 的对外入口。
+      en: >
+          Public entry summarizeDeps of Dependency judgement.
 ---
