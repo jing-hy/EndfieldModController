@@ -65,6 +65,27 @@ class FilesAdapter:
     def has_any_ini(self, path: Path) -> bool:
         return _files.has_any_ini(path)
 
+    def is_dir(self, path: Path) -> bool:
+        return _files.is_dir(path)
+
+    def is_file(self, path: Path) -> bool:
+        return _files.is_file(path)
+
+    def exists(self, path: Path) -> bool:
+        return _files.exists(path)
+
+    def subdirs(self, path: Path) -> list[Path]:
+        return _files.subdirs(path)
+
+    def children(self, path: Path) -> list[Path]:
+        return _files.children(path)
+
+    def glob_children(self, directory: Path, pattern: str) -> list[Path]:
+        return _files.glob_children(directory, pattern)
+
+    def rel_path(self, path: Path, root: Path) -> str:
+        return _files.rel_path(path, root)
+
     def is_group_layout(self, entry: Path) -> bool:
         return _files._is_group_layout(entry)
 
