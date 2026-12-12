@@ -47,13 +47,10 @@ def collect_evidence(ports: Ports, config: AppConfig, *, started_at: float | Non
     if exit_time:
         evidence["process"]["exit_time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(exit_time))
 
-    root = ports.paths.crash_root()
-    if root.is_dir():
-        dirs = sorted([d for d in root.iterdir() if d.is_dir()], key=lambda p: p.stat().st_mtime, reverse=True)[:2]
-        for d in dirs:
-            section = ports.evidence.crash_player_log_section(d)
-            if section:
-                evidence["crashes"].append(section)
+    for d in ports.evidence.recent_crash_dirs(limit=2):
+        section = ports.evidence.crash_player_log_section(d)
+        if section:
+            evidence["crashes"].append(section)
 
     # 运行时采样时间线（每 5 秒一次）—— "跑几十秒就闪退"最需要的证据
     try:
@@ -74,10 +71,7 @@ def collect_evidence(ports: Ports, config: AppConfig, *, started_at: float | Non
     except Exception:  # noqa: BLE001
         evidence["injection_trace"] = []
 
-    low = ports.paths.local_low() / "Player.log"
-    if low.is_file():
-        try:
-            evidence["player_log_tail"] = [ln.strip() for ln in low.read_text(encoding="utf-8", errors="replace").splitlines()[-15:] if ln.strip()]
-        except OSError:
-            pass
+    text = ports.evidence.player_log_text()
+    if text:
+        evidence["player_log_tail"] = [ln.strip() for ln in text.splitlines()[-15:] if ln.strip()]
     return evidence

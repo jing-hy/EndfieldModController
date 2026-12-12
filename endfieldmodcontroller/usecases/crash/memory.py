@@ -15,11 +15,6 @@ from ...crash import constants as _constants
 from .ports import Logger, Ports
 
 from . import verdict as _verdict
-from . import memory as _memory
-from . import memory as _memory
-from . import memory as _memory
-from . import memory as _memory
-from . import verdict as _verdict
 
 
 def remember_crash(ports: Ports, config: AppConfig, *, kind: str, detail: str = "",
@@ -30,8 +25,6 @@ def remember_crash(ports: Ports, config: AppConfig, *, kind: str, detail: str = 
     另外记下**崩溃那一刻的 `NRStyle`**（用户 2026-10-02 要求：那种崩溃要能"记一下"，
     之后只在同一套 Mod 被勾选时才自动改回 0）。
     """
-    import json
-
     stamp = float(at or time.time())
     entry = {
         "at": int(stamp),
@@ -45,13 +38,7 @@ def remember_crash(ports: Ports, config: AppConfig, *, kind: str, detail: str = 
                if sorted(str(x) for x in (e.get("mods") or [])) != entry["mods"]]
     entries.insert(0, entry)
     entries = entries[:_constants.CRASH_MEMORY_LIMIT]
-    path = ports.paths.crash_memory_path(config)
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"entries": entries}, ensure_ascii=False, indent=2),
-                        encoding="utf-8", newline="\n")
-    except OSError:
-        pass
+    ports.memory.write_crash_memory(config, entries)
     return entry
 
 
@@ -67,8 +54,6 @@ def forget_crashes_for_combo(ports: Ports, config: AppConfig, mods: list[str] | 
 
     ⚠️ 调用方必须先用 `combo_succeeded(evidence)` 确认"确实成功"，别拿"没检测到崩溃"当成功。
     """
-    import json
-
     current = sorted({str(m) for m in (ports.memory.staging_mods(config) if mods is None else mods)})
     entries = ports.memory.read_crash_memory(config)
     if not entries or len(current) < 2:      # 单 Mod 的组合不参与（与 `_same_combo` 同一口径）
@@ -83,33 +68,19 @@ def forget_crashes_for_combo(ports: Ports, config: AppConfig, mods: list[str] | 
             kept.append(entry)
     if not dropped:
         return []
-    path = ports.paths.crash_memory_path(config)
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"entries": kept}, ensure_ascii=False, indent=2),
-                        encoding="utf-8", newline="\n")
-    except OSError:
-        return []
+    ports.memory.write_crash_memory(config, kept)
     return dropped
 
 
 def record_proven_combo(ports: Ports, config: AppConfig, mods: list[str] | None = None) -> list[str]:
-    """这套组合跑通了 ⇒ 记进"已证实无害"台账（返回记下的那套名字）。"""
-    import json
-
+    """这套组合跑通了 ⇒ 记进「已证实无害」台账（返回记下的那套名字）。"""
     current = sorted({str(m) for m in (ports.memory.staging_mods(config) if mods is None else mods)})
     if len(current) < 2:          # 单 Mod 不成"组合"（与 `_same_combo` 同一口径）
         return []
     combos = [c for c in proven_combos(ports, config) if c != current]
     combos.insert(0, current)
     combos = combos[:_constants.PROVEN_COMBOS_LIMIT]
-    path = ports.paths.proven_combos_path(config)
-    try:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"combos": combos}, ensure_ascii=False, indent=2),
-                        encoding="utf-8", newline="\n")
-    except OSError:
-        return []
+    ports.memory.write_proven_combos(config, combos)
     return current
 
 
@@ -130,15 +101,4 @@ def conflict_pair_proven(ports: Ports, config: AppConfig, a: str, b: str) -> boo
 
 def proven_combos(ports: Ports, config: AppConfig) -> list[list[str]]:
     """已经成功跑通过的 Mod 组合（每条是一套 staged Mod 名，已排序去重）。"""
-    import json
-
-    try:
-        data = json.loads(ports.paths.proven_combos_path(config).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    combos = data.get("combos") if isinstance(data, dict) else data
-    out: list[list[str]] = []
-    for item in combos or []:
-        if isinstance(item, list) and item:
-            out.append(sorted({str(x) for x in item}))
-    return out
+    return ports.memory.proven_combos(config)

@@ -138,6 +138,9 @@ class EvidenceAdapter:
     def player_log_text(self) -> str:
         return _player_log.player_log_text()
 
+    def recent_crash_dirs(self, limit: int = 2) -> list[Path]:
+        return _player_log.recent_crash_dirs(limit=limit)
+
     def crash_player_log_section(self, crash_dir: Path) -> dict[str, Any]:
         return _player_log._player_log_crash_section(crash_dir)
 
@@ -280,6 +283,12 @@ class ReportsAdapter:
             return True
         except OSError:
             return False
+
+    def size_of(self, path: Path) -> int:
+        return _bundle_zip.size_of(path)
+
+    def ensure_dir(self, path: Path) -> None:
+        _bundle_zip.ensure_dir(path)
 
     def make_zip(self, bundle_dir: Path, zip_path: Path) -> bool:
         return _bundle_zip.make_zip(bundle_dir, zip_path)

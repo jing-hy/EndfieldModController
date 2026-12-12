@@ -6,7 +6,6 @@
 from __future__ import annotations
 
 import json
-import shutil
 import time
 
 from pathlib import Path
@@ -16,17 +15,12 @@ from ... import edition
 
 from .ports import Logger, Ports
 
-from . import classify as _classify
-from . import verdict as _verdict
 from . import advice as _advice
+from . import classify as _classify
 from . import evidence as _evidence
-from . import memory as _memory
-from . import memory as _memory
-from . import memory as _memory
 from . import memory as _memory
 from . import report_text as _report_text
 from . import verdict as _verdict
-from . import advice as _advice
 
 
 def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None = None,
@@ -38,7 +32,7 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
     # 在同一个秒级名字上会**合并进上一次的目录/覆盖上一份 zip**（"验收发现两套实现同族
     # 只修一处"里的另一处 —— `game_clean.backup_and_clean` 早就防了这个）。
     bundle_dir = ports.reports.unique_dir(ports.paths.bundles_root(config) / f"crash-{ts}")
-    bundle_dir.mkdir(parents=True, exist_ok=True)
+    ports.reports.ensure_dir(bundle_dir)
 
     if evidence is None:
         evidence = _evidence.collect_evidence(ports, config)
@@ -55,22 +49,19 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
             report_text += ("\n" + "=" * 72 + "\n崩溃后的建议\n" + "=" * 72 + "\n"
                             + str(advice.get("title") or "") + "\n\n"
                             + str(advice.get("message") or "") + "\n")
-        (bundle_dir / "controller-crash-report.log").write_text(report_text, encoding="utf-8")
+        ports.reports.write_text(bundle_dir / "controller-crash-report.log", report_text)
     except Exception as exc:  # noqa: BLE001
-        (bundle_dir / "controller-crash-report.log").write_text(f"报告生成失败: {exc}\n", encoding="utf-8")
+        ports.reports.write_text(bundle_dir / "controller-crash-report.log", f"报告生成失败: {exc}\n")
 
     # ② 控制器自己的日志
-    for path in sorted((config.runtime_path / "logs").glob("EndfieldModController-*.log")):
-        try:
-            shutil.copy2(path, bundle_dir / path.name)
-        except OSError:
-            pass
+    for path in ports.reports.controller_logs(config):
+        ports.reports.copy_file(path, bundle_dir / path.name)
 
     # ③ 终末地自己的日志（关键：用户崩溃时最需要的）
     game_logs = ports.reports.collect_game_logs(config, bundle_dir)
 
     # ④ 环境信息
-    (bundle_dir / "environment.txt").write_text(ports.reports.environment_text(config), encoding="utf-8")
+    ports.reports.write_text(bundle_dir / "environment.txt", ports.reports.environment_text(config))
     # 运行时组件清单（用户 2026-10-02 要求「一次抓全」）：文件名 / 字节 / sha256 / 是否偏离基线。
     # 之前缺了它，"崩溃那一刻装的是哪一版组件"根本无从回答 —— 2026-10-02 那天用户把 runtime
     # 整个删掉重下，旧现场连清单都没留下，崩因只能停在"配套损坏"这个类别上。
@@ -78,34 +69,33 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
         # Lite 不含 ReShade / DLSS5 ⇒ 这份 runtime\dlss5 清单没有对象可列
         try:
 
-            (bundle_dir / "runtime-inventory.txt").write_text(
-                ports.reports.runtime_inventory_text(config), encoding="utf-8"
+            ports.reports.write_text(
+                bundle_dir / "runtime-inventory.txt",
+                ports.reports.runtime_inventory_text(config),
             )
         except Exception as exc:  # noqa: BLE001
-            (bundle_dir / "runtime-inventory.txt").write_text(
-                f"（收集运行时清单失败：{exc}）", encoding="utf-8"
+            ports.reports.write_text(
+                bundle_dir / "runtime-inventory.txt", f"（收集运行时清单失败：{exc}）"
             )
 
     # ④-b DLSS5 现场 + 崩溃归因
     #   * `dlss5-feed.log` 是"神经渲染到底有没有出帧、卡在哪一步"的直接证据；
     #     2026-09-30 一个反馈的包里缺它，只能靠 addon 的 fileVersion 反推，绕了一大圈。
     #   * `cause.json` 让前端弹窗知道该走"Mod 冲突"那套文案，还是普通崩溃文案。
-    import json as _json
+    _json = json
 
     if not edition.is_lite():
         # Lite 没有 runtime\dlss5 这一套现场（why）
-        try:
-            dlss5_dir = Path(config.dlss5_path)
-            for name in ("dlss5-feed.log", "dlss5-feed.cfg", "ReShade.ini", "ReShadePreset.ini"):
-                src = dlss5_dir / name
-                if src.is_file() and src.stat().st_size <= 8 * 1024 * 1024:
-                    shutil.copy2(src, bundle_dir / name)
-        except OSError:
-            pass
+        dlss5_dir = Path(config.dlss5_path)
+        for name in ("dlss5-feed.log", "dlss5-feed.cfg", "ReShade.ini", "ReShadePreset.ini"):
+            src = dlss5_dir / name
+            size = ports.reports.size_of(src)
+            if 0 < size <= 8 * 1024 * 1024:
+                ports.reports.copy_file(src, bundle_dir / name)
     cause = evidence.get("cause") or _classify.classify_cause(ports, config, evidence)
     try:
-        (bundle_dir / "cause.json").write_text(
-            _json.dumps(cause, ensure_ascii=False, indent=2), encoding="utf-8")
+        ports.reports.write_text(
+            bundle_dir / "cause.json", _json.dumps(cause, ensure_ascii=False, indent=2))
     except (OSError, ValueError):
         pass
     # ④-c **全量现场**（2026-10-01 用户要求「让日志包一次抓全所有数据，不要搞好几轮」）
@@ -116,10 +106,12 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
 
         samples = ports.samples.read_samples(config)
         if samples:
-            (bundle_dir / "watch-samples.jsonl").write_text(
-                "\n".join(_json.dumps(s, ensure_ascii=False) for s in samples) + "\n", encoding="utf-8")
-            (bundle_dir / "watch-samples.txt").write_text(
-                "游戏进程运行时采样（每 5 秒一次）\n" + ports.samples.summarise_samples(samples), encoding="utf-8")
+            ports.reports.write_text(
+                bundle_dir / "watch-samples.jsonl",
+                "\n".join(_json.dumps(s, ensure_ascii=False) for s in samples) + "\n")
+            ports.reports.write_text(
+                bundle_dir / "watch-samples.txt",
+                "游戏进程运行时采样（每 5 秒一次）\n" + ports.samples.summarise_samples(samples))
     except Exception:  # noqa: BLE001
         pass
     ports.reports.collect_full_game_logs(config, bundle_dir)
@@ -133,11 +125,11 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
 
         entries = ports.samples.read_injection_trace(config)
         if entries:
-            (bundle_dir / "injection-trace.jsonl").write_text(
-                "\n".join(_json.dumps(item, ensure_ascii=False) for item in entries) + "\n",
-                encoding="utf-8")
-            (bundle_dir / "injection-trace.txt").write_text(
-                ports.samples.render_injection_trace(entries), encoding="utf-8")
+            ports.reports.write_text(
+                bundle_dir / "injection-trace.jsonl",
+                "\n".join(_json.dumps(item, ensure_ascii=False) for item in entries) + "\n")
+            ports.reports.write_text(
+                bundle_dir / "injection-trace.txt", ports.samples.render_injection_trace(entries))
     except Exception:  # noqa: BLE001
         pass
     ports.reports.collect_diagnosis_files(config, bundle_dir, log=log)
@@ -180,12 +172,9 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
     # 名字直接取目录名（可能带 `-1` 之类去重后缀），别再用 `crash-{ts}` 拼一遍
     # （那会变成 `crash-crash-…`）。
     zip_path = ports.paths.bundles_root(config) / f"{bundle_dir.name}.zip"
-    try:
-        shutil.make_archive(str(zip_path.with_suffix("")), "zip", bundle_dir)
-        ok_zip = zip_path.is_file()
-    except Exception as exc:  # noqa: BLE001
-        ok_zip = False
-        zip_path = Path(f"(打包失败: {exc})")
+    ok_zip = ports.reports.make_zip(bundle_dir, zip_path)
+    if not ok_zip:
+        zip_path = Path("(打包失败)")
 
     result = {
         "ok": True,
@@ -220,29 +209,9 @@ def make_bundle(ports: Ports, config: AppConfig, evidence: dict[str, Any] | None
 
 
 def latest_bundle(ports: Ports, config: AppConfig) -> dict[str, Any]:
-    """最近一个崩溃包（供前端弹窗）。"""
-    root = ports.paths.bundles_root(config)
-    if not root.is_dir():
-        return {}
-    zips = sorted(root.glob("crash-*.zip"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if not zips:
-        return {}
-    latest = zips[0]
-    cause: dict[str, Any] = {}
-    cause_file = latest.with_suffix("") / "cause.json"
-    if cause_file.is_file():
-        import json as _json
+    """最近一个崩溃包（供前端弹窗）。
 
-        try:
-            loaded = _json.loads(cause_file.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                cause = loaded
-        except (OSError, ValueError):
-            cause = {}
-    return {
-        "zip": str(latest),
-        "dir": str(latest.with_suffix("")),
-        "created_at": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(latest.stat().st_mtime)),
-        "size_mb": round(latest.stat().st_size / 1048576, 2),
-        "cause": cause,
-    }
+    ⚠️ **只转派端口**：扫目录、排序、读 cause.json 都是「怎么动手」，原先这里与
+    crash/bundle_zip.latest_bundle 是**同一段代码的两份拷贝**（改一处漏一处的老毛病）。
+    """
+    return ports.reports.latest_bundle(config)

@@ -59,6 +59,19 @@ def _player_log_crash_section(crash_dir: Path, context: int = 28) -> dict[str, A
     return result
 
 
+def recent_crash_dirs(limit: int = 2) -> list[Path]:
+    """最近 N 个游戏崩溃目录（按修改时间倒序；读不到返回空列表）。"""
+    root = _paths._crash_root()
+    if not root.is_dir():
+        return []
+    try:
+        dirs = [d for d in root.iterdir() if d.is_dir()]
+    except OSError:
+        return []
+    dirs.sort(key=lambda p: p.stat().st_mtime if p.exists() else 0, reverse=True)
+    return dirs[:max(0, int(limit))]
+
+
 def player_log_text() -> str:
     """LocalLow 下游戏自己那份 Player.log 的全文（读不到返回空串）。"""
     path = _paths._endfield_local_low() / "Player.log"

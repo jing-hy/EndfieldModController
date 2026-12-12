@@ -15,33 +15,15 @@ from ...crash import constants as _constants
 from .ports import Logger, Ports
 
 from . import verdict as _verdict
-from . import verdict as _verdict
 
 
 def read_launch_failures(ports: Ports, config: AppConfig) -> dict[str, Any]:
-    """读计数（文件缺失/写坏一律当"没有记录" —— 绝不因为读不出来影响启动）。"""
-    import json
+    """读计数（文件缺失/写坏一律当「没有记录」—— 绝不因为读不出来影响启动）。
 
-    blank = {"streak": 0, "prompted_streak": 0, "history": []}
-    path = ports.paths.launch_failure_path(config)
-    if not path.is_file():
-        return dict(blank)
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError):
-        return dict(blank)
-    if not isinstance(data, dict):
-        return dict(blank)
-    try:
-        streak = int(data.get("streak") or 0)
-        prompted = int(data.get("prompted_streak") or 0)
-    except (TypeError, ValueError):
-        streak, prompted = 0, 0
-    return {
-        "streak": max(0, streak),
-        "prompted_streak": max(0, prompted),
-        "history": list(data.get("history") or [])[-_constants._LAUNCH_FAILURE_HISTORY:],
-    }
+    ⚠️ 只转派端口：解析与裁剪原先在本文件与 crash/launch_failures.py 各一份（同一段
+    代码两处实现），改一处漏一处。
+    """
+    return ports.failures.read_launch_failures(config)
 
 
 def record_launch_result(ports: Ports, config: AppConfig, evidence: dict[str, Any], *,

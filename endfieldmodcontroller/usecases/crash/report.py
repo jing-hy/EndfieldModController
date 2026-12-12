@@ -21,8 +21,8 @@ from . import report_text as _report_text
 # ---------------------------------------------------------------------------
 def write_report(ports: Ports, config: AppConfig, evidence: dict[str, Any]) -> Path:
     logs = config.runtime_path / "logs"
-    logs.mkdir(parents=True, exist_ok=True)
+    ports.reports.ensure_dir(logs)
     path = logs / f"crash-{time.strftime('%Y%m%d-%H%M%S')}.log"
-    path.write_text(_report_text._render_report(ports, evidence), encoding="utf-8")
+    ports.reports.write_text(path, _report_text._render_report(ports, evidence))
     ports.log.log(config, f"已写出崩溃/退出报告: {path.name}")
     return path
