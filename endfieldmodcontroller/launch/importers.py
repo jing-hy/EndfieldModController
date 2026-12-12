@@ -275,16 +275,10 @@ def ensure_injections(config: AppConfig) -> dict[str, Any]:
                 except Exception as exc:  # noqa: BLE001
                     warnings.append(f"切换 {label} 失败: {exc}")
 
-    # ⓪e **乳摇改走注入库时，先把 `sbm.dll` 部署到位**（2026-12-02 切割）：
-    #      XXMI 的 `extra_libraries` 按**绝对路径**列 DLL，文件不在就列不进去 ⇒
-    #      第一次启动会漏注入。必须在下面写注入库**之前**跑。
-    try:
-        from .. import secondary_motion
-
-        secondary_motion.ensure_extra_library_dll(
-            config, log=lambda message: actions.append(message))
-    except Exception as exc:  # noqa: BLE001
-        warnings.append(f"部署乳摇注入库 DLL 失败: {exc}")
+    # ⓪e 乳摇（sbm.dll）的部署已收进**唯一入口** `secondary_motion.ensure_injection` /
+    #      自检里的 `check_secondary_motion`（2026-12-12 卡 #37）。这里不再单独部署：
+    #      它既不进注入库（注入库只列 ReShade 底座与 EFMI loader），注入也由控制器
+    #      在拉起 XXMI 之后直接做。
 
     # ⓪d **写注入库之前，先把 EFMI 的 loader 部署到位**（2026-10-06 现场）：
     #     否则 `active_efmi_loader()` 会回退到 XXMI 包目录那份，注入库里就写到**另一条路径**

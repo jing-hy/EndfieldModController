@@ -33,6 +33,7 @@ from endfieldmodcontroller.usecases.deps import ports as deps_ports
 from endfieldmodcontroller.usecases.diag import ports as diag_ports
 from endfieldmodcontroller.usecases.dlss5 import ports as dlss5_ports
 from endfieldmodcontroller.usecases.reshade import ports as reshade_ports
+from endfieldmodcontroller.usecases.sbm import ports as sbm_ports
 from endfieldmodcontroller.usecases.store import ports as store_ports
 
 
@@ -203,6 +204,15 @@ def fake_diag_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
     return _make_ports(diag_ports.Ports, "Diag", _Recorder(), **overrides_by_group)
 
 
+def fake_sbm_ports(**overrides_by_group: dict[str, Callable[..., Any]]) -> Any:
+    """乳摇（SecondaryMotion）的一整组假端口（9 个端口，见 `usecases/sbm/ports.py`）。
+
+    用法：`fake_sbm_ports(inject={"inject_dll": lambda pid, dll: ...})`
+    —— "等 IL2CPP、已有就跳过、失败只记不抛"这些顺序与判断可以直接测，不必真碰进程。
+    """
+    return _make_ports(sbm_ports.Ports, "Sbm", _Recorder(), **overrides_by_group)
+
+
 __all__ = ["fake_appupdate_ports", "fake_componentupdate_ports", "fake_crash_ports",
            "fake_deps_ports", "fake_diag_ports", "fake_dlss5_ports", "fake_launch_ports",
-           "fake_reshade_ports", "fake_store_ports"]
+           "fake_reshade_ports", "fake_sbm_ports", "fake_store_ports"]

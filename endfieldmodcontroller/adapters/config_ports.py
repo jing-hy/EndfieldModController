@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import config_detect, config_files, config_roots, deviceinfo, edition, fsutil, sbm_sources
+from .. import config_detect, config_files, config_roots, deviceinfo, edition, fsutil
 
 
 class ConfigPorts:
@@ -109,9 +109,6 @@ class LayoutAdapter:
         if self._builtin_xxmi_launcher is not None:
             return self._builtin_xxmi_launcher(builtin_runtime_root)
         return config_roots.builtin_xxmi_launcher(builtin_runtime_root)
-
-    def sbm_injection_source(self, *, data_root: Any, tool_dir: Any) -> bool:
-        return sbm_sources.injection_source(data_root=data_root, tool_dir=tool_dir) is not None
 
     def project_root(self) -> Path:
         if self._project_root is not None:

@@ -93,16 +93,9 @@ def dlss5_injection_targets(config: AppConfig) -> list[str]:
                 )
         elif _efmi is not None and _efmi.is_file():
             targets.append(str(_efmi))
-    # 乳摇：可选用「注入 sbm.dll」的方式（config.secondary_motion_dll 指向短路径下的
-    # sbm.dll）。这样游戏目录不用替换 d3dcompiler_47.dll / vulkan-1.dll，
-    # 避免和 ReShade/EFMI 抢 D3D 调用链（proxy 方式实测 65 秒崩）。
-    sbm_setting = str(getattr(config, "secondary_motion_dll", "") or "").strip()
-    # ⚠️ 这里**不再看**「统一管理器」：那个开关只管"面板在不在"，
-    #    乳摇注入与否只听它自己的 `secondary_motion_injection`（2026-10-06 语义）。
-    if sbm_setting and getattr(config, "secondary_motion_injection", False):
-        sbm = config.resolve_path(sbm_setting)
-        if sbm.is_file():
-            targets.append(str(sbm))
+    # ⚠️ 乳摇（sbm.dll）**不再列进注入库**（2026-12-12 卡 #37）：它改由控制器在拉起
+    #    XXMI 之后**直接注入**（见 `usecases/sbm/inject.py`），注入库只管 ReShade 底座与
+    #    EFMI loader。`config.secondary_motion_dll` 已退役，这里不再读它。
     return targets
 
 

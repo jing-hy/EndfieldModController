@@ -337,6 +337,9 @@ class ComponentsAdapter:
     def secondary_motion_status(self, config: Any) -> dict[str, Any]:
         return _secondary_motion.status(config)
 
+    def secondary_motion_describe(self, config: Any) -> dict[str, Any]:
+        return _secondary_motion.describe(config)
+
     def secondary_motion_remove(self, config: Any, *,
                                 log: Callable[[str], None] | None = None) -> dict[str, Any]:
         return _secondary_motion.remove_injection(config, log=log)
@@ -344,6 +347,10 @@ class ComponentsAdapter:
     def secondary_motion_ensure(self, config: Any, *,
                                 log: Callable[[str], None] | None = None) -> dict[str, Any]:
         return _secondary_motion.ensure_injection(config, log=log)
+
+    def secondary_motion_inject_once(self, config: Any, *,
+                                     log: Callable[[str], None] | None = None) -> dict[str, Any]:
+        return _secondary_motion.inject_once(config, log=log)
 
     def jiggle_ensure_in_library(self, config: Any, *,
                                  log: Callable[[str], None] | None = None) -> dict[str, Any]:

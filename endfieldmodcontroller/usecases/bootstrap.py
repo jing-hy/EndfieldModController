@@ -631,6 +631,7 @@ def launch(
         log("XXMI Launcher 已在运行 —— 本次不再重复拉起（避免多开）")
         result["xxmi_already_running"] = True
         ports.observe.start_process_monitor(config, game_dir, 1800.0)
+        ports.observe.start_secondary_motion_injection(config, log)
         return result
     process = ports.processes.spawn(config, command, str(launcher_path.parent), env)
     if process is not None:
@@ -643,4 +644,8 @@ def launch(
         if lite else
         "ReShade/DLSS5 与第一人称插件由 XXMI 注入库在进程启动时加载，无外部注入。")
     ports.observe.start_process_monitor(config, game_dir, 1800.0)
+    # 乳摇（sbm.dll）由控制器直接注入：与进程监视同一处、拉起 XXMI 之后启动后台等待
+    # （等 Endfield.exe → 等 GameAssembly.dll → LoadLibraryW → 轮询插件状态）。
+    # 失败/超时只记日志与状态，**绝不拦启动**。
+    ports.observe.start_secondary_motion_injection(config, log)
     return result

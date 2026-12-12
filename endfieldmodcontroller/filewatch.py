@@ -134,16 +134,17 @@ WATCHED: tuple[WatchedFile, ...] = (
     #    补一份原版回来**，所以"被我们自己搬走"不会命中；只有"真没了"才会计数。
     WatchedFile(
         "game/d3dcompiler_47.dll", "game", "d3dcompiler_47.dll",
-        "游戏目录的注入底座 d3dcompiler_47.dll（Poser / 乳摇靠它加载）",
+        "游戏目录的注入底座 d3dcompiler_47.dll（Endfield Poser 靠它加载）",
         base_kind="game",
-        # 两个开关**都**关掉时它才不该在（任一开着都要盯）。
-        enabled_attrs=("poser_injection", "secondary_motion_injection"),
+        # ⚠️ 2026-12-12（卡 #37）：乳摇不再铺游戏目录的 loader proxy（改控制器直接注入
+        #    sbm.dll）⇒ 这两个 proxy 只剩 Poser 在用，只跟 `poser_injection`。
+        enabled_attrs=("poser_injection",),
     ),
     WatchedFile(
         "game/vulkan-1.dll", "game", "vulkan-1.dll",
         "游戏目录的注入底座 vulkan-1.dll",
         base_kind="game",
-        enabled_attrs=("poser_injection", "secondary_motion_injection"),
+        enabled_attrs=("poser_injection",),
     ),
     WatchedFile(
         "game/plugin/poser.dll", "plugin", "plugin/poser.dll",

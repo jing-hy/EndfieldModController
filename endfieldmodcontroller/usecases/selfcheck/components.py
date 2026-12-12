@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-only
-r"""受管组件与控制器：**开关落地得对不对**、文件在不在、状态与开关一致不一致。
+r"""乳摇（SecondaryMotion）注入自检：开关关着就卸干净，开着就**部署 + （游戏在跑就注入一次）+ 判据 + 如实文案**。
 
-这一族全是"开关改了但没生效"的重灾区（用户能看到的只是"我关了它还在"）：
-`Poser` 与乳摇共用同一套 loader proxy，`Jiggle` 是库里的普通辅助 Mod，
-控制器则是 staging 的产物 —— 每一项都要把"开关语义"真的落成磁盘状态。
+判据（任务书 §5）：`DLL 在位 + 插件数据就绪 + 本次注入结果/插件自报状态`。
+三级文案（`注入失败 / 注入成功但插件自报 DISABLED_SAFE / HOOKS_INSTALLED`）由乳摇用例层
+（`usecases/sbm/models.describe_status`，经门面的 `describe`）统一产出 —— 这里只负责
+"要不要做、做完怎么说"，不重复写一套判据。
 """
 from __future__ import annotations
 
@@ -98,7 +99,11 @@ def check_poser(ports: _ports.Ports, config: Any, report: Report,
 
 def check_secondary_motion(ports: _ports.Ports, config: Any, report: Report,
                            log: Callable[[str], None] | None = None) -> None:
-    r"""乳摇（SecondaryMotion）注入自检：开关关着就卸干净，开着就补齐并核对三件套。"""
+    r"""乳摇（SecondaryMotion）注入自检。
+
+    开关关着 = 卸干净（`remove`）；开着 = **部署** +（**游戏在跑就注入一次**）+ 判据。
+    判据：`DLL 在位 + 插件数据就绪 + 本次注入结果/插件自报状态`；文案三级如实（见门面 `describe`）。
+    """
     components = ports.components
     if not config.secondary_motion_injection:
         # 开关关着 = 「乳摇不生效」。若游戏目录里还留着上次装进去的注入，顺手卸干净：
@@ -117,36 +122,33 @@ def check_secondary_motion(ports: _ports.Ports, config: Any, report: Report,
         report.add("sbm", True, "已在设置里关闭乳摇注入自检")
         return
 
-    # 注入源现在是「随包 assets 优先、乳摇工具目录可选」（见 `secondary_motion._source_dir`），
-    # 所以**不再要求用户先配好工具目录** —— 直接尝试补齐即可（2026-09-29 用户反馈
-    # 「bsm 不会自动跟随自动寻找的终末地目录，让 Mod 启动器先帮它配好」）。
+    # 注入源现在是「随包 assets 优先、乳摇工具目录可选」，所以**不再要求用户先配好工具目录**
+    # —— 直接尝试补齐即可（2026-09-29 用户反馈）。
     result = components.secondary_motion_ensure(config, log=log)
     if not result.get("ok") and not result.get("actions"):
         report.add("sbm", False, str(result.get("message") or "sbm 注入准备失败"), manual=True)
         return
-    state = components.secondary_motion_status(config)
     if result.get("warnings"):
         report.add("sbm", False, "; ".join(result["warnings"]), manual=True)
         return
     for action in result.get("actions", []):
         report.action(f"乳摇：{action}")
-    # 2026-12-02 切割：注入库模式下游戏目录**不需要** plugin\\sbm.dll，判据换成
-    # "要注入的那份 DLL 在位 + 插件数据就位"。
-    extra_mode = state.get("mode") == "extra_library"
-    ok = (bool(state.get("injected"))
-          and bool(state.get("data_ready", True))
-          and (extra_mode or bool(state.get("plugin_exists"))))
-    report.add(
-        "sbm",
-        bool(ok),
-        (("注入已就位（由 XXMI 注入库加载的 sbm.dll + 插件数据）" if extra_mode
-          else "proxy、plugin\\sbm.dll 与插件数据均已就位") if ok else
-         ("注入库里的 sbm.dll 或插件数据缺失（插件会自我禁用）" if extra_mode
-          else "注入不完整（proxy / plugin\\sbm.dll / SecondaryMotion 数据三者缺一，"
-               "插件会自我禁用，表现为管理器显示游戏未启动、游戏里也没效果）")),
-        fixed=bool(result.get("actions")),
-        manual=not ok,
-    )
+
+    # ★ 本卡（2026-12-12）：部署完再看"游戏在跑吗"—— 在跑就**同步注入一次**（不等进程），
+    #   注入结果与插件自报状态一起进判据（以前这里只看"注入库那份 DLL 在不在"）。
+    state = components.secondary_motion_status(config)
+    if state.get("dll_exists") and state.get("data_ready"):
+        try:
+            attempt = components.secondary_motion_inject_once(config, log=log)
+        except Exception as exc:  # noqa: BLE001 —— 注入失败只记日志与状态，绝不拦启动
+            attempt = {"attempted": False, "actions": []}
+            _log(log, f"WARN 乳摇注入一次失败（不影响启动）: {exc}")
+        for extra in (attempt or {}).get("actions") or []:
+            report.action(f"乳摇：{extra}")
+    verdict = components.secondary_motion_describe(config)
+    ok = bool(verdict.get("ok"))
+    report.add("sbm", ok, str(verdict.get("message") or ""),
+               fixed=bool(result.get("actions")), manual=not ok)
 
 
 def check_jiggle_efmi(ports: _ports.Ports, config: Any, report: Report,
