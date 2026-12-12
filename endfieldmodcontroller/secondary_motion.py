@@ -4,7 +4,7 @@
 分层（2026-12-12 卡 #37）：
 * 顺序与判断 —— `usecases/sbm/`（deploy 唯一部署入口、inject 唯一注入顺序、remove 卸载护栏…）；
 * 「怎么动手」—— `sbm/`（载荷 / 文件 / 布局 / 状态 / 注入 / 压缩包 / 进程）；
-* 端口与组合根 —— `usecases/sbm/ports.py` + `adapters/sbm_ports.py`（打桩点包装见 `sbm_facade_ports`）。
+* 端口与组合根 —— `usecases/sbm/ports.py` + `adapters/sbm_ports.py`（打桩点包装是 `adapters/sbm_ports.py` 里的 `build_ports_with_hooks`）。
 
 本卡行为变更（看代码前先知道）：只剩「控制器直接注入」一条路 —— 部署仍把 `sbm.dll` 放到
 `<游戏目录>/plugin/sbm.dll`，注入 = 拉起 XXMI 之后后台等游戏进程 → 等 GameAssembly.dll →
@@ -21,7 +21,7 @@ from .sbm import layout as _layout
 from .sbm import payload as _payload
 from .sbm import state as _state
 from .sbm.constants import DISABLED_SUFFIXES, PROXY_MAX_SIZE, PROXY_NAMES  # noqa: F401
-from .sbm_facade_ports import build_ports as _facade_build_ports
+from .adapters.sbm_ports import build_ports_with_hooks as _facade_build_ports
 from .sbm_sources import PLUGIN_NAME  # noqa: F401 —— 与 sbm_sources 是同一个对象
 from .usecases.sbm import data as _uc_data
 from .usecases.sbm import deploy as _uc_deploy
@@ -39,8 +39,8 @@ def game_dir(config: Any) -> Path | None:
 
 
 def tool_dir(config: Any) -> Path | None:
-    """公开版 `_tool_dir`（外部模块只该用这个）。"""
-    return _layout.tool_dir(config)
+    """公开版 `_tool_dir`（外部模块只该用这个；内部转调打桩点，保证 patch 旧名仍生效）。"""
+    return _tool_dir(config)
 
 
 def assets_root(config: Any = None) -> Path:

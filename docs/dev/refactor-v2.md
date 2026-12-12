@@ -37,6 +37,16 @@
 > 入口文件 `app.py` 的覆盖层段这轮只做原样搬家，覆盖层域改调新服务对象由主控在合并后统一接线。
 > 结构树、组映射复核、构建与表/卡收尾由主控统一做。
 
+> 2026-12-12（第二轮）：五行同时 `doing` —— 用户要求「37–43 一并推进，各模块交子 Agent（ds 低档位）开发，
+> 主控负责最终处理与合并」，同为**经许可例外**（乳摇 / 触摸形变 / 程序自更新 / 组件更新 / 依赖清单与下载）。
+> 第一波四路并行（`refactor/sbm` `refactor/appupdate` `refactor/componentupdate` `refactor/deps`）；
+> **触摸形变（#40）排在第二波** —— 它要删的正是组件更新里那几段，必须等 `updates` 结构稳定再删。
+> 本轮同时落地两条需求变更：**乳摇改为控制器直接注入（不经 XXMI）**、**触摸形变不再由本程序下载（识别与注入并入通用 Mod 管线）**。
+> 结构树、接线、构建与表/卡收尾由主控统一做。
+>
+> **波次**：第一波四路并行（#37 乳摇 / #41 自更新 / #42 组件更新 / #43 依赖清单与下载）；
+> **第二波两路**＝#40 触摸形变（要等 #42 合完才能删那段）+ #45 Mod 下载任务（下游就是 #43 收口的下载原语，等它合并后再动，且与 #42 抢同一个 api 目录）。
+
 | 对象（中文名 / 文件） | 现状 | 目标形态 | 状态 |
 | --- | --- | --- | --- |
 | 一键启动 / `launch/` | 15 模块 / 3846 行 + 门面 267 | 拆出 `usecases/bootstrap.py`（顺序唯一）+ 端口 + `adapters/` 薄包装；`sequence` 不再直调 procs/spawn/fs | `done` |
@@ -54,13 +64,13 @@
 | 内置组件 / `runtime_deps.py` | 1192 → `builtin/` 9 + `usecases/builtin/` 7 + `adapters/builtin_ports.py` + 门面 188 | 清单 / 安装 / 校验分开；`ensure_all` 顺序与组件清单一处，Streamline 只取九个 dll | `done` |
 | 游戏原版基线 / `game_original.py` | 1089 → `baseline/` 6 + `usecases/baseline/` 8 + `adapters/baseline_ports.py` + 门面 234 | 基线 / 校验 / 修复分开；采集与刷新、只读核对、修复与落位各一处 | `done` |
 | 激活与中转 / `activation.py` | 1052 → `staging/` 3 + `usecases/activation/` 11 + `adapters/activation_ports.py` + 门面 175 | 解析 / 规划 / staging 分开；stage 顺序只在一处，库安全护栏与双指纹各有归属 | `done` |
-| 乳摇物理插件 / `secondary_motion.py` | 991 | 状态 / 注入 / 数据同步分开（待盘） | `todo` |
+| 乳摇物理插件 / `secondary_motion.py` | 919 → 接口层 `sbm/` + `usecases/sbm/` + `adapters/sbm_ports.py` + 门面 | 状态 / 部署 / 数据 / 卸载 / 管理器 / 工具包分开；**注入改为控制器直接注射**（不经 XXMI）：部署一处、注入编排一处、进程与注入原语进接口层 | `doing` |
 | 外壳与入口 / `app.py` | 930 → `shell/` 6 + `usecases/app/` 6 + `adapters/app_ports.py` + 门面 128 | 窗口 / 绑定 / 事件分开；启动与退出顺序各一处，覆盖层只留构造与关窗 | `done` |
 | 游戏内覆盖层面板 / `overlay_host.py` | 923+361+335 → `overlay/` 6 + `usecases/overlay/` 7 + `usecases/panel/` 7 + `adapters/overlay_ports.py` + 门面 182/44/77 | 窗口 / 定位 / 输入分开；生命周期编排一处，入口只调服务三个方法 | `done` |
-| Jiggle 触摸形变 / `efmi_jiggle.py` | 885 | 库收编 / 开关 / 校验分开（待盘） | `todo` |
-| 程序自更新 / `selfupdate.py` | 833 | 查询 / 下载 / 替换分开（待盘） | `todo` |
-| 组件更新与修复备份 / `updates.py` | 771 | 版本比对 / 组件更新分开（待盘） | `todo` |
-| 依赖清单与下载 / `dependencies.py` | 768 | 清单 / 下载 / 解压分开（待盘） | `todo` |
+| Jiggle 触摸形变 / `efmi_jiggle.py` | 885 → 整条删除，能力并入 Mod 库领域 | **不再由本程序下载**：删掉上游查询/下载/校验/进库/自愈/更新入口；识别与归一并入库域（`usecases/library/`），本地已有副本无网络收编 | `doing` |
+| 程序自更新 / `selfupdate.py` | 833 → `appupdate/` + `usecases/appupdate/` + `adapters/appupdate_ports.py` + 门面 | 查询 / 缓存 / 下载 / 替换分开：通道与待安装判据进领域，脚本与环境原语进接口层，替换顺序只在一处 | `doing` |
+| 组件更新与修复备份 / `updates.py` | 771 → `componentupdate/` + `usecases/componentupdate/` + `adapters/componentupdate_ports.py` + 门面 | 版本比对 / 组件更新分开：一键更新的四态判据从接口层搬进领域，PE 版本读取与下载各只剩一份 | `doing` |
+| 依赖清单与下载 / `dependencies.py` | 768 → `deps/` + `usecases/deps/` + `adapters/deps_ports.py` + 门面 | 清单 / 下载 / 解压分开：落位安全判据与批量重试进领域，HTTP 与归档原语进接口层，旧公开名全部保名 | `doing` |
 | DLSS5 组件 / `dlss5_fetcher.py` | 730 → `dlss5/` 6 + `usecases/dlss5/` 7 + `adapters/dlss5_ports.py` + 门面 163 | 资产 / 版本 / 落位分开：清单与判定进领域、HTTP 与磁盘原语进接口层、端口由领域声明 | `done` |
 | Mod 下载任务 / `moddl.py` | 710 | 任务模型 / 下载分开（待盘） | `todo` |
 | 摆姿插件 / `poser.py` | 694 | 临界值下，暂不拆 | `不拆` |
