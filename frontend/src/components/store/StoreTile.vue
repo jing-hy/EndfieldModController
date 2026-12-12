@@ -55,9 +55,10 @@ const rootCategory = computed(() => String(props.item.root_category_zh || props.
         </template>
       </div>
       <div class="tile-badges">
+        <!-- 设计稿：有更新 + 已安装 可同时出现；两者都没有时才用根分类补位。 -->
         <span v-if="item.installed && item.update_available" class="badge badge-warn">{{ t("有更新") }}</span>
-        <span v-else-if="item.installed" class="badge badge-success">{{ t("已安装") }}</span>
-        <span v-else-if="rootCategory" class="badge badge-accent">{{ t(rootCategory) }}</span>
+        <span v-if="item.installed" class="badge badge-success">{{ t("已安装") }}</span>
+        <span v-if="!item.installed && rootCategory" class="badge badge-accent">{{ t(rootCategory) }}</span>
         <span v-if="item.version" class="badge badge-muted">v{{ item.version }}</span>
         <!-- 远端没有可下载文件时下载键是禁用的 —— 不说一句为什么，用户只会以为坏了 -->
         <span v-if="item.has_files === false" class="badge badge-danger">{{ t("暂无文件") }}</span>

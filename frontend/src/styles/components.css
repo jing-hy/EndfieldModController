@@ -44,6 +44,14 @@
   display: flex;
   flex-direction: column;
   padding: var(--sp-3) 0;
+  overflow: hidden;
+}
+
+/* 导航列表：可滚动，侧栏底部（自更新/设置）始终可见 */
+.nav-list {
+  flex: 1;
+  padding: var(--sp-2) 0;
+  overflow-y: auto;
 }
 
 .sidebar-title {
@@ -77,6 +85,8 @@
   position: relative;
   transition: background 0.12s, color 0.12s;
   user-select: none;
+  /* 按钮默认按内容宽度铺，margin 左右各 sp-2 后要自己吃掉这 8px */
+  width: calc(100% - var(--sp-4));
 }
 
 .nav-item:hover {
@@ -118,6 +128,7 @@
 
 .topbar {
   height: 56px;
+  flex: none;
   display: flex;
   align-items: center;
   padding: 0 var(--sp-6);
@@ -1257,55 +1268,6 @@ body::after{
 /* ═══════════════════════════════════════════════════
    components (inline)
    ═══════════════════════════════════════════════════ */
-
-/* ── 页面骨架 ─────────────────────────────────────── */
-.page-title{font-size:var(--fs-xl);line-height:28px;font-weight:700;letter-spacing:-.015em;color:var(--text);}
-.page-inner{width:min(1180px,calc(100% - 48px));}
-
-/* ── 侧栏 ─────────────────────────────────────────── */
-.sidebar{
-  width:208px;flex:none;
-  background:var(--surface);
-  border-right:1px solid var(--border);
-  display:flex;flex-direction:column;
-  overflow:hidden;
-}
-.sidebar-title{
-  padding:0 var(--sp-3);height:48px;
-  display:flex;align-items:center;
-  font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--text-muted);border-bottom:1px solid var(--border);
-}
-.nav-list{flex:1;padding:var(--sp-2) 0;overflow-y:auto;}
-.nav-item{
-  display:flex;align-items:center;gap:10px;
-  height:36px;padding:0 var(--sp-3);
-  margin:1px var(--sp-2);border-radius:var(--r-md);
-  font-size:var(--fs-base);color:var(--text-muted);
-  background:transparent;border:none;cursor:pointer;
-  text-align:left;position:relative;
-  transition:background .12s,color .12s;
-  user-select:none;width:calc(100% - var(--sp-4));
-}
-.nav-item:hover{background:var(--surface-2);color:var(--text);}
-.nav-item.active{background:var(--accent-soft);color:var(--accent);font-weight:600;}
-.nav-badge{
-  min-width:18px;height:16px;padding:0 4px;
-  border-radius:999px;background:var(--accent);color:var(--accent-contrast);
-  font-size:10px;font-weight:700;line-height:16px;text-align:center;
-  margin-left:auto;
-}
-.sidebar-footer{
-  margin-top:auto;padding:var(--sp-2) 0;
-  border-top:1px solid var(--border);
-}
-
-/* ── 顶栏 ─────────────────────────────────────────── */
-.topbar{
-  height:56px;display:flex;align-items:center;
-  padding:0 var(--sp-6);border-bottom:1px solid var(--border);
-  background:var(--surface);flex:none;
-}
 
 /* ── 按钮 ─────────────────────────────────────────── */
 .btn{

@@ -34,9 +34,11 @@ const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-im
       <button class="back-btn" @click="emit('back')">← {{ t("返回商城") }}</button>
       <div class="back-bar-title" :title="detail.name">{{ detail.name || "#" + detail.id }}</div>
       <div class="back-bar-badges">
+        <!-- 设计稿 preview.html：R18 / 有更新 / 已安装 三个徽章**并列**出现（不是三选一）。
+             「有更新」是提醒、 「已安装」是事实，两者同时成立时都要看得到。 -->
         <span v-if="detail.nsfw" class="badge badge-r18" style="position: static">R18</span>
         <span v-if="detail.installed && detail.update_available" class="badge badge-warn">{{ t("有更新") }}</span>
-        <span v-else-if="detail.installed" class="badge badge-success">{{ t("已安装") }}</span>
+        <span v-if="detail.installed" class="badge badge-success">{{ t("已安装") }}</span>
       </div>
       <div class="back-bar-actions">
         <button class="btn btn-primary btn-sm" :class="downloadable ? '' : 'disabled'"
