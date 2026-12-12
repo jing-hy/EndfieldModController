@@ -97,7 +97,8 @@ def ensure_all(ports: _ports.Ports, config: Any,
     _components.check_poser(ports, config, report, log)
     _components.check_secondary_motion(ports, config, report, log)
     # EndfieldJiggle（触摸形变 Mod）：与上面两个**没有 loader 归属纠缠**（它不写游戏目录、
-    # 不用 proxy），放在最后只是让"游戏目录侧"的三项连在一起。
+    # 不用 proxy），放在最后只是让"游戏目录侧"的三项连在一起；2026-12-12 起这一项只做
+    # **只读识别**（不下载、不安装）。
     _components.check_jiggle_efmi(ports, config, report, log)
     # 2026-12-11 下线：不再要求「proxy 有 .bak 原版备份」，也不再报「系统模块被顶替」——
     # 原版游戏文件走官方启动器的「校验 / 修复」（联网）获取，本地 .bak 不是前置条件。

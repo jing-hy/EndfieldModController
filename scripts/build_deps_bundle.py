@@ -6,9 +6,9 @@
 
 * **不进 Release**（不随附件发布，也不进 CI）—— 只在需要时本地构建一次；
 * 分发渠道 = **QQ 群**（群号见 README / AGENTS.md），定位是"**无法使用 GitHub 时的应急方案**"；
-* **含 AGPL / GPL 组件时按各自的再分发条件处理**（2026-10-12 用户要求"poser 指明源码地址"
+* **含 AGPL 组件时按它的再分发条件处理**（2026-10-12 用户要求"poser 指明源码地址"
   之后就是这么做事的）：包内 `licenses/` 放许可全文，说明里写清源码从哪取 —— 见 `LICENSES`
-  与 `POSER_SOURCE_NOTE` / `JIGGLE_SOURCE_NOTE`。
+  与 `POSER_SOURCE_NOTE`。
 
 用法：
 
@@ -27,7 +27,7 @@
 * ReShade 链路组件：ReShade 底座、DLSS5-Feeder、iMMERSE；
 * 随包资产段里的 ReShade 资产组：`assets/dlss5/*`、`assets/nvngx/*`、`assets/addon/*`。
 
-服装 Mod（XXMI / XXMI-Libs / EFMI）、乳摇（EndfieldJiggle）、Endfield Poser、
+服装 Mod（XXMI / XXMI-Libs / EFMI）、Endfield Poser、
 **Streamline 运行库**（游戏自带 DLSS 的启动修复，不依赖 ReShade）与
 `assets/rabbitfx` 等**照旧保留** —— 轻量版只是去掉了 ReShade 那一条链。
 另外轻量版的包体**默认不补足**到 325 MB（那个下限是给完整版发群文件用的，小了反而好传）。
@@ -35,7 +35,6 @@
 **许可与再分发**（逐项记在 manifest 的 `license` 字段 + 包内 `licenses/`）：
 
 * `Endfield Poser` —— **AGPL-3.0**：允许再分发（附许可全文 + 源码途径，包内已做）；
-* `EndfieldJiggle` —— **GPL-3.0-only**：同上（包内已做）；
 * `Streamline 运行库` —— NVIDIA SDK 条款：**只放运行所需的 9 个 dll**，不整包；
 * `VC++ 运行库` —— 微软条款，必须跑官方安装器，**不入包**。
 
@@ -75,7 +74,7 @@ RESHADE_ASSET_GROUPS: tuple[str, ...] = ("addon", "dlss5", "nvngx")
 #: ⚠️ **Streamline 不在这个名单里**：它是游戏自带 DLSS 的运行库修复（游戏自带的太旧会让
 #: 终末地启动几十秒就退），与 ReShade 注入无关 —— 轻量版同样需要它，否则遇到那台机器
 #: 就只能联网修、离线包帮不上忙。
-#: 服装 Mod（XXMI / XXMI-Libs / EFMI）、Poser、EndfieldJiggle 也不在此列 —— 轻量版保留它们。
+#: 服装 Mod（XXMI / XXMI-Libs / EFMI）、Poser 也不在此列 —— 轻量版保留它们。
 RESHADE_DEPS: tuple[str, ...] = ("ReShade", "DLSS5-Feeder", "iMMERSE")
 #: 包体下限（MB）：用户 2026-10-12「325 可以发出去 …… 如果不足 325 补足」——
 #: QQ 群分发以 325 MB 这个尺寸实测可行，所以不足就追加 `_padding.bin`（导入时被忽略）。
@@ -96,9 +95,6 @@ LICENSES: dict[str, str] = {
     "iMMERSE": "MIT",
     "Streamline": "MIT（Copyright (c) 2023 NVIDIA CORPORATION）",
     "Poser": "AGPL-3.0（源码见包内说明）",
-    # EndfieldJiggle（触摸形变 Mod，2026-10-13 接入）：GPL-3.0-only，**允许再分发**
-    # （条件同样是附许可全文 + 保留版权 + 给出源码途径）。
-    "EndfieldJiggle": "GPL-3.0-only（源码见包内说明）",
 }
 
 #: AGPL-3.0 的 Poser：包内必须带上"源码在哪"（AGPL 的再分发义务）。
@@ -110,17 +106,6 @@ POSER_SOURCE_NOTE = (
     "  按 AGPL-3.0 §4/§6：本包只做原样搬运（未修改任何文件），版权归原作者；\n"
     "  需要对应源码请从上面的地址按同版本获取。\n"
 )
-
-#: GPL-3.0-only 的 EndfieldJiggle：同样要写清"源码在哪"（GPL 的再分发义务）。
-JIGGLE_SOURCE_NOTE = (
-    "EndfieldJiggle（GPL-3.0-only）源码与许可：\n"
-    "  · 上游：https://github.com/woakato/EndfieldJiggle-EFMI\n"
-    "  · 本包内对应的安装包版本见 manifest.json 的 deps.EndfieldJiggle.version\n"
-    "  · GPL-3.0-only 全文见本包 licenses/GPL-3.0-only.txt\n"
-    "  按 GPL-3.0：本包只做原样搬运（未修改任何文件），版权归原作者；\n"
-    "  需要对应源码请从上面的地址获取（上游未单独发布与本包逐字节对应的源码归档）。\n"
-)
-
 
 def _log(message: str) -> None:
     print(f"[deps] {message}", flush=True)
@@ -317,26 +302,6 @@ def collect(dest: Path, *, download: bool = True,
     except Exception as exc:  # noqa: BLE001
         _log(f"!! Poser：{exc}")
 
-    # ---- EndfieldJiggle（GPL-3.0-only，2026-10-13 接入）：只要上游那个**纯 Mod 包**
-    #      （`*win64.zip`，约 120 KB；同一个 Release 里的 72 MB 拖放包与 149 MB 独立包
-    #      对本程序没有意义）。它的默认开关是**开**的 ⇒ 离线机器必须能拿到它，
-    #      否则首次一键启动会去 GitHub 拉、拉不到。
-    try:
-        from endfieldmodcontroller import efmi_jiggle
-
-        release = github.releases_latest(efmi_jiggle.REPO)
-        picked = efmi_jiggle.pick_asset(release)
-        if not picked:
-            raise RuntimeError("release 里没有纯 Mod 包（*win64.zip）")
-        version, asset = picked
-        target = dest / str(asset.get("name") or "EndfieldJiggleEFMI-win64.zip")
-        url = str(asset.get("browser_download_url") or "")
-        if (not download or fetch(url, target, digest=str(asset.get("digest") or ""),
-                                   label="EndfieldJiggle")) and target.is_file():
-            record("EndfieldJiggle", target, version, f"https://github.com/{efmi_jiggle.REPO}")
-    except Exception as exc:  # noqa: BLE001
-        _log(f"!! EndfieldJiggle：{exc}")
-
     # ---- Streamline 运行库（**MIT**，2026-10-12 查证 license.txt 原文）：9 个 dll 可以随包。
     #      ⚠️ 只打**本机已抽取的那 9 个 dll**（≈11 MB）—— 上游 SDK 本体 263 MB，进包会把包撑到
     #      600 MB，群里根本发不出去。条目里标 `kind: streamline-dlls`，安装侧据此直接落位。
@@ -411,7 +376,6 @@ def _readme(entries: dict[str, dict[str, Any]], edition: str = "full") -> str:
         "  · 若任一作者不希望被这样分发，请联系我们，会立即停止分发并删除。",
         "",
         POSER_SOURCE_NOTE,
-        JIGGLE_SOURCE_NOTE,
         f"构建时间：{time.strftime('%Y-%m-%d %H:%M:%S')}",
     ]
     return "\n".join(lines) + "\n"
@@ -451,13 +415,13 @@ def _manifest_note(edition: str) -> str:
         # 名单只维护一份：这里直接从 RESHADE_DEPS 生成，别再手抄一遍（抄漏了说明就会骗人）。
         skipped = " / ".join(RESHADE_DEPS)
         return ("轻量版离线依赖包（应急用，不随 Release 发布）。包含服装 Mod 与乳摇要用的可再分发"
-                "组件原件（XXMI / XXMI-Libs / EFMI / Endfield Poser / EndfieldJiggle）与随包资产段"
+                "组件原件（XXMI / XXMI-Libs / EFMI / Endfield Poser）与随包资产段"
                 f"（assets/，含 EFMI RabbitFX）；**不含**任何 ReShade 链路的东西（{skipped}，"
                 "以及 assets 里的 nvngx / dlss5 / addon）；VC++ 运行库不在包内"
                 "（微软条款：必须跑官方安装器）。")
     return ("离线依赖包（应急用，不随 Release 发布）。包含可再分发的全部组件原件"
             "（XXMI / XXMI-Libs / EFMI / ReShade / DLSS5-Feeder / iMMERSE / "
-            "Endfield Poser / EndfieldJiggle / Streamline）与随包资产段（assets/，含 EFMI "
+            "Endfield Poser / Streamline）与随包资产段（assets/，含 EFMI "
             "RabbitFX）；VC++ 运行库不在包内（微软条款：必须跑官方安装器）。")
 
 
@@ -497,17 +461,13 @@ def build(out: Path, *, download: bool = True, min_mb: int = 0,
                                           encoding="utf-8")
         (work / README_NAME).write_text(_readme(entries, edition), encoding="utf-8")
 
-        # 许可全文（再分发的前提）：AGPL-3.0（Poser）、GPL-3.0-only（EndfieldJiggle）与
-        # MIT（Streamline）都从各自仓库取，走 API（网页被加速器劫持时 API 仍然通）。
-        # 取不到就退化成"指向仓库 URL"的说明，**不因此中断打包**
-        # （但不能悄悄漏掉 —— 说明里会写清）。
+        # 许可全文（再分发的前提）：AGPL-3.0（Poser）与 MIT（Streamline）都从各自仓库取，
+        # 走 API（网页被加速器劫持时 API 仍然通）。取不到就退化成"指向仓库 URL"的说明，
+        # **不因此中断打包**（但不能悄悄漏掉 —— 说明里会写清）。
         licenses = work / "licenses"
         licenses.mkdir(parents=True, exist_ok=True)
-        from endfieldmodcontroller import efmi_jiggle as _jiggle_repo
         (licenses / "AGPL-3.0.txt").write_text(
             _license_text(runtime_deps.POSER_REPO), encoding="utf-8")
-        (licenses / "GPL-3.0-only.txt").write_text(
-            _license_text(_jiggle_repo.REPO), encoding="utf-8")
         # 两个形态都收 Streamline（见 RESHADE_DEPS 的说明）⇒ 许可也两份都放。
         (licenses / "Streamline-MIT.txt").write_text(
             _license_text("NVIDIA-RTX/Streamline"), encoding="utf-8")

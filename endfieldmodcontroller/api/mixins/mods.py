@@ -210,16 +210,6 @@ class ModsMixin:
         self.config.save()
         return True
 
-    def _opt_out_touch_mod(self, mod, reason: str) -> None:
-        """用户主动清掉这个触摸 Mod ⇒ 记住「不要自动装回来」（否则下次一键启动又装一份）。"""
-        try:
-            if core.is_touch_mod(mod.path, (mod.group or "", mod.name or "")):
-                from ... import efmi_jiggle
-
-                efmi_jiggle.mark_optout(self.config, reason)
-        except Exception:  # noqa: BLE001 —— 记账失败不该让"已经删掉了"变成失败
-            pass
-
     def delete_mod(self, mod_id: str) -> dict[str, Any]:
         """把 Mod 移出库（进 `runtime\\backups\\mod-trash`，可手动找回），并从勾选里去掉。"""
         from ... import modlib
@@ -234,9 +224,8 @@ class ModsMixin:
         )
         reason = uc_modlib.delete_follow_up(result)
         if reason:
-            # 用户主动把触摸 Mod 移出库 ⇒ 记住"不要自动装回来"（否则下次一键启动又装一份，
-            # 用户的意愿会被自动补齐覆盖掉）。
-            self._opt_out_touch_mod(mod, reason)
+            # ⚠️ 2026-12-12（卡 #40）：触摸形变 Mod 的"移出库就别再装回来"（optout）已删除 ——
+            # 本程序不再代为下载/安装它，所以没有"被自动补回来"这回事，只需取消勾选。
             try:
                 self._unselect_mod(mod_id)
             except OSError:
@@ -282,7 +271,8 @@ class ModsMixin:
             return uc_modlib.purge_failed(exc)
 
         self._invalidate_mods()
-        self._opt_out_touch_mod(mod, uc_modlib.PURGE_REASON)
+        # ⚠️ 2026-12-12（卡 #40）：这里不再记"别再装回来"（optout）—— 本程序不再下载/安装
+        # 触摸形变 Mod，删掉就是删掉，下次一键启动也不会自己冒出来。
         self.session_ports.observe.log(uc_modlib.purge_log(mod.name, str(top)))
         return {"ok": True, "name": mod.name, "removed": str(top), "unselected": unselected,
                 "message": uc_modlib.purge_message(mod.name)}

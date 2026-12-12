@@ -37,7 +37,7 @@ def test_launch_returns_result_instead_of_raising(tmp_path: Path, monkeypatch) -
     反向验证：把那句 return blocked 改回 raise LaunchError(...)，本用例立刻变红。
     """
     from endfieldmodcontroller import (
-        activation, efmi_jiggle, game_clean, pso_cache, reshade_integration,
+        activation, core, game_clean, pso_cache, reshade_integration,
     )
 
     game = tmp_path / "game"
@@ -66,7 +66,8 @@ def test_launch_returns_result_instead_of_raising(tmp_path: Path, monkeypatch) -
     monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda *a, **k: game)
     monkeypatch.setattr(runtime_deps, "ensure_all", lambda *a, **k: [])
     monkeypatch.setattr(launch_sequence, "install_missing_dependencies", lambda *a, **k: [])
-    monkeypatch.setattr(efmi_jiggle, "ensure_in_library", lambda *a, **k: {})
+    # 触摸形变 Mod 的识别/归一（2026-12-12 起并入库领域，不再有 efmi_jiggle.ensure_in_library）
+    monkeypatch.setattr(core, "ensure_touch_mod_in_library", lambda *a, **k: {})
     monkeypatch.setattr(activation, "stage_and_prepare", lambda *a, **k: None)
     monkeypatch.setattr(
         launch_reshade, "prepare_reshade_runtime",

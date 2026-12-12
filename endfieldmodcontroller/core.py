@@ -186,6 +186,7 @@ from .usecases.library import launchcmd as _uc_launchcmd
 from .usecases.library import panel as _uc_panel
 from .usecases.library import prepare as _uc_prepare
 from .usecases.library import scan as _uc_scan
+from .usecases.library import touch_mod as _uc_touch
 from .usecases.library import uservars as _uc_uservars
 
 #: 「更新版角色表」的位置。**门面持有**这个变量（拆包前它就是本模块的模块级变量，
@@ -276,7 +277,8 @@ _INTERNAL = frozenset({
     "_build_ports", "_ports", "_sync_character_state", "_LIVE_GLOBALS", "_INTERNAL",
     "_mods_characters",
     "_uc_actions", "_uc_characters", "_uc_classify", "_uc_controller", "_uc_deps",
-    "_uc_hotkeys", "_uc_launchcmd", "_uc_panel", "_uc_prepare", "_uc_scan", "_uc_uservars",
+    "_uc_hotkeys", "_uc_launchcmd", "_uc_panel", "_uc_prepare", "_uc_scan", "_uc_touch",
+    "_uc_uservars",
 })
 
 
@@ -406,6 +408,19 @@ def check_dependencies(*args: Any, **kwargs: Any) -> dict[str, Any]:
 def build_reshade_launch_env(*args: Any, **kwargs: Any) -> dict[str, str]:
     """ReShade 的环境变量覆盖（让它留在游戏目录之外）。"""
     return _uc_launchcmd.build_reshade_launch_env(_ports(), *args, **kwargs)
+
+
+# ── 触摸形变 Mod（EndfieldJiggle）：识别 + 归一 + 本地收编，**不下载、不安装** ──
+
+
+def ensure_touch_mod_in_library(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """保证触摸形变 Mod **被识别进库**（缺 sidecar 补四项；旧的本地副本收编进来）。"""
+    return _uc_touch.ensure_in_library(_ports(), *args, **kwargs)
+
+
+def touch_mod_status(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """它在不在库、目录、版本、是否勾选（只读，供界面与自检显示）。"""
+    return _uc_touch.status(_ports(), *args, **kwargs)
 
 
 def prepare_runtime(*args: Any, **kwargs: Any) -> dict[str, Any]:

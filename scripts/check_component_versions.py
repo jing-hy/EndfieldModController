@@ -213,7 +213,6 @@ OFFLINE_KEY_MAP: dict[str, str] = {
     "EFMI": "EFMI",
     "Poser": "Poser",
     "ReShade": "reshade",
-    "EndfieldJiggle": "jiggle_efmi",
 }
 
 

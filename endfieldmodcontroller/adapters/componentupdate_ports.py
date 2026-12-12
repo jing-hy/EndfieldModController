@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import edition
-from .. import efmi_jiggle as _efmi_jiggle
 from .. import poser as _poser
 from .. import secondary_motion as _secondary_motion
 from ..componentupdate import archives as _archives
@@ -67,12 +66,6 @@ class VersionsAdapter:
     def poser_local_version(self, config: Any) -> str:
         return _files.poser_local_version(config)
 
-    def jiggle_local_version(self, config: Any) -> str:
-        return _files.jiggle_local_version(config)
-
-    def jiggle_mod_dir(self, config: Any) -> Any:
-        return _files.jiggle_mod_dir(config)
-
     def rabbitfx_local_version(self, config: Any) -> str:
         return _files.rabbitfx_local_version(config)
 
@@ -100,12 +93,6 @@ class UpstreamAdapter:
 
     def poser_asset(self, release: dict[str, Any]) -> dict[str, Any]:
         return _upstream.poser_asset(release)
-
-    def jiggle_release(self) -> dict[str, Any]:
-        return _upstream.jiggle_release()
-
-    def jiggle_asset(self, release: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
-        return _upstream.jiggle_asset(release)
 
     def rabbitfx_upstream(self, log: Callable[[str], None] = None) -> dict[str, Any]:
         return _upstream.rabbitfx_upstream(log)
@@ -176,11 +163,3 @@ class InstallersAdapter:
     def ensure_poser_injection(self, config: Any,
                                log: Callable[[str], None] = None) -> dict[str, Any]:
         return _poser.ensure_injection(config, log=log)
-
-    def import_jiggle_pack(self, config: Any, archive: Any,
-                           log: Callable[[str], None] = None) -> dict[str, Any]:
-        return _efmi_jiggle.import_pack(config, Path(archive), log=log)
-
-    def install_jiggle_to_library(self, config: Any,
-                                  log: Callable[[str], None] = None) -> dict[str, Any]:
-        return _efmi_jiggle.install_to_library(config, force=True, log=log)

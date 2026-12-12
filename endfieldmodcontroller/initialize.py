@@ -102,7 +102,6 @@ _default_path_for = _ini.default_path_for
 _rebuild_ini = _ini.rebuild
 _version_tuple = _runtime.version_tuple
 _vc_runtime_versions = _runtime.vc_runtime_versions
-_jiggle_corrupt_detail = _uc_components.jiggle_corrupt_detail
 _jiggle_detail = _uc_components.jiggle_detail
 
 
@@ -313,8 +312,8 @@ __all__ = [
     "_check_staging", "_check_vc_runtime",
     "_component_key_for_file", "_default_path_for", "_downloadable_names",
     "_effect_relative_path", "_ensure_chinese_language", "_ensure_mv_provider",
-    "_extractall_with_backup", "_find_file", "_find_plugin", "_jiggle_corrupt_detail",
-    "_jiggle_detail", "_library_sources_broken", "_log", "_merge_preset_line",
+    "_extractall_with_backup", "_find_file", "_find_plugin", "_jiggle_detail",
+    "_library_sources_broken", "_log", "_merge_preset_line",
     "_mod_conflict_summary", "_mod_resource_hashes", "_pe_imports_name",
     "_pe_imports_name_bytes", "_rebuild_ini", "_set_ini_key", "_staging_broken_inis",
     "_vc_runtime_versions", "_version_tuple", "ensure_all", "source_dirs",

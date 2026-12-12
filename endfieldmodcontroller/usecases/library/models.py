@@ -121,7 +121,8 @@ class ModInfo:
             "source_page": self.source_page,
             "cover": str(self.cover_path) if self.cover_path else "",
             "source_root": str(self.source_root) if self.source_root else "",
-            # 触摸形变 Mod（EndfieldJiggle）：辅助页的「⋯ → 更新到最新版」靠它显示。
+            # 触摸形变 Mod（EndfieldJiggle）：辅助页据此显示「自己到上游下载」的提示
+            # （2026-12-12 起本程序不再代它下载，「更新到最新版」那一项已删除）。
             # ⚠️ 只对 kind=assist 判，避免给每个服装 Mod 都做一次目录探测。
             "is_touch": (is_touch_mod(self.path, (self.group or "", self.name or ""))
                          if self.kind == "assist" else False),

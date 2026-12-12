@@ -239,7 +239,6 @@ OFFLINE_TABLE = {
     },
     "external": {
         "reshade": {"latest": "6.8.0"},
-        "jiggle_efmi": {"latest": "0.2.7"},
     },
 }
 OFFLINE_DEPS_OK = {
@@ -248,7 +247,6 @@ OFFLINE_DEPS_OK = {
     "EFMI": {"version": "1.5.1"},
     "Poser": {"version": "0.5.115"},
     "ReShade": {"version": "6.8.0"},
-    "EndfieldJiggle": {"version": "0.2.7"},
 }
 
 
@@ -271,7 +269,8 @@ def test_offline_bundle_matching_table_is_ok(tmp_path):
 
     assert data["problems"] == []
     assert {row["status"] for row in data["rows"]} == {"ok"}
-    assert len(data["rows"]) == 6, "六个登记的组件都该参与比对"
+    # ⚠️ 2026-12-12（卡 #40）：EndfieldJiggle 不再进离线包 ⇒ 登记项从 6 变 5。
+    assert len(data["rows"]) == 5, "五个登记的组件都该参与比对"
 
 
 def test_offline_bundle_older_than_table_is_stale(tmp_path):

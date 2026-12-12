@@ -6,8 +6,10 @@
 * ReShade 底座 —— 下载官方安装器 → 标准 zip 里取 `ReShade64.dll` → 先备份后原子替换；
 * 乳摇工具包 —— 下载 release zip → 交给**乳摇自己**的 `import_pack`（保留日志/Presets/角色数据）；
 * Poser 安装包 —— 下载 zip → `import_pack`；安装包已在位时直接 `ensure_pack`；
-  装完再让**它自己的安装向导**补游戏目录（我们从不直接写 proxy / poser.dll）；
-* EndfieldJiggle —— 只下纯 Mod 包，铺进 Mod 库（不碰游戏目录）。
+  装完再让**它自己的安装向导**补游戏目录（我们从不直接写 proxy / poser.dll）。
+
+⚠️ 触摸形变 Mod（EndfieldJiggle）**不在这条链上**（2026-12-12，卡 #40）：它不再由本程序
+下载，用户自己拖进 Mod 库，识别与收编在 `usecases/library/touch_mod.py`。
 
 ⚠️ 异常口径：拆包前 catch 的是 `(urllib.error.URLError, OSError, zipfile.BadZipFile)`；
 `URLError ⊂ OSError`、接口层把 `BadZipFile` 翻译成 `ArchiveError(OSError)`，
@@ -123,33 +125,6 @@ def update_poser(ports: _ports.Ports, config: AppConfig, url: str = "",
         if not injection.get("ok"):
             result["note"] = injection.get("message") or "安装包已更新，但游戏目录里的文件没装好"
     return result
-
-
-def update_jiggle_efmi(ports: _ports.Ports, config: AppConfig, url: str = "",
-                       log: Logger = None) -> dict[str, Any]:
-    """下载 EndfieldJiggle 的**纯 Mod 包**并铺进 Mod 库（不碰游戏目录）。
-
-    与 `update_poser` 的差别：它没有"安装包 → 游戏目录"的第二段，铺完就生效（重启游戏后）。
-    """
-    if not url:
-        # 不给 URL 就交给组件自己：查上游拿纯 Mod 包并**装进 Mod 库**。
-        return ports.installers.install_jiggle_to_library(config, log)
-    # ⚠️ 文件名要保留资产原名：`import_pack` 是从**文件名**解析版本号的，
-    #    写死成 `EndfieldJiggleEFMI.zip` 会让版本号永远读不到（"更新完还说有新版"那类事故）。
-    name = url.rsplit("/", 1)[-1].split("?")[0] or "EndfieldJiggleEFMI.zip"
-    try:
-        with ports.files.temporary("mc-jiggle-") as tmp:
-            archive = ports.sources.download_file(url, Path(tmp) / name, log=log, timeout=600)
-            result = ports.installers.import_jiggle_pack(config, archive, log)
-    except OSError as exc:
-        return {"ok": False, "message": f"下载失败: {exc}"}
-    if not result.get("ok"):
-        return result
-    deployed = ports.installers.install_jiggle_to_library(config, log)
-    deployed["pack"] = result
-    if deployed.get("ok"):
-        deployed.setdefault("note", "已装进 Mod 库；「辅助 Mod」页勾选它即可，一键启动会自动铺进游戏。")
-    return deployed
 
 
 def _check_updates_for_url(ports: _ports.Ports, config: AppConfig,

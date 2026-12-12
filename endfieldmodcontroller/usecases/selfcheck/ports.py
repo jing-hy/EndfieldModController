@@ -15,8 +15,8 @@ r"""自检与完整性的端口（**由用例层声明**，接口层实现，组
 * `Registry`   —— 本机系统组件的既成事实（VC++ 运行库版本、版本比较）；
 * `Packages`   —— 哪些文件有公开上游、属于哪个可联网安装的组件；
 * `Components` —— **跨域状态**：其它领域门面（activation / secondary_motion / poser /
-  efmi_jiggle / game_original / rabbitfx / overlay_host / runtime_assets / crashwatch /
-  launcher / deviceinfo / edition）。领域层**不许 import 它们**，只认这个端口；
+  game_original / rabbitfx / overlay_host / runtime_assets / crashwatch / launcher /
+  deviceinfo / edition）。领域层**不许 import 它们**，只认这个端口；
 * `Observe`    —— 留痕：时间戳与"把冲突记进崩溃监视"这类副作用。
 
 ⚠️ 本文件不 import `adapters/`、也不 import 任何实现模块：只描述形状。
@@ -221,7 +221,7 @@ class Components(Protocol):
     # ── NR 自动补开（nr_autostart）─────────────────────────────────────
     def reshade_log_path(self, config: Any) -> Path: ...
 
-    # ── 受管组件（poser / secondary_motion / efmi_jiggle）───────────────
+    # ── 受管组件（poser / secondary_motion / 触摸形变 Mod）─────────────
     def poser_status(self, config: Any, *, include_web: bool = False) -> dict[str, Any]: ...
 
     def poser_set_enabled(self, config: Any, enabled: bool, *,
@@ -253,10 +253,12 @@ class Components(Protocol):
         返回 `{"attempted": bool, "outcome": dict}`；`attempted=False` = 游戏没跑 / 还没就绪。
         """
         ...
-    def jiggle_ensure_in_library(self, config: Any, *,
-                                 log: Logger | None = None) -> dict[str, Any]: ...
+    def touch_mod_ensure_in_library(self, config: Any, *,
+                                    log: Logger | None = None) -> dict[str, Any]:
+        """触摸形变 Mod 的识别 + 归一 + 本地收编（转发 `core.ensure_touch_mod_in_library`）。"""
+        ...
 
-    def jiggle_status(self, config: Any) -> dict[str, Any]: ...
+    def touch_mod_status(self, config: Any) -> dict[str, Any]: ...
 
     # ── Mod 库与激活（core / activation / crashwatch）────────────────────
     def scan_library(self, config: Any) -> list[Any]: ...

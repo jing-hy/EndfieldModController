@@ -14,8 +14,6 @@ RESHADE_HOMEPAGE = "https://reshade.me/"
 #: 乳摇插件（SecondaryMotion）的上游仓库：release 里带
 #: `ShakingBreastManager-v*-ZH-win-x64.zip`。
 SBM_REPO = "Sp1cHless/Arknights-Endfield-Plugin-Secondary-bodyphysics"
-#: EndfieldJiggle（触摸形变 Mod）：**不是**注入型插件，而是一个 EFMI Mod 包。
-JIGGLE_REPO = "woakato/EndfieldJiggle-EFMI"
 
 GITHUB_API = "https://api.github.com"
 

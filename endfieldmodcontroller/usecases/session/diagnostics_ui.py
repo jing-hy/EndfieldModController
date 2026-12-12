@@ -113,9 +113,10 @@ ENTRY_START = "start"
 ENTRY_PROGRESS = "progress"
 ENTRY_BUSY = "busy"
 
-#: 「一键更新」里**总是会产生一条结果**的第三方组件数（乳摇 / Poser / EndfieldJiggle）。
+#: 「一键更新」里**总是会产生一条结果**的第三方组件数（乳摇 / Poser）。
 #: ⚠️ 往批量流程里加一项，这里与 `tests/selfupdate/test_update_estimate.py` 要一起改。
-EXTERNAL_COMPONENTS = 3
+#: ⚠️ 2026-12-12（卡 #40）：触摸形变 Mod 不再由本程序下载 ⇒ 这一项从 3 变 2。
+EXTERNAL_COMPONENTS = 2
 
 
 def update_entry_action(task: dict[str, Any] | None, *, kind: str) -> str:

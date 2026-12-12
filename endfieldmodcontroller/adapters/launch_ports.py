@@ -4,7 +4,7 @@
 设计约束（改这个文件前先读）：
 * **零判断**：这里只做转发与形状适配。要不要做、什么顺序，一律在 `usecases/bootstrap.py`；
 * **不改既有语义**：参数怎么传、异常怎么抛，与拆包前 `launch/sequence.py` 的写法一一对应；
-* **重模块保持延迟 import**：`game_clean / game_original / pso_cache / efmi_jiggle / crashwatch / injecttrace`
+* **重模块保持延迟 import**：`game_clean / game_original / pso_cache / crashwatch / injecttrace`
   原来在函数内 import（避免启动期把所有重模块都拉起来），这里照旧。
 * **唯一翻译**：把 `activation.LibraryGuardError` 翻成用例层的同名异常（领域能捕获、文案不变）。
 """
@@ -227,10 +227,9 @@ class ThirdPartyAdapter:
 
         return game_clean.injection_snapshot(config)
 
-    def ensure_jiggle_in_library(self, config: AppConfig, log: Logger) -> dict[str, Any]:
-        from .. import efmi_jiggle
-
-        return efmi_jiggle.ensure_in_library(config, log=log)
+    def ensure_touch_mod_in_library(self, config: AppConfig, log: Logger) -> dict[str, Any]:
+        # 触摸形变 Mod 已并入库领域（usecases/library/touch_mod.py），这里只转发门面。
+        return core.ensure_touch_mod_in_library(config, log=log)
 
     def import_manual_mods(self, config: AppConfig, log: Logger) -> dict[str, Any]:
         # "不要动用户的 Mod 库"（硬规则）与普通失败要分开报，但**异常类型不出接口层** ——

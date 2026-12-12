@@ -28,7 +28,6 @@ export interface AssistDeps {
 export interface AssistMenuState {
   id: string;
   name: string;
-  isTouch: boolean;
   x: number;
   y: number;
 }
@@ -153,10 +152,7 @@ export function useAssist(deps: AssistDeps) {
     const viewport = { width: window.innerWidth || 1200, height: window.innerHeight || 800 };
     // 第一遍不知道菜单多高（传 0 = 只夹横向），nextTick 后按实测高度再摆一次。
     const first = placeMenu(box, { width: 176, height: 0 }, viewport);
-    menu.value = {
-      id: String(mod.id), name: String(mod.name || ""), isTouch: !!mod.is_touch,
-      x: first.x, y: first.y,
-    };
+    menu.value = { id: String(mod.id), name: String(mod.name || ""), x: first.x, y: first.y };
     await nextTick();
     const element = menuEl;
     if (!element || !menu.value || menu.value.id !== String(mod.id)) return;
@@ -211,11 +207,6 @@ export function useAssist(deps: AssistDeps) {
         const result = (await call("set_mod_kind", current.id, "character")) as Record<string, unknown> | null;
         if (result && result.ok === false) await showAlert(t("移动失败"), String(result.message || t("未知原因")));
         else showToast(`${t("「")}${current.name}${t("」已移到服装 Mod")}`, "success");
-      } else if (act === "jiggle_update") {
-        // 触摸 Mod（后端在 state 里给了 `is_touch`）：把 EndfieldJiggle 重铺成最新版。
-        const result = (await call("jiggle_update")) as Record<string, unknown> | null;
-        if (result && result.ok === false) await showAlert(t("更新到最新版失败"), String(result.message || t("未知原因")));
-        else showToast(`${t("「")}${current.name}${t("」已更新到最新版")}`, "success");
       } else if (act === "open") {
         const mod = findMod(current.id);
         if (mod && mod.path) await call("open_path_in_explorer", mod.path);

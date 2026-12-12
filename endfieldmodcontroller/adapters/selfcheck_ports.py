@@ -18,7 +18,6 @@ from .. import crashwatch as _crashwatch
 from .. import deviceinfo as _deviceinfo
 from .. import diagnostics as _diagnostics
 from .. import edition as _edition
-from .. import efmi_jiggle as _efmi_jiggle
 from .. import game_clean as _game_clean
 from .. import game_original as _game_original
 from .. import launcher as _launcher
@@ -356,12 +355,12 @@ class ComponentsAdapter:
                                      log: Callable[[str], None] | None = None) -> dict[str, Any]:
         return _secondary_motion.inject_once(config, log=log)
 
-    def jiggle_ensure_in_library(self, config: Any, *,
-                                 log: Callable[[str], None] | None = None) -> dict[str, Any]:
-        return _efmi_jiggle.ensure_in_library(config, log=log)
+    def touch_mod_ensure_in_library(self, config: Any, *,
+                                    log: Callable[[str], None] | None = None) -> dict[str, Any]:
+        return _core.ensure_touch_mod_in_library(config, log=log)
 
-    def jiggle_status(self, config: Any) -> dict[str, Any]:
-        return _efmi_jiggle.status(config)
+    def touch_mod_status(self, config: Any) -> dict[str, Any]:
+        return _core.touch_mod_status(config)
 
     # ── Mod 库与激活 ────────────────────────────────────────────────────
     def scan_library(self, config: Any) -> list[Any]:

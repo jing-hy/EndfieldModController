@@ -88,6 +88,8 @@ GROUPS: dict[str, tuple[str, ...]] = {
     "library": (
         "endfieldmodcontroller/core.py", "endfieldmodcontroller/mods/",
         "endfieldmodcontroller/usecases/library/",
+        # 触摸形变 Mod（卡 #40）：识别 + 归一 + 本地收编（全程无网络）
+        "endfieldmodcontroller/usecases/library/touch_mod.py",
         "endfieldmodcontroller/adapters/library_ports.py",
         "endfieldmodcontroller/modlib.py",
         "endfieldmodcontroller/archive_check.py", "endfieldmodcontroller/longpath.py",
@@ -134,7 +136,6 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/adapters/sbm_ports.py",
         "endfieldmodcontroller/sbm_facade_ports.py",
         "endfieldmodcontroller/sbm_data_sync.py", "endfieldmodcontroller/poser.py",
-        "endfieldmodcontroller/efmi_jiggle.py",
     ),
     "store": (
         "endfieldmodcontroller/modstore.py", "endfieldmodcontroller/store/",

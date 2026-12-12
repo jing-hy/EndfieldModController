@@ -326,7 +326,9 @@ export default {
   "Poser 日志": "Poser log",
   "打开 Poser 日志": "Open Poser log",
   "启动官方 XXMI / EFMI 界面": "Open the official XXMI / EFMI UI",
-  "EndfieldJiggle 上游仓库": "EndfieldJiggle upstream repo",
+  "EndfieldJiggle（触摸形变）：去上游下载": "EndfieldJiggle (touch deform): download upstream",
+  "触摸形变 Mod 由你从上游下载后直接拖进 Mod 库，管理器会自动识别（「辅助 Mod」页勾选即可生效）；本程序不再代为下载。":
+    "Download the touch-deform mod from upstream and drop it into the mod library — the manager recognizes it automatically (tick it under Assist Mods). This app no longer downloads it for you.",
   "强制结束残留游戏": "Force-close leftover game",
   "清除所有第三方注入": "Clear all third-party injections",
   "清除所有第三方注入（先备份）": "Clear all third-party injections (backed up first)",

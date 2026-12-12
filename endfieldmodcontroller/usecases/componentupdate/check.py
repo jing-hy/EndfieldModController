@@ -4,7 +4,8 @@
 报告字段是更新页 / 依赖页 / 发布前检查的**契约**（`current / latest / update_available /
 download_url / installed / asset / size / tag / notes`），改字段等于改前端，别顺手动。
 
-六个段落各自独立 try：一段网络失败只往 `errors` 里记一条，其它段照常给结果 ——
+五段（ReShade / 乳摇 / Poser / 内置三件套 / RabbitFX）各自独立 try：一段网络失败只往
+`errors` 里记一条，其它段照常给结果 ——
 用户 2026-10-03「点了没反应」那次就是因为整项失败（ReShade 一段 500 让整个报告空掉）。
 """
 from __future__ import annotations
@@ -33,9 +34,6 @@ def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) ->
         "reshade": {}, "secondary_motion": {}, "poser": {},
         # EFMI RabbitFX（GameBanana 651557，随包前置）：2026-10-18 接进检查
         "rabbitfx": {},
-        # EndfieldJiggle（触摸形变 Mod，2026-10-13 接入）单独一段：
-        # 它只下"纯 Mod 包"，与上面两个注入型插件的判据不同。
-        "jiggle_efmi": {},
         # ⚠️ 内置组件（XXMI / XXMI-Libs / EFMI）单独一段：
         # 用户要更新的往往就是它们（2026-10-03 补）。
         "builtin": {}, "errors": [],
@@ -44,7 +42,6 @@ def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) ->
     report["reshade"] = _check_reshade(ports, config, report, log)
     report["secondary_motion"] = _check_secondary_motion(ports, config, report)
     report["poser"] = _check_poser(ports, config, report)
-    report["jiggle_efmi"] = _check_jiggle(ports, config, report)
     _check_builtin(ports, config, report)
     report["rabbitfx"] = _check_rabbitfx(ports, config, report, log)
 
@@ -60,7 +57,6 @@ def _summary(report: dict[str, Any]) -> str:
         "reshade": report["reshade"].get("latest"),
         "secondary_motion": report["secondary_motion"].get("latest"),
         "poser": report["poser"].get("latest"),
-        "jiggle_efmi": report["jiggle_efmi"].get("latest"),
         "rabbitfx": report["rabbitfx"].get("latest"),
     }, ensure_ascii=False)
 
@@ -168,38 +164,6 @@ def _check_poser(ports: _ports.Ports, config: AppConfig,
         }
     except Exception as exc:  # noqa: BLE001
         report["errors"].append(f"Poser 检查失败: {exc}")
-        return {}
-
-
-def _check_jiggle(ports: _ports.Ports, config: AppConfig,
-                  report: dict[str, Any]) -> dict[str, Any]:
-    """EndfieldJiggle（触摸形变 Mod）：**只要纯 Mod 包**。
-
-    同一个 Release 里还挂着 72 MB 的拖放包与 149 MB 的独立包，
-    用 `"win64.zip" in name` 那种模糊判据会把三个包全匹配上（见 `efmi_jiggle.pick_asset`）。
-    没有本地版本号 = 未安装（不是"有更新"），首次安装由依赖页那个入口负责。
-    """
-    try:
-        release = ports.upstream.jiggle_release()
-        picked = ports.upstream.jiggle_asset(release)
-        version, asset = picked if picked else ("", {})
-        local = ports.versions.jiggle_local_version(config)
-        return {
-            "current": local,
-            "latest": version,
-            "update_available": bool(version and local and _newer(version, local)),
-            "installed": not local,
-            "download_url": str(asset.get("browser_download_url") or ""),
-            "asset": str(asset.get("name") or ""),
-            "size": int(asset.get("size") or 0),
-            "tag": str(release.get("tag_name") or ""),
-            "published": str(release.get("published_at") or ""),
-            "notes": str(release.get("name") or "").strip(),
-            "license": "GPL-3.0-only",
-            "repository": f"https://github.com/{_kd.JIGGLE_REPO}",
-        }
-    except Exception as exc:  # noqa: BLE001
-        report["errors"].append(f"EndfieldJiggle 检查失败: {exc}")
         return {}
 
 

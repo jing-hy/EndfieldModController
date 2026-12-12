@@ -10,7 +10,7 @@
     实际项 = 随包资产（nvngx×2 + dlss5 addon×3）
            + 内置运行时 4（XXMI / XXMI-Libs / EFMI / Poser）
            + dlss5 组件 3（reshade_base / dlss5_feed / immersse）
-           + 外部第三方组件 3（乳摇 / Poser / EndfieldJiggle）
+           + 外部第三方组件 2（乳摇 / Poser；触摸形变 Mod 2026-12-12 起不再由本程序下载）
     公式 = 上面全部正确，**多出来的是 `len(依赖清单) or 1`**
            —— 依赖清单为空时 `0 or 1` 凭空加了 1 项（2026-10-03 已修）。
 
@@ -30,9 +30,10 @@ from unittest import mock
 from endfieldmodcontroller import api as api_mod
 from endfieldmodcontroller import dlss5_fetcher
 
-# `start_full_update` 里"总是 append 一条结果"的第三方组件：乳摇 / Poser / EndfieldJiggle。
-# ⚠️ 它与 `api.start_full_update` 里那三个 `results.append(SimpleNamespace(key=...))` 一一对应。
-EXTERNAL_COMPONENTS = 3
+# `start_full_update` 里"总是 append 一条结果"的第三方组件：乳摇 / Poser。
+# ⚠️ 它与 `api.start_full_update` 里那两条 `results.append(SimpleNamespace(key=...))` 一一对应
+#    （触摸形变 Mod 2026-12-12 起不再由本程序下载，已从这条链上摘掉）。
+EXTERNAL_COMPONENTS = 2
 
 CONFIG = None
 

@@ -252,8 +252,8 @@ def check_integrity(config: AppConfig) -> dict:
                 "统一 Mod 控制面板 —— 当前注入方式用不上面板，已保持 Mod 自带快捷键不被锁")
 
     # ⚠️ 2026-10-19：EndfieldJiggle（触摸形变 Mod）**不再是运行完整性组件** ——
-    # 它已经迁到 Mod 库（辅助 Mod 页勾选），内容损坏由 `efmi_jiggle.ensure_in_library`
-    # 在启动前自愈、并在卡片状态里显示；再放在这里会让"用户主动不要它"的机器永远报一项。
+    # 它已经迁到 Mod 库（辅助 Mod 页勾选），识别与归一在 `usecases/library/touch_mod.py`，
+    # 坏不坏由用户自己在库里看；再放在这里会让"用户本来就没装"的机器永远报一项。
 
     critical_failures = [check for check in checks if check.critical and not check.ok]
     # 「要联网下载才能补齐」的那些项（缺内置组件 / 缺有公开上游的 DLSS5 组件）——

@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Iterator
 
-from .. import deviceinfo, efmi_jiggle, fsutil, rabbitfx, reshade_integration, runtime_assets, runtime_deps
+from .. import deviceinfo, fsutil, rabbitfx, reshade_integration, runtime_assets, runtime_deps
 from ..config import AppConfig
 from . import pe as _pe
 
@@ -94,22 +94,6 @@ def poser_local_version(config: AppConfig) -> str:
     marker = config.poser_path / runtime_deps.MARKER_NAME
     data = read_json(marker)
     return str(data.get("version") or "")
-
-
-def jiggle_mod_dir(config: AppConfig) -> Path:
-    """EndfieldJiggle 现在所在的位置（库里那份优先，否则本地载荷目录）。"""
-    try:
-        return efmi_jiggle.current_dir(config)
-    except Exception:  # noqa: BLE001
-        return efmi_jiggle.library_dir(config)
-
-
-def jiggle_local_version(config: AppConfig) -> str:
-    """EndfieldJiggle 本地版本：读组件目录里的 `version.txt`（由 `import_pack` 写入）。"""
-    try:
-        return efmi_jiggle.installed_version(config)
-    except Exception:  # noqa: BLE001
-        return ""
 
 
 def rabbitfx_local_version(config: AppConfig) -> str:

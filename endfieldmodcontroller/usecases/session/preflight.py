@@ -599,7 +599,9 @@ def official_verify_message(verify: Mapping[str, Any], remaining: Sequence[Any])
 #: 轻量版不含 ReShade：连下载都不做（本版本没有这个能力，也不写配置）。
 LITE_RESHADE_REFUSAL = "轻量版不含 ReShade 相关功能"
 #: update_component 认的名字（认不出 = 报未知组件，而不是静默什么都不做）。
-UPDATE_COMPONENT_NAMES: tuple[str, ...] = ("reshade", "secondary_motion", "jiggle_efmi")
+#: ⚠️ 2026-12-12（卡 #40）：`jiggle_efmi` 已下线 —— 触摸形变 Mod 不再由本程序下载，
+#: 它是库里的一个普通 Mod（用户自己拖进库），没有"更新组件"这个动作。
+UPDATE_COMPONENT_NAMES: tuple[str, ...] = ("reshade", "secondary_motion")
 
 
 def update_component_target(name: str) -> str:
@@ -638,22 +640,6 @@ def update_component_row(row: Mapping[str, Any], key: str, display: str) -> dict
         "update_available": bool(row.get("update_available")),
         "installed": bool(row.get("installed") or row.get("current")),
     }
-
-
-def jiggle_up_to_date(current: Any, latest: Any, parse_version: Any = None) -> bool:
-    """本地已是最新就不用下（parse_version 由接口层传 —— 领域层不认识 version 门面）。"""
-    if not current or parse_version is None:
-        return False
-    return bool(parse_version(latest) <= parse_version(current))
-
-
-def jiggle_up_to_date_message(current: Any) -> str:
-    """已是最新时的那句话（一个字节都不下，也告诉用户别担心）。"""
-    return f"EndfieldJiggle 已是最新（{current}），不用重新下载"
-
-
-def jiggle_no_asset_message(repo: str) -> str:
-    return f"上游 {repo} 的 Release 里没有可用的纯 Mod 包（请稍后再试，或到上游仓库手动下载）"
 
 
 def poser_needs_pack(pack_ready: Any) -> bool:

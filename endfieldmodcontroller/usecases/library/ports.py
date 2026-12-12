@@ -53,6 +53,10 @@ class Files(Protocol):
 
     def make_dirs(self, path: Path) -> None: ...
 
+    def copy_tree(self, src: Path, dst: Path) -> None: ...
+
+    def remove_tree(self, path: Path) -> None: ...
+
 
 class Ini(Protocol):
     """ini 的读、体检与 d3dx_user.ini 的变量读写。"""

@@ -120,7 +120,9 @@ class ThirdParty(Protocol):
 
     def injection_snapshot(self, config: AppConfig) -> set[str]: ...
 
-    def ensure_jiggle_in_library(self, config: AppConfig, log: Logger) -> dict[str, Any]: ...
+    def ensure_touch_mod_in_library(self, config: AppConfig, log: Logger) -> dict[str, Any]:
+        """触摸形变 Mod（EndfieldJiggle）的**识别 + 归一 + 本地收编**（不下载、不安装）。"""
+        ...
 
     def import_manual_mods(self, config: AppConfig, log: Logger) -> dict[str, Any]:
         """收编手动放进 Mods 的 Mod。

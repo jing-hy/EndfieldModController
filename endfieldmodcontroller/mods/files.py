@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Iterator
@@ -304,3 +305,14 @@ def write_bytes_if_absent(path: Path, data: bytes) -> None:
 def make_dirs(path: Path) -> None:
     """建目录（含父级，已存在不报错）。"""
     Path(path).mkdir(parents=True, exist_ok=True)
+
+
+def copy_tree(src: Path, dst: Path) -> None:
+    """整棵目录复制（含元数据）。目标已存在时报错 —— 调用方要先自己判重。"""
+    Path(dst).parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(Path(src), Path(dst))
+
+
+def remove_tree(path: Path) -> None:
+    """整棵目录删除。**调用方必须先过 `fsutil.library_conflict`**（库只读硬红线）。"""
+    shutil.rmtree(Path(path))

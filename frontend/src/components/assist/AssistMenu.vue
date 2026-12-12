@@ -11,7 +11,7 @@ import { t } from "../../lib/i18n.js";
 
 defineProps({
   // 默认给一个空位置：界面要能容忍"菜单还没摆好"（挂载用例也按空 props 渲染一遍）。
-  menu: { type: Object, default: () => ({ x: 0, y: 0, isTouch: false }) },
+  menu: { type: Object, default: () => ({ x: 0, y: 0 }) },
 });
 const emit = defineEmits(["act", "close", "hover-in", "hover-out"]);
 
@@ -36,10 +36,8 @@ defineExpose({ el });
   >
     <button type="button" class="menu-item" @click="emit('act', 'character')">{{ t("更改分类…") }}</button>
     <button type="button" class="menu-item" @click="emit('act', 'toSkin')">{{ t("移到「服装 Mod」") }}</button>
-    <!-- 触摸 Mod（后端给 is_touch）才有这一项：把它重铺成最新版 -->
-    <button v-if="menu.isTouch" type="button" class="menu-item" @click="emit('act', 'jiggle_update')">
-      {{ t("更新到最新版") }}
-    </button>
+    <!-- ⚠️ 2026-12-12：「更新到最新版」已删除 —— 触摸形变 Mod 不再由本程序下载，
+         用户自己到上游仓库下载后拖进 Mod 库即可被识别（卡片上不再有更新入口）。 -->
     <div class="menu-sep"></div>
     <button type="button" class="menu-item" @click="emit('act', 'open')">{{ t("打开所在目录") }}</button>
     <div class="menu-sep"></div>

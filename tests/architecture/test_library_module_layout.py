@@ -37,7 +37,8 @@ IFACE_MODULES = {
 #: 用例层文件（顺序 + 判断）
 UC_MODULES = {
     "actions", "characters", "classify", "controller", "deps", "hotkeys",
-    "launchcmd", "models", "panel", "ports", "prepare", "scan", "uservars",
+    "launchcmd", "models", "panel", "ports", "prepare", "scan", "touch_mod",
+    "uservars",
 }
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
