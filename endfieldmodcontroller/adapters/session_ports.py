@@ -40,8 +40,8 @@ class ObserveAdapter:
     def __init__(self, owner: Any) -> None:
         self._owner = owner
 
-    def log(self, message: str) -> None:
-        return launcher._append_log(self._owner.config, message)
+    def log(self, message: str, *, level: str = "INFO") -> None:
+        return launcher._append_log(self._owner.config, message, level=level)
 
     def event(self, message: str, *, category: str = "ui") -> None:
         return diagnostics.log_event(self._owner.config, message, category=category)

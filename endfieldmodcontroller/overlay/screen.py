@@ -9,7 +9,7 @@ from __future__ import annotations
 import ctypes
 from ctypes import wintypes
 
-from .win32 import MONITORINFO, POINT, VK_LBUTTON, user32
+from .win32 import MONITORINFO, POINT, VK_LBUTTON, VK_MENU, user32
 
 
 def virtual_screen() -> tuple[int, int, int, int]:
@@ -42,6 +42,17 @@ def left_button_down() -> bool:
     """左键此刻是不是按着（拖动跟手用；不依赖前端 mouseup）。"""
     try:
         return bool(user32().GetAsyncKeyState(VK_LBUTTON) & 0x8000)
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def alt_down() -> bool:
+    """Alt 此刻是不是按着（面板重载要等问题它：按着 Alt 发出去的键会被游戏/注入器吞掉）。
+
+    只**读**键态（`GetAsyncKeyState`），不合成任何输入 —— 用它代替"让用户自己松开"的提示。
+    """
+    try:
+        return bool(user32().GetAsyncKeyState(VK_MENU) & 0x8000)
     except Exception:  # noqa: BLE001
         return False
 

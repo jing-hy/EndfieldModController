@@ -120,8 +120,9 @@ describe("点一行 = 切一档", () => {
     expect(methodCalls("apply_action")[0][1]).toBe(11);
     // 立即反馈：本地档位已经前进
     expect(wrapper!.findAll(".ov-row")[0].find(".ov-value").text()).toBe("B");
-    // 排队重载 ⇒ 出现「松开 Alt 键」的提示条
-    expect(wrapper!.find(".ov-reload-hint").exists()).toBe(true);
+    // 2026-12-13：提示条只看后端状态（是否按着 Alt 在排队）——没按就**不弹**，
+    // 不能"点一下就闪一条请松开 Alt"。
+    expect(wrapper!.find(".ov-reload-hint").exists()).toBe(false);
   });
 
   it("灰行点不动：不发任何调用，右侧写明原因", async () => {
@@ -153,7 +154,7 @@ describe("点一行 = 切一档", () => {
 });
 
 describe("底部与收起", () => {
-  it("游戏在跑时点重载会发 reload，并立刻提示松开 Alt", async () => {
+  it("游戏在跑时点重载会发 reload；没按 Alt 就不弹提示", async () => {
     await mountPanel();
     h.replies.reload = { ok: true, message: "已排队重载" };
 
@@ -164,7 +165,8 @@ describe("底部与收起", () => {
     await wrapper!.vm.$nextTick();
 
     expect(methodCalls("reload")).toHaveLength(1);
-    expect(wrapper!.find(".ov-reload-hint").exists()).toBe(true);
+    // 提示条只在"后端确实因为按着 Alt 在等"时出现（见 overlay-panel-state 的用例）
+    expect(wrapper!.find(".ov-reload-hint").exists()).toBe(false);
     // 排队之后按钮自己禁用，连点也不会再发一次
     await wrapper!.find(".ov-reload").trigger("click");
     await flush();

@@ -196,6 +196,9 @@ class ReloadAdapter:
     def send_f10(self, config: Any, log: Callable[[str], None] = None) -> dict[str, Any]:
         return _hot_reload.send_f10(config, log=log)
 
+    def alt_down(self) -> bool:
+        return _screen.alt_down()
+
 
 class LogsAdapter:
     """运行日志。"""

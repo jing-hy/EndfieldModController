@@ -53,7 +53,12 @@ class OverlayApi:
         self._throttle = _throttle.ActionThrottle(interval=throttle_interval)
         self._lock = threading.Lock()
         self._views_cache: list[_views.ActionView] = []
-        self._reload = _reload.ReloadScheduler(self._send_f10, debounce=reload_debounce)
+        # 按住 Alt 时发出去的 F10 会被游戏/注入器吞掉 ⇒ 让合并器**先等松开再发**：
+        # 没按就立刻发（用户看不到任何等待提示），按着就一直等（界面只在这时显示"重载中"）。
+        self._reload = _reload.ReloadScheduler(
+            self._send_f10, debounce=reload_debounce,
+            alt_held=lambda: bool(self._ports.reload.alt_down()),
+        )
         #: 面板「呼出」次数。每次 show 递增，前端据此重读档位（2026-12-06 用户要求：
         #  「每次开面板的时候就记录一次」）。
         self._open_seq = 0
@@ -236,6 +241,9 @@ class OverlayApi:
             "hotkey": self._hotkey,
             "scale": self._scale,
             "reload_busy": self._reload.busy,
+            # 只有**按着 Alt 在排队**时才为真：界面据此决定显不显示"重载中"提示
+            # （2026-12-13：不再一律弹"请松开 Alt"）。
+            "reload_waiting_alt": self._reload.waiting_alt,
             "reload_last": self._reload.last_result,
             # 面板每次呼出 +1；前端看到变化就重新读档位（见 note_panel_shown）。
             "open_seq": self._open_seq,

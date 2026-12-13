@@ -13,7 +13,9 @@ import {
   nextIndex,
   panelPhase,
   progressText,
+  RELOAD_HINT_MS,
   reloadHintActive,
+  reloadHintVisible,
   sortGroups,
   stateBadge,
   switchableCount,
@@ -92,11 +94,17 @@ describe("状态点：已连接 / 重载中 / 未连接", () => {
   });
 });
 
-describe("重载提示的合并窗口", () => {
-  it("2.5 秒内有效，过了就自己过期", () => {
+describe("重载提示", () => {
+  it("显不显示由后端状态决定（按着 Alt 才显示）", () => {
+    expect(reloadHintVisible({ reload_waiting_alt: true })).toBe(true);
+    expect(reloadHintVisible({ reload_busy: true })).toBe(false);
+    expect(reloadHintVisible(null)).toBe(false);
+  });
+
+  it("最短显示时长内有效，过了就自己过期（防一闪而过）", () => {
     expect(reloadHintActive(1000, 1000)).toBe(true);
-    expect(reloadHintActive(1000 + 2499, 1000)).toBe(true);
-    expect(reloadHintActive(1000 + 2500, 1000)).toBe(false);
+    expect(reloadHintActive(1000 + RELOAD_HINT_MS - 1, 1000)).toBe(true);
+    expect(reloadHintActive(1000 + RELOAD_HINT_MS, 1000)).toBe(false);
   });
 
   it("没点过重载（null）或时间戳倒流都不显示", () => {

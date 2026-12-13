@@ -54,6 +54,8 @@ export interface OverlayGroup {
 export interface OverlayStatus {
   game_running?: boolean;
   reload_busy?: boolean;
+  /** 后端**按着 Alt 在排队**（只有这时才该提示"重载中"）。 */
+  reload_waiting_alt?: boolean;
   hotkey?: string;
   intro_pending?: boolean;
   theme?: string;
@@ -147,14 +149,25 @@ export function stateBadge(status: OverlayStatus | null | undefined): StateBadge
   return { tone: "idle", textKey: "未连接" };
 }
 
-/** 重载提示条默认显示时长（毫秒）。 */
-export const RELOAD_HINT_MS = 2500;
+/**
+ * 重载提示条：**由后端状态决定**，不再"点一次就弹 2.5 秒"。
+ *
+ * 2026-12-13 用户要求：「别写『请松开 Alt』，去检测 —— 没按就不显示并立刻重载，
+ * 按着才保持显示、等松开再重载」。后端按这个判据排队（`reload_waiting_alt`），
+ * 界面只负责如实显示：没在等就不显示（否则每次切换都闪一条"请松开 Alt"）。
+ */
+export function reloadHintVisible(status: OverlayStatus | null | undefined): boolean {
+  return !!(status && status.reload_waiting_alt);
+}
+
+/** 重载提示条的最短显示时长（毫秒）：防"等得太短"时一闪而过。 */
+export const RELOAD_HINT_MS = 1200;
 
 /**
- * 「正在重载 —— 请松开 Alt 键」这条提示还在不在。
+ * 提示条要不要**继续显示**的最短时长判据。
  *
- * 它同时是**连点合并窗口**的可见证据：窗口内继续点只会补一次重载，
- * 用户能看见"还没完事"，不会以为没生效再狂点。
+ * 起止由后端状态给（`reloadHintVisible`），这里只防"按住 0.1 秒就松开"时一闪而过：
+ * 每次进入等待记一个起点，至少显示 `RELOAD_HINT_MS`。
  */
 export function reloadHintActive(
   now: number,

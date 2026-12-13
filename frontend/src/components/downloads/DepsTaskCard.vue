@@ -41,9 +41,11 @@ useLogAutoScroll(logBox, () => props.entries);
     <div v-if="entries.length" class="dl-log-wrap">
       <div ref="logBox" class="log-box">
         <template v-for="(line, i) in entries" :key="i">
-          <div v-if="line.tone === 'danger'" class="log-line-err">{{ line.text }}</div>
-          <div v-else-if="line.tone === 'success'" class="log-line-ok">{{ line.text }}</div>
-          <div v-else class="log-line-info">{{ line.text }}</div>
+          <!-- ⚠️ 走一遍 t()：依赖名与"已就位 / 有新版"这些状态文案都是**后端写的中文**。
+               直接 {{ line.text }} 时英文界面下半张卡还是中文（2026-12-13 反馈）。 -->
+          <div v-if="line.tone === 'danger'" class="log-line-err">{{ t(line.text) }}</div>
+          <div v-else-if="line.tone === 'success'" class="log-line-ok">{{ t(line.text) }}</div>
+          <div v-else class="log-line-info">{{ t(line.text) }}</div>
         </template>
       </div>
     </div>

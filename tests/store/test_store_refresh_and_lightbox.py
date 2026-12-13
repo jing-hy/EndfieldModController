@@ -28,7 +28,7 @@ from endfieldmodcontroller.api import EndfieldModControllerApi
 def test_backend_logs_head_refresh_result(monkeypatch) -> None:
     """成功也要落一行 launch.log —— 否则事后完全查不出「到底刷没刷过」。"""
     lines: list[str] = []
-    monkeypatch.setattr(launcher, "_append_log", lambda cfg, msg: lines.append(str(msg)))
+    monkeypatch.setattr(launcher, "_append_log", lambda cfg, msg, **kw: lines.append(str(msg)))
     monkeypatch.setattr(
         modstore, "head_refresh",
         lambda config, log=None: {"ok": True, "added": 2, "items": [{"id": 1}], "total": 9},

@@ -22,6 +22,7 @@ import {
   panelPhase,
   progressText,
   reloadHintActive,
+  reloadHintVisible,
   sortGroups,
   stateBadge,
   switchableCount,
@@ -99,8 +100,8 @@ export function useOverlay() {
   const toastKind = ref<"success" | "danger" | "neutral">("neutral");
   const busyWire = ref(0);
   const introDismissed = ref(false);
-  // 重载提示的起点（null = 没在提示）。用时间戳而不是布尔，是为了让
-  // domain 的 reloadHintActive() 有唯一判据（2.5 秒后自己过期）。
+  // 重载提示：**后端说了算**（`reload_waiting_alt` = 按着 Alt 在排队）。
+  // 起点只用来保证"等得太短"时不闪一下（domain 的 reloadHintActive）。
   const hintStartedAt = ref<number | null>(null);
   const clock = ref(Date.now());
 
@@ -140,9 +141,14 @@ export function useOverlay() {
       modCount: cards.value.length,
     }),
   );
-  const reloadHint = computed(() =>
-    reloadHintActive(clock.value, hintStartedAt.value) ? t("正在重载 —— 请松开 Alt 键") : "",
-  );
+  const reloadHint = computed(() => {
+    // 2026-12-13：不再"点一次就弹 2.5 秒请松开 Alt"。只有后端**真的因为按着 Alt 在排队**
+    // 才显示；没按就一直不显示，重载也是立刻发的。
+    if (!reloadHintVisible(status.value) && !reloadHintActive(clock.value, hintStartedAt.value)) {
+      return "";
+    }
+    return t("正在重载 —— 松开 Alt 键后自动生效");
+  });
   const activeMod = computed<OverlayCardView | null>(
     () => cards.value.find((card) => card.key === activeKey.value) || null,
   );
@@ -178,8 +184,11 @@ export function useOverlay() {
     }, TOAST_MS);
   }
 
-  /** 「正在重载 —— 请松开 Alt 键」：每次重载都提示（Alt 按住时这次重载等于没生效）。 */
-  function showReloadHint() {
+  /** 进入"按着 Alt 在等待"时记一个起点（只保证最短显示时长，不决定显不显示）。
+
+  2026-12-13：提示的**开与关都由后端状态**给（`reload_waiting_alt`），所以这里不再在
+  点击时调用 —— 否则每次切换都会闪一条"请松开 Alt"。 */
+  function noteReloadHintStart() {
     hintStartedAt.value = Date.now();
     clock.value = Date.now();
     window.clearInterval(hintTimer);
@@ -252,6 +261,9 @@ export function useOverlay() {
     try {
       const next = (await call("status")) as OverlayStatus | null;
       const wasBusy = !!status.value.reload_busy;
+      const wasWaitingAlt = reloadHintVisible(status.value);
+      // 从"没在等"进入"按着 Alt 在等" ⇒ 记起点（保证提示至少露一下，别一闪而过）。
+      if (!wasWaitingAlt && reloadHintVisible(next)) noteReloadHintStart();
       if (next) status.value = next;
       applyPanelTheme(next);          // 设置页换了主题，面板下一次轮询就跟上
       if (wasBusy && next && !next.reload_busy) {
@@ -281,7 +293,7 @@ export function useOverlay() {
         });
         if (result.reload === "queued") {
           status.value = { ...status.value, reload_busy: true };
-          showReloadHint();
+          // 提示不在这里弹：后端若因"按着 Alt"在排队，下一次状态轮询会如实显示。
           showToast(t("已切换：") + displayName(action), "success");
         } else {
           showToast(result.message || t("已保存：") + displayName(action), "success");
@@ -298,7 +310,6 @@ export function useOverlay() {
 
   async function reload() {
     if (!status.value.game_running || status.value.reload_busy) return;
-    showReloadHint();
     try {
       const result = (await call("reload")) as ApplyResult;
       if (result && result.ok) {

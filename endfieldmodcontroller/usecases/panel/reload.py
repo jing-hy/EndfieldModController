@@ -17,7 +17,16 @@ from ...messages import msg
 #: 2026-11-29 用户：「感觉切换有点慢，直接 F10 只要 0.2 秒」——原来这里是 0.5 秒，
 #: 而且是"先等 0.5 秒再发 F10"，单次点击硬生生多出半秒。现在改成**领先触发**：
 #: 第一下立刻发，只有"重载还没结束又点了第二下"才会用到这个窗口去合并。
-RELOAD_DEBOUNCE_SECONDS = 0.12
+RELOAD_DEBOUNCE_SECONDS = 0.05
+
+#: 先记等什么**再**查键态：查的那一下与调度之间，用户可能已经松开了 ——
+#: 那一下界面会闪出"按着 Alt"的提示（2026-12-13 要求"没按就不显示"）。顺序反了就会闪。
+#: 排队时轮询"Alt 还按着吗"的间隔。**只在确实按住 Alt 的那一小段里轮询**，平时零开销。
+ALT_POLL_SECONDS = 0.1
+
+#: 最多等多久（用户一直按着不放也要有尽头：到点照发，并如实说明"按着 Alt 可能不生效"）。
+#: 正常按住-松开是 1~2 秒，30 秒足够；等不到就不再晾着用户。
+ALT_WAIT_MAX_SECONDS = 30.0
 
 
 class ReloadScheduler:
@@ -28,9 +37,18 @@ class ReloadScheduler:
         send: Callable[[], dict[str, Any]],
         *,
         debounce: float = RELOAD_DEBOUNCE_SECONDS,
+        alt_held: Callable[[], bool] | None = None,
+        alt_poll: float = ALT_POLL_SECONDS,
+        alt_wait_max: float = ALT_WAIT_MAX_SECONDS,
     ) -> None:
         self._send = send
         self._debounce = max(0.0, float(debounce))
+        # 按住 Alt 发 F10/按键会被游戏与注入器吞掉（见 hot_reload 的注释）。
+        # 有 `alt_held` 就**先排队、松开 Alt 再发**；没给就保持原来的立即发。
+        self._alt_held = alt_held
+        self._alt_poll = max(0.01, float(alt_poll))
+        self._alt_wait_max = max(0.0, float(alt_wait_max))
+        self._waiting_alt = False
         self._lock = threading.Lock()
         self._event = threading.Event()
         self._thread: threading.Thread | None = None
@@ -59,6 +77,7 @@ class ReloadScheduler:
                 self._pending = False
                 self._running = True
                 self._event.clear()
+            self._wait_for_alt_release()
             # ★ **领先触发**（2026-11-29 用户：「切换有点慢，直接 F10 只要 0.2 秒」）：
             #   第一下点击立刻发 F10，不再先等去抖窗口 —— 否则单次点击白等半秒。
             #   去抖只用来处理"重载进行中又点了好几下"：那一轮结束后合并成一次。
@@ -74,6 +93,37 @@ class ReloadScheduler:
             # 还有排队的点击 ⇒ 等一个很短的合并窗口，把它们收成一次重载
             if self._debounce:
                 time.sleep(self._debounce)
+
+    def _wait_for_alt_release(self) -> None:
+        """按住 Alt 就先等松开（**没按就一毫秒都不等**）。
+
+        2026-12-13 用户要求：「刷新中提示别写"松开 Alt"，改成真去检测 —— 没按就不显示、
+        立刻重载；按着就保持显示，等松开了再发」。面板点一下时游戏通常会拿到 Alt 键态，
+        那时候发出去的 F10 会被吞掉（等于白切一档），所以等待本身就是修正确性。
+        """
+        probe = self._alt_held
+        if probe is None:
+            return
+        self._waiting_alt = True
+        deadline = time.monotonic() + self._alt_wait_max
+        try:
+            while time.monotonic() < deadline:
+                if self._stopping:
+                    return
+                try:
+                    held = probe()
+                except Exception:  # noqa: BLE001 —— 判不出来就当没按住（别把重载卡死）
+                    return
+                if not held:
+                    return
+                time.sleep(self._alt_poll)
+        finally:
+            self._waiting_alt = False
+
+    @property
+    def waiting_alt(self) -> bool:
+        """此刻是不是因为"按着 Alt"在排队（界面只在这个时候才需要提示）。"""
+        return bool(self._waiting_alt)
 
     @property
     def busy(self) -> bool:

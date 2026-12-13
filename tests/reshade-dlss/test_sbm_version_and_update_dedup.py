@@ -112,7 +112,7 @@ def test_pending_updates_dedup_within_seconds(tmp_path, monkeypatch):
                                             "current": "2.3.5", "latest": "3.1.2"}])
     logged: list[str] = []
     monkeypatch.setattr(launcher, "_append_log",
-                        lambda _cfg, message: logged.append(str(message)))
+                        lambda _cfg, message, **kw: logged.append(str(message)))
 
     first = api.pending_component_updates()
     second = api.pending_component_updates()

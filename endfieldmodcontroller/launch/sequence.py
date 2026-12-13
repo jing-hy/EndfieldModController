@@ -40,6 +40,16 @@ def build_launch_command(config: AppConfig, *, start_game: bool = False) -> list
     return _bootstrap.build_launch_command(config, _build_ports(), start_game=start_game)
 
 
+def align_staging(config: AppConfig) -> dict[str, Any]:
+    """把"中转 Mod 目录"对齐到本次生效的 EFMI（判据在 `usecases/config/staging.py`）。
+
+    ⚠️ 这里必须有实体（2026-12-13 现场）：`api/mixins/launch.py` 调的是
+    `launcher.align_staging`，而门面只是重导出 —— 没有这个包装就是运行时 AttributeError，
+    对齐从来没真正跑过。**入口必须注入端口**（否则顺序与判断会绕过用例层）。
+    """
+    return _build_ports().files.align_staging(config)
+
+
 def launch_official_gui(config: AppConfig) -> dict[str, Any]:
     return _bootstrap.launch_official_gui(config, _build_ports())
 

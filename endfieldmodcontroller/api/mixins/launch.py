@@ -56,18 +56,22 @@ class LaunchMixin:
         #   「生成控制器」是另一个会大量写 Mods 的入口；不先对齐就会出现
         #   "这里生成了一份、游戏读的是另一份"（判据见 usecases/config/staging.py）。
         try:
-            aligned = self.session_ports.files.align_staging(self.config)
+            # ⚠️ 会话端口只有 observe/state/clock，**没有** files（2026-12-13 现场：
+            #    `'SessionPorts' object has no attribute 'files'`，于是每次「生成控制器」
+            #    都在这里抛 AttributeError，对齐从来没真正跑过）。动手侧与启动链同一处：
+            #    `launcher.align_staging`（判据仍在 `usecases/config/staging.py`）。
+            aligned = launcher.align_staging(self.config)
             if aligned.get("changed"):
                 log(str(aligned.get("message") or ""))
         except Exception as exc:  # noqa: BLE001 —— 对齐失败不该让"生成控制器"整体失败
-            log(f"WARN 中转 Mod 目录对齐失败（继续生成控制器）: {exc}")
+            log(f"中转 Mod 目录对齐失败（继续生成控制器）: {exc}", level="WARN")
         active_ids = uc_preflight.prepare_selection(active_ids, self.config.effective_selected_mods)
         # ★ 触摸形变 Mod（EndfieldJiggle）是库里的普通辅助 Mod：这条路上也要保证它被识别进库
         #   （2026-12-12 起**不再代为下载**：缺 sidecar 就归一、旧的本地副本收编，没有就零动作）。
         try:
             core.ensure_touch_mod_in_library(self.config, log=log)
         except Exception as exc:  # noqa: BLE001 —— 可选 Mod，绝不拦生成控制器
-            log(f"WARN EndfieldJiggle 识别/收编失败（忽略）: {exc}")
+            log(f"EndfieldJiggle 识别/收编失败（忽略）: {exc}", level="WARN")
         if not getattr(self.config, "efmi_injection", True):
             log(uc_preflight.PREPARE_SKIN_OFF_LOG)
         # ⚠️ 空列表**照样往下走**：`stage_and_prepare` 对显式空列表会清空 Mods，而"全部激活"

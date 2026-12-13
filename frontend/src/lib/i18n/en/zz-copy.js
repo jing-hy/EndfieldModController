@@ -453,4 +453,16 @@ export default {
   "，但游戏里找不到它们。": ", but missing in game.",
   "，停用其余": ", rest off",
   "，其余会被取消勾选。": ", the rest get unchecked.",
+  // 依赖/组件名与状态（后端写的中文，界面只有 t() 这一道翻译：2026-12-13 反馈"英文模式依赖列表还是中文"）
+  "乳摇插件 (SecondaryMotion)": "Jiggle plugin (SecondaryMotion)",
+  "第一人称插件 (Enhancer)": "First-person addon (Enhancer)",
+  "RenoDX DLSS5 插件": "RenoDX DLSS5 addon",
+  "DLSS 运行库 (nvngx)": "DLSS runtime (nvngx)",
+  "Endfield Poser (摆姿 / MMD 播放)": "Endfield Poser (posing / MMD)",
+  "EFMI RabbitFX（前置）": "EFMI RabbitFX (prerequisite)",
+  "XXMI Libs（库）": "XXMI Libs",
+  "XXMI 启动器": "XXMI Launcher",
+  "（失败 {n} 次）": " (failed {n}×)",
+  "直连": "Direct",
+  "自动": "Auto",
 };

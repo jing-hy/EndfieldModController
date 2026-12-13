@@ -52,8 +52,13 @@ STATE_KEYS: dict[str, str] = {
 class Observe(Protocol):
     """事件推送与日志：界面文案与诊断留痕的**唯一出口**。"""
 
-    def log(self, message: str) -> None:
-        """写一行运行日志（用户在「日志」页能看到）。"""
+    def log(self, message: str, *, level: str = "INFO") -> None:
+        """写一行运行日志（用户在「日志」页能看到）。
+
+        `level` 只影响行首那个级别标记。以前调用方在正文里手写 "WARN ..."，
+        行首却还是 `[INFO ]`（2026-12-13 用户当场问「为啥还是 info 级」）——
+        真要标级别就传进来，别再往正文里塞。
+        """
         ...
 
     def event(self, message: str, *, category: str = "ui") -> None:

@@ -139,7 +139,7 @@ def test_update_writes_into_his_copy_and_keeps_his_config(tmp_path, monkeypatch)
 
     # 打桩点打在**真正的实现模块**（`launcher` 是快照门面，它自己的 docstring 也是这么说的）。
     monkeypatch.setattr(launch_state, "_append_log",
-                        lambda config, message: logs.append(str(message)))
+                        lambda config, message, **kw: logs.append(str(message)))
 
     result = runtime_deps.ensure_xxmi(config, force=True)
 

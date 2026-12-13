@@ -146,6 +146,7 @@ from .launch.safe_mode import (
     _set_d3dx_loader_target,
 )
 from .launch.sequence import (
+    align_staging,
     launch_env_from,
     build_launch_env,
     build_launch_command,
@@ -211,6 +212,7 @@ __all__ = [
     "_unique_backup_path",
     "_write_ini_atomic",
     "active_efmi_loader",
+    "align_staging",
     "apply_minimal_injection",
     "bootstrap_xxmi_config",
     "build_launch_command",

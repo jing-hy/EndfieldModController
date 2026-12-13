@@ -128,17 +128,20 @@ describe("首次使用说明", () => {
 });
 
 describe("重载提示与轮询", () => {
-  it("提示条 2.5 秒后自己消失（不会一直挂在那）", async () => {
+  it("提示条只在「按着 Alt 在排队」时显示，松开就消失", async () => {
     vi.useFakeTimers();
     await mountWith({ ok: true, status: baseStatus, groups: groupsFixture(), actions: [] });
-    h.replies.reload = { ok: true, message: "已排队重载" };
-
-    await wrapper!.find(".ov-reload").trigger("click");
+    // 后端说：正在等用户松开 Alt
+    h.replies.status = { ...baseStatus, reload_busy: true, reload_waiting_alt: true };
+    await vi.advanceTimersByTimeAsync(1500);
     await flush();
     await wrapper!.vm.$nextTick();
     expect(wrapper!.find(".ov-reload-hint").exists()).toBe(true);
 
-    await vi.advanceTimersByTimeAsync(3000);
+    // 松开了 ⇒ 后端不再报"在等" ⇒ 提示消失（重载这时才真正发出去）
+    h.replies.status = { ...baseStatus, reload_busy: true, reload_waiting_alt: false };
+    await vi.advanceTimersByTimeAsync(1500);
+    await flush();
     await wrapper!.vm.$nextTick();
     expect(wrapper!.find(".ov-reload-hint").exists()).toBe(false);
   });

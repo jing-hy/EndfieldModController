@@ -306,7 +306,7 @@ def test_api_head_refresh_returns_counts(tmp_path, monkeypatch):
                 "page": page, "per_page": per_page, "source": "index"}
 
     monkeypatch.setattr(uc_catalog, "list_mods", fake_list)
-    monkeypatch.setattr(api_mod.launcher, "_append_log", lambda cfg, line: None)
+    monkeypatch.setattr(api_mod.launcher, "_append_log", lambda cfg, line, **kw: None)
     result = inst.mod_store_head_refresh("hide")
     assert result["ok"] is True and result["added"] == 1
     assert result["counts"]["total"] == 1        # 隐藏 R18 ⇒ 只算没标 R18 的那条
@@ -345,7 +345,7 @@ def test_warm_up_store_index_logs_what_it_did(tmp_path, monkeypatch):
     """预热里的日志要让人看得出"这次刷了/没刷、为什么"。"""
     inst = _api(tmp_path)
     lines: list[str] = []
-    monkeypatch.setattr(api_mod.launcher, "_append_log", lambda cfg, line: lines.append(line))
+    monkeypatch.setattr(api_mod.launcher, "_append_log", lambda cfg, line, **kw: lines.append(line))
 
     monkeypatch.setattr(inst, "mod_store_prefetch", lambda: {"ok": True, "started": True})
     inst._warm_up_store_index()

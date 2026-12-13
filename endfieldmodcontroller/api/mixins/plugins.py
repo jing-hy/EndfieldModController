@@ -226,7 +226,7 @@ class PluginsMixin:
             result = launcher.sync_effective_reshade_ini(
                 self.config, log=self.session_ports.observe.log)
         except Exception as exc:  # noqa: BLE001
-            self.session_ports.observe.log(f"WARN 第一人称设置同步失败（忽略）：{exc}")
+            self.session_ports.observe.log(f"第一人称设置同步失败（忽略）：{exc}", level="WARN")
             return {}
         self._note_if(uc_preflight.firstperson_sync_log(result))
         return result

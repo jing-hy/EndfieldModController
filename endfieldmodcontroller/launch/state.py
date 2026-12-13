@@ -13,8 +13,9 @@ from ..usecases.bootstrap import (  # noqa: F401  —— 重导出
     missing_modules_block,
 )
 
-def _append_log(config: AppConfig, message: str) -> None:
-    diagnostics.log_event(config, message, category="launch")
+def _append_log(config: AppConfig, message: str, *, level: str = "INFO") -> None:
+    """写一行运行日志；`level` 就是行首那个级别标记（调用方别把 "WARN" 写进正文）。"""
+    diagnostics.log_event(config, message, level=str(level or "INFO"), category="launch")
 
 
 _LAUNCH_STAGE: dict[str, Any] = {}

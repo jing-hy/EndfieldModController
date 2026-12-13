@@ -68,7 +68,7 @@ def _run_full_update(api) -> dict:
         seen["mid"] = dict(api._dep_task or {})
         return []
 
-    with mock.patch.object(launcher, "_append_log", lambda cfg, msg: None), \
+    with mock.patch.object(launcher, "_append_log", lambda cfg, msg, **kw: None), \
             mock.patch.object(runtime_assets, "asset_report", lambda cfg: {}), \
             mock.patch.object(runtime_deps, "dry_run_results", lambda cfg: []), \
             mock.patch.object(dlss5_fetcher, "component_report", lambda cfg: {}), \

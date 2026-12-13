@@ -567,7 +567,7 @@ class StateMixin:
             )
             return result if isinstance(result, dict) else {"ok": True}
         except Exception as exc:  # noqa: BLE001
-            self.session_ports.observe.log(f"WARN 切换本机 Web 服务失败: {exc}")
+            self.session_ports.observe.log(f"切换本机 Web 服务失败: {exc}", level="WARN")
             return {"ok": False, "message": str(exc)}
 
     def ensure_initialized(self) -> dict[str, Any]:

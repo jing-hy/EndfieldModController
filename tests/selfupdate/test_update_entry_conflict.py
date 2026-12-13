@@ -50,7 +50,7 @@ def env(tmp_path, monkeypatch):
 def logs(monkeypatch):
     """把 `launcher._append_log` 换成内存列表 —— 日志断言不看文件、只看有没有写。"""
     lines: list[str] = []
-    monkeypatch.setattr(launcher, "_append_log", lambda config, message: lines.append(str(message)))
+    monkeypatch.setattr(launcher, "_append_log", lambda config, message, **kw: lines.append(str(message)))
     return lines
 
 

@@ -25,8 +25,13 @@ function set(key, value) {
 
 /** 徽章文案：「线路 — 状态（失败 N 次）」。*/
 function lineText(line) {
-  const fails = line.fails ? "（" + t("失败") + " " + line.fails + " " + t("次") + "）" : "";
-  return line.name + " — " + line.status + fails;
+  // ⚠️ 线路名也是后端给的中文（「直连」等），且失败次数那句话要按语言拼 ——
+  //    原来把 "（" / "次" / "）" 直接写在代码里，英文界面下永远冒出全角中文括号
+  //    和「次」字（2026-12-13 反馈）。
+  const fails = line.fails ? t("（失败 {n} 次）").replace("{n}", String(line.fails)) : "";
+  // name 与 status 都是后端/领域层给的中文（「直连」「未测速」…），一律再过一次 t()：
+  // 已经是英文的串查不到键会原样返回，所以重复翻译是安全的。
+  return t(line.name) + " — " + t(line.status) + fails;
 }
 
 /** 镜像源是否选中（设计稿 .mirror-item.selected）*/
@@ -63,7 +68,7 @@ function isSelected(name, selected) {
             >
               <span class="mirror-dot" aria-hidden="true"></span>
               <div class="mirror-info">
-                <div class="mirror-name">{{ mirror.label }}</div>
+                <div class="mirror-name">{{ t(mirror.label) }}</div>
                 <div v-if="mirror.url" class="mirror-url">{{ mirror.url }}</div>
               </div>
               <span class="mirror-last">{{ mirror.hint }}</span>

@@ -43,10 +43,12 @@ const statusText = computed(() => t(String(props.component.status || "未知")))
     ]"
   >
     <div class="dep-row-info">
-      <span class="dep-row-name">{{ component.display || component.key }}</span>
+      <!-- ⚠️ 名称与备注都是**后端写的中文**（如「乳摇插件 (SecondaryMotion)」「XXMI Libs（库）」），
+           不包 t() 的话英文界面下这一列永远是中文（2026-12-13 反馈）。 -->
+      <span class="dep-row-name">{{ t(component.display || component.key) }}</span>
       <span v-if="component.version" class="dep-row-version">{{ component.version }}</span>
       <!-- 你指定了外部 XXMI 时，更新会打到正在用的那份 —— 目标写在行上，省得"更新完了还是旧版"。 -->
-      <span v-if="component.note" class="dep-row-note" :title="component.note">{{ component.note }}</span>
+      <span v-if="component.note" class="dep-row-note" :title="t(component.note)">{{ t(component.note) }}</span>
     </div>
     <div class="dep-row-right">
       <!-- 有新版：在行内如实标一下（更新按钮会顺手带上版本号） -->

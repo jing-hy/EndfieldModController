@@ -26,7 +26,7 @@ export default {
 
   // ── 底部与提示 ──
   "重载": "Reload",
-  "正在重载 —— 请松开 Alt 键": "Reloading — release the Alt key",
+  "正在重载 —— 松开 Alt 键后自动生效": "Reloading — applies once you release Alt",
   "游戏运行中": "Game is running",
   "已切换：": "Switched: ",
   "已保存：": "Saved: ",

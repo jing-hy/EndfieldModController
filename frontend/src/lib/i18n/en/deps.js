@@ -22,6 +22,24 @@ export default {
 
   // ---- 组件状态徽章（后端 status 原样送进 t()）-----------------------------
   "已就位": "Ready",
+  "待安装": "Not installed",
+  "可更新": "Update available",
+  "已更新": "Updated",
+  "有更新": "Update ready",
+
+  // ---- 组件显示名（后端 component_versions()[key].name 原样送进 t()）-------
+  // 2026-12-13 用户：「依赖列表也还是有中文」—— 名字与备注都是后端写的中文，
+  // 以前只翻了状态徽章，整列名字仍是中文。
+  "XXMI / EFMI": "XXMI / EFMI",
+  "XXMI 启动器": "XXMI Launcher",
+  "XXMI Libs（库）": "XXMI Libs",
+  "ReShade 底座 (d3d12.dll)": "ReShade base (d3d12.dll)",
+  "RenoDX DLSS5 插件": "RenoDX DLSS5 addon",
+  "第一人称插件 (Enhancer)": "First-person addon (Enhancer)",
+  "DLSS 运行库 (nvngx)": "DLSS runtime (nvngx)",
+  "乳摇插件 (SecondaryMotion)": "Jiggle plugin (SecondaryMotion)",
+  "Endfield Poser (摆姿 / MMD 播放)": "Endfield Poser (posing / MMD)",
+  "EFMI RabbitFX（前置）": "EFMI RabbitFX (prerequisite)",
   "已是最新": "Up to date",
   "缺失": "Missing",
   "未知": "Unknown",

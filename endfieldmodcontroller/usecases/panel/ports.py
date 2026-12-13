@@ -32,6 +32,10 @@ class Reload(Protocol):
 
     def send_f10(self, config: Any, log: Logger = None) -> dict[str, Any]: ...
 
+    def alt_down(self) -> bool:
+        """Alt 此刻是不是按着（按着时发出去的键会被吞，重载要等它松手）。"""
+        ...
+
 
 class Logs(Protocol):
     """往运行日志里写一行。"""

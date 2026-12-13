@@ -134,7 +134,7 @@ class InjectGuardMixin:
         try:
             return list(launcher._stop_file_blockers_for_restore(self.config))
         except Exception as exc:  # noqa: BLE001
-            self.session_ports.observe.log(f"WARN 结束占用进程失败（忽略）: {exc}")
+            self.session_ports.observe.log(f"结束占用进程失败（忽略）: {exc}", level="WARN")
             return []
 
     def _explain_restore_failure(self, result: dict[str, Any]) -> dict[str, Any]:
@@ -172,7 +172,7 @@ class InjectGuardMixin:
             try:
                 self.config.save()
             except Exception as exc:  # noqa: BLE001
-                self.session_ports.observe.log(f"WARN 还原后保存开关失败（内存已关）: {exc}")
+                self.session_ports.observe.log(f"还原后保存开关失败（内存已关）: {exc}", level="WARN")
             self.session_ports.observe.log("还原游戏本体：已关闭注入开关 " + "、".join(keys))
         return keys
 

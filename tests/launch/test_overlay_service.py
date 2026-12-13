@@ -227,3 +227,57 @@ def test_status_reports_the_whole_chain():
         assert status["hotkey"], "热键要能在诊断里看到"
     finally:
         service.shutdown()
+
+
+# ─────────────── 按住 Alt 时重载要排队等松开（2026-12-13 用户要求）───────────────
+
+
+def test_reload_waits_only_while_alt_is_held() -> None:
+    """没按 Alt ⇒ 一秒都不等；按着 ⇒ 等到松开才发。"""
+    from endfieldmodcontroller.usecases.panel import reload as uc_reload
+
+    sent: list[float] = []
+    held = {"value": False}
+    scheduler = uc_reload.ReloadScheduler(
+        lambda: sent.append(time.monotonic()) or {"ok": True},
+        debounce=0.0,
+        alt_held=lambda: held["value"],
+        alt_poll=0.005,
+        alt_wait_max=2.0,
+    )
+    try:
+        scheduler.schedule()
+        assert _wait(lambda: len(sent) == 1, 2.0), "没按 Alt 时不该拖"
+
+        # 第 1 次可能还在收尾：按"按住前已发几条"记基线，避免把收尾当成新的一次
+        baseline = len(sent)
+        held["value"] = True
+        scheduler.schedule()
+        time.sleep(0.2)
+        assert len(sent) == baseline, "按着 Alt 时不许发（发了会被游戏/注入器吞掉）"
+        assert scheduler.waiting_alt is True, "界面靠它决定显不显示提示"
+
+        held["value"] = False
+        assert _wait(lambda: len(sent) > baseline, 2.0), "松开 Alt 之后应立刻发"
+        assert scheduler.waiting_alt is False
+    finally:
+        scheduler.stop()
+
+
+def test_reload_does_not_hang_forever_when_alt_stuck() -> None:
+    """用户一直按着不放也要有尽头（到点照发，界面不再显示"在等"）。"""
+    from endfieldmodcontroller.usecases.panel import reload as uc_reload
+
+    sent: list[int] = []
+    scheduler = uc_reload.ReloadScheduler(
+        lambda: sent.append(1) or {"ok": True},
+        debounce=0.0,
+        alt_held=lambda: True,
+        alt_poll=0.005,
+        alt_wait_max=0.2,
+    )
+    try:
+        scheduler.schedule()
+        assert _wait(lambda: bool(sent), 3.0), "等到上限就该照发"
+    finally:
+        scheduler.stop()

@@ -79,7 +79,8 @@ interface ModalDialogOptions {
 const showModalDialog = dialogApi.showModalDialog as unknown as
   (options: ModalDialogOptions) => Promise<unknown>;
 
-const progressToast = dialogApi as unknown as {
+// 进度提示条（导出诊断包等长动作在用）—— 保留类型断言，交给需要它的视图模型复用。
+export type ProgressToastApi = {
   showProgressToast: (key: string, text: string) => void;
   hideProgressToast: (key: string) => void;
 };
