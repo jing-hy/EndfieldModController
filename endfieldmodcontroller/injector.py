@@ -174,31 +174,32 @@ def find_process_id(process_name: str) -> int:
         kernel32.CloseHandle(snapshot)
 
 
-def list_loaded_modules(pid: int) -> list[str]:
-    """枚举**目标进程**里已加载模块的文件名（只读，不改既有注入行为）。
+def list_loaded_modules_ex(pid: int) -> tuple[list[str], bool]:
+    """枚举目标进程的模块，并且**区分"读不到"与"真的没有"**：返回 `(名字, 是否读到)`。
 
-    为什么需要：乳摇（sbm.dll）是 IL2CPP 插件，必须等进程里出现 `GameAssembly.dll`
-    之后才能注入（否则插件解析不到 il2cpp 符号会 DISABLED_SAFE 且不重试）；注入前还要
-    判"进程里是不是已经有 sbm.dll"来跳过重复注入。
+    为什么必须分开（2026-12-13 现场，同一台机器上的实测）：
 
-    实现走 kernel32 的模块快照（TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32）：
-    权限不足 / 进程刚退出 / 位数不匹配时返回空列表 —— 由调用方决定"读不到就不判"，
-    绝不在这里抛异常（取证与注入判断都不该被采样失败反噬）。
+    * 游戏刚起来的 6 秒内模块枚举正常（41 个）；
+    * 之后 **Toolhelp 与 psapi 同时返回空**，一直持续到游戏退出
+      （`watch-samples.jsonl` 里 `modules_ok=false` 连了几万行）—— 反作弊接管了进程查询。
+
+    调用方（等 IL2CPP、注入时间线、面板门禁）**绝不能**把"读不到"当成"模块不存在"，
+    否则会得出"等不到 GameAssembly.dll""XXMI 没注入"这类与事实相反的结论。
     """
     if not is_windows():
-        return []
+        return ([], False)
     kernel32 = _kernel32()
     _bind_module_snapshot(kernel32)
     snapshot = kernel32.CreateToolhelp32Snapshot(
         wt.DWORD(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32), wt.DWORD(int(pid)))
     if not snapshot or int(snapshot) == -1:
-        return []
+        return ([], False)
     names: list[str] = []
     try:
         entry = MODULEENTRY32W()
         entry.dwSize = ctypes.sizeof(entry)
         if not kernel32.Module32FirstW(snapshot, ctypes.byref(entry)):
-            return []
+            return ([], False)
         while True:
             if entry.szModule:
                 names.append(str(entry.szModule))
@@ -206,7 +207,20 @@ def list_loaded_modules(pid: int) -> list[str]:
                 break
     finally:
         kernel32.CloseHandle(snapshot)
-    return names
+    return (names, True)
+
+
+def list_loaded_modules(pid: int) -> list[str]:
+    """枚举**目标进程**里已加载模块的文件名（只读，不改既有注入行为）。
+
+    为什么需要：乳摇（sbm.dll）是 IL2CPP 插件，必须等进程里出现 `GameAssembly.dll`
+    之后才能注入（否则插件解析不到 il2cpp 符号会 DISABLED_SAFE 且不重试）；注入前还要
+    判"进程里是不是已经有 sbm.dll"来跳过重复注入。
+
+    只想要"读到了什么"的调用方用它；**要区分"读不到"的调用方用 `list_loaded_modules_ex`**
+    （这个薄包装读不到时同样给空列表）。
+    """
+    return list_loaded_modules_ex(pid)[0]
 
 
 def inject_dll(pid: int, dll_path: Path) -> None:

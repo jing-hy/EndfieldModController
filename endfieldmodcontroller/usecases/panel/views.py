@@ -164,6 +164,17 @@ def manifest_ready(ports: _ports.Ports, controller_dir: Path) -> bool:
     return ports.storage.is_file(Path(controller_dir) / MANIFEST_NAME)
 
 
+def manifest_signature(ports: _ports.Ports, controller_dir: Path) -> tuple[int, int]:
+    """`actions.json` 的 **(修改时间, 大小)** —— 面板据此判"清单被重新生成过"。
+
+    为什么需要（2026-12-13 现场）：面板把自己的动作清单**缓存**在内存里，只有显式
+    `rescan()` 才重读；而热重载/生成控制器会在游戏跑着的时候**重写** `actions.json`。
+    于是面板一直显示上一次生成的 Mod 列表（用户："热重载不刷新统一管理器""只有某一个
+    Mod 的选项，别的都没有"）。判据放这里（只读文件签名），缓存策略在 `panel/api.py`。
+    """
+    return ports.storage.signature(Path(controller_dir) / MANIFEST_NAME)
+
+
 def group_views(views: Iterable[ActionView]) -> list[dict[str, Any]]:
     """按"角色 → Mod"分组，给面板做两栏渲染。
 

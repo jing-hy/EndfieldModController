@@ -36,8 +36,13 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .config import AppConfig
+from .messages import msg
 
 VK_F10 = 0x79
+#: 控制器面板协议的键位（与 `controller.ini` 和 ReShade addon 是**同一份契约**）：
+#: 数字 n → `VK_F13 + n`（F13..F22），最后按 **F24** 提交。
+VK_F13 = 0x7C
+VK_F24 = 0x87
 
 SW_RESTORE = 9
 INPUT_KEYBOARD = 1
@@ -67,25 +72,79 @@ def _force_foreground(hwnd: int) -> bool:
     当前线程与**当前前台窗口所在线程**用 `AttachThreadInput` 临时绑在一起，再调用就生效
     （EMOPM 同样是这么做的）。
 
-    返回值很关键：**没拿到前台就发键，3DMigoto 的 `check_foreground_window` 会把这次按键丢掉**
-    —— 那正是"日志说发了 F10、游戏里却没反应"的第二种可能。所以这里如实回报，让调用方写进日志。
+    把**当前前台线程**与**目标窗口的线程**都临时绑到本线程的输入队列上再 SetForegroundWindow
+    （EMOPM 也是这么做的；只绑一边在"前台是我们的面板窗口"时经常被系统拒）。
+    返回值只表示**这一次有没有抢到**，调用方只用它写日志，**不据此判按键成败**。
     """
     foreground = _user32.GetForegroundWindow()
     current_thread = _kernel32.GetCurrentThreadId()
-    fg_pid = wintypes.DWORD()
-    target_thread = _user32.GetWindowThreadProcessId(foreground, ctypes.byref(fg_pid)) if foreground else 0
-    attached = False
-    if target_thread and target_thread != current_thread:
-        attached = bool(_user32.AttachThreadInput(target_thread, current_thread, True))
+    targets: list[int] = []
+    for window in (foreground, hwnd):
+        if not window:
+            continue
+        thread = _user32.GetWindowThreadProcessId(window, None)
+        if thread and thread != current_thread and thread not in targets:
+            targets.append(int(thread))
+    attached: list[int] = []
     try:
+        for thread in targets:
+            if _user32.AttachThreadInput(thread, current_thread, True):
+                attached.append(thread)
         if _user32.IsIconic(hwnd):
             _user32.ShowWindow(hwnd, SW_RESTORE)
         _user32.BringWindowToTop(hwnd)
         _user32.SetForegroundWindow(hwnd)
     finally:
-        if attached:
-            _user32.AttachThreadInput(target_thread, current_thread, False)
+        for thread in attached:
+            _user32.AttachThreadInput(thread, current_thread, False)
     return int(_user32.GetForegroundWindow() or 0) == int(hwnd)
+
+
+def _foreground_desc(expected: int) -> str:
+    """此刻的前台窗口是谁（"日志里只写没抢到"看不出真因，这里把对手也写出来）。"""
+    try:
+        current = int(_user32.GetForegroundWindow() or 0)
+        if not current:
+            return msg("hot_reload.foreground_none")
+        pid = wintypes.DWORD()
+        _user32.GetWindowThreadProcessId(current, ctypes.byref(pid))
+        cls, title, width, height = _window_info(current)
+        name = _process_basename(int(pid.value)) or "?"
+        mark = msg("hot_reload.foreground_is_game" if int(current) == int(expected)
+                   else "hot_reload.foreground_other_window")
+        return msg("hot_reload.foreground_desc", process=name, cls=cls, title=title,
+                   width=width, height=height, mark=mark)
+    except Exception:  # noqa: BLE001 —— 诊断失败不影响主流程
+        return msg("hot_reload.foreground_unreadable")
+
+
+def _try_foreground(hwnd: int, attempts: int = 3, gap: float = 0.12) -> bool:
+    """抢前台**多试几次**（第一次常被 Windows 的前台锁拒掉，重试几乎都成）。
+
+    只当"尽力而为"：抢不到也照发键 —— 有些配置把 `check_foreground_window` 关了，
+    或者键本来就送到游戏进程，抢前台只是保险。
+    """
+    for attempt in range(max(1, int(attempts))):
+        if _force_foreground(hwnd):
+            return True
+        if attempt + 1 < int(attempts):
+            time.sleep(max(0.0, float(gap)))
+    return int(_user32.GetForegroundWindow() or 0) == int(hwnd)
+
+
+def controller_key_sequence(wire_id: int) -> list[int]:
+    """动作号 → 要按的键序列（十进制逐位 F13+n，最后 F24 提交）。
+
+    与 ReShade addon 的 `enqueue_action_keys`、`controller.ini` 的
+    `[KeyMC_DigitN]` / `[KeyMC_Commit]` 是**同一份协议**（三处一起改）。
+    """
+    try:
+        number = int(wire_id)
+    except (TypeError, ValueError):
+        return []
+    if number <= 0:
+        return []
+    return [VK_F13 + int(ch) for ch in str(number) if ch.isdigit()] + [VK_F24]
 
 
 def _send_key(vk: int, hold_seconds: float = HOLD_SECONDS) -> None:
@@ -93,22 +152,27 @@ def _send_key(vk: int, hold_seconds: float = HOLD_SECONDS) -> None:
 
     ⚠️ 保持时间是必须的（原因见 `HOLD_SECONDS` 的注释）：轮询 `GetAsyncKeyState` 的程序
     需要按键**跨越至少一帧**才读得到。虚拟键与扫描码都填，兼容只认其中一种的进程。
+
+    ⚠️ **F13 以上没有扫描码**（标准键盘上不存在这些键）：照旧走 `KEYEVENTF_SCANCODE`
+    会发成一个扫描码 0 的空事件，3DMigoto 读不到。有扫描码才带，没有就只发虚拟键。
     """
     scan = _user32.MapVirtualKeyW(vk, MAPVK_VK_TO_VSC)
+
+    use_scan = bool(scan)
 
     def _emit(flags: int) -> None:
         item = _INPUT()
         item.type = INPUT_KEYBOARD
         item.ki.wVk = vk
         item.ki.wScan = scan
-        item.ki.dwFlags = flags
+        item.ki.dwFlags = flags | (KEYEVENTF_SCANCODE if use_scan else 0)
         item.ki.time = 0
         item.ki.dwExtraInfo = None
         _user32.SendInput(1, ctypes.byref(item), ctypes.sizeof(_INPUT))
 
-    _emit(KEYEVENTF_SCANCODE)
+    _emit(0)
     time.sleep(max(0.0, hold_seconds))
-    _emit(KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP)
+    _emit(KEYEVENTF_KEYUP)
 
 
 def window_keywords(config: AppConfig) -> tuple[str, ...]:
@@ -374,18 +438,18 @@ def send_f10(config: AppConfig, *, log: Callable[[str], None] | None = None,
     note(f"热重载: 选中主窗口 {title!r} (hwnd={hwnd}, class={best.get('cls')}, "
          f"{best.get('width')}x{best.get('height')})，拉前台后发 F10")
     try:
-        focused = _force_foreground(hwnd)
-    except Exception as exc:  # noqa: BLE001 - 拉前台失败仍然试一次发键
-        note(f"热重载: 拉前台失败（仍尝试发键）: {exc}")
+        focused = _try_foreground(hwnd)
+    except Exception as exc:  # noqa: BLE001 - 拉前台失败仍然发键
+        note(f"热重载: 拉前台失败（仍照发 F10）: {exc}")
         focused = False
     time.sleep(FOREGROUND_SETTLE_SECONDS)
-    if not focused:
-        focused = int(_user32.GetForegroundWindow() or 0) == hwnd
     if focused:
         note("热重载: 游戏窗口已在前台")
     else:
-        note("热重载: ⚠ 游戏窗口**没能拿到前台** —— 3DMigoto 的 check_foreground_window "
-             "会把这次按键丢掉，多半不生效（把游戏切到前台再点一次）")
+        # ⚠️ **不在这里下"多半不生效"的结论**（2026-12-13 用户：面板上按按钮一直是这样用的、
+        #    一直是生效的；这句预测式文案把用户引去反复切前台，而真因常在别处）。
+        #    这里只记事实 + 现场（此刻前台到底是谁），F10 仍然照发。
+        note(msg("hot_reload.not_foreground_note", foreground=_foreground_desc(hwnd)))
     # **"F10 到底有没有被 3DMigoto 处理"的判据**：收到 F10 后它会把 persist 变量写回
     # `d3dx_user.ini`（官方文档：persist 变量在 exit 或 F10 时落盘）⇒ 看那个文件的 mtime 变没变。
     user_ini = _user_ini_path(config)
@@ -417,15 +481,64 @@ def send_f10(config: AppConfig, *, log: Callable[[str], None] | None = None,
             note(f"热重载: 无法据此确认是否重载（{user_ini.name} 未变化；"
                  "3DMigoto 只在游戏内改动过变量时才写它）"
                  " —— 游戏卡顿一下 = 它在重新编译着色器，那才是正常现象")
-    if not focused:
-        return {
-            "ok": False, "hwnd": hwnd, "window": title, "focused": False, "sent": sent,
-            "message": "F10 已发送，但**游戏窗口没能拿到前台** —— 3DMigoto 只在游戏是前台时"
-                       "处理按键，这次多半不生效。请把游戏切到前台后再点一次热重载。",
-        }
     note("热重载: 完成（3DMigoto 会重新加载配置/重扫 Mod）")
+    # ok 的语义 = **F10 已经发出去了**，不含任何"多半生效 / 多半不生效"的预测。
+    # 有没有被 3DMigoto 处理，看游戏里有没有变化；面板/管理器只如实显示这一句。
     return {"ok": True, "hwnd": hwnd, "window": title, "keywords": list(keys),
-            "focused": True, "sent": sent}
+            "focused": bool(focused), "sent": sent}
+
+
+def send_controller_keys(config: AppConfig, wire_id: int, *,
+                         log: Callable[[str], None] | None = None,
+                         hold_seconds: float = 0.16,
+                         gap_seconds: float = 0.14) -> dict[str, Any]:
+    """按**控制器面板协议**发出一个动作：F13+n 逐位 + F24 提交（外部面板的切档通道）。
+
+    为什么外部面板也得发这串键（2026-12-13 现场）：只写 `d3dx_user.ini` + F10 的话，
+    Mod 里那些"由命令列表算出来"的状态（`$draw_*` 之类）不会重算 —— 变量改了、模型不变，
+    用户看到的就是「按了没反应」。而按键会跑 `controller.ini` 的提交处理，它 `run =`
+    注入在 Mod 自己 ini 里的 `MC_Panel<动作号>`，变量改动**发生在 Mod 自己的命名空间里**、
+    后续的重算也跟着跑（这就是 ReShade 版面板一直用的那条路）。
+
+    保持/间隔照 addon 的实测值（160ms / 140ms）：`GetAsyncKeyState` 是逐帧轮询的，
+    按得太短会整帧错过。
+    """
+    def note(message: str) -> None:
+        if log is not None:
+            log(message)
+
+    if not _is_windows():
+        return {"ok": False, "message": msg("hot_reload.keys_windows_only")}
+    sequence = controller_key_sequence(wire_id)
+    if not sequence:
+        return {"ok": False, "message": msg("hot_reload.keys_bad_wire", wire_id=wire_id)}
+
+    keys = window_keywords(config)
+    rows = list_game_windows(keys)
+    best = pick_game_window(rows, keys)
+    if best is None:
+        return {"ok": False, "message": msg("hot_reload.keys_window_missing")}
+    hwnd = int(best["hwnd"])
+    title = str(best.get("title") or "")
+    try:
+        focused = _try_foreground(hwnd)
+    except Exception as exc:  # noqa: BLE001
+        note(f"面板切档: 拉前台失败（仍照发）: {exc}")
+        focused = False
+    time.sleep(FOREGROUND_SETTLE_SECONDS)
+    sent = 0
+    try:
+        for vk in sequence:
+            _send_key(vk, hold_seconds=hold_seconds)
+            sent += 1
+            time.sleep(max(0.0, gap_seconds))
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "hwnd": hwnd, "window": title, "sent": sent,
+                "message": msg("hot_reload.keys_send_failed", error=exc)}
+    note(f"面板切档: 已发送动作 #{int(wire_id)} 的控制键（{sent} 次，"
+         f"F13+{wire_id} 逐位 + F24）")
+    return {"ok": True, "hwnd": hwnd, "window": title, "focused": bool(focused),
+            "sent": sent, "keys": list(sequence)}
 
 
 def send_key(config: AppConfig, vk: int, *, label: str = "按键",

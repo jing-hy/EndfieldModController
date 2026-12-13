@@ -189,6 +189,13 @@ class StorageAdapter:
     def is_file(self, path: Any) -> bool:
         return Path(path).is_file()
 
+    def signature(self, path: Any) -> tuple[int, int]:
+        try:
+            info = Path(path).stat()
+        except OSError:
+            return (0, 0)
+        return (int(getattr(info, "st_mtime_ns", 0)), int(info.st_size))
+
 
 class ReloadAdapter:
     """让游戏重新读 ini（F10）。"""
@@ -198,6 +205,10 @@ class ReloadAdapter:
 
     def alt_down(self) -> bool:
         return _screen.alt_down()
+
+    def send_controller_keys(self, config: Any, wire_id: int,
+                             log: Callable[[str], None] = None) -> dict[str, Any]:
+        return _hot_reload.send_controller_keys(config, wire_id, log=log)
 
 
 class LogsAdapter:

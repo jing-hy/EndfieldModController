@@ -88,6 +88,10 @@ def build(ports: _ports.Ports, config: Any,
         "runtime": {},
         "plugin": {},
         "injection": record,
+        #: 这份记录是不是**这一次启动**的（记录里的 pid 还在跑）。
+        #: 2026-12-13 现场：上一次启动注入失败留下的"等不到 GameAssembly.dll"被启动自检原样
+        #: 打了出来，用户以为这次注入又失败了 —— 其实那一刻游戏还没起来。
+        "injection_current": bool(record) and _still_running(ports, record),
         "log_tail": [],
     }
     game = ports.layout.game_dir(config)
@@ -116,6 +120,20 @@ def build(ports: _ports.Ports, config: Any,
     return result
 
 
+def _still_running(ports: _ports.Ports, record: dict[str, Any]) -> bool:
+    """记录里的 pid 现在还在不在（读不到 / 没有 pid 一律当"不是这一次"）。"""
+    try:
+        pid = int(record.get("pid") or 0)
+    except (TypeError, ValueError):
+        return False
+    if pid <= 0:
+        return False
+    try:
+        return bool(ports.inject.process_alive(pid))
+    except Exception:  # noqa: BLE001 —— 判不出来就不冒充"本次"
+        return False
+
+
 def outcome_actions(record: dict[str, Any]) -> list[str]:
     """把一次注入结果翻成给人看的动作行（自检的 actions 用）。"""
     if not record:
@@ -135,14 +153,19 @@ def outcome_actions(record: dict[str, Any]) -> list[str]:
 def describe(ports: _ports.Ports, config: Any) -> dict[str, Any]:
     """一次给出 `{ok, message, actions}`（自检与界面共用同一份判定，避免两处各写一套）。"""
     state = build(ports, config)
+    record = state.get("injection") or {}
+    # ⚠️ **只用"这一次启动"的注入结果**（2026-12-13）：上一局留下的失败记录会被启动自检
+    #    当成刚刚发生的失败打出来（日志原文「注入自检: sbm: 注入失败：等不到
+    #    GameAssembly.dll」出现在游戏还没启动的时候），白白把用户引向插件。
+    current = bool(state.get("injection_current"))
     ok, message = _models.describe_status(
         switch_on=bool(getattr(config, "secondary_motion_injection", True)),
         dll_present=bool(state.get("dll_exists")),
         data_ready=bool(state.get("data_ready")),
-        outcome=_models.outcome_from_record(state.get("injection") or {}),
+        outcome=_models.outcome_from_record(record) if current else None,
         plugin=_models.plugin_state_from(state))
     return {"ok": ok, "message": message,
-            "actions": outcome_actions(state.get("injection") or {})}
+            "actions": outcome_actions(record) if current else []}
 
 
 __all__ = ["build", "describe", "injection_state", "other_plugin_dlls", "outcome_actions"]

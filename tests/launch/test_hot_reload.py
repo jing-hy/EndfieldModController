@@ -34,6 +34,19 @@ def test_window_keywords_accepts_list() -> None:
     assert hot_reload.window_keywords(config) == ("Arknights", "Endfield")
 
 
+def test_controller_key_sequence_follows_the_panel_protocol() -> None:
+    """动作号 → 键序列：十进制逐位 F13+n，最后 F24（与 controller.ini / addon 同一契约）。"""
+    assert hot_reload.controller_key_sequence(1) == [hot_reload.VK_F13 + 1, hot_reload.VK_F24]
+    assert hot_reload.controller_key_sequence(12) == [
+        hot_reload.VK_F13 + 1, hot_reload.VK_F13 + 2, hot_reload.VK_F24,
+    ]
+    assert hot_reload.controller_key_sequence(22) == [
+        hot_reload.VK_F13 + 2, hot_reload.VK_F13 + 2, hot_reload.VK_F24,
+    ]
+    assert hot_reload.controller_key_sequence(0) == []
+    assert hot_reload.controller_key_sequence("x") == []
+
+
 @pytest.mark.skipif(os.name != "nt", reason="窗口枚举只在 Windows 上有意义")
 def test_find_game_window_only_matches_game_process() -> None:
     """**不管现在有没有开游戏**，只要进程名不是 `Endfield.exe` 就绝不能命中。
@@ -68,14 +81,29 @@ def test_send_f10_reports_reason_when_no_game(monkeypatch) -> None:
 
 
 @pytest.mark.skipif(os.name != "nt", reason="SendInput 只在 Windows 上有意义")
-def test_send_f10_reports_foreground_failure(monkeypatch) -> None:
-    """**找到了窗口但抢不到前台**时，也要给出可自解释的原因（另一种失败形态）。"""
+def test_send_f10_does_not_blame_the_foreground(monkeypatch) -> None:
+    """抢不到前台**不是失败**，更不许给"多半不生效"的预测（2026-12-13 用户要求去掉）。
+
+    现场：在统一面板上按按钮，面板回一句「游戏不在前端 → 大概率不生效」。用户一直是
+    这么用的、也一直是生效的 —— 这种预测式文案只会把人引去反复切前台，而真因常在别处。
+    这里钉住：F10 照发、结果算成功、任何提示里都不许再出现这种判断。
+    """
     fake = [{"hwnd": 1234, "title": "Endfield", "cls": "UnityWndClass",
              "width": 1920, "height": 1080, "excluded": False, "pid": 1}]
     monkeypatch.setattr(hot_reload, "list_game_windows", lambda keys: fake)
     monkeypatch.setattr(hot_reload, "pick_game_window", lambda rows, keys: fake[0])
-    monkeypatch.setattr(hot_reload, "focus_window", lambda hwnd: False, raising=False)
+    monkeypatch.setattr(hot_reload, "_try_foreground", lambda hwnd: False)
+    monkeypatch.setattr(hot_reload, "FOREGROUND_SETTLE_SECONDS", 0.0)
+    sent: list[int] = []
+    monkeypatch.setattr(hot_reload, "_send_key",
+                        lambda vk, hold_seconds=0: sent.append(vk))
 
-    result = hot_reload.send_f10(AppConfig())
-    if result.get("ok") is False:
-        assert result.get("message"), "失败必须带原因"
+    logs: list[str] = []
+    result = hot_reload.send_f10(AppConfig(), log=logs.append)
+
+    assert result.get("ok") is True, f"键已经发了就不该报失败：{result}"
+    assert result.get("focused") is False
+    assert sent == [hot_reload.VK_F10, hot_reload.VK_F10], "必须照发（补发一次）"
+    text = " ".join(logs) + str(result.get("message") or "")
+    assert "不生效" not in text and "多半" not in text, f"又出现了预测式文案：{text}"
+    assert "没抢到前台" in text, f"事实要给出来（前台没抢到）：{text}"

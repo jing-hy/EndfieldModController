@@ -64,6 +64,8 @@ export interface OverlayStatus {
   reload_last?: { ok?: boolean; message?: string } | null;
   actions_ready?: boolean;
   controller_dir?: string;
+  /** 动作清单的 (mtime,size) 签名：变了说明重新生成过（热重载 / 生成控制器）。 */
+  actions_revision?: string;
 }
 
 /** 面板主状态：首次说明盖住一切，其次才是加载 / 出错 / 空 / 就绪。 */

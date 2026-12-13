@@ -213,6 +213,9 @@ class InjectAdapter:
     def loaded_modules(self, pid: int) -> list[str]:
         return _inject.loaded_modules(pid)
 
+    def modules_readable(self, pid: int) -> bool:
+        return bool(_inject.modules_status(pid)[1])
+
     def inject_dll(self, pid: int, dll_path: Any) -> None:
         return _inject.inject_dll(pid, dll_path)
 
@@ -223,6 +226,13 @@ class InjectAdapter:
     def wait_for_module(self, pid: int, module_name: str, timeout: float,
                         interval: float = 0.5) -> bool:
         return _inject.wait_for_module(pid, module_name, timeout, interval)
+
+    def il2cpp_ready(self, pid: int) -> bool:
+        return _inject.il2cpp_ready(pid)
+
+    def wait_for_il2cpp(self, pid: int, timeout: float,
+                        interval: float = 0.5) -> bool:
+        return _inject.wait_for_il2cpp(pid, timeout, interval)
 
     def is_module_loaded(self, pid: int, module_name: str) -> bool:
         return _inject.is_module_loaded(pid, module_name)

@@ -26,6 +26,13 @@ class Storage(Protocol):
 
     def is_file(self, path: Any) -> bool: ...
 
+    def signature(self, path: Any) -> tuple[int, int]:
+        """文件的 **(修改时间纳秒, 大小)**；读不到返回 `(0, 0)`（不抛）。
+
+        面板用它判"动作清单被重新生成过"（游戏跑着时热重载/生成控制器会重写它）。
+        """
+        ...
+
 
 class Reload(Protocol):
     """让游戏重新读一遍 ini（3DMigoto 的 F10 / config_reload）。"""
@@ -34,6 +41,16 @@ class Reload(Protocol):
 
     def alt_down(self) -> bool:
         """Alt 此刻是不是按着（按着时发出去的键会被吞，重载要等它松手）。"""
+        ...
+
+    def send_controller_keys(self, config: Any, wire_id: int,
+                             log: Logger = None) -> dict[str, Any]:
+        """按控制器协议发出一个动作号（F13+n 逐位 + F24）。
+
+        外部面板切档的**主通道**：只写 `d3dx_user.ini` + F10 时，Mod 里由命令列表
+        算出来的状态不会重算（变量改了、模型不变）。按键才会跑 `controller.ini` 的
+        提交处理与注入在 Mod 里的 `MC_Panel<动作号>`。
+        """
         ...
 
 

@@ -111,6 +111,9 @@ export function useOverlay() {
   // 后端「面板呼出次数」：每次呼出 +1（并补记动作当前档位）；看到变化就重读一次，
   // 这样面板不会停在上次的旧值、也不会一直显示「未记录」（2026-12-06 用户要求）。
   let lastOpenSeq: number | null = null;
+  // 动作清单的签名：热重载 / 生成控制器会重写 actions.json —— 看到变化就重新读，
+  // 否则面板会一直停在上一次生成的 Mod 列表上（后端此时已经重读了，前端也得问一次）。
+  let lastRevision: string | null = null;
 
   const cards = computed<OverlayCardView[]>(() =>
     flattenMods(groups.value).map((mod) => {
@@ -275,6 +278,11 @@ export function useOverlay() {
         bootstrap();                 // 重新呼出 ⇒ 重读档位（后端这时已经补记过一遍）
       }
       lastOpenSeq = seq;
+      const revision = String((next && next.actions_revision) || "");
+      if (lastRevision !== null && revision && revision !== lastRevision) {
+        bootstrap();                 // 清单被重新生成 ⇒ 立刻换成新的 Mod 列表
+      }
+      lastRevision = revision;
     } catch {
       /* 状态轮询失败不打扰用户，下一轮再试 */
     }
@@ -376,6 +384,7 @@ export function useOverlay() {
   onMounted(async () => {
     await bootstrap();
     lastOpenSeq = Number((status.value && status.value.open_seq) || 0);
+    lastRevision = String((status.value && status.value.actions_revision) || "");
     statusTimer = window.setInterval(refreshStatus, POLL_MS);
     window.addEventListener("keydown", onKeydown);
   });

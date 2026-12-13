@@ -57,9 +57,16 @@ def _action(wire_id: int = 1, key: str = "", **kwargs) -> dict:
     return base
 
 
+class _SentF10(list):
+    """记过哪些 send_f10 调用；顺带挂上"发过的控制键动作号"（list 本身不能加属性）。"""
+
+    keys_sent: list[int]
+
+
 @pytest.fixture()
 def no_f10(monkeypatch):
-    calls: list[dict] = []
+    calls: _SentF10 = _SentF10()
+    keys: list[int] = []
 
     def fake_send(config, log=None):
         calls.append({"config": config})
@@ -67,7 +74,13 @@ def no_f10(monkeypatch):
             log("fake f10")
         return {"ok": True, "window": "Endfield"}
 
+    def fake_keys(config, wire_id, log=None):
+        keys.append(int(wire_id))
+        return {"ok": True, "window": "Endfield", "sent": 3}
+
     monkeypatch.setattr(overlay_api.hot_reload, "send_f10", fake_send)
+    monkeypatch.setattr(overlay_api.hot_reload, "send_controller_keys", fake_keys)
+    calls.keys_sent = keys
     return calls
 
 
@@ -120,6 +133,9 @@ def test_apply_action_with_game_queues_one_reload(tmp_path: Path, no_f10) -> Non
     result = api.apply_action("1")
     assert result["ok"] is True
     assert result["reload"] == "queued"
+    # 切档的主通道是控制器按键（F13+n 逐位 + F24），写值只是兜底
+    assert no_f10.keys_sent == [1], no_f10.keys_sent
+    assert result["keys"] == "sent"
 
     deadline = time.time() + 3.0
     while not no_f10 and time.time() < deadline:
@@ -178,6 +194,28 @@ def test_status_reports_manifest_readiness(tmp_path: Path) -> None:
     assert api.status()["actions_ready"] is True
 
 
+def test_manifest_rewrite_is_picked_up_without_rescan(tmp_path: Path) -> None:
+    """热重载/生成控制器重写了 `actions.json` ⇒ 面板必须自己看见（2026-12-13 现场）。
+
+    现场：游戏跑着时点了热重载（重新生成了 37 条动作），统一管理器里还是上一次的
+    Mod 列表 —— 面板把动作清单缓存在内存里，只有显式 `rescan` 才重读，而前端从不调它。
+    """
+    config, controller, _ = _config(tmp_path)
+    _write_manifest(controller, _action(1, label="旧动作"))
+    api = overlay_api.OverlayApi(FakeGameApi(config, running=True))
+    first = api.bootstrap()
+    assert first["ok"] is True
+    revision = first["status"]["actions_revision"]
+
+    _write_manifest(controller, _action(1, label="新动作"), _action(2))
+    api.bootstrap()          # 先让后端在"清单变了"的情况下重读
+    second = api.bootstrap()
+    assert second["ok"] is True
+    labels = [item["label"] for item in second["actions"]]
+    assert labels == ["新动作", "动作2"], labels
+    assert second["status"]["actions_revision"] != revision, "清单重写后签名必须变化"
+
+
 def test_rescan_picks_up_new_manifest(tmp_path: Path) -> None:
     config, controller, _ = _config(tmp_path)
     api = overlay_api.OverlayApi(FakeGameApi(config))
@@ -214,6 +252,55 @@ def test_ack_intro_marks_seen_and_persists(tmp_path: Path) -> None:
     assert config.panel_intro_seen is True
     assert saved == [True], "确认后必须落盘一次，否则下次又弹"
     assert api.status()["intro_pending"] is False
+
+class _ForegroundShyReload:
+    """第一次报"没抢到前台"，第二次（收起面板后）成功。"""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def send_f10(self, config, log=None):
+        self.calls += 1
+        return {"ok": True, "window": "Endfield", "focused": self.calls > 1}
+
+    def alt_down(self) -> bool:
+        return False
+
+
+class _RecordingHost:
+    def __init__(self) -> None:
+        self.events: list[str] = []
+
+    def hide(self) -> None:
+        self.events.append("hide")
+
+    def show(self) -> None:
+        self.events.append("show")
+
+
+def test_panel_reload_retries_after_hiding_the_panel(tmp_path: Path) -> None:
+    """抢不到前台 ⇒ 收起面板再发一次 F10（面板一收，前台必然回到游戏）。
+
+    2026-12-13 用户现场：面板上按按钮，回一句「游戏不在前端，大概率不生效」，游戏里
+    没变化。EFMI 的 d3dx.ini 是 `check_foreground_window = 1`，游戏不在前台时 3DMigoto
+    会直接丢掉按键 —— 但**我们可以把面板收起来**，让前台还回游戏再发。
+    """
+    from endfieldmodcontroller.adapters.overlay_ports import PanelPorts
+
+    config, controller, _ = _config(tmp_path)
+    _write_manifest(controller, _action())
+    api = overlay_api.OverlayApi(FakeGameApi(config, running=True))
+    reload_port = _ForegroundShyReload()
+    api._ports.reload = reload_port          # type: ignore[attr-defined]
+    host = _RecordingHost()
+    api.bind_host(host)                      # type: ignore[arg-type]
+
+    result = api._send_f10()
+
+    assert reload_port.calls == 2, "没抢到前台时要再发一次"
+    assert host.events == ["hide", "show"], host.events
+    assert result.get("focused") is True
+
 
 def test_first_click_is_sent_without_waiting_for_the_debounce() -> None:
     """2026-11-29 用户：「感觉切换有点慢，直接 F10 只要 0.2 秒」。

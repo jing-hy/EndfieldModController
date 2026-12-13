@@ -81,24 +81,36 @@ def run(ports: _ports.Ports, config: Any, *, log: Callable[[str], None] | None =
         _persist(ports, config, outcome, log)
         return outcome
 
-    _log(f"乳摇注入: 游戏进程 pid={pid}，等 GameAssembly.dll（IL2CPP）…")
-    if not ports.inject.wait_for_module(pid, "GameAssembly.dll", module_timeout):
-        # 等不到 IL2CPP 有两种结局，**必须分开写**（2026-12-13 现场）：游戏被 ACE 在启动阶段
-        # 结束、或反作弊不让读模块 ⇒ 进程里根本没有 GameAssembly.dll；持有进程句柄失败
-        # （权限 / 位数）⇒ 同样"等不到"，但游戏其实活得好好的。以前一律只写"IL2CPP 未就绪"，
-        # 于是所有人都先去查插件，而真因是进程没了。
+    _log(f"乳摇注入: 游戏进程 pid={pid}，等 IL2CPP 就绪…")
+    if not ports.inject.wait_for_il2cpp(pid, module_timeout):
+        # 等不到 IL2CPP 有三种结局，**必须分开写**（2026-12-13 现场）：游戏被 ACE 在启动阶段
+        # 结束；反作弊不让读模块（这时"读不到"不等于"没加载"）；或者确实还没就绪。
+        # 以前一律只写"等不到 GameAssembly.dll（IL2CPP 未就绪）"，所有人都会先去查插件。
         gone = not ports.inject.process_alive(pid)
-        detail = ("游戏进程在启动阶段就结束了（等 GameAssembly.dll 期间）" if gone
-                  else "等不到 GameAssembly.dll（IL2CPP 未就绪）")
+        unreadable = not gone and not ports.inject.modules_readable(pid)
+        if gone:
+            detail = "游戏进程在启动阶段就结束了（等 IL2CPP 期间）"
+        elif unreadable:
+            detail = ("读不到进程模块（反作弊拦枚举），也等不到游戏窗口"
+                      " —— 这次不注入（不是插件的问题）")
+        else:
+            detail = "等不到 GameAssembly.dll（IL2CPP 未就绪）"
         outcome = _models.InjectionOutcome(
             False, _models.RESULT_FAILED, detail, pid=pid, injected_at=_stamp())
         if gone:
             _log(f"WARN 乳摇注入: pid={pid} 已经退出（启动阶段被结束，如 ACE 反作弊）"
                  " —— 这次没注入；看 Player.log 尾部与游戏退出码，不是插件的问题")
+        elif unreadable:
+            _log("WARN 乳摇注入: 读不到进程模块（反作弊），游戏窗口也还没出现"
+                 " —— 这次不注入；下次启动会再试")
         else:
             _log("WARN 乳摇注入: 等不到 GameAssembly.dll —— 现在注入会被插件判 DISABLED_SAFE")
         _persist(ports, config, outcome, log)
         return outcome
+    if not ports.inject.modules_readable(pid):
+        # 说清这次的"就绪"是怎么判出来的：读不到模块时我们用的是游戏窗口，不是 GameAssembly。
+        _log("乳摇注入: 进程模块读不到（反作弊拦枚举），改用「游戏窗口已出现」作为 IL2CPP 已就绪的证据"
+             " —— 现在注入")
 
     if ports.inject.is_module_loaded(pid, "sbm.dll"):
         outcome = _models.InjectionOutcome(
@@ -159,14 +171,17 @@ def inject_once_if_running(ports: _ports.Ports, config: Any, *,
     pid = ports.inject.find_process_id("Endfield.exe")
     if not pid:
         return {"attempted": False, "outcome": {}, "actions": []}
-    if not ports.inject.is_module_loaded(pid, "GameAssembly.dll"):
+    if not ports.inject.il2cpp_ready(pid):
         if log:
             # ⚠️ 进程已退出时**不能**再写"后台注入会等它"：后台那条线程盯着的是同一个 pid，
             #    它等不到任何东西（2026-12-13 现场正是这样：自检说"会等"、后台 180 秒后放弃）。
-            if ports.inject.process_alive(pid):
-                log("乳摇: 游戏在跑但 IL2CPP 还没就绪 —— 这次不注入（后台注入会等它）")
-            else:
+            if not ports.inject.process_alive(pid):
                 log(f"乳摇: 进程 pid={pid} 已经退出（启动阶段被结束）—— 这次不注入")
+            elif not ports.inject.modules_readable(pid):
+                log("乳摇: 读不到进程模块（反作弊），游戏窗口也还没出现"
+                    " —— 这次不注入（后台注入会等它）")
+            else:
+                log("乳摇: 游戏在跑但 IL2CPP 还没就绪 —— 这次不注入（后台注入会等它）")
         return {"attempted": False, "outcome": {}, "actions": []}
     target = ports.layout.plugin_target(game)
     if not ports.files.is_file(target):

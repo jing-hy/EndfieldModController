@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import threading
+import time
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +54,9 @@ class OverlayApi:
         self._throttle = _throttle.ActionThrottle(interval=throttle_interval)
         self._lock = threading.Lock()
         self._views_cache: list[_views.ActionView] = []
+        #: 上次读清单时它的 (mtime, size)。清单被重写（热重载/生成控制器）就自动重读 ——
+        #: 2026-12-13 现场：面板只认自己那份缓存，游戏跑着重新生成控制器后仍显示旧 Mod 列表。
+        self._views_signature: tuple[int, int] = (0, 0)
         # 按住 Alt 时发出去的 F10 会被游戏/注入器吞掉 ⇒ 让合并器**先等松开再发**：
         # 没按就立刻发（用户看不到任何等待提示），按着就一直等（界面只在这时显示"重载中"）。
         self._reload = _reload.ReloadScheduler(
@@ -76,12 +80,19 @@ class OverlayApi:
             pass
 
     def _load_views(self, *, force: bool = False) -> list[_views.ActionView]:
+        """读动作清单；**文件变了就重读**（缓存只在清单没动时生效）。
+
+        为什么判签名而不是一直重读：`status()` 每 1.5 秒被前端轮询一次，重读并解析
+        `actions.json` 是白花；而只判缓存又会让"热重载重新生成了清单"看不见。
+        """
+        signature = _views.manifest_signature(self._ports, self._config.controller_dir)
         with self._lock:
-            if self._views_cache and not force:
+            if self._views_cache and not force and signature == self._views_signature:
                 return self._views_cache
         _, views = _views.load_views(self._ports, self._config.controller_dir)
         with self._lock:
             self._views_cache = views
+            self._views_signature = signature
         return views
 
     def _views_with_state(self) -> list[dict[str, Any]]:
@@ -101,10 +112,29 @@ class OverlayApi:
         return payload
 
     def _send_f10(self) -> dict[str, Any]:
+        def _attempt() -> dict[str, Any]:
+            return self._ports.reload.send_f10(self._config, log=self._log)
+
         try:
-            result = self._ports.reload.send_f10(self._config, log=self._log)
+            result = _attempt()
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "message": msg("panel.send_f10_failed", error=exc)}
+        # ⚠️ **抢不到前台时收起面板再发一次**（2026-12-13 现场）：面板一收，前台必然回到游戏，
+        #    3DMigoto 的 `check_foreground_window` 才放行 F10。只有明确"没抢到"才这么做 ——
+        #    正常情况（focused=True 或后端没给这个字段）绝不隐式多收一次面板。
+        if result.get("focused") is False and self._host is not None:
+            self._log("面板重载：游戏窗口没抢到前台 —— 先收起面板再发一次 F10")
+            try:
+                self._host.hide()
+                time.sleep(0.25)
+                result = _attempt()
+            except Exception as exc:  # noqa: BLE001 —— 收起失败也要把面板恢复
+                self._log(f"面板重载：收起面板失败（忽略）：{exc}")
+            finally:
+                try:
+                    self._host.show()
+                except Exception as exc:  # noqa: BLE001
+                    self._log(f"面板重载：重新显示面板失败（忽略）：{exc}")
         message = str(result.get("message") or "")
         self._log(f"面板重载：{message or result}")
         return result
@@ -188,6 +218,20 @@ class OverlayApi:
         except Exception:  # noqa: BLE001
             game_running = False
         if game_running:
+            # ★ **先按控制器协议发一串键**（2026-12-13 现场）：只写值 + F10 的话，Mod 里
+            #    由命令列表算出来的状态不会重算 —— 变量改了、模型不变（"按了没反应"）。
+            #    F13+n 逐位 + F24 会让 controller.ini 提交，并 run 注入在 Mod 里的
+            #    MC_Panel<动作号>；写值那一步保留（没有注入段的老 Mod 仍然靠它）。
+            keys: dict[str, Any] = {}
+            try:
+                keys = self._ports.reload.send_controller_keys(
+                    self._config, target_wire, log=self._log)
+            except Exception as exc:  # noqa: BLE001 —— 发键失败不该让"已写值"回滚
+                self._log(f"面板切档：发送控制键失败（忽略）：{exc}")
+            if not keys.get("ok"):
+                self._log("面板切档：控制键没发出去 —— 只靠写值 + F10"
+                          "（对靠命令列表出画面的 Mod 会没反应）")
+            result["keys"] = "sent" if keys.get("ok") else "failed"
             self._reload.schedule()
             result["reload"] = "queued"
         else:
@@ -221,6 +265,8 @@ class OverlayApi:
         except Exception:  # noqa: BLE001
             pass
         controller_dir = Path(self._config.controller_dir)
+        #: 前端看到它变了就重新 bootstrap（面板不用等下次呼出才更新）。
+        signature = _views.manifest_signature(self._ports, controller_dir)
         # 首次使用提示页：**游戏在跑**才算"用上了面板"（面板只有在游戏里才有意义；
         # 游戏没开时调试呼出不该消耗掉这次说明）。
         intro_pending = bool(
@@ -236,6 +282,7 @@ class OverlayApi:
             "game_running": game_running,
             "game_window": game_window,
             "actions_ready": _views.manifest_ready(self._ports, controller_dir),
+            "actions_revision": f"{signature[0]}:{signature[1]}",
             "controller_dir": str(controller_dir),
             "user_ini": str(self._config.user_ini_path),
             "hotkey": self._hotkey,

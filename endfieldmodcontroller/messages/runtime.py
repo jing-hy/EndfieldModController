@@ -236,6 +236,19 @@ MESSAGES: dict[str, str] = {
     # 用例层的组合根说明（只在被误用时抛出）。
     "sbm.ports_composition_root": "组合根在 adapters/sbm_ports.py；用例层只声明形状",
 
+    # ── 热重载：抢前台失败时的"此刻前台是谁"（只用于诊断日志）─────
+    "hot_reload.foreground_none": "（没有前台窗口）",
+    "hot_reload.foreground_unreadable": "（读取失败）",
+    "hot_reload.foreground_desc": "{process}[{cls}] {title!r} {width}x{height}（{mark}）",
+    "hot_reload.foreground_is_game": "游戏主窗口",
+    "hot_reload.foreground_other_window": "游戏主窗口（句柄不一致）",
+    "hot_reload.not_foreground_note": "热重载: 游戏窗口没抢到前台（F10 仍然照发）；此刻前台 = {foreground}",
+    "hot_reload.panel_hide_retry": "面板重载：游戏窗口没抢到前台 —— 先收起面板再发一次 F10",
+    "hot_reload.keys_windows_only": "发键只支持 Windows",
+    "hot_reload.keys_window_missing": "没找到可发键的游戏窗口（按进程名 Endfield.exe 找、并会跳过覆盖层）",
+    "hot_reload.keys_bad_wire": "动作号不合法：{wire_id!r}",
+    "hot_reload.keys_send_failed": "面板切档发键失败: {error}",
+
     # ── 设备结论 / 文件看守 / PE 依赖（deviceinfo / filewatch / pedeps）──
     "deviceinfo.verdict_rtx_unreadable": "检测到 RTX 显卡但**读不出架构**（型号串里没有可识别的数字）→ 请以游戏面板的「成功NR帧」为准，并把诊断包发我们（`deviceinfo` 需要补一条型号规则）",
     "deviceinfo.verdict_not_rtx": "检测到 NVIDIA 显卡但**不是 RTX 系列**（GTX 10 系及以下 / GTX 16 系 / MX 等）→ 这些卡没有 tensor core，DLSS5 神经渲染跑不起来（硬件不支持，不是配置问题）",

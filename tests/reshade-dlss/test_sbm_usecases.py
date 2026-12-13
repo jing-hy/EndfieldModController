@@ -109,13 +109,16 @@ class _Inject:
 
     def __init__(self, *, pid: int = 4321, module_ready: bool = True,
                  already_loaded: bool = False, raise_on_inject: str = "",
-                 process_alive: bool = True) -> None:
+                 process_alive: bool = True, modules_readable: bool = True,
+                 window_ready: bool = False) -> None:
         self.calls: list[str] = []
         self._pid = pid
         self._module_ready = module_ready
         self._already = already_loaded
         self._raise = raise_on_inject
         self._alive = process_alive
+        self._readable = modules_readable
+        self._window_ready = window_ready
 
     def find_process_id(self, process_name: str) -> int:
         return self._pid
@@ -124,7 +127,10 @@ class _Inject:
         return self._alive
 
     def loaded_modules(self, pid: int) -> list[str]:
-        return []
+        return ["GameAssembly.dll"] if self._module_ready else []
+
+    def modules_readable(self, pid: int) -> bool:
+        return self._readable
 
     def inject_dll(self, pid: int, dll_path: Any) -> None:
         self.calls.append("inject")
@@ -140,6 +146,14 @@ class _Inject:
                         interval: float = 0.5) -> bool:
         self.calls.append("module")
         return self._module_ready
+
+    def il2cpp_ready(self, pid: int) -> bool:
+        return self._module_ready if self._readable else self._window_ready
+
+    def wait_for_il2cpp(self, pid: int, timeout: float,
+                        interval: float = 0.5) -> bool:
+        self.calls.append("il2cpp")
+        return self._module_ready if self._readable else self._window_ready
 
     def is_module_loaded(self, pid: int, module_name: str) -> bool:
         return self._already
@@ -259,7 +273,7 @@ def test_inject_waits_for_il2cpp_then_injects(tmp_path, game):
                    assets=tmp_path / "empty")
     ports.state = _StateHOOKS()
     outcome = uc_inject.run(ports, CONFIG, process_timeout=1, module_timeout=1, status_timeout=1)
-    assert inject.calls == ["process", "module", "inject"], inject.calls
+    assert inject.calls == ["process", "il2cpp", "inject"], inject.calls
     assert outcome.ok is True and outcome.result == uc_models.RESULT_OK
 
 
@@ -313,6 +327,39 @@ def test_inject_gives_up_without_il2cpp_without_raising(tmp_path, game):
     outcome = uc_inject.run(ports, CONFIG, process_timeout=1, module_timeout=1)
     assert "inject" not in inject.calls, inject.calls
     assert outcome.ok is False and "GameAssembly" in outcome.reason
+
+
+def test_inject_says_modules_unreadable_instead_of_il2cpp_not_ready(tmp_path, game):
+    """读不到进程模块（反作弊）时**不能**写成"IL2CPP 未就绪"（2026-12-13 现场）。
+
+    同一台机器上游戏起来 6 秒后模块枚举就一直返回空：那时游戏早已进主界面，
+    真正发生的是"读不到"，写成"插件太早"会把所有人引去查插件。
+    """
+    (game / "plugin" / "sbm.dll").write_bytes(b"SBM")
+    inject = _Inject(module_ready=False, modules_readable=False)
+    ports = _ports(tmp_path, game, inject=inject, assets=tmp_path / "empty")
+    logs: list[str] = []
+    outcome = uc_inject.run(ports, CONFIG, log=logs.append,
+                            process_timeout=1, module_timeout=1)
+    assert outcome.ok is False
+    assert "反作弊" in outcome.reason, outcome.reason
+    assert "GameAssembly" not in outcome.reason
+    assert any("读不到进程模块" in line for line in logs), logs
+
+
+def test_inject_falls_back_to_the_window_when_modules_are_unreadable(tmp_path, game):
+    """读不到模块、但游戏窗口已经出现 ⇒ 照常注入（2026-12-13 乳摇不生效的真因）。
+
+    反作弊接管后模块枚举一直是空的；这不是"IL2CPP 没就绪"，等下去只会永远不注入 ——
+    用户的乳摇就一直是"开了没效果"。
+    """
+    (game / "plugin" / "sbm.dll").write_bytes(b"SBM")
+    inject = _Inject(module_ready=False, modules_readable=False, window_ready=True)
+    ports = _ports(tmp_path, game, inject=inject, assets=tmp_path / "empty")
+    ports.state = _StateHOOKS()
+    outcome = uc_inject.run(ports, CONFIG, process_timeout=1, module_timeout=1, status_timeout=1)
+    assert "inject" in inject.calls, inject.calls
+    assert outcome.ok is True, outcome
 
 
 def test_inject_says_process_gone_when_game_died_during_launch(tmp_path, game):
@@ -382,6 +429,54 @@ def test_describe_status_is_three_level_and_honest():
     off = uc_models.describe_status(switch_on=False, dll_present=True, data_ready=True,
                                     outcome=None, plugin=None)
     assert off[0] is True and "关闭" in off[1]
+
+
+# ─────────────── 上一局的注入结果不许当成"这一次"（2026-12-13 现场）───────────────
+
+
+def _ready_game(game: Path) -> None:
+    (game / "plugin" / "sbm.dll").write_bytes(b"SBM")
+    data = game / "SecondaryMotion" / "data"
+    data.mkdir(parents=True, exist_ok=True)
+    (data / "characters.default.json").write_text("{}", encoding="utf-8")
+
+
+def _write_last_outcome(ports: Any) -> None:
+    ports.files.write_json(ports.layout.state_path(CONFIG), {
+        "ok": False, "result": "failed",
+        "reason": "等不到 GameAssembly.dll（IL2CPP 未就绪）",
+        "pid": 4321, "injected_at": "2026-12-13 20:17:38",
+    })
+
+
+def test_describe_ignores_an_outcome_from_a_session_that_is_gone(tmp_path, game):
+    """游戏早已退出 ⇒ 上一局的"注入失败"不能当成这次的结果播报。
+
+    现场：启动自检在游戏**还没启动**时打了一行「注入自检: sbm: 注入失败：等不到
+    GameAssembly.dll」—— 那是上一局留下的记录，把用户直接引去查插件。
+    """
+    from endfieldmodcontroller.usecases.sbm import status as uc_status
+
+    _ready_game(game)
+    ports = _ports(tmp_path, game, assets=tmp_path / "empty",
+                   inject=_Inject(process_alive=False))
+    _write_last_outcome(ports)
+    verdict = uc_status.describe(ports, CONFIG)
+    assert "GameAssembly" not in verdict["message"], verdict["message"]
+    assert verdict["actions"] == [], verdict["actions"]
+
+
+def test_describe_keeps_the_outcome_while_that_process_is_running(tmp_path, game):
+    """进程还在跑 ⇒ 那就是这一次的结果，照实说。"""
+    from endfieldmodcontroller.usecases.sbm import status as uc_status
+
+    _ready_game(game)
+    ports = _ports(tmp_path, game, assets=tmp_path / "empty",
+                   inject=_Inject(process_alive=True))
+    _write_last_outcome(ports)
+    verdict = uc_status.describe(ports, CONFIG)
+    assert "GameAssembly" in verdict["message"], verdict["message"]
+    assert verdict["actions"], "这一次的失败要能在自检里看到"
 
 
 # ─────────────────────── 打开管理器前补数据（2026-12-13 反馈）───────────────────────

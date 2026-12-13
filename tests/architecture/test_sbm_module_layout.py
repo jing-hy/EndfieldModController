@@ -278,7 +278,7 @@ def test_facade_reexports_the_same_objects():
 def test_injection_waits_for_il2cpp_before_injecting():
     """注入顺序：必须先等 `GameAssembly.dll` —— 解析不到 IL2CPP 就 DISABLED_SAFE 且不重试。"""
     source = (UC / "inject.py").read_text(encoding="utf-8")
-    order = source.find("wait_for_module")
+    order = source.find("wait_for_il2cpp")
     inject = source.find("inject_dll")
     assert order != -1 and inject != -1, "用例层注入链缺关键步骤"
     assert order < inject, "必须先等 GameAssembly.dll 再 LoadLibraryW（顺序反了插件会自我禁用）"
