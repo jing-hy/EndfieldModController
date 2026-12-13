@@ -22,6 +22,7 @@ from typing import Any
 from ...config_paths import data_root_of
 from . import autofill as _autofill
 from . import migrate as _migrate
+from . import paths as _paths_view
 from . import persist as _persist
 from . import relocate as _relocate
 
@@ -98,6 +99,11 @@ def load(cls: type, path: Path, ports: Any) -> Any:
         migrated = True
     # 「留空 = 自动」的字段被清空过 → 补回默认值（空串会被解析成数据根本身）
     if _autofill.normalize_blank_paths(config):
+        migrated = True
+    # ★ 2026-12-13「自动管理路径」开着 ⇒ **每次加载都把路径覆盖成程序算的那份**。
+    #   放在 autofill 之后：那时内置布局已经就位，覆盖写进去的是真实可用的值；
+    #   没有这个字段锁的用户（`auto_manage_paths=False`）行为一个字不变。
+    if _paths_view.autopath_enabled(config) and config.apply_autopath():
         migrated = True
     # 关键路径留空时按工作区内的内嵌组件补齐并落盘：
     # 这样把 config.json 整个删掉，一键启动依然能自建出完整可用配置。

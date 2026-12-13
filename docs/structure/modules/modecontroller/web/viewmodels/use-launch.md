@@ -11,9 +11,9 @@ description:
   en: >
       Launch sequence, polling, dialogs.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.031Z"
-fingerprint: 8d091365ac73b7be52ad7892911e16d0cbbe2b6e93784ebdb9c3ef8b586f8792
+revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
+updated_at: "2026-12-13T07:51:43.401Z"
+fingerprint: 836497557abd98fdf3c3c6066ac8cca11f73c23c856f74165056c01439fcfacf
 source:
   - path: "frontend/src/viewmodels/useLaunch.ts"
 apis:

@@ -59,8 +59,6 @@ export interface ToggleReply {
 
 export interface AntivirusReply { detections?: Array<{ files?: string[] }> }
 
-export interface IntegrityCheck { key?: string; ok?: boolean; message?: string; path?: string }
-
 /** 文件守护（后端 `get_state().file_watchdog`）。 */
 export interface FileWatchdogReply {
   flagged?: boolean;
@@ -68,12 +66,6 @@ export interface FileWatchdogReply {
   files?: Array<{ name?: string }>;
   watch_dir?: string;
 }
-export interface IntegrityReply {
-  ok?: boolean;
-  checks?: IntegrityCheck[];
-  needs_download?: string[];
-}
-export interface RepairReply { ok?: boolean; integrity?: IntegrityReply }
 
 // ── 注入开关：清单与锁判据 ─────────────────────────────────────────────────
 
@@ -429,24 +421,4 @@ export function launchOutcome(input: {
   };
 }
 
-// ── 完整性检查 ────────────────────────────────────────────────────────────
 
-export interface IntegrityVerdict {
-  /** 逐条检查结果（✓/✗ + 说明，失败项带路径）。 */
-  lines: string[];
-  bad: IntegrityCheck[];
-  needsDownload: string[];
-}
-
-/** ⚠️ `ok === false` 的语义是「**有 critical 缺失**」，不是「接口没调通」——不许当成调用失败。 */
-export function integrityVerdict(reply: IntegrityReply | null | undefined): IntegrityVerdict {
-  const checks = (reply && reply.checks) || [];
-  const bad = checks.filter((item) => item.ok === false);
-  return {
-    lines: checks.map((item) => (item.ok
-      ? `✓ ${item.message || item.key}`
-      : `✗ ${item.message || item.key}` + (item.path ? `\n    ${item.path}` : ""))),
-    bad,
-    needsDownload: (reply && Array.isArray(reply.needs_download)) ? reply.needs_download : [],
-  };
-}

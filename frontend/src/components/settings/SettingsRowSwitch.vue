@@ -21,14 +21,19 @@ function toggle() {
 </script>
 
 <template>
-  <div class="switch-row" :class="{ 'has-sub': !!hint }" :title="hint" tabindex="0" @click="toggle">
+  <div class="switch-row"
+       :class="{ 'has-sub': !!hint, disabled }"
+       :title="disabled ? t('这一项现在不能改。') : hint"
+       :aria-disabled="disabled ? 'true' : undefined"
+       :tabindex="disabled ? -1 : 0"
+       @click="toggle">
     <div class="switch-row-left">
       <div class="switch-row-label">{{ label }}</div>
       <div v-if="hint" class="switch-row-sub">{{ hint }}</div>
     </div>
     <div class="switch-row-right">
       <span class="switch-state">{{ modelValue ? t("已开启") : t("已关闭") }}</span>
-      <Switch :model-value="modelValue" @update:model-value="(value) => emit('update', value)" />
+      <Switch :model-value="modelValue" :disabled="disabled" @update:model-value="(value) => emit('update', value)" />
     </div>
   </div>
 </template>

@@ -12,8 +12,10 @@ import SettingsRowSwitch from "./SettingsRowSwitch.vue";
 import SettingsRowInput from "./SettingsRowInput.vue";
 import SettingsRowSelect from "./SettingsRowSelect.vue";
 
-defineProps({
+const props = defineProps({
   values: { type: Object, default: () => ({}) },
+  /** 后端状态（路径锁的判据 `paths_locked` 与「中转目录该显示哪个」都在里面）。 */
+  state: { type: Object, default: () => ({}) },
   paths: { type: Object, default: () => ({ controller: "", reshade: "", staging: "", mod_backup: "" }) },
   runDirs: { type: Array, default: () => [] },
   lite: { type: Boolean, default: false },
@@ -22,7 +24,30 @@ defineProps({
   configDataRoot: { type: String, default: "" },
   backupDirNote: { type: String, default: "" },
   injectionOptions: { type: Array, default: () => [] },
+  /** 「锁定所有路径」：每行**都要**跟着它置灰（后端已拒收这些键，界面不许显示成可改）。 */
+  lockedKeys: { type: Array, default: () => [] },
 });
+
+/** 这一行是不是被路径锁接管了（判据只有一份：后端给的 `locked_path_keys`）。 */
+function locked(key) {
+  return (props.lockedKeys || []).includes(key);
+}
+
+const LOCKED_REASON = "路径已锁定：先关掉「锁定所有路径」。";
+
+/**
+ * 一行该显示什么：锁着时是**程序算的默认值**（`values` 那份已由后端按锁覆盖过），
+ * 空值退回占位文案 —— 灰着也要让人看清"它现在用的是哪个位置"。
+ */
+function valueOf(key, placeholder) {
+  const shown = props.values && props.values[key];
+  return String(shown == null || shown === "" ? (placeholder ?? "") : shown);
+}
+
+/** 每行的公共属性（置灰 + 原因 + 藏掉「选择…」）：模板里少写三遍。 */
+function rowState(key) {
+  return { disabled: locked(key), disabledReason: LOCKED_REASON, hideBrowseOnDisabled: true };
+}
 const emit = defineEmits(["save", "browse", "act"]);
 
 function set(key, value) {
@@ -48,8 +73,8 @@ function set(key, value) {
         </div>
 
         <SettingsRowInput k="data_root" :label="t('主路径')" readonly :placeholder="t('程序所在目录')" :hint="t('下面这些路径都相对它。')" :model-value="String(values.data_root ?? '')" @update="(v) => set('data_root', v)" />
-        <SettingsRowInput :label="t('运行数据目录')" placeholder="runtime" :model-value="String(values.runtime_dir ?? '')" @update="(v) => set('runtime_dir', v)" />
-        <SettingsRowInput :label="t('Mod 库目录')" placeholder="library" browse :model-value="String(values.library_dir ?? '')" @update="(v) => set('library_dir', v)" @browse="emit('browse', 'library_dir', 'dir', t('Mod 库目录'))" />
+        <SettingsRowInput :label="t('运行数据目录')" placeholder="runtime" v-bind="rowState('runtime_dir')" :model-value="String(values.runtime_dir ?? '')" @update="(v) => set('runtime_dir', v)" />
+        <SettingsRowInput :label="t('Mod 库目录')" placeholder="library" browse v-bind="rowState('library_dir')" :model-value="String(values.library_dir ?? '')" @update="(v) => set('library_dir', v)" @browse="emit('browse', 'library_dir', 'dir', t('Mod 库目录'))" />
 
         <SettingsRowSwitch
           :label="t('Mod 备份')"
@@ -74,41 +99,43 @@ function set(key, value) {
           :label="t('中转 Mod 目录')"
           :placeholder="t('留空 = 自动（内置目录）')"
           :hint="builtinRuntime ? t('由当前使用的 EFMI 决定。') : t('EFMI 从这里加载 Mod。')"
-          :disabled="builtinRuntime"
+          :disabled="builtinRuntime || locked('staging_mods_dir')"
+          :disabled-reason="LOCKED_REASON"
           browse
-          :model-value="stagingDisplayValue(values, values.staging_mods_dir)"
+          hide-browse-on-disabled
+          :model-value="stagingDisplayValue(state, values, values.staging_mods_dir)"
           @update="(v) => set('staging_mods_dir', v)"
           @browse="emit('browse', 'staging_mods_dir', 'dir', t('中转 Mod 目录'))"
         />
-        <SettingsRowInput :label="t('依赖清单')" placeholder="dependencies.json" :model-value="String(values.dependency_manifest ?? '')" @update="(v) => set('dependency_manifest', v)" />
+        <SettingsRowInput :label="t('依赖清单')" placeholder="dependencies.json" v-bind="rowState('dependency_manifest')" :model-value="String(values.dependency_manifest ?? '')" @update="(v) => set('dependency_manifest', v)" />
       </div>
     </Card>
 
     <!-- 游戏与启动器 -->
     <Card :title="t('游戏与启动器')">
       <template #badge>
-        <Btn size="sm" @click="emit('act', 'autodetect')">{{ t("自动检测") }}</Btn>
+        <Btn size="sm" :disabled="locked('official_launcher')" @click="emit('act', 'autodetect')">{{ t("自动检测") }}</Btn>
       </template>
       <div class="text-muted text-xs" style="margin-bottom: var(--sp-2); line-height: 1.55">
         {{ t("不确定就点「自动检测」。") }}
       </div>
       <div>
-        <SettingsRowInput :label="t('官方启动器')" :placeholder="t('留空 = 自动搜索')" browse :model-value="String(values.official_launcher ?? '')" @update="(v) => set('official_launcher', v)" @browse="emit('browse', 'official_launcher', 'file', t('官方启动器'))" />
-        <SettingsRowInput label="Endfield.exe" :placeholder="t('留空 = 自动搜索')" browse :model-value="String(values.game_exe ?? '')" @update="(v) => set('game_exe', v)" @browse="emit('browse', 'game_exe', 'file', 'Endfield.exe')" />
-        <SettingsRowInput label="XXMI Launcher" :placeholder="t('留空 = 自动搜索')" browse :disabled="builtinRuntime" :model-value="String(values.xxmi_launcher ?? '')" @update="(v) => set('xxmi_launcher', v)" @browse="emit('browse', 'xxmi_launcher', 'file', 'XXMI Launcher')" />
-        <SettingsRowInput :label="t('3DMigoto Loader（可选）')" :placeholder="t('留空 = 用内置版本')" browse :model-value="String(values.migoto_loader ?? '')" @update="(v) => set('migoto_loader', v)" @browse="emit('browse', 'migoto_loader', 'file', t('3DMigoto Loader'))" />
+        <SettingsRowInput :label="t('官方启动器')" :placeholder="t('留空 = 自动搜索')" browse v-bind="rowState('official_launcher')" :model-value="valueOf('official_launcher', t('留空 = 自动搜索'))" @update="(v) => set('official_launcher', v)" @browse="emit('browse', 'official_launcher', 'file', t('官方启动器'))" />
+        <SettingsRowInput label="Endfield.exe" :placeholder="t('留空 = 自动搜索')" browse v-bind="rowState('game_exe')" :model-value="valueOf('game_exe', t('留空 = 自动搜索'))" @update="(v) => set('game_exe', v)" @browse="emit('browse', 'game_exe', 'file', 'Endfield.exe')" />
+        <SettingsRowInput label="XXMI Launcher" :placeholder="t('留空 = 自动搜索')" browse :disabled="builtinRuntime || locked('xxmi_launcher')" :disabled-reason="LOCKED_REASON" hide-browse-on-disabled :model-value="valueOf('xxmi_launcher', t('留空 = 自动搜索'))" @update="(v) => set('xxmi_launcher', v)" @browse="emit('browse', 'xxmi_launcher', 'file', 'XXMI Launcher')" />
+        <SettingsRowInput :label="t('3DMigoto Loader（可选）')" :placeholder="t('留空 = 用内置版本')" browse v-bind="rowState('migoto_loader')" :model-value="valueOf('migoto_loader', t('留空 = 用内置版本'))" @update="(v) => set('migoto_loader', v)" @browse="emit('browse', 'migoto_loader', 'file', t('3DMigoto Loader'))" />
       </div>
     </Card>
 
     <!-- 组件目录 -->
     <Card :title="t('组件目录')">
       <div>
-        <SettingsRowInput :label="t('乳摇工具目录')" :placeholder="t('留空 = 自动')" :hint="t('装在别处才填。')" browse :model-value="String(values.secondary_motion_dir ?? '')" @update="(v) => set('secondary_motion_dir', v)" @browse="emit('browse', 'secondary_motion_dir', 'dir', t('乳摇工具目录'))" />
-        <SettingsRowInput :label="t('Endfield Poser 安装包')" :placeholder="t('留空 = 自动')" browse :model-value="String(values.poser_dir ?? '')" @update="(v) => set('poser_dir', v)" @browse="emit('browse', 'poser_dir', 'dir', t('Endfield Poser 安装包'))" />
+        <SettingsRowInput :label="t('乳摇工具目录')" :placeholder="t('留空 = 自动')" :hint="t('装在别处才填。')" browse v-bind="rowState('secondary_motion_dir')" :model-value="valueOf('secondary_motion_dir', t('留空 = 自动'))" @update="(v) => set('secondary_motion_dir', v)" @browse="emit('browse', 'secondary_motion_dir', 'dir', t('乳摇工具目录'))" />
+        <SettingsRowInput :label="t('Endfield Poser 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('poser_dir')" :model-value="valueOf('poser_dir', t('留空 = 自动'))" @update="(v) => set('poser_dir', v)" @browse="emit('browse', 'poser_dir', 'dir', t('Endfield Poser 安装包'))" />
         <template v-if="!lite">
-          <SettingsRowInput :label="t('DLSS5 / 第一人称')" :placeholder="t('留空 = 自动')" browse :model-value="String(values.dlss5_dir ?? '')" @update="(v) => set('dlss5_dir', v)" @browse="emit('browse', 'dlss5_dir', 'dir', t('DLSS5 / 第一人称'))" />
-          <SettingsRowInput :label="t('ReShade 底座')" :placeholder="t('留空 = 自动')" browse :model-value="String(values.reshade_dll ?? '')" @update="(v) => set('reshade_dll', v)" @browse="emit('browse', 'reshade_dll', 'file', t('ReShade 底座'))" />
-          <SettingsRowSelect :label="t('ReShade 注入方式')" :options="injectionOptions" :auto-option="false" :model-value="normalizeInjection(values.reshade_injection)" @update="(v) => set('reshade_injection', v)" />
+          <SettingsRowInput :label="t('DLSS5 / 第一人称')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('dlss5_dir')" :model-value="valueOf('dlss5_dir', t('留空 = 自动'))" @update="(v) => set('dlss5_dir', v)" @browse="emit('browse', 'dlss5_dir', 'dir', t('DLSS5 / 第一人称'))" />
+          <SettingsRowInput :label="t('ReShade 底座')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('reshade_dll')" :model-value="valueOf('reshade_dll', t('留空 = 自动'))" @update="(v) => set('reshade_dll', v)" @browse="emit('browse', 'reshade_dll', 'file', t('ReShade 底座'))" />
+          <SettingsRowSelect :label="t('ReShade 注入方式')" :options="injectionOptions" :auto-option="false" :disabled="locked('reshade_injection')" :disabled-reason="LOCKED_REASON" :model-value="normalizeInjection(values.reshade_injection)" @update="(v) => set('reshade_injection', v)" />
         </template>
       </div>
     </Card>

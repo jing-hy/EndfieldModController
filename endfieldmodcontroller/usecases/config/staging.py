@@ -79,7 +79,10 @@ def effective_efmi_dir(ports: Any, config: Any) -> Path | None:
          的回落顺序），这里跟着走同一条回落，别提前"落到内置"。
     """
     builtin_ready = builtin_efmi_dir(ports, config)
-    use_builtin = bool(getattr(config, "use_builtin_runtime", True))
+    # 「自动管理路径」开着时同样是「以内置为准」（两条判据都在 `paths.autopath_enabled`）。
+    from .paths import autopath_enabled
+
+    use_builtin = autopath_enabled(config) or bool(getattr(config, "use_builtin_runtime", True))
     if use_builtin and builtin_ready is not None:
         return builtin_ready
     imported = _importer_folder(ports, config)

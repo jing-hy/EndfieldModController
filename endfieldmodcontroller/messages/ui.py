@@ -152,7 +152,11 @@ MESSAGES: dict[str, str] = {
     "risk.no_mod_selected_skipped": "；已无选中 Mod，跳过生成",
     "risk.regenerated_controller": "；并重新生成了控制器",
     "risk.unchecked_mods": "已取消勾选 {names}{tail}",
-    # ── 设置保存 / 备份 / 日志清理（usecases/session/settings.py、api/mixins/*）──
+    # ── 设置保存 / 备份 / 日志清理 / 路径锁定（usecases/session/settings.py、api/mixins/*）──
+    "settings.autopath_detect_locked": "路径已锁定，不用再检测（先关掉「锁定所有路径」）",
+    "settings.autopath_locked": "路径已锁定，这次有 {count} 项没改（先关掉「锁定所有路径」）",
+    "settings.autopath_off": "锁定所有路径已关闭（路径恢复可改）",
+    "settings.autopath_on": "锁定所有路径已开启：路径全部按内置位置算（覆盖 {count} 项）",
     "settings.backup_done": "Mod 备份：新增 {count} 个 Mod 备份（{total_mb} MB） → {dir}",
     "settings.backup_failed": "WARN Mod 备份：{count} 个打包失败（见上）",
     "settings.backup_mkdir_failed": "创建备份目录失败：{error}",

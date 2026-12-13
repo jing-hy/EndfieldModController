@@ -22,6 +22,8 @@ const props = defineProps({
   // 置灰时输入框与「选择…」都不可点 —— 此时路径由程序按内置布局自己决定，
   // 让用户填了也不会被用到，属于"看起来能改、其实无效"的那种坑。
   disabled: { type: Boolean, default: false },
+  /** 置灰时那一句原因（缺省是"由内置 XXMI 决定"，与旧调用方一致）。 */
+  disabledReason: { type: String, default: "内置 XXMI/EFMI 由程序管理。" },
 });
 
 async function browse() {
@@ -50,7 +52,7 @@ async function browse() {
   <div class="flex items-center gap-3 py-1.5" :class="{ 'opacity-50': disabled }">
     <span class="w-56 shrink-0 text-sm" :title="hint">{{ label }}</span>
     <input class="field flex-1" :placeholder="placeholder" :value="settings[props.k] ?? ''"
-           :disabled="disabled" :title="disabled ? t('内置 XXMI/EFMI 由程序管理。') : hint"
+           :disabled="disabled" :title="disabled ? t(disabledReason) : hint"
            @change="saveSetting(props.k, $event.target.value)" />
     <Btn size="sm" :disabled="disabled" @click="browse">{{ t("选择…") }}</Btn>
   </div>

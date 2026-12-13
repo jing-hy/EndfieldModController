@@ -11,9 +11,9 @@ description:
   en: >
       Four secondary actions and render API notice.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.997Z"
-fingerprint: 8b76418bcea42ca1d9638e283f1d0f03489965eb9ab98af2c322fee02b29d8ac
+revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
+updated_at: "2026-12-13T07:51:43.399Z"
+fingerprint: a41d491e71293e2042d2edc29264335e84a26817aa7414aff301c933d27f3c6d
 source:
   - path: "frontend/src/components/launch/LaunchToolsCard.vue"
 apis:

@@ -23,7 +23,6 @@ import {
   alertHoldSeconds,
   appendLogLine,
   hasLaunchFailure,
-  integrityVerdict,
   isLiteEdition,
   isSwitchLocked,
   isSwitchOn,
@@ -42,11 +41,9 @@ import {
   type AntivirusReply,
   type FileWatchdogReply,
   type FirstRunReply,
-  type IntegrityReply,
   type LaunchLogReply,
   type LaunchReply,
   type LaunchSwitchSpec,
-  type RepairReply,
   type RisksReply,
   type RunningReply,
   type ToggleReply,
@@ -632,80 +629,6 @@ export function useLaunch() {
     }
   }
 
-  /** 完整性检查 → 能本地修的修，要联网的送去「下载」页。 */
-  async function checkIntegrity(): Promise<void> {
-    let reply: IntegrityReply | null;
-    try {
-      reply = await call<IntegrityReply>("check_integrity");
-    } catch (e) {
-      await showAlert(t("完整性检查失败"), String((e as Error)?.message || e || t("未知原因")));
-      return;
-    }
-    if (!reply || typeof reply !== "object") {
-      await showAlert(t("完整性检查失败"), t("后端没有返回检查结果。"));
-      return;
-    }
-    const verdict = integrityVerdict(reply);
-    if (!verdict.bad.length) {
-      await showModalDialog({
-        title: t("完整性检查：正常"),
-        message: verdict.lines.join("\n") || t("没有可检查的项。"),
-        okText: t("知道了"),
-        showCancel: false,
-      });
-      return;
-    }
-    const head = verdict.needsDownload.length
-      ? "\n\n" + t("其中") + " **" + verdict.needsDownload.length + " " + t("项需要联网下载")
-        + "** " + t("才能补齐：") + "\n    " + verdict.needsDownload.join(t("、"))
-      : "";
-    const go = await showModalDialog({
-      title: t("完整性检查：") + verdict.bad.length + " " + t("项缺失"),
-      message: verdict.lines.join("\n") + head + "\n\n"
-        + t("要不要现在自动修复？（只做本地能做的；要下载的会去「下载」页）"),
-      okText: verdict.needsDownload.length ? t("去下载页下载") : t("自动修复"),
-      cancelText: verdict.needsDownload.length ? t("先本地修复") : t("先不修"),
-    });
-    if (go && verdict.needsDownload.length) {
-      goToDepsDownload(verdict.needsDownload);
-      return;
-    }
-    if (!go && !verdict.needsDownload.length) return;
-    progressToast.showProgressToast("integrity-repair", t("正在修复完整性…"));
-    try {
-      const repaired = await call<RepairReply>("repair_integrity");
-      const after = (repaired && repaired.integrity) || {};
-      const still = integrityVerdict(after);
-      if (still.needsDownload.length) {
-        const again = await showModalDialog({
-          title: t("还有") + " " + still.needsDownload.length + " " + t("项要联网下载"),
-          message: t("本地能做的都做完了；这些要联网下载：") + "\n    "
-            + still.needsDownload.join(t("、")) + "\n\n"
-            + t("现在跳到「下载」页下载吗？"),
-          okText: t("去下载页下载"),
-          cancelText: t("稍后自己弄"),
-        });
-        if (again) goToDepsDownload(still.needsDownload);
-      } else {
-        await showModalDialog({
-          title: still.bad.length
-            ? t("修复完成，还有") + " " + still.bad.length + " " + t("项没修好")
-            : t("完整性已修复"),
-          message: still.bad.length
-            ? still.lines.join("\n")
-            : t("所有缺失项都已补齐。"),
-          okText: t("知道了"),
-          showCancel: false,
-        });
-      }
-      await refreshState();
-    } catch (e) {
-      showToast(String((e as Error)?.message || t("修复失败")), "danger");
-    } finally {
-      progressToast.hideProgressToast("integrity-repair");
-    }
-  }
-
   /** 清空日志：先确认（默认聚焦「保留日志」），清成功后立刻重拉一次。 */
   async function clearLaunchLog(): Promise<void> {
     const ok = await showModalDialog({
@@ -753,6 +676,6 @@ export function useLaunch() {
     running, hotReloading, gameLive, stage, status, layout, renderNotice,
     switchRows, logText, logLineList, logBadge, edition,
     // 动作
-    oneClick, hotReload, toggleSwitch, checkIntegrity, clearLaunchLog, run,
+    oneClick, hotReload, toggleSwitch, clearLaunchLog, run,
   };
 }

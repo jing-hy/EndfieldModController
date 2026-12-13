@@ -9,7 +9,7 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-13T03:29:15.093Z",
+    "compiled_at": "2026-12-13T08:14:21.170Z",
     "stats": {
       "tree_count": 1,
       "module_count": 759,
@@ -3944,9 +3944,9 @@
           "end_line": 620
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "a153754ee860d0b396f413ce090b338d25118f79dcc4c9c36250fd610d5190cb",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.396Z",
+      "fingerprint": "4190ad0d947b211cca742bde28d4f3450ee44a46c6c64a56a56ef8e666beaa32",
       "apis": [
         {
           "protocol": "rpc",
@@ -4938,9 +4938,9 @@
           "end_line": 159
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.641Z",
-      "fingerprint": "a44af3290afbf56d4715e1620d83cef6adb4a5a0f184e29d8f7058df6a41d790",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.397Z",
+      "fingerprint": "517ebb6290647c5758fdaf1b3ba15b60233910412f385e4b502df225c71bee7f",
       "apis": [
         {
           "protocol": "rpc",
@@ -11709,9 +11709,9 @@
           "end_line": 190
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "edd51089db5ebe06aae52d5339e44211f9f3647c7f3d106f6a181ebee14b9c20",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.397Z",
+      "fingerprint": "9c15eadc847ec8cda7abb98c95a12e07abcb5c768df75512d530c67792b7b3ab",
       "apis": [
         {
           "protocol": "rpc",
@@ -12130,9 +12130,9 @@
           "end_line": 734
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "ca11d683055deba1a9fbb8c66f13d8aedb0fa42491f1fa4daef9d137959c4dea",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.397Z",
+      "fingerprint": "99e6257ef798685f4febf4cef04e7e76aef6b970d375e3868d8a469cb183df5d",
       "apis": [
         {
           "protocol": "rpc",
@@ -12557,9 +12557,9 @@
           "end_line": 118
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.689Z",
-      "fingerprint": "dfe0278f965701077526ec87141b86c0371a163c2f709354bb94077a77dde753",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.398Z",
+      "fingerprint": "b5d228a6cac63011bf7d33000a850ac2ac3c63583a15a2f0b8b129edc8bb3947",
       "apis": [
         {
           "protocol": "rpc",
@@ -12737,9 +12737,9 @@
           "end_line": 199
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "985deab978ae8bcf3b5cea6324b676d5a3bb3be19dc6a45fe266e35e1ff184d6",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.398Z",
+      "fingerprint": "9b2e52ca04b9ad8eafe4dbbe1fc67e1c0e9e7fc9dcdfe72403e57015f3f580ea",
       "apis": [
         {
           "protocol": "rpc",
@@ -12889,9 +12889,9 @@
           "end_line": 99
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "023f2afa49e2ed8935215e50ccd4cd2afd6c473a8dad57d634f869761373cf0c",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.398Z",
+      "fingerprint": "b6123a045453dfe0c7a3eeb17f50e4784926c99d74e4b01ab248a314714f090d",
       "apis": [
         {
           "protocol": "rpc",
@@ -13013,9 +13013,9 @@
           "end_line": 202
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "d3c00fe28334799fe0ef5c7cd5be0d4ade5a3ddf4ac16e72b929b9323a01652f",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.398Z",
+      "fingerprint": "b7fa64556574f1720a5d33670b4e32888a196d36dab01d366704d5834d785051",
       "apis": [
         {
           "protocol": "rpc",
@@ -13191,9 +13191,9 @@
           "end_line": 101
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T03:27:00.000Z",
-      "fingerprint": "15b915181c4262abf496822e2a97a2ef05f45ca2aa90c26279cf92e637164269",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T08:14:19.403Z",
+      "fingerprint": "a6fba063c4104bdb2cdf1a9d1a59828fd14b09a66891cadb27522a747ef45782",
       "apis": [
         {
           "protocol": "rpc",
@@ -26212,9 +26212,9 @@
           "path": "endfieldmodcontroller/messages/ui.py"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.772Z",
-      "fingerprint": "7af7e23f791ce494fe5043b267a16a5b50056fc5d9873d89f5a76e7a7027d772",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.398Z",
+      "fingerprint": "73cd1efce15ec505c345dc82ea83a28fdd264be7da26a8cd3c7f8606c3ef12b9",
       "apis": [
         {
           "protocol": "file",
@@ -44734,9 +44734,9 @@
           "end_line": 129
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.981Z",
-      "fingerprint": "91a8a6083e743828a09b51ec9b4902794c7d702efa75e3d7843237038c032727",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.398Z",
+      "fingerprint": "0a79ee5c2d39cd48bdf45476339caef4cc9f890e4e0b9fe08973e9c1a42648b3",
       "apis": [
         {
           "protocol": "rpc",
@@ -45890,9 +45890,9 @@
           "path": "frontend/src/domain/launch.ts"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.988Z",
-      "fingerprint": "5f9ba8ae05729980a3ed2228f75ddc0183bc74aaa92413df6374a67b611721de",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.399Z",
+      "fingerprint": "9e11be595b58667d0f0b44109404e937496b887ecf115c136c2cee9426919b64",
       "apis": [
         {
           "protocol": "rpc",
@@ -46224,9 +46224,9 @@
           "end_line": 623
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "c48151993b0d6781ef8e4f58548bb0eed8f68ded527cdff244c64408071080e6",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.399Z",
+      "fingerprint": "0a26dd8ddac8810d77da52513f1e4c1a8f12e0453f98cbd339ebca943ba904ac",
       "apis": [
         {
           "protocol": "rpc",
@@ -47418,9 +47418,9 @@
           "end_line": 55
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.998Z",
-      "fingerprint": "60d6371c92f39fc79510c405e8f94c314a3bcf89b3cc9d1083aa28d567b4db50",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.399Z",
+      "fingerprint": "adfb927e35c88bcf67ac9193e426765d241dff92f6e38caa071d8fbcafb34207",
       "deps": [
         {
           "kind": "call",
@@ -47791,9 +47791,9 @@
           "path": "frontend/src/components/launch/LaunchToolsCard.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.997Z",
-      "fingerprint": "8b76418bcea42ca1d9638e283f1d0f03489965eb9ab98af2c322fee02b29d8ac",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.399Z",
+      "fingerprint": "a41d491e71293e2042d2edc29264335e84a26817aa7414aff301c933d27f3c6d",
       "apis": [
         {
           "protocol": "rpc",
@@ -47891,9 +47891,9 @@
           "path": "frontend/src/pages/LaunchPage.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.998Z",
-      "fingerprint": "60d6371c92f39fc79510c405e8f94c314a3bcf89b3cc9d1083aa28d567b4db50",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.399Z",
+      "fingerprint": "adfb927e35c88bcf67ac9193e426765d241dff92f6e38caa071d8fbcafb34207",
       "apis": [
         {
           "protocol": "file",
@@ -49692,9 +49692,9 @@
           "path": "frontend/src/pages/SettingsPage.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.012Z",
-      "fingerprint": "91a8a6083e743828a09b51ec9b4902794c7d702efa75e3d7843237038c032727",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.400Z",
+      "fingerprint": "0a79ee5c2d39cd48bdf45476339caef4cc9f890e4e0b9fe08973e9c1a42648b3",
       "apis": [
         {
           "protocol": "file",
@@ -49785,9 +49785,9 @@
           "path": "frontend/src/components/settings/SettingsRowInput.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.012Z",
-      "fingerprint": "2e7de9a5e69af9769269711eb803cb092cab9d8466e3a87701803bc021087d53",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.400Z",
+      "fingerprint": "b527de7018dfe59505ad808af59a6a917c8875e24ca1cebe3c1bed7edbaea7c5",
       "apis": [
         {
           "protocol": "rpc",
@@ -49998,9 +49998,9 @@
           "path": "frontend/src/components/settings/SettingsRowSelect.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.013Z",
-      "fingerprint": "1c9736f21f39437d651fbb4e654408ea773be2de8ea38fc6201e4ae684845409",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.400Z",
+      "fingerprint": "bb24fc50f5800995cc95d503fca1df001b2faf25cc775b756c0d98bf1793a424",
       "apis": [
         {
           "protocol": "rpc",
@@ -50069,9 +50069,9 @@
           "path": "frontend/src/components/settings/SettingsRowSwitch.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.014Z",
-      "fingerprint": "531198dba5f2e77d0044cd6503c25d00b0ea35d62f18f352ec0fd4ac595acb2c",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.400Z",
+      "fingerprint": "4b6ebca08a2383ad04f8fd9042fcad5c7723dd84ac7a9f87fcec968e78f1f63a",
       "apis": [
         {
           "protocol": "rpc",
@@ -50418,9 +50418,9 @@
           "path": "frontend/src/components/settings/SettingsGeneralSection.vue"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.015Z",
-      "fingerprint": "894ac08f9c092c3f18d53cb145faec3f26d324c4a3e37c05e6455f3430a5d5de",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T08:14:19.404Z",
+      "fingerprint": "2d8b9763c1ab9f979f2bf1ffdf3df352548cf4b0971c888ceb12fc0f0ebb7fcb",
       "apis": [
         {
           "protocol": "rpc",
@@ -50633,9 +50633,9 @@
           "end_line": 136
         }
       ],
-      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
-      "updated_at": "2026-12-13T02:35:00.000Z",
-      "fingerprint": "a033ba700f7b82d48241f7504f4700a80ba25ce194ec8161596d883ed88de697",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.401Z",
+      "fingerprint": "e6700abd4a8200796338c14a162181f1fd518883e8e030c271759771fd9ec6c2",
       "apis": [
         {
           "protocol": "rpc",
@@ -52799,9 +52799,9 @@
           "path": "frontend/src/viewmodels/useLaunch.ts"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.031Z",
-      "fingerprint": "8d091365ac73b7be52ad7892911e16d0cbbe2b6e93784ebdb9c3ef8b586f8792",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.401Z",
+      "fingerprint": "836497557abd98fdf3c3c6066ac8cca11f73c23c856f74165056c01439fcfacf",
       "apis": [
         {
           "protocol": "rpc",
@@ -53008,9 +53008,9 @@
           "path": "frontend/src/viewmodels/useSettings.ts"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.033Z",
-      "fingerprint": "baa3dcf9660134a625f2c44eadcc99f5346ea7a92fa2d7ac321bb7600bd527e5",
+      "revision": "8b71f154ec45a3a8694f338b95cf3a58683fcdd9",
+      "updated_at": "2026-12-13T07:51:43.401Z",
+      "fingerprint": "70f79881b50c91a792b7229ce64ca390200926df1a7d35449df224985663a090",
       "apis": [
         {
           "protocol": "rpc",

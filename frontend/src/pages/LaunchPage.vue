@@ -20,7 +20,7 @@ import LaunchLogCard from "../components/launch/LaunchLogCard.vue";
 const {
   running, hotReloading, stage, status, layout, renderNotice,
   switchRows, logText, logBadge,
-  oneClick, hotReload, toggleSwitch, checkIntegrity, clearLaunchLog, run,
+  oneClick, hotReload, toggleSwitch, clearLaunchLog, run,
 } = useLaunch();
 </script>
 
@@ -40,12 +40,8 @@ const {
     <!-- ② 注入开关：8 行（轻量版 5 行），总闸在最上面且明显区别于其它行 -->
     <InjectionSwitchCard :rows="switchRows" @toggle="toggleSwitch" />
 
-    <!-- ③ 诊断与工具：4 个次操作 + 上次启动的渲染 API -->
-    <LaunchToolsCard
-      :notice="renderNotice"
-      @run="(method) => run(method)"
-      @integrity="checkIntegrity"
-    />
+    <!-- ③ 诊断与工具：2 个次操作 + 上次启动的渲染 API -->
+    <LaunchToolsCard :notice="renderNotice" @run="(method) => run(method)" />
 
     <!-- ④ 运行日志（主角）：等宽、低对比底、按行着色、贴底才自动跟随 -->
     <LaunchLogCard :text="logText" :badge="logBadge" @clear="clearLaunchLog" />

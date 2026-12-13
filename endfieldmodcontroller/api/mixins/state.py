@@ -414,6 +414,11 @@ class StateMixin:
             # 在启动页异步调一次 `antivirus_check()`。一条 Defender 查询要 1~3 秒，挂在
             # 每次 state 刷新上会让"打开管理器"明显卡住（用户对启动慢很敏感）。
             "antivirus": self._antivirus_snapshot(),
+            # 「锁定所有路径」（2026-12-13）：界面据此把路径栏与「锁定内置 XXMI」置灰，
+            # 并把每个框**显示成程序算的默认值**（= 灰着也要看得见它现在是哪个路径）。
+            "paths_locked": uc_settings.is_autopath_locked(self.config),
+            "locked_path_keys": list(uc_settings.AUTOPATH_REJECTED_KEYS + uc_settings.AUTOPATH_PATH_KEYS),
+            "path_defaults": self.config.path_defaults(),
         }
         self._report_startup_timeline_once(payload)
         return payload
@@ -426,6 +431,11 @@ class StateMixin:
         现在收进后端统一做（前端不该拼路径），判据在用例层 autodetect_fill。
         """
         from ... import config as _cfg
+
+        # 路径锁定（2026-12-13）：全由程序算，界面不许回填 —— 否则按钮看着能点、点了没反应。
+        if uc_settings.is_autopath_locked(self.config):
+            return {"ok": True, "filled": {}, "skipped": {}, "locked": True,
+                    "message": msg("settings.autopath_detect_locked")}
 
         detected = {
             "xxmi_launcher": _cfg.auto_detect_xxmi(refresh=True),
@@ -460,6 +470,16 @@ class StateMixin:
         for step in plan.steps:
             getattr(self, "_save_step_" + step)()
         payload: dict[str, Any] = {"ok": True, "config": self.config.to_dict()}
+        # 「锁定所有路径」被拨动 ⇒ 立刻覆盖路径并重铺（不靠"下次保存"才生效）；
+        # 被锁挡下来的键要告诉界面"这次没采纳"，而不是静默忽略。
+        if uc_settings.autopath_keys(plan.accepted):
+            for step in uc_settings.AUTOPATH_STEPS:
+                getattr(self, "_save_step_" + step)()
+            for follow_up in uc_settings.AUTOPATH_FOLLOW_UPS:
+                getattr(self, "_after_save_" + follow_up)(plan, payload)
+        if plan.locked:
+            payload["locked"] = list(plan.locked)
+            payload["message"] = msg("settings.autopath_locked", count=len(plan.locked))
         for follow_up in plan.follow_ups:
             getattr(self, "_after_save_" + follow_up)(plan, payload)
         return payload
@@ -475,6 +495,14 @@ class StateMixin:
 
     def _save_step_ensure_dirs(self) -> None:
         self.config.ensure_dirs()
+
+    def _save_step_path_lock(self) -> None:
+        """「锁定所有路径」：路径覆盖成程序算的那份（判据在 usecases/config/paths.py）。"""
+        if not uc_settings.is_autopath_locked(self.config):
+            return
+        changed = self.config.apply_autopath()
+        if changed:
+            self.session_ports.observe.log(uc_settings.autopath_message(True, changed))
 
     def _save_step_save(self) -> None:
         self.config.save()

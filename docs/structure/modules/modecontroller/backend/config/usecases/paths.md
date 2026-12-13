@@ -11,9 +11,9 @@ description:
   en: >
       The rules that look like arithmetic but must ask the disk: the four XXMI launcher fallbacks, the EFMI folder and its packaged dll fallback, the jiggle root/exe/tool dir, the ReShade base fallback when blank, and the directory-creation guard that never resurrects stale locations outside the data root.
       
-revision: be1362ac7458d661e349e3c193dd5934136bb69f
-updated_at: "2026-12-13T02:35:00.000Z"
-fingerprint: 985deab978ae8bcf3b5cea6324b676d5a3bb3be19dc6a45fe266e35e1ff184d6
+revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
+updated_at: "2026-12-13T07:51:43.398Z"
+fingerprint: 9b2e52ca04b9ad8eafe4dbbe1fc67e1c0e9e7fc9dcdfe72403e57015f3f580ea
 source:
   - path: "endfieldmodcontroller/usecases/config/paths.py"
     line: 1

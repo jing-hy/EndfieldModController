@@ -11,9 +11,9 @@ description:
   en: >
       Assembles four cards only.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.998Z"
-fingerprint: 60d6371c92f39fc79510c405e8f94c314a3bcf89b3cc9d1083aa28d567b4db50
+revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
+updated_at: "2026-12-13T07:51:43.399Z"
+fingerprint: adfb927e35c88bcf67ac9193e426765d241dff92f6e38caa071d8fbcafb34207
 source:
   - path: "frontend/src/pages/LaunchPage.vue"
 apis:

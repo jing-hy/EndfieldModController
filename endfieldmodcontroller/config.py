@@ -490,6 +490,12 @@ class AppConfig:
     # 最近一次加载时被自动纠正的路径字段（"字段: 旧值 -> 新值"），供日志留痕。
     _relocated: list[str] = field(default_factory=list, init=False, repr=False)
 
+    # ★★ **锁定所有路径**（2026-12-13 用户要求：「像内置 xxmi 一样把路径栏变成灰色不允许更改、
+    #   同时改为默认」）。开着 = 上面整排路径全部由程序按内置布局算（`paths.apply_autopath` 每次
+    #   加载/保存覆盖一遍），设置页路径栏置灰收起；关着 = 完全回到原行为。
+    #   ⚠️ 默认 **False**；必须追加在类末尾（字段顺序守护要求老字段一个字不动）。
+    auto_manage_paths: bool = False
+
     # ---------------------------------------------------------------
     # Persistence
     # ---------------------------------------------------------------
@@ -502,6 +508,24 @@ class AppConfig:
         （2026-10-01 实测：`EndfieldModControllerApi("...config.json")`）。
         """
         return _load.load(cls, Path(path) if path else DEFAULT_CONFIG_PATH, _ports())
+
+    def path_defaults(self) -> dict[str, str]:
+        """每个路径字段的出厂默认值（相对数据根；没默认值的字段是空串）。
+
+        「锁定所有路径」开着时 `usecases/config/paths.apply_autopath` 按它覆盖。
+        直接读 dataclass 默认值，别在这里再抄一份 —— 两份默认值迟早会对不上。
+        """
+        result: dict[str, str] = {}
+        for item in fields(self):
+            if item.name.startswith("_") or item.default is MISSING:
+                continue
+            if isinstance(item.default, str):
+                result[item.name] = item.default
+        return result
+
+    def apply_autopath(self) -> list[str]:
+        """「锁定所有路径」开着 ⇒ 路径覆盖成程序算的那份（判据见 `usecases/config/paths.py`）。"""
+        return _uc_paths.apply_autopath(_ports(), self)
 
     def autofill(self, *, deep: bool = True) -> list[str]:
         """把留空的关键路径按内嵌组件补齐（浅/深两条路径见 usecases/config/autofill.py）。"""

@@ -11,9 +11,9 @@ description:
   en: >
       Sections, normalisation (pure).
       
-revision: be1362ac7458d661e349e3c193dd5934136bb69f
-updated_at: "2026-12-13T02:35:00.000Z"
-fingerprint: c48151993b0d6781ef8e4f58548bb0eed8f68ded527cdff244c64408071080e6
+revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
+updated_at: "2026-12-13T07:51:43.399Z"
+fingerprint: 0a26dd8ddac8810d77da52513f1e4c1a8f12e0453f98cbd339ebca943ba904ac
 source:
   - path: "frontend/src/domain/settings.ts"
     line: 1

@@ -20,7 +20,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import config_detect, config_files, config_roots, deviceinfo, edition, fsutil
+from .. import config_detect, config_files, config_paths, config_roots, deviceinfo, edition, fsutil
 
 
 class ConfigPorts:
@@ -95,6 +95,9 @@ class FilesAdapter:
 
     def resolve(self, path: Any) -> Path:
         return Path(path).resolve()
+
+    def store_path(self, base_dir: Any, value: Any) -> str:
+        return config_paths.store_relative(base_dir, value)
 
 
 class LayoutAdapter:

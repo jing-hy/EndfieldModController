@@ -28,7 +28,7 @@ def test_dataclass_fields_and_asdict_contract():
     data = cfg.to_dict()
     assert data == {k: v for k, v in dataclasses.asdict(cfg).items() if not k.startswith("_")}
     assert "_config_path" not in data and "_relocated" not in data
-    assert len(dataclasses.fields(AppConfig)) == 86, "字段数量变了：新增/删除字段请同轮更新守护"
+    assert len(dataclasses.fields(AppConfig)) == 87, "字段数量变了：新增/删除字段请同轮更新守护"
 
 
 def test_field_order_is_stable_against_head():
@@ -49,7 +49,10 @@ def test_field_order_is_stable_against_head():
 
     if not names(old):
         pytest.skip("历史版本里没有 AppConfig")
-    assert names(old) == [f.name for f in dataclasses.fields(AppConfig)]
+    # 新增字段**只许追加在末尾**（老的键顺序一变，config.json 的读回语义与差异对比都会乱）。
+    previous = names(old)
+    assert [f.name for f in dataclasses.fields(AppConfig)][:len(previous)] == previous, \
+        "字段顺序变了：新字段只能追加在 AppConfig 末尾"
 
 
 def test_dirty_flag_tracks_user_changes_only(tmp_path):

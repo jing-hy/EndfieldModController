@@ -10,6 +10,10 @@ const props = defineProps({
   options: { type: Array, default: () => [] },
   modelValue: { type: [String, Number], default: "" },
   autoOption: { type: Boolean, default: true },
+  /** 置灰（路径锁：这一项由程序钉死，不给改）。 */
+  disabled: { type: Boolean, default: false },
+  /** 置灰时那一句原因。 */
+  disabledReason: { type: String, default: "" },
 });
 const emit = defineEmits(["update"]);
 
@@ -35,10 +39,10 @@ function displayValue() {
 </script>
 
 <template>
-  <div class="path-row" :title="hint">
+  <div class="path-row" :class="disabled ? 'disabled' : ''" :title="disabled ? t(disabledReason) : hint">
     <span class="path-label">{{ label }}</span>
     <div class="path-value-wrap">
-      <select class="select-field" style="width: 220px" :value="displayValue()"
+      <select class="select-field" style="width: 220px" :value="displayValue()" :disabled="disabled"
               @change="emit('update', $event.target.value)">
         <option v-if="autoOption && !hasEmpty()" value="">{{ t("自动（按当前网络决定）") }}</option>
         <option v-for="option in options" :key="String(option.value)" :value="String(option.value)">{{ option.label }}</option>

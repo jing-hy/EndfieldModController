@@ -28,6 +28,9 @@ import {
   normalizeSettingValue,
   repairPlanLine,
   runDirRows,
+  isPathLocked,
+  lockedPathKeys,
+  pathDisplayValue,
   settingsPathsOf,
   themeAccentOptions,
   themeBaseOptions,
@@ -82,6 +85,23 @@ export function useSettings() {
   const builtinRuntime = computed(() => usesBuiltinRuntime(currentSettings()));
   const paths = computed<SettingsPaths>(() => settingsPathsOf(store.state as BridgePayload));
   const runDirs = computed<RunDirRow[]>(() => runDirRows(paths.value, isLite.value));
+  /** 「锁定所有路径」开着：路径栏与「锁定内置 XXMI」全部置灰收起，显示程序算的默认值。 */
+  const pathsLocked = computed<boolean>(() => isPathLocked(store.state as BridgePayload));
+  /** 锁着时后端**不收**的每个键 → 逐行置灰的唯一判据（没锁时为空）。 */
+  const pathLockedKeys = computed<string[]>(() =>
+    pathsLocked.value ? lockedPathKeys(store.state as BridgePayload) : [],
+  );
+
+  /** 一行路径该显示什么（锁着 = 程序算的那个位置，不显示配置里的旧值）。 */
+  function pathValue(key: string): string {
+    return pathDisplayValue(store.state as BridgePayload, currentSettings(), key);
+  }
+
+  /** 这一行是不是被路径锁接管了（开关自己不受影响，所以由 key 清单说了算）。 */
+  function rowLocked(key: string): boolean {
+    return pathLockedKeys.value.includes(key);
+  }
+
   const backgroundUrl = computed(() => backgroundImageUrl(asPayload(store.state.config), store.state.data_root));
   const renderApi = computed<RenderApiInfo>(() => describeRenderApi(store.state.render_api, t));
   const themeBases = computed<ThemeOption<ThemeBase>[]>(() => themeBaseOptions(t));
@@ -346,8 +366,13 @@ export function useSettings() {
 
   /** 自动检测 XXMI / 3DMigoto Loader / 官方启动器 / 游戏本体 / 乳摇工具。 */
   async function autodetectPaths(): Promise<void> {
+    // 锁着时后端会原样退回一句说明（路径全由程序算，没什么可检测的）。
     const result = await run("autodetect_paths");
     if (!result || asPayload(result).ok === false) return;   // run() 已经 toast 过
+    if (asPayload(result).locked) {
+      showToast(String(asPayload(result).message || t("路径已锁定")), "info");
+      return;
+    }
     await refreshState().catch(() => {});
     loadSettings();
     const payload = asPayload(result);
@@ -661,6 +686,7 @@ export function useSettings() {
   return {
     // 派生
     isLite, builtinRuntime, paths, runDirs, backgroundUrl, renderApi,
+    pathsLocked, pathLockedKeys, pathValue, rowLocked,
     themeBases, themeAccents, language, themeBase, themeAccent,
     // 数据
     version, download, mirrorsRead, debugInfo, uiApi,

@@ -79,6 +79,29 @@ export function usesBuiltinRuntime(settings: BridgePayload | null | undefined): 
   return obj(settings).use_builtin_runtime !== false;
 }
 
+/** 「锁定所有路径」开着没有（后端 `get_state().paths_locked`）。 */
+export function isPathLocked(state: BridgePayload | null | undefined): boolean {
+  return bool(obj(state).paths_locked);
+}
+
+/** 锁着时**不许改**的键（后端 `get_state().locked_path_keys`；锁开关本身不在里面）。 */
+export function lockedPathKeys(state: BridgePayload | null | undefined): string[] {
+  return list(obj(state).locked_path_keys).map(str);
+}
+
+/**
+ * 一行路径**显示**什么：锁着时一律显示**程序算的默认值**（`get_state().path_defaults`），
+ * 不是配置里存的旧值 —— 灰着也要让人看见"它现在用的到底是哪个位置"。
+ */
+export function pathDisplayValue(
+  state: BridgePayload | null | undefined,
+  settings: BridgePayload | null | undefined,
+  key: string,
+): string {
+  if (!isPathLocked(state)) return str(obj(settings)[key]);
+  return str(obj(obj(state).path_defaults)[key]);
+}
+
 
 /**
  * 「中转 Mod 目录」这一栏该**显示**什么。
@@ -89,11 +112,14 @@ export function usesBuiltinRuntime(settings: BridgePayload | null | undefined): 
  * 外部模式下照旧显示用户自己填的值 —— 这时由他管。
  *
  * `staging_auto` 是后端给的**派生值**（`config.staging_auto_value`），已按同一判据算好。
+ * 锁路径时它也按派生值显示（锁着 = 一律显示程序算的那个位置）。
  */
 export function stagingDisplayValue(
+  state: BridgePayload | null | undefined,
   settings: BridgePayload | null | undefined,
   fallback: unknown,
 ): string {
+  if (isPathLocked(state)) return pathDisplayValue(state, settings, "staging_mods_dir") || str(fallback);
   if (!usesBuiltinRuntime(settings)) return str(fallback);
   return str(obj(settings).staging_auto || "") || str(fallback);
 }

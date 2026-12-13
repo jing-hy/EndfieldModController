@@ -11,9 +11,9 @@ description:
   en: >
       Assembles the eight sections.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.012Z"
-fingerprint: 91a8a6083e743828a09b51ec9b4902794c7d702efa75e3d7843237038c032727
+revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
+updated_at: "2026-12-13T07:51:43.400Z"
+fingerprint: 0a79ee5c2d39cd48bdf45476339caef4cc9f890e4e0b9fe08973e9c1a42648b3
 source:
   - path: "frontend/src/pages/SettingsPage.vue"
 apis:

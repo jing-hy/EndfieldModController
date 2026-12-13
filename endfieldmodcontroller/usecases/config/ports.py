@@ -46,6 +46,10 @@ class Files(Protocol):
 
     def resolve(self, path: Any) -> Path: ...
 
+    def store_path(self, base_dir: Any, value: Any) -> str:
+        """把路径按配置该有的存法归一（数据根内的存相对、数据根外原样）。"""
+        ...
+
 
 class Layout(Protocol):
     """我们的包与第三方布局：内置 XXMI 在哪、XXMI 配置里的 importer 指向哪。"""

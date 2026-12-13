@@ -17,9 +17,11 @@ from ...messages import msg
 #:   1. `normalize_blank_paths` —— 「留空 = 自动」必须真的成立：空串原样留着会被
 #:      `resolve_path("")` 解析成**数据根本身**（`dlss5_dir` 空了 DLSS5 就直接失效）；
 #:   2. `autofill` —— 把能自动推导的（内置 XXMI / ReShade 底座 / 乳摇 / Poser）补上；
-#:   3. `ensure_dirs` —— 目录得先存在，`save` 才能写进去；
-#:   4. `save` —— 最后落盘。
-SAVE_STEPS: tuple[str, ...] = ("normalize_blank_paths", "autofill", "ensure_dirs", "save")
+#:   3. `path_lock` —— 「自动管理路径」开着时把路径**覆盖成程序算的那份**（排在 autofill 后面：
+#:      那时内置布局与中转目录都就位了）；
+#:   4. `ensure_dirs` —— 目录得先存在，`save` 才能写进去；
+#:   5. `save` —— 最后落盘。
+SAVE_STEPS: tuple[str, ...] = ("normalize_blank_paths", "autofill", "path_lock", "ensure_dirs", "save")
 
 #: 落盘之后要**立刻生效**的广播（顺序固定：下载策略 → 重铺 staging → 本机 Web 服务）。
 FOLLOW_UPS: tuple[str, ...] = ("fastnet", "restage", "ui_api")
@@ -37,6 +39,8 @@ class SavePlan:
     follow_ups: tuple[str, ...] = FOLLOW_UPS
     efmi_toggled: bool = False
     ui_before: tuple[bool, int] = (False, 0)
+    #: 被「自动管理路径」挡下来的键（接口层用它告诉界面"这些没被采纳"）。
+    locked: tuple[str, ...] = ()
 
 
 def save_plan(config: Any, data: dict[str, Any]) -> SavePlan:
@@ -49,6 +53,15 @@ def save_plan(config: Any, data: dict[str, Any]) -> SavePlan:
     """
     known = set(config.to_dict().keys())
     accepted = {key: value for key, value in (data or {}).items() if key in known}
+    # ★★ 「锁定所有路径」开着 ⇒ 路径类键**一个都不收**（判据在 config/paths.py，别在这里再写一份）：
+    #    路径全由程序算，界面就算偷偷发了也不许改动 —— 否则"锁死"只是界面上的假象。
+    #    「锁定内置 XXMI」一起被拒，因为它一转就把选路切到了外部那份。
+    #    两个锁开关自己永远放行，否则用户关不掉。
+    locked: list[str] = []
+    if is_autopath_locked(config):
+        locked = [key for key in accepted if key in (_LOCKED_KEYS)]
+        for key in locked:
+            accepted.pop(key, None)
     followed: list[str] = ["fastnet"]
     efmi_toggled = "efmi_injection" in accepted
     if efmi_toggled:
@@ -60,6 +73,7 @@ def save_plan(config: Any, data: dict[str, Any]) -> SavePlan:
         follow_ups=tuple(name for name in FOLLOW_UPS if name in followed),
         efmi_toggled=efmi_toggled,
         ui_before=ui_api_state(config),
+        locked=tuple(locked),
     )
 
 
@@ -79,6 +93,66 @@ def restage_message(config: Any, staged: dict[str, Any]) -> str:
     if not bool(getattr(config, "efmi_injection", False)):
         return msg("settings.skin_all_off")
     return msg("settings.skin_restored", count=len(config.effective_selected_mods))
+
+
+# ─────────────────────── 锁定所有路径（2026-12-13）───────────────────────
+
+#: 锁着时**一律不收**的键（别的键照收）。路径键清单只在 `config/paths.AUTOPATH_KEYS` 写一份。
+#:
+#: ⚠️ `use_builtin_runtime` 在锁着时也不收：它一转，选路就从内置切到外部那份，
+#:   等于绕过「锁定内置 XXMI」。用户想换回来，先把「锁定所有路径」关掉。
+AUTOPATH_REJECTED_KEYS: tuple[str, ...] = ("use_builtin_runtime", "reshade_injection")
+
+#: 锁开关本身（唯一一个锁着也照收的键，否则用户关不掉）。
+AUTOPATH_TOGGLE_KEY = "auto_manage_paths"
+
+
+#: 锁开关被拨动时要跟着做的事（接在保存的步骤表与广播表后面）：
+#:   * `path_lock` —— 打开时立刻把路径覆盖掉（否则要等下一次保存才生效）；
+#:   * `restage`   —— 覆盖后中转目录可能刚跟着换位置，重铺一次，别让 Mod 与游戏读到两处。
+AUTOPATH_STEPS: tuple[str, ...] = ("path_lock",)
+AUTOPATH_FOLLOW_UPS: tuple[str, ...] = ("restage",)
+
+
+def is_autopath_locked(config: Any) -> bool:
+    """「锁定所有路径」开着没有（字段就是这一条，别在别处再判一遍）。"""
+    return bool(getattr(config, AUTOPATH_TOGGLE_KEY, False))
+
+
+#: 路径类键（被「锁定所有路径」全面接管）。接口层按它把"锁着不许改"的键清单交给界面。
+AUTOPATH_PATH_KEYS: tuple[str, ...] = (
+    "library_dir",
+    "runtime_dir",
+    "mod_backup_dir",
+    "builtin_runtime_dir",
+    "staging_mods_dir",
+    "dlss5_dir",
+    "reshade_dll",
+    "xxmi_launcher",
+    "migoto_loader",
+    "official_launcher",
+    "game_exe",
+    "secondary_motion_dir",
+    "poser_dir",
+    "jiggle_efmi_dir",
+    "dlss5_source_dir",
+    "nvngx_assets_dir",
+    "dependency_manifest",
+)
+
+#: 保存时真正被挡下的键集合（路径键 + 两个跟随开关）。
+_LOCKED_KEYS: frozenset[str] = frozenset(AUTOPATH_PATH_KEYS) | frozenset(AUTOPATH_REJECTED_KEYS)
+
+
+def autopath_keys(data: dict[str, Any]) -> tuple[str, ...]:
+    """这次保存里带上了锁开关没有（接口层据此决定要不要跑跟随动作）。"""
+    return (AUTOPATH_TOGGLE_KEY,) if AUTOPATH_TOGGLE_KEY in (data or {}) else ()
+
+
+def autopath_message(enabled: bool, changed: list[str] | None = None) -> str:
+    """开关切换时写进运行日志的那一行（"自动 ≠ 静默"）。"""
+    return msg("settings.autopath_on" if enabled else "settings.autopath_off",
+               count=len(changed or []))
 
 
 # ─────────────────────────── 下载设置 ───────────────────────────

@@ -7,6 +7,9 @@ import { describe, expect, it } from "vitest";
 
 import { stagingDisplayValue, usesBuiltinRuntime } from "../src/domain/settings";
 
+/** 没开「锁定所有路径」的状态（新参数：锁着时一律显示程序算的那个位置）。 */
+const UNLOCKED = { paths_locked: false, path_defaults: {} };
+
 describe("stagingDisplayValue", () => {
   it("开内置时显示后端的派生值，而不是灰着的旧值", () => {
     const settings = {
@@ -14,7 +17,7 @@ describe("stagingDisplayValue", () => {
       staging_auto: "D:\\app\\runtime\\builtin\\XXMI\\EFMI\\Mods",
     };
     expect(usesBuiltinRuntime(settings)).toBe(true);
-    expect(stagingDisplayValue(settings, "D:\\EFMI\\Mods")).toBe(
+    expect(stagingDisplayValue(UNLOCKED, settings, "D:\\EFMI\\Mods")).toBe(
       "D:\\app\\runtime\\builtin\\XXMI\\EFMI\\Mods",
     );
   });
@@ -24,11 +27,22 @@ describe("stagingDisplayValue", () => {
       use_builtin_runtime: false,
       staging_auto: "D:\\app\\runtime\\builtin\\XXMI\\EFMI\\Mods",
     };
-    expect(stagingDisplayValue(settings, "D:\\EFMI\\Mods")).toBe("D:\\EFMI\\Mods");
+    expect(stagingDisplayValue(UNLOCKED, settings, "D:\\EFMI\\Mods")).toBe("D:\\EFMI\\Mods");
+  });
+
+  it("锁路径时显示程序算的默认值（灰着也要是游戏真正读的那个位置）", () => {
+    const state = {
+      paths_locked: true,
+      path_defaults: { staging_mods_dir: "runtime/builtin/XXMI/EFMI/Mods" },
+    };
+    const settings = { use_builtin_runtime: false, staging_mods_dir: "D:\\EFMI\\Mods" };
+    expect(stagingDisplayValue(state, settings, "D:\\EFMI\\Mods")).toBe(
+      "runtime/builtin/XXMI/EFMI/Mods",
+    );
   });
 
   it("后端没给派生值时退回字段值（不显示空白）", () => {
-    expect(stagingDisplayValue({ use_builtin_runtime: true }, "D:\\EFMI\\Mods")).toBe(
+    expect(stagingDisplayValue(UNLOCKED, { use_builtin_runtime: true }, "D:\\EFMI\\Mods")).toBe(
       "D:\\EFMI\\Mods",
     );
   });

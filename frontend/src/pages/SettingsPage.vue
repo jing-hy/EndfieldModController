@@ -9,6 +9,7 @@
 import { computed } from "vue";
 import { t } from "../lib/i18n.js";
 import { settings } from "../lib/settings.js";
+import { store } from "../store.js";
 import { useSettings } from "../viewmodels/useSettings";
 import {
   downloadBoostOptions,
@@ -31,7 +32,7 @@ const vm = useSettings();
 
 // 解构出来的都是顶层绑定 ⇒ 模板里自动拆 ref（嵌套在对象里不会拆）。
 const {
-  isLite, builtinRuntime, paths, runDirs, backgroundUrl, themeBases, themeAccents,
+  isLite, builtinRuntime, paths, pathsLocked, runDirs, backgroundUrl, themeBases, themeAccents,
   language, themeBase, themeAccent,
   download, mirrorsRead, debugInfo, uiApi, backupDirNote,
   status, versionLine, uiApiRunning, uiApiUrl, uiApiTokenFile,
@@ -52,6 +53,7 @@ const channels = computed(() => updateChannelOptions(t));
   <SettingsGeneralSection
     :values="settings"
     :lite="isLite"
+    :paths-locked="pathsLocked"
     :language="language"
     :lang-options="langOptions"
     :retention-options="retention"
@@ -74,8 +76,11 @@ const channels = computed(() => updateChannelOptions(t));
     @clear-background="clearBackgroundImage"
   />
 
+  <!-- v-show：锁着时**收起**（判据与置灰在分区里；这里只管"锁着就不摆出来"） -->
   <SettingsPathsSection
+    v-show="!pathsLocked"
     :values="settings"
+    :state="store.state"
     :paths="paths"
     :run-dirs="runDirs"
     :lite="isLite"
