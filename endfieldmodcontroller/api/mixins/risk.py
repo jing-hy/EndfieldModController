@@ -110,7 +110,7 @@ class RiskMixin:
         self._invalidate_mods()
         launcher._append_log(
             self.config,
-            f"冲突处理：取消勾选 {'、'.join(dropped_names)}（保留 {len(plan.keep)} 个），重新生成控制器")
+            f"冲突处理：取消勾选 {'、'.join(dropped_names)}（保留 {len(plan.keep)} 个），已重铺 Mods")
         summary: dict[str, Any] = {"skipped": True}
         if plan.remaining:
             result = self.prepare(list(plan.remaining))

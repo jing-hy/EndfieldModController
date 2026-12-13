@@ -37,10 +37,10 @@ def check_controller(ports: _ports.Ports, config: Any, report: Report,
         return
     try:
         result = _staging.stage_and_prepare(ports, config, log=log)
-        report.add("controller", True, f"已重新生成控制器（staging {result.get('patch_count', 0)} 个 Mod）", fixed=True)
-        report.action("重新生成控制器与 staging")
+        report.add("controller", True, f"已重铺 staging 与控制器文件（{result.get('patch_count', 0)} 个 Mod）", fixed=True)
+        report.action("重铺 staging 与控制器文件")
     except Exception as exc:  # noqa: BLE001
-        report.add("controller", False, f"生成控制器失败: {exc}", manual=True)
+        report.add("controller", False, f"重铺控制器文件失败: {exc}", manual=True)
 
 
 def check_poser(ports: _ports.Ports, config: Any, report: Report,

@@ -11,9 +11,9 @@ description:
   en: >
       Our own in-game panel: whether the base gets injected, where the panel may land, whether it can work, legacy clean-up, deploy.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.815Z"
-fingerprint: 174ee6ca7c1de36ca438524a4b164562bd2923e6a0151d36bd8b4fd55d0098ae
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T03:20:00.000Z"
+fingerprint: 4473bbc383c066103b29502f73be7fa45d1cb1d207c3de6abb0586c5e2482d77
 source:
   - path: "endfieldmodcontroller/usecases/reshade/panel.py"
     line: 1

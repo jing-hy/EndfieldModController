@@ -11,11 +11,13 @@ description:
   en: >
       Sections, normalisation (pure).
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.989Z"
-fingerprint: be504fb3c0be1db0ad95f2df98503634a2e1e6b9d20df2222042345b654f8711
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: c48151993b0d6781ef8e4f58548bb0eed8f68ded527cdff244c64408071080e6
 source:
   - path: "frontend/src/domain/settings.ts"
+    line: 1
+    end_line: 623
 apis:
   - protocol: rpc
     path: "domain.settings.SETTINGS_SECTIONS"

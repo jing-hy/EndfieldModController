@@ -11,13 +11,13 @@ description:
   en: >
       Making leave-blank-actually-automatic: fill key paths from built-in components (shallow is milliseconds, deep may scan, and deep once delayed the window to 9.8s), and refill empty strings from the dataclass defaults (an empty path resolves to the data root itself). Lite never fills ReShade-side fields.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.689Z"
-fingerprint: 79dff53d032d3636d6070f3bf20466f2a75f0dfc2f6d1878629794a0dfb79ed1
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: 3f5076a3dc519f2ef700990407e58ec903b6cfdea2db0c8d92b70f9ca072b5e1
 source:
   - path: "endfieldmodcontroller/usecases/config/autofill.py"
     line: 1
-    end_line: 121
+    end_line: 124
 apis:
   - protocol: rpc
     path: "config.usecases.autofill:autofill"
@@ -39,8 +39,8 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.config.usecases.paths
-    label: {zh: "判 staging 与外部 EFMI", en: "Checks staging and EFMI"}
+    to: modecontroller.backend.config.usecases.staging
+    label: {zh: "铺之前对齐中转目录", en: "Aligns staging first"}
   - kind: dataflow
     to: modecontroller.backend.config.defaults
     to_api: "rpc:config_defaults:DATA_ROOT_RELATIVE_FIELDS"

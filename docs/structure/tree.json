@@ -9,13 +9,13 @@
         "repository": "https://github.com/jing-hy/EndfieldModController"
       }
     ],
-    "compiled_at": "2026-12-12T23:22:00.046Z",
+    "compiled_at": "2026-12-13T03:29:15.093Z",
     "stats": {
       "tree_count": 1,
-      "module_count": 758,
-      "leaf_count": 660,
-      "api_count": 1553,
-      "dep_count": 1138,
+      "module_count": 759,
+      "leaf_count": 661,
+      "api_count": 1558,
+      "dep_count": 1116,
       "cross_tree_dep_count": 0,
       "max_depth": 5,
       "layout_count": 98,
@@ -47,9 +47,9 @@
       "fingerprint": "pending",
       "repository": "https://github.com/jing-hy/EndfieldModController",
       "aggregate": {
-        "descendant_count": 757,
+        "descendant_count": 758,
         "own_api_count": 0,
-        "inherited_api_count": 1553,
+        "inherited_api_count": 1558,
         "dep_out": 0,
         "dep_in": 0
       }
@@ -377,9 +377,9 @@
       "updated_at": "2026-12-12T11:13:32.746Z",
       "fingerprint": "0f50261033b1b59a182c274a9ea4155fd68aeb323b306ce023d06e011758cbaa",
       "aggregate": {
-        "descendant_count": 563,
+        "descendant_count": 564,
         "own_api_count": 0,
-        "inherited_api_count": 1068,
+        "inherited_api_count": 1073,
         "dep_out": 0,
         "dep_in": 4
       }
@@ -454,7 +454,7 @@
         "own_api_count": 0,
         "inherited_api_count": 22,
         "dep_out": 4,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.activation.adapters": {
@@ -2413,12 +2413,12 @@
         {
           "path": "endfieldmodcontroller/api/mixins/core.py",
           "line": 1,
-          "end_line": 674
+          "end_line": 677
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.631Z",
-      "fingerprint": "4c07c8139527f16abe65f9bbd2fd90442c09f98f06681cbafbf4309bdbbade60",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "ad3e16b7ed540f7f23d15ba435f87299de1adeb9ab4ae32b2906e5f168301fa5",
       "apis": [
         {
           "protocol": "rpc",
@@ -2870,12 +2870,12 @@
         {
           "path": "endfieldmodcontroller/api/mixins/launch.py",
           "line": 1,
-          "end_line": 387
+          "end_line": 394
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.634Z",
-      "fingerprint": "ff61cde03f4cf0ddb1928c750575ed62d30454563a5c4936418eb98e6f587ae4",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "ec180f11fa2ff2c516f0b73ec32184adfa27aef15fbae6ab82730eeadbebb261",
       "apis": [
         {
           "protocol": "rpc",
@@ -3613,9 +3613,9 @@
           "end_line": 281
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.636Z",
-      "fingerprint": "441975279cdaf9374e8bc022ba9100d65935833095a7958fa86758ca90d08f0b",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "653b26ac5cc41922091997e80c2e4ff01fd35c108adf864ef708aa9e3de0bfff",
       "apis": [
         {
           "protocol": "rpc",
@@ -3941,12 +3941,12 @@
         {
           "path": "endfieldmodcontroller/api/mixins/state.py",
           "line": 1,
-          "end_line": 604
+          "end_line": 620
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.637Z",
-      "fingerprint": "c33b049be2450c3e8f6598c561497ab361e0b2ab7f8d1be807c013668010eb10",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "a153754ee860d0b396f413ce090b338d25118f79dcc4c9c36250fd610d5190cb",
       "apis": [
         {
           "protocol": "rpc",
@@ -4874,9 +4874,9 @@
           "end_line": 687
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.641Z",
-      "fingerprint": "e74248a8078d8a7f4c19f6adc5a05e963fb313239429ccb9d277f3fceb443fa6",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "6ab1c35dd249b42b1bc1f63d45219f68c02b8c425193f0cf7148a2decd863220",
       "apis": [
         {
           "protocol": "rpc",
@@ -8199,7 +8199,7 @@
         "own_api_count": 7,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.baseline.interface": {
@@ -9388,7 +9388,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 8
+        "dep_in": 7
       }
     },
     "modecontroller.backend.builtin.interface": {
@@ -9966,7 +9966,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.builtin.usecases.install": {
@@ -9988,12 +9988,14 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/usecases/builtin/install.py"
+          "path": "endfieldmodcontroller/usecases/builtin/install.py",
+          "line": 1,
+          "end_line": 280
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.672Z",
-      "fingerprint": "9f23b330f14c55bb6f9cbea4f766fbaca970693c32a707ab16544d70fd64c4f8",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "1c276f968c6bd74865672de89b26f3468a339ef5631435bca64eda6b71211823",
       "apis": [
         {
           "protocol": "rpc",
@@ -10017,28 +10019,10 @@
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.builtin.usecases.catalog",
+          "to": "modecontroller.backend.config.usecases.staging",
           "label": {
-            "zh": "调用",
-            "en": "Calls"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.builtin.usecases.plan",
-          "label": {
-            "zh": "调用",
-            "en": "Calls"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.builtin.usecases.ports",
-          "label": {
-            "zh": "调用",
-            "en": "Calls"
+            "zh": "装完按生效 EFMI 对齐",
+            "en": "Aligns staging after install"
           },
           "cross_tree": false
         }
@@ -10047,7 +10031,7 @@
         "descendant_count": 0,
         "own_api_count": 2,
         "inherited_api_count": 0,
-        "dep_out": 3,
+        "dep_out": 1,
         "dep_in": 1
       }
     },
@@ -10194,7 +10178,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.builtin.usecases.ports": {
@@ -10238,7 +10222,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 7
+        "dep_in": 6
       }
     },
     "modecontroller.backend.builtin.usecases.report": {
@@ -11694,9 +11678,9 @@
       "updated_at": "2026-12-08T16:46:45.540Z",
       "fingerprint": "pending",
       "aggregate": {
-        "descendant_count": 20,
+        "descendant_count": 21,
         "own_api_count": 0,
-        "inherited_api_count": 42,
+        "inherited_api_count": 47,
         "dep_out": 0,
         "dep_in": 3
       }
@@ -11722,12 +11706,12 @@
         {
           "path": "endfieldmodcontroller/adapters/config_ports.py",
           "line": 1,
-          "end_line": 183
+          "end_line": 190
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.685Z",
-      "fingerprint": "7d7d23f80bc8735b66005a9b4776964f312aca0f7252c35a6c98ea25c7f18dfd",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "edd51089db5ebe06aae52d5339e44211f9f3647c7f3d106f6a181ebee14b9c20",
       "apis": [
         {
           "protocol": "rpc",
@@ -11742,37 +11726,10 @@
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.config.files",
+          "to": "modecontroller.backend.launch.efmi-layout",
           "label": {
-            "zh": "转发读写原语",
-            "en": "Forwards read/write"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.detect",
-          "label": {
-            "zh": "转发探测",
-            "en": "Forwards detection"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.roots",
-          "label": {
-            "zh": "转发内置布局",
-            "en": "Forwards built-in layout"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.config.sbm-layout",
-          "label": {
-            "zh": "转发注入源判据",
-            "en": "Forwards source test"
+            "zh": "读 XXMI 的 importer_folder",
+            "en": "Reads importer_folder"
           },
           "cross_tree": false
         }
@@ -11781,8 +11738,8 @@
         "descendant_count": 0,
         "own_api_count": 1,
         "inherited_api_count": 0,
-        "dep_out": 4,
-        "dep_in": 1
+        "dep_out": 1,
+        "dep_in": 2
       }
     },
     "modecontroller.backend.config.defaults": {
@@ -11931,7 +11888,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 19
+        "dep_in": 18
       }
     },
     "modecontroller.backend.config.edition": {
@@ -11993,7 +11950,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 9
+        "dep_in": 8
       }
     },
     "modecontroller.backend.config.files": {
@@ -12069,7 +12026,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.config.fsutil": {
@@ -12170,12 +12127,12 @@
         {
           "path": "endfieldmodcontroller/config.py",
           "line": 1,
-          "end_line": 718
+          "end_line": 734
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.687Z",
-      "fingerprint": "d50b641808fc8822415245f220133299d1c8f379e17e567bc2f627b8d2520f84",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "ca11d683055deba1a9fbb8c66f13d8aedb0fa42491f1fa4daef9d137959c4dea",
       "apis": [
         {
           "protocol": "rpc",
@@ -12409,7 +12366,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.config.sbm-layout": {
@@ -12465,7 +12422,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 1
+        "dep_in": 0
       }
     },
     "modecontroller.backend.config.usecases": {
@@ -12491,9 +12448,9 @@
       "updated_at": "2026-12-08T16:32:13.461Z",
       "fingerprint": "pending",
       "aggregate": {
-        "descendant_count": 8,
+        "descendant_count": 9,
         "own_api_count": 0,
-        "inherited_api_count": 14,
+        "inherited_api_count": 19,
         "dep_out": 0,
         "dep_in": 1
       }
@@ -12520,12 +12477,12 @@
         {
           "path": "endfieldmodcontroller/usecases/config/autofill.py",
           "line": 1,
-          "end_line": 121
+          "end_line": 124
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.689Z",
-      "fingerprint": "79dff53d032d3636d6070f3bf20466f2a75f0dfc2f6d1878629794a0dfb79ed1",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "3f5076a3dc519f2ef700990407e58ec903b6cfdea2db0c8d92b70f9ca072b5e1",
       "apis": [
         {
           "protocol": "rpc",
@@ -12549,10 +12506,10 @@
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.config.usecases.paths",
+          "to": "modecontroller.backend.config.usecases.staging",
           "label": {
-            "zh": "判 staging 与外部 EFMI",
-            "en": "Checks staging and EFMI"
+            "zh": "铺之前对齐中转目录",
+            "en": "Aligns staging first"
           },
           "cross_tree": false
         },
@@ -12777,12 +12734,12 @@
         {
           "path": "endfieldmodcontroller/usecases/config/paths.py",
           "line": 1,
-          "end_line": 220
+          "end_line": 199
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.690Z",
-      "fingerprint": "96f408ec936b1359bfd9526fdce771934b8a5dad0fc03666100dacfb25e8f9cf",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "985deab978ae8bcf3b5cea6324b676d5a3bb3be19dc6a45fe266e35e1ff184d6",
       "apis": [
         {
           "protocol": "rpc",
@@ -12837,7 +12794,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.config.usecases.persist": {
@@ -12929,12 +12886,12 @@
         {
           "path": "endfieldmodcontroller/usecases/config/ports.py",
           "line": 1,
-          "end_line": 92
+          "end_line": 99
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.691Z",
-      "fingerprint": "3e5a008ea0c6e97d5ef4685685628233085d26602f653208f38bc5aa93f57db3",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "023f2afa49e2ed8935215e50ccd4cd2afd6c473a8dad57d634f869761373cf0c",
       "apis": [
         {
           "protocol": "rpc",
@@ -12951,7 +12908,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 5
+        "dep_in": 6
       }
     },
     "modecontroller.backend.config.usecases.relocate": {
@@ -13031,6 +12988,109 @@
         "dep_in": 1
       }
     },
+    "modecontroller.backend.config.usecases.staging": {
+      "uid": "a7c3f1b9",
+      "id": "modecontroller.backend.config.usecases.staging",
+      "parent": "modecontroller.backend.config.usecases",
+      "tree": "modecontroller",
+      "depth": 5,
+      "tags": [
+        "config",
+        "usecases"
+      ],
+      "name": {
+        "zh": "中转目录跟随生效 EFMI",
+        "en": "Staging Follows Effective EFMI"
+      },
+      "description": {
+        "zh": "中转 Mod 目录 = 本次真正生效那个 EFMI 的 Mods —— 唯一判据。开内置就用内置那份、用外部就跟 importer_folder；两边只要不是一个目录，控制器铺的 Mod 游戏就读不到（2026-12-13 现场：开内置但中转钉在外部，Mod 一个都不显示）。用户旧值直接覆盖，撞 Mod 库或找不到生效 EFMI 就拦住启动。\n",
+        "en": "The staging Mods directory must equal the Mods of whichever EFMI actually launches: built-in when the built-in switch is on, otherwise the one the XXMI config's importer_folder points at. If they differ, mods staged by the controller are never read by the game. Old user values are overwritten; overlap with the Mod library or an unknown EFMI blocks launch.\n"
+      },
+      "source": [
+        {
+          "path": "endfieldmodcontroller/usecases/config/staging.py",
+          "line": 1,
+          "end_line": 202
+        }
+      ],
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "d3c00fe28334799fe0ef5c7cd5be0d4ade5a3ddf4ac16e72b929b9323a01652f",
+      "apis": [
+        {
+          "protocol": "rpc",
+          "path": "config.usecases.staging:effective_efmi_dir",
+          "description": {
+            "zh": "本次生效的 EFMI 根目录\n",
+            "en": "EFMI root actually in effect\n"
+          },
+          "key": "rpc:config.usecases.staging:effective_efmi_dir"
+        },
+        {
+          "protocol": "rpc",
+          "path": "config.usecases.staging:effective_staging_dir",
+          "description": {
+            "zh": "该用的中转目录\n",
+            "en": "Staging dir it should be\n"
+          },
+          "key": "rpc:config.usecases.staging:effective_staging_dir"
+        },
+        {
+          "protocol": "rpc",
+          "path": "config.usecases.staging:align_staging",
+          "description": {
+            "zh": "对齐中转目录（可拒绝）\n",
+            "en": "Align staging (may refuse)\n"
+          },
+          "key": "rpc:config.usecases.staging:align_staging"
+        },
+        {
+          "protocol": "rpc",
+          "path": "config.usecases.staging:mismatch_reason",
+          "description": {
+            "zh": "不一致的原因文案\n",
+            "en": "Why they do not match\n"
+          },
+          "key": "rpc:config.usecases.staging:mismatch_reason"
+        },
+        {
+          "protocol": "rpc",
+          "path": "config.usecases.staging:staging_auto_value",
+          "description": {
+            "zh": "界面该显示的中转目录\n",
+            "en": "Staging value for the UI\n"
+          },
+          "key": "rpc:config.usecases.staging:staging_auto_value"
+        }
+      ],
+      "deps": [
+        {
+          "kind": "reference",
+          "to": "modecontroller.backend.messages.runtime",
+          "label": {
+            "zh": "对齐/拦截文案",
+            "en": "Alignment copy"
+          },
+          "cross_tree": false
+        },
+        {
+          "kind": "call",
+          "to": "modecontroller.backend.config.usecases.ports",
+          "label": {
+            "zh": "经端口问磁盘与 XXMI 布局",
+            "en": "Asks ports for disk and layout"
+          },
+          "cross_tree": false
+        }
+      ],
+      "aggregate": {
+        "descendant_count": 0,
+        "own_api_count": 5,
+        "inherited_api_count": 0,
+        "dep_out": 2,
+        "dep_in": 4
+      }
+    },
     "modecontroller.backend.config.usecases.validate": {
       "uid": "10bb4d17",
       "id": "modecontroller.backend.config.usecases.validate",
@@ -13053,12 +13113,12 @@
         {
           "path": "endfieldmodcontroller/usecases/config/validate.py",
           "line": 1,
-          "end_line": 55
+          "end_line": 65
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.692Z",
-      "fingerprint": "5d5fea1ef44a1776c94e1944189fc619ddeca2dbe70def5d8e3db5813dbdbe73",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "c61f09c4484124fa78d291388dff5c8ee08687bfb23231af60018de5671b389e",
       "apis": [
         {
           "protocol": "rpc",
@@ -13081,6 +13141,15 @@
           "cross_tree": false
         },
         {
+          "kind": "call",
+          "to": "modecontroller.backend.config.usecases.staging",
+          "label": {
+            "zh": "拦内外混用",
+            "en": "Blocks mixed built-in/external"
+          },
+          "cross_tree": false
+        },
+        {
           "kind": "reference",
           "to": "modecontroller.backend.config.usecases.ports",
           "label": {
@@ -13094,7 +13163,7 @@
         "descendant_count": 0,
         "own_api_count": 1,
         "inherited_api_count": 0,
-        "dep_out": 2,
+        "dep_out": 3,
         "dep_in": 0
       }
     },
@@ -13122,9 +13191,9 @@
           "end_line": 101
         }
       ],
-      "revision": "a2f8b4f89fdb26bbf0d90b11fe19e0f7201350ec",
-      "updated_at": "2026-12-12T13:05:29.835Z",
-      "fingerprint": "34b7e09649bf5fdef28f349bb1aa31385dc8bbca99089683e32be145e8cd24de",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:27:00.000Z",
+      "fingerprint": "15b915181c4262abf496822e2a97a2ef05f45ca2aa90c26279cf92e637164269",
       "apis": [
         {
           "protocol": "rpc",
@@ -13664,7 +13733,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 8
+        "dep_in": 7
       }
     },
     "modecontroller.backend.deps.interface": {
@@ -15933,7 +16002,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 15
+        "dep_in": 14
       }
     },
     "modecontroller.backend.diag.usecases.exit-codes": {
@@ -19184,8 +19253,8 @@
           "end_line": 291
         }
       ],
-      "revision": "c3dc2e2edcf351b3a0cfcad2ea8da79a55100d30",
-      "updated_at": "2026-12-12T23:21:37.875Z",
+      "revision": "bcde8d899b27721bc212fd0cd9cdfa96d9c8b586",
+      "updated_at": "2026-12-12T12:57:25.869Z",
       "fingerprint": "ab8e87f01005c0f6415c2b754d65462e0dd5968b7dded07cdecba4829655161b",
       "apis": [
         {
@@ -20486,7 +20555,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 1
+        "dep_in": 0
       }
     },
     "modecontroller.backend.gameclean": {
@@ -20746,7 +20815,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.gameclean.interface": {
@@ -21867,12 +21936,12 @@
         {
           "path": "endfieldmodcontroller/adapters/launch_ports.py",
           "line": 1,
-          "end_line": 217
+          "end_line": 331
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.746Z",
-      "fingerprint": "778b42b4d3370ff414f7ae9c201435983fb7f6306f7987cb5e3552577da177d8",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "74459f1e9865a2ebfd99bebb61538bbde76006f90a306ed20c19267a60be15d7",
       "apis": [
         {
           "protocol": "rpc",
@@ -21887,199 +21956,19 @@
       "deps": [
         {
           "kind": "call",
-          "to": "modecontroller.backend.launch.procs",
+          "to": "modecontroller.backend.config.usecases.staging",
           "label": {
-            "zh": "进程查询与收掉",
-            "en": "Process queries and kills"
+            "zh": "对齐中转目录（判据唯一）",
+            "en": "Aligns staging (single rule)"
           },
           "cross_tree": false
         },
         {
           "kind": "call",
-          "to": "modecontroller.backend.launch.spawn",
+          "to": "modecontroller.backend.config.adapters",
           "label": {
-            "zh": "拉起子进程",
-            "en": "Spawns processes"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.state",
-          "label": {
-            "zh": "日志与阶段文案",
-            "en": "Logs and stage text"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.reshade-runtime",
-          "label": {
-            "zh": "ReShade 底座与 ini 同步",
-            "en": "ReShade base and ini sync"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.importers",
-          "label": {
-            "zh": "注入库总装",
-            "en": "Injection library assembly"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.addons",
-          "label": {
-            "zh": "插件归位与面板",
-            "en": "Add-on placement and panel"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.xxmi-config",
-          "label": {
-            "zh": "XXMI 配置补写",
-            "en": "XXMI config fixes"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.efmi-layout",
-          "label": {
-            "zh": "EFMI 布局判据",
-            "en": "EFMI layout checks"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.launch.efmi-globals",
-          "label": {
-            "zh": "EFMI 初始化阶段加载纠正",
-            "en": "EFMI early-include fix"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.activation",
-          "label": {
-            "zh": "staging 与手动 Mod 收编",
-            "en": "Staging and mod adoption"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.selfcheck.integrity",
-          "label": {
-            "zh": "完整性检查与修复",
-            "en": "Integrity check and repair"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.builtin.facade",
-          "label": {
-            "zh": "内置组件自愈",
-            "en": "Built-in component healing"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.deps.facade",
-          "label": {
-            "zh": "依赖补齐",
-            "en": "Dependency install"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.diag.usecases.events",
-          "label": {
-            "zh": "启动日志与快照",
-            "en": "Launch log and snapshots"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.baseline.facade",
-          "label": {
-            "zh": "原版基线核对",
-            "en": "Baseline preflight"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.game.pso-cache",
-          "label": {
-            "zh": "着色器缓存清理",
-            "en": "Shader cache cleanup"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.gameclean.facade",
-          "label": {
-            "zh": "启动前净化与快照",
-            "en": "Pre-launch purge and snapshot"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.facade",
-          "label": {
-            "zh": "触摸形变 Mod 入库",
-            "en": "Jiggle mod into library"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.reshade.facade",
-          "label": {
-            "zh": "面板部署",
-            "en": "Panel deployment"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "reference",
-          "to": "modecontroller.backend.config.edition",
-          "label": {
-            "zh": "版本形态",
-            "en": "Edition"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.usecases.scan",
-          "label": {
-            "zh": "扫库与依赖收集",
-            "en": "Library scan"
-          },
-          "cross_tree": false
-        },
-        {
-          "kind": "call",
-          "to": "modecontroller.backend.library.usecases.launchcmd",
-          "label": {
-            "zh": "拼 XXMI 命令行",
-            "en": "Builds XXMI argv"
+            "zh": "取配置端口",
+            "en": "Gets config ports"
           },
           "cross_tree": false
         }
@@ -22088,7 +21977,7 @@
         "descendant_count": 0,
         "own_api_count": 1,
         "inherited_api_count": 0,
-        "dep_out": 22,
+        "dep_out": 2,
         "dep_in": 1
       }
     },
@@ -22155,7 +22044,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 6
+        "dep_in": 5
       }
     },
     "modecontroller.backend.launch.bootstrap": {
@@ -22180,12 +22069,12 @@
         {
           "path": "endfieldmodcontroller/usecases/bootstrap.py",
           "line": 1,
-          "end_line": 578
+          "end_line": 660
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.747Z",
-      "fingerprint": "51eadafa306bc278d9245fd02f289163ffbd9e5b5b91a8fcf503b7d202c948ae",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "125c5eed5461ae3eab828d5fb989bd89a109cf622e9fd5fd18b64c132cc5c07e",
       "apis": [
         {
           "protocol": "rpc",
@@ -22444,7 +22333,7 @@
         "own_api_count": 4,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.launch.efmi-layout": {
@@ -22889,7 +22778,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.nr-autostart": {
@@ -23013,12 +22902,12 @@
         {
           "path": "endfieldmodcontroller/usecases/ports.py",
           "line": 1,
-          "end_line": 105
+          "end_line": 192
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.751Z",
-      "fingerprint": "b3e2b219c8b5c101a75aa7d7ae65dbb8a5bc95ca0ffeb8828f424bfd1090e4e3",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "47994b31bce886b33d40ca9d7d2e0ec3ae7f5f8f3f2092c89bb4e128f4813695",
       "apis": [
         {
           "protocol": "rpc",
@@ -23121,7 +23010,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.reshade-runtime": {
@@ -23178,7 +23067,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 2
+        "dep_in": 1
       }
     },
     "modecontroller.backend.launch.safe-mode": {
@@ -23541,7 +23430,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 2,
-        "dep_in": 5
+        "dep_in": 4
       }
     },
     "modecontroller.backend.launch.state": {
@@ -23605,7 +23494,7 @@
         "own_api_count": 3,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 10
+        "dep_in": 9
       }
     },
     "modecontroller.backend.launch.xxmi-config": {
@@ -23716,7 +23605,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.launch.xxmi-signing": {
@@ -24134,7 +24023,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.library.longpath": {
@@ -25516,7 +25405,7 @@
         "own_api_count": 2,
         "inherited_api_count": 0,
         "dep_out": 1,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.library.usecases.models": {
@@ -25898,7 +25787,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 3,
-        "dep_in": 4
+        "dep_in": 3
       }
     },
     "modecontroller.backend.library.usecases.touch-mod": {
@@ -26273,12 +26162,14 @@
       },
       "source": [
         {
-          "path": "endfieldmodcontroller/messages/runtime.py"
+          "path": "endfieldmodcontroller/messages/runtime.py",
+          "line": 1,
+          "end_line": 245
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.772Z",
-      "fingerprint": "3ed7eee4da8836c031be958684a43ad93a3ca6117662213f01d0b0aee38ef1f9",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "b3f87d847aa85bc394812bd769f50081bcc9daf0b14df7bce5b85173d077906c",
       "apis": [
         {
           "protocol": "file",
@@ -26295,7 +26186,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 0,
-        "dep_in": 0
+        "dep_in": 1
       }
     },
     "modecontroller.backend.messages.ui": {
@@ -31816,7 +31707,7 @@
         "own_api_count": 5,
         "inherited_api_count": 0,
         "dep_out": 9,
-        "dep_in": 20
+        "dep_in": 19
       }
     },
     "modecontroller.backend.reshade.interface": {
@@ -32573,9 +32464,9 @@
           "end_line": 261
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.815Z",
-      "fingerprint": "174ee6ca7c1de36ca438524a4b164562bd2923e6a0151d36bd8b4fd55d0098ae",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "4473bbc383c066103b29502f73be7fa45d1cb1d207c3de6abb0586c5e2482d77",
       "apis": [
         {
           "protocol": "rpc",
@@ -34878,9 +34769,9 @@
           "end_line": 396
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.831Z",
-      "fingerprint": "e97a906644f9851f5658b643ebe817a982edfff1b403cbac50591aec056d3a88",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "d97c22de75b165f52d5551922a6d82388290a3a7a89fffcb1be189c7386b21e1",
       "apis": [
         {
           "protocol": "rpc",
@@ -34971,7 +34862,7 @@
         "own_api_count": 1,
         "inherited_api_count": 0,
         "dep_out": 8,
-        "dep_in": 3
+        "dep_in": 2
       }
     },
     "modecontroller.backend.selfcheck.pe-deps": {
@@ -35172,9 +35063,9 @@
           "end_line": 197
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.832Z",
-      "fingerprint": "e1c36268c3261930a5f2a39580686ff39d9474d9b025bf835caec5cb51abeeab",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "083f4767e9b909b8a1ebf24cec657af8f290da067b75efcd0a5a885b5f2c4b29",
       "apis": [
         {
           "protocol": "rpc",
@@ -35613,9 +35504,9 @@
           "end_line": 193
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.834Z",
-      "fingerprint": "581b82577593cdbd2b43d0267448dd031fbef89512b633040daf85357a3dc7f1",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "ceb02e19052b24cc3daa415907b21ae5a545adcd65976ce3864caf93641c2dc5",
       "apis": [
         {
           "protocol": "rpc",
@@ -35754,9 +35645,9 @@
           "end_line": 212
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.835Z",
-      "fingerprint": "4480e9b9b0ae66f56e4efcd7be2e80409325df80bb438eabf29ad09e099517d0",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T03:20:00.000Z",
+      "fingerprint": "6f8cf0e34bae7dc98fc00bad27f8279fd40e163481f93dbefa0f616aaea54050",
       "apis": [
         {
           "protocol": "rpc",
@@ -41209,9 +41100,9 @@
           "path": "tests/architecture/test_store_module_layout.py"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.880Z",
-      "fingerprint": "857cb4c367e0e97d685539e689d829b92d98dec997171706a270e2898a6bfcab",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:40:00.000Z",
+      "fingerprint": "fea1688c0fd6fe40307c84a6ba14547b6b908142b68bee85c9e001b9810a8ee2",
       "apis": [
         {
           "protocol": "rpc",
@@ -42435,11 +42326,14 @@
         },
         {
           "path": "tests/launch/test_startup_no_network.py"
+        },
+        {
+          "path": "tests/launch/test_launch_staging_consistency.py"
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.935Z",
-      "fingerprint": "4ff9f987cdd7914f60ed355636ef8cd3af3256896986fd66ad0654b0920df5d4",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:40:00.000Z",
+      "fingerprint": "5553c20c0db1db9945fd28e6252b2b9c90974711088cb934fc21b34c40bca64f",
       "apis": [
         {
           "protocol": "rpc",
@@ -46325,12 +46219,14 @@
       },
       "source": [
         {
-          "path": "frontend/src/domain/settings.ts"
+          "path": "frontend/src/domain/settings.ts",
+          "line": 1,
+          "end_line": 623
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:32.989Z",
-      "fingerprint": "be504fb3c0be1db0ad95f2df98503634a2e1e6b9d20df2222042345b654f8711",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "c48151993b0d6781ef8e4f58548bb0eed8f68ded527cdff244c64408071080e6",
       "apis": [
         {
           "protocol": "rpc",
@@ -50732,12 +50628,14 @@
       },
       "source": [
         {
-          "path": "frontend/src/components/settings/SettingsPathsSection.vue"
+          "path": "frontend/src/components/settings/SettingsPathsSection.vue",
+          "line": 1,
+          "end_line": 136
         }
       ],
-      "revision": "30434e13256548925679847c28d87f46528950b6",
-      "updated_at": "2026-12-12T11:13:33.017Z",
-      "fingerprint": "a4b0201fdb8c28fa28b39a8502dbf54b8e840220fac763e08b773ca6eb2a8b48",
+      "revision": "be1362ac7458d661e349e3c193dd5934136bb69f",
+      "updated_at": "2026-12-13T02:35:00.000Z",
+      "fingerprint": "a033ba700f7b82d48241f7504f4700a80ba25ce194ec8161596d883ed88de697",
       "apis": [
         {
           "protocol": "rpc",
@@ -53691,6 +53589,11 @@
     "rpc:config.usecases.persist:safe_save": "modecontroller.backend.config.usecases.persist",
     "rpc:config.usecases.persist:save": "modecontroller.backend.config.usecases.persist",
     "rpc:config.usecases.relocate:relocate_stale_paths": "modecontroller.backend.config.usecases.relocate",
+    "rpc:config.usecases.staging:align_staging": "modecontroller.backend.config.usecases.staging",
+    "rpc:config.usecases.staging:effective_efmi_dir": "modecontroller.backend.config.usecases.staging",
+    "rpc:config.usecases.staging:effective_staging_dir": "modecontroller.backend.config.usecases.staging",
+    "rpc:config.usecases.staging:mismatch_reason": "modecontroller.backend.config.usecases.staging",
+    "rpc:config.usecases.staging:staging_auto_value": "modecontroller.backend.config.usecases.staging",
     "rpc:config.usecases.validate:validate": "modecontroller.backend.config.usecases.validate",
     "rpc:conflict_groups": "modecontroller.backend.api.risk",
     "rpc:ConstantDecl": "modecontroller.backend.library.mods.ini-parse",
@@ -57883,32 +57786,12 @@
     },
     {
       "from": "modecontroller.backend.builtin.usecases.install",
-      "to": "modecontroller.backend.builtin.usecases.catalog",
+      "to": "modecontroller.backend.config.usecases.staging",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "调用",
-        "en": "Calls"
-      }
-    },
-    {
-      "from": "modecontroller.backend.builtin.usecases.install",
-      "to": "modecontroller.backend.builtin.usecases.plan",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用",
-        "en": "Calls"
-      }
-    },
-    {
-      "from": "modecontroller.backend.builtin.usecases.install",
-      "to": "modecontroller.backend.builtin.usecases.ports",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "调用",
-        "en": "Calls"
+        "zh": "装完按生效 EFMI 对齐",
+        "en": "Aligns staging after install"
       }
     },
     {
@@ -58203,42 +58086,12 @@
     },
     {
       "from": "modecontroller.backend.config.adapters",
-      "to": "modecontroller.backend.config.detect",
+      "to": "modecontroller.backend.launch.efmi-layout",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "转发探测",
-        "en": "Forwards detection"
-      }
-    },
-    {
-      "from": "modecontroller.backend.config.adapters",
-      "to": "modecontroller.backend.config.files",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "转发读写原语",
-        "en": "Forwards read/write"
-      }
-    },
-    {
-      "from": "modecontroller.backend.config.adapters",
-      "to": "modecontroller.backend.config.roots",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "转发内置布局",
-        "en": "Forwards built-in layout"
-      }
-    },
-    {
-      "from": "modecontroller.backend.config.adapters",
-      "to": "modecontroller.backend.config.sbm-layout",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "转发注入源判据",
-        "en": "Forwards source test"
+        "zh": "读 XXMI 的 importer_folder",
+        "en": "Reads importer_folder"
       }
     },
     {
@@ -58345,12 +58198,12 @@
     },
     {
       "from": "modecontroller.backend.config.usecases.autofill",
-      "to": "modecontroller.backend.config.usecases.paths",
+      "to": "modecontroller.backend.config.usecases.staging",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "判 staging 与外部 EFMI",
-        "en": "Checks staging and EFMI"
+        "zh": "铺之前对齐中转目录",
+        "en": "Aligns staging first"
       }
     },
     {
@@ -58486,6 +58339,26 @@
       }
     },
     {
+      "from": "modecontroller.backend.config.usecases.staging",
+      "to": "modecontroller.backend.config.usecases.ports",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "经端口问磁盘与 XXMI 布局",
+        "en": "Asks ports for disk and layout"
+      }
+    },
+    {
+      "from": "modecontroller.backend.config.usecases.staging",
+      "to": "modecontroller.backend.messages.runtime",
+      "kind": "reference",
+      "cross_tree": false,
+      "label": {
+        "zh": "对齐/拦截文案",
+        "en": "Alignment copy"
+      }
+    },
+    {
       "from": "modecontroller.backend.config.usecases.validate",
       "to": "modecontroller.backend.config.usecases.paths",
       "kind": "call",
@@ -58503,6 +58376,16 @@
       "label": {
         "zh": "查磁盘与库重叠",
         "en": "Checks disk and overlap"
+      }
+    },
+    {
+      "from": "modecontroller.backend.config.usecases.validate",
+      "to": "modecontroller.backend.config.usecases.staging",
+      "kind": "call",
+      "cross_tree": false,
+      "label": {
+        "zh": "拦内外混用",
+        "en": "Blocks mixed built-in/external"
       }
     },
     {
@@ -60439,222 +60322,22 @@
     },
     {
       "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.activation",
+      "to": "modecontroller.backend.config.adapters",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "staging 与手动 Mod 收编",
-        "en": "Staging and mod adoption"
+        "zh": "取配置端口",
+        "en": "Gets config ports"
       }
     },
     {
       "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.baseline.facade",
+      "to": "modecontroller.backend.config.usecases.staging",
       "kind": "call",
       "cross_tree": false,
       "label": {
-        "zh": "原版基线核对",
-        "en": "Baseline preflight"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.builtin.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "内置组件自愈",
-        "en": "Built-in component healing"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.config.edition",
-      "kind": "reference",
-      "cross_tree": false,
-      "label": {
-        "zh": "版本形态",
-        "en": "Edition"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.deps.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "依赖补齐",
-        "en": "Dependency install"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.diag.usecases.events",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "启动日志与快照",
-        "en": "Launch log and snapshots"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.game.pso-cache",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "着色器缓存清理",
-        "en": "Shader cache cleanup"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.gameclean.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "启动前净化与快照",
-        "en": "Pre-launch purge and snapshot"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.addons",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "插件归位与面板",
-        "en": "Add-on placement and panel"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.efmi-globals",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "EFMI 初始化阶段加载纠正",
-        "en": "EFMI early-include fix"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.efmi-layout",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "EFMI 布局判据",
-        "en": "EFMI layout checks"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.importers",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "注入库总装",
-        "en": "Injection library assembly"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.procs",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "进程查询与收掉",
-        "en": "Process queries and kills"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.reshade-runtime",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "ReShade 底座与 ini 同步",
-        "en": "ReShade base and ini sync"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.spawn",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "拉起子进程",
-        "en": "Spawns processes"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.state",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "日志与阶段文案",
-        "en": "Logs and stage text"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.launch.xxmi-config",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "XXMI 配置补写",
-        "en": "XXMI config fixes"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.library.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "触摸形变 Mod 入库",
-        "en": "Jiggle mod into library"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.library.usecases.launchcmd",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "拼 XXMI 命令行",
-        "en": "Builds XXMI argv"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.library.usecases.scan",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "扫库与依赖收集",
-        "en": "Library scan"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.reshade.facade",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "面板部署",
-        "en": "Panel deployment"
-      }
-    },
-    {
-      "from": "modecontroller.backend.launch.adapters",
-      "to": "modecontroller.backend.selfcheck.integrity",
-      "kind": "call",
-      "cross_tree": false,
-      "label": {
-        "zh": "完整性检查与修复",
-        "en": "Integrity check and repair"
+        "zh": "对齐中转目录（判据唯一）",
+        "en": "Aligns staging (single rule)"
       }
     },
     {
@@ -67097,12 +66780,12 @@
     "modecontroller.backend.config.usecases": {
       "schema_version": 1,
       "id": "modecontroller.backend.config.usecases",
-      "updated_at": "2026-12-08T16:31:08.799Z",
-      "mode": "layers",
+      "updated_at": "2026-12-13T02:39:04.916Z",
+      "mode": "groups",
       "max_columns": 4,
       "reading": {
-        "zh": "按加载顺序读：先看端口（这层能问外部什么），再看加载顺序（谁按顺序调谁），然后是四个一次性迁移与自愈、补齐、校验，最后是需要探测的路径规则。任何一个模块失败都能指到一处代码：顺序错了找加载，值错了找迁移，路径不对找路径规则。",
-        "en": "Read in load order: the ports (what this layer may ask the outside), then the load order itself (who calls whom), then the migrations and self-healing, the fill-in, the validation, and finally the probe-backed path rules."
+        "zh": "按加载顺序读：先看端口（这层能问外部什么），再看加载顺序（谁按顺序调谁），然后是四个一次性迁移与自愈、补齐，接着是「中转目录跟随生效 EFMI」这条判据，最后是拦住启动的校验与需要探测的路径规则。任何一处出错都能指到一处代码：顺序错了找加载，值错了找迁移，路径不对找路径规则，内外混用找中转判据。",
+        "en": "Read in load order: the ports (what this layer may ask the outside), the load order itself, the migrations and self-healing, the fill-in, then the rule that the staging dir follows the EFMI actually in effect, and finally the launch gate with the probe-backed path rules."
       },
       "order": [
         "modecontroller.backend.config.usecases.ports",
@@ -67110,6 +66793,7 @@
         "modecontroller.backend.config.usecases.migrate",
         "modecontroller.backend.config.usecases.relocate",
         "modecontroller.backend.config.usecases.autofill",
+        "modecontroller.backend.config.usecases.staging",
         "modecontroller.backend.config.usecases.validate",
         "modecontroller.backend.config.usecases.persist",
         "modecontroller.backend.config.usecases.paths"
@@ -67144,7 +66828,8 @@
           "children": [
             "modecontroller.backend.config.usecases.migrate",
             "modecontroller.backend.config.usecases.relocate",
-            "modecontroller.backend.config.usecases.autofill"
+            "modecontroller.backend.config.usecases.autofill",
+            "modecontroller.backend.config.usecases.staging"
           ]
         },
         {
@@ -67167,28 +66852,6 @@
           "children": [
             "modecontroller.backend.config.usecases.paths"
           ]
-        }
-      ],
-      "edge_hints": [
-        {
-          "from": "modecontroller.backend.config.usecases.load",
-          "to": "modecontroller.backend.config.usecases.migrate",
-          "lane": 0
-        },
-        {
-          "from": "modecontroller.backend.config.usecases.load",
-          "to": "modecontroller.backend.config.usecases.relocate",
-          "lane": 1
-        },
-        {
-          "from": "modecontroller.backend.config.usecases.load",
-          "to": "modecontroller.backend.config.usecases.autofill",
-          "lane": 2
-        },
-        {
-          "from": "modecontroller.backend.config.usecases.load",
-          "to": "modecontroller.backend.config.usecases.persist",
-          "lane": 3
         }
       ]
     },

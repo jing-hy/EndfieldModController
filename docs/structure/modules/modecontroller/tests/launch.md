@@ -11,9 +11,9 @@ description:
   en: >
       Launch ordering and port injection, hotkey/unified panel protocol, overlay host, first-person and injection switches, first-screen no-network, offline end-to-end. Launch regressions are caught here before a user sees them.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.935Z"
-fingerprint: 4ff9f987cdd7914f60ed355636ef8cd3af3256896986fd66ad0654b0920df5d4
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:40:00.000Z"
+fingerprint: 5553c20c0db1db9945fd28e6252b2b9c90974711088cb934fc21b34c40bca64f
 source:
   - path: "tests/launch/test_component_position_alignment.py"
   - path: "tests/launch/test_controller_ini_lint.py"
@@ -43,6 +43,7 @@ source:
   - path: "tests/launch/test_overlay_window_move.py"
   - path: "tests/launch/test_panel_model.py"
   - path: "tests/launch/test_startup_no_network.py"
+  - path: "tests/launch/test_launch_staging_consistency.py"
 apis:
   - protocol: rpc
     path: "launch.test_component_position_alignment.env"

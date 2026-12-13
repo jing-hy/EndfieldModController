@@ -118,7 +118,7 @@ def check_panel_protocol_lint(ports: _ports.Ports, config: Any, report: Report,
     lint_file = config.staging_mods_path / "MC_Controller" / "controller.lint.txt"
     if not ports.files.is_file(lint_file):
         report.add("panel:protocol_lint", True,
-                   "还没有 controller.lint.txt（先跑一次「一键启动」/「生成控制器」）")
+                   "还没有 controller.lint.txt（先跑一次「一键启动」/「热重载」）")
         return
     try:
         text = ports.files.read_text(lint_file, encoding="utf-8", errors="replace").strip()

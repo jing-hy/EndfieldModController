@@ -240,7 +240,7 @@ export default {
   "支持 png / jpg / webp / gif；留空 = 纯色底。": "PNG / JPG / WEBP / GIF; empty = plain color.",
   "收编外来 Mod": "Adopt foreign mods",
   "改了 Mod 就点「热重载」，不用重启。": "After changes, click Hot reload.",
-  "整理完记得点「生成控制器」。": "Then click Generate controller.",
+  "整理完会立刻重铺一次 Mod；直接点「一键启动」也会自动同步。": "The mods are restaged right after you apply; one-click launch also syncs automatically.",
   "文件：": "File: ",
   "新版下载：": "Download new builds:",
   "新版本已下好，现在重启就会装上。\nMod 库、配置与备份都不动。\n也可以选「稍后」，下次启动再提醒。": "New version downloaded; restart to install.\nMod library, config, backups untouched.\nOr pick \"Later\" for a reminder.",

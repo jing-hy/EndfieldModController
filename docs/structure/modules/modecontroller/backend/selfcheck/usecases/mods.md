@@ -11,9 +11,9 @@ description:
   en: >
       同名资源与互斥 Mod 的冲突汇总。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.834Z"
-fingerprint: 581b82577593cdbd2b43d0267448dd031fbef89512b633040daf85357a3dc7f1
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T03:20:00.000Z"
+fingerprint: ceb02e19052b24cc3daa415907b21ae5a545adcd65976ce3864caf93641c2dc5
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/mods.py"
     line: 1

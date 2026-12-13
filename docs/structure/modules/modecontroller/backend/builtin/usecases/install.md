@@ -11,11 +11,13 @@ description:
   en: >
       XXMI / XXMI-Libs / EFMI / Poser 四个安装器各自的「查 → 下 → 解 → 落 → 记 marker」。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.672Z"
-fingerprint: 9f23b330f14c55bb6f9cbea4f766fbaca970693c32a707ab16544d70fd64c4f8
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: 1c276f968c6bd74865672de89b26f3468a339ef5631435bca64eda6b71211823
 source:
   - path: "endfieldmodcontroller/usecases/builtin/install.py"
+    line: 1
+    end_line: 280
 apis:
   - protocol: rpc
     path: "builtin.install.ensure_xxmi"
@@ -37,12 +39,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.builtin.usecases.catalog
-    label: {zh: "调用", en: "Calls"}
-  - kind: call
-    to: modecontroller.backend.builtin.usecases.plan
-    label: {zh: "调用", en: "Calls"}
-  - kind: call
-    to: modecontroller.backend.builtin.usecases.ports
-    label: {zh: "调用", en: "Calls"}
+    to: modecontroller.backend.config.usecases.staging
+    label: {zh: "装完按生效 EFMI 对齐", en: "Aligns staging after install"}
 ---

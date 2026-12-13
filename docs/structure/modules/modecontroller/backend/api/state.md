@@ -11,13 +11,13 @@ description:
   en: >
       What the UI asks for on boot and after every action: the aggregated state payload (config, mods, dependency report, first-run flag, update hint, device text), app info, and the one-shot initialisation entry.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.637Z"
-fingerprint: c33b049be2450c3e8f6598c561497ab361e0b2ab7f8d1be807c013668010eb10
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: a153754ee860d0b396f413ce090b338d25118f79dcc4c9c36250fd610d5190cb
 source:
   - path: "endfieldmodcontroller/api/mixins/state.py"
     line: 1
-    end_line: 604
+    end_line: 620
 apis:
   - protocol: rpc
     path: "ui_ready"

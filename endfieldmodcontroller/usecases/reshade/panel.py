@@ -190,7 +190,7 @@ def deploy_panel(ports, config: Any, controller_dir: Path, *,
     if addon_source is None:
         note("面板 addon 文件缺失：没有可部署的 endfieldmodcontroller.addon64")
     if not ports.files.is_file(actions_source):
-        note(f"动作清单缺失：{actions_source}（先跑一次「生成控制器」）")
+        note(f"动作清单缺失：{actions_source}（先跑一次「一键启动」/「热重载」）")
 
     cleanup_legacy_panels(ports, config, log=log)
 

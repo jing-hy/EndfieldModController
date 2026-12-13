@@ -261,7 +261,7 @@ HOT_RELOAD_NOT_RUNNING = ("终末地当前没有运行 —— 先点「一键启
 LAUNCH_DUPLICATE_MESSAGE = "启动流程正在进行中（已忽略这次重复请求）"
 
 #: 皮肤总开关关着时那句日志。
-PREPARE_SKIN_OFF_LOG = "皮肤 Mod 已关闭：本次生成控制器不放入任何皮肤（Mods 会清空）"
+PREPARE_SKIN_OFF_LOG = "皮肤 Mod 已关闭：本次不往 Mods 里放任何皮肤（Mods 会清空）"
 
 
 def launch_plan(entry: str, *, game_running: bool) -> list[tuple[LaunchStep, str]]:

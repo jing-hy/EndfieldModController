@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "id": "modecontroller.backend.config.usecases",
-  "updated_at": "2026-12-08T16:31:08.799Z",
-  "mode": "layers",
+  "updated_at": "2026-12-13T02:39:04.916Z",
+  "mode": "groups",
   "max_columns": 4,
   "reading": {
-    "zh": "按加载顺序读：先看端口（这层能问外部什么），再看加载顺序（谁按顺序调谁），然后是四个一次性迁移与自愈、补齐、校验，最后是需要探测的路径规则。任何一个模块失败都能指到一处代码：顺序错了找加载，值错了找迁移，路径不对找路径规则。",
-    "en": "Read in load order: the ports (what this layer may ask the outside), then the load order itself (who calls whom), then the migrations and self-healing, the fill-in, the validation, and finally the probe-backed path rules."
+    "zh": "按加载顺序读：先看端口（这层能问外部什么），再看加载顺序（谁按顺序调谁），然后是四个一次性迁移与自愈、补齐，接着是「中转目录跟随生效 EFMI」这条判据，最后是拦住启动的校验与需要探测的路径规则。任何一处出错都能指到一处代码：顺序错了找加载，值错了找迁移，路径不对找路径规则，内外混用找中转判据。",
+    "en": "Read in load order: the ports (what this layer may ask the outside), the load order itself, the migrations and self-healing, the fill-in, then the rule that the staging dir follows the EFMI actually in effect, and finally the launch gate with the probe-backed path rules."
   },
   "order": [
     "modecontroller.backend.config.usecases.ports",
@@ -14,6 +14,7 @@
     "modecontroller.backend.config.usecases.migrate",
     "modecontroller.backend.config.usecases.relocate",
     "modecontroller.backend.config.usecases.autofill",
+    "modecontroller.backend.config.usecases.staging",
     "modecontroller.backend.config.usecases.validate",
     "modecontroller.backend.config.usecases.persist",
     "modecontroller.backend.config.usecases.paths"
@@ -48,7 +49,8 @@
       "children": [
         "modecontroller.backend.config.usecases.migrate",
         "modecontroller.backend.config.usecases.relocate",
-        "modecontroller.backend.config.usecases.autofill"
+        "modecontroller.backend.config.usecases.autofill",
+        "modecontroller.backend.config.usecases.staging"
       ]
     },
     {
@@ -71,28 +73,6 @@
       "children": [
         "modecontroller.backend.config.usecases.paths"
       ]
-    }
-  ],
-  "edge_hints": [
-    {
-      "from": "modecontroller.backend.config.usecases.load",
-      "to": "modecontroller.backend.config.usecases.migrate",
-      "lane": 0
-    },
-    {
-      "from": "modecontroller.backend.config.usecases.load",
-      "to": "modecontroller.backend.config.usecases.relocate",
-      "lane": 1
-    },
-    {
-      "from": "modecontroller.backend.config.usecases.load",
-      "to": "modecontroller.backend.config.usecases.autofill",
-      "lane": 2
-    },
-    {
-      "from": "modecontroller.backend.config.usecases.load",
-      "to": "modecontroller.backend.config.usecases.persist",
-      "lane": 3
     }
   ]
 }

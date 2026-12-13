@@ -11,11 +11,13 @@ description:
   en: >
       Copy for launch orchestration, overlay and panel, plugins, ReShade and updates.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.772Z"
-fingerprint: 3ed7eee4da8836c031be958684a43ad93a3ca6117662213f01d0b0aee38ef1f9
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: b3f87d847aa85bc394812bd769f50081bcc9daf0b14df7bce5b85173d077906c
 source:
   - path: "endfieldmodcontroller/messages/runtime.py"
+    line: 1
+    end_line: 245
 apis:
   - protocol: file
     path: "runtime"

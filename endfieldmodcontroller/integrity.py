@@ -347,7 +347,7 @@ def repair_integrity(config: AppConfig, log: Callable[[str], None] | None = None
     except Exception as exc:  # noqa: BLE001
         note(f"准备 XXMI 签名密钥失败: {exc}")
 
-    note("重新生成控制器和 staging")
+    note("重新铺 staging 与控制器文件")
     activation.stage_and_prepare(
         config.library_path,
         config.staging_mods_path,

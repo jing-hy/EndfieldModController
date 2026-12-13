@@ -11,13 +11,13 @@ description:
   en: >
       Thin forwarding of the four ports declared by the usecases (files/layout/detect/environment) to the interface layer, with no rules. The facade may swap the built-in XXMI lookup and the four detectors for closures that read the facade's current attributes, because three existing tests stub config.builtin_xxmi_launcher and bypassing it touches the real built-in XXMI.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.685Z"
-fingerprint: 7d7d23f80bc8735b66005a9b4776964f312aca0f7252c35a6c98ea25c7f18dfd
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: edd51089db5ebe06aae52d5339e44211f9f3647c7f3d106f6a181ebee14b9c20
 source:
   - path: "endfieldmodcontroller/adapters/config_ports.py"
     line: 1
-    end_line: 183
+    end_line: 190
 apis:
   - protocol: rpc
     path: "config_ports:build_ports"
@@ -30,15 +30,6 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.config.files
-    label: {zh: "转发读写原语", en: "Forwards read/write"}
-  - kind: call
-    to: modecontroller.backend.config.detect
-    label: {zh: "转发探测", en: "Forwards detection"}
-  - kind: call
-    to: modecontroller.backend.config.roots
-    label: {zh: "转发内置布局", en: "Forwards built-in layout"}
-  - kind: call
-    to: modecontroller.backend.config.sbm-layout
-    label: {zh: "转发注入源判据", en: "Forwards source test"}
+    to: modecontroller.backend.launch.efmi-layout
+    label: {zh: "读 XXMI 的 importer_folder", en: "Reads importer_folder"}
 ---

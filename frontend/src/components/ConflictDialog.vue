@@ -101,7 +101,7 @@ watch(
       <div class="px-4 py-3 border-t" style="border-color: var(--border)">
         <div class="flex items-center justify-between gap-3">
           <span class="text-xs" style="color: var(--text-muted)">
-            {{ t('整理完记得点「生成控制器」。') }}
+            {{ t('整理完会立刻重铺一次 Mod；直接点「一键启动」也会自动同步。') }}
           </span>
           <span class="flex gap-2 shrink-0">
             <button class="btn btn-secondary" @click="emit('cancel')">{{ t("先不处理") }}</button>

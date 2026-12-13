@@ -11,13 +11,13 @@ description:
   en: >
       Thin forwarders implementing every declared port method onto existing modules; no business decisions.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.746Z"
-fingerprint: 778b42b4d3370ff414f7ae9c201435983fb7f6306f7987cb5e3552577da177d8
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: 74459f1e9865a2ebfd99bebb61538bbde76006f90a306ed20c19267a60be15d7
 source:
   - path: "endfieldmodcontroller/adapters/launch_ports.py"
     line: 1
-    end_line: 217
+    end_line: 331
 apis:
   - protocol: rpc
     path: "launch.adapters.LaunchPorts"
@@ -30,71 +30,11 @@ apis:
           
 deps:
   - kind: call
-    to: modecontroller.backend.launch.procs
-    label: {zh: "进程查询与收掉", en: "Process queries and kills"}
+    to: modecontroller.backend.config.usecases.staging
+    label: {zh: "对齐中转目录（判据唯一）", en: "Aligns staging (single rule)"}
   - kind: call
-    to: modecontroller.backend.launch.spawn
-    label: {zh: "拉起子进程", en: "Spawns processes"}
-  - kind: call
-    to: modecontroller.backend.launch.state
-    label: {zh: "日志与阶段文案", en: "Logs and stage text"}
-  - kind: call
-    to: modecontroller.backend.launch.reshade-runtime
-    label: {zh: "ReShade 底座与 ini 同步", en: "ReShade base and ini sync"}
-  - kind: call
-    to: modecontroller.backend.launch.importers
-    label: {zh: "注入库总装", en: "Injection library assembly"}
-  - kind: call
-    to: modecontroller.backend.launch.addons
-    label: {zh: "插件归位与面板", en: "Add-on placement and panel"}
-  - kind: call
-    to: modecontroller.backend.launch.xxmi-config
-    label: {zh: "XXMI 配置补写", en: "XXMI config fixes"}
-  - kind: call
-    to: modecontroller.backend.launch.efmi-layout
-    label: {zh: "EFMI 布局判据", en: "EFMI layout checks"}
-  - kind: call
-    to: modecontroller.backend.launch.efmi-globals
-    label: {zh: "EFMI 初始化阶段加载纠正", en: "EFMI early-include fix"}
-  - kind: call
-    to: modecontroller.backend.activation
-    label: {zh: "staging 与手动 Mod 收编", en: "Staging and mod adoption"}
-  - kind: call
-    to: modecontroller.backend.selfcheck.integrity
-    label: {zh: "完整性检查与修复", en: "Integrity check and repair"}
-  - kind: call
-    to: modecontroller.backend.builtin.facade
-    label: {zh: "内置组件自愈", en: "Built-in component healing"}
-  - kind: call
-    to: modecontroller.backend.deps.facade
-    label: {zh: "依赖补齐", en: "Dependency install"}
-  - kind: call
-    to: modecontroller.backend.diag.usecases.events
-    label: {zh: "启动日志与快照", en: "Launch log and snapshots"}
-  - kind: call
-    to: modecontroller.backend.baseline.facade
-    label: {zh: "原版基线核对", en: "Baseline preflight"}
-  - kind: call
-    to: modecontroller.backend.game.pso-cache
-    label: {zh: "着色器缓存清理", en: "Shader cache cleanup"}
-  - kind: call
-    to: modecontroller.backend.gameclean.facade
-    label: {zh: "启动前净化与快照", en: "Pre-launch purge and snapshot"}
-  - kind: call
-    to: modecontroller.backend.library.facade
-    label: {zh: "触摸形变 Mod 入库", en: "Jiggle mod into library"}
-  - kind: call
-    to: modecontroller.backend.reshade.facade
-    label: {zh: "面板部署", en: "Panel deployment"}
-  - kind: reference
-    to: modecontroller.backend.config.edition
-    label: {zh: "版本形态", en: "Edition"}
-  - kind: call
-    to: modecontroller.backend.library.usecases.scan
-    label: {zh: "扫库与依赖收集", en: "Library scan"}
-  - kind: call
-    to: modecontroller.backend.library.usecases.launchcmd
-    label: {zh: "拼 XXMI 命令行", en: "Builds XXMI argv"}
+    to: modecontroller.backend.config.adapters
+    label: {zh: "取配置端口", en: "Gets config ports"}
 ---
 
 薄包装层：每个方法只做转发与形状适配，任何「要不要做」的判断都在用例层。

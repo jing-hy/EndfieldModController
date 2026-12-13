@@ -11,13 +11,13 @@ description:
   en: >
       The last gate before launch: a configured path that is missing blocks, and staging overlapping the Mod library must block (staging cleanup is an unconditional rmtree, so overlap deletes the user's library). Lite skips the ReShade base check because it ships without one.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.692Z"
-fingerprint: 5d5fea1ef44a1776c94e1944189fc619ddeca2dbe70def5d8e3db5813dbdbe73
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: c61f09c4484124fa78d291388dff5c8ee08687bfb23231af60018de5671b389e
 source:
   - path: "endfieldmodcontroller/usecases/config/validate.py"
     line: 1
-    end_line: 55
+    end_line: 65
 apis:
   - protocol: rpc
     path: "config.usecases.validate:validate"
@@ -32,6 +32,9 @@ deps:
   - kind: call
     to: modecontroller.backend.config.usecases.paths
     label: {zh: "用路径规则判存在", en: "Uses path rules"}
+  - kind: call
+    to: modecontroller.backend.config.usecases.staging
+    label: {zh: "拦内外混用", en: "Blocks mixed built-in/external"}
   - kind: reference
     to: modecontroller.backend.config.usecases.ports
     label: {zh: "查磁盘与库重叠", en: "Checks disk and overlap"}

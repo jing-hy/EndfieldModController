@@ -11,13 +11,13 @@ description:
   en: >
       Protocols declared by the use case: processes, environment, files, third-party components and observation.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.751Z"
-fingerprint: b3e2b219c8b5c101a75aa7d7ae65dbb8a5bc95ca0ffeb8828f424bfd1090e4e3
+revision: be1362ac7458d661e349e3c193dd5934136bb69f
+updated_at: "2026-12-13T02:35:00.000Z"
+fingerprint: 47994b31bce886b33d40ca9d7d2e0ec3ae7f5f8f3f2092c89bb4e128f4813695
 source:
   - path: "endfieldmodcontroller/usecases/ports.py"
     line: 1
-    end_line: 105
+    end_line: 192
 apis:
   - protocol: rpc
     path: "launch.ports.Processes"

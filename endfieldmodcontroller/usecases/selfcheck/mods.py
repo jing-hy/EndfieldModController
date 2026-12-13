@@ -182,7 +182,7 @@ def check_mod_conflicts(ports: _ports.Ports, config: Any, report: Report,
     if problems:
         extra = f"（另有 {proven_ignored} 条『独享标识相交』以前跑通过、已忽略）" if proven_ignored else ""
         report.add("mod_conflicts", False, detail + extra, manual=True)
-        report.action("检测到 Mods 冲突（见上），请在 Mod 库页重新「生成控制器」清理")
+        report.action("检测到 Mods 冲突（见上），请在 Mod 库页处理（处理完会自动重铺）")
     else:
         note = (f"（另有 {proven_ignored} 条『独享标识相交』以前跑通过、已忽略）"
                 if proven_ignored else "")
