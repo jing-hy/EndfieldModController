@@ -9,6 +9,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any
 
+from ...messages import msg
+
 #: 插件自报的三种状态值（见 `sbm/constants.py`）。
 STATUS_HOOKS = "HOOKS_INSTALLED"
 STATUS_CONFIG = "CONFIG_LOADED"
@@ -93,6 +95,24 @@ def plugin_state_from(state: dict[str, Any]) -> PluginState:
         log_tail=list(state.get("log_tail") or []))
 
 
+#: 插件日志里"配置读不到"的特征（就是它把插件自己关掉的）。
+_CONFIG_MISSING_HINTS = ("config.json missing", "config invalid", "config unreadable")
+
+
+def _disabled_reason(plugin: PluginState | None) -> str:
+    """插件自报 DISABLED_SAFE 时**按它自己的日志**给出最可能的原因。
+
+    两种现场的原因与下一步完全不同：
+      * 日志里有 `config missing/invalid` ⇒ 数据根不对（插件按 sbm.dll 位置往上两级找
+        `SecondaryMotion/`），要看的是插件日志里点名的那个路径在不在；
+      * 否则最常见的是"进程里还没有 GameAssembly.dll 就注入"（IL2CPP 未就绪）。
+    """
+    tail = " ".join(str(line) for line in ((plugin.log_tail if plugin else []) or [])).lower()
+    if any(hint in tail for hint in _CONFIG_MISSING_HINTS):
+        return msg("sbm.disabled_config_missing")
+    return msg("sbm.disabled_not_il2cpp")
+
+
 def describe_status(*, switch_on: bool, dll_present: bool, data_ready: bool,
                     outcome: InjectionOutcome | None, plugin: PluginState | None) -> tuple[bool, str]:
     """把"开关 + 在位 + 本次注入结果 + 插件自报"合成一句**如实**的三级文案。
@@ -110,6 +130,11 @@ def describe_status(*, switch_on: bool, dll_present: bool, data_ready: bool,
     if not data_ready:
         return False, ("插件数据未就绪（SecondaryMotion/data/characters.default.json 缺失）"
                        "—— 插件会因配置无效自我禁用")
+    # ⚠️ 插件自己报的状态**排在"本次有没有注入记录"前面**（2026-12-13）：这条链上真正的
+    #    结论是插件写的（`plugin/sbm_log.txt`），而不是我们的注入调用有没有发生过 ——
+    #    否则"注入过、但插件 DISABLED_SAFE"会被说成"已就位，等启动"。
+    if plugin is not None and plugin.is_disabled():
+        return False, _disabled_reason(plugin)
     if outcome is None:
         return True, ("sbm.dll 已就位、插件数据已就绪；本次没有注入记录"
                       "（游戏启动后会自动注入）")
@@ -118,9 +143,10 @@ def describe_status(*, switch_on: bool, dll_present: bool, data_ready: bool,
     if outcome.result == RESULT_FAILED:
         return False, f"注入失败：{outcome.reason or '原因未知'}（不影响启动，下次启动会再试）"
     if outcome.result == RESULT_DISABLED_SAFE or (plugin is not None and plugin.is_disabled()):
-        return False, ("注入成功，但插件自报 DISABLED_SAFE（它把自己关掉了）—— "
-                       "常见原因：进程里还没有 GameAssembly.dll 就注入，或插件数据不完整"
-                       "（见 plugin/sbm_log.txt）")
+        # ⚠️ 先看插件自己写的日志再给原因（2026-12-13 现场）：`sbm_log.txt` 里明确写着
+        #    `[CFG] runtime/config.json missing/unreadable: <游戏目录>/SecondaryMotion/runtime/config.json`
+        #    —— 那是**数据根**不对，不是"注入太早"。一律说"太早"会把用户引去白等。
+        return False, _disabled_reason(plugin)
     status = (plugin.status if plugin is not None else "") or outcome.plugin_status
     if status == STATUS_HOOKS:
         return True, "注入成功，插件自报 HOOKS_INSTALLED（钩子已装上）"
@@ -133,6 +159,6 @@ def describe_status(*, switch_on: bool, dll_present: bool, data_ready: bool,
 __all__ = [
     "InjectionOutcome", "PluginState", "RESULT_DISABLED_SAFE", "RESULT_FAILED",
     "RESULT_OK", "RESULT_SKIPPED_ALREADY", "STATUS_CONFIG", "STATUS_DISABLED",
-    "STATUS_HOOKS", "describe_status", "outcome_from_record", "plugin_state_from",
+    "STATUS_HOOKS", "_disabled_reason", "describe_status", "outcome_from_record", "plugin_state_from",
     "plugin_status_of",
 ]

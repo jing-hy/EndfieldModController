@@ -94,6 +94,38 @@ def export_ok_result(path: Any) -> dict[str, Any]:
     return {"ok": True, "path": str(path)}
 
 
+#: 界面"还活着"的判据：最后一次请求距今不超过这么多秒。
+#: 前端平时每 3 秒左右来一次 `get_state()`（空闲时 ~5 秒），留一倍余量。
+UI_ALIVE_SECONDS = 10.0
+
+
+def ui_gone(last_seen: Any, now: Any) -> bool:
+    """界面是不是已经没了（导出诊断包时判"这一趟的提示还能不能弹出来"）。
+
+    `pywebview` 只认**最后注册的那个窗口**的关闭事件：用户关掉控制器（或游戏退出时
+    管理器跟着走）之后，后端照样跑完导出，但提示框永远弹不出来 —— 2026-12-13 的反馈
+    正是"日志里写着已导出、用户说没生成"。界面此刻还会不会来请求，是唯一可靠的判据。
+
+    ⚠️ `last_seen` 为 None = 还没收到过界面请求（纯命令行 / 首屏之前）⇒ **不判**，
+    保持原来的行为，免得在正常导出时多写一行日志。
+    """
+    if last_seen is None:
+        return False
+    try:
+        return (float(now) - float(last_seen)) > UI_ALIVE_SECONDS
+    except (TypeError, ValueError):
+        return False
+
+
+def export_orphan_result(path: Any) -> dict[str, Any]:
+    """导出成功、但**界面已经不在了**：包里什么都有，只是这趟没人会弹窗。
+
+    前端拿到 `ok=True, ui_gone=True` 也不该再弹（`path` 仍然是真路径）——
+    这条主要给日志与将来的托盘/命令行入口用。
+    """
+    return {"ok": True, "path": str(path), "ui_gone": True}
+
+
 def export_failed_result() -> dict[str, Any]:
     """导出失败：**中文短句 + 下一步**。
 

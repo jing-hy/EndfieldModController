@@ -177,6 +177,7 @@ MESSAGES: dict[str, str] = {
     "overlay.gate_running_before_launch": "游戏在点「一键启动」之前就已经在跑了",
     "overlay.gate_xxmi_not_seen": "本次启动没有拉起过 XXMI（不是从管理器启动的）",
     "overlay.gate_not_injected": "进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）",
+    "overlay.gate_waiting_injection": "正在等 XXMI 把 d3d11.dll 注进进程（最多再等 {seconds} 秒）",
     "overlay.gate_ready": "管理器启动 + XXMI 已注入",
 
     # ── 统一面板（usecases/panel/）──────────────────────────────────
@@ -227,6 +228,9 @@ MESSAGES: dict[str, str] = {
     "sbm.game_dir_recorded": "已记录乳摇管理器的游戏目录: {path}",
     "sbm.manager_exe_missing": "未找到 SecondaryMotion.Manager.exe —— 去依赖页装一下乳摇工具（默认装到 <主路径>/runtime/secondary_motion）",
     "sbm.launch_failed": "启动失败: {error}",
+    "sbm.manager_data_warning": "管理器已打开，但插件数据没补齐（它会要求你重新选游戏目录）: {error}",
+    "sbm.disabled_config_missing": "注入成功，但插件自报 DISABLED_SAFE：**它读不到自己的配置**（plugin/sbm_log.txt 里写着 runtime/config.json missing/invalid）—— 多半是数据根不对：插件按 sbm.dll 的位置往上两级找 SecondaryMotion/，管理器写的那份不在那里。把 plugin/sbm_log.txt 发出来即可定位是哪一侧（不是注入太早，重进游戏也不会变）",
+    "sbm.disabled_not_il2cpp": "注入成功，但插件自报 DISABLED_SAFE（它把自己关掉了）—— 常见原因：进程里还没有 GameAssembly.dll 就注入，或插件数据不完整（见 plugin/sbm_log.txt）",
     "sbm.tool_dir_create_failed": "无法创建工具目录 {path}: {error}",
     "sbm.archive_no_manager": "压缩包里没找到 SecondaryMotion.Manager.exe",
     # 用例层的组合根说明（只在被误用时抛出）。

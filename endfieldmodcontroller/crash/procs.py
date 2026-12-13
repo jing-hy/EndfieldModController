@@ -16,7 +16,8 @@ def _process_ids(name: str = _constants.GAME_PROCESS) -> list[int]:
     try:
         out = subprocess.run(
             ["tasklist", "/FI", f"IMAGENAME eq {name}", "/FO", "CSV", "/NH"],
-            capture_output=True, text=True, errors="replace", timeout=15,
+            # 按 OEM 代码页解（中文系统上 tasklist 的提示是 GBK；写死 utf-8 会变成乱码）
+            capture_output=True, text=True, encoding="oem", errors="replace", timeout=15,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout
     except Exception:  # noqa: BLE001

@@ -68,6 +68,9 @@ def create_diagnostic_bundle(
     inventory_text = game_dir_inventory_text(ports, config, game_path)
 
     with ports.archives.open_archive(out) as archive:
+        # ⚠️ 日志**第一个收**：后来任何一段采集抛异常，包会整个作废（用户拿到"导出失败"），
+        #    而最缺不了的就是日志。2026-12-13 反馈"诊断包没生成"时，包里连 launch.log 都没有，
+        #    只能再从用户的 %TEMP% 捞日志。
         collect_runtime_logs(ports, archive, config, manifest=manifest)
         collect_game_products(ports, archive, config, game_path, manifest=manifest)
         collect_addon_and_listings(ports, archive, config, game_path, manifest=manifest)

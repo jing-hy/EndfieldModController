@@ -17,6 +17,11 @@ def find_process_id(process_name: str) -> int:
     return _injector.find_process_id(process_name)
 
 
+def process_alive(pid: int) -> bool:
+    """这个 pid 现在还在不在（只问存在性，不枚举模块）—— 判据本身在 `injector.process_alive`。"""
+    return _injector.process_alive(pid)
+
+
 def loaded_modules(pid: int) -> list[str]:
     """目标进程里已加载的模块**文件名**（小写）。读不到返回空列表（权限不足等）。"""
     return _injector.list_loaded_modules(pid)
@@ -54,5 +59,5 @@ def is_module_loaded(pid: int, module_name: str) -> bool:
 
 __all__ = [
     "find_process_id", "inject_dll", "is_module_loaded", "loaded_modules",
-    "wait_for_module", "wait_for_process",
+    "process_alive", "wait_for_module", "wait_for_process",
 ]

@@ -207,6 +207,9 @@ class InjectAdapter:
     def find_process_id(self, process_name: str) -> int:
         return _inject.find_process_id(process_name)
 
+    def process_alive(self, pid: int) -> bool:
+        return _inject.process_alive(pid)
+
     def loaded_modules(self, pid: int) -> list[str]:
         return _inject.loaded_modules(pid)
 

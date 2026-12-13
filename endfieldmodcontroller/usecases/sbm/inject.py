@@ -83,10 +83,20 @@ def run(ports: _ports.Ports, config: Any, *, log: Callable[[str], None] | None =
 
     _log(f"乳摇注入: 游戏进程 pid={pid}，等 GameAssembly.dll（IL2CPP）…")
     if not ports.inject.wait_for_module(pid, "GameAssembly.dll", module_timeout):
+        # 等不到 IL2CPP 有两种结局，**必须分开写**（2026-12-13 现场）：游戏被 ACE 在启动阶段
+        # 结束、或反作弊不让读模块 ⇒ 进程里根本没有 GameAssembly.dll；持有进程句柄失败
+        # （权限 / 位数）⇒ 同样"等不到"，但游戏其实活得好好的。以前一律只写"IL2CPP 未就绪"，
+        # 于是所有人都先去查插件，而真因是进程没了。
+        gone = not ports.inject.process_alive(pid)
+        detail = ("游戏进程在启动阶段就结束了（等 GameAssembly.dll 期间）" if gone
+                  else "等不到 GameAssembly.dll（IL2CPP 未就绪）")
         outcome = _models.InjectionOutcome(
-            False, _models.RESULT_FAILED, "等不到 GameAssembly.dll（IL2CPP 未就绪）",
-            pid=pid, injected_at=_stamp())
-        _log("WARN 乳摇注入: 等不到 GameAssembly.dll —— 现在注入会被插件判 DISABLED_SAFE")
+            False, _models.RESULT_FAILED, detail, pid=pid, injected_at=_stamp())
+        if gone:
+            _log(f"WARN 乳摇注入: pid={pid} 已经退出（启动阶段被结束，如 ACE 反作弊）"
+                 " —— 这次没注入；看 Player.log 尾部与游戏退出码，不是插件的问题")
+        else:
+            _log("WARN 乳摇注入: 等不到 GameAssembly.dll —— 现在注入会被插件判 DISABLED_SAFE")
         _persist(ports, config, outcome, log)
         return outcome
 
@@ -151,7 +161,12 @@ def inject_once_if_running(ports: _ports.Ports, config: Any, *,
         return {"attempted": False, "outcome": {}, "actions": []}
     if not ports.inject.is_module_loaded(pid, "GameAssembly.dll"):
         if log:
-            log("乳摇: 游戏在跑但 IL2CPP 还没就绪 —— 这次不注入（后台注入会等它）")
+            # ⚠️ 进程已退出时**不能**再写"后台注入会等它"：后台那条线程盯着的是同一个 pid，
+            #    它等不到任何东西（2026-12-13 现场正是这样：自检说"会等"、后台 180 秒后放弃）。
+            if ports.inject.process_alive(pid):
+                log("乳摇: 游戏在跑但 IL2CPP 还没就绪 —— 这次不注入（后台注入会等它）")
+            else:
+                log(f"乳摇: 进程 pid={pid} 已经退出（启动阶段被结束）—— 这次不注入")
         return {"attempted": False, "outcome": {}, "actions": []}
     target = ports.layout.plugin_target(game)
     if not ports.files.is_file(target):

@@ -35,8 +35,14 @@ def _enabled_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def ensure_plugin_data(ports: _ports.Ports, config: Any,
-                       log: Callable[[str], None] | None = None) -> dict[str, Any]:
-    """把插件**要读的那份**数据补齐（数据根 = 游戏目录，见 `sbm/layout.py`）。"""
+                       log: Callable[[str], None] | None = None,
+                       where: Any = None) -> dict[str, Any]:
+    """把插件**要读的那份**数据补齐（默认数据根 = 游戏目录，见 `sbm/layout.py`）。
+
+    `where` 只给**管理器**用：它的"选游戏文件夹"指的是工具目录下的数据根
+    （`<工具>/SecondaryMotion`），与插件读的 `<游戏目录>/SecondaryMotion` 不是同一处。
+    两边都补齐，用户在管理器里才不会被要求再选一次目录（2026-12-13 反馈）。
+    """
     actions: list[str] = []
     warnings: list[str] = []
 
@@ -49,7 +55,7 @@ def ensure_plugin_data(ports: _ports.Ports, config: Any,
         return {"ok": False, "actions": actions, "warnings": ["未定位到游戏目录"]}
     assets = ports.payload.assets_root_of(getattr(config, "base_dir", None))
     candidates = ports.payload.candidates(assets, ports.layout.tool_dir(config))
-    data_dir = ports.layout.data_dir(game)
+    data_dir = where if where is not None else ports.layout.data_dir(game)
 
     default_chars = data_dir / "data" / "characters.default.json"
     if not ports.files.is_file(default_chars):

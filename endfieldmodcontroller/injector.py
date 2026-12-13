@@ -29,6 +29,8 @@ TH32CS_SNAPMODULE = 0x00000008
 TH32CS_SNAPMODULE32 = 0x00000010
 MEM_RELEASE = 0x8000
 MAX_MODULE_NAME32 = 255
+SYNCHRONIZE = 0x00100000
+WAIT_TIMEOUT = 0x00000102
 
 
 class InjectorError(RuntimeError):
@@ -128,6 +130,26 @@ def _bind_module_snapshot(lib) -> None:
 
 def is_windows() -> bool:
     return hasattr(ctypes, "windll")
+
+
+def process_alive(pid: int) -> bool:
+    """这个 pid 现在还在不在（**只问存在性，不枚举模块、不读内存**）。
+
+    为什么单独一个函数（2026-12-13 现场）：枚举模块要 `PROCESS_QUERY_INFORMATION | PROCESS_VM_READ`，
+    拿不到句柄时返回空表；进程已经被 ACE 结束 / 被反作弊抹掉时同样是空表 —— 只看得见
+    "等不到 GameAssembly.dll"。两件事的下一步完全不同：进程没了就该如实写"启动阶段被结束"，
+    句柄不够才该提示以管理员运行。模块枚举与乳摇注入都靠它把这两件事分开。
+    """
+    if not is_windows():
+        return False
+    kernel32 = _kernel32()
+    handle = kernel32.OpenProcess(SYNCHRONIZE, False, int(pid))
+    if not handle:
+        return False
+    try:
+        return int(kernel32.WaitForSingleObject(handle, 0)) == WAIT_TIMEOUT
+    finally:
+        kernel32.CloseHandle(handle)
 
 
 def find_process_id(process_name: str) -> int:

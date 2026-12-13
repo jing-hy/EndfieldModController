@@ -19,6 +19,11 @@ from ...messages import msg
 #: 这个量级和它一致；再短就会在加载界面阶段就能呼出，又变回"出现太早"）。
 OVERLAY_READY_DELAY = 10.0
 
+#: 「还没看到 d3d11.dll」要宽限多久才算真的没注入。注入发生在进程起来之后（XXMI 实测
+#: 0.5~1.5 秒内完成，读不到模块时更久）；上一局残留的 XXMI 记录会让门禁一上来就查注入，
+#: 那一刻还没注进去 —— 不宽限就会把这一局的面板永久判死（2026-12-13 现场）。
+INJECTION_GRACE = 30.0
+
 
 def overlay_ready(running_since: float, now: float, delay: float = OVERLAY_READY_DELAY) -> bool:
     """游戏连续运行够久了吗（`running_since` = 首次检测到运行的时刻，0 = 没在跑）。"""
@@ -36,6 +41,7 @@ def evaluate_overlay_gate(
     xxmi_seen: bool,
     injected: bool,
     delay: float = OVERLAY_READY_DELAY,
+    injected_grace: float = 0.0,
 ) -> dict[str, Any]:
     """面板到底该不该出现（2026-12-04 用户要求：
     「现在 emc 只要启动后看到有终末地，也不管有没有注入 xxmi、是不是 emc 启动的，就直接开统一管理器」）。
@@ -61,6 +67,14 @@ def evaluate_overlay_gate(
         return {"show": False, "reason": msg("overlay.gate_running_before_launch")}
     if not xxmi_seen:
         return {"show": False, "reason": msg("overlay.gate_xxmi_not_seen")}
+    # ⚠️ 先跑过 XXMI、再进游戏（管理器还在等游戏，用户自己点开游戏）时，门禁看到的可能是
+    #    **上一局残留的 XXMI**；那一刻模块还没进进程 —— 以前这一条会把面板永久判死。
+    #    所以「还没注入」只在这段宽限内成立（与 `OVERLAY_READY_DELAY` 同一量级），
+    #    宽限一过仍读不到才真的不显示（调用方传 0 = 保持旧的"立刻否决"）。
     if not injected:
+        grace = max(float(injected_grace), float(delay))
+        if injected_grace > 0 and (now - running_since) < grace:
+            return {"show": False, "reason": msg("overlay.gate_waiting_injection",
+                                                 seconds=int(grace))}
         return {"show": False, "reason": msg("overlay.gate_not_injected")}
     return {"show": True, "reason": msg("overlay.gate_ready")}

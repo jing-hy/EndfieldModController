@@ -108,15 +108,20 @@ class _Inject:
     """注入桩：只记调用顺序，真注入绝不发生。"""
 
     def __init__(self, *, pid: int = 4321, module_ready: bool = True,
-                 already_loaded: bool = False, raise_on_inject: str = "") -> None:
+                 already_loaded: bool = False, raise_on_inject: str = "",
+                 process_alive: bool = True) -> None:
         self.calls: list[str] = []
         self._pid = pid
         self._module_ready = module_ready
         self._already = already_loaded
         self._raise = raise_on_inject
+        self._alive = process_alive
 
     def find_process_id(self, process_name: str) -> int:
         return self._pid
+
+    def process_alive(self, pid: int) -> bool:
+        return self._alive
 
     def loaded_modules(self, pid: int) -> list[str]:
         return []
@@ -310,6 +315,22 @@ def test_inject_gives_up_without_il2cpp_without_raising(tmp_path, game):
     assert outcome.ok is False and "GameAssembly" in outcome.reason
 
 
+def test_inject_says_process_gone_when_game_died_during_launch(tmp_path, game):
+    """游戏在等 GameAssembly.dll 期间被结束（ACE 反作弊）⇒ 要如实写"进程已退出"。
+
+    2026-12-13 现场：等 180 秒后只留一句"IL2CPP 未就绪"，反馈方与维护者都先去查插件，
+    而真因是进程在启动阶段就没了。
+    """
+    (game / "plugin" / "sbm.dll").write_bytes(b"SBM")
+    inject = _Inject(module_ready=False, process_alive=False)
+    ports = _ports(tmp_path, game, inject=inject, assets=tmp_path / "empty")
+    logs: list[str] = []
+    outcome = uc_inject.run(ports, CONFIG, log=logs.append,
+                            process_timeout=1, module_timeout=1)
+    assert outcome.ok is False and "启动阶段" in outcome.reason, outcome.reason
+    assert any("已经退出" in line for line in logs), logs
+
+
 def test_inject_records_failure_instead_of_raising(tmp_path, game):
     (game / "plugin" / "sbm.dll").write_bytes(b"SBM")
     inject = _Inject(raise_on_inject="OpenProcess failed")
@@ -361,3 +382,88 @@ def test_describe_status_is_three_level_and_honest():
     off = uc_models.describe_status(switch_on=False, dll_present=True, data_ready=True,
                                     outcome=None, plugin=None)
     assert off[0] is True and "关闭" in off[1]
+
+
+# ─────────────────────── 打开管理器前补数据（2026-12-13 反馈）───────────────────────
+
+
+class _ManagerLayout(_Layout):
+    """带"工具目录 + 管理器 exe"的布局桩（管理器自己在工具目录下）。"""
+
+    def __init__(self, tmp: Path, game: Path, tool: Path) -> None:
+        super().__init__(tmp, game)
+        self._tool = tool
+
+    def tool_dir(self, config: Any) -> Any:
+        return self._tool
+
+    def manager_exe(self, config: Any) -> Any:
+        return self._tool / "SecondaryMotion" / "SecondaryMotion.Manager.exe"
+
+
+class _Processes:
+    def __init__(self) -> None:
+        self.launched: list[str] = []
+
+    def spawn_detached(self, exe: Any) -> None:
+        self.launched.append(str(exe))
+
+    def start_background(self, worker: Any) -> None:
+        worker()
+
+    def sleep(self, seconds: float) -> None:
+        return None
+
+
+def test_launch_manager_fills_both_data_roots(tmp_path, game):
+    """管理器与插件读的是**两处**数据根，打开管理器前两处都要补齐。
+
+    现场（2026-12-13）：点「启动乳摇管理器」后，管理器里被要求"选游戏文件夹" ——
+    只补了游戏目录那份，管理器默认指的 <工具>/SecondaryMotion 还是空的。
+    """
+    from endfieldmodcontroller.usecases.sbm import manager as uc_manager
+
+    tool = tmp_path / "secondary_motion"
+    (tool / "SecondaryMotion").mkdir(parents=True)
+    (tool / "SecondaryMotion" / "SecondaryMotion.Manager.exe").write_bytes(b"MZ")
+    assets = tmp_path / "assets"
+    source = assets / "secondary_motion" / "data" / "characters.default.json"
+    source.parent.mkdir(parents=True)
+    source.write_bytes(b"{}")
+    ports = _ports(tmp_path, game, assets=assets)
+    ports.layout = _ManagerLayout(tmp_path, game, tool)
+    processes = _Processes()
+    ports.processes = processes
+    result = uc_manager.launch(ports, CONFIG)
+    assert result["ok"] is True and processes.launched, result
+    assert (game / "SecondaryMotion" / "data" / "characters.default.json").is_file(), "插件读的那份"
+    assert (tool / "SecondaryMotion" / "data" / "characters.default.json").is_file(), "管理器指的那份"
+
+
+# ─────────────── DISABLED_SAFE 的原因要看插件日志（2026-12-13 现场）───────────────
+
+
+def test_disabled_safe_reason_follows_the_plugin_log():
+    """原因要看插件自己写的日志，别一律说"注入太早"。
+
+    现场 `plugin/sbm_log.txt`：`[CFG] runtime/config.json missing/unreadable:
+    <游戏目录>/SecondaryMotion/runtime/config.json` —— 数据根不对，重进游戏也不会变。
+    """
+    tail = [
+        "[PLUGIN] === secondary motion v1 startup ===",
+        "[OK] IL2CPP API resolved",
+        "[CFG] runtime/config.json missing/unreadable: D:/game/SecondaryMotion/runtime/config.json",
+        "[PLUGIN] FAIL: initial config invalid -> DISABLED_SAFE",
+    ]
+    cfg_plugin = uc_models.PluginState(data_ready=True, status="DISABLED_SAFE", log_tail=tail)
+    ok, message = uc_models.describe_status(
+        switch_on=True, dll_present=True, data_ready=True, outcome=None, plugin=cfg_plugin)
+    assert ok is False
+    assert "读不到自己的配置" in message and "数据根" in message, message
+    assert "还没有 GameAssembly" not in message
+    # 日志里没有配置线索 ⇒ 仍然给"IL2CPP 太早"这条老解释（别丢掉真正的那种现场）
+    early = uc_models.PluginState(data_ready=True, status="DISABLED_SAFE",
+                                  log_tail=["[PLUGIN] FAIL: IL2CPP not ready"])
+    ok2, message2 = uc_models.describe_status(
+        switch_on=True, dll_present=True, data_ready=True, outcome=None, plugin=early)
+    assert ok2 is False and "GameAssembly" in message2, message2

@@ -17,8 +17,30 @@ _LAST_COMMAND_LINE_ERROR = ""
 _KERNEL32 = None
 
 
+#: 「没有匹配」时 `tasklist` 自己写的那句提示（**中文系统上是 GBK 字节**）。
+#: 只要认得出这一句，就能肯定"进程确实不在"，而不会把它当成读出来的结果。
+_NO_MATCH_MARKERS = ("No tasks are running", "没有运行的任务", "沒有執行的工作")
+
+
+def _tasklist_unavailable(text: str) -> bool:
+    """输出是不是 `tasklist` 的提示/报错（而不是一行 CSV）。"""
+    lowered = text.strip().lower()
+    if not lowered:
+        return True
+    if lowered.startswith(("info:", "error:", "错误:")):
+        return True
+    return any(marker.lower() in lowered for marker in _NO_MATCH_MARKERS)
+
+
 def tasklist_rows(image_name: str, timeout: float = 4.0) -> list[str]:
-    """`tasklist` 的 CSV 行（非 Windows / 失败返回空表）。"""
+    """`tasklist` 的 CSV 行（非 Windows / 失败返回空表）。
+
+    ⚠️ **不要写死 `encoding="utf-8"`**（2026-12-13，用户诊断包 `20261213-183943`）：
+    `tasklist` 在中文系统上把「没有运行的任务」按 **GBK** 写出来，按 utf-8 解码会变成
+    一串乱码并原样写进 launch.log 的「进程」行 —— 读日志的人只能看到乱码，
+    判断不了那次到底是"没在跑"还是"读失败"。现在按系统 OEM 代码页解，
+    再兜一层"认得出这句提示就当没有"。
+    """
     if os.name != "nt":
         return []
     command = ["tasklist", "/FI", f"IMAGENAME eq {image_name}", "/FO", "CSV", "/NH"]
@@ -28,14 +50,17 @@ def tasklist_rows(image_name: str, timeout: float = 4.0) -> list[str]:
             command,
             capture_output=True,
             text=True,
-            encoding="utf-8",
+            encoding="oem",
             errors="replace",
             timeout=timeout,
             creationflags=creationflags,
         )
     except Exception:  # noqa: BLE001 —— 拿不到进程清单不该打断任何流程
         return []
-    return result.stdout.splitlines()
+    text = result.stdout or ""
+    if _tasklist_unavailable(text):
+        return []
+    return text.splitlines()
 
 
 def process_ids(image_name: str) -> list[int]:
@@ -159,6 +184,7 @@ def running_modules(images: tuple[str, ...], limit: int = 40) -> list[str]:
             proc = subprocess.run(
                 ["tasklist", "/m", "/fi", f"IMAGENAME eq {image}.exe", "/fo", "csv", "/nh"],
                 capture_output=True, text=True, timeout=20,
+                encoding="oem", errors="replace",   # 同上：提示语是 GBK
                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         except (OSError, subprocess.SubprocessError):
             continue

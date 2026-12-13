@@ -191,6 +191,8 @@ class CoreMixin:
         self._modbackup_lock = threading.Lock()
         self._apply_lock = threading.Lock()
         self._ui_ready = threading.Event()
+        # 界面最后一次发请求的时刻（`monotonic`）；导出诊断包用它判「界面是不是还活着」。
+        self._ui_seen_at: float | None = None
         self._update_check_lock = threading.Lock()
         self._start_warm_up()
 
@@ -209,6 +211,7 @@ class CoreMixin:
     def ui_ready(self) -> dict[str, Any]:
         """前端首屏渲染完成后调用：这时才允许后台开始全盘探测。"""
         self._ui_ready.set()
+        self._note_ui_alive()
         try:
             from ... import startup_trace
 

@@ -111,6 +111,9 @@ class ProcessAdapter:
     def injected(self, pid: int) -> bool:
         return _process.injected_in_process(pid)
 
+    def probe(self, pid: int) -> dict[str, bool]:
+        return _process.probe(pid)
+
     def forget(self) -> None:
         return _process.forget()
 

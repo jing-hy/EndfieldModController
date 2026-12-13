@@ -135,6 +135,36 @@ def test_injected_remembers_earlier_success_when_later_sampling_fails(monkeypatc
     finally:
         watchsample.forget_process()
 
+
+def test_injection_failure_is_only_final_after_the_grace() -> None:
+    """"还没注入"要有一段宽限（2026-12-13）。
+
+    现场：管理器先拉起 XXMI、游戏十几秒后才起来，门禁第一次检查时模块还没进进程 ——
+    以前这一条立刻否决并**本局不再检查**，面板因此整局都不出现。
+    """
+    early = gate(injected=False, running_since=1000.0, now=1015.0, injected_grace=30.0)
+    assert early["show"] is False
+    assert "注" in early["reason"], early["reason"]
+    late = gate(injected=False, running_since=1000.0, now=1040.0, injected_grace=30.0)
+    assert late["show"] is False and "d3d11" in late["reason"]
+    # 宽限内注入到位 ⇒ 照常显示（不再因为最早那次"没注入"永久否决）
+    assert gate(injected=True, running_since=1000.0, now=1012.0,
+                injected_grace=30.0)["show"] is True
+
+
+def test_probe_reports_unreadable_modules_separately(monkeypatch) -> None:
+    """读不到模块 ≠ 没注入：`probe` 要把两件事分开报（2026-12-13 现场）。"""
+    from endfieldmodcontroller import watchsample
+    from endfieldmodcontroller.overlay import process as overlay_process
+
+    monkeypatch.setattr(watchsample, "forget_process", lambda pid=None: None)
+    monkeypatch.setattr(watchsample, "loader_seen", lambda pid: False)
+    monkeypatch.setattr(watchsample, "sample",
+                        lambda pid, **kw: {"modules": [], "modules_ok": False})
+    monkeypatch.setattr("endfieldmodcontroller.injector.process_alive", lambda pid: True)
+    facts = overlay_process.probe(4242)
+    assert facts == {"alive": True, "seen": False, "readable": False, "injected": False}
+
 # ---------------------------------------------------------------------------
 # 窗口观感相关的常量 / 无句柄时的安全性
 # ---------------------------------------------------------------------------

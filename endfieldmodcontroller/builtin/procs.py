@@ -17,7 +17,8 @@ def launcher_running() -> bool:
     try:
         result = subprocess.run(
             ["tasklist", "/FI", "IMAGENAME eq XXMI Launcher.exe", "/FO", "CSV", "/NH"],
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            # OEM 代码页（中文系统上是 GBK）：写死 utf-8 会把 "XXMI Launcher.exe" 那行读出乱码
+            capture_output=True, text=True, encoding="oem", errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), timeout=15,
         )
     except (OSError, subprocess.SubprocessError):

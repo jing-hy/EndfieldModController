@@ -212,3 +212,42 @@ def test_player_log_filter_drops_other_gryphline_games(tmp_path):
     src = inspect.getsource(diagnostics.player_log_candidates)
     assert 'tokens = ("endfield",)' in src
     assert "hypergryph" not in src.split("def _looks_like_our_game")[0].split("tokens = (")[1][:40]
+
+
+# ─────── 进程清单的编码：提示语不许以乱码进日志（2026-12-13 诊断包 20261213-183943）───────
+
+
+def test_tasklist_no_match_hint_never_becomes_a_row() -> None:
+    """`tasklist` 的「没有运行的任务」这句**不是**一行 CSV。
+
+    用户诊断包里 launch.log 的「进程」行是 `???: ????????????????????`（GBK 被按 utf-8 解）：
+    读日志的人判断不了那次到底是"没在跑"还是"读失败"。
+    """
+    from endfieldmodcontroller.diag import procs
+
+    for hint in ("信息: 没有运行的任务匹配指定标准。",
+                 "INFO: No tasks are running which match the specified criteria.",
+                 "ERROR: The search filter cannot be recognized.",
+                 ""):
+        assert procs._tasklist_unavailable(hint) is True, hint
+    assert procs._tasklist_unavailable('"Endfield.exe","1234","Console","1","1,000 K"') is False
+
+
+def test_tasklist_runs_with_local_code_page(monkeypatch) -> None:
+    """必须按系统 OEM 代码页解（`encoding="oem"`），不能写死 utf-8。"""
+    from endfieldmodcontroller.diag import procs
+
+    seen: dict = {}
+
+    class _Result:
+        stdout = '"pwsh.exe","1234","Console","1","1,000 K"'
+
+    def fake_run(command, **kwargs):
+        seen.update(kwargs)
+        return _Result()
+
+    monkeypatch.setattr(procs.subprocess, "run", fake_run)
+    monkeypatch.setattr(procs.os, "name", "nt")
+    rows = procs.tasklist_rows("pwsh.exe")
+    assert seen.get("encoding") == "oem", seen
+    assert rows and rows[0].startswith('"pwsh.exe"')

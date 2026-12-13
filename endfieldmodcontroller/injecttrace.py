@@ -129,6 +129,10 @@ def _process_state(pid: int | None) -> dict[str, Any]:
         "modules": modules,
         "third_party_modules": raw_modules,
         "duplicate_loaders": duplicate_loaders,
+        # ⚠️ 一次模块都枚举不到（句柄拿不到 / 反作弊不让读）**不等于**"该进进程的没进"：
+        #    2026-12-13 现场据此报了「**缺 d3d11.dll**」，而游戏此时正跑着、Mod 也生效。
+        #    如实写"读不到模块"，别让反馈者去查一个不存在的注入问题。
+        "modules_unreadable": not entry.get("modules_ok"),
         "expect_missing": [name for name in expected if name.lower() not in names],
     }
 
@@ -211,7 +215,10 @@ def _one_line(entry: dict[str, Any]) -> str:
     if process.get("alive"):
         parts.append(f"进程 pid={process.get('pid')} 第三方模块 {process.get('third_party_count')} 个")
         missing = process.get("expect_missing") or []
-        parts.append("**缺 " + "、".join(missing) + "**" if missing else "该进的两条都在")
+        if process.get("modules_unreadable"):
+            parts.append("模块读不到（权限/反作弊），不判注入")
+        else:
+            parts.append("**缺 " + "、".join(missing) + "**" if missing else "该进的两条都在")
         for name, paths in (process.get("duplicate_loaders") or {}).items():
             parts.append(f"**{name} 进了 {len(paths)} 份（两个 loader 会撞）**")
     elif process.get("error"):
@@ -270,8 +277,12 @@ def render(entries: list[dict[str, Any]] | None = None, *, config: Any = None) -
                 lines.append("        第三方模块: " + "、".join(process["modules"][:12])
                              + ("…" if len(process["modules"]) > 12 else ""))
             missing = process.get("expect_missing") or []
-            lines.append("        ⚠ 该进进程却没进的: " + "、".join(missing) if missing
-                         else "        ✓ 该进进程的两条（d3d12.dll / d3d11.dll）都在")
+            if process.get("modules_unreadable"):
+                lines.append("        ？ 进程里一个模块都枚举不到（句柄权限 / 反作弊）—— "
+                             "不能据此判注入，别把这条当成\"缺 loader\"")
+            else:
+                lines.append("        ⚠ 该进进程却没进的: " + "、".join(missing) if missing
+                             else "        ✓ 该进进程的两条（d3d12.dll / d3d11.dll）都在")
             # ★ 同名 loader 进了两份：这是"两条都在"却依然起不来的典型（2026-10-07 lzh18）
             for name, paths in (process.get("duplicate_loaders") or {}).items():
                 lines.append(f"        ⚠⚠ 进程里有 {len(paths)} 份不同路径的 {name} —— "

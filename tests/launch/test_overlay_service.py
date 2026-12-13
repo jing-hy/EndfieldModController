@@ -75,7 +75,12 @@ def _ports(state: dict, *, page_ready: bool = True, injected: bool = True):
             "window_rect": lambda hwnd: (10, 20, 384, 700),
         },
         hotkeys={"register": lambda mods, vk: True},
-        process={"injected": lambda pid: injected},
+        process={
+            "injected": lambda pid: injected,
+            # 门禁现在多问"进程在不在 / 读不读得到模块"（2026-12-13）：读得到 ⇒ 注入结论可信。
+            "probe": lambda pid: {"alive": True, "seen": injected,
+                                  "readable": True, "injected": injected},
+        },
         shell={
             "page_ready": lambda: page_ready,
             "html_path": lambda: Path("web/dist/overlay/overlay.html"),

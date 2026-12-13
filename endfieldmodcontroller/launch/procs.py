@@ -23,7 +23,8 @@ def _running_process_names(names: list[str]) -> list[str]:
             ["tasklist", "/NH"],
             capture_output=True,
             text=True,
-            encoding="utf-8",
+            # OEM 代码页（中文系统是 GBK）：写死 utf-8 会把带中文的映像名读成乱码
+            encoding="oem",
             errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
             timeout=10,
@@ -264,6 +265,8 @@ def _image_pids(image_name: str) -> set[int]:
         result = subprocess.run(
             ["tasklist", "/FI", f"IMAGENAME eq {image_name}", "/FO", "CSV", "/NH"],
             capture_output=True, text=True, timeout=10,
+            # 「没有运行的任务」那句在中文系统上是 GBK ⇒ 不显式指定就按本地编码解
+            encoding="oem", errors="replace",
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.SubprocessError):

@@ -94,3 +94,31 @@ def test_collector_covers_streamline_and_ngx_manifests():
     assert "nvidia-" in src, "收进来的文件要有可辨认的前缀"
     assert "512 * 1024" in src, "大文件要按节选原则跳过"
     assert "game-" in src, "游戏目录下的小清单也要收"
+
+
+# ─────────────────── 诊断包"没生成"的两种现场（2026-12-13）───────────────────
+
+
+def test_ui_gone_only_when_the_frontend_stopped_calling():
+    """界面还在调 `get_state()` ⇒ 不判"界面没了"；超过余量 ⇒ 判。
+
+    2026-12-13 反馈「诊断包没生成」：包其实照常打出来了，但用户关掉窗口之后没人能弹"包在哪"，
+    于是看起来就是没生成。
+    """
+    from endfieldmodcontroller.usecases.session import diagnostics_ui as uc_diag
+
+    assert uc_diag.ui_gone(None, 1_000.0) is False, "从没收到过界面请求时不许乱判"
+    assert uc_diag.ui_gone(990.0, 1_000.0) is False
+    assert uc_diag.ui_gone(1_000.0 - uc_diag.UI_ALIVE_SECONDS - 1, 1_000.0) is True
+    orphan = uc_diag.export_orphan_result("D:/x/diagnostics-1.zip")
+    assert orphan["ok"] and orphan["ui_gone"] and orphan["path"].endswith(".zip")
+
+
+def test_get_state_marks_the_ui_alive():
+    """导出诊断包的忙闲判据靠它 —— 前端每次 `get_state()` 都要打点。"""
+    from endfieldmodcontroller.api.mixins import core as api_core
+    from endfieldmodcontroller.api.mixins import state as api_state
+
+    assert "_note_ui_alive()" in inspect.getsource(api_state.StateMixin.get_state), \
+        "get_state 没打点 ⇒ 导出诊断包会把界面判成已关闭"
+    assert "_note_ui_alive()" in inspect.getsource(api_core.CoreMixin.ui_ready)

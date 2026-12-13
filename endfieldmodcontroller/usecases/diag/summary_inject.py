@@ -192,7 +192,9 @@ def injection_trace_summary(ports: Ports, config: Any) -> list[str]:
             lines.append(f"         {lib}")
         if proc:
             missing = proc.get("expect_missing") or []
-            verdict = ("该进进程的两条都在" if not missing
+            # 模块一个都枚举不到时不能判"缺 loader"（2026-12-13 现场就这样误报过）。
+            verdict = ("模块读不到（权限 / 反作弊），不判注入" if proc.get("modules_unreadable")
+                       else "该进进程的两条都在" if not missing
                        else f"**缺 {', '.join(missing)}**（注入报告成功、进程里却没有）")
             lines.append(f"      进程 pid={proc.get('pid')} 模块={proc.get('module_count')} "
                          f"第三方={proc.get('third_party_count')} → {verdict}")

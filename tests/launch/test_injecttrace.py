@@ -145,6 +145,27 @@ def test_record_and_read_roundtrip(tmp_path, monkeypatch):
     assert any("注入时间线[" in line for line in logs), logs
 
 
+def test_unreadable_modules_are_not_reported_as_missing_loader(tmp_path, monkeypatch):
+    """一个模块都枚举不到 ⇒ 写"读不到"，**不许**报"缺 d3d11.dll"。
+
+    2026-12-13 现场：游戏正跑着、Mod 也生效，时间线却写「**缺 d3d11.dll**」——
+    反馈者据此去查注入，而真相只是那一刻拿不到模块句柄。
+    """
+    from endfieldmodcontroller import watchsample
+
+    monkeypatch.setattr(watchsample, "sample",
+                        lambda pid, **kw: {"module_count": 0, "modules_ok": False,
+                                          "third_party_count": 0, "modules": []})
+    state = injecttrace._process_state(4242)
+    assert state["modules_unreadable"] is True
+    line = injecttrace._one_line({"process": state})
+    assert "缺" not in line and "读不到" in line, line
+    rendered = injecttrace.render([{"at": "17:03:37", "phase_label": "终末地启动后",
+                                   "process": state}])
+    assert "该进进程却没进的" not in rendered, rendered
+    assert "一个模块都枚举不到" in rendered, rendered
+
+
 def test_render_shows_phases_and_missing(tmp_path, monkeypatch):
     cfg = _isolate(monkeypatch, tmp_path)
     monkeypatch.setattr(injecttrace, "_process_state",

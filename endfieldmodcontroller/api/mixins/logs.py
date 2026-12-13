@@ -85,11 +85,25 @@ class LogsMixin:
         return {"ok": True, "text": diagnostics.read_diagnostic_log(self.config, tail)}
 
     def export_diagnostics(self) -> dict[str, Any]:
-        """导出诊断包（失败给**中文短句 + 下一步**；异常只进诊断日志，不丢给前端）。"""
+        """导出诊断包（失败给**中文短句 + 下一步**；异常只进诊断日志，不丢给前端）。
+
+        ⚠️ 界面「失败」的原因有两种，必须分开（2026-12-13 反馈「诊断包没生成」）：
+          * 真出错 —— 异常写进诊断日志，回一句"导出失败 + 重试"；
+          * 界面自己退出了 —— `pywebview` 只认**最后注册的那个窗口**的关闭事件，
+            用户关掉管理器（或游戏解散时管理器跟着走），打包照样跑完、日志里也有
+            「诊断包已导出」，但弹窗永远弹不出来，用户看到的就是"没生成"。
+            这时界面已经没了，退回提示没有意义 ⇒ 把包**原地放到 logs 目录**（用户点
+            「打开日志目录」就能看到），并写进 launch.log。
+        """
         try:
             path = diagnostics.create_diagnostic_bundle(
                 self.config, game_dir=reshade_integration.detect_game_dir(self.config))
             launcher._append_log(self.config, f"诊断包已导出: {path}")
+            if uc_diag.ui_gone(self._ui_seen_at, time.monotonic()):
+                launcher._append_log(
+                    self.config,
+                    f"诊断包已导出但界面已经关闭，弹窗没法提示 —— 包在 {path}（日志目录里也有同名一份）")
+                return uc_diag.export_orphan_result(path)
             return uc_diag.export_ok_result(path)
         except Exception as exc:  # noqa: BLE001
             diagnostics.log_exception(self.config, "导出诊断包失败", exc, category="diag")

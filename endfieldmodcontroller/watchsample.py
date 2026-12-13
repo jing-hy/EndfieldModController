@@ -205,11 +205,16 @@ def _thread_count(pid: int) -> int:
 _LOADER_SEEN: dict[int, float] = {}
 
 
+#: loader 可能叫的名字：DX11 管线是 `d3d11.dll`，DX12 管线是 `d3d12.dll`。
+#: ⚠️ 只认 d3d11 会漏掉走 DX12 的那一局（2026-12-13 诊断包 `20261213-183943`）。
+_LOADER_NAMES = ("d3d11.dll", "d3d12.dll")
+
+
 def remember_loader(pid: int, modules: list[str]) -> bool:
-    """这批模块里有非系统的 `d3d11.dll`（EFMI/3DMigoto loader）就记住这个 pid。"""
+    """这批模块里有非系统目录的 EFMI/3DMigoto loader（d3d11 / d3d12）就记住这个 pid。"""
     if not pid:
         return False
-    seen = any(os.path.basename(str(path)).lower() == "d3d11.dll" for path in modules)
+    seen = any(os.path.basename(str(path)).lower() in _LOADER_NAMES for path in modules)
     if seen:
         _LOADER_SEEN[int(pid)] = time.time()
     return seen

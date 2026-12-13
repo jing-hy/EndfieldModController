@@ -48,6 +48,7 @@ from .usecases.overlay.hotkey import (  # noqa: F401
     parse_hotkey,
 )
 from .usecases.overlay.gate import (  # noqa: F401
+    INJECTION_GRACE,
     OVERLAY_READY_DELAY,
     evaluate_overlay_gate,
     overlay_ready,
@@ -64,6 +65,7 @@ from .usecases.overlay.style import (  # noqa: F401
 # 接口层原语（名字沿用拆包前，测试与调用方按旧名取用）
 overlay_html_path = _html.overlay_html_path
 injected_in_process = _process.injected_in_process
+probe_process = _process.probe
 force_foreground = _window.force_foreground
 resolve_hwnd = _window.resolve_hwnd
 work_area_of_foreground = _screen.work_area_of_foreground

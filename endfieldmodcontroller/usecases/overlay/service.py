@@ -46,6 +46,7 @@ class OverlayService:
         log: Callable[[str], None] | None = None,
         poll_seconds: float = POLL_SECONDS,
         ready_delay: float = _gate.OVERLAY_READY_DELAY,
+        injection_grace: float = _gate.INJECTION_GRACE,
     ) -> None:
         self._config = config
         self._ports = ports
@@ -54,6 +55,8 @@ class OverlayService:
         self._poll = max(0.05, float(poll_seconds))
         #: 「游戏稳定运行够久」的判据（默认沿用 OVERLAY_READY_DELAY，见 usecases/overlay/gate.py）
         self._ready_delay = float(ready_delay)
+        #: 「还没看到注入」要等多久才算真没注入（见 gate.evaluate_overlay_gate）
+        self._injection_grace = float(injection_grace)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self._panel: PanelApi | None = None
@@ -260,8 +263,8 @@ class OverlayService:
             if ready and self._window is None and not self._failed:
                 if (now - self._last_gate_check) >= gate_interval:
                     self._last_gate_check = now
-                    if any(self._ports.process.injected(pid) for pid in pids):
-                        self._injected_seen = True
+                    self._injected_seen = self._injected_seen or any(
+                        self._probe_injected(pid) for pid in pids)
                     if not self._xxmi_seen:
                         # 先看「这一趟拉起过 XXMI」的记录；再兜底轮询进程（XXMI 可能还没退出）。
                         if self._ports.games.xxmi_launched_at() > 0.0:
@@ -279,6 +282,9 @@ class OverlayService:
                         xxmi_seen=self._xxmi_seen,
                         injected=self._injected_seen,
                         delay=self._ready_delay,
+                        # 注入在进程起来之后才发生（XXMI 0.5~1.5 秒内做完，读不到模块时更久）
+                        # ⇒ 给一段宽限，别让"还没注进去"在第一次门禁就判死（2026-12-13）
+                        injected_grace=self._injection_grace,
                     )
                     reason = str(decision.get("reason") or "")
                     if decision.get("show"):
@@ -294,6 +300,20 @@ class OverlayService:
                 except Exception:  # noqa: BLE001
                     pass
             self._stop.wait(self._poll)
+
+    def _probe_injected(self, pid: int) -> bool:
+        """这个 pid 里有没有 EFMI 的 d3d11.dll；真去问进程的那一步失败就只按旧判据算。"""
+        try:
+            facts = self._ports.process.probe(int(pid)) or {}
+        except Exception:  # noqa: BLE001 —— 采样失败不能反噬面板流程
+            return bool(self._ports.process.injected(int(pid)))
+        if facts.get("injected"):
+            return True
+        if facts.get("alive") and not facts.get("readable"):
+            # ⚠️ 一个模块都读不到 ≠ 没注入（ACE 起来后 OpenProcess 拿不到模块，2026-12-06 实测）。
+            #    门禁日志要能看出"读不到"，别把权限问题写成"XXMI 没注入"（2026-12-13）。
+            self._log(f"统一面板：pid={pid} 的模块这次读不到（句柄权限 / 反作弊），不算没注入")
+        return False
 
     def _note_shown(self) -> Any:
         """面板每次呼出：补记当前档位 + 推进 open_seq（失败不能挡显示）。"""

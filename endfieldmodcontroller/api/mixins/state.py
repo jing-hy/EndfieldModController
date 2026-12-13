@@ -26,6 +26,13 @@ from ...usecases.session import state as uc_state
 class StateMixin:
     """首屏状态包、配置读写、缓存代次与预热。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
 
+    def _note_ui_alive(self) -> None:
+        """界面刚发来一次请求（`get_state` / `ui_ready`）—— 供诊断导出的忙闲判据（见 LogsMixin）。"""
+        try:
+            self._ui_seen_at = time.monotonic()
+        except Exception:  # noqa: BLE001 —— 打点失败绝不能影响首屏
+            pass
+
     def _warm_up(self) -> None:
         """后台预热：全盘探测 + 清理上次自更新残留。**别把重活挪回 __init__。**
 
@@ -338,6 +345,9 @@ class StateMixin:
 
         # 留痕：用来判断前端是否真的完成了初始化（界面空白时先看这几行有没有）
         diagnostics.log_event(self.config, "UI 调用 get_state()", category="ui")
+        # 前端会在首屏、切页、刷新余量时**反复调**它（实测每 3 秒一次）。
+        # 记下"界面此刻活着"：导出诊断包要先看这个，否则会把一阵忙碌误判成界面卡死。
+        self._note_ui_alive()
         mods = self._mods()
         mods_payload = [m.to_dict(include_actions=False) for m in mods]
         # **不扫盘**：本方法跑在 GUI 线程上，扫盘会把窗口渲染一起冻住（详见

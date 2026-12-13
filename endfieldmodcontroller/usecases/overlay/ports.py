@@ -77,9 +77,11 @@ class Hotkeys(Protocol):
 
 
 class Process(Protocol):
-    """游戏进程的注入证据。"""
+    """游戏进程的注入证据（`probe` 比 `injected` 多报两项：在不在、读不读得到模块）。"""
 
     def injected(self, pid: int) -> bool: ...
+
+    def probe(self, pid: int) -> dict[str, bool]: ...
 
     def forget(self) -> None: ...
 
