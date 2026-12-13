@@ -11,8 +11,8 @@ description:
   en: >
       Current page title only.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.019Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.036Z"
 fingerprint: f693c617a972583ccab85048776246045ebf67000b92e9853acd257df394a474
 source:
   - path: "frontend/src/components/shell/TopBar.vue"

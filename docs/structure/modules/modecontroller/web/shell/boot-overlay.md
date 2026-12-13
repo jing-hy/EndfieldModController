@@ -11,8 +11,8 @@ description:
   en: >
       Startup overlay with escape hatch.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.017Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.036Z"
 fingerprint: 94d5b503488cf6a08e2a689d4a688fe601b1d4a8e0333e65937cf742176693d2
 source:
   - path: "frontend/src/components/shell/BootOverlay.vue"

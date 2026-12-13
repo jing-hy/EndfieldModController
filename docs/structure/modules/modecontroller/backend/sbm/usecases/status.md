@@ -11,9 +11,9 @@ description:
   en: >
       Tool, DLL, data readiness, plugin self-reported state and this session's injection result; only one mode remains (direct injection).
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.826Z"
-fingerprint: c0bb1250a3124a96b7af0d451a9043ba7d195607038ac94ff247464db1aeb334
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.974Z"
+fingerprint: 3becc72de1da9515bdac0a0e087e10816fb184b986e9d604c9171f06c2cd3cd6
 source:
   - path: "endfieldmodcontroller/usecases/sbm/status.py"
     line: 1

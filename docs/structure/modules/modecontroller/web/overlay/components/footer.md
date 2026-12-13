@@ -11,8 +11,8 @@ description:
   en: >
       Hotkey hint and close.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.002Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.032Z"
 fingerprint: 644b6a14ec928a5b76de9d388c8e6362c386af7f2e1c367a7a043cea3a02c16a
 source:
   - path: "frontend/src/overlay/components/OverlayFooter.vue"

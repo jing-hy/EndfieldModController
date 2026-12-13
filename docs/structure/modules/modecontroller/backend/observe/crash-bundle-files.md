@@ -11,8 +11,8 @@ description:
   en: >
       Actions that fill a crash bundle: game logs, dumps, configs, mods tree, event log, XXMI logs, environment, zipping.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.784Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.959Z"
 fingerprint: 8576fad589c7b9978827a8e1eab8907e3a7451bda6b9aedf09059c4d66af2b78
 source:
   - path: "endfieldmodcontroller/crash/bundle_env.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Cached images return a local URL immediately; missing ones go to a background thread so they appear one by one; an in-flight batch is never duplicated; one failure never blocks the rest.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.852Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.983Z"
 fingerprint: c83f1e829793e50c862c226cf8529af9047825094a2404137f1e276d0d3735fa
 source:
   - path: "endfieldmodcontroller/usecases/store/images.py"

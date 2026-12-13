@@ -11,8 +11,8 @@ description:
   en: >
       The four-state judgement (not installed, updatable, skipped, up to date) lives only here; the API layer just reads data and reports.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.682Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.920Z"
 fingerprint: 82847b56caa060cd9c48d7a55f95daba1c2b98c27470f30017fa47ad9d896961
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/batch.py"

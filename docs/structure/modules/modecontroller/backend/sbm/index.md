@@ -11,8 +11,8 @@ description:
   en: >
       Integration domain for the SecondaryMotion plugin: deployment, controller-side direct injection, plugin data, uninstall guards, manager and tool-pack import.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.818Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.970Z"
 fingerprint: d868c3120074909219b1c07e2e3166f88f0ed53d7165705f10a426e2d3cff40c
 source:
   - path: "endfieldmodcontroller/secondary_motion.py"

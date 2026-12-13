@@ -11,8 +11,8 @@ description:
   en: >
       Creates the target directory, moves between work and target files, hashes, places atomically, removes remnants and reads sizes.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.728Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.938Z"
 fingerprint: 9abf0501e8316bf40f9702e29a2e748aa1642195d1828b3d457e55384c5d9cbf
 source:
   - path: "endfieldmodcontroller/net/files.py"

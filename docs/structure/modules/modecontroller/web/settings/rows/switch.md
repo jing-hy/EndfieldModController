@@ -11,8 +11,8 @@ description:
   en: >
       Clickable switch row.
       
-revision: 8b71f154ec45a3a8694f338b95cf3a58683fcdd9
-updated_at: "2026-12-13T07:51:43.400Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.035Z"
 fingerprint: 4b6ebca08a2383ad04f8fd9042fcad5c7723dd84ac7a9f87fcec968e78f1f63a
 source:
   - path: "frontend/src/components/settings/SettingsRowSwitch.vue"

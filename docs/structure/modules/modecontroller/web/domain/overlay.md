@@ -11,9 +11,9 @@ description:
   en: >
       Next tier, greyed rows, status tones, reload window, group order (pure).
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.989Z"
-fingerprint: a3547ea29e2c69097dfd75b115d4be217fcb632861e77557601e84162f1308b9
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.028Z"
+fingerprint: ecff37842321b493d5be3446332e38a66d4b214a4a0a0ae0444f43fd93f4d2db
 source:
   - path: "frontend/src/domain/overlay.ts"
 apis:

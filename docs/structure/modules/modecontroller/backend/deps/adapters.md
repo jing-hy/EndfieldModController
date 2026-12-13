@@ -11,8 +11,8 @@ description:
   en: >
       Thin forwarding for three ports with zero judgement.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.696Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.926Z"
 fingerprint: 9dcf795eb1f07214f3539d03902164201ddd15aa341e69292a694450234845bd
 source:
   - path: "endfieldmodcontroller/adapters/deps_ports.py"

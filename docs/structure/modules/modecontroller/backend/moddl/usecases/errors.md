@@ -11,8 +11,8 @@ description:
   en: >
       Whether a failure means a slow or unreachable network, which the UI turns into a proxy hint.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.777Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.956Z"
 fingerprint: 0d1016753f89dddbfb73d5c910a09124596bdf9ddb211163738fe4590357acae
 source:
   - path: "endfieldmodcontroller/usecases/moddl/errors.py"

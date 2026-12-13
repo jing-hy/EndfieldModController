@@ -11,8 +11,8 @@ description:
   en: >
       Single entry point for file sha256, reusing the fsutil implementation so the rule lives in one place; keeps the progress-callback semantics.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.653Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.910Z"
 fingerprint: 157568dad5bb5183901c48d8be2e6d0d71b8ea3aead41675b27f4502ac226a42
 source:
   - path: "endfieldmodcontroller/assets/digest.py"

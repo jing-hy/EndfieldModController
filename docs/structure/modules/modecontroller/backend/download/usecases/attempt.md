@@ -11,8 +11,8 @@ description:
   en: >
       One line from head to tail: probe speed, trust the payload, skip if already complete, choose resume/single/trial-boost, then one shared verify-and-place step.
       
-revision: bcde8d899b27721bc212fd0cd9cdfa96d9c8b586
-updated_at: "2026-12-12T12:57:25.870Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.939Z"
 fingerprint: e4c220e3b7c26b1321db4cfee93360c045705979543b4a5f17bc404bf2071802
 source:
   - path: "endfieldmodcontroller/usecases/net/attempt.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Where the five state files live (integration, safe mode, dxgi swap, global apps, injection clean-up): pure path derivation, zero IO.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.815Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.970Z"
 fingerprint: 8dcb6f41803027876a07cf39d7b5a34291ce77648ba5e48da21f2f4582b8958d
 source:
   - path: "endfieldmodcontroller/usecases/reshade/paths.py"

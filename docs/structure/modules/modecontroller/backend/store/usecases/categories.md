@@ -11,8 +11,8 @@ description:
   en: >
       Roots, Skins, Operators, characters; seven-day cache with a schema check; on failure it silently falls back to the last cache and only raises when there is none.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.851Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.983Z"
 fingerprint: c4f0fdc1aa1f2b3ce29ed444b21461824006263ee7b884e76d6f979879201167
 source:
   - path: "endfieldmodcontroller/usecases/store/categories.py"

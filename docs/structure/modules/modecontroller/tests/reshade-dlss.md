@@ -11,9 +11,9 @@ description:
   en: >
       ReShade deployment and ini stability, DLSS5 / DLSS NR assets and presets, Streamline, EFMI loader, SecondaryMotion and Poser. Third-party bodies stay untouched.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.960Z"
-fingerprint: 0a69ffcb23a7fb1bd38602bb78a8202113c4cc0f058b6481e0c2d06c841f54bd
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.018Z"
+fingerprint: edaf9a6b7c615f6c0903e9a4ae87612a298173f2182e56f462fdff0349d2aac0
 source:
   - path: "tests/reshade-dlss/test_dlss5_nrstyle.py"
   - path: "tests/reshade-dlss/test_dlss5_preset_and_game_dir.py"

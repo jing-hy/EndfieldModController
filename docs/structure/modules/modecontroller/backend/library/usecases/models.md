@@ -11,8 +11,8 @@ description:
   en: >
       Action、ModInfo、PatchRecord 等纯数据记录。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.766Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.953Z"
 fingerprint: 8e8bc2f026a3017f793b3e6bf11d6b91a4f92e9e3a52014a4904fda778a746e2
 source:
   - path: "endfieldmodcontroller/usecases/library/models.py"

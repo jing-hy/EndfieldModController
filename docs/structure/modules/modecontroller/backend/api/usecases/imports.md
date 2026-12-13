@@ -11,8 +11,8 @@ description:
   en: >
       分段导入的去重与入库判定。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.639Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.903Z"
 fingerprint: 7633147139da13cc4d65cff433bad85a88f177d88bf3db9ff12c52110bef0b78
 source:
   - path: "endfieldmodcontroller/usecases/session/imports.py"

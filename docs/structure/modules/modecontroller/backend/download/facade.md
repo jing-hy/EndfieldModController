@@ -11,8 +11,8 @@ description:
   en: >
       The single public entry: builds the port set, hands work to the use cases, and keeps the pre-merge names so existing callers and tests keep working.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.727Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.937Z"
 fingerprint: 81e01c3255222f218936d20841883cf9e6e038bb061197711ea42fe38cf349fa
 source:
   - path: "endfieldmodcontroller/fastnet.py"

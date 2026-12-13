@@ -11,8 +11,8 @@ description:
   en: >
       资源管理器定位与兜底打开。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.708Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.931Z"
 fingerprint: a9a94938bef0d559bc582f75fbd05940588626306abdcfdf27923261efda4d31
 source:
   - path: "endfieldmodcontroller/diag/reveal.py"

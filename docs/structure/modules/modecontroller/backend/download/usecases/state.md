@@ -11,8 +11,8 @@ description:
   en: >
       Whether a boost is running, the last report, DNS cooldown per line, user policy/line-mode/mirror, and the cached token verdict. In-memory only.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.736Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.941Z"
 fingerprint: 2dbe94a1436d007fe68edddd837ef2f50e6a7634432f582e1fcbfa981b0b70ae
 source:
   - path: "endfieldmodcontroller/usecases/net/state.py"

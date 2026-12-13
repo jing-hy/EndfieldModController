@@ -11,9 +11,9 @@ description:
   en: >
       Shapes for injection results and status; pure data, no IO.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.824Z"
-fingerprint: 5083683b6f77aa2045f5885cdc74a215476d9a94c2536b24d30fbdf63520ed6a
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.973Z"
+fingerprint: e86456270c193c19d8c3f546cbde011f8887ea0b4b34051de092c4ac8bd504e3
 source:
   - path: "endfieldmodcontroller/usecases/sbm/models.py"
     line: 1

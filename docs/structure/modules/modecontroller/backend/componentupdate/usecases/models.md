@@ -11,8 +11,8 @@ description:
   en: >
       Pure data shapes for the four states and results.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.683Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.921Z"
 fingerprint: 4f0fcbb500afd11dd29b76b2d49500a2be6e63b5225b831ec8310b6dff33badd
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/models.py"

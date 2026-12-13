@@ -11,8 +11,8 @@ description:
   en: >
       仓库名、资产模式、Streamline 要的九个 dll、marker 名、用户配置文件、组件键（纯数据，零 IO）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.668Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.915Z"
 fingerprint: 34673765408a7c66f4c89cdf0ed17fef4a79db3a75297b6af4711bc2252cd8f0
 source:
   - path: "endfieldmodcontroller/builtin/constants.py"

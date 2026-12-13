@@ -11,8 +11,8 @@ description:
   en: >
       Spawn child processes with UAC elevation and a minimal environment.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.754Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.948Z"
 fingerprint: 7105c711d46ea5050f61611780357c8b67db265503ff3609d3bf5ac579eacf10
 source:
   - path: "endfieldmodcontroller/launch/spawn.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Answers which asset directories with a manifest.json exist on this machine and what a given directory declares. Returns every candidate root in priority order so callers can merge entry by entry, and reads manifest contents. Which roots count and how they merge is a use-case judgement.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.655Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.910Z"
 fingerprint: 4e671f3c910708dac82c588d631526d516cc339c4f3c30ac6e865806867c1d89
 source:
   - path: "endfieldmodcontroller/assets/roots.py"

@@ -6,14 +6,14 @@ tags: [panel, views]
 name: {zh: "动作视图", en: "Action Views"}
 description:
   zh: >
-      把动作清单变成界面能直接渲染的按钮视图：显示名、进度、状态点、可切换性，以及按“角色 → Mod”分组。
+      动作清单 → 可点的按钮 → 分组；另提供清单的 (修改时间, 大小) 签名，供面板判「清单被重新生成过」。
       
   en: >
-      把动作清单变成界面能直接渲染的按钮视图：显示名、进度、状态点、可切换性，以及按“角色 → Mod”分组。
+      Action manifest to clickable buttons and groups; also exposes the manifest (mtime, size) signature so the panel can tell it was regenerated.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.807Z"
-fingerprint: 101c7a97b48be238fe53c4284ede31a4d842008af445b7ae1674502a9c81a193
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.967Z"
+fingerprint: 9c86346c1130c20981220af1b48d9a5764d4897bc7e256bd90d67489cb90c05c
 source:
   - path: "endfieldmodcontroller/usecases/panel/views.py"
 apis:

@@ -11,8 +11,8 @@ description:
   en: >
       Type declarations for dialogs.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.986Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.027Z"
 fingerprint: 0e13f0a8ad8250e1d3f289d3944584e0036ade0c33ba5606b427b2f0cf3d3313
 source:
   - path: "frontend/src/lib/dialog.d.ts"

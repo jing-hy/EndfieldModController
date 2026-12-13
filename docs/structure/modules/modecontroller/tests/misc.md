@@ -11,8 +11,8 @@ description:
   en: >
       Single instance and process locks, zombie reclamation, file-watch prompts, alerts, antivirus detection, UI automation, elevation hints.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.948Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.015Z"
 fingerprint: 664be1bdf5d14682726fa6e469e69fd5a8d8cbc52073d69f3b4a2801b29b5fbd
 source:
   - path: "tests/misc/test_alerts.py"

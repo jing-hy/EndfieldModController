@@ -11,8 +11,8 @@ description:
   en: >
       Mod library view model: cover queue, character polling, menu orchestration.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.032Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.041Z"
 fingerprint: d9e83f67ebe74dd215fa9830fed91685687f25804d64abef498f43ccbb5a92ab
 source:
   - path: "frontend/src/viewmodels/useModLibrary.ts"

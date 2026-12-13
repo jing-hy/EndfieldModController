@@ -11,8 +11,8 @@ description:
   en: >
       Gather the evidence a crash verdict rests on: the injection snapshot (which dlls sit where), CrashSight markers split into reportException vs uploadCrash, the Player.log tail, the normal-exit marker, and the game's own error lines.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.794Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.963Z"
 fingerprint: eb8e6b59a3105f66925d9e5700f33d7ab649ee7d6d2c0ee9ee651ba5cdc87d0e
 source:
   - path: "endfieldmodcontroller/usecases/crash/evidence.py"

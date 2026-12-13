@@ -11,8 +11,8 @@ description:
   en: >
       Which line to try first and which to skip: cooldown per failure kind, direct yields when measured slower than mirrors, a hand-picked mirror goes first without dropping fallbacks.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.733Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.940Z"
 fingerprint: 7a862c6393099f85bf9cc4ef5add18a25da757d45beb9ae6578cee219ac38055
 source:
   - path: "endfieldmodcontroller/usecases/net/lines.py"

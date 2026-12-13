@@ -11,8 +11,8 @@ description:
   en: >
       Flattens the three endpoints' field differences (including the updated fallback), thumbnail tiers, NSFW, local sorting, category counts, id-based merge and HTML-to-text.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.854Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.984Z"
 fingerprint: 67d723ae9218f1dd7853a5f52c5e388044fe24376286f5a165cb7e0ce2d32462
 source:
   - path: "endfieldmodcontroller/usecases/store/records.py"

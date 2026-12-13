@@ -11,8 +11,8 @@ description:
   en: >
       Section heading plus anchor id.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.013Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.035Z"
 fingerprint: fdbc6ccb750914dc9f418dfe2cd2f944e274fe50ec10a8970240458abd17d4c5
 source:
   - path: "frontend/src/components/settings/SettingsSection.vue"

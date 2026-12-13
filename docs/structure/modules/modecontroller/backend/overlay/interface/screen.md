@@ -11,9 +11,9 @@ description:
   en: >
       虚拟屏幕边界、鼠标位置与左键状态、窗口所在显示器的 DPI 缩放、前台窗口工作区；取不到一律给主屏兜底。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.802Z"
-fingerprint: e9fa7db0eb9370502881f4d165b3feebc13ab4880ca2b14fce4fa7bbd8828872
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.965Z"
+fingerprint: 15238cccff9ddce6d8b57a5ee574376f473a8322ef6e1edfd1435099f2338e7d
 source:
   - path: "endfieldmodcontroller/overlay/screen.py"
 apis:

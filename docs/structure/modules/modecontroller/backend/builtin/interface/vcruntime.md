@@ -11,8 +11,8 @@ description:
   en: >
       读已装 VC++ 运行库版本与摘要、官方安装地址；读不到就当“不缺”，别让检查本身变成故障。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.672Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.917Z"
 fingerprint: b09cd25afeff853bce49cb1fb6146ac2fc19b5260f6732fc71157f17f02c9047
 source:
   - path: "endfieldmodcontroller/builtin/vcruntime.py"

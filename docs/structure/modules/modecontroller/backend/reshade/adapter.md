@@ -11,8 +11,8 @@ description:
   en: >
       Thinly forwards the four ports declared by the use-case layer: files, layout, machine environment, logging. No decisions; parameters and exceptions match the pre-split code.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.810Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.968Z"
 fingerprint: b51852a8126d5e6017b7edcd09c45b8cb554495ff73bb57a529e195a3b9d8cf6
 source:
   - path: "endfieldmodcontroller/adapters/reshade_ports.py"

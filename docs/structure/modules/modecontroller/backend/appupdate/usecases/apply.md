@@ -11,8 +11,8 @@ description:
   en: >
       Frozen check, select payload, staleness check, unzip, copy, script, start, record.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.647Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.907Z"
 fingerprint: f2bdc30b33851baf352e4ed79b85f32ba6f6aa385118d04624d0a02698d56e0a
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/apply.py"

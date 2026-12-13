@@ -11,8 +11,8 @@ description:
   en: >
       `ensure_all` 的唯一顺序 + 重试 + 状态归一（有更新 / 待安装不算失败，否则会被重试三次）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.673Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.917Z"
 fingerprint: b8408d06c304275f7c062be7df6fb5194b291546857858745d503e6979fb5311
 source:
   - path: "endfieldmodcontroller/usecases/builtin/orchestrate.py"

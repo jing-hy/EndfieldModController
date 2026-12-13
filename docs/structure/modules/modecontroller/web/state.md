@@ -11,8 +11,8 @@ description:
   en: >
       Frontend global state: get_state payload, current tab (hash deep-link + last_tab), theme persistence.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.019Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.037Z"
 fingerprint: 0df2a31a63bf8174661776dd065f7642da7caf1a47302f191595a58cf92d66cc
 source:
   - path: "frontend/src/store.js"

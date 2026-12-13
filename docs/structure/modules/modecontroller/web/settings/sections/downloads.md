@@ -11,9 +11,9 @@ description:
   en: >
       Proxy, boost, lines, mirror list.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.015Z"
-fingerprint: 1b4d1070763914a8a8b200974dda20b7ffc659c381fe352f316f39ad5177e3e9
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.035Z"
+fingerprint: 0465e8fcd3bd091c9858f4a7585b81da294c815b4b33d6f25ec69189b67bbdb7
 source:
   - path: "frontend/src/components/settings/SettingsDownloadsSection.vue"
 apis:

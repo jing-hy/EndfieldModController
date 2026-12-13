@@ -11,8 +11,8 @@ description:
   en: >
       Zero-IO facts: manifest and add-on names, the proxy allow-list, injection artifacts, content markers. The only interface module the use-case layer may import.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.811Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.968Z"
 fingerprint: 00c5d6257b41ed07e2106d8f3cdaa8f4976987eab6399105f2a60d063a8b6d71
 source:
   - path: "endfieldmodcontroller/reshade/constants.py"

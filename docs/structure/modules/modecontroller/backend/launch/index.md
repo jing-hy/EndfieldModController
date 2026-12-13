@@ -11,9 +11,9 @@ description:
   en: >
       One-click launch: adopt manual mods, re-stage, maintain the XXMI injection library, rewrite XXMI Launcher Config.json, make sure the XXMI signing key exists, install missing dependencies, kill leftovers, start XXMI Launcher (window by default, with an opt-in --nogui mode), and track the game process afterwards.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.751Z"
-fingerprint: 8adfbc5545886337c60eb4a3dcd9dd36485747d9249f980151f7041451802a95
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.947Z"
+fingerprint: fd22d993dbe6fedeae3c883a819e6a811d3ba057e659563730bee5fae9656280
 source:
   - path: "endfieldmodcontroller/launcher.py"
     line: 1

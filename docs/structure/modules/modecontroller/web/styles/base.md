@@ -11,8 +11,8 @@ description:
   en: >
       Global element styles.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.023Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.038Z"
 fingerprint: df511dd09b780110fdc5bd40adbf9659107594da293c451baa5bdca9d7a1f5e3
 source:
   - path: "frontend/src/styles/base.css"

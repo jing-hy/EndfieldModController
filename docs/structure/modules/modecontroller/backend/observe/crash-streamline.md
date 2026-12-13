@@ -11,8 +11,8 @@ description:
   en: >
       Detects parseServerManifest errors, finds broken NGX manifests and completes the automatic replacement.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.792Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.962Z"
 fingerprint: 4c04cd3966176c6ebf188bddb44073b50de97bd778563b2d64b100ea7c5b1e96
 source:
   - path: "endfieldmodcontroller/crash/streamline.py"

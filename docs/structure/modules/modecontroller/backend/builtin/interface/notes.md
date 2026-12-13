@@ -11,8 +11,8 @@ description:
   en: >
       把关键节点写进 `runtime/logs/launch.log`（依赖页的日志框读的就是它）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.669Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.916Z"
 fingerprint: e1240d8103ae38101bf03fb7ce6867454db55cb1b67b66285af0dfaa43c3e170
 source:
   - path: "endfieldmodcontroller/builtin/notes.py"

@@ -11,8 +11,8 @@ description:
   en: >
       What counts as third-party and what must stay: the three-level judgement (official snapshot, trusted local baseline, content markers), user-config exemption, plugin item classification, ReShade content check, backup variant names, backup kind and ordering. All pure functions.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.744Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.945Z"
 fingerprint: c350b02d6c16e3ecf0d6cd58b9f502b0629382477bf3a464318db66a892fe1bc
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/rules.py"

@@ -11,8 +11,8 @@ description:
   en: >
       PE header check, sha256 and extracting the exe from a zip.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.645Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.906Z"
 fingerprint: c21d42ca457e489f5ee7bd81522a3b059e885a7634c553998d2331fa2b29b567
 source:
   - path: "endfieldmodcontroller/appupdate/payload.py"

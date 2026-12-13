@@ -11,9 +11,9 @@ description:
   en: >
       user32 / gdi32 的函数签名与句柄只建一次、全模块复用；集中声明本域用到的常量与结构体。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.803Z"
-fingerprint: a6e7bca393d5c623ca17073d72196462f55de992606d60b7edadc10cef990ce8
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.966Z"
+fingerprint: c499b8da782d98255e58a1b6c7847025286879ec9006d866c2ffc9433612580c
 source:
   - path: "endfieldmodcontroller/overlay/win32.py"
 apis:

@@ -11,8 +11,8 @@ description:
   en: >
       Replace the running program: channels and checks, payload selection, verified download, post-exit swap via a VBS script, and startup cleanup.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.643Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.905Z"
 fingerprint: 7074cafa8683c54ea49cfb534d2657ac20048cc51019aa774fdd41f62cb86a25
 source:
   - path: "endfieldmodcontroller/selfupdate.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Size and time formatting.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.987Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.027Z"
 fingerprint: 6a0608b6e8080ce1a0df37ba07cab413ce9bce083996bc6b84944acd15b13135
 source:
   - path: "frontend/src/domain/format.ts"

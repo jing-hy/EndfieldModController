@@ -11,8 +11,8 @@ description:
   en: >
       Image batching, polling, scroll restore.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.034Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.041Z"
 fingerprint: a31b50d41e9c585e90c4e91009e28d8b047edf2d8b7f7d7043ce2eace8f17c30
 source:
   - path: "frontend/src/viewmodels/useStore.ts"

@@ -11,8 +11,8 @@ description:
   en: >
       Normalise the channel and pick the lookup route.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.647Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.907Z"
 fingerprint: 74ba188fa24da87d4f6f2276944015da11e6cc73d9dd94d083c85ebae4c61cb9
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/channel.py"

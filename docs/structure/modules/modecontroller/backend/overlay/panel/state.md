@@ -11,8 +11,8 @@ description:
   en: >
       读当前档位（读不到或值不在候选里就给 -1，下次点击落到第一档），并把还没记录过的档位补写进 ini。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.806Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.967Z"
 fingerprint: c94c64925537362b4646cb3fc1165963f22424c0af8df5a50f62d1ecb90ee748
 source:
   - path: "endfieldmodcontroller/usecases/panel/state.py"

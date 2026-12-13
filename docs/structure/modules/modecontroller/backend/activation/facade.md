@@ -11,8 +11,8 @@ description:
   en: >
       对外唯一面：把 stage_and_prepare、清理、收编、依赖说明、安全护栏原样 re-export，并注入端口。调用方（接口层、启动、自检）从这里取，不直接碰用例层。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.623Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.897Z"
 fingerprint: fe8bff3f26860429532538faadad75d1a5aa408cec190b5c131c7b70896e8513
 source:
   - path: "endfieldmodcontroller/activation.py"

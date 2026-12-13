@@ -11,9 +11,9 @@ description:
   en: >
       Status of the optional sub-plugins the launch page shows: DLSS5 injection, jiggle-physics install/launch, Poser install/uninstall/web-UI/log tail, and the component add-on toggle. Toggles apply **and** persist; opening Poser downloads nothing when the pack is already local.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.635Z"
-fingerprint: dbb667f96b858f4732a96d0a4cc4fab00db7b54e9a3e8134ecea66d0fbfa2171
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.902Z"
+fingerprint: 98c629362d2fffb4139b271b81df6806f2ce883f9e4117ca1bf2522db0586bb3
 source:
   - path: "endfieldmodcontroller/api/mixins/plugins.py"
     line: 1

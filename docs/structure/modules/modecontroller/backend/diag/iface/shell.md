@@ -11,8 +11,8 @@ description:
   en: >
       PowerShell 运行与超时（永远不抛）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.708Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.931Z"
 fingerprint: cc1aa6d264621a82c279e4beb51e8912e1106997c068e823b972bb144a771dbc
 source:
   - path: "endfieldmodcontroller/diag/shell.py"

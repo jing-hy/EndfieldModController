@@ -11,8 +11,8 @@ description:
   en: >
       Mod dependencies under _deps: manifest, file picking, download cache, unpacking, safe placement, batch retries and the dependency report.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.697Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.926Z"
 fingerprint: 7ab1476775a6ae46ee1919c6a385fd3c823d14c679057cfc3916d67fe20f0514
 source:
   - path: "endfieldmodcontroller/dependencies.py"

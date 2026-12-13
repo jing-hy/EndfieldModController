@@ -11,8 +11,8 @@ description:
   en: >
       Whether this source may open multiple connections right now: tokenless direct GitHub never boosts itself; only lines slower than 1.5 MB/s may hand over to mirror chunk-grabbing; rate-limited hosts stay single.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.733Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.940Z"
 fingerprint: 161fe0403d756d4bb26688c7e189bac9ac2966e1a7cbd851123f0dde6f436027
 source:
   - path: "endfieldmodcontroller/usecases/net/gate.py"

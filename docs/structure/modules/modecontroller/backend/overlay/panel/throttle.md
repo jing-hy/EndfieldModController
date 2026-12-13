@@ -11,8 +11,8 @@ description:
   en: >
       同一个动作的最小点击间隔，防止连点把档位推过头。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.807Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.967Z"
 fingerprint: 72e52cfe9e16b8d62dbe785e51b67f50ca81be2d8bd9078a8c1b9f3ae2acd285
 source:
   - path: "endfieldmodcontroller/usecases/panel/throttle.py"

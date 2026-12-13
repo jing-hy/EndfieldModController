@@ -11,8 +11,8 @@ description:
   en: >
       Post-apply hint banner.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.002Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.032Z"
 fingerprint: 5b429595f2e9528bf1a2a7e7cb6f61f9d68ebc6b45976ce638529d24b3b1de34
 source:
   - path: "frontend/src/overlay/components/OverlayBanner.vue"

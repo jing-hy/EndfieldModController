@@ -11,8 +11,8 @@ description:
   en: >
       The single source for where the program lives: the writable data root (next to the exe when frozen, or config vanishes with the temp dir) and the read-only resource root (inside the unpack dir, or bundled addons are never found), plus the built-in XXMI launcher lookup across two known layouts.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.688Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.923Z"
 fingerprint: 598dfb01172c22899a9e8c29d2657a3f0570855241bdcb99cff29ff8e940bd93
 source:
   - path: "endfieldmodcontroller/config_roots.py"

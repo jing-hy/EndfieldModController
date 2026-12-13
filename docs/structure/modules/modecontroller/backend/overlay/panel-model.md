@@ -11,8 +11,8 @@ description:
   en: >
       Turns each actions.json entry into one clickable item and computes its next option: cycle advances to the next candidate value, toggle flips it, writing into d3dx_user.ini while the caller triggers an F10 reload. This is the whole basis for an external panel being able to change options — synthetic input is swallowed in Endfield (see addon.vkey-inject), so persisted variables plus reload are the only official path.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.804Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.966Z"
 fingerprint: 1eba2193e4baf19edd4b8c993f20274374ccf562425951778c5b8f76e22f8aab
 source:
   - path: "endfieldmodcontroller/panel_model.py"

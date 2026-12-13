@@ -11,8 +11,8 @@ description:
   en: >
       Select the dependencies a mod requires that are not installed.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.701Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.929Z"
 fingerprint: e92152fb1c2031df1a3cb1b393a15d94748b1eed6c9c0d456226c95a4a2a3b22
 source:
   - path: "endfieldmodcontroller/usecases/deps/missing.py"

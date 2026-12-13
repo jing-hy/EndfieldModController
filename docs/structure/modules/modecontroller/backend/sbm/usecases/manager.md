@@ -11,9 +11,9 @@ description:
   en: >
       Ensure data before opening the manager, otherwise it asks for the game folder again.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.824Z"
-fingerprint: eb4a90908f2e4d389add0d8fcd40856c724d091a635164e99780623839ffaa81
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.973Z"
+fingerprint: f5c433343e9a17bceca83eef33f832131eb2cd7522a71b397bef96a93dd3abcb
 source:
   - path: "endfieldmodcontroller/usecases/sbm/manager.py"
     line: 1

@@ -11,8 +11,8 @@ description:
   en: >
       Manifest JSON into a raw dict, tolerating read failures.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.699Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.928Z"
 fingerprint: 265610b0ecb8059e9f50360971e7779249426086ae35edbad1e3e32ced0e5e46
 source:
   - path: "endfieldmodcontroller/deps/manifest.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Classifies what is injected into the game folder (our loader, OptiScaler, the game's own DLSS, a replaced system module) and disables/restores by class, renaming rather than deleting.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.814Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.969Z"
 fingerprint: 274089389b414631a214f5e98c7b56d9f6a46e0b87508b71b9cd30da6fb30c49
 source:
   - path: "endfieldmodcontroller/usecases/reshade/injection.py"

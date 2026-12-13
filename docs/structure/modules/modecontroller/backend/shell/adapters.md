@@ -11,8 +11,8 @@ description:
   en: >
       把 14 个端口逐个薄转发：文件与进程走 shell/，既有能力走 api / launcher / diagnostics / ui_automation 等门面；旧名一律经 app 门面取，保证按 app.xxx 打桩继续生效。零判断。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.838Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.979Z"
 fingerprint: 73dd889a3602d23f85534c1ad26bc800b1af7df1fa8502dda7cfafcaf72bff9b
 source:
   - path: "endfieldmodcontroller/adapters/app_ports.py"

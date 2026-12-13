@@ -11,8 +11,8 @@ description:
   en: >
       系统模块与游戏原版对照、驱动模块、进程内 NVIDIA 模块。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.714Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.933Z"
 fingerprint: 055f32a68a8815757261c5ae6a6b08a0825f5353f297ad1fba37d2930b3828bf
 source:
   - path: "endfieldmodcontroller/usecases/diag/graphics.py"

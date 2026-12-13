@@ -11,8 +11,8 @@ description:
   en: >
       URL拆解、唯一命名、建目录。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.776Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.956Z"
 fingerprint: 79d4a95989f15cfb82a9326d25a93d574fb1c7bdc46aa8822f1768892302bbde
 source:
   - path: "endfieldmodcontroller/moddownload/naming.py"

@@ -11,8 +11,8 @@ description:
   en: >
       XXMI 根目录与 `XXMI Launcher.exe` 定位（用户自己那份也要认）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.671Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.916Z"
 fingerprint: c61c6cae6b5b052bf318bc2af23c7f539aad9c83829e990c3c5b0fe8ffb9b3ad
 source:
   - path: "endfieldmodcontroller/builtin/targets.py"

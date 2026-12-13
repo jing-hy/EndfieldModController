@@ -2,7 +2,7 @@
   "schema_version": 1,
   "ok": true,
   "project": "normify-modecontroller",
-  "compiled_at": "2026-12-13T08:14:21.170Z",
+  "compiled_at": "2026-12-13T16:08:00.352Z",
   "stats": {
     "tree_count": 1,
     "module_count": 759,
@@ -26,19 +26,19 @@
   },
   "artifacts": {
     "tree.json": {
-      "sha256": "06a0621ec866aa9346b29451ea2ac2496c942c8bb44b7d1b063fcf5a997ec72b",
-      "bytes": 2311666
+      "sha256": "abd2aa937cba10a3929d4d46313135373dd9dc72a203ce9ea4aae9eaea0d8580",
+      "bytes": 2312039
     },
     "outline.md": {
-      "sha256": "1a6123c962e228b48d5656f76714fefa3ffb0a4f6f054a104ccfc1e0903d2fd9",
-      "bytes": 184482
+      "sha256": "4378a9138a717a40addc3096b7dcae55e1668f07f9085efaf67c824f5084f82e",
+      "bytes": 184562
     },
     "api-index.json": {
       "sha256": "92acd85df153f14d9d2fecfb1fa532c56681c16ceced16a72e5060c833de7ec9",
       "bytes": 125024
     },
     "receipt.json": {
-      "sha256": "751defea1faba7f6b48ace57d5f3673e55b250ef87397fa70d7ad5338bd79ad5",
+      "sha256": "fabc241720b5f37e398dc59f40533bc5901d7d3585717e1219f757031ad3345b",
       "bytes": 1042
     }
   }

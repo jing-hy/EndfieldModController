@@ -11,8 +11,8 @@ description:
   en: >
       Component import integrity, i18n shard merging, theme colors, update badge, open-path fallbacks: the cross-page basics; per-page behaviour lives in its domain group.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.917Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.004Z"
 fingerprint: f660c29e59b80320d4bcda4dccd14af0ee2492725fe41271669e2fc9e81d1227
 source:
   - path: "tests/frontend/test_open_path_fallback.py"

@@ -11,8 +11,8 @@ description:
   en: >
       一眼状态、诊断摘要、启动前只读核对三者同一口径；拿不到官方数据就是 official_unknown，任何调用方不得据此判通过。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.667Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.915Z"
 fingerprint: 9054d057f6801155bc46a7722cedd61892699b1010425c70207f41bc45d903ca
 source:
   - path: "endfieldmodcontroller/usecases/baseline/status.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Re-exports and injection only; all 20 legacy public names are kept because the download queue and store details call them.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.773Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.955Z"
 fingerprint: 468dbaa66eaf63a3838c444bda663bcfe3f18ff7586a78e070c626409a87e042
 source:
   - path: "endfieldmodcontroller/moddl.py"

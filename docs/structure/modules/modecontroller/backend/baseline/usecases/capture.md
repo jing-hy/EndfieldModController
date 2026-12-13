@@ -11,8 +11,8 @@ description:
   en: >
       把游戏目录那份原样复制进基线并记 size/sha256/mtime；刷新前把旧的整份移到 _prev（只留最近一份）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.664Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.914Z"
 fingerprint: 6e091cf0b9b6b262d4379d25c9e64a211b931596bccfa54494a3cb3cecf13e04
 source:
   - path: "endfieldmodcontroller/usecases/baseline/capture.py"

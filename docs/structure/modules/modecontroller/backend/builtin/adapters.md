@@ -11,8 +11,8 @@ description:
   en: >
       把 11 个端口逐个薄转发到接口层与既有门面（github / offline_deps / dependencies / crashwatch / game_clean / reshade_integration / initialize / fsutil），零判断。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.667Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.915Z"
 fingerprint: 0cf961280558e8ca9ee500c47984709d2a328600276106f57ef9dd8c2c521d3a
 source:
   - path: "endfieldmodcontroller/adapters/builtin_ports.py"

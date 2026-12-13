@@ -11,8 +11,8 @@ description:
   en: >
       Accept only http/https, dedupe keeping order, derive file names and truncate long ones.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.780Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.958Z"
 fingerprint: 508fd6571dec403d37360b165bccd1b4eb81bc9ff597d5566052f47c7f99e5b1
 source:
   - path: "endfieldmodcontroller/usecases/moddl/urls.py"

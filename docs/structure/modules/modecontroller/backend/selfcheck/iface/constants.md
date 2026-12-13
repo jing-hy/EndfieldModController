@@ -11,8 +11,8 @@ description:
   en: >
       文件清单、section 名、忽略名单、内置 ReShade.ini 底稿。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.827Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.974Z"
 fingerprint: 56226899ed3a346288bbfa939e7f537a437c176ba96d0c66fd091afa4197c7bc
 source:
   - path: "endfieldmodcontroller/selfcheck/constants.py"

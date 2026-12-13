@@ -6,14 +6,14 @@ tags: [panel, api]
 name: {zh: "面板接口实现", en: "Panel API Implementation"}
 description:
   zh: >
-      覆盖层 js_api 的实现体：首屏数据、切档、重载、状态行、拖动、首次说明、重扫、收起。失败只落成面板内一行提示，绝不弹系统框（会穿透游戏画面）。
+      覆盖层 js_api 的实现体：首屏数据、切档、重载、状态行、拖动、首次说明、重扫、收起；动作清单按文件签名自动重读（热重载/生成控制器后不必重开面板）。失败只落成面板内一行提示，绝不弹系统框（会穿透游戏画面）。
       
   en: >
-      覆盖层 js_api 的实现体：首屏数据、切档、重载、状态行、拖动、首次说明、重扫、收起。失败只落成面板内一行提示，绝不弹系统框（会穿透游戏画面）。
+      The overlay js_api body: first paint, advance a value, reload, status line, dragging, intro, rescan, close; the action manifest is re-read when its file signature changes (no need to reopen the panel after a hot reload). Failures stay inside the panel, never as system dialogs.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.805Z"
-fingerprint: 74ad855be3f29bf02a6bc41277a3ba2c2f0756d53f4fc7f35507364c23317e88
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T16:07:55.391Z"
+fingerprint: ea401da3e60920484883ff76209848c0c1c2412d066e584a2fb79c9b0dbf5823
 source:
   - path: "endfieldmodcontroller/usecases/panel/api.py"
 apis:

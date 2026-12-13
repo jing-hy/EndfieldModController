@@ -11,8 +11,8 @@ description:
   en: >
       Normalises announcement payloads.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.984Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.027Z"
 fingerprint: 7e8ec816235ae109ff79fb34e2f3181886050e3e63edf84fb46afff6cc4ecc30
 source:
   - path: "frontend/src/domain/announce.ts"

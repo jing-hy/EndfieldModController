@@ -11,9 +11,9 @@ description:
   en: >
       Launch ordering and port injection, hotkey/unified panel protocol, overlay host, first-person and injection switches, first-screen no-network, offline end-to-end. Launch regressions are caught here before a user sees them.
       
-revision: be1362ac7458d661e349e3c193dd5934136bb69f
-updated_at: "2026-12-13T02:40:00.000Z"
-fingerprint: 5553c20c0db1db9945fd28e6252b2b9c90974711088cb934fc21b34c40bca64f
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T16:07:55.394Z"
+fingerprint: 3eafe6f4340dba5f304cc6a46100f7c8968f841b94b53933c551877cfc3c37bf
 source:
   - path: "tests/launch/test_component_position_alignment.py"
   - path: "tests/launch/test_controller_ini_lint.py"

@@ -11,8 +11,8 @@ description:
   en: >
       启动时间线的打点入口（吞异常，打点失败绝不挡启动）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.846Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.981Z"
 fingerprint: 5a4987bed10e5785b992061d0c8acab85fde8cdb85fd96b02665dc7064645280
 source:
   - path: "endfieldmodcontroller/usecases/app/trace.py"

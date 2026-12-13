@@ -11,8 +11,8 @@ description:
   en: >
       激活报告的数据形状：选中/丢弃/依赖/缺依赖/依赖选择与屏蔽账。字段顺序对外稳定。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.629Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.899Z"
 fingerprint: f45322da5fdefe00bf267d7cb5feede274f77cde77a9f3239d1fecdb6cbc7a0e
 source:
   - path: "endfieldmodcontroller/usecases/activation/models.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Bundled assets first, the tool folder second; pick the first existing file per item; compare content to avoid needless overwrites.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.821Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.972Z"
 fingerprint: 6c81725e43127ac4d00b79c95ee3f76762ddc6e71ac24704c064738d862baf64
 source:
   - path: "endfieldmodcontroller/sbm/payload.py"

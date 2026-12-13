@@ -11,8 +11,8 @@ description:
   en: >
       The dependency page's import-a-zip action: a full bundle is verified entry by entry before extraction and rejected when a volume is missing; a single-component zip is identified by fatbin architectures and dropped into the candidate slot. Traversal is blocked and Lite refuses packages containing ReShade groups.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.657Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.912Z"
 fingerprint: f6b2c4069c9e5afff576d0e50838abccbaa52b576e7814b5807ec6689ce185a1
 source:
   - path: "endfieldmodcontroller/usecases/assets/importing.py"

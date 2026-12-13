@@ -11,8 +11,8 @@ description:
   en: >
       Repairing things: the integrity check / repair pair, the whole-config rollback entry, and the jiggle-physics data sync status. Per-mod fix/rollback was removed on 2026-11-27.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.634Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.901Z"
 fingerprint: 7373b54bd276ded1269b36b2c665c373456b339614f9de85557c9ec2d53d797d
 source:
   - path: "endfieldmodcontroller/api/mixins/maintenance.py"

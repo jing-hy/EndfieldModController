@@ -11,8 +11,8 @@ description:
   en: >
       Plugin name, injection target, disabled suffixes, loader names, game process, readiness gate module and data file names.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.818Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.971Z"
 fingerprint: 1863118303f0daab08c27c0179bcaabed860d65925cded413cf8e84285c7fff2
 source:
   - path: "endfieldmodcontroller/sbm/constants.py"

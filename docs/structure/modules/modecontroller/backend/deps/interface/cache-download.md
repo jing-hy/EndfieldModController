@@ -11,8 +11,8 @@ description:
   en: >
       Reuse a cached file for the same URL, re-verify its hash even on a hit, and only download on a miss.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.697Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.927Z"
 fingerprint: 7e5b1429a69bd806d5b0ca540eaeac1e2b545e59f8045a5e352850e2b9751e2c
 source:
   - path: "endfieldmodcontroller/deps/cache_download.py"

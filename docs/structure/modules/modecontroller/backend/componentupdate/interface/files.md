@@ -11,8 +11,8 @@ description:
   en: >
       Back up the old file then replace atomically; also read local component versions, including the DLSS runtime variant.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.680Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.920Z"
 fingerprint: 6e9c22960f16ac5843270fceb4939b1f8cef26ce7281570925820bde7e7ddbd3
 source:
   - path: "endfieldmodcontroller/componentupdate/files.py"

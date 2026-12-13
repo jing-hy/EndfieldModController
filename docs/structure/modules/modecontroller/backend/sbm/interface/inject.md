@@ -6,14 +6,14 @@ tags: [refactor-v2]
 name: {zh: "注入原语", en: "Injection Primitives"}
 description:
   zh: >
-      按进程名找 PID、枚举目标进程已加载模块、远程线程 LoadLibraryW、检查退出码、等进程与等模块。
+      按进程名找 PID、枚举目标进程已加载模块（区分「读不到」与「没有」）、远程线程 LoadLibraryW、检查退出码、等进程与判 IL2CPP 就绪（读不到模块时改用游戏窗口作证据）。
       
   en: >
-      Find a PID by image name, enumerate loaded modules, LoadLibraryW via a remote thread, check the exit code, wait for process and module.
+      Find a PID by image name, enumerate loaded modules (telling read failure from absence), LoadLibraryW via a remote thread, check the exit code, wait for the process and decide IL2CPP readiness (falls back to the game window when modules are unreadable).
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.820Z"
-fingerprint: 6ecf9e747b8b15538787abb82eafa5fc2f9ae4c0f25eb2e6ce3e06121f0bc68a
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.971Z"
+fingerprint: 6b3922dac510de694559a015af701ebd507412b9670d87f249d7d000dc0dc8a7
 source:
   - path: "endfieldmodcontroller/sbm/inject.py"
     line: 1

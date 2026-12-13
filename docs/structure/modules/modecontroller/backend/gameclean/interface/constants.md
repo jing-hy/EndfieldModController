@@ -11,8 +11,8 @@ description:
   en: >
       The names vanilla never has (loader proxies, plugin data, ReShade traces, DLSS5 runtime, leftover backups), the category labels, backup directory names, and the positions the game itself ships. Pure data, no judgement.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.739Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.943Z"
 fingerprint: 57fbd7574e53b58b767cbd2cedc169fa11a65f5db2843dd3abd1d8f12d0b78c0
 source:
   - path: "endfieldmodcontroller/gameclean/constants.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Upstream lookups, download, payload checks, cache and install record, runtime environment and the update script.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.645Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.906Z"
 fingerprint: ebeaab49dff85ba6a55edcb53d5feb4b35a9b5176b7f846a3bfb30b5b64cd58d
 source:
   - path: "endfieldmodcontroller/appupdate/constants.py"

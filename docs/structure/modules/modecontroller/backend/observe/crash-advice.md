@@ -11,8 +11,8 @@ description:
   en: >
       Post-crash advice and fault modules; also gathers every attribution check into one forensics list.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.783Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.959Z"
 fingerprint: e5878b0b37102fb92095849f7ab5100927c7db38f0bc70028b82094cd6223c8a
 source:
   - path: "endfieldmodcontroller/usecases/crash/advice.py"

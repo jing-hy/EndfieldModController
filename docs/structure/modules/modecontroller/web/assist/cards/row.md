@@ -11,8 +11,8 @@ description:
   en: >
       Assist list row.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.973Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.022Z"
 fingerprint: aa02a875b54e77d30450785e0de0d58ee07d1b00918bf111ce2a49c54df7fc41
 source:
   - path: "frontend/src/components/assist/AssistRow.vue"

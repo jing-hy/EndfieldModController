@@ -11,8 +11,8 @@ description:
   en: >
       Single source for user-facing prompt copy: per-domain fragments plus msg(); pure data.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.771Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.954Z"
 fingerprint: 3956ee40181d2ae190c45c2435197c20d3abf6ba58a3613b6f72a693d244dda2
 source:
   - path: "endfieldmodcontroller/messages/__init__.py"

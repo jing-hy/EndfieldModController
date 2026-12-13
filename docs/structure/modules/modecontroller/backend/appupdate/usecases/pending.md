@@ -11,8 +11,8 @@ description:
   en: >
       Whether it is the current release, already up to date, or installed without effect.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.650Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.908Z"
 fingerprint: f3f4dee9084c9609a8ce5140a69612fca7ad50ea197b942f9426365a9f38aa88
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/pending.py"

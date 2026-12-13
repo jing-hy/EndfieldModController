@@ -11,8 +11,8 @@ description:
   en: >
       Fetch an overwritten system module back from the official CDN; no local official copy is kept.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.821Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.971Z"
 fingerprint: 3f6df3d1d179d21c635b26bd64b5258f7857e33cd0b7a6a9920a780db81e5888
 source:
   - path: "endfieldmodcontroller/sbm/originals.py"

@@ -11,9 +11,9 @@ description:
   en: >
       Nine Protocols: files, layout, payload, state, inject, archives, processes, originals and observe.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.825Z"
-fingerprint: 9ba0d007252c36d6e9262cbdcf75714326e8f5b05e5c2d14fd28f9613aab1b3a
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.973Z"
+fingerprint: 52f18f9a9edc46891fa6593f57809e4c0979bba11f2b711d30b64ab330d97040
 source:
   - path: "endfieldmodcontroller/usecases/sbm/ports.py"
     line: 1

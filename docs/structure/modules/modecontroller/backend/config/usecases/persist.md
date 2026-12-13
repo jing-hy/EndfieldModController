@@ -11,8 +11,8 @@ description:
   en: >
       Atomic write, and failures are recorded rather than raised: a read-only config folder must not stop the program. Conversely, saving without a path and without a load must raise, so a silently lost save is impossible. A successful write clears the dirty flag.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.690Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.924Z"
 fingerprint: a7a2bcf79510c23e798f49a5c9d6b18123f125ee521388c800dc2fff83b4bf4d
 source:
   - path: "endfieldmodcontroller/usecases/config/persist.py"

@@ -11,9 +11,9 @@ description:
   en: >
       XXMI Launcher 现在是不是开着（开着就不能更新它）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.670Z"
-fingerprint: 7ca70635700a20dd7a5a0d1244e54f0374395fc3cada0542e6d39efa530628eb
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.916Z"
+fingerprint: f41ac38ca31433455cbd703ddd6d98bbe6b6b0472631b46c2888c36d27a2980a
 source:
   - path: "endfieldmodcontroller/builtin/procs.py"
 apis:

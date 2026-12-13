@@ -11,8 +11,8 @@ description:
   en: >
       Dialog and section rules.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:33.025Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:36.038Z"
 fingerprint: be19606c208d4a7300bc5cd5e5dd8074e6bcb42c45162c1d61e1ce4ff1e55d17
 source:
   - path: "frontend/src/styles/pages/settings.css"

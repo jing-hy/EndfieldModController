@@ -11,8 +11,8 @@ description:
   en: >
       F23 锁定、按选择打补丁与还原（顺序只在这里）。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.765Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.952Z"
 fingerprint: c13472f2d67e783f8a0fbbc0162b63da4e9a6e8165089c3e56e60e98f524144c
 source:
   - path: "endfieldmodcontroller/usecases/library/hotkeys.py"

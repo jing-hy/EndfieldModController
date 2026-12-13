@@ -11,9 +11,9 @@ description:
   en: >
       宿主需要的全部外部能力：屏幕、窗口、热键、进程、外壳（建窗/销毁/页面就绪）、游戏侧状态。只描述形状，不 import 任何实现。
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.809Z"
-fingerprint: 69a949d3a5492b1ab7b74f890671c409f519ac3f0c4fd93bde775f51f0e58e32
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.968Z"
+fingerprint: 01a4428aa61cc88e49fc3a88058811eb6f1f016380b7e6212d1d947daa7d80d2
 source:
   - path: "endfieldmodcontroller/usecases/overlay/ports.py"
 apis:

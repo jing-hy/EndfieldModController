@@ -11,8 +11,8 @@ description:
   en: >
       Web first with API enrichment; on disagreement only the version is used.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.646Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.907Z"
 fingerprint: a81b9d5c2752676ad366e3a8d63f02da21864e8cc264a088fdbccaa496872fe5
 source:
   - path: "endfieldmodcontroller/appupdate/upstream.py"

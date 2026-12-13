@@ -11,8 +11,8 @@ description:
   en: >
       Update the tool itself from a release pack: keep logs, presets, data and settings, and record the version into version.txt.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.824Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.973Z"
 fingerprint: 29863a53b7641f83af0f34d4e96fde2d1a0c5d6d34ff6e36067a0afb81a0d945
 source:
   - path: "endfieldmodcontroller/usecases/sbm/pack.py"

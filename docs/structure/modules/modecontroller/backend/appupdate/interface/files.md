@@ -11,8 +11,8 @@ description:
   en: >
       Check cache, install record, stale cleanup, pending copy and URL basenames.
       
-revision: 30434e13256548925679847c28d87f46528950b6
-updated_at: "2026-12-12T11:13:32.644Z"
+revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
+updated_at: "2026-12-13T13:51:35.906Z"
 fingerprint: 2ba34ad1b80d44177b1e7a9fc9b7ce7e32e6ad7462948d501eb87298015e8334
 source:
   - path: "endfieldmodcontroller/appupdate/files.py"
