@@ -55,6 +55,10 @@ def test_launch_returns_result_instead_of_raising(tmp_path: Path, monkeypatch) -
         library_dir=str(tmp_path / "library"),
         runtime_dir=str(runtime),
         staging_mods_dir=str(runtime / "EFMI" / "Mods"),
+        # ⚠️ 本用例验的是「缺系统模块 ⇒ 返回而不是 raise」。用**外部** XXMI，
+        #    免得"使用内置"(默认 True) 与临时目录里的 staging 撞上中转目录一致性校验
+        #    （2026-12-13 起：中转必须是生效 EFMI 的 Mods，见 usecases/config/staging.py）。
+        use_builtin_runtime=False,
         xxmi_launcher=str(xxmi),
         game_exe=str(game / "Endfield.exe"),
         dependency_manifest=str(Path(__file__).resolve().parents[2] / "dependencies.json"),

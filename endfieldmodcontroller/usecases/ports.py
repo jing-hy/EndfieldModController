@@ -62,6 +62,17 @@ class Files(Protocol):
 
     def validate_config(self, config: AppConfig) -> list[str]: ...
 
+    def align_staging(self, config: AppConfig) -> dict[str, Any]:
+        """把中转 Mod 目录对齐到**本次生效那个 EFMI** 的 `Mods`（幂等，返回动作）。
+
+        为什么必须每次启动都跑（而不是只在加载/保存时）：旧配置可能本来就内外混用
+        （用户升级前就是这个状态），而"加载时纠正"只在**读配置的那一次**发生 ——
+        升级后第一次启动如果先于读取就被拉起，混用状态会一路带进游戏
+        （2026-12-13 现场：Mod 铺外部、游戏读内置 ⇒ 一个都不显示）。
+        所以启动链路里**每一次**都要核一遍：能改就改（并记一条日志），
+        改不了（撞库 / 找不到生效 EFMI）就交给紧随其后的校验拦住。
+        """
+
     def controller_actions_present(self, config: AppConfig) -> bool: ...
 
     def stage_and_prepare(

@@ -53,8 +53,21 @@ def xxmi_launcher_path(ports: Any, config: Any) -> Path | None:
     return ports.layout.builtin_xxmi_launcher(config.builtin_runtime_path)
 
 
+# ⚠️ 2026-12-13：「staging 是不是内置那份」「外部 XXMI 的 EFMI\\Mods 在哪」这两条判据
+#   已经**迁走并合并**成一条（`usecases/config/staging.py`：中转 = 生效 EFMI 的 `Mods`）。
+#   原来的两条是单向跟随、而且只认 `<XXMI>\\EFMI\\d3d11.dll` —— 既挡不住"开内置后中转
+#   还钉在外部"，也认不出"EFMI 单独装在 XXMI 树外（importer_folder 指树外）"这种合法分装。
+#   别再在这里加回第二条判据：一个概念只留一处。
+
+
+
 def is_builtin_staging(config: Any) -> bool:
-    """当前 staging 目录是不是「内置那份」（空值或落在内置 runtime 下都算）。"""
+    """当前 staging 目录是不是「内置那份」（空值或落在内置 runtime 下都算）。
+
+    ⚠️ 这里只回答**配置形态**（"这个值是内置默认还是用户填的"），**不回答"该用哪份
+    EFMI"** —— 后者唯一判据是 `usecases/config/staging.py`（转中 = 生效 EFMI 的 `Mods`）。
+    两件事别再混用：2026-12-13 的现场就是"按形态判断"当成了"按生效判断"。
+    """
     value = str(getattr(config, "staging_mods_dir", "") or "").strip()
     if not value:
         return True
@@ -63,40 +76,6 @@ def is_builtin_staging(config: Any) -> bool:
         return True
     except (OSError, ValueError):
         return False
-
-
-def external_efmi_mods(ports: Any, config: Any) -> Path | None:
-    """用户**自己那份** XXMI 的 `EFMI\\Mods`；内置那份不算「外部」，找不到返回 None。
-
-    刻意不走 `efmi_dir`：那个属性内置优先兜底，会把「内置 EFMI」也返回回来，
-    而这里要回答的是「用户到底有没有在用一份外部 XXMI」。
-    """
-    launcher = xxmi_launcher_path(ports, config)
-    if launcher is None:
-        return None
-    for parent in launcher.parents:
-        try:
-            parent.relative_to(config.builtin_runtime_path)
-            continue                      # 内置那份不算外部
-        except ValueError:
-            pass
-        # ★ **2026-10-06 加**：**工作区里那份内置 XXMI 也不算「外部」**。
-        #   以前只比 `builtin_runtime_path`（= 数据根下的 `runtime\\builtin`），
-        #   于是在「数据根不是工作区」的场合（测试用的 tmp 数据根、或用户把 exe 放在
-        #   别处），`PROJECT_ROOT\\runtime\\builtin\\XXMI` 会被**误判成用户自己的外部
-        #   XXMI** ⇒ `staging_mods_dir` 被悄悄改成工作区里那份 ⇒
-        #   ① 界面/清理动的是**真实工作区**的 staging（实测：测试环境里
-        #      `runtime\\builtin\\XXMI\\EFMI\\Mods` 被写入又清理）；
-        #   ② 用户的 Mod 被 stage 到不是他数据根的地方。
-        try:
-            parent.relative_to(ports.layout.project_root())
-            continue                      # 我们自己带的（工作区/打包目录里那份）
-        except ValueError:
-            pass
-        if ports.files.is_file(parent / "EFMI" / "d3d11.dll"):
-            return parent / "EFMI" / "Mods"
-    return None
-
 
 
 def efmi_dir(ports: Any, config: Any) -> Path | None:

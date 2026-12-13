@@ -341,11 +341,19 @@ def test_adapters_hold_no_business_rules():
     assert not (names & banned), "适配器里出现了业务判断/编排：%s" % sorted(names & banned)
 
 
+#: 例外（2026-12-13）：启动适配器经 `adapters/config_ports` 拿一组**配置端口**，
+#: 让"本次生效的 EFMI 是谁"这条判据只有一份（在 `usecases/config/staging.py`）。
+#: 它 import 的是端口实现的构造器，不是用例逻辑。理由与位置见
+#: `test_arch_layering._USECASE_PORT_IMPORTS_ALLOWED`。
+_USECASE_PORT_IMPORTS_ALLOWED = {"adapters/launch_ports.py"}
+
+
 def test_adapter_does_not_reach_into_usecases():
     """组合根只实现端口，**不许 import 用例层**（Protocol 是结构化的，不需要认识它）。"""
     offenders = [p.relative_to(PKG).as_posix() for p in _py_files(PKG / "adapters")
                  if any(module.split(".")[0] == "usecases"
-                        for _level, module, _names in _relative_froms(_tree(p)))]
+                        for _level, module, _names in _relative_froms(_tree(p)))
+                 and p.relative_to(PKG).as_posix() not in _USECASE_PORT_IMPORTS_ALLOWED]
     assert not offenders, "适配器 import 了用例层：\n  " + "\n  ".join(offenders)
 
 

@@ -7,8 +7,12 @@
     本地已就位 + 自动更新关着 ⇒ 一次网络都不发（skip_online_check）
     走到下载 ⇒ 离线包优先 → 查上游 → 取包 → 逐文件原子替换 → 写 marker
 
-⚠️ 写回配置（`xxmi_launcher` / `staging_mods_dir`）只在"这字段还是我们自动填的"时做：
-用户自己指定了外部那份就**不许覆盖**（issue #4）。
+⚠️ 写回配置的规则（两档，别混）：
+  * `xxmi_launcher`：只在"这字段还是我们自动填的"时做 —— 用户自己指定了外部那份就
+    **不许覆盖**（issue #4）；
+  * `staging_mods_dir`：**永远对齐到"本次生效那个 EFMI"的 `Mods`**（判据只在
+    `usecases/config/staging.py`）。它是 EFMI 的 Mod 根，不是用户偏好 ——
+    内置/外部只能二选一，混着用就是"Mod 铺了一处、游戏读另一处"（2026-12-13 现场）。
 """
 from __future__ import annotations
 
@@ -18,6 +22,7 @@ from ...builtin import constants as _kd
 from ...config import AppConfig
 from ...messages import msg
 
+from ..config import staging as _uc_staging
 from . import catalog as _catalog
 from . import plan as _plan
 from . import ports as _ports
@@ -198,11 +203,16 @@ def ensure_efmi(
                                    expected_sha256=digest, log=log)
     ports.files.write_marker(target, {"version": version, "asset": asset_name,
                                       "source": _kd.EFMI_REPO})
-    # 同理：用户把 staging 指到别处（例如他自己那份 XXMI 的 `EFMI\\Mods`）时不覆盖 ——
-    # 否则他的 Mod 会被送进内置那份，外部 XXMI 永远读不到（issue #4 的另一半）。
-    if _catalog.points_at_builtin(config, config.staging_mods_dir):
-        config.staging_mods_dir = config.store_path(target / "Mods")
+    # ★ 2026-12-13：**中转目录跟着"生效 EFMI"对齐，方向双向、判据只一处**
+    #   （`usecases/config/staging.py`）。这里以前是"只有值是内置默认时才改"，而且
+    #   排在 `skip_online_check` 提前返回**之后** —— EFMI 已是最新时永远走不到，
+    #   于是"开内置后中转还钉在外部 EFMI 的 Mods"能一路留到启动
+    #   （诊断包 capture-20261209-180815）。现在装在哪个 EFMI 上，就对齐到哪个。
+    aligned = _uc_staging.align_staging(ports, config)
+    if aligned.get("changed"):
         config.save()
+        if log:
+            log(str(aligned.get("message") or ""))
     if progress:
         progress(3, 3, "EFMI", "installed")
     return _catalog.BuiltinResult("EFMI", "installed", "installed", version, str(target))

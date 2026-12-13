@@ -79,6 +79,25 @@ export function usesBuiltinRuntime(settings: BridgePayload | null | undefined): 
   return obj(settings).use_builtin_runtime !== false;
 }
 
+
+/**
+ * 「中转 Mod 目录」这一栏该**显示**什么。
+ *
+ * 开内置时这个框是置灰的（由程序决定），显示值必须跟着**生效的那份 EFMI**走，
+ * 而不是配置里存着的旧值：旧值可能是之前用外部 XXMI 时的 `D:\EFMI\Mods`，
+ * 灰着显示它会让用户以为 Mod 还在那儿（2026-12-13 现场：Mod 铺一处、游戏读另一处）。
+ * 外部模式下照旧显示用户自己填的值 —— 这时由他管。
+ *
+ * `staging_auto` 是后端给的**派生值**（`config.staging_auto_value`），已按同一判据算好。
+ */
+export function stagingDisplayValue(
+  settings: BridgePayload | null | undefined,
+  fallback: unknown,
+): string {
+  if (!usesBuiltinRuntime(settings)) return str(fallback);
+  return str(obj(settings).staging_auto || "") || str(fallback);
+}
+
 // ── 取值归一 ─────────────────────────────────────────────────────────────────
 /** 端口：0..65535 的整数（0 = 每次启动随机）。非法输入回 0。 */
 export function clampPort(value: unknown): number {

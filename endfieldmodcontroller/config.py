@@ -75,6 +75,7 @@ from .usecases.config import migrate as _migrate
 from .usecases.config import paths as _uc_paths
 from .usecases.config import persist as _persist
 from .usecases.config import relocate as _relocate
+from .usecases.config import staging as _uc_staging
 from .usecases.config import validate as _validate
 
 
@@ -620,6 +621,19 @@ class AppConfig:
     @property
     def dlss5_enhancer_addon_path(self) -> Path:
         return self.dlss5_path / "renodx-endfield-enhancer.addon64"
+
+    @property
+    def staging_auto_value(self) -> Path:
+        r"""**给界面/打开目录用**的中转目录：生效 EFMI 的 `Mods`（判据见 usecases/config/staging.py）。
+
+        为什么不是那个字段：`staging_mods_dir` 是用户在某个时刻存下来的值，开「使用内置」
+        之后它可能还指着外部 EFMI 的 `Mods` —— 用户点「打开中转目录」看到的是一份 Mod，
+        游戏实际加载的是另一份（2026-12-13 现场）。这里一律给"游戏真正读的那个"。
+
+        ⚠️ 必须**把端口注进去**算（`_ports()`）：直接用 `self` 会绕开出题里的
+        `builtin_xxmi_launcher` 打桩点，读到的就不是"生效的那份"了。
+        """
+        return Path(_uc_staging.staging_auto_value(_ports(), self))
 
     @property
     def efmi_dir(self) -> Path | None:

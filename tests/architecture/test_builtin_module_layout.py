@@ -39,8 +39,10 @@ IFACE_MODULES = {"archives", "constants", "files", "notes", "offline", "procs", 
 UC_MODULES = {"catalog", "install", "orchestrate", "plan", "ports", "report", "streamline"}
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
-#: 用例层允许 import 的上层模块：数据模型（config）、纯文案包（messages）。
-UC_ALLOWED_MODULES = {(3, "config"), (3, "messages")}
+#: 用例层允许 import 的上层模块：数据模型（config）、纯文案包（messages）、
+#: 以及配置域的**中转目录判据**（`usecases/config/staging`：装完 EFMI 要按同一个
+#: "生效 EFMI"把中转目录对齐，判据只有一份 —— 这里拿的是那一条，不是另抄一份）。
+UC_ALLOWED_MODULES = {(3, "config"), (3, "messages"), (2, "config")}
 #: 用例层允许认识的接口层纯数据：只有 `builtin.constants`（仓库名 / 资产模式 / marker 名，零 IO）。
 UC_ALLOWED_IFACE = {"constants"}
 #: 端口协议名 → 注入载体里的属性名（多词的那个要显式映射）。
@@ -137,9 +139,15 @@ def test_usecases_do_not_touch_os():
 
 def test_usecases_only_touch_pure_modules():
     """用例层只许认识 `config` / `builtin.constants` 与同层兄弟，其余走端口。"""
+    #: 唯一放行的兄弟域：配置域的"中转目录 = 生效 EFMI 的 Mods"判据。
+    ALLOWED_SIBLING_DOMAINS = {(2, "config"): {"staging"}}
+
     def allowed(level: int, module: str, names: list[str]) -> bool:
         if level == 1 and not module:
             return set(names) <= UC_MODULES
+        sibling = ALLOWED_SIBLING_DOMAINS.get((level, module))
+        if sibling is not None:
+            return set(names) <= sibling
         if (level, module) in UC_ALLOWED_MODULES:
             return True
         if module == "builtin" and set(names) <= UC_ALLOWED_IFACE:

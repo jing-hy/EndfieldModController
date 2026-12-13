@@ -4,7 +4,7 @@
 // 结构照设计稿 preview.html 的 §3：一行一个 .path-row（标签列 160px + 值列），
 // 只读值用 .path-value.path-readonly，行内校验用 .path-error-hint / .path-warn-hint。
 import { t } from "../../lib/i18n.js";
-import { normalizeInjection } from "../../domain/settings";
+import { normalizeInjection, stagingDisplayValue } from "../../domain/settings";
 import Card from "../ui/Card.vue";
 import Btn from "../ui/Btn.vue";
 import SettingsSection from "./SettingsSection.vue";
@@ -73,10 +73,10 @@ function set(key, value) {
         <SettingsRowInput
           :label="t('中转 Mod 目录')"
           :placeholder="t('留空 = 自动（内置目录）')"
-          :hint="t('EFMI 从这里加载 Mod。')"
+          :hint="builtinRuntime ? t('由当前使用的 EFMI 决定。') : t('EFMI 从这里加载 Mod。')"
           :disabled="builtinRuntime"
           browse
-          :model-value="String(values.staging_mods_dir ?? '')"
+          :model-value="stagingDisplayValue(values, values.staging_mods_dir)"
           @update="(v) => set('staging_mods_dir', v)"
           @browse="emit('browse', 'staging_mods_dir', 'dir', t('中转 Mod 目录'))"
         />

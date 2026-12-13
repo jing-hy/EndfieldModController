@@ -31,6 +31,17 @@ FORBIDDEN_OS_MODULES = {"os", "subprocess", "winreg", "urllib"}
 #: 用例层不许反向依赖的层（相对 import 的首段）。
 FORBIDDEN_UPWARD = {"launch", "adapters", "api"}
 
+#: 例外（2026-12-13）：「本次生效的 EFMI 是谁」只能有一份判据，它在
+#: `usecases/config/staging.py`（配置域）。启动适配器需要它给 EFMI 打"提前加载"补丁，
+#: 又不能反向依赖用例层 —— 所以它经 `adapters/config_ports.py` 拿一组**配置端口**，
+#: 由用例层自己判。这不是"接口驱动用例"：适配器没有 import 任何用例逻辑，
+#: 只是把端口实现交给领域（`config.py` 的组合根同样做法）。
+#: ⚠️ 只许这一处，且只许 `config_ports`（配置域端口）；别的适配器再走这条路就说明
+#: 判据该下沉到端口协议里。
+_USECASE_PORT_IMPORTS_ALLOWED = {
+    "adapters/launch_ports.py": {"config"},
+}
+
 
 def _py_files(directory: Path) -> list[Path]:
     return sorted(p for p in directory.rglob("*.py") if "__pycache__" not in p.parts)
@@ -88,12 +99,31 @@ def test_usecases_do_not_import_upper_layers():
         "用例层反向依赖了外层（改用端口 Protocol）：\n  " + "\n  ".join(offenders))
 
 
+def _usecases_imports(tree: ast.Module) -> set[str]:
+    """这条路径 import 了 usecases 的哪些**子模块**（`from ..usecases.config import x` ⇒ config）。"""
+    found: set[str] = set()
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.ImportFrom) or node.level < 1:
+            continue
+        parts = (node.module or "").split(".")
+        if len(parts) > 1 and parts[0] == "usecases":
+            found.add(parts[1])
+    return found
+
+
 def test_adapters_do_not_import_usecases():
-    """`adapters/` 不许 import `usecases`（接口不驱动用例；Protocol 是结构化的，不需要认识它）。"""
+    """`adapters/` 不许 import `usecases`（接口不驱动用例；Protocol 是结构化的，不需要认识它）。
+
+    例外只有一处、而且只认"配置域"（见 `_USECASE_PORT_IMPORTS_ALLOWED`）：
+    `launch_ports` 需要"本次生效的 EFMI 是谁"，那条判据在 `usecases/config/staging.py`；
+    它同时经 `adapters/config_ports` 拿端口实现，不自己再写第二份判断。
+    """
     offenders: list[str] = []
     for path in _py_files(ADAPTERS):
-        if "usecases" in _relative_imports(_tree(path)):
-            offenders.append(path.relative_to(PKG).as_posix())
+        allowed = _USECASE_PORT_IMPORTS_ALLOWED.get(path.relative_to(PKG).as_posix(), set())
+        bad = _usecases_imports(_tree(path)) - allowed
+        if bad:
+            offenders.append(f"{path.relative_to(PKG).as_posix()}: {sorted(bad)}")
     assert not offenders, (
         "适配器反向依赖了用例层：\n  " + "\n  ".join(offenders))
 

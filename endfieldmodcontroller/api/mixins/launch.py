@@ -52,6 +52,15 @@ class LaunchMixin:
         免得无参调用把选择清空），而总开关关着时**不覆盖用户勾选**（否则界面上勾选全没了）。
         """
         log = self.session_ports.observe.log
+        # ★ 2026-12-13：**铺之前先核"内外混用"**（与一键启动同一判据）。
+        #   「生成控制器」是另一个会大量写 Mods 的入口；不先对齐就会出现
+        #   "这里生成了一份、游戏读的是另一份"（判据见 usecases/config/staging.py）。
+        try:
+            aligned = self.session_ports.files.align_staging(self.config)
+            if aligned.get("changed"):
+                log(str(aligned.get("message") or ""))
+        except Exception as exc:  # noqa: BLE001 —— 对齐失败不该让"生成控制器"整体失败
+            log(f"WARN 中转 Mod 目录对齐失败（继续生成控制器）: {exc}")
         active_ids = uc_preflight.prepare_selection(active_ids, self.config.effective_selected_mods)
         # ★ 触摸形变 Mod（EndfieldJiggle）是库里的普通辅助 Mod：这条路上也要保证它被识别进库
         #   （2026-12-12 起**不再代为下载**：缺 sidecar 就归一、旧的本地副本收编，没有就零动作）。

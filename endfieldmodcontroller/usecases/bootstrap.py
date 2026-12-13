@@ -331,6 +331,20 @@ def launch(
     game_dir = ports.thirdparty.detect_game_dir(config)
     if not dry_run:
         ports.observe.begin_launch(config, "xxmi", game_dir)
+    # ★★ 2026-12-13：**每次启动都核一遍"有没有内外混用"**（不能只靠加载/保存时纠正）。
+    #   旧配置可能本来就是"开内置 + 中转钉在外部 EFMI"（用户升级前的状态）；
+    #   加载时那次纠正只在读配置的那一次发生，启动链路必须有自己的一遍 ——
+    #   否则升级完第一次启动照样把 Mod 铺到游戏读不到的地方。
+    #   能安全对齐就改（日志写明"原来是 X，已改成 Y"）；改不了（撞 Mod 库 /
+    #   找不到生效 EFMI）就留给紧随其后的 `validate_config` 拦住，绝不静默继续。
+    if not dry_run:
+        try:
+            aligned = ports.files.align_staging(config)
+            if aligned.get("changed"):
+                log(str(aligned.get("message") or ""))
+        except Exception as exc:  # noqa: BLE001 —— 对齐失败不能静默，交给下面的校验
+            log(f"WARN 中转 Mod 目录对齐失败（将由启动前校验拦截）: {exc}")
+
     if config.use_builtin_runtime and not dry_run:
         builtin_results: list[Any] = []
         try:

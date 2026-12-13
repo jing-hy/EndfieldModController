@@ -115,6 +115,13 @@ class LayoutAdapter:
             return self._project_root()
         return config_roots.PROJECT_ROOT
 
+    def importer_folder(self, config: Any) -> dict[str, Any]:
+        # 薄转发：判据在 launch/efmi_layout（那里同时有"配置读不懂"与"字段为空"的兜底），
+        # 这里只负责把结果交出去（零判断 —— 见本文件顶部设计约束）。
+        from ..launch import efmi_layout as _efmi_layout
+
+        return _efmi_layout.xxmi_importer_folder(config)
+
 
 class DetectAdapter:
     """全盘探测与它的进程内缓存。"""

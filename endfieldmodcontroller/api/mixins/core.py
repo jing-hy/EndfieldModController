@@ -353,7 +353,7 @@ class CoreMixin:
         """打开文件/文件夹（崩溃包、设置页「运行目录」都用它）。
 
         `fallback_parent=True`：目标**还没生成**时（例如控制器产物目录 MC_Controller，
-        只有点过「生成控制器」才存在）退到最近的已存在上级目录再打开，并回一句说明 ——
+        要跑过一次「一键启动」/「热重载」才会出现）退到最近的已存在上级目录再打开，并回一句说明 ——
         设置页「运行目录」点「打开」不该只丢一句「路径不存在」。
         """
         from ... import diagnostics
@@ -667,7 +667,10 @@ class CoreMixin:
     def log(self) -> dict[str, Any]:
         return {
             "library": str(self.config.library_path),
-            "staging": str(self.config.staging_mods_path),
+            # ★ 2026-12-13：读的是**派生值**（生效 EFMI 的 Mods），不是配置里那个可能过期的
+            #   字段 —— 界面与"打开目录"要和游戏实际读取的位置一致（判据见
+            #   usecases/config/staging.py）。派生不出来时才退回字段值。
+            "staging": str(self.config.staging_auto_value),
             "runtime": str(self.config.runtime_path),
             "controller": str(self.config.controller_dir),
             "reshade": str(self.config.reshade_runtime_path),

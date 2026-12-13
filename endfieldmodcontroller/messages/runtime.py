@@ -87,6 +87,13 @@ MESSAGES: dict[str, str] = {
     "launch.dlss5_base_missing": "DLSS5 ReShade 底座不存在: {dll}",
     "launch.xxmi_path_missing": "XXMI Launcher 路径未配置",
     "launch.xxmi_config_missing": "找不到 XXMI Launcher Config.json",
+    # ── 中转 Mod 目录必须跟着"生效的那个 EFMI"走（usecases/config/staging.py）──
+    # 现场：开了「使用内置」但中转还指着外部 EFMI 的 Mods ⇒ Mod 铺了一处、游戏读另一处。
+    "config.staging_efmi_aligned": "中转 Mod 目录已跟随当前使用的 EFMI 改成 {after}（原来是 {before}；两者不是同一个目录，Mod 不会显示）",
+    "config.staging_efmi_empty": "（空 / 自动）",
+    "config.staging_efmi_library_conflict": "不能把中转 Mod 目录自动改到 {wanted}：{conflict}。请把 Mod 库或 EFMI 的 Mods 目录挪开，两者不能相同或互相包含",
+    "config.staging_efmi_mismatch": "中转 Mod 目录是 {current}，而当前使用的 EFMI 只读 {wanted} —— 两边不是同一个目录，Mod 不会在游戏里显示",
+    "config.staging_efmi_unknown": "找不到当前生效的 EFMI 目录，无法确认中转 Mod 目录该放哪；请先装好 XXMI / EFMI（或把「使用内置」打开）",
     "launch.efmi_folder_check_failed": "检查 XXMI 的 EFMI 运行目录失败: {error}",
     "launch.efmi_loader_deploy_failed": "提前部署 EFMI loader 失败（{error}）—— 注入库可能会列到错的那份",
     "launch.xxmi_config_exists": "XXMI 配置已存在",

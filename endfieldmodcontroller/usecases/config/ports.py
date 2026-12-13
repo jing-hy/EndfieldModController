@@ -48,11 +48,20 @@ class Files(Protocol):
 
 
 class Layout(Protocol):
-    """我们的包与第三方布局：内置 XXMI 在哪。"""
+    """我们的包与第三方布局：内置 XXMI 在哪、XXMI 配置里的 importer 指向哪。"""
 
     def builtin_xxmi_launcher(self, builtin_runtime_root: Any) -> Path | None: ...
 
     def project_root(self) -> Path: ...
+
+    def importer_folder(self, config: Any) -> dict[str, Any]:
+        r"""XXMI 配置里"当前生效那个 importer 的运行目录"（原值 + 解析后的绝对路径）。
+
+        中转目录必须跟着它走（`usecases/config/staging.py`）：XXMI 就是在这个目录里
+        读写 `d3dx.ini`、并把 `Mods` 当作 Mod 根 —— 只要两者不是同一个目录，
+        控制器铺进去的 Mod 就不可能进游戏（2026-12-13 现场）。
+        """
+        ...
 
 
 class Detect(Protocol):

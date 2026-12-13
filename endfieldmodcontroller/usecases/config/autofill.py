@@ -17,7 +17,7 @@ from dataclasses import MISSING, fields
 from typing import Any
 
 from ...config_defaults import DATA_ROOT_RELATIVE_FIELDS
-from .paths import external_efmi_mods, is_builtin_staging
+from . import staging as _staging
 
 
 def autofill(ports: Any, config: Any, *, deep: bool = True) -> list[str]:
@@ -41,15 +41,18 @@ def autofill(ports: Any, config: Any, *, deep: bool = True) -> list[str]:
                 config.xxmi_launcher = guess
                 filled.append("xxmi_launcher")
 
-    # ①b Staging Mods 跟着「当前用的那份 XXMI」走：用户指定了**外部** XXMI 时，他的
-    #     Mod 全在那份里，再把 Mod stage 到内置 `EFMI\Mods` 等于白装
-    #     （2026-09-30 issue #4：用户问「怎么用我自己之前那份 xxmi」）。
-    #     只在当前值为空、或还是内置默认值(相对路径)时纠正；用户自己填的路径一律不动。
-    if not config.staging_mods_dir.strip() or is_builtin_staging(config):
-        external_mods = external_efmi_mods(ports, config)
-        if external_mods is not None:
-            config.staging_mods_dir = str(external_mods)
-            filled.append("staging_mods_dir")
+    # ①b 中转 Mod 目录**永远跟着"本次真正生效的那个 EFMI"走**（方向双向，2026-12-13）。
+    #
+    #     这里以前是「内置 → 外部」单向跟随，而且只认 `<XXMI>\EFMI\d3d11.dll`：
+    #       * 用户把「使用内置」打开后，启动切到内置、中转却还钉在外部 EFMI 的 Mods
+    #         ⇒ Mod 铺进去一个都不显示（诊断包 capture-20261209-180815）；
+    #       * EFMI 单独装在 XXMI 树外（`importer_folder=D:/EFMI`）时那条判据找不到，
+    #         于是又反向错位。
+    #     现在判据只有一处（`usecases/config/staging.py`）：中转 = 生效 EFMI 的 `Mods`。
+    #     用户显式填的外部路径**直接覆盖**（产品口径：内置/外部只能二选一，不允许混用）。
+    aligned = _staging.align_staging(ports, config)
+    if aligned.get("changed"):
+        filled.append("staging_mods_dir")
 
     # ② 乳摇工具：优先工作区内嵌那份
     if not config.secondary_motion_dir.strip():

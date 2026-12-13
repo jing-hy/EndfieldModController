@@ -40,11 +40,13 @@ IFACE_MODULES = {"config_defaults", "config_paths", "config_roots", "config_file
                  "config_detect", "sbm_sources"}
 #: 用例层文件（顺序与判断）
 UC_MODULES = {"__init__", "ports", "load", "persist", "migrate", "relocate",
-              "autofill", "validate", "paths"}
+              "autofill", "validate", "paths", "staging"}
 MAX_LINES = 760
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}
-#: 用例层允许认识的纯模块（规则与数据，零 IO）。
-UC_ALLOWED_PURE = {"config_defaults", "config_paths"}
+#: 用例层允许认识的纯模块（规则与数据，零 IO）+ 文案表（只取常量，不碰 IO）。
+#: `messages` 是**纯字符串表**（没有文件/进程/网络），staging 那条给用户的对齐文案必须与
+#: 其它提示同处，不能为了过分层再抄一份字面量。
+UC_ALLOWED_PURE = {"config_defaults", "config_paths", "messages"}
 #: 拆包前的公开面（快照）：这些名字一旦消失就是运行时 AttributeError。
 LEGACY_EXPORTS = {
     "AppConfig", "auto_detect_game_dir", "auto_detect_migoto_loader",
@@ -79,8 +81,9 @@ def _abs_imports(tree: ast.Module) -> set[str]:
     return found
 
 
-def _relative_froms(tree: ast.Module) -> list[tuple[int, str]]:
-    return [(node.level, node.module or "") for node in ast.walk(tree)
+def _relative_froms(tree: ast.Module) -> list[tuple[int, str, list[str]]]:
+    return [(node.level, node.module or "", [alias.name for alias in node.names])
+            for node in ast.walk(tree)
             if isinstance(node, ast.ImportFrom) and node.level >= 1]
 
 
@@ -134,18 +137,22 @@ def test_usecases_do_not_touch_the_filesystem_directly():
 
 
 def test_usecases_only_touch_pure_modules():
-    def allowed(level: int, module: str) -> bool:
+    def allowed(level: int, module: str, names: list[str]) -> bool:
         # usecases/config/x.py 里：level=1 是本包、level=2 是 usecases、level=3 是仓库根
+        if level == 3 and not module:
+            return set(names) <= UC_ALLOWED_PURE   # from ... import config_paths
         if level == 3 and module in UC_ALLOWED_PURE:
             return True          # from ...config_defaults / ...config_paths（纯数据/纯推导）
-        if level == 1 and (module == "" or module in UC_MODULES):
-            return True          # 同层兄弟
+        if level == 1 and not module:
+            return set(names) <= UC_MODULES   # 同层兄弟（逐个点名，别整包放行）
+        if level == 1 and module in UC_MODULES:
+            return True          # from .paths import x（同层具名模块）
         return False
 
     offenders = []
     for path in _py_files(UC):
-        for level, module in _relative_froms(_tree(path)):
-            if not allowed(level, module):
+        for level, module, names in _relative_froms(_tree(path)):
+            if not allowed(level, module, names):
                 offenders.append("%s -> %s（level=%d）" % (path.name, module or "?", level))
     assert not offenders, "用例层 import 了不该认识的东西（应改走端口）：\n  " + "\n  ".join(offenders)
 
@@ -160,7 +167,7 @@ def test_interface_does_not_import_usecases_adapters_or_facade():
     for name in sorted(IFACE_MODULES):
         tree = _tree(PKG / (name + ".py"))
         bad: set[str] = set()
-        for level, module in _relative_froms(tree):
+        for level, module, _names in _relative_froms(tree):
             head = module.split(".")[0]
             if not head:
                 continue

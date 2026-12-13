@@ -354,6 +354,10 @@ class StateMixin:
             # 设置页第一项显示它：用户把程序目录改名/搬走后，一眼就能看出程序认的是哪个
             # 目录（2026-10-02 群反馈：「我把主路径改了文件名，然后他没识别出来」）。
             "data_root": str(self.config.base_dir),
+            # ★ 2026-12-13：中转目录的**派生值**（= 当前生效那个 EFMI 的 Mods）。
+            #   设置页在「使用内置」开着时把这个框置灰，显示的就该是它、而不是配置里
+            #   那个可能还是外部旧值的字段（判据见 usecases/config/staging.py）。
+            "staging_auto": str(self.config.staging_auto_value),
             "mods": mods_payload,
             "dependency_report": self._dependency_report(),
             "render_api": render_api,

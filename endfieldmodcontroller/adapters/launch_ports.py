@@ -26,8 +26,26 @@ from ..launch import reshade_runtime as _reshade_runtime
 from ..launch import spawn as _spawn
 from ..launch import state as _state
 from ..launch import xxmi_config as _xxmi_config
+from ..usecases.config import staging as _staging
+from .config_ports import build_ports as _build_config_ports
 
 Logger = Callable[[str], None]
+
+
+def _config_layout_ports() -> Any:
+    """只为了问"XXMI 配置里的 importer_folder 指向哪"而造的一组配置端口。
+
+    ⚠️ **接口层故意不 import 用例层**（见本文件顶部设计约束）—— 但这条判据
+    （"本次生效的 EFMI 是谁"）只有一份实现，就在 `usecases/config/staging.py`；
+    这里与 `config.py` 的组合根同样做法：把布局闭包注进去，让它自己去问。
+    注册在**函数体内**，避免模块级成环（config → adapters.config_ports → 本模块）。
+    """
+    from .. import config as _config_facade
+
+    return _build_config_ports(
+        builtin_xxmi_launcher=lambda root: _config_facade.builtin_xxmi_launcher(root),
+        project_root=lambda: _config_facade.PROJECT_ROOT,
+    )
 
 
 class LaunchPorts:
@@ -107,6 +125,16 @@ class FilesAdapter:
     def validate_config(self, config: AppConfig) -> list[str]:
         return config.validate()
 
+    def align_staging(self, config: AppConfig) -> dict[str, Any]:
+        """对齐中转目录（判据在 `usecases/config/staging.py`，这里只动手）。"""
+        result = _staging.align_staging(_config_layout_ports(), config)
+        if result.get("changed"):
+            try:
+                config.save()
+            except OSError as exc:  # noqa: BLE001 —— 存不下来下次启动还会再对齐一次
+                result["save_error"] = str(exc)
+        return result
+
     def controller_actions_present(self, config: AppConfig) -> bool:
         return (config.controller_dir / "actions.tsv").is_file()
 
@@ -184,7 +212,11 @@ class ThirdPartyAdapter:
         不把 `skip_early_includes_load` 改回 0，`[Key*]` 段就不会在初始化阶段注册，
         **所有按键（Mod 自带的、我们面板发的）一律收不到**。
         """
-        efmi_dir = config.efmi_dir
+        # ⚠️ 2026-12-13：**必须是"本次真正生效的那个 EFMI"**，不能只按启动器上溯
+        #    （`config.efmi_dir` 只认 `<XXMI>\\EFMI\\`，认不出 `importer_folder` 指到
+        #    XXMI 树外的独立 EFMI，例如 `D:\XXMI` + `D:\EFMI`）。认错的后果是补丁
+        #    打在内置那份上、而游戏跑的是外部那份 ⇒ `[Key*]` 不注册、**所有按键不生效**。
+        efmi_dir = _staging.effective_efmi_dir(_config_layout_ports(), config)
         efmi_d3dx = (efmi_dir / "d3dx.ini") if efmi_dir else None
         if not efmi_d3dx or not efmi_d3dx.is_file():
             return False
