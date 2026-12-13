@@ -16,8 +16,6 @@ import SettingsOptionRow from "./SettingsOptionRow.vue";
 defineProps({
   values: { type: Object, default: () => ({}) },
   lite: { type: Boolean, default: false },
-  /** 「锁定所有路径」开着没有 —— 开着时「锁定内置 XXMI」跟着置灰（路径由程序定，它不再可拨）。 */
-  pathsLocked: { type: Boolean, default: false },
   language: { type: String, default: "zh" },
   langOptions: { type: Array, default: () => [] },
   retentionOptions: { type: Array, default: () => [] },
@@ -41,26 +39,9 @@ function set(key, value) {
       />
     </Card>
 
-    <!-- 路径（用户 2026-12-13：锁死所有路径 = 路径栏全部置灰、改成默认） -->
-    <Card :title="t('路径')">
-      <SettingsRowSwitch
-        :label="t('锁定所有路径')"
-        :hint="t('开：路径全部按自带位置算，不再可改，**能大幅提高稳定性**。')"
-        :model-value="!!values.auto_manage_paths"
-        @update="(value) => set('auto_manage_paths', value)"
-      />
-    </Card>
-
     <!-- 启动行为 -->
     <Card :title="t('启动行为')">
       <div style="display: flex; flex-direction: column; gap: var(--sp-2)">
-        <SettingsRowSwitch
-          :label="t('锁定内置 XXMI')"
-          :hint="t('开：XXMI / EFMI 用程序自带那份，不使用你装在外面的。')"
-          :model-value="values.use_builtin_runtime !== false"
-          :disabled="pathsLocked"
-          @update="(value) => set('use_builtin_runtime', value)"
-        />
         <SettingsRowSwitch
           :label="t('启动前自动更新依赖')"
           :model-value="!!values.auto_update_dependencies"

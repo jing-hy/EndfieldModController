@@ -30,6 +30,8 @@ const props = defineProps({
 
 /** 这一行是不是被路径锁接管了（判据只有一份：后端给的 `locked_path_keys`）。 */
 function locked(key) {
+  // 开关自己永远是例外：否则用户锁上之后就关不掉了。
+  if (key === "auto_manage_paths") return false;
   return (props.lockedKeys || []).includes(key);
 }
 
@@ -57,6 +59,25 @@ function set(key, value) {
 
 <template>
   <SettingsSection id="paths" :title="t('路径')">
+    <!-- 路径锁 + 用哪份 XXMI/EFMI（用户 2026-12-13：都放在路径区最上面） -->
+    <Card :title="t('路径管理')">
+      <div style="display: flex; flex-direction: column; gap: var(--sp-2)">
+        <SettingsRowSwitch
+          :label="t('锁定所有路径')"
+          :hint="t('开：路径全部按自带位置算，不再可改，能大幅提高稳定性。')"
+          :model-value="!!values.auto_manage_paths"
+          @update="(v) => set('auto_manage_paths', v)"
+        />
+        <SettingsRowSwitch
+          :label="t('锁定内置 XXMI')"
+          :hint="t('开：XXMI / EFMI 用程序自带那份，不使用你装在外面的。')"
+          :model-value="values.use_builtin_runtime !== false"
+          :disabled="locked('use_builtin_runtime')"
+          @update="(v) => set('use_builtin_runtime', v)"
+        />
+      </div>
+    </Card>
+
     <!-- 工作区与 Mod 库 -->
     <Card :title="t('工作区与 Mod 库')">
       <div>
@@ -88,8 +109,9 @@ function set(key, value) {
           <span class="path-label" :title="t('留空 = 主路径下的 mod-backup。')">{{ t("Mod 备份目录") }}</span>
           <div style="min-width: 0">
             <div class="path-value-wrap">
-              <input class="field" style="flex: 1; min-width: 0" :value="values.mod_backup_dir ?? ''" placeholder="mod-backup" @change="emit('act', 'set-backup-dir', $event.target.value)" />
-              <Btn size="sm" @click="emit('act', 'choose-backup-dir')">{{ t("选择…") }}</Btn>
+              <input class="field" style="flex: 1; min-width: 0" :value="valueOf('mod_backup_dir', 'mod-backup')" placeholder="mod-backup" :disabled="locked('mod_backup_dir')"
+                     @change="emit('act', 'set-backup-dir', $event.target.value)" />
+              <Btn v-if="!locked('mod_backup_dir')" size="sm" @click="emit('act', 'choose-backup-dir')">{{ t("选择…") }}</Btn>
             </div>
             <div v-if="backupDirNote" class="path-error-hint">✕ {{ backupDirNote }}</div>
           </div>

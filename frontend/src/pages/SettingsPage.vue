@@ -53,7 +53,6 @@ const channels = computed(() => updateChannelOptions(t));
   <SettingsGeneralSection
     :values="settings"
     :lite="isLite"
-    :paths-locked="pathsLocked"
     :language="language"
     :lang-options="langOptions"
     :retention-options="retention"

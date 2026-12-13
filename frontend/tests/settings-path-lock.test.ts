@@ -112,19 +112,27 @@ describe("锁定所有路径", () => {
     wrapper.unmount();
   });
 
-  it("锁着时「锁定内置 XXMI」那一行置灰：点了不发 save_config", async () => {
+  it("锁着时整块路径区（含「锁定内置 XXMI」）一起收起；解锁后它又能拨", async () => {
     installState(true);
-    const wrapper = mountPage();
+    const lockedPage = mountPage();
     await flush();
+    const section = lockedPage.find("#settings-section-paths");
+    expect((section.element as HTMLElement).style.display).toBe("none");
+    expect(section.text()).toContain("锁定内置 XXMI");     // 仍在 DOM 里，只是整块不摆出来
+    lockedPage.unmount();
 
-    const builtinRow = wrapper.findAll(".switch-row").find((row) => row.text().includes("锁定内置 XXMI"));
-    expect(builtinRow, "没找到「锁定内置 XXMI」开关").toBeTruthy();
-    expect(builtinRow!.classes()).toContain("disabled");
-    mocks.calls.length = 0;
-    await builtinRow!.trigger("click");
+    installState(false);
+    const unlockedPage = mountPage();
     await flush();
-    expect(mocks.calls.some((entry) => entry[0] === "save_config")).toBe(false);
-    wrapper.unmount();
+    const row = unlockedPage.findAll(".switch-row").find((item) => item.text().includes("锁定内置 XXMI"));
+    expect(row, "没找到「锁定内置 XXMI」开关").toBeTruthy();
+    expect(row!.classes()).not.toContain("disabled");
+    mocks.calls.length = 0;
+    await row!.trigger("click");
+    await flush();
+    expect(mocks.calls.some((entry) => entry[0] === "save_config"
+      && (entry[1] as Record<string, unknown>).use_builtin_runtime === false)).toBe(true);
+    unlockedPage.unmount();
   });
 
   it("锁着时中转目录显示程序算的位置，不是配置里的外部旧值", async () => {
