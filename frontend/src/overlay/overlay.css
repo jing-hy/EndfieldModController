@@ -298,6 +298,14 @@
   min-height: 0;
 }
 
+/* ⚠️ 子项一律**不许被压缩**（2026-12-14 用户：「项多了会挤压，应该可滚动」）：
+   .ov-body 是 flex 列，子项默认 flex-shrink:1 ⇒ Mod 卡/档位行一多就一起被压扁
+   （文字被裁、行变矮），而不是出滚动条。滚动由 .ov-body 自己负责，
+   子项保持自然高度：卡片多了能滚，少了不撑高。 */
+.ov-body > * {
+  flex: none;
+}
+
 /* 细滚动条 */
 .ov-body::-webkit-scrollbar { width: 4px; }
 .ov-body::-webkit-scrollbar-track { background: transparent; }

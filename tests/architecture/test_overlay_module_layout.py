@@ -21,6 +21,7 @@
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from pathlib import Path
 
@@ -379,3 +380,22 @@ def test_js_api_method_names_are_unchanged():
     assert actual == JS_API_NAMES, (
         "js_api 方法名变了：多出 %s，缺少 %s"
         % (sorted(actual - JS_API_NAMES), sorted(JS_API_NAMES - actual)))
+
+# ─────────────── ⑤ 面板要能滚（不能挤压） ───────────────
+
+
+def test_overlay_body_scrolls_instead_of_squeezing() -> None:
+    """内容多了要**滚**，不能把卡片压扁（2026-12-14 用户：「项多了会挤压，应该可滚动」）。
+
+    结构契约：`.ov-body` 是 flex 列 + `overflow-y: auto`，所以它的**直接子项**必须
+    `flex: none`（不许被 flex-shrink 压）。否则 Mod 卡/档位行一多就一起变矮、文字被裁，
+    滚动条永远不出现 —— 渲染出来看不出"少了一条 CSS"，只能靠这条钉住。
+    """
+    css = (Path(__file__).resolve().parents[2] / "frontend" / "src" / "overlay"
+           / "overlay.css").read_text(encoding="utf-8")
+    body = re.search(r"\.ov-body\s*\{([^}]*)\}", css)
+    assert body is not None, "覆盖层面板缺 .ov-body 规则"
+    assert "overflow-y: auto" in body.group(1), ".ov-body 必须自己滚"
+    children = re.search(r"\.ov-body\s*>\s*\*\s*\{([^}]*)\}", css)
+    assert children is not None and "flex: none" in children.group(1), (
+        ".ov-body 的直接子项必须 flex:none —— 否则项一多就被压扁而不是滚动")
