@@ -136,10 +136,15 @@ _kernel32.Thread32Next.argtypes = (wintypes.HANDLE, ctypes.POINTER(_THREADENTRY3
 _kernel32.Thread32Next.restype = wintypes.BOOL
 
 
+def _invalid_snapshot(snapshot: object) -> bool:
+    """CreateToolhelp32Snapshot 失败时 ctypes 的 HANDLE 返回值是 0 或 2⁶⁴-1 / -1。"""
+    return not snapshot or int(snapshot) in (-1, 0xFFFFFFFFFFFFFFFF)
+
+
 def _module_paths_toolhelp(pid: int) -> list[str]:
     """备选路线：Toolhelp32 快照枚举模块（权限要求比 psapi 宽松，实测更稳）。"""
     snapshot = _kernel32.CreateToolhelp32Snapshot(_TH32CS_SNAPMODULE | _TH32CS_SNAPMODULE32, pid)
-    if snapshot in (0, -1):
+    if _invalid_snapshot(snapshot):
         return []
     try:
         entry = _MODULEENTRY32W()
@@ -182,7 +187,7 @@ def _module_paths(handle: int) -> list[str]:
 
 def _thread_count(pid: int) -> int:
     snapshot = _kernel32.CreateToolhelp32Snapshot(_TH32CS_SNAPTHREAD, 0)
-    if snapshot in (0, -1):
+    if _invalid_snapshot(snapshot):
         return 0
     try:
         entry = _THREADENTRY32()

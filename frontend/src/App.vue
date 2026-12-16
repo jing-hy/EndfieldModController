@@ -56,8 +56,10 @@ const tabs = [
 // 主题仍只有 `store.theme` 一个真源，切换走 `setTheme()`。
 // 版本号与更新入口统一在左侧栏的 UpdateBadge 里（顶栏不再显示，这里也就没有 versionText 了）
 // 拖放导入：提示层**松开鼠标就消失**（用户要求「应该是释放就消失」），拖拽计数避免子元素抖动
+// 新手引导浮层（挖孔高亮 + 气泡）；公告要等它结束才弹（不能被公告弹窗盖住）。
+const tourVisible = ref(false);
 // 公告消费与下载徽标轮询交给视图模型（可单测、不与模板耦合）。
-const { maybeShowAnnouncements, maybePromptDesktopRoot, refreshThenShowAnnouncements } = useAnnouncements();
+const { maybeShowAnnouncements, maybePromptDesktopRoot, refreshThenShowAnnouncements } = useAnnouncements({ hold: () => tourVisible.value });
 const badge = useDownloadsBadge();
 const crashWatch = useCrashWatch();
 
@@ -65,7 +67,6 @@ const dragging = ref(false);
 // ⚠️ 原来这里还有一个 `notices` 公告条 ref（以及模板里那块卡片）——公告改成**弹窗**之后
 // 它再也没有被赋过值，属于死代码，2026-10-04 一并删除（见 `maybeShowAnnouncements`）。
 let firstRunChecked = false;
-const tourVisible = ref(false);   // 新手引导浮层（挖孔高亮 + 气泡）
 let dragDepth = 0;
 
 // ── 首屏加载页（用户 2026-10-07：「**我要一进去就能出，要是要等待，就显示加载页面**」）──
@@ -313,7 +314,6 @@ onMounted(async () => {
       const hashTab = String(location.hash || "").replace(/^#/, "");
       const hashIsOverlay = hashTab === "settings" || hashTab === "about";
       if ((!location.hash || hashIsOverlay) && PAGE_IDS.includes(lastTab)) store.tab = lastTab;
-      await maybeShowAnnouncements();
       // 首次启动：**只提示一次**（判据用后端持久化的 onboarding_done，而不是"当前还没就绪"
       // 这类会一直为真的状态 —— 否则会连环弹）。
       const fr = store.state.first_run || {};
@@ -324,6 +324,8 @@ onMounted(async () => {
         // 分步引导（0.4.0 那版就是分步 tour，本次移植回来并补上箭头）。
         tourVisible.value = true;
       }
+      // 首启先跑新手引导；没有引导时才立刻消费公告（引导期间由 hold 压住）。
+      if (!tourVisible.value) await maybeShowAnnouncements();
     } catch (e) { /* call() 已经弹过窗 */ }
   }
 });
@@ -343,7 +345,7 @@ const TOUR_STEPS = [
     // 2026-11-05 用户要求：这一步改成**展示 Mod 商城**，并把「拖入 / 商城 / 粘贴网址」三种方式都讲清。
     // 落点是商城的「Mod 商城」卡片（id 在 StorePage.vue）；换页面 / 换卡片时这边必须一起改，
     // 否则第 2 步会去高亮一个本页不存在的元素（0.9.5 踩过这个坑，高亮框会退化成不可见）。
-    tab: "store", target: "store-browse-box",
+    tab: "store", target: "store-browse-head",
     title: "第二步：把 Mod 弄进来（三种方式任选）",
     body: "① 拖进来 —— 把 .zip / .7z / .rar 拖到窗口任意位置，松手自动解压进库并识别角色；\n"
       + "② 在这里逛 —— 就是当前这页「Mod 商城」：按角色 / 分类找，看中哪个点「下载」；\n"
@@ -360,11 +362,11 @@ const TOUR_STEPS = [
       + "第一次可能会提示「请再点一次一键启动」，看到后再点一次即可。",
   },
   {
-    // 2026-11-28：设置不再是页面 —— 第 4 步先打开设置浮窗并切到「维护」，
-    // 再高亮里面的「还原游戏本体」（落点 id 保持不变，静态回归仍能校验它存在）。
-    settingsSection: "maintenance", target: "game-restore-btn",
+    // 2026-12-15 用户要求：新手引导不放进弹窗/浮窗 —— 第 4 步只高亮左下角「设置」入口，
+    // 说明还原功能在「设置 → 维护 → 还原游戏本体」里，不再自动打开设置浮窗。
+    tab: "launch", target: "settings-btn",
     title: "第四步：随时可以还原",
-    body: "左侧导航栏最下面的「设置」→「维护」里有「还原游戏本体」：\n"
+    body: "左下角这个「设置」→「维护」里有「还原游戏本体」：\n"
       + "本程序对游戏目录做的任何改动都可回滚（净化前会完整备份、只移动不删除）。\n\n"
       + "组件装坏了就去「依赖」页点「下载并补齐」重装一遍。",
   },
@@ -373,6 +375,8 @@ const TOUR_STEPS = [
 async function finishTour() {
   tourVisible.value = false;
   try { await call("save_config", { onboarding_done: true }); } catch (e) { /* 记不上也不影响本次 */ }
+  // 教程结束/跳过后再补弹之前被压住的公告。
+  void maybeShowAnnouncements();
 }
 
 // 挂在"每次状态刷新之后"（切页、改设置、下载进度刷新……都会触发），
@@ -464,5 +468,3 @@ window.addEventListener("pagehide", clearAnnounceTimers);
     <ToastHost />
   </div>
 </template>
-
-

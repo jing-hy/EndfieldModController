@@ -356,6 +356,11 @@ def parse_mod_actions(*args: Any, **kwargs: Any) -> list[Action]:
     return _uc_actions.parse_mod_actions(_ports(), *args, **kwargs)
 
 
+def mod_requires_eff(*args: Any, **kwargs: Any) -> bool:
+    """这个 Mod 是否是 EFF 专用格式（EFMI 不会加载）。"""
+    return _uc_actions.mod_requires_eff(_ports(), *args, **kwargs)
+
+
 def generate_controller_mod(*args: Any, **kwargs: Any) -> dict[str, Any]:
     """生成 controller.ini / actions.tsv / lint（**唯一**的生成顺序在那里）。"""
     return _uc_controller.generate_controller_mod(_ports(), *args, **kwargs)

@@ -52,7 +52,33 @@ def test_build_views_keeps_switchable_cycle_actions() -> None:
     assert view.option_values == (("0", "1"),)
 
 
+def test_build_views_keeps_no_action_mod_visible_but_unsupported() -> None:
+    """没有开关的纯外观 Mod 也要在面板里留一行（显示为不可切换），不能凭空消失。"""
+    views = panel_model.build_views({"actions": [{
+        "id": "no-actions-kay", "wire_id": 1,
+        "label": "无需面板开关（外观直接生效）", "kind": "info",
+        "mod_name": "kay", "char_group": "小刻",
+        "values": [], "targets": [], "option_values": [],
+    }]})
+    assert len(views) == 1
+    assert views[0].switchable is False
+    assert "外观" in views[0].unsupported_reason
+
+
+def test_build_views_marks_eff_mod_unsupported() -> None:
+    views = panel_model.build_views({"actions": [{
+        "id": "eff-kay", "wire_id": 1,
+        "label": "需要 EFF 框架（EFMI 不加载）", "kind": "eff",
+        "mod_name": "kay", "char_group": "小刻",
+        "values": [], "targets": [], "option_values": [],
+    }]})
+    assert views[0].switchable is False
+    assert "EFF" in views[0].unsupported_reason
+
+
 def test_build_views_marks_command_action_unsupported() -> None:
+
+
     views = panel_model.build_views(_manifest(_action(kind="command", targets=[], option_values=[])))
     assert views[0].switchable is False
     assert "复位" in views[0].unsupported_reason

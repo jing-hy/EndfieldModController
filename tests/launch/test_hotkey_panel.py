@@ -294,7 +294,52 @@ def test_absolute_namespace_variables(env_parse) -> None:
     assert (opened.key_label == "Alt+6")
 
 
+def test_eff_only_mod_is_detected(env_parse) -> None:
+    """EFF 专用 Mod（[Mod] format=3 / [ReplaceS_]）必须被识别出来，不能当成 EFMI Mod 静默不生效。"""
+    (env_parse.mod / "eff.ini").write_text(
+        "\n".join([
+            "[Mod]",
+            "format=3",
+            "id=kay__",
+            "controls=ini",
+            "[ReplaceS_actor_sweetpie_body_01_lod0]",
+            "target.path=assets/beyond/x.asset",
+        ]),
+        encoding="utf-8",
+    )
+    assert core.mod_requires_eff(env_parse.mod) is True
+
+
+def test_paired_hold_sections_become_one_toggle(env_parse) -> None:
+
+    """同一变量有「按住=1 / 按住=0」两段（Typhoeus 形状开关）时，面板里应合并成一个开关。"""
+    (env_parse.mod / "holdpair.ini").write_text(
+        "\n".join([
+            "namespace = DemoHold",
+            "[KeyOpen]",
+            "key = UP",
+            "type = hold",
+            "label = ShapeOpen",
+            "$shape_2 = 1",
+            "[KeyClose]",
+            "key = DOWN",
+            "type = hold",
+            "label = ShapeOpen",
+            "$shape_2 = 0",
+        ]),
+        encoding="utf-8",
+    )
+    actions = [a for a in core.parse_mod_actions(env_parse.mod, env_parse.mod)
+               if a.var_name == "shape_2"]
+    assert len(actions) == 1, actions
+    assert actions[0].kind == "toggle"
+    assert actions[0].label == "ShapeOpen"
+    assert actions[0].values == ["0", "1"]
+    assert actions[0].targets == ["$\\DemoHold\\shape_2"]
+
+
 def test_no_false_match_on_comparison(env_parse) -> None:
+
     (env_parse.mod / "cmp.ini").write_text(
         "\n".join([
             "namespace = DemoCmp",

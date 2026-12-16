@@ -186,6 +186,25 @@ def test_dependency_report_flags_unknown_names(tmp_path):
     assert ports.recorder.called("library", "required_dependency_names")
 
 
+def test_disabled_unneeded_dependency_is_optional_and_not_missing(tmp_path):
+    """清单里停用且没被需要的占位项（Orfix / Slotfix）：不用装、显示「无需」、不标红。"""
+    library = tmp_path / "library"
+    ports = fake_deps_ports(
+        files={"read_manifest_json": lambda path: {
+            "Slotfix": {"display": "Slotfix", "source": "url", "url": "",
+                        "install_dir": "_deps/Slotfix", "enabled": False}},
+            "is_dir": lambda path: Path(path).is_dir(),
+            "is_file": lambda path: Path(path).is_file()},
+        library={"required_dependency_names": lambda mods: []},
+    )
+    report = uc_report.dependency_report(ports, library, [object()], tmp_path / "dependencies.json")
+    row = report["manifest"]["Slotfix"]
+    assert row["present"] is False
+    assert row["status"] == "无需"
+    assert row["optional"] is True
+    assert row["needed"] is False
+
+
 def test_plan_helpers_are_pure():
     assert uc_plan.is_supported_source("url") is True
     assert uc_plan.is_supported_source("ftp") is False

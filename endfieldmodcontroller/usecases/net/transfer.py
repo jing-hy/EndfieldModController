@@ -141,9 +141,9 @@ def download_file(
         line_timeout = timeout if len(lines) == 1 else min(timeout, LINE_TIMEOUT_MULTI)
         # ★ 这一条线路的"判死门槛"
         line_dead = dead_mbps
-        if line is DIRECT and len(lines) > 1 and no_token:
-            # 没有 token ⇒ 直连不开并发（**抢块不含直连**）。那它慢到 `SLOW_MBPS` 以下时
-            # 就不该在这儿单连接慢慢磨 —— 把门槛提到 SLOW_MBPS，直接换线路去抢块。
+        if line is DIRECT and len(lines) > 1:
+            # 有备用镜像时，直连实测低于 SLOW_MBPS 就换镜像（有没有 token 都一样；
+            # 以前只有无 token 才换，结果有 token 的慢直连会一直磨到完，镜像站根本不用）。
             line_dead = max(dead_mbps, SLOW_MBPS)
         elif direct_probe_mbps > 0:
             # **抢块不如直连快就恢复直连**：拿直连实测速度当门槛，后面的线路连这个都达不到
@@ -216,9 +216,10 @@ def download_file(
         emit(log, f"各线路都没比直连快（直连实测 {direct_probe_mbps:.2f} MB/s）→ 回到直连、"
                   f"用**单连接**下完（不并发：没有 token 时直连开多连接只会撞 GitHub 限流）")
         try:
+            fallback_policy = "never" if no_token else policy
             fallback = _attempt.attempt_line(ports, 
                 url, dest, line=DIRECT, log=log, progress=_tracked, timeout=timeout,
-                policy="never", expected_size=expected_size,
+                policy=fallback_policy, expected_size=expected_size,
                 expected_sha256=expected_sha256, dead_mbps=0.0, cancel=cancel,
             )
         except Exception as exc:  # noqa: BLE001

@@ -84,24 +84,43 @@ def deploy(ports: _ports.Ports, config: Any,
                    "—— 乳摇这次不会生效")
         _log("WARN " + message)
         return {"ok": False, "changed": False, "path": str(target), "message": message}
-    if ports.files.is_file(target) and ports.payload.same_content(source, target):
-        return {"ok": True, "changed": False, "path": str(target), "message": ""}
-    replacing = ports.files.is_file(target)
-    try:
-        ports.files.mkdir(target.parent)
-        if replacing:
-            backup = ports.files.unique_sibling(target.with_name(target.name + ".bak"))
-            ports.files.copy(target, backup)          # 只增不删：换错了能放回去
-            _log(f"备份旧插件 sbm.dll -> {backup.name}")
-        ports.files.copy(source, target)
-    except OSError as exc:
-        message = f"部署 sbm.dll 到 {target} 失败: {exc}"
-        _log("WARN " + message)
-        return {"ok": False, "changed": False, "path": str(target), "message": message}
-    message = (f"更新插件 plugin\\sbm.dll（换了新版）" if replacing
-               else "安装插件 plugin\\sbm.dll")
-    _log(message)
-    return {"ok": True, "changed": True, "path": str(target), "message": message}
+    changed = False
+    messages: list[str] = []
+    if not (ports.files.is_file(target) and ports.payload.same_content(source, target)):
+        replacing = ports.files.is_file(target)
+        try:
+            ports.files.mkdir(target.parent)
+            if replacing:
+                backup = ports.files.unique_sibling(target.with_name(target.name + ".bak"))
+                ports.files.copy(target, backup)          # 只增不删：换错了能放回去
+                _log(f"备份旧插件 sbm.dll -> {backup.name}")
+            ports.files.copy(source, target)
+        except OSError as exc:
+            message = f"部署 sbm.dll 到 {target} 失败: {exc}"
+            _log("WARN " + message)
+            return {"ok": False, "changed": False, "path": str(target), "message": message}
+        message = (f"更新插件 plugin\\sbm.dll（换了新版）" if replacing
+                   else "安装插件 plugin\\sbm.dll")
+        _log(message)
+        messages.append(message)
+        changed = True
+    # 进程内桥：与 sbm.dll 一起铺到 plugin/，由 XXMI 注入库在进程启动时注入。
+    # 老资产的随包目录里可能还没有它 —— 没有就跳过（旧路径还能走），不算部署失败。
+    boot_source = ports.payload.pick_first(candidates, "plugin", "sbm_bootstrap.dll")
+    if boot_source is not None:
+        boot_target = target.with_name("sbm_bootstrap.dll")
+        if not (ports.files.is_file(boot_target)
+                and ports.payload.same_content(boot_source, boot_target)):
+            try:
+                ports.files.mkdir(boot_target.parent)
+                ports.files.copy(boot_source, boot_target)
+            except OSError as exc:
+                _log(f"WARN 部署 plugin\\sbm_bootstrap.dll 失败: {exc}")
+            else:
+                _log("安装插件 plugin\\sbm_bootstrap.dll")
+                changed = True
+    return {"ok": True, "changed": changed, "path": str(target),
+            "message": "；".join(messages)}
 
 
 __all__ = ["deploy", "ensure_all"]

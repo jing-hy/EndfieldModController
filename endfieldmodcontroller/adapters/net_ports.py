@@ -121,12 +121,16 @@ class TransfersAdapter:
                           log: Callable[[str], None] | None = None, max_seconds: float = 0,
                           cancel: Callable[[], bool] | None = None,
                           expected_mbps: float = 0.0,
-                          alt_urls: list[str] | None = None) -> int:
+                          alt_urls: list[str] | None = None,
+                          adaptive: bool = False, step_seconds: float = 5.0,
+                          max_threads: int = 0, dead_mbps: float = 0.0,
+                          can_ramp: bool = True) -> int:
         return _parallel._download_parallel(
             url, dest, size=size, start=start, threads=threads,
             chunk=chunk or CHUNK_BYTES, timeout=timeout, progress=progress, log=log,
             max_seconds=max_seconds, cancel=cancel, expected_mbps=expected_mbps,
-            alt_urls=alt_urls)
+            alt_urls=alt_urls, adaptive=adaptive, step_seconds=step_seconds,
+            max_threads=max_threads, dead_mbps=dead_mbps, can_ramp=can_ramp)
 
 
 class FilesAdapter:

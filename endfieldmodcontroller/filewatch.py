@@ -159,6 +159,12 @@ WATCHED: tuple[WatchedFile, ...] = (
         base_kind="game",
         enabled_attrs=("secondary_motion_injection",),
     ),
+    WatchedFile(
+        "game/plugin/sbm_bootstrap.dll", "plugin", "plugin/sbm_bootstrap.dll",
+        "游戏里的乳摇进程内桥 sbm_bootstrap.dll",
+        base_kind="game",
+        enabled_attrs=("secondary_motion_injection",),
+    ),
     # ── System32 的转发目标（2026-10-04 加，这次事件暴露的盲区）──────────────────
     # proxy 是**硬编码去 `C:\Windows\System32\<同名>` 加载真 DLL** 的（字符串表里写着
     # `C:\Windows\System32\d3dcompiler_47.D3DCompile` 这种"路径.导出名"）。

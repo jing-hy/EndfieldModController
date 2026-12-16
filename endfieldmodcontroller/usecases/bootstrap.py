@@ -615,7 +615,7 @@ def launch(
         log(f"关闭官方启动器失败（继续）: {exc}")
     log(f"launch command: {command}")
     log(f"RESHADE_BASE_PATH_OVERRIDE={env.get('RESHADE_BASE_PATH_OVERRIDE')}")
-    if not start_game:
+    if not start_game and not bool(getattr(config, "launch_nogui", False)):
         log("游戏未由 EndfieldModController 启动；请从 XXMI Launcher 手动启动游戏。")
 
     # 非管理员时**只记一条日志，不阻止启动**。

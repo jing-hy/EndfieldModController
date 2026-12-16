@@ -33,6 +33,9 @@ def dependency_report(ports: _ports.Ports, library_root: Path, mods: Iterable[An
             "present": present,
             "required": required,
             "needed": needed,
+            # 清单里停用且没被任何 Mod 需要的占位项（如 Orfix / Slotfix）：状态写「无需」，
+            # 语气也必须是灰的（optional=true 才不标红、不计入「缺失组件」）。
+            "optional": not needed,
             "status": "已安装" if present else ("缺失" if needed else "无需"),
             "version": spec.version,
             "enabled": spec.enabled,

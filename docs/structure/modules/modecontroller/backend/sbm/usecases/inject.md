@@ -11,9 +11,9 @@ description:
   en: >
       Switch on, DLL present, wait for process, wait for GameAssembly, skip if already loaded, inject, poll plugin state, persist and log.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.972Z"
-fingerprint: 527e60a2a4cd699ed14e71367fb9fac01a065a295a87e8bfdf78f0018233912c
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-14T15:43:48.263Z"
+fingerprint: ab98f39f88c5ba0e06d28e6e16038f961832d2ea458644bda159b6e625375ae5
 source:
   - path: "endfieldmodcontroller/usecases/sbm/inject.py"
     line: 1

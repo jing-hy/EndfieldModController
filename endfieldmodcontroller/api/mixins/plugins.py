@@ -299,6 +299,31 @@ class PluginsMixin:
             if target == "secondary_motion":
                 return updates.update_secondary_motion(
                     self.config, url=url, log=self.session_ports.observe.log)
+            if target == "poser":
+                result = updates.update_poser(self.config, url=url,
+                                              log=self.session_ports.observe.log)
+                return {
+                    "ok": bool(result.get("ok")),
+                    "version": str(result.get("version") or ""),
+                    "message": str(result.get("message") or ""),
+                    "note": str(result.get("note") or ""),
+                    "changed": bool(result.get("changed", result.get("ok"))),
+                }
+            if target == "rabbitfx":
+                from ... import rabbitfx
+
+                result = rabbitfx.ensure_bundled(self.config,
+                                                 log=self.session_ports.observe.log)
+                status = str(result.get("status") or "")
+                changed = status in ("installed", "updated")
+                return {
+                    "ok": bool(result.get("ok")),
+                    "version": str(result.get("version")
+                                   or result.get("bundled_version") or ""),
+                    "message": str(result.get("message") or status),
+                    "note": str(result.get("message") or ""),
+                    "changed": changed,
+                }
         except Exception as exc:  # noqa: BLE001
             self.session_ports.observe.log(f"更新 {name} 失败：{exc}")
             return {"ok": False, "message": uc_preflight.failure_text(msg("component.update_action", name=name), exc)}

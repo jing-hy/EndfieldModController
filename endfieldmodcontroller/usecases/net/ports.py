@@ -73,7 +73,10 @@ class Transfers(Protocol):
                           log: Logger = None, max_seconds: float = 0,
                           cancel: Callable[[], bool] | None = None,
                           expected_mbps: float = 0.0,
-                          alt_urls: list[str] | None = None) -> int: ...
+                          alt_urls: list[str] | None = None,
+                          adaptive: bool = False, step_seconds: float = 5.0,
+                          max_threads: int = 0, dead_mbps: float = 0.0,
+                          can_ramp: bool = True) -> int: ...
 
 
 class Files(Protocol):

@@ -129,6 +129,51 @@ def test_install_calls_the_installer_and_reports_installed(config: AppConfig):
     assert str(calls[0]["args"][1]).endswith("SecondaryMotion.zip")
 
 
+def test_versioned_sbm_asset_keeps_its_filename_for_version_detection(config: AppConfig):
+    """上游资产名带 v3.2.1 时要保留 —— 包内版本号只从文件名抠，丢了就永远判成未安装。"""
+    report = {
+        "secondary_motion": {
+            "current": "", "latest": "3.2.1",
+            "download_url": "https://github.com/x/y/releases/download/tag/ShakingBreastManager-v3.2.1-ZH-win-x64.zip",
+        },
+        "poser": {"current": "0.5.116", "latest": "0.5.116"},
+    }
+    ports = fake_componentupdate_ports(
+        files={"temporary": lambda prefix: tempfile.TemporaryDirectory(prefix=prefix)},
+        sources={"download_file": lambda url, dest, log=None, timeout=300,
+                 expected_sha256="": Path(dest)},
+        installers={"import_secondary_motion": lambda cfg, archive, log=None: {"ok": True}},
+    )
+    uc_batch.run_component_updates(ports, config, report, dry_run=False)
+    archive = ports.calls[("installers", "import_secondary_motion")][0]["args"][1]
+    assert Path(archive).name == "ShakingBreastManager-v3.2.1-ZH-win-x64.zip"
+
+
+def test_sbm_latest_version_is_parsed_from_asset_name(config: AppConfig):
+    """乳摇版本号从资产名 `ShakingBreastManager-v3.2.1-ZH-win-x64.zip` 正确解析（旧正则把 \\d 写成了 d）。"""
+    ports = fake_componentupdate_ports(
+        environment={"is_lite": lambda: True},
+        upstream={
+            "sbm_release_candidates": lambda log=None: [{
+                "tag_name": "Endfield-1.6-available",
+                "assets": [{"name": "ShakingBreastManager-v3.2.1-ZH-win-x64.zip",
+                            "browser_download_url": "http://x/sbm.zip", "size": 1}],
+            }],
+            "poser_release": lambda: {"tag_name": "v0.5.116", "assets": []},
+            "rabbitfx_upstream": lambda log=None: {},
+            "builtin_specs": lambda: [],
+            "builtin_latest": lambda repo, pattern: ("http://x", "v1", "x.zip", ""),
+        },
+        versions={"sbm_local_version": lambda cfg: "3.2.1",
+                  "file_version": lambda path: ""},
+    )
+    report = uc_check.check_updates(ports, config)
+    row = report["secondary_motion"]
+    assert row["latest"] == "3.2.1"
+    assert row["current"] == "3.2.1"
+    assert row["update_available"] is False
+
+
 def test_poser_switch_off_skips_the_pack(config: AppConfig):
     """Poser 开关关着 ⇒ 跳过，且**不去下载安装包**。"""
     config.poser_injection = False

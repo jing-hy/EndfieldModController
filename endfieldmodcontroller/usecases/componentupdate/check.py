@@ -112,7 +112,7 @@ def _check_secondary_motion(ports: _ports.Ports, config: AppConfig,
                 name = asset.get("name") or ""
                 if not name.lower().endswith(".zip") or "-zh-" not in name.lower():
                     continue
-                match = re.search(r"[vV](d+(?:.d+)+)", name)
+                match = re.search(r"[vV](\d+(?:\.\d+)+)", name)
                 version = match.group(1) if match else ""
                 if best is None or parse_version(version) > parse_version(best["version"]):
                     best = {
@@ -152,7 +152,7 @@ def _check_poser(ports: _ports.Ports, config: AppConfig,
             "current": (local or "").lstrip("vV"),
             "latest": latest,
             "update_available": bool(latest and local and _newer(latest, local)),
-            "installed": not local,
+            "installed": bool(local),
             "download_url": str(asset.get("browser_download_url") or ""),
             "asset": str(asset.get("name") or ""),
             "size": int(asset.get("size") or 0),

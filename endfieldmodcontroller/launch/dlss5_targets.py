@@ -97,6 +97,24 @@ def dlss5_injection_targets(config: AppConfig) -> list[str]:
     # ⚠️ 乳摇（sbm.dll）**不再列进注入库**（2026-12-12 卡 #37）：它改由控制器在拉起
     #    XXMI 之后**直接注入**（见 `usecases/sbm/inject.py`），注入库只管 ReShade 底座与
     #    EFMI loader。`config.secondary_motion_dll` 已退役，这里不再读它。
+    #
+    # ★ 2026-12-14 改回「列进注入库」，但列的是**进程内桥**（`plugin/sbm_bootstrap.dll`），
+    #    不是 sbm.dll 本体：晚期从外部 RemoteThread 注入会被反作弊用 VirtualAllocEx 拒绝
+    #    （现场日志 `VirtualAllocEx failed`）；直接列 sbm.dll 又会在 IL2CPP 就绪前加载、
+    #    被插件自判 DISABLED_SAFE。桥由 XXMI 在进程启动时注入，桥自己在进程内等 IL2CPP
+    #    就绪后再 LoadLibrary `plugin/sbm.dll`。
+    if bool(getattr(config, "secondary_motion_injection", True)):
+        exe = getattr(config, "game_exe_path", None)
+        if exe is not None:
+            bridge = Path(exe).parent / "plugin" / "sbm_bootstrap.dll"
+            # 此时预启动净化刚把旧插件移走，桥要等后面的初始化自检才铺回；
+            # 只要随包资产（<数据根>/assets/secondary_motion/plugin）里有桥，
+            # 部署一定会铺它，就把目标路径写进注入库。
+            base = getattr(config, "base_dir", None)
+            asset_bridge = (Path(base) / "assets" / "secondary_motion" / "plugin"
+                            / "sbm_bootstrap.dll") if base is not None else None
+            if bridge.is_file() or (asset_bridge is not None and asset_bridge.is_file()):
+                targets.append(str(bridge))
     return targets
 
 

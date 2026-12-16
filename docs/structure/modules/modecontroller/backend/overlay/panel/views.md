@@ -11,9 +11,9 @@ description:
   en: >
       Action manifest to clickable buttons and groups; also exposes the manifest (mtime, size) signature so the panel can tell it was regenerated.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.967Z"
-fingerprint: 9c86346c1130c20981220af1b48d9a5764d4897bc7e256bd90d67489cb90c05c
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-15T16:28:20.258Z"
+fingerprint: 0be07d119ac7f5b372522295d06511dcf7c1efe762cfaf86999e685fe28a64da
 source:
   - path: "endfieldmodcontroller/usecases/panel/views.py"
 apis:

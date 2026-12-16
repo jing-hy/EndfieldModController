@@ -72,6 +72,18 @@ def test_rejects_when_injection_is_missing() -> None:
     assert "d3d11" in decision["reason"]
 
 
+def test_shows_when_modules_unreadable_but_manager_launched_xxmi() -> None:
+    """反作弊让模块采样读不到时，本次由管理器拉起 XXMI 就按已注入处理（否则面板永不出现）。"""
+    decision = gate(injected=False, injected_unreadable=True)
+    assert decision["show"] is True
+    assert "读不到" in decision["reason"] or "XXMI" in decision["reason"]
+
+
+def test_unreadable_modules_still_do_not_bypass_manual_launch() -> None:
+    assert gate(injected=False, injected_unreadable=True, launch_intent_at=0.0)["show"] is False
+    assert gate(injected=False, injected_unreadable=True, xxmi_seen=False)["show"] is False
+
+
 # ---------------------------------------------------------------------------
 # 注入探测：只看**非系统目录**里有没有 EFMI 的 d3d11.dll
 # ---------------------------------------------------------------------------

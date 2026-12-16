@@ -15,6 +15,9 @@ from ...messages import msg
 STATUS_HOOKS = "HOOKS_INSTALLED"
 STATUS_CONFIG = "CONFIG_LOADED"
 STATUS_DISABLED = "DISABLED_SAFE"
+#: 现行插件 `runtime_status.json` 的就绪态（日志里是 `[PLUGIN] READY`）；
+#: 以前只认 HOOKS_INSTALLED/CONFIG_LOADED，结果插件明明 READY 了还被判成"等不到自报状态"。
+STATUS_READY = "READY"
 
 #: 注入结果的四种去向（落盘 + 给界面看）。
 RESULT_OK = "ok"                    # 已注入并确认插件起来了
@@ -66,12 +69,14 @@ def plugin_status_of(runtime: dict[str, Any], log_tail: list[str] | None = None)
     """从插件自报的运行时状态里取状态值；取不到再看日志尾部（插件的 FAIL 会更早出现）。"""
     for key in ("status", "state", "phase"):
         value = str((runtime or {}).get(key) or "").strip().upper()
-        if value in (STATUS_HOOKS, STATUS_CONFIG, STATUS_DISABLED):
+        if value in (STATUS_HOOKS, STATUS_CONFIG, STATUS_DISABLED, STATUS_READY):
             return value
     text = "\n".join(log_tail or []).upper()
     for value in (STATUS_DISABLED, STATUS_HOOKS, STATUS_CONFIG):
         if value in text:
             return value
+    if "[PLUGIN] READY" in text:
+        return STATUS_READY
     return ""
 
 
@@ -148,8 +153,9 @@ def describe_status(*, switch_on: bool, dll_present: bool, data_ready: bool,
         #    —— 那是**数据根**不对，不是"注入太早"。一律说"太早"会把用户引去白等。
         return False, _disabled_reason(plugin)
     status = (plugin.status if plugin is not None else "") or outcome.plugin_status
-    if status == STATUS_HOOKS:
-        return True, "注入成功，插件自报 HOOKS_INSTALLED（钩子已装上）"
+    if status in (STATUS_HOOKS, STATUS_READY):
+        return True, ("注入成功，插件自报 READY（已生效）" if status == STATUS_READY
+                      else "注入成功，插件自报 HOOKS_INSTALLED（钩子已装上）")
     if status == STATUS_CONFIG:
         return True, ("注入成功，插件自报 CONFIG_LOADED（配置已读，尚未装钩子 —— "
                       "进游戏后才会 PreLateTick）")
@@ -158,7 +164,7 @@ def describe_status(*, switch_on: bool, dll_present: bool, data_ready: bool,
 
 __all__ = [
     "InjectionOutcome", "PluginState", "RESULT_DISABLED_SAFE", "RESULT_FAILED",
-    "RESULT_OK", "RESULT_SKIPPED_ALREADY", "STATUS_CONFIG", "STATUS_DISABLED",
+    "RESULT_OK", "RESULT_SKIPPED_ALREADY", "STATUS_CONFIG", "STATUS_DISABLED", "STATUS_READY",
     "STATUS_HOOKS", "_disabled_reason", "describe_status", "outcome_from_record", "plugin_state_from",
     "plugin_status_of",
 ]

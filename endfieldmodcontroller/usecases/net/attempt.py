@@ -66,6 +66,15 @@ def attempt_line(
 
     size, supports_range, final_url, head, content_type = ports.http.probe(
         url, timeout=min(timeout, PROBE_TIMEOUT))
+    # 探测连接本身没拿到任何响应（超时/断线）：不要带着 size=0、support_range=False 往下走 ——
+    # 单连接分支会以 "wb" 重写工作文件，把上次已下到的半成品直接截断丢掉。
+    # 这里如实报这条线路探测失败，让外层换线路，已有半成品原样保留。
+    if not size and not supports_range and not head and not content_type:
+        report.ok = False
+        report.message = msg("download.probe_unreachable")
+        report.bytes = ports.files.stat_size(ports.files.work_path(dest))
+        _settle._set_speed(ports, report, started)
+        return report
     if not size:
         size = expected_size
     # ★ 假包早判（2026-11-07）：镜像返回网页/错误页时**这一步就判死**，
@@ -265,193 +274,62 @@ def attempt_line(
         return int(ports.files.stat_size(work))
 
     try:
-        # 断点续传优先：直接用分块把缺的补齐（哪怕设置里关了加速也续，否则前面的白下）
-        # ⚠️ 续传分支**也要**遵守"这个源不许分片"（多角度审查抓到：原先只在小文件分支判了
-        #    `_may_parallel`，续传路径直接进并发，于是 github.com 这类限流源在续传时照样开多连接）。
-        # ⚠️ 续传分支**仍按源层面判**（`_may_parallel`）：没有 token 的直连不许自己开多连接
-        # —— 用户 2026-10-05：「**抢块不包含直连**」。
-        if ((incomplete or resume_from) and supports_range and size
-                and policy != "never" and _gate._may_parallel(url)):
-            threads = ports.pacing.recommended_threads(size)
-            report.boosted = True
-            report.threads = threads
-            report.reason = (f"断点续传：{size // 1048576} MB 中已下 {partial // 1048576} MB，"
-                             f"用 {threads} 连接补齐剩余")
-            emit(log, report.reason)
-            with _STATE_LOCK:
-                _STATE["active"] = int(_STATE.get("active") or 0) + 1
-            try:
-                report.retries = ports.transfers.download_parallel(
-                    url, work, size=size, start=resume_from, threads=threads,
-                    timeout=timeout, progress=progress, log=log, cancel=cancel,
-                    alt_urls=alt_urls)
-            finally:
-                with _STATE_LOCK:
-                    _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)
-            report.bytes = ports.files.stat_size(work)
-            if report.bytes != size:
-                raise OSError(msg("download.incomplete_bytes",
-                                  actual=report.bytes, expected=size))
-            finish(work)
-            report.message = "完成（断点续传）"
-            _settle._set_speed(ports, report, started)
-            return report
-
-        # 小文件 / 不支持 Range / 明确不要加速 → 老老实实单连接
-        # PCL 的 `TryBeginThread` 里对 github.com 这类源直接 Return Nothing（不分片）——
-        # 它们按连接数限流，分片只会更容易被拒。
-        # ⚠️ 续传 + **没有 token 的直连**：不许直连并发（抢块不含直连），但已知它慢时也不该
-        # 在这儿单连接慢慢磨 —— **放弃这条线路**，让 `download()` 换到镜像去抢块。
-        # 消息里带"低于…可用线"，与探测判死那句同格式：外层据此认出"是慢直连被跳过"，
-        # 好在所有线路都不如它时回它兜底。
-        last_mbps = _gate._direct_last_mbps(ports, url)
-        if ((incomplete or resume_from) and supports_range and size
-                and policy != "never" and not _gate._may_parallel(url)
-                and 0 < last_mbps < SLOW_MBPS):
-            raise OSError(msg("download.slow_direct_no_token",
-                              mbps=last_mbps, slow=SLOW_MBPS))
-
-        # ⚠️⚠️ **不再在这里用 `_may_parallel` 一票否决**（2026-10-05 用户要求：
-        # 「只要直连不达到单片 1.5MB/s，而且没有 ghtoken，就直接进动态抢块测试，
-        #  如果抢块比直连快就继续，比直连慢就恢复直连」）。
-        # 真实 GitHub 直连在没有 token 时该不该并发，要看**实测速度** —— 慢到 `SLOW_MBPS`
-        # 以下就进抢块试用，那必须等下面的单连接探测拿到速度才能判。所以这里只留与速度无关的几条。
+        # 小文件 / 不支持 Range / 明确不要加速 → 单连接（断了也在同一条线路上接着下）
         if not supports_range or (size and size < MIN_PARALLEL_BYTES) or policy == "never":
             reason = ("服务器不支持 Range" if not supports_range else
                       "文件较小，不值得并发" if size and size < MIN_PARALLEL_BYTES else
                       "已按设置关闭加速")
             report.reason = reason
-            # ⚠️ 这里**不再是一次单连接**：断了就在同一条线路上从断点接着下
-            #（香蕉网唯一线路会掐长连接，只试一次等于永远下不完 —— 2026-12-12 用户实测）。
-            total_written = _sequential_with_resume()
+            # 不能续传时也不要先把旧的半成品截掉：先挪到 .keep，新下载失败就放回去。
+            keep = work.with_name(work.name + ".keep")
+            had_old = (not supports_range and ports.files.is_file(work)
+                       and ports.files.stat_size(work) > 0)
+            if had_old:
+                try:
+                    ports.files.replace(work, keep)
+                except OSError:
+                    had_old = False
+            try:
+                total_written = _sequential_with_resume()
+                if size and total_written != size:
+                    raise OSError(msg("download.incomplete_bytes",
+                                      actual=total_written, expected=size))
+                finish(work)
+            except Exception:
+                if had_old:
+                    if ports.files.is_file(work):
+                        ports.files.unlink(work)
+                    try:
+                        ports.files.replace(keep, work)
+                    except OSError:
+                        pass
+                raise
+            if had_old and ports.files.is_file(keep):
+                ports.files.unlink(keep)
             report.bytes = total_written
-            if size and total_written != size:
-                raise OSError(msg("download.incomplete_bytes",
-                                  actual=total_written, expected=size))
             report.ok = True
             report.message = "完成"
-            finish(work)
             _settle._set_speed(ports, report, started)
             return report
 
-        # ① 单连接探测：先下 PROBE_BYTES / PROBE_SECONDS 看看这条链路到底行不行
-        #
-        # ⚠️⚠️ **测速的秒表必须从"开始读数据"起算**（2026-12-12 修）：原来用的是
-        # `time.time() - started`，而 `started` 在函数最开头就取了 —— 它把上面的
-        # `probe()`（建连 + 首字节，最长 PROBE_TIMEOUT=8s）也算进了分母，
-        # 于是同一个连接会被报成 0.02 MB/s，而它真实能跑 3.6 MB/s。
-        # 实测现场：探测报 0.02 → 被判定"极慢"；随后单连接 103 秒下到 377 MB（3.6 MB/s）。
-        # 探测值偏低会同时坑两件事：判死门槛误杀、爬坡起档速度算错。
-        probe_target = PROBE_BYTES if size > MIN_PARALLEL_BYTES else size
-        probe_started = time.time()
-        written, stalled, note = ports.transfers.download_sequential(
-            url, work, total=size, timeout=timeout, progress=progress, log=log,
-            stop_after=probe_target, deadline_seconds=PROBE_SECONDS, cancel=cancel)
-        probe_seconds = max(time.time() - probe_started, 1e-6)
-        report.probe_mbps = ports.pacing.mbps(written, probe_seconds)
-        # 探测**极慢**就放弃这条线路，别硬起并发死磕：实测直连 0.05 MB/s 时上了 17 个连接，
-        # 每块重试 4 次全失败，白耗 83 秒；换到 gh.xmly.dev 后 3.5 秒就下完了剩下的 26 MB。
-        #
-        # `dead_mbps` 由调用方覆盖（用户 2026-10-02：「这个限速感觉有点高了」）——
-        # GitHub 组件那边有镜像可换，用默认 0.3 让"极慢的直连"尽早换线路是对的；
-        # 而 Mod 下载（香蕉网之类**没有镜像**的站点）宁可慢也不该直接判死，所以传更宽松的值。
-        # `policy="always"`（并行加速）下**根本不判这条**。阈值在函数开头已归一化。
-        if report.probe_mbps < dead_mbps and policy != "always":
-            raise OSError(msg("download.probe_too_slow",
-                              mbps=report.probe_mbps, dead=dead_mbps))
-        slow = report.probe_mbps < SLOW_MBPS
-        # ⚠️⚠️ **2026-10-03 拆掉"太慢就不许并发"这道门槛**。
-        #
-        # 原先这里是 `too_slow_to_boost = 0 < probe_mbps < BOOST_FLOOR_MBPS(0.1)` ——
-        # 探测低于 0.1 MB/s 就把并发压回单连接。它当时的依据是一次实测
-        #（"探测 0.036 时单连接 0.229、8 连接 0.174，并发反而慢 24%"）。
-        #
-        # **但今天无 VPN 直连香蕉网的三组对照结论正好相反**：
-        #     单连接   0.008 MB/s
-        #     4 连接   0.034 MB/s   （快 4.3 倍）
-        #     16 连接  0.104 MB/s   （快 13 倍）—— 16 条连接全部拿到数据，没被限流拒连
-        # **恰恰是最慢的线路上并发收益最大**，而这道门槛正好把最该用并发的场景排除了。
-        #
-        # 现在：**极慢线路也照样上并发**，去留完全交给下面的**试用窗口**决定 ——
-        # 上并发先跑 BOOST_TRIAL_SECONDS 秒，拿实测速度与单连接探测值比，
-        # 不划算就切回单连接（那套逻辑本来就在，比一个静态阈值可靠得多）。
-        # 只把线程数按探测速度收敛一点：极慢时别一上来就 20 条连接。
-        # ⚠️⚠️ **`threads` 必须在任何分支之前就有值**（2026-10-03 又踩一次）：
-        # 下面那块"极慢线路也照样上并发"的代码会 `threads = max(12, min(threads, ...))`
-        # —— 而 `threads` 原本要到更下面（真正要并发时）才赋值。
-        # 以前 `DEAD_MBPS=0.3` 总能把慢线路判死、走不到那段，所以一直没暴露；
-        # 阈值降到 0.02 后判死不再触发，当场 `UnboundLocalError: threads`。
-        # （这个坑 2026-10-02 因为 `policy="always"` 跳过探测段踩过一次，同因。）
-        if not size:
-            threads = ports.pacing.recommended_threads(0)
-        else:
-            threads = ports.pacing.recommended_threads(max(size - written, 1))
-
-        # ⚠️ **别把线程数压太低**（2026-10-03 两组实测的教训）：
-        #   * 无 VPN：单连接 0.008 → 4 连接 0.034 → **16 连接 0.104**（13 倍）
-        #   * 开 VPN：单连接 0.129 → 4 连接 0.090（**反而慢**）→ **16 连接 0.641**（5 倍）
-        # 两次都是"4 条不够、16 条才吃满"。所以慢线路也把线程数抬到 12 起步
-        #（MAX_THREADS 是上限，块大小会按线程数自适应，不会切碎）。
-        #
-        # ⚠️ 2026-11-07：这里原来**先打一行「仍用 12 连接试」**，而下面 ② 又把线程数
-        # 重新算成 ports.pacing.recommended_threads(...)（实测打出 8）—— 用户看到"12 连接"紧跟
-        # "8 连接"两个数字，根本不知道到底几条。现在这里只调数值、不报数，
-        # 只在最终定下来之后打**一行**（见 ② 里那句）。
-        # ★ **这一刻允不允许并发**（用户 2026-10-05 的规则，判据都在 `_parallel_gate` 里）：
-        # 没有 token 的真实 GitHub 直连，只有慢到 `SLOW_MBPS` 以下才放行进抢块试用。
-        gate, gate_note = _gate._parallel_gate(url, report.probe_mbps, policy)
-        need_boost = policy == "always" or (gate and (slow or stalled))
-        if gate and need_boost:
-            emit(log, f"决定启用并发抢块：{gate_note}")
-
-        if not need_boost:
-            # 两种情形都走这里：链路够快（不折腾），或这个源此刻不许并发
-            report.reason = (f"单连接 {report.probe_mbps:.2f} MB/s（够快，不启用加速）"
-                             if gate else
-                             f"单连接 {report.probe_mbps:.2f} MB/s（{gate_note}）")
-            emit(log, report.reason)
-            # 同样走"断了就接着下"：探测段已经下进工作文件（`partial`/`written` 都是它的字节数）
-            report.bytes = _sequential_with_resume()
-            if size and report.bytes != size:
-                raise OSError(msg("download.incomplete_bytes",
-                                  actual=report.bytes, expected=size))
-            report.message = "完成"
-            finish(work)
-            _settle._set_speed(ports, report, started)
-            return report
-
-        # ② 慢/抖 → 并发分块（真正的"加速"）。
-        # ⚠️ 2026-12-12 起**不再"只试一档 12 秒就定生死"**：用户要求"慢就慢慢加连接，
-        # 加到降速就退回最高速那一档"，所以交给 `_ramp_parallel` 一档一档试（2 → 4 → 8 …），
-        # 每档拿实测速度跟目前最好那档比，掉到 BOOST_SLOWDOWN_RATIO 以下就退回去。
-        # 旧逻辑（先试 12 秒、不如单连接就切回单连接）保留在下面的注释里作为历史依据：
-        # 实测过 8 连接反而比单连接慢 24%（2026-10-02 用户：「应该动态，慢就并发，更慢就切回来」）。
-        threads = ports.pacing.recommended_threads(size - written)
-        # 极慢线路上别一上来就 20 条连接（爬坡本来就从 2 路起，这里只是把上限收敛一点）
-        if 0 < report.probe_mbps < BOOST_FLOOR_MBPS:
-            threads = max(BOOST_FIRST_THREADS, min(threads, MAX_THREADS))
-        report.boosted = True
-        report.threads = threads
-        report.resumed_from = written
-        report.reason = (
-            f"探测速度 {report.probe_mbps:.2f} MB/s（低于 {SLOW_MBPS} MB/s 阈值）→ 逐档加并发，降速就退回"
-            if slow else
-            (f"单连接中断 → 逐档加并发续传，降速就退回" if stalled else
-             f"已按设置强制启用并发（逐档加到降速为止）")
-        )
+        # 大文件 + 支持 Range：**边下载边加减并发** —— 不再先单独测速再重开一轮下载。
+        # 先 1 路真实下载，按窗口实测速度逐档加倍；一旦降速就关掉最后加的那批连接，
+        # 保留下来的那批继续把剩下的块下完（字节始终写进同一份工作文件，续传不丢）。
+        gate_allowed, gate_note = _gate._parallel_gate(url, 0.0, policy)
+        can_ramp = policy == "always" or gate_allowed
+        report.boosted = can_ramp
+        report.threads = ports.pacing.recommended_threads(size) if can_ramp else 1
+        report.reason = ("边下载边调并发（降速就关掉最后加的那几路）" if can_ramp
+                         else f"单路下载（{gate_note}）")
         emit(log, report.reason)
         with _STATE_LOCK:
             _STATE["active"] = int(_STATE.get("active") or 0) + 1
         try:
-            # 小包不值得爬坡：试档位的时间比下载本身还长
-            if size and size < BOOST_RAMP_MIN_BYTES:
-                report.threads = threads
-                report.retries = ports.transfers.download_parallel(
-                    url, work, size=size, start=written, threads=threads,
-                    timeout=timeout, progress=progress, log=log, cancel=cancel,
-                    alt_urls=alt_urls, expected_mbps=float(report.probe_mbps or 0.0))
-            else:
-                _ramp_parallel()
+            report.retries = ports.transfers.download_parallel(
+                url, work, size=size, start=resume_from, threads=1,
+                timeout=timeout, progress=progress, log=log, cancel=cancel,
+                alt_urls=alt_urls, adaptive=True, step_seconds=5.0,
+                max_threads=MAX_THREADS, dead_mbps=dead_mbps, can_ramp=can_ramp)
         finally:
             with _STATE_LOCK:
                 _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)
@@ -460,10 +338,14 @@ def attempt_line(
             raise OSError(msg("download.incomplete_bytes",
                               actual=report.bytes, expected=size))
         finish(work)
-        report.message = "完成（并发加速）"
+        report.message = "完成（边下边调并发）" if can_ramp else "完成"
+        _settle._set_speed(ports, report, started)
+        return report
     except (OSError, TimeoutError) as exc:
         report.ok = False
         report.message = str(exc)
+        if hasattr(exc, "probe_mbps"):
+            report.probe_mbps = float(getattr(exc, "probe_mbps"))
         # 失败时**保留工作文件**：下次同一条线路（或换线路）还能接着下
         report.bytes = ports.files.stat_size(work)
         _settle._set_speed(ports, report, started)

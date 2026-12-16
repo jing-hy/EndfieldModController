@@ -38,6 +38,10 @@ reshade-shaders/
 *.dll
 *.exe
 
+# 例外：进程内注入桥是我们自己的小二进制（不是第三方大件），必须随仓库走 ——
+# 否则别的机器 clone 后打出的离线资产包会缺 sbm_bootstrap.dll。
+!assets/secondary_motion/plugin/sbm_bootstrap.dll
+
 # ── 例外：随包分发的 DLSS 运行库资产（**必须进仓库**）──────────
 # nvngx_dlss*.dll 一百多 MB，超过 GitHub 单文件 100 MiB 上限，
 # 所以压缩 + 分卷放在 assets/nvngx/，首次启动自动展开到 runtime\dlss5\，

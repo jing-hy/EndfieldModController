@@ -144,39 +144,65 @@ def test_sequential_gives_up_when_line_makes_no_progress(monkeypatch):
     assert any("不再在它身上试" in line for line in logs), logs
 
 
-def test_ramp_escalates_then_falls_back():
-    """★ 慢就一档一档加并发，**加到降速就退回最好那一档**（用户原话）。"""
-    size = 40 * 1024 * 1024          # 刚过爬坡门槛（32 MB）
+def test_adaptive_download_is_one_pass_without_separate_speed_probe():
+    """大文件走一次自适应并发下载：不再先单连接测速一段、再分几轮试档位。"""
+    size = 40 * 1024 * 1024
     state = {"have": 0}
-    steps = []
+    seen: dict = {}
 
     class Transfers:
-        def download_sequential(self, url, dest, *, offset=0, total=0, timeout=60,
-                                progress=None, log=None, stop_after=0,
-                                deadline_seconds=0, cancel=None):
-            state["have"] += 256 * 1024        # 探测段真的下进了工作文件
-            return 256 * 1024, False, "probe"
+        def download_sequential(self, *a, **k):
+            raise AssertionError("大文件不该先单连接测速")
 
         def download_parallel(self, url, dest, *, size, start, threads, chunk=0,
                               timeout=60, progress=None, log=None, max_seconds=0,
-                              cancel=None, expected_mbps=0.0, alt_urls=None):
-            if max_seconds:                       # 爬坡的一档：按表给速度
-                steps.append(threads)
-                gain = {2: 2 << 20, 4: 4 << 20, 8: 8 << 20}.get(threads, 1 << 20)
-            else:                                 # 收尾那一趟：把剩下的下完
-                gain = size - state["have"]
-            state["have"] = min(size, state["have"] + gain)
+                              cancel=None, expected_mbps=0.0, alt_urls=None,
+                              adaptive=False, step_seconds=5.0, max_threads=0,
+                              dead_mbps=0.0, can_ramp=True):
+            seen.update(adaptive=adaptive, can_ramp=can_ramp, threads=threads,
+                        max_threads=max_threads, dead_mbps=dead_mbps)
+            state["have"] = size
             return 0
 
     ports = _build_ports(Transfers(), state, size, deterministic_mbps=True)
     logs = []
     report = uc_attempt.attempt_line(
         ports, "https://gamebanana.com/dl/1", Path("x.zip"), line=C.DIRECT,
-        log=logs.append, policy="auto", expected_size=size)
+        log=logs.append, policy="auto", expected_size=size, dead_mbps=0.02)
 
     assert report.ok, report.message
-    assert steps[:3] == [2, 4, 8], "应当一档一档加：%r" % (steps,)
-    assert 16 in steps, "要试过降速的那一档才知道该退回去"
-    # 最后一档（收尾那一趟）不再记进 steps，所以看线程数：必须退回**最好那一档**（8 路）
-    assert report.threads == 8, "最后一档必须退回最好那一档：steps=%r threads=%r" % (steps, report.threads)
-    assert any("反而慢" in line for line in logs), logs
+    assert seen["adaptive"] is True and seen["can_ramp"] is True
+    assert seen["threads"] == 1, "自适应模式从 1 路真实下载起步，由引擎边下边加"
+    assert seen["dead_mbps"] == 0.02
+    assert not any("试 " in line for line in logs), logs
+
+
+def test_probe_failure_keeps_partial_and_does_not_rewrite_work():
+    """探测连接什么也没拿到时不能带着 size=0 走单连接分支（那会用 wb 截断已有半成品）。"""
+    size = 4 * 1024 * 1024
+    state = {"have": 512 * 1024}
+    calls = []
+
+    class Transfers:
+        def download_sequential(self, *a, **k):
+            calls.append("download")
+            raise AssertionError("探测失败时不该开始下载/截断工作文件")
+
+    ports = _build_ports(Transfers(), state, size)
+
+    class EmptyProbe:
+        def probe(self, url, *, timeout=30):
+            return 0, False, url, b"", ""
+
+        def tcp_reachable(self, url, *, timeout=5.0):
+            return True
+
+    ports.http = EmptyProbe()
+    report = uc_attempt.attempt_line(
+        ports, "https://example.invalid/x.zip", Path("x.zip"), line=C.DIRECT,
+        policy="auto", expected_size=size)
+
+    assert not report.ok
+    assert "探测" in report.message
+    assert calls == []
+    assert state["have"] == 512 * 1024, "已有半成品必须原样保留"

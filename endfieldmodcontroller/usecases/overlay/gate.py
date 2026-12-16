@@ -40,6 +40,7 @@ def evaluate_overlay_gate(
     launch_intent_at: float,
     xxmi_seen: bool,
     injected: bool,
+    injected_unreadable: bool = False,
     delay: float = OVERLAY_READY_DELAY,
     injected_grace: float = 0.0,
 ) -> dict[str, Any]:
@@ -72,6 +73,11 @@ def evaluate_overlay_gate(
     #    所以「还没注入」只在这段宽限内成立（与 `OVERLAY_READY_DELAY` 同一量级），
     #    宽限一过仍读不到才真的不显示（调用方传 0 = 保持旧的"立刻否决"）。
     if not injected:
+        # 反作弊接管后读不到进程模块（2026-12-15 现场：XXMI 日志显示 d3d11.dll 注入成功，
+        # 管理器采样却一直拿不到模块列表）。只要本次确实由管理器拉起过 XXMI，就按已注入处理，
+        # 否则面板会在这一局永远不出现。手动开的游戏仍会被上面的启动记录判据挡掉。
+        if injected_unreadable:
+            return {"show": True, "reason": msg("overlay.gate_ready_unreadable")}
         grace = max(float(injected_grace), float(delay))
         if injected_grace > 0 and (now - running_since) < grace:
             return {"show": False, "reason": msg("overlay.gate_waiting_injection",

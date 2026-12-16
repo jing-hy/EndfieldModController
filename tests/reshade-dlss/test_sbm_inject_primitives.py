@@ -100,3 +100,85 @@ def test_list_loaded_modules_returns_names_for_own_process():
 def test_list_loaded_modules_is_empty_on_failure(monkeypatch):
     monkeypatch.setattr(injector, "is_windows", lambda: False)
     assert injector.list_loaded_modules(1234) == []
+
+
+def test_plugin_status_recognizes_runtime_ready_state():
+    """现行插件自报 `state=READY`（日志 `[PLUGIN] READY`）：必须认成已生效。"""
+    from endfieldmodcontroller.usecases.sbm import models
+
+    assert models.plugin_status_of({"state": "READY"}) == models.STATUS_READY
+    assert models.plugin_status_of({}, ["[HOOK] PreLateTick PASS", "[PLUGIN] READY"]) == models.STATUS_READY
+    ok, message = models.describe_status(
+        switch_on=True, dll_present=True, data_ready=True,
+        outcome=models.InjectionOutcome(True, models.RESULT_OK),
+        plugin=models.PluginState(data_ready=True, status=models.STATUS_READY))
+    assert ok is True and "READY" in message
+
+
+def test_list_loaded_modules_ex_treats_invalid_handle_as_unreadable(monkeypatch):
+    """反作弊拦枚举时快照返回 INVALID_HANDLE_VALUE（ctypes 里是 2⁶⁴-1）。
+
+    2026-12-14 现场：它被当成有效句柄传进未绑签名的 Module32FirstW，注入线程抛出
+    `argument 1: OverflowError: int too long to convert`。必须是"读不到"而不是抛异常。"""
+    class _FakeKernel32:
+        import types as _types
+        Module32FirstW = _types.SimpleNamespace()
+        Module32NextW = _types.SimpleNamespace()
+
+        def CreateToolhelp32Snapshot(self, *args):
+            return 0xFFFFFFFFFFFFFFFF
+        def CloseHandle(self, *args):
+            raise AssertionError("无效句柄不该 CloseHandle")
+
+    monkeypatch.setattr(injector, "is_windows", lambda: True)
+    monkeypatch.setattr(injector, "_kernel32", lambda: _FakeKernel32())
+    assert injector.list_loaded_modules_ex(1234) == ([], False)
+
+
+def test_bind_module_snapshot_binds_every_instance():
+    """每个 WinDLL 实例的 argtypes 各管各的 —— 不能因为"绑过一次"就跳过第二个实例。"""
+    import types
+
+    libs = [types.SimpleNamespace(Module32FirstW=types.SimpleNamespace(),
+                                  Module32NextW=types.SimpleNamespace()) for _ in range(2)]
+    for lib in libs:
+        injector._bind_module_snapshot(lib)
+    assert all(lib.Module32FirstW.argtypes and lib.Module32NextW.argtypes for lib in libs)
+
+
+def test_kernel32_concurrent_first_init_always_binds(monkeypatch):
+    """两个线程同时首次取 kernel32：不能出现"返回的实例没绑 Module32 签名"。"""
+    import threading
+    import time
+    import types
+
+    class _Func:
+        def __init__(self):
+            self.argtypes = None
+            self.restype = None
+
+    names = ("CreateToolhelp32Snapshot", "Process32FirstW", "Process32NextW",
+             "OpenProcess", "CloseHandle", "VirtualAllocEx", "VirtualFreeEx",
+             "WriteProcessMemory", "GetModuleHandleW", "GetProcAddress",
+             "CreateRemoteThread", "WaitForSingleObject", "GetExitCodeThread",
+             "Module32FirstW", "Module32NextW")
+    created = []
+
+    def fake_win_dll(name, use_last_error=False):
+        time.sleep(0.05)
+        lib = types.SimpleNamespace(**{n: _Func() for n in names})
+        created.append(lib)
+        return lib
+
+    monkeypatch.setattr(injector, "_KERNEL32", None)
+    monkeypatch.setattr(injector.ctypes, "WinDLL", fake_win_dll)
+    results = []
+    threads = [threading.Thread(target=lambda: results.append(injector._kernel32()))
+               for _ in range(2)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join(timeout=5)
+    assert len(results) == 2 and results[0] is results[1]
+    assert results[0].Module32FirstW.argtypes and results[0].Module32NextW.argtypes
+    assert len(created) == 1

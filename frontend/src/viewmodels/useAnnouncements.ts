@@ -9,12 +9,14 @@ import { showModalDialog } from "../lib/dialog.js";
 import { refreshState, store } from "../store.js";
 import { normalizeAnnouncements, type NormalizedAnnouncement } from "../domain/announce";
 
-export function useAnnouncements() {
+export function useAnnouncements(options: { hold?: () => boolean } = {}) {
   const shownNoticeKeys = new Set<string>();
   let desktopRootAsked = false;
 
   /** 逐条弹公告（一个弹窗只做一件事），弹完记已读。 */
   async function maybeShowAnnouncements(): Promise<void> {
+    // 新手引导进行中先压住公告：公告弹窗不能盖在教程上，等教程结束再补弹。
+    if (options.hold && options.hold()) return;
     const list = normalizeAnnouncements(store.state && store.state.announcements);
     const fresh = list.filter((n) => !shownNoticeKeys.has(n.key));
     if (!fresh.length) return;

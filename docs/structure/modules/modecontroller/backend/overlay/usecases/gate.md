@@ -11,9 +11,9 @@ description:
   en: >
       面板到底该不该出现：游戏连续运行够久且本次启动期间见过注入证据才算；两条证据都按“本次启动期间见过即算”，避免 XXMI 先退出就再也判不出来。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.967Z"
-fingerprint: 4b77fe48e557d65e2c26bd5fff4831b35d6ccf9a84af320fe80f9b294c228bf9
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-15T16:11:48.794Z"
+fingerprint: 0e3efac57478766604055933d304858c1f4e79b2b3131c1026ce9ed3cbddd29f
 source:
   - path: "endfieldmodcontroller/usecases/overlay/gate.py"
 apis:

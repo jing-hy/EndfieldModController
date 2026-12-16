@@ -71,7 +71,7 @@ const {
            ⚠️ 这张卡里**最后两个 button 必须是「索引更新 / 一键更新」**（用例按位置取）；
            分类栏因此放在卡外（设计稿把两栏并进同一面板，但契约优先，见 design-ref README §6）。 -->
       <section id="store-browse-box" class="card">
-        <div class="card-head">
+        <div id="store-browse-head" class="card-head">
           {{ t("Mod 商城") }}
           <span class="card-badge ml-auto">
             {{ t("香蕉网 · 终末地") }}{{ total ? " · " + total + " " + t("个 Mod") : "" }}

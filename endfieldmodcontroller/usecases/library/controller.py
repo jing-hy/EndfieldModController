@@ -23,6 +23,7 @@ from ... import ini_lint as _ini_lint
 from ...mods.constants import CONTROLLER_ACTION_VAR, CONTROLLER_NAMESPACE, CONTROLLER_VALUE_VAR
 from ...mods.text import tsv_cell
 from .classify import guess_mod_description
+from .actions import mod_requires_eff
 from .models import Action, ModInfo
 from .panel import inject_panel_lists_for_actions
 from .ports import Ports
@@ -45,10 +46,37 @@ def generate_controller_mod(
         mod_descriptions[mod.id] = guess_mod_description(mod.name, mod.path)
         if mod.is_dependency:
             continue
+        if mod_requires_eff(ports, mod.path):
+            actions.append(Action(
+                id=f"eff-{mod.id}",
+                mod_id=mod.id,
+                mod_name=mod.name,
+                label="需要 EFF 框架（EFMI 不加载）",
+                kind="eff",
+                ini_rel="",
+                section="",
+                namespace="",
+                char_group=mod.group or "未分类",
+            ))
+            continue
         # 角色/分组是面板分栏的依据（统一面板按"角色 → Mod → 部件"排布）
         for action in mod.actions:
             action.char_group = mod.group or "未分类"
         actions.extend(mod.actions)
+        if not mod.actions:
+            # 纯外观替换（没有任何按键/变量）的 Mod 也要在面板里留一行，
+            # 否则用户勾了四个却只看到两个，会以为 Mod 掉了。
+            actions.append(Action(
+                id=f"no-actions-{mod.id}",
+                mod_id=mod.id,
+                mod_name=mod.name,
+                label="无需面板开关（外观直接生效）",
+                kind="info",
+                ini_rel="",
+                section="",
+                namespace="",
+                char_group=mod.group or "未分类",
+            ))
 
     dedup: dict[str, Action] = {}
     for action in actions:
@@ -242,4 +270,3 @@ def generate_controller_mod(
 
 
     return actions_manifest
-

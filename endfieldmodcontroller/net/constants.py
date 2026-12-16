@@ -156,7 +156,7 @@ BOOST_FIRST_THREADS = 2
 BOOST_SLOWDOWN_RATIO = 0.85
 # 每档至少跑这么久（太短测不出真实速度）；整段爬坡最多花这么久（别让用户干等）。
 BOOST_RAMP_STEP_SECONDS = 8.0
-BOOST_RAMP_BUDGET_SECONDS = 40.0
+BOOST_RAMP_BUDGET_SECONDS = 120.0
 # 小于这个体积不值得爬坡（试档位的时间比下载本身还长）
 BOOST_RAMP_MIN_BYTES = 32 << 20
 # 爬坡时每块多大：必须小到"BOOST_RAMP_STEP_SECONDS 内能看出快慢"。
@@ -164,7 +164,7 @@ BOOST_RAMP_MIN_BYTES = 32 << 20
 #   * 默认块在 2 路时是 130 MB，一块要 40 多分钟 ⇒ 档位根本测不出来；
 #   * 4 MB 也还是太大（0.2 MB/s 时两块就要 40 秒，整段爬坡预算全耗在第一档）；
 #   ⇒ 1 MB：最慢的链路上 2 路一轮也就 10 秒上下，档位能被真实测出来。
-BOOST_RAMP_PIECE_BYTES = 1 << 20
+BOOST_RAMP_PIECE_BYTES = 512 << 10
 
 # ── 单线路断点续传重试（2026-12-12）────────────────────────────────────
 # 现场：香蕉网唯一那条线路会掐断长连接（300~500 MB 处），旧代码把它当"下载失败"并**删掉半成品**，

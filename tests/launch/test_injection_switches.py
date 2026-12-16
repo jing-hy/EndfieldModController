@@ -268,6 +268,72 @@ def test_ensure_poser_forced_bypasses_the_switch(tmp_path, monkeypatch):
     assert calls == ["release", "download"], f"force=True 必须绕过开关守卫，实际：{calls}"
 
 
+def test_ensure_poser_force_same_version_does_not_download_again(tmp_path, monkeypatch):
+    """用户点「一键更新」传 force=True 是显式更新，不是同一版本也重下整个安装包。"""
+    from endfieldmodcontroller import runtime_deps
+
+    (tmp_path / "plugin").mkdir(parents=True, exist_ok=True)
+    (tmp_path / "plugin" / "poser.dll").write_bytes(b"MZ")
+    (tmp_path / runtime_deps.MARKER_NAME).write_text(
+        '{"version": "v0.5.116"}', encoding="utf-8")
+    cfg = AppConfig()
+    monkeypatch.setattr(AppConfig, "poser_path", property(lambda self: tmp_path))
+    monkeypatch.setattr(builtin_upstream, "latest_release_asset",
+                        lambda *a, **k: ("http://example.invalid/x.zip", "v0.5.116", "x.zip", ""))
+    monkeypatch.setattr(builtin_archives, "install_archive",
+                        lambda *a, **k: (_ for _ in ()).throw(AssertionError("同一版本不该重下")))
+
+    result = runtime_deps.ensure_poser(cfg, force=True)
+
+    assert result.status == "up_to_date"
+
+
+def test_update_component_dispatches_poser_and_rabbitfx(tmp_path, monkeypatch):
+    """依赖页组件更新：Poser / RabbitFX 也要能走 update_component（以前只认 reshade/secondary_motion）。"""
+    from endfieldmodcontroller import rabbitfx, updates
+
+    api = _api(tmp_path)
+    seen = []
+    monkeypatch.setattr(updates, "update_poser",
+                        lambda cfg, url="", log=None: (seen.append("poser"),
+                                                       {"ok": True, "version": "1", "message": "ok"})[1])
+    monkeypatch.setattr(rabbitfx, "ensure_bundled",
+                        lambda cfg, log=None: (seen.append("rabbitfx"),
+                                               {"ok": True, "status": "present", "version": "2.8"})[1])
+    assert api.update_component("poser")["ok"] is True
+    assert api.update_component("rabbitfx")["ok"] is True
+    assert seen == ["poser", "rabbitfx"]
+
+
+def test_import_deps_bundle_auto_installs_components_and_sbm(tmp_path, monkeypatch):
+    """离线包导入后直接自动装组件 + SecondaryMotion，而不是只暂存等用户再点更新。"""
+    from endfieldmodcontroller import offline_deps, runtime_deps, secondary_motion
+
+    api = _api(tmp_path)
+    calls: list[str] = []
+    monkeypatch.setattr(api, "choose_path",
+                        lambda **k: {"ok": True, "path": str(tmp_path / "bundle.zip")})
+    monkeypatch.setattr(offline_deps, "is_deps_bundle", lambda path: True)
+    monkeypatch.setattr(offline_deps, "import_deps_bundle",
+                        lambda cfg, path, log=None: (calls.append("import"),
+                                                     {"ok": True, "message": "已导入 7 个组件"})[1])
+    monkeypatch.setattr(runtime_deps, "ensure_all",
+                        lambda cfg, **k: (calls.append("ensure"),
+                                          [type("R", (), {"key": "XXMI", "status": "installed", "message": ""})()])[1])
+    monkeypatch.setattr(offline_deps, "entry_for",
+                        lambda cfg, key: {"asset": "ShakingBreastManager-v3.2.1-ZH-win-x64.zip"})
+    monkeypatch.setattr(offline_deps, "find_asset",
+                        lambda cfg, name: tmp_path / name)
+    monkeypatch.setattr(secondary_motion, "import_pack",
+                        lambda cfg, archive, log=None: (calls.append("sbm"), {"ok": True})[1])
+
+    result = api.import_deps_bundle()
+
+    assert result["ok"] is True
+    assert calls == ["import", "ensure", "sbm"], calls
+    assert "SecondaryMotion" in result["installed"]
+    assert "XXMI" in result["installed"]
+
 # --------------------------------------------------------------- 下次启动要听开关的
 def test_launch_selfcheck_does_not_reinstall_when_switch_off(monkeypatch):
     """★ 关掉之后，启动自检必须**不再补齐**（否则用户会觉得"关了又自己开了"）。"""

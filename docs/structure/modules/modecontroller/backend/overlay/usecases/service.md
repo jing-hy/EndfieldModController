@@ -11,9 +11,9 @@ description:
   en: >
       覆盖层的唯一生命周期入口：待命（不建窗）→ 起监督线程等游戏 → 门禁通过才建窗与绑定 → 注册热键并显示 → 游戏退出收起 → 关闭时先停线程再销毁窗口。入口文件只调它的三个方法。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.968Z"
-fingerprint: 1fc2d68a50170315617be35d14e7e74def445a1fdb83e7b77f0a3ba805b3bbc0
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-15T16:11:48.795Z"
+fingerprint: b028967289bf95b4e2c4e1ba5b6347cc6a70fb0ef0b0c19aec4d6dbd519514f4
 source:
   - path: "endfieldmodcontroller/usecases/overlay/service.py"
 apis:

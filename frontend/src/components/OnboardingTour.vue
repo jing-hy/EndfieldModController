@@ -22,6 +22,7 @@ const emit = defineEmits(["update:modelValue", "finish"]);
 const index = ref(0);
 const spot = ref({ left: "50%", top: "40%", width: "0px", height: "0px" });
 const card = ref({ left: "50%", top: "46%", transform: "translate(-50%, 0)" });
+const cardEl = ref(null);
 
 const PAD = 8;          // 聚光比目标外扩多少
 const CARD_W = 420;     // 与 CSS 的 max-width 一致
@@ -72,10 +73,18 @@ async function layout() {
     left: `${r.left - PAD}px`, top: `${r.top - PAD}px`,
     width: `${r.width + PAD * 2}px`, height: `${r.height + PAD * 2}px`,
   };
+  // 按卡片**实际高度**排：写死 220/240 在正文长的步骤（第二步）会把按钮挤出窗口。
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const cw = Math.min(CARD_W, vw - 32);
+  const ch = cardEl.value ? cardEl.value.offsetHeight : 240;
   const below = r.bottom + GAP;
-  const fitsBelow = below + 240 < window.innerHeight;
-  const cardTop = fitsBelow ? below : Math.max(16, r.top - GAP - 220);
-  const cardLeft = Math.min(Math.max(16, r.left), Math.max(16, window.innerWidth - CARD_W - 16));
+  let cardTop;
+  if (below + ch <= vh - 16) cardTop = below;
+  else if (r.top - GAP - ch >= 16) cardTop = r.top - GAP - ch;
+  else cardTop = 16;
+  cardTop = Math.max(16, Math.min(cardTop, Math.max(16, vh - ch - 16)));
+  const cardLeft = Math.max(16, Math.min(r.left, vw - cw - 16));
   card.value = { left: `${cardLeft}px`, top: `${cardTop}px`, transform: "none" };
 }
 
@@ -102,7 +111,7 @@ watch(() => props.modelValue, (visible) => {
     <!-- 聚光：超大 box-shadow 把四周压暗（旧版同款做法），只留目标区域透亮 -->
     <div class="tour-spot" :style="spot"></div>
 
-    <div class="tour-card" :style="card">
+    <div ref="cardEl" class="tour-card" :style="card">
       <div class="tour-progress">{{ index + 1 }} / {{ steps.length }}</div>
       <h3 class="tour-title">{{ t(current() ? current().title : "") }}</h3>
       <div class="tour-body">{{ t(current() ? current().body : "") }}</div>
@@ -132,6 +141,9 @@ watch(() => props.modelValue, (visible) => {
   position: fixed;
   width: 420px;
   max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
   padding: 16px 18px;
   border-radius: var(--radius);
   background: var(--surface);
@@ -142,6 +154,6 @@ watch(() => props.modelValue, (visible) => {
 }
 .tour-progress { font-size: 12px; color: var(--text-muted); }
 .tour-title { margin: 6px 0 8px; font-size: 15px; font-weight: 600; }
-.tour-body { font-size: 13px; line-height: 1.7; white-space: pre-wrap; }
+ .tour-body { font-size: 13px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
 .tour-actions { margin-top: 14px; display: flex; justify-content: flex-end; gap: 8px; }
 </style>

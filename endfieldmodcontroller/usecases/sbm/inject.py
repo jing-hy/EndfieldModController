@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import time
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Callable
 
 from . import models as _models
@@ -81,6 +82,31 @@ def run(ports: _ports.Ports, config: Any, *, log: Callable[[str], None] | None =
         _persist(ports, config, outcome, log)
         return outcome
 
+    bridge = Path(target).with_name("sbm_bootstrap.dll")
+    if ports.files.is_file(bridge):
+        # 进程内桥（XXMI 启动时注入）负责等 IL2CPP 就绪再 LoadLibrary sbm.dll；
+        # 反作弊接管后外部远程注入必被 VirtualAllocEx 拒绝，这里只等插件自报状态。
+        _log(f"乳摇注入: 游戏进程 pid={pid}，由进程内桥加载 sbm.dll，等插件自报状态…")
+        status = _wait_plugin_status(ports, game, timeout=module_timeout + status_timeout)
+        if status == _models.STATUS_DISABLED:
+            outcome = _models.InjectionOutcome(
+                False, _models.RESULT_DISABLED_SAFE, "插件自报 DISABLED_SAFE", pid=pid,
+                injected_at=_stamp(), plugin_status=status)
+        elif status:
+            outcome = _models.InjectionOutcome(
+                True, _models.RESULT_OK, "", pid=pid, injected_at=_stamp(),
+                plugin_status=status)
+        else:
+            gone = not ports.inject.process_alive(pid)
+            reason = ("游戏进程在启动阶段就结束了（等插件自报状态期间）" if gone
+                      else "等不到插件自报状态（看 plugin\\sbm_bootstrap.log 与 plugin\\sbm_log.txt）")
+            outcome = _models.InjectionOutcome(
+                False, _models.RESULT_FAILED, reason, pid=pid, injected_at=_stamp())
+        _log("乳摇注入: " + ("插件自报 " + status if status else "WARN " + outcome.reason))
+        _persist(ports, config, outcome, log)
+        ports.observe.record_timeline(config, "xxmi-started",
+                                      f"乳摇注入: {outcome.result} pid={outcome.pid}")
+        return outcome
     _log(f"乳摇注入: 游戏进程 pid={pid}，等 IL2CPP 就绪…")
     if not ports.inject.wait_for_il2cpp(pid, module_timeout):
         # 等不到 IL2CPP 有三种结局，**必须分开写**（2026-12-13 现场）：游戏被 ACE 在启动阶段
@@ -170,6 +196,10 @@ def inject_once_if_running(ports: _ports.Ports, config: Any, *,
         return {"attempted": False, "outcome": {}}
     pid = ports.inject.find_process_id("Endfield.exe")
     if not pid:
+        return {"attempted": False, "outcome": {}, "actions": []}
+    target = ports.layout.plugin_target(game)
+    if ports.files.is_file(Path(target).with_name("sbm_bootstrap.dll")):
+        # 桥由 XXMI 在进程启动时注入并负责加载 sbm.dll —— 这里不再做外部远程注入。
         return {"attempted": False, "outcome": {}, "actions": []}
     if not ports.inject.il2cpp_ready(pid):
         if log:

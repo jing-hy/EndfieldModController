@@ -11,9 +11,9 @@ description:
   en: >
       风险汇集、启动门禁顺序、注入守卫链（唯一顺序）。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.904Z"
-fingerprint: 6ab1c35dd249b42b1bc1f63d45219f68c02b8c425193f0cf7148a2decd863220
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-14T16:01:24.101Z"
+fingerprint: 7b17df1ee37fec65a7368474cc9325a295731ed499c065f7a0279eed4d36b962
 source:
   - path: "endfieldmodcontroller/usecases/session/preflight.py"
     line: 1

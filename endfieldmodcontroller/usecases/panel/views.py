@@ -88,6 +88,12 @@ class ActionView:
 def _unsupported_reason(raw: dict[str, Any], option_values: list[list[str]]) -> str:
     if str(raw.get("kind") or "") == "command":
         return msg("panel.unsupported_command")
+    if str(raw.get("kind") or "") == "info":
+        return msg("panel.unsupported_info")
+    if str(raw.get("kind") or "") == "hold":
+        return msg("panel.unsupported_hold")
+    if str(raw.get("kind") or "") == "eff":
+        return msg("panel.unsupported_eff")
     if not option_values:
         return msg("panel.unsupported_no_variables")
     if any(not values for values in option_values):

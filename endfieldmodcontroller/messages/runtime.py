@@ -179,6 +179,7 @@ MESSAGES: dict[str, str] = {
     "overlay.gate_not_injected": "进程里没有 EFMI 的 d3d11.dll（XXMI 没注入成功）",
     "overlay.gate_waiting_injection": "正在等 XXMI 把 d3d11.dll 注进进程（最多再等 {seconds} 秒）",
     "overlay.gate_ready": "管理器启动 + XXMI 已注入",
+    "overlay.gate_ready_unreadable": "管理器启动 + 已拉起 XXMI（反作弊导致读不到进程模块，按已注入处理）",
 
     # ── 统一面板（usecases/panel/）──────────────────────────────────
     "panel.send_f10_failed": "发 F10 失败：{error}",
@@ -201,6 +202,9 @@ MESSAGES: dict[str, str] = {
     "panel.unsupported_empty_values": "候选档位为空",
     "panel.unsupported_count_mismatch": "多个变量的档位数不一致，无法合并切换",
     "panel.unsupported_targets_misaligned": "目标变量与档位对不齐",
+    "panel.unsupported_info": "此 Mod 没有可调开关（外观会直接生效）",
+    "panel.unsupported_hold": "按住类操作，面板里不可切换",
+    "panel.unsupported_eff": "这是 EFF 专用 Mod，EFMI 不会加载；请安装 EFF 框架（v2.0.15+）",
     "panel.manifest_no_actions": "动作清单里没有 actions 数组",
     "panel.manifest_not_generated": "动作清单还没生成：{path}（先在管理器里准备好 Mod，再打开面板）",
     "panel.manifest_unreadable": "动作清单读不出来：{path}（{error}）",

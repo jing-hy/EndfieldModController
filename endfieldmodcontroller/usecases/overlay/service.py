@@ -69,6 +69,7 @@ class OverlayService:
         self._gate_reason = ""
         self._xxmi_seen = False
         self._injected_seen = False
+        self._injection_unreadable = False
         self._last_gate_check = 0.0
 
     # -- 生命周期 ------------------------------------------------------------
@@ -158,6 +159,7 @@ class OverlayService:
             "running_since": self._running_since,
             "xxmi_seen": self._xxmi_seen,
             "injected_seen": self._injected_seen,
+            "injection_unreadable": self._injection_unreadable,
         }
 
     # -- 内部 ----------------------------------------------------------------
@@ -254,6 +256,7 @@ class OverlayService:
                 self._gate_reason = ""
                 self._xxmi_seen = False
                 self._injected_seen = False
+                self._injection_unreadable = False
                 # pid 会复用，游戏退出就清证据
                 try:
                     self._ports.process.forget()
@@ -281,6 +284,8 @@ class OverlayService:
                         launch_intent_at=self._ports.games.launch_intent_at(),
                         xxmi_seen=self._xxmi_seen,
                         injected=self._injected_seen,
+                        injected_unreadable=(self._injection_unreadable
+                                             and not self._injected_seen),
                         delay=self._ready_delay,
                         # 注入在进程起来之后才发生（XXMI 0.5~1.5 秒内做完，读不到模块时更久）
                         # ⇒ 给一段宽限，别让"还没注进去"在第一次门禁就判死（2026-12-13）
@@ -308,11 +313,16 @@ class OverlayService:
         except Exception:  # noqa: BLE001 —— 采样失败不能反噬面板流程
             return bool(self._ports.process.injected(int(pid)))
         if facts.get("injected"):
+            self._injection_unreadable = False
             return True
         if facts.get("alive") and not facts.get("readable"):
             # ⚠️ 一个模块都读不到 ≠ 没注入（ACE 起来后 OpenProcess 拿不到模块，2026-12-06 实测）。
             #    门禁日志要能看出"读不到"，别把权限问题写成"XXMI 没注入"（2026-12-13）。
             self._log(f"统一面板：pid={pid} 的模块这次读不到（句柄权限 / 反作弊），不算没注入")
+            self._injection_unreadable = True
+            return False
+        if facts.get("readable"):
+            self._injection_unreadable = False
         return False
 
     def _note_shown(self) -> Any:

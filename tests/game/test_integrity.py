@@ -132,6 +132,22 @@ def test_efmi_dll_is_not_listed_in_extra_libraries(env_integrity) -> None:
     assert (any("d3d11.dll" in t for t in targets2)), f"开关打开时应列 d3d11.dll（改动前的写法）: {targets2}"
 
 
+def test_sbm_bootstrap_is_listed_only_when_asset_is_present(env_integrity) -> None:
+    """乳摇进程内桥：随包资产里有桥才把 <游戏目录>/plugin/sbm_bootstrap.dll 列进注入库。"""
+    from endfieldmodcontroller import launcher
+
+    game = env_integrity.root / "game"
+    (game / "plugin").mkdir(parents=True)
+    env_integrity.config.game_exe = str(game / "Endfield.exe")
+    assert not any("sbm_bootstrap.dll" in t for t in launcher.dlss5_injection_targets(env_integrity.config))
+
+    bridge = env_integrity.root / "assets" / "secondary_motion" / "plugin" / "sbm_bootstrap.dll"
+    bridge.parent.mkdir(parents=True)
+    bridge.write_bytes(b"MZ")
+    targets = launcher.dlss5_injection_targets(env_integrity.config)
+    assert any(t.replace("/", "\\").endswith("plugin\\sbm_bootstrap.dll") for t in targets), targets
+
+
 def test_repair_reuses_the_launch_chain(env_integrity) -> None:
     """「修复」必须和一键启动一样能自愈（2026-10-01 issue #6 的回归测试）。
 

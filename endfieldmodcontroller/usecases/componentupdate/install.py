@@ -92,8 +92,19 @@ def update_secondary_motion(ports: _ports.Ports, config: AppConfig, url: str = "
         return {"ok": False, "message": msg("common.no_download_url")}
     try:
         with ports.files.temporary("mc-sbm-") as tmp:
+            # 保存名沿用上游资产名（里面有 v3.2.1）：包内版本号就是从文件名抠的，
+            # 以前一律写成 SecondaryMotion.zip ⇒ 每次都提示「认不出 SecondaryMotion 版本号」、
+            # version.txt 永远写不进去 ⇒ 下次还判成未安装、每次重复更新。
+            # 只取 URL 路径最后一段（查询串/锚点先去掉）；不在用例层 import urllib。
+            path = url.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+            asset_name = Path(path.rsplit("/", 1)[-1]).name
+            import re as _re
+
+            if (not asset_name.lower().endswith(".zip")
+                    or not _re.search(r"[vV]\d", asset_name)):
+                asset_name = "SecondaryMotion.zip"
             archive = ports.sources.download_file(
-                url, Path(tmp) / "SecondaryMotion.zip", log=log, timeout=900)
+                url, Path(tmp) / asset_name, log=log, timeout=900)
             result = ports.installers.import_secondary_motion(config, archive, log)
     except OSError as exc:
         return {"ok": False, "message": msg("component.download_failed", error=exc)}

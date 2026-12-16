@@ -165,6 +165,8 @@ MESSAGES: dict[str, str] = {
     "download.no_data_after_connect": "连接建立后 {waited}s 内没有收到任何数据（线路不通）",
     # 探测速度低于可用线，放弃这条线路
     "download.probe_too_slow": "探测速度仅 {mbps:.2f} MB/s（低于 {dead} MB/s 可用线），放弃这条线路",
+    # 连接探测什么也没拿到（超时/断线）：换线路，不碰已有半成品
+    "download.probe_unreachable": "连接探测没有拿到任何数据（线路暂时不可用）",
     # 读取正文超时
     "download.read_timeout": "读取 {url} 超时（{waited:.0f}s 无数据）",
     # 落位前 sha256 不符，连同工作文件一起丢弃

@@ -59,6 +59,47 @@ class ArchiveImportMixin:
                 result = offline_deps.import_deps_bundle(
                     self.config, archive,
                     log=lambda message: launcher._append_log(self.config, f"[离线包] {message}"))
+                # 用户要求：离线包导入后**直接可用**，不用再点一次组件更新/联网下载。
+                # 离线索引已落盘 ⇒ 各安装链路会优先用 `_offline/` 里的原件（不联网），
+                # 这里紧接着把内置组件按离线源装好；失败只记进结果、不影响已导入的暂存件。
+                try:
+                    applied = runtime_deps.ensure_all(
+                        self.config, force=True,
+                        log=lambda message: launcher._append_log(self.config, f"[离线包] {message}"))
+                    installed = [item.key for item in applied
+                                 if str(item.status) in ("installed", "up_to_date", "present")]
+                    failed = [f"{item.key}:{item.message}" for item in applied
+                              if str(item.status) == "error"]
+                    result["installed"] = installed
+                    # 乳摇管理器（SecondaryMotion）：离线包里若带了就一起装好，
+                    # 免得依赖页导入完仍显示「缺少 ShakingBreastManager」。
+                    try:
+                        sbm_entry = offline_deps.entry_for(self.config, "SecondaryMotion")
+                        sbm_asset = offline_deps.find_asset(
+                            self.config, str((sbm_entry or {}).get("asset") or ""))
+                        if sbm_asset is not None:
+                            from ... import secondary_motion
+
+                            sbm_res = secondary_motion.import_pack(
+                                self.config, sbm_asset,
+                                log=lambda message: launcher._append_log(
+                                    self.config, f"[离线包] {message}"))
+                            if sbm_res.get("ok"):
+                                installed.append("SecondaryMotion")
+                            else:
+                                failed.append("SecondaryMotion:"
+                                              + str(sbm_res.get("message") or "安装失败"))
+                    except Exception as exc:  # noqa: BLE001
+                        failed.append(f"SecondaryMotion:{exc}")
+                    if installed:
+                        result["message"] = (str(result.get("message") or "")
+                                             + f"；已自动安装组件：{'、'.join(installed)}")
+                    if failed:
+                        result["message"] = (str(result.get("message") or "")
+                                             + f"；部分组件安装失败：{'；'.join(failed)}")
+                except Exception as exc:  # noqa: BLE001
+                    result["message"] = (str(result.get("message") or "")
+                                         + f"；自动安装组件失败：{exc}")
             else:
                 # 老的随包资产包 / 单份组件 zip：走原来那条（同样逐条校验）
                 result = runtime_assets.import_bundle(self.config, archive)

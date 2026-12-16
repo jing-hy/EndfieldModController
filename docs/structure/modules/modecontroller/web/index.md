@@ -11,9 +11,9 @@ description:
   en: >
       Frontend root (Vue): App.vue holds the sidebar layout, tab switching, notices, first-run dialog, drag-drop host and the global dialog/toast hosts.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.030Z"
-fingerprint: d7a82f910b82e193c15e84420c0a4540bbec830d0a455d4c34151b12b241eb36
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-15T15:17:38.619Z"
+fingerprint: 4129a88600b4dcb170380a0bfcce6445091ffc7b06c2e2668c5738d77744f884
 source:
   - path: "frontend/src/App.vue"
     line: 1

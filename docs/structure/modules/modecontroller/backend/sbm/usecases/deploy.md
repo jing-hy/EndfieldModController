@@ -11,9 +11,9 @@ description:
   en: >
       Place sbm.dll under the game plugin folder: skip identical content and always back up before replacing.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.972Z"
-fingerprint: 8e401cdfd2e454c8f733c4caece83fea90dc3d3175c8b1fa35599ff6595860aa
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-14T15:43:48.262Z"
+fingerprint: 7b31a8d878a595cd4ae15f0a561c029c56a3115c5e4f5324971c170de8d842f2
 source:
   - path: "endfieldmodcontroller/usecases/sbm/deploy.py"
     line: 1

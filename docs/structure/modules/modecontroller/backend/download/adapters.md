@@ -11,9 +11,9 @@ description:
   en: >
       Thin forwarders from the six ports to the interface layer; no decisions, no exception translation.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.937Z"
-fingerprint: 253b70966d2cece2b720c4eb51ab7553e5bb662c00d29a188e9045a454d1c23c
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-15T15:32:28.943Z"
+fingerprint: 75f78b2327b275b93d32ef5f2057826f80dcf4bd08ea022d9e71852c56b1491f
 source:
   - path: "endfieldmodcontroller/adapters/net_ports.py"
     line: 1

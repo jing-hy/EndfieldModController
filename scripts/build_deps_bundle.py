@@ -13,7 +13,6 @@
 用法：
 
     python scripts/build_deps_bundle.py                 # 下载/收集 + 打包（完了**会自动放一份进 modtest**）
-    python scripts/build_deps_bundle.py --skip-download # 只用本地已有的原件（离线打包）
     python scripts/build_deps_bundle.py --out D:\\xx.zip
     python scripts/build_deps_bundle.py --skip-modtest  # 不同步进测试目录
     python scripts/build_deps_bundle.py --edition lite  # 轻量版：不含任何 ReShade 链路的东西
@@ -60,6 +59,7 @@ from endfieldmodcontroller import dependencies, dlss5_fetcher, github, runtime_d
 
 DIST = ROOT / "dist"
 ASSETS = ROOT / "assets"
+DEPS_CACHE = DIST / "_deps_cache"
 BUNDLE_NAME = "deps-bundle.zip"
 MANIFEST_NAME = "manifest.json"
 README_NAME = "离线包说明.txt"
@@ -141,36 +141,113 @@ def _reuse_from_previous_bundle(name: str, target: Path, edition: str) -> bool:
     return target.is_file() and target.stat().st_size > 0
 
 
+def _cache_index() -> dict[str, dict[str, Any]]:
+    path = DEPS_CACHE / "index.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _cache_remember(key: str, version: str, source: Path) -> None:
+    """缓存按 **组件 key + 版本** 记账（不是按文件名）：版本没变就复用，上游改了文件名也不重下。"""
+    try:
+        DEPS_CACHE.mkdir(parents=True, exist_ok=True)
+        target = DEPS_CACHE / source.name
+        if source.resolve() != target.resolve():
+            shutil.copy2(source, target)
+        index = _cache_index()
+        if key:
+            index[str(key)] = {"version": str(version or "").lstrip("vV"),
+                              "asset": target.name}
+            (DEPS_CACHE / "index.json").write_text(
+                json.dumps(index, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _previous_manifest_entry(key: str, edition: str) -> dict[str, Any]:
+    src = DIST / BUNDLE_NAMES.get(edition, BUNDLE_NAME)
+    if not src.is_file():
+        return {}
+    try:
+        with zipfile.ZipFile(src) as archive:
+            data = json.loads(archive.read(MANIFEST_NAME).decode("utf-8"))
+        return dict(((data.get("deps") or {}).get(key) or {}))
+    except (OSError, KeyError, UnicodeDecodeError, json.JSONDecodeError, zipfile.BadZipFile):
+        return {}
+
+
+def _verify_or_drop(target: Path, digest: str) -> bool:
+    expected = str(digest or "").split(":")[-1].strip().lower()
+    if expected and sha256_of(target) != expected:
+        target.unlink(missing_ok=True)
+        return False
+    return True
+
+
 def _fetch(url: str, target: Path, *, digest: str = "", label: str = "",
-           edition: str = "full") -> bool:
+           edition: str = "full", download: bool = True,
+           key: str = "", version: str = "") -> bool:
     """下载一个原件（带 sha256 校验）；失败返回 False，不抛。
 
-    ★ 2026-12-05 用户：「这不是都有现成的高速下载器，你就不能改改脚本吗」——
-    下载器本来就是 `fastnet`（多线路 + 并发），真正拖时间的是**每次重打都把没变的
-    组件重下一遍**。现在先尝试从现有离线包 `deps/<文件名>` 复用，只有版本变了的
-    （文件名带版本号，如 `XXMI-PACKAGE-v1.4.3.zip`）才联网。
+    缓存规则（2026-12-15 用户纠正）：**只看版本，不看文件名** —— 上游同一版本换了资产名
+    也不该重下；版本变了才联网。缓存记账在 `dist/_deps_cache/index.json`（key → 版本/文件名）。
     """
-    if target.is_file() and target.stat().st_size:
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if target.is_file() and target.stat().st_size and _verify_or_drop(target, digest):
         _log(f"{label or target.name}：本机已有，跳过下载")
+        _cache_remember(key, version, target)
         return True
-    if _reuse_from_previous_bundle(target.name, target, edition):
-        expected = str(digest or "").split(":")[-1].strip().lower()
-        if expected and sha256_of(target) != expected:
-            _log(f"{label or target.name}：旧包里的副本校验不符，改为重新下载")
-            try:
-                target.unlink()
-            except OSError:
-                pass
-        else:
-            _log(f"{label or target.name}：从现有离线包复用（不重新下载）")
+    want_ver = str(version or "").lstrip("vV")
+    # ① 缓存里同 key 同版本（文件名可以不同）
+    cached_entry = _cache_index().get(key) if key else None
+    if cached_entry and str(cached_entry.get("version") or "").lstrip("vV") == want_ver:
+        cached = DEPS_CACHE / str(cached_entry.get("asset") or "")
+        if cached.is_file() and cached.stat().st_size:
+            shutil.copy2(cached, target)
+            if _verify_or_drop(target, digest):
+                _log(f"{label or target.name}：版本未变（{want_ver}），命中本地缓存（不重新下载）")
+                return True
+            cached.unlink(missing_ok=True)
+    # ② 同名缓存 / 旧离线包里同版本（即使旧包文件名不同）
+    candidate = DEPS_CACHE / target.name
+    if candidate.is_file() and candidate.stat().st_size:
+        shutil.copy2(candidate, target)
+        if _verify_or_drop(target, digest):
+            _log(f"{label or target.name}：命中本地缓存（不重新下载）")
+            _cache_remember(key, version, target)
             return True
+        candidate.unlink(missing_ok=True)
+    prev = _previous_manifest_entry(key, edition) if key else {}
+    reuse_name = target.name
+    if (prev and str(prev.get("version") or "").lstrip("vV") == want_ver
+            and prev.get("asset")):
+        reuse_name = str(prev.get("asset"))
+    if _reuse_from_previous_bundle(reuse_name, target, edition):
+        if _verify_or_drop(target, digest):
+            _log(f"{label or target.name}：版本未变（{want_ver}），从现有离线包复用（不重新下载）")
+            _cache_remember(key, version, target)
+            return True
+        # 版本相同但旧包里的副本不符 → 尝试当前文件名
+        if reuse_name != target.name and _reuse_from_previous_bundle(target.name, target, edition):
+            if _verify_or_drop(target, digest):
+                _cache_remember(key, version, target)
+                return True
+    if not download:
+        _log(f"!! {label or target.name}：本机缓存与旧离线包都没有")
+        return False
     _log(f"{label or target.name}：下载 {url}")
     try:
         dependencies._http_get(url, target, expected_sha256=digest, log=_log)
     except Exception as exc:  # noqa: BLE001
         _log(f"!! 下载失败：{exc}")
         return False
-    return target.is_file()
+    if target.is_file() and target.stat().st_size:
+        _cache_remember(key, version, target)
+        return True
+    return False
 
 
 def _license_text(repo: str) -> str:
@@ -198,9 +275,11 @@ def collect(dest: Path, *, download: bool = True,
     修复，与 ReShade 无关）。
     """
     dest.mkdir(parents=True, exist_ok=True)
-    def fetch(url: str, target: Path, *, digest: str = "", label: str = "") -> bool:
+    def fetch(url: str, target: Path, *, digest: str = "", label: str = "",
+              key: str = "", version: str = "") -> bool:
         """把 edition 透传给 _fetch（重打时据它去现有离线包里找可复用的原件）。"""
-        return _fetch(url, target, digest=digest, label=label, edition=edition)
+        return _fetch(url, target, digest=digest, label=label, edition=edition,
+                      download=download, key=key, version=version)
     entries: dict[str, dict[str, Any]] = {}
     with_reshade = edition == "full"
 
@@ -232,18 +311,50 @@ def collect(dest: Path, *, download: bool = True,
             url, version, asset_name, digest = runtime_deps._latest_release_asset(
                 repo, pattern, include_prerelease=pre)
         except Exception as exc:  # noqa: BLE001
-            _log(f"!! {key}：查不到上游（{exc}）—— 若本机已有原件可加 --skip-download")
+            _log(f"!! {key}：查不到上游（{exc}）")
             continue
+        if key == "XXMI-Libs":
+            xxmi_libs_version = version
         target = dest / asset_name
-        if download and not fetch(url, target, digest=digest, label=key):
+        if not fetch(url, target, digest=digest, label=key, key=key, version=version):
             continue
         if target.is_file():
             record(key, target, version, f"https://github.com/{repo}")
     # XXMI-Libs 还需要它自己的 Manifest.json（离线导入那条链路要用）
+    # ⚠️ 必须与 XXMI-Libs 的版本**配套**：旧离线包里可能留着上一代的 Manifest.json，
+    #    与新 DLL 签名不匹配时 XXMI Launcher 会报「3dmloader.dll 签名无效 / 软件包已损坏」。
     try:
         release = runtime_deps._release_info(runtime_deps.XXMI_LIBS_REPO)
         manifest_url = runtime_deps._asset_url(release, "Manifest.json")
-        fetch(manifest_url, dest / "Manifest.json", label="XXMI-Libs Manifest.json")
+        manifest_asset = next((item for item in (release.get("assets") or [])
+                               if str(item.get("name") or "") == "Manifest.json"), {})
+        manifest_digest = str(manifest_asset.get("digest") or "")
+        manifest_target = dest / "Manifest.json"
+        want_ver = str(locals().get("xxmi_libs_version") or "").lstrip("vV")
+        cached_entry = _cache_index().get("XXMI-Libs-Manifest") or {}
+        cached_file = DEPS_CACHE / str(cached_entry.get("asset") or "")
+        if (str(cached_entry.get("version") or "").lstrip("vV") == want_ver
+                and cached_file.is_file()):
+            shutil.copy2(cached_file, manifest_target)
+            if not _verify_or_drop(manifest_target, manifest_digest):
+                cached_file.unlink(missing_ok=True)
+                raise RuntimeError("缓存里的 Manifest.json 哈希与上游发布不符")
+            _log("XXMI-Libs Manifest.json：版本未变且哈希一致，命中本地缓存（不重新下载）")
+        else:
+            _log(f"XXMI-Libs Manifest.json：下载 {manifest_url}")
+            dependencies._http_get(manifest_url, manifest_target,
+                                    expected_sha256=manifest_digest, log=_log)
+            if not _verify_or_drop(manifest_target, manifest_digest):
+                raise RuntimeError("下载的 Manifest.json 哈希与上游发布不符")
+            _cache_remember("XXMI-Libs-Manifest", want_ver, manifest_target)
+        try:
+            got = json.loads(manifest_target.read_text(encoding="utf-8")).get("version")
+        except (OSError, json.JSONDecodeError):
+            got = ""
+        if want_ver and str(got or "").lstrip("vV") != want_ver:
+            raise RuntimeError(f"Manifest.json 版本（{got}）与包版本（{want_ver}）不一致")
+        record("XXMI-Libs-Manifest", manifest_target, want_ver or str(got or ""),
+               f"https://github.com/{runtime_deps.XXMI_LIBS_REPO}")
     except Exception as exc:  # noqa: BLE001
         _log(f"!! XXMI-Libs 的 Manifest.json 没拿到：{exc}")
 
@@ -258,7 +369,7 @@ def collect(dest: Path, *, download: bool = True,
             name = f"ReShade_Setup_{version}_Addon.exe"
             target = dest / name
             url = dlss5_fetcher.RESHADE_ASSET_URL.format(version=version)
-            if (not download or fetch(url, target, label="ReShade")) and target.is_file():
+            if fetch(url, target, label="ReShade", key="ReShade", version=version) and target.is_file():
                 record("ReShade", target, version, dlss5_fetcher.RESHADE_HOMEPAGE)
         except Exception as exc:  # noqa: BLE001
             _log(f"!! ReShade：{exc}")
@@ -273,8 +384,8 @@ def collect(dest: Path, *, download: bool = True,
             name = str(asset.get("name") or "DLSS5-Feeder.zip")
             target = dest / name
             url = str(asset.get("browser_download_url") or "")
-            if (not download or fetch(url, target, digest=str(asset.get("digest") or ""),
-                                       label="DLSS5-Feeder")) and target.is_file():
+            if fetch(url, target, digest=str(asset.get("digest") or ""),
+                     label="DLSS5-Feeder", key="DLSS5-Feeder", version=tag) and target.is_file():
                 record("DLSS5-Feeder", target, tag, f"https://github.com/{dlss5_fetcher.FEEDER_REPO}")
         except Exception as exc:  # noqa: BLE001
             _log(f"!! DLSS5-Feeder：{exc}")
@@ -286,7 +397,7 @@ def collect(dest: Path, *, download: bool = True,
             target = dest / name
             url = (f"https://codeload.github.com/{dlss5_fetcher.IMMERSE_REPO}"
                    f"/zip/refs/heads/{dlss5_fetcher.IMMERSE_BRANCH}")
-            if (not download or fetch(url, target, label="iMMERSE")) and target.is_file():
+            if fetch(url, target, label="iMMERSE", key="iMMERSE", version=revision) and target.is_file():
                 record("iMMERSE", target, revision, f"https://github.com/{dlss5_fetcher.IMMERSE_REPO}")
         except Exception as exc:  # noqa: BLE001
             _log(f"!! iMMERSE：{exc}")
@@ -297,10 +408,43 @@ def collect(dest: Path, *, download: bool = True,
         url, version, asset_name, digest = runtime_deps._latest_release_asset(
             runtime_deps.POSER_REPO, runtime_deps.POSER_ASSET_PATTERN, include_prerelease=True)
         target = dest / asset_name
-        if (not download or fetch(url, target, digest=digest, label="Poser")) and target.is_file():
+        if fetch(url, target, digest=digest, label="Poser", key="Poser", version=version) and target.is_file():
             record("Poser", target, version, f"https://github.com/{runtime_deps.POSER_REPO}")
     except Exception as exc:  # noqa: BLE001
         _log(f"!! Poser：{exc}")
+
+    # ---- 乳摇 SecondaryMotion（插件管理器 + 插件 DLL；上游仓库 release 的 ZH 包）
+    #   离线导入后直接装进 runtime/secondary_motion，依赖页不再显示缺少乳摇。
+    try:
+        repo = "Sp1cHless/Arknights-Endfield-Plugin-Secondary-bodyphysics"
+        release = github.releases_latest(repo)
+        assets = [item for item in (release.get("assets") or [])
+                  if str(item.get("name") or "").lower().endswith(".zip")
+                  and "-zh-" in str(item.get("name") or "").lower()]
+        if not assets:
+            raise RuntimeError("release 里没有 ZH 版 zip")
+        asset = max(assets, key=github.asset_sort_key)
+        asset_name = str(asset.get("name") or "SecondaryMotion.zip")
+        match = __import__("re").search(r"[vV](\d+(?:\.\d+)+)", asset_name)
+        version = match.group(1) if match else str(release.get("tag_name") or "")
+        target = dest / asset_name
+        url = str(asset.get("browser_download_url") or "")
+        if fetch(url, target, digest=str(asset.get("digest") or ""),
+                 label="SecondaryMotion", key="SecondaryMotion", version=version) and target.is_file():
+            record("SecondaryMotion", target, version, f"https://github.com/{repo}")
+    except Exception as exc:  # noqa: BLE001
+        # 离线/断网时也能从上一份离线包或缓存里认出它（文件名带版本号）
+        reused = False
+        for cached in sorted(DEPS_CACHE.glob("ShakingBreastManager-v*-ZH-win-x64.zip")):
+            target = dest / cached.name
+            shutil.copy2(cached, target)
+            match = __import__("re").search(r"[vV](\d+(?:\.\d+)+)", cached.name)
+            record("SecondaryMotion", target, match.group(1) if match else "",
+                   "https://github.com/Sp1cHless/Arknights-Endfield-Plugin-Secondary-bodyphysics")
+            reused = True
+            break
+        if not reused:
+            _log(f"!! SecondaryMotion：{exc}")
 
     # ---- Streamline 运行库（**MIT**，2026-10-12 查证 license.txt 原文）：9 个 dll 可以随包。
     #      ⚠️ 只打**本机已抽取的那 9 个 dll**（≈11 MB）—— 上游 SDK 本体 263 MB，进包会把包撑到
@@ -442,7 +586,15 @@ def build(out: Path, *, download: bool = True, min_mb: int = 0,
         work = Path(tmp)
         entries = collect(work / "deps", download=download, edition=edition)
         if not entries:
-            _log("!! 一个组件都没收到（检查网络，或用 --skip-download 配合本机已有原件）")
+            _log("!! 一个组件都没收到（检查网络或本机缓存/旧离线包）")
+            return 1
+        required = ["XXMI", "XXMI-Libs", "EFMI", "Poser", "Streamline", "SecondaryMotion"]
+        if edition == "full":
+            required += list(RESHADE_DEPS)
+        missing = [key for key in required if key not in entries]
+        if missing:
+            _log("!! 离线包缺组件：" + "、".join(missing))
+            _log("   （不会覆盖旧离线包；请联网重试，或先把原件放进缓存/旧离线包）")
             return 1
         manifest = {
             "format": offline_deps_format(),
@@ -565,7 +717,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--edition", choices=EDITIONS, default="full",
                         help="full = 完整版（默认）；lite = 轻量版，不含任何 ReShade 链路组件与资产组")
     parser.add_argument("--out", default="", help="输出路径（缺省 dist\\<按 --edition 定名>）")
-    parser.add_argument("--skip-download", action="store_true", help="只用本机已有原件，不联网")
     parser.add_argument("--min-size-mb", type=int, default=None,
                         help=f"包体下限（不足就补足；缺省 完整版 {DEFAULT_MIN_SIZE_MB} MB、"
                              f"轻量版 0 = 不补；显式写 0 也不补）")
@@ -599,12 +750,12 @@ def main(argv: list[str] | None = None) -> int:
         rc = 0
         for edition in EDITIONS:
             _log(f"===== 打离线包：{edition} → {BUNDLE_NAMES[edition]} =====")
-            rc = build(DIST / BUNDLE_NAMES[edition], download=not args.skip_download,
+            rc = build(DIST / BUNDLE_NAMES[edition], download=True,
                        min_mb=_min_mb(edition), sync_modtest=not args.skip_modtest,
                        edition=edition) or rc
         return rc
 
-    return build(out, download=not args.skip_download, min_mb=_min_mb(args.edition),
+    return build(out, download=True, min_mb=_min_mb(args.edition),
                  sync_modtest=not args.skip_modtest, edition=args.edition)
 
 

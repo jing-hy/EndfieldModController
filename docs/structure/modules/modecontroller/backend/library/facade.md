@@ -11,9 +11,9 @@ description:
   en: >
       调用方与测试按 core.X 取用；只剩 re-export 与端口注入，没有第二份编排。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.949Z"
-fingerprint: 39ed621817f5321fa0f03d118da08371520ac08dcbffe414e98d2e0e0fd7c3dc
+revision: e90e871531387b04bed4d70e2b525f5df827819a
+updated_at: "2026-12-15T16:28:20.257Z"
+fingerprint: 90a43f28c30f9f8e6a3e5d50016b8cb9bb3c1a65d0c5e9104a17c9e5d7af723d
 source:
   - path: "endfieldmodcontroller/core.py"
     line: 1

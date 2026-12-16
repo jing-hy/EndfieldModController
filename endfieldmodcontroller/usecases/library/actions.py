@@ -36,6 +36,9 @@ from .ports import Ports
 def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Action]:
     """Extract user-facing actions from every .ini inside *mod_dir*."""
     actions: list[Action] = []
+    # 按住类按键：若同一变量同时有「按住=1」和「按住=0」两段（如 Typhoeus 的形状开关），
+    # 面板里等价于一个 0/1 开关；单独一段的瞬时 hold（鼠标点击等）仍然不面板化。
+    hold_groups: dict[str, dict[str, Any]] = {}
     if not ports.files.is_dir(mod_dir):
         return actions
     mod_id = stable_id(str(mod_dir.resolve()), mod_dir.name)
@@ -67,11 +70,6 @@ def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Acti
             run_command = next((m.group(1).strip() for m in run_matches if m), None)
             type_match = next((m.group(1).strip().lower() for m in (_TYPE_RE.match(line) for line in sec.lines) if m), None)
             condition_match = next((m.group(1).strip() for m in (_CONDITION_RE.match(line) for line in sec.lines) if m), "")
-            # `type = hold`（按住生效）不是开关，`post $x = ...` 是每帧复位的瞬时状态
-            # （庄方宜那套 KatModular 就有 `KeyMouseClick` / `KeyAlt` / `KeyW`）。
-            # 把它们收进"统一面板"会造出一堆按下去没意义的滑块 —— 一律跳过。
-            if type_match == "hold":
-                continue
             var_assignments: list[tuple[str, str, str, list[str]]] = []   # (绝对名, 命名空间, 短名, 值)
             for line in sec.lines:
                 m = _VAR_ASSIGN_RE.match(line)
@@ -93,6 +91,22 @@ def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Acti
                     var_assignments.append((absolute_var(own_ns, short), own_ns, short, values))
 
             original_keys = [line.split("=", 1)[1].strip() for line in key_lines]
+            if type_match == "hold":
+                label_match = next((m.group(1).strip() for m in (
+                    __import__("re").match(r"^\s*label\s*=\s*(.+)$", line) for line in sec.lines) if m), "")
+                for target, own_ns, short, values in var_assignments:
+                    group = hold_groups.setdefault(target, {
+                        "namespace": own_ns, "short": short, "values": set(),
+                        "keys": [], "label": "", "header": sec.header,
+                        "ini_rel": ini_rel, "source": str(ini_path),
+                        "condition": condition_match, "run_command": run_command,
+                        "ini_lines": ini_lines,
+                    })
+                    group["values"].update(values)
+                    group["keys"].extend(original_keys)
+                    if label_match and not group["label"]:
+                        group["label"] = label_match
+                continue
 
             if var_assignments and len(var_assignments) > 1:
                 option_values = [values for _, _, _, values in var_assignments]
@@ -196,8 +210,65 @@ def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Acti
             if condition_refs.get((action.var_name or "").lstrip("$").lower(), 0) < 2
         ]
 
+    for target, group in hold_groups.items():
+        values = group["values"]
+        if not ({"0", "1"} <= values):
+            continue
+        short = str(group["short"] or "").lstrip("$")
+        option = ["0", "1"]
+        label = str(group["label"] or _humanize_action_label(
+            str(group["header"]), short, group["run_command"]))
+        action = Action(
+            id=stable_id(mod_id, str(group["ini_rel"]), str(group["header"]), short, "hold-pair"),
+            mod_id=mod_id,
+            mod_name=mod_dir.name,
+            label=label,
+            kind="toggle",
+            ini_rel=str(group["ini_rel"]),
+            section=str(group["header"]),
+            namespace=str(group["namespace"]),
+            var_name=short,
+            values=option,
+            run_command=group["run_command"],
+            run_command_full=(namespaced_section_reference(group["run_command"], str(group["namespace"]))
+                              if group["run_command"] else None),
+            original_keys=list(dict.fromkeys(group["keys"])),
+            condition=str(group["condition"] or ""),
+            source=str(group["source"]),
+            target_absolute=target,
+            targets=[target],
+            option_values=[list(option)],
+            send_index=True,
+        )
+        action = _enrich_action(action, group["ini_lines"], [short])
+        action.hint = action.hint or "按住类操作（面板用开关代替）"
+        actions.append(action)
+
     actions.sort(key=lambda a: (a.mod_id, a.ini_rel, a.section, a.id))
     return actions
+
+
+def mod_requires_eff(ports: Ports, mod_dir: Path) -> bool:
+    """这个 Mod 是不是 EFF（Endfield Framework）专用格式。
+
+    EFF 2.x 的 mod.ini 用 `[Mod] format=3` 和 `[ReplaceS_...]`，EFMI/3DMigoto 根本不认识这些段，
+    放进 EFMI 的 Mods 里只会静默不生效 —— 需要在面板里如实标明，而不是假装它已加载。
+    """
+    try:
+        inis = ports.ini.list_files(mod_dir)
+    except Exception:  # noqa: BLE001
+        return False
+    for ini_path in inis:
+        try:
+            text = ports.ini.read_text(ini_path)
+        except OSError:
+            continue
+        lowered = text.lower()
+        if "[replaces_" in lowered:
+            return True
+        if "[mod]" in lowered and re.search(r"(?m)^\s*format\s*=\s*3\s*$", text):
+            return True
+    return False
 
 
 def _enrich_action(action: Action, ini_lines: Sequence[str], var_names: Sequence[str],
@@ -315,4 +386,3 @@ def _group_action_label(section: str, names: list[str], run_command: str | None)
     if prefix and len(prefix) >= 2 and any(name.lower() != prefix.lower() for name in names):
         return f"{base} ({prefix})"
     return base
-

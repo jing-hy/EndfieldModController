@@ -19,6 +19,12 @@ from unittest import mock
 from endfieldmodcontroller import filewatch
 from endfieldmodcontroller.config import AppConfig
 
+def test_sbm_bootstrap_bridge_is_watched():
+    """进程内桥必须纳入文件守护（受管范围）。"""
+    keys = {item.key for item in filewatch.WATCHED}
+    assert "game/plugin/sbm_bootstrap.dll" in keys
+
+
 TARGET = "dlss5/nvngx_dlssnr.dll"      # 最常被杀软删的那个（165 MB）
 SIBLING = "dlss5/nvngx_dlss.dll"       # 同组里"还活着"的兄弟文件
 

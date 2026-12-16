@@ -135,13 +135,31 @@ def ensure_xxmi_libs(
         manifest_local = ports.offline.find_asset(config, _kd.XXMI_LIBS_MANIFEST)
         if manifest_local is None:
             raise RuntimeError(msg("builtin.offline_missing_manifest"))
+        manifest_entry = ports.offline.entry_for(config, "XXMI-Libs-Manifest") or {}
+        want_manifest_sha = str(manifest_entry.get("sha256") or "").lower()
+        if want_manifest_sha:
+            got_manifest_sha = str(ports.files.sha256_file(manifest_local) or "").lower()
+            if got_manifest_sha != want_manifest_sha:
+                raise RuntimeError("离线包里的 XXMI-Libs Manifest.json 哈希校验失败（清单与文件不符）")
         ports.launcher.note(config, f"XXMI-Libs：使用离线依赖包里的 {zip_name}（不联网）")
     else:
         release = ports.upstream.release_info(_kd.XXMI_LIBS_REPO)
         version = str(release.get("tag_name") or "")
         zip_name, archive_url, zip_digest = _plan.xxmi_libs_zip(ports, release)
         manifest_url, manifest_digest = _plan.manifest_asset(ports, release)
-    if ports.files.is_file(d3d11) and marker.get("version") == version:
+    # 同版本也要核对随包 Manifest.json 的版本：旧离线包曾把上一代的 Manifest.json 和
+    # 新 DLL 拼在一起，XXMI Launcher 启动时报「3dmloader.dll 签名无效 / 软件包已损坏」。
+    manifest_ok = False
+    try:
+        import json as _json
+
+        data = _json.loads(ports.files.read_text(target / _kd.XXMI_LIBS_MANIFEST))
+        manifest_ok = (str((data or {}).get("version") or "").lstrip("vV")
+                       == str(version or "").lstrip("vV"))
+    except Exception:  # noqa: BLE001
+        manifest_ok = False
+    if (ports.files.is_file(d3d11) and marker.get("version") == version
+            and manifest_ok):
         if progress:
             progress(2, 3, "XXMI-Libs", "up_to_date")
         return _catalog.BuiltinResult("XXMI-Libs", "up_to_date", "already current",
@@ -266,7 +284,10 @@ def ensure_poser(
         ports, config, "Poser", _kd.POSER_REPO, _kd.POSER_ASSET_PATTERN,
         include_prerelease=True,
     )
-    if not force and present and marker.get("version") == version:
+    # 同一版本已经在位 ⇒ 即使 force=True（用户点「一键更新」）也不再重下整个安装包；
+    # force 只负责绕开「开关关着 / 启动时不联网」那两道守卫，不等于「同一版本也重装」。
+    if (present and str(marker.get("version") or "").lstrip("vV")
+            == str(version or "").lstrip("vV")):
         return _catalog.BuiltinResult("Poser", "up_to_date", "already current", version, str(root))
     ports.archives.install_archive(url, asset_name, root, byte_progress, 1, 1, "Poser",
                                    expected_sha256=digest, log=log)

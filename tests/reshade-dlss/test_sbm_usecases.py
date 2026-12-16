@@ -239,6 +239,17 @@ def test_deploy_reports_missing_source(tmp_path, game):
     assert result["ok"] is False and "找不到 sbm.dll 注入源" in result["message"]
 
 
+def test_deploy_copies_the_in_process_bridge_alongside_sbm(tmp_path, game):
+    assets = _assets(tmp_path)
+    plugin_src = assets / "secondary_motion" / "plugin"
+    plugin_src.mkdir(parents=True, exist_ok=True)
+    (plugin_src / "sbm.dll").write_bytes(b"SBM")
+    (plugin_src / "sbm_bootstrap.dll").write_bytes(b"BRIDGE")
+    result = uc_deploy.deploy(_ports(tmp_path, game, assets=assets), CONFIG)
+    assert result["ok"] and result["changed"]
+    assert (game / "plugin" / "sbm_bootstrap.dll").read_bytes() == b"BRIDGE"
+
+
 # ─────────────────────────── 插件数据 ───────────────────────────
 def test_plugin_data_only_fills_missing_and_keeps_user_tuning(tmp_path, game):
     """只补缺失的关键文件：已有那份（用户调过）**原样保留**。"""
@@ -275,6 +286,19 @@ def test_inject_waits_for_il2cpp_then_injects(tmp_path, game):
     outcome = uc_inject.run(ports, CONFIG, process_timeout=1, module_timeout=1, status_timeout=1)
     assert inject.calls == ["process", "il2cpp", "inject"], inject.calls
     assert outcome.ok is True and outcome.result == uc_models.RESULT_OK
+
+
+def test_inject_with_bridge_waits_for_plugin_status_instead_of_remote_inject(tmp_path, game):
+    """有进程内桥时绝不再做外部远程注入（反作弊会拒 VirtualAllocEx），只等插件自报状态。"""
+    (game / "plugin" / "sbm.dll").write_bytes(b"SBM")
+    (game / "plugin" / "sbm_bootstrap.dll").write_bytes(b"BRIDGE")
+    inject = _Inject(module_ready=False, modules_readable=False)
+    ports = _ports(tmp_path, game, inject=inject, assets=tmp_path / "empty")
+    ports.state = _StateHOOKS()
+    outcome = uc_inject.run(ports, CONFIG, process_timeout=1, module_timeout=1, status_timeout=1)
+    assert inject.calls == ["process"], inject.calls
+    assert outcome.ok is True and outcome.result == uc_models.RESULT_OK
+    assert outcome.plugin_status == "HOOKS_INSTALLED"
 
 
 class _StateHOOKS:

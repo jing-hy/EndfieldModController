@@ -8,6 +8,7 @@ from __future__ import annotations
 import threading
 import time
 import urllib.error
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Callable
@@ -19,6 +20,10 @@ from . import pacing as _pacing
 from . import parts as _parts
 from .constants import CHUNK_BYTES, MAX_PIECES, PIECES_PER_THREAD, POLL_SECONDS, Cancelled, Log, Progress
 from .log import _log
+
+class _WorkerRemoved(Exception):
+    """自适应爬坡里被“关掉最后加的那几路”的线程用：落盘已读字节后退出，块留给别人续。"""
+
 
 def _pick_line_url(urls: list[str], dead: set[str], attempt: int) -> str:
     """多线路动态抢块：这一块这次该用哪条线路。
@@ -55,6 +60,11 @@ def _download_parallel(
     cancel: Callable[[], bool] | None = None,
     expected_mbps: float = 0.0,      # ⚠️ 已知单连接速度：用于算"无数据等待窗口"（2026-10-03）
     alt_urls: list[str] | None = None,   # ★ 多线路动态抢块：同一条块的候选线路（2026-10-04）
+    adaptive: bool = False,          # ★ 边下载边加减并发（不再单独测速再下载）
+    step_seconds: float = 5.0,
+    max_threads: int = 0,
+    dead_mbps: float = 0.0,
+    can_ramp: bool = True,
 ) -> int:
     """并发分块下载，**块级断点续传**：已完成的块记在 sidecar 里，中断后不重下。
 
@@ -65,11 +75,16 @@ def _download_parallel(
     # 块大小跟着线程数与文件大小走（PCL 的分片意图见上面的常量注释）。
     # 原来固定 2 MB：大文件会切成上千块（每块一次 Range 请求），
     # 而且线程数一多，尾部总有几个块在单独跑、其它线程空转。
-    piece_chunk = max(CHUNK_BYTES, -(-size // max(1, threads * PIECES_PER_THREAD)))
+    if adaptive:
+        cap_threads = int(max_threads or 32)
+        piece_chunk = max(512 << 10, min(CHUNK_BYTES,
+                                            -(-size // max(1, cap_threads * PIECES_PER_THREAD))))
+    else:
+        piece_chunk = max(CHUNK_BYTES, -(-size // max(1, threads * PIECES_PER_THREAD)))
     # ⚠️ 2026-12-12：**调用方显式给的 chunk 是上界**（爬坡要"每档 8 秒能测出速度"，
     #    而 2 路时按上式切出来的块能有 130 MB —— 一块就要半分钟，档位根本测不准）。
     #    不传或传默认值时行为与以前完全一致。
-    if chunk and chunk > CHUNK_BYTES:
+    if not adaptive and chunk and chunk > CHUNK_BYTES:
         piece_chunk = max(CHUNK_BYTES, min(piece_chunk, int(chunk)))
     piece_chunk = max(piece_chunk, -(-size // MAX_PIECES))
     spans = [(pos, min(pos + piece_chunk - 1, size - 1)) for pos in range(0, size, piece_chunk)]
@@ -167,7 +182,7 @@ def _download_parallel(
             _parts._save_parts(dest, size, done_spans,
                                {s[0]: e for s, e in state["written_partial"].items()})
 
-    def fetch(span: tuple[int, int]) -> None:
+    def fetch(span: tuple[int, int], worker_stop: threading.Event | None = None) -> None:
         begin, end = span
         # 续传：这一块上次已经写入到哪了？从它后面接着读。
         with lock:
@@ -189,6 +204,8 @@ def _download_parallel(
             attempt_read = 0
             if cancel and cancel():
                 raise Cancelled(msg("download.cancelled_user"))
+            if worker_stop is not None and worker_stop.is_set():
+                raise _WorkerRemoved()
             # 换线路：第 1 次用**最快的**主线路，失败才轮到别的（连续失败的已淘汰）。
             # ⚠️ 不要按块序号分散 —— 那等于"静态等分"，会被最慢的线路拖住（实测慢 4.4 倍）
             target_url = _pick_line_url(urls, dead_urls, attempt)
@@ -233,6 +250,8 @@ def _download_parallel(
                     while True:
                         if cancel and cancel():
                             raise Cancelled(msg("download.cancelled_pause"))
+                        if worker_stop is not None and worker_stop.is_set():
+                            raise _WorkerRemoved()
                         if not _http._readable(response, POLL_SECONDS):
                             _waited += POLL_SECONDS
                             if _waited >= _window:
@@ -306,6 +325,10 @@ def _download_parallel(
                 if "buf" in locals():
                     _flush_partial(span, begin, bytes(buf))
                 raise
+            except _WorkerRemoved:
+                if "buf" in locals() and buf:
+                    _flush_partial(span, begin, bytes(buf))
+                return
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
                 if isinstance(exc, urllib.error.HTTPError):
                     exc.close()      # 带文件体：不关会漏句柄（ResourceWarning）
@@ -351,6 +374,141 @@ def _download_parallel(
                 time.sleep(0.4 * (attempt + 1))
         raise OSError(msg("download.chunk_retries_exhausted",
                           begin=begin, end=end, last_error=last_error))
+
+    def _run_adaptive(todo_spans: list[tuple[int, int]]) -> int:
+        """边下载边加减并发：先 1 路真实下载，按窗口实测速度逐档加倍；
+        看到降速就把最后加的那批连接停掉（已读字节落盘、块放回队列），
+        剩下的交给保留下来的那批连接下完。没有单独的测速阶段。"""
+        pending = deque(todo_spans)
+        pending_lock = threading.Lock()
+        failure: list[BaseException] = []
+        failure_lock = threading.Lock()
+        workers: list[dict[str, object]] = []
+        cap = int(max_threads or 32)
+        limit = max(1.0, float(step_seconds or 5.0))
+
+        def _worker(stop_ev: threading.Event) -> None:
+            while not stop_ev.is_set():
+                with failure_lock:
+                    if failure:
+                        return
+                with pending_lock:
+                    if not pending:
+                        return
+                    span = pending.popleft()
+                try:
+                    fetch(span, stop_ev)
+                except BaseException as exc:  # noqa: BLE001
+                    with failure_lock:
+                        failure.append(exc)
+                    with pending_lock:
+                        pending.appendleft(span)
+                    return
+                if stop_ev.is_set():
+                    with pending_lock:
+                        pending.appendleft(span)
+                    return
+
+        def _spawn(count: int) -> list[dict[str, object]]:
+            batch: list[dict[str, object]] = []
+            for _ in range(max(0, int(count))):
+                ev = threading.Event()
+                th = threading.Thread(target=_worker, args=(ev,), daemon=True)
+                th.start()
+                item: dict[str, object] = {"thread": th, "stop": ev, "alive": True}
+                workers.append(item)
+                batch.append(item)
+            return batch
+
+        def _alive() -> list[dict[str, object]]:
+            out: list[dict[str, object]] = []
+            for item in workers:
+                if item["alive"] and item["thread"].is_alive():  # type: ignore[union-attr]
+                    out.append(item)
+                else:
+                    item["alive"] = False
+            return out
+
+        def _stop_workers(items: list[dict[str, object]]) -> None:
+            for item in items:
+                item["stop"].set()  # type: ignore[union-attr]
+            for item in items:
+                item["thread"].join(timeout=5)  # type: ignore[union-attr]
+
+        last_batch = _spawn(1)
+        ramping = bool(can_ramp)
+        best_mbps = 0.0
+        first_window = True
+        last_time = time.time()
+        last_sample = state["n"] + state["live"]
+        while True:
+            with failure_lock:
+                if failure:
+                    for item in workers:
+                        item["stop"].set()  # type: ignore[union-attr]
+                    for item in workers:
+                        item["thread"].join(timeout=5)  # type: ignore[union-attr]
+                    raise failure[0]
+            alive = _alive()
+            with pending_lock:
+                has_pending = bool(pending)
+            if not alive and not has_pending:
+                break
+            if not alive:
+                # 上一批被关掉后还有剩余块：留一路把剩下的下完（不再爬坡）
+                _spawn(1)
+                alive = _alive()
+            now = time.time()
+            elapsed = now - last_time
+            if elapsed >= limit and alive:
+                total = state["n"] + state["live"]
+                mbps = max(0.0, (total - last_sample) / 1048576.0 / max(elapsed, 1e-6))
+                last_time = now
+                last_sample = total
+                count = len(alive)
+                if first_window:
+                    first_window = False
+                    if dead_mbps and mbps < dead_mbps:
+                        err = OSError(msg("download.probe_too_slow",
+                                          mbps=mbps, dead=dead_mbps))
+                        try:
+                            err.probe_mbps = mbps  # type: ignore[attr-defined]
+                        except Exception:  # noqa: BLE001
+                            pass
+                        _stop_workers(list(workers))
+                        raise err
+                    best_mbps = mbps
+                    _log(log, f"边下边测：{count} 路 {mbps:.2f} MB/s")
+                if ramping:
+                    if mbps >= best_mbps * 0.85:
+                        if mbps > best_mbps:
+                            best_mbps = mbps
+                        if count < cap and has_pending:
+                            new_total = min(cap, max(count + 1, count * 2))
+                            add_n = new_total - count
+                            _log(log, f"{count} 路实测 {mbps:.2f} MB/s 未降速 → 再加 {add_n} 路并发")
+                            last_batch = _spawn(add_n)
+                        else:
+                            ramping = False
+                    else:
+                        _log(log, f"{count} 路实测 {mbps:.2f} MB/s 比最好 {best_mbps:.2f} 慢"
+                                  f" → 关掉最后加的 {len(last_batch)} 路，用 {count - len(last_batch)} 路下完")
+                        _stop_workers(last_batch)
+                        last_batch = []
+                        last_sample = state["n"] + state["live"]
+                        ramping = False
+            time.sleep(0.15 if has_pending else 0.25)
+        for item in workers:
+            item["thread"].join(timeout=5)  # type: ignore[union-attr]
+        with failure_lock:
+            if failure:
+                raise failure[0]
+        if len(done_spans) >= len(spans):
+            _parts._clear_parts(dest)
+        return state["retries"]
+
+    if adaptive and todo:
+        return _run_adaptive(todo)
 
     if todo:
         with ThreadPoolExecutor(max_workers=max(1, min(threads, len(todo)))) as pool:

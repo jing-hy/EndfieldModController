@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import ctypes
 import ctypes.wintypes as wt
+import threading
 import time
 from pathlib import Path
 
@@ -68,68 +69,82 @@ class MODULEENTRY32W(ctypes.Structure):
 
 
 _KERNEL32 = None
+_KERNEL32_LOCK = threading.Lock()
 
 
 def _kernel32():
-    """带正确签名的 kernel32（不声明就会截断 64 位句柄与地址）。"""
+    """带正确签名的 kernel32（不声明就会截断 64 位句柄与地址）。
+
+    ⚠️ 线程安全（2026-12-14 现场）：调用方不只注入线程，UI/状态查询也会并发进来。
+    以前锁外面建实例、里面再用全局标记决定要不要绑 Module32FirstW/NextW 的 argtypes ——
+    两个线程同时首次进来时，后建的那个实例会被跳过绑定；等反作弊让快照返回
+    INVALID_HANDLE_VALUE（2⁶⁴-1）时，这个巨大句柄传给未声明签名的函数就会抛
+    `argument 1: OverflowError: int too long to convert`。所以：整段初始化加锁，且每次建
+    实例都完整绑定签名。"""
     global _KERNEL32
     if _KERNEL32 is not None:
         return _KERNEL32
-    lib = ctypes.WinDLL("kernel32", use_last_error=True)
-    lib.CreateToolhelp32Snapshot.argtypes = [wt.DWORD, wt.DWORD]
-    lib.CreateToolhelp32Snapshot.restype = wt.HANDLE
-    lib.Process32FirstW.argtypes = [wt.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
-    lib.Process32FirstW.restype = wt.BOOL
-    lib.Process32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
-    lib.Process32NextW.restype = wt.BOOL
-    lib.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
-    lib.OpenProcess.restype = wt.HANDLE
-    lib.CloseHandle.argtypes = [wt.HANDLE]
-    lib.CloseHandle.restype = wt.BOOL
-    lib.VirtualAllocEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, wt.DWORD]
-    lib.VirtualAllocEx.restype = ctypes.c_void_p
-    lib.VirtualFreeEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD]
-    lib.VirtualFreeEx.restype = wt.BOOL
-    lib.WriteProcessMemory.argtypes = [
-        wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
-        ctypes.POINTER(ctypes.c_size_t),
-    ]
-    lib.WriteProcessMemory.restype = wt.BOOL
-    lib.GetModuleHandleW.argtypes = [wt.LPCWSTR]
-    lib.GetModuleHandleW.restype = wt.HMODULE
-    lib.GetProcAddress.argtypes = [wt.HMODULE, wt.LPCSTR]
-    lib.GetProcAddress.restype = ctypes.c_void_p
-    lib.CreateRemoteThread.argtypes = [
-        wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
-        ctypes.c_void_p, wt.DWORD, ctypes.c_void_p,
-    ]
-    lib.CreateRemoteThread.restype = wt.HANDLE
-    lib.WaitForSingleObject.argtypes = [wt.HANDLE, wt.DWORD]
-    lib.WaitForSingleObject.restype = wt.DWORD
-    lib.GetExitCodeThread.argtypes = [wt.HANDLE, ctypes.POINTER(wt.DWORD)]
-    lib.GetExitCodeThread.restype = wt.BOOL
-    _bind_module_snapshot(lib)
-    _KERNEL32 = lib
-    return lib
-
-
-_MODULE_SNAPSHOT_BOUND = False
+    with _KERNEL32_LOCK:
+        if _KERNEL32 is not None:
+            return _KERNEL32
+        lib = ctypes.WinDLL("kernel32", use_last_error=True)
+        lib.CreateToolhelp32Snapshot.argtypes = [wt.DWORD, wt.DWORD]
+        lib.CreateToolhelp32Snapshot.restype = wt.HANDLE
+        lib.Process32FirstW.argtypes = [wt.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
+        lib.Process32FirstW.restype = wt.BOOL
+        lib.Process32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(PROCESSENTRY32W)]
+        lib.Process32NextW.restype = wt.BOOL
+        lib.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
+        lib.OpenProcess.restype = wt.HANDLE
+        lib.CloseHandle.argtypes = [wt.HANDLE]
+        lib.CloseHandle.restype = wt.BOOL
+        lib.VirtualAllocEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD, wt.DWORD]
+        lib.VirtualAllocEx.restype = ctypes.c_void_p
+        lib.VirtualFreeEx.argtypes = [wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, wt.DWORD]
+        lib.VirtualFreeEx.restype = wt.BOOL
+        lib.WriteProcessMemory.argtypes = [
+            wt.HANDLE, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        lib.WriteProcessMemory.restype = wt.BOOL
+        lib.GetModuleHandleW.argtypes = [wt.LPCWSTR]
+        lib.GetModuleHandleW.restype = wt.HMODULE
+        lib.GetProcAddress.argtypes = [wt.HMODULE, wt.LPCSTR]
+        lib.GetProcAddress.restype = ctypes.c_void_p
+        lib.CreateRemoteThread.argtypes = [
+            wt.HANDLE, ctypes.c_void_p, ctypes.c_size_t, ctypes.c_void_p,
+            ctypes.c_void_p, wt.DWORD, ctypes.c_void_p,
+        ]
+        lib.CreateRemoteThread.restype = wt.HANDLE
+        lib.WaitForSingleObject.argtypes = [wt.HANDLE, wt.DWORD]
+        lib.WaitForSingleObject.restype = wt.DWORD
+        lib.GetExitCodeThread.argtypes = [wt.HANDLE, ctypes.POINTER(wt.DWORD)]
+        lib.GetExitCodeThread.restype = wt.BOOL
+        _bind_module_snapshot(lib)
+        _KERNEL32 = lib
+        return lib
 
 
 def _bind_module_snapshot(lib) -> None:
-    """绑定模块快照三项（`list_loaded_modules` 用；与进程快照同一套签名纪律）。"""
-    global _MODULE_SNAPSHOT_BOUND
-    if _MODULE_SNAPSHOT_BOUND:
-        return
+    """绑定模块快照三项（`list_loaded_modules` 用；与进程快照同一套签名纪律）。
+
+    每次都绑到传入的实例上，不再用全局标记跳过 —— 每个 WinDLL 实例的 argtypes
+    是各自独立的（见上面 `_kernel32` 的说明）。"""
     lib.Module32FirstW.argtypes = [wt.HANDLE, ctypes.POINTER(MODULEENTRY32W)]
     lib.Module32FirstW.restype = wt.BOOL
     lib.Module32NextW.argtypes = [wt.HANDLE, ctypes.POINTER(MODULEENTRY32W)]
     lib.Module32NextW.restype = wt.BOOL
-    _MODULE_SNAPSHOT_BOUND = True
 
 
 def is_windows() -> bool:
     return hasattr(ctypes, "windll")
+
+
+def _invalid_handle(handle: object) -> bool:
+    """ctypes 把 INVALID_HANDLE_VALUE 还原成无符号 2⁶⁴-1（不是 -1），两边都要认。"""
+    if not handle:
+        return True
+    return int(handle) in (-1, 0xFFFFFFFFFFFFFFFF)
 
 
 def process_alive(pid: int) -> bool:
@@ -157,7 +172,7 @@ def find_process_id(process_name: str) -> int:
         raise InjectorError("DLL injection is only supported on Windows")
     kernel32 = _kernel32()
     snapshot = kernel32.CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0)
-    if not snapshot or int(snapshot) == -1:
+    if _invalid_handle(snapshot):
         raise InjectorError("CreateToolhelp32Snapshot failed")
     try:
         entry = PROCESSENTRY32W()
@@ -192,7 +207,7 @@ def list_loaded_modules_ex(pid: int) -> tuple[list[str], bool]:
     _bind_module_snapshot(kernel32)
     snapshot = kernel32.CreateToolhelp32Snapshot(
         wt.DWORD(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32), wt.DWORD(int(pid)))
-    if not snapshot or int(snapshot) == -1:
+    if _invalid_handle(snapshot):
         return ([], False)
     names: list[str] = []
     try:

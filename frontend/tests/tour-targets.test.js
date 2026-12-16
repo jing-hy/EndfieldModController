@@ -147,17 +147,14 @@ describe("新手引导四步的落点（真挂载 App，一步步走下去）", 
     expect(cardMeasuredTarget(w)).toBe(true);
   });
 
-  it("第四步先打开设置浮窗并切到「维护」，落点在浮窗内的还原按钮上（设置已经不是页面了）", async () => {
+  it("第四步不打开设置浮窗，落点是侧栏的设置入口（新手引导不放进弹窗）", async () => {
     applyLang("zh");
     const w = mountApp();
     await gotoStep(w, 4);
 
     expect(currentIndex(w)).toBe(4);
-    // 设置浮窗真的开了，并且停在这一步要的分类（状态断言，对应原用例的 settingsSection: maintenance）
-    expect(store.settingsOpen).toBe(true);
-    expect(store.settingsSection).toBe("maintenance");
-    // 落点在浮窗内部（浮窗没开/落在残留页面上都会红）
-    const target = document.querySelector(".settings-overlay #game-restore-btn");
+    expect(store.settingsOpen).toBe(false);
+    const target = document.getElementById("settings-btn");
     expect(target).not.toBeNull();
     expect(cardMeasuredTarget(w)).toBe(true);
   });
