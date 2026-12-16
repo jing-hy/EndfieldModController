@@ -73,13 +73,16 @@ def read_version() -> str:
     return match.group(1)
 
 
-def _release_version(version: str) -> str:
-    """发 Release 用的版本号 —— **去掉 `-beta` 后缀**（用户 2026-10-04：「推 release 的都不带 beta」）。
+def _is_prerelease(version: str) -> bool:
+    """是否预发布版（含 `-beta` / `-rc` / `+build` 等后缀）。"""
+    return bool(re.search(r"[-+]", str(version or "").strip()))
 
-    本地未发版时 `version.py` 写的是 `1.0.10-beta`（= 最新 Release + 1 且加 beta），
-    而线上 tag / 标题一律是 `v1.0.10`。
-    """
-    return re.split(r"[-+]", str(version or "").strip().lstrip("vV"))[0].strip() or "0"
+
+def _target_version(version: str) -> tuple[str, bool]:
+    """返回 `(目标版本号, 是否预发布)`：beta 发预发布保留完整号，正式版不带后缀。"""
+    text = str(version or "").strip().lstrip("vV")
+    prerelease = _is_prerelease(text)
+    return text, prerelease
 
 
 def parse_editions(args: list[str]) -> list[str]:
@@ -141,14 +144,18 @@ def lite_in_uploads(lite_ok: bool, wanted: list[str], args: list[str]) -> bool:
     return bool(lite_ok) and (not explicit or "lite" in wanted)
 
 
-def _report_hard_failure(edition: str) -> None:
+def _report_hard_failure(edition: str, *, prerelease: bool) -> None:
     """完整版没过发版闸时，把"为什么必须拦"讲清楚（照搬 v1.0.19 那次事故的教训）。"""
     exe_name = EDITIONS[edition][0]
-    print(f"!! **发版闸拦下**：{exe_name} 不是这一版要发的正式号。", flush=True)
-    print("   exe 会自称 beta ⇒ 用户装上后自更新会无限提示（v1.0.19 出过这个事故）。", flush=True)
-    print("   正确顺序：① 把 version.py / README 收成正式号（去掉 -beta.N）"
-          " → ② `python scripts/build_release.py --release` 重建"
-          " → ③ 再跑本脚本。", flush=True)
+    print(f"!! **发版闸拦下**：{exe_name} 与当前要发布的版本不一致。", flush=True)
+    print("   exe 会自称错误版本 ⇒ 用户装上后自更新会无限提示（v1.0.19 出过这个事故）。", flush=True)
+    if prerelease:
+        print("   正确顺序：① 先跑 `python scripts/build_release.py` 重建当前 beta 版"
+              " → ② 再跑本脚本。", flush=True)
+    else:
+        print("   正确顺序：① 把 version.py / README 收成正式号（去掉 -beta.N）"
+              " → ② `python scripts/build_release.py --release` 重建"
+              " → ③ 再跑本脚本。", flush=True)
 
 
 def main() -> int:
@@ -179,21 +186,20 @@ def main() -> int:
         print("\n   请先运行：python scripts/build_release.py --release", flush=True)
         return 1
 
-    target = _release_version(version)
+    target, prerelease = _target_version(version)
+    kind_label = "beta 预发布（--prerelease）" if prerelease else "正式版"
+    print(f"   发布形态：{kind_label}", flush=True)
 
-    # ⚠️ **发版闸**（2026-10-06 加）：要发出去的那个 exe 必须**自称正式号**。
-    # v1.0.19 的事故：exe 是用 `1.0.19-beta` 构建的，发版后才把源码版本号收成正式号
-    # ⇒ 发出去的 exe 自称 `1.0.19-beta` ⇒ 用户装上后自更新**无限提示**
-    # （原话：「1.0.19 的更新它一直让我重启并更新，但是重启后还是 beta 版」）。
-    # 核对面 = `dist/build-info.json`（构建时写下的内嵌版本）；Lite 版看它自己那份记录。
+    # ⚠️ **发版闸**（2026-10-06 加）：要发出去的那个 exe 必须自称与目标完全一致的版本
+    # （正式版不带 -beta，beta 预发布与当前 beta 号一致），否则用户自更新会无限提示。
     ok, message = check_embedded_version("full", target)
     if not ok:
         print(f"!! **发版闸拦下**：{message}。", flush=True)
-        _report_hard_failure("full")
+        _report_hard_failure("full", prerelease=prerelease)
         return 1
     print(f"[发版闸] ok：{message}", flush=True)
 
-    # 轻量版：只有"本机有它 + 它自称正式号"才一起发；否则**只提示**，绝不卡住完整版发版。
+    # 轻量版：只有"本机有它 + 它与目标版本一致"才一起发；否则**只提示**，绝不卡住完整版发版。
     lite_ok = False
     if not lite_exe.is_file():
         print(f"[发版闸] 提示：本机没有 {lite_exe.name} —— 本次只发完整版"
@@ -205,14 +211,16 @@ def main() -> int:
         else:
             print(f"[发版闸] ⚠ Lite 版没通过：{lite_message}", flush=True)
             print("         ⇒ 这一次**不要上传 Lite 版**（下面的上传命令里也不会带它）："
-                  "它同样会因自称 beta 而自更新无限提示。", flush=True)
-            print("         修法：版本号收成正式号后 `python scripts/build_release.py --release --edition lite`"
-                  " 重建，再跑本脚本。", flush=True)
+                  "版本不一致会导致自更新异常。", flush=True)
+            fix_cmd = ("python scripts/build_release.py --edition lite" if prerelease
+                       else "python scripts/build_release.py --release --edition lite")
+            print(f"         修法：跑 `{fix_cmd}` 重建，再跑本脚本。", flush=True)
 
     if "lite" in wanted and not lite_ok:
         print("!! 你要求备轻量版，但它不存在或没过发版闸 —— 本次**只备完整版**的附件。",
               flush=True)
 
+    include_lite = lite_in_uploads(lite_ok, wanted, args)
     print("[1/3] 生成随包资产包", flush=True)
     result = subprocess.run([sys.executable, "scripts/build_assets_bundle.py"], cwd=str(ROOT))
     if result.returncode != 0:
@@ -221,8 +229,16 @@ def main() -> int:
 
     bundle = DIST / "assets-bundle.zip"
     uploads: list[Path] = [exe, bundle]
-    if lite_in_uploads(lite_ok, wanted, args):
+    if include_lite:
+        lite_result = subprocess.run(
+            [sys.executable, "scripts/build_assets_bundle.py", "--edition", "lite"],
+            cwd=str(ROOT),
+        )
+        if lite_result.returncode != 0:
+            print("!! Lite 资产包生成失败", flush=True)
+            return lite_result.returncode
         uploads.insert(1, lite_exe)
+        uploads.append(DIST / "assets-bundle-lite.zip")
     elif lite_ok:
         print("   提示：本机有 Lite 版且过了发版闸，但本次只备完整版"
               "（要一起发就加 --all-editions）", flush=True)
@@ -241,26 +257,17 @@ def main() -> int:
     if lite_exe.is_file() and not lite_ok:
         print(f"   {lite_exe.name}（存在，但发版闸没放行 —— 先别传）", flush=True)
 
-    # ⚠️ **发 Release 不带 beta**（用户 2026-10-04）：
-    # 本地未发版时是 `1.0.10-beta`，线上 tag / 标题都用 `v1.0.10`。
     tag = f"v{target}"
-    if tag != f"v{version}":
-        print(f"   （本地版本是 {version}，发布用 {tag} —— beta 只存在于未发版的本地/源码里）",
-              flush=True)
+    prerelease_flag = " --prerelease" if prerelease else ""
     print("\n[3/3] 上传指引（我没有替你上传，命令供你确认后自己执行）", flush=True)
-    files = " ".join(f"\"dist\\{item.name}\"" for item in uploads)
     print(f"""
-   gh release create {tag} ^
-     {files} ^
-     --repo {REPO} ^
-     --title "{tag}" ^
-     --notes "（把这一版的更新说明填在这里，或用 --notes-file RELEASE_NOTES.md）"
+   gh release create {tag} --draft{prerelease_flag} --repo {REPO} --title "{tag}" --notes-file RELEASE_NOTES.md
+   python scripts/upload_release_assets.py --tag {tag}
+   gh release edit {tag} --draft=false{prerelease_flag} --repo {REPO}
 
    提醒：
-     * 版本号规则 = **只跟"最新 Release"比**、本地领先它一个；只推了源码没发 Release 时**不改号**；
+     * beta 版本必须带 --prerelease（且不设 latest），正式版不能带 -beta 与 --prerelease；
      * 伪旧版（0.1.9-from-{version}）与带版本号副本**不要**上传；
-     * 两版一起发时，Lite 用的随包资产另跑 `python scripts/build_assets_bundle.py --edition lite`
-       （产 dist/assets-bundle-lite.zip），按同样方式核 sha256 后附上；
      * 上传前建议先核对 sha256 与上面的值一致。
 """, flush=True)
     print("DONE", flush=True)

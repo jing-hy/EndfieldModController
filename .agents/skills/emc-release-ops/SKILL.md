@@ -13,7 +13,7 @@ git branch --show-current && ls RELEASE_DISABLED
 
 | 看到 | 含义 |
 | --- | --- |
-| 分支 `v2` | 重构期：改动只进 v2，`main` 冻结 |
+| 分支 `main` | 当前发布与开发基线 |
 | 有 `RELEASE_DISABLED` | 发版链路已停：`--release` 构建、备附件、上传附件三个入口直接退出 |
 
 ## 1. 推送（唯一出口）
@@ -30,7 +30,7 @@ python scripts/push.py             # 默认推 main
 ## 2. 发布（默认禁止）
 
 - 开闸 = 删仓库根 `RELEASE_DISABLED`；关闸 = 建回并在文件里写原因。**未经用户明确同意不发 Release**。
-- 三条命令（顺序不能反）：`gh release create <tag> --draft --notes-file RELEASE_NOTES.md` → `python scripts/upload_release_assets.py --tag <tag>` → `gh release edit <tag> --draft=false`（beta 加 `--prerelease`，且**不加** `--latest`）。
+- 三条命令（顺序不能反）：`gh release create <tag> --draft --notes-file RELEASE_NOTES.md` → `python scripts/upload_release_assets.py --tag <tag>` → `gh release edit <tag> --draft=false`（beta 版建 draft 与转正**必须加 `--prerelease`** 且**不加 `--latest`**；正式版**不能带 `-beta` 与 `--prerelease`**）。
 - 版本号由 `build_release.py` 自动写 `<最新 Release+1>-beta.N`，不手改。无 beta 推 latest，beta 必须 `--prerelease`。
 - 发布说明：两节编号（bug修复 / 功能调整与新增）、每条 ≤30 字，写法见下一节。动笔前 `git log <上个 tag>..HEAD --oneline` 盘全量。
 

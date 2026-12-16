@@ -26,7 +26,7 @@
    push / 合并 / 发版前用 `--full`（全量测试 + 前端 vitest）；可 `--install-hook` 装成 pre-push。CI 已停用，全部本机跑。修 bug 必须配回归测试并做反向验证（退回修复 ⇒ 测试变红）。
 2. **版本号**：本地 = 最新 Release + 1；测试构建由 `build_release.py` 自动取 `-beta.N`，不要手写。中英四份文档的版本行与 `RELEASE_NOTES.md` 的标题只写已经发出去的号（未发版时停在最新 Release），由 `python scripts/check_docs.py` 检查（构建时也会跑）。发版构建必须 `--release` 且版本号是正式号。
 3. **结构树**：改过后端源码就跑四步（刷新 fingerprint → validate 0 error → build → render），再 `scripts/sync_structure.py` 把镜像刷进 `docs/structure/`。只改文档 / 测试可跳过。
-4. **开发日志**：要留「为什么这么改 / 踩过什么坑」时，手写进 `docs/dev/`。重构期的进度与判据在 `docs/dev/refactor-v2.md` 与 issue 看板（一张卡 = 一个对象）：开工改 `doing`、收工改 `done` 并填证据。
+4. **开发日志**：要留「为什么这么改 / 踩过什么坑」时，手写进 `docs/dev/`。
 5. **面向用户的改动**：写 `RELEASE_NOTES.md`（格式见下）；改完**直接告诉用户这次要亲手验证哪几条**——怎么操作、看到什么算过、大概几分钟；由用户当场测，**不再维护手测文档**（`TESTING.md` 已于 2026-12-12 删除）。公告（`alerts.json`）只发大事：版本更新、功能上新默认不发。
 6. **离线依赖包**：发版前重打两个包（`scripts/build_deps_bundle.py --all-editions`）。表里的组件版本更新了却不重打包 = 包里是旧货；被发版闸拦就更新表，不许用 `--skip-version-table-check` 绕过。
 7. **版本形态**：Universal / Lite 同一份源码、由构建参数决定；Lite 运行期不含 ReShade 链路，两版共用数据根、自更新各取各的附件。
@@ -49,7 +49,9 @@
 
 **推送**：只走 `scripts/push.py`（先做状态快照，快照失败就不推；顺带同步并提交结构树）。验收看远端 SHA == 本地 HEAD、工作区干净。推分支 ≠ 发版。
 
-**发布**（必须由项目所有者明确授权），顺序固定：收成正式号 → 发版构建 → 三处版本号一致 → `prepare_release.py` 备附件并打印上传指引 → 建 draft → `upload_release_assets.py` 传附件 → 转正。
+**发布**（必须由项目所有者明确授权），支持正式版与 beta 预发布两种形态：
+- **正式版**：收成正式号（不带 `-beta`）→ `--release` 发版构建 → 三处版本号一致 → `prepare_release.py` 备附件 → 建 draft（不带 `--prerelease`）→ `upload_release_assets.py` 传附件 → 转正（设为 latest）。
+- **beta 测试版**：日常构建（`2.0.0-beta.N`）→ `prepare_release.py` 备附件 → 建 draft（带 `--prerelease`）→ `upload_release_assets.py` 传附件 → 转正（保持 `--prerelease`、不设 latest）。
 
 - 顺序不能反：draft 阶段按 tag 查会 404，核对附件要按 release id。
 - 只传两个、且都不带版本号的附件（完整版 exe + assets-bundle）；带版本号的副本只本地留档。

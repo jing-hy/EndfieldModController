@@ -45,7 +45,7 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 
 ## 3. 动手之前
 
-`git branch --show-current`（重构期只在 `v2` 动手）；先定位再改，先声明影响面（前端 / 后端 / 配置 / 测试 / 无）。
+`git branch --show-current`（当前基线为 `main`）；先定位再改，先声明影响面（前端 / 后端 / 配置 / 测试 / 无）。
 
 ## 4. 拆包 / 重构
 
