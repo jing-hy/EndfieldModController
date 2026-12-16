@@ -33,10 +33,11 @@ def latest_release(repo_slug: str, *, ttl: int = 0) -> dict[str, Any]:
 
 def list_releases(repo_slug: str, *, include_prerelease: bool = True,
                   ttl: int = 0) -> dict[str, Any]:
-    """预发布路线：release 列表里的第一条（include_prerelease=True 时含 beta）。"""
+    """预发布路线：**按版本号最新**的预发布（beta）；没有预发布时抛错。"""
     from .. import github
 
-    return github.releases_list(repo_slug, include_prerelease=include_prerelease, ttl=ttl)
+    return github.releases_list(repo_slug, include_prerelease=include_prerelease,
+                                prerelease_only=True, ttl=ttl)
 
 
 def asset_sort_key(asset: dict[str, Any]) -> tuple:

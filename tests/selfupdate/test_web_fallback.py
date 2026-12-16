@@ -103,6 +103,18 @@ def test_releases_list_raises_when_web_has_nothing(env_web_fallback) -> None:
             github.releases_list("o/r")
 
 
+def test_releases_list_prerelease_only_filters_and_picks_highest_version(monkeypatch) -> None:
+    items = [
+        {"tag_name": "v1.7.5", "prerelease": False, "draft": False, "assets": []},
+        {"tag_name": "v1.7.4-beta.3", "prerelease": True, "draft": False, "assets": []},
+        {"tag_name": "v1.7.4-beta.6", "prerelease": True, "draft": False, "assets": []},
+        {"tag_name": "v1.7.4-beta.9", "prerelease": True, "draft": True, "assets": []},
+    ]
+    monkeypatch.setattr(github, "api_get", lambda url, **kwargs: items)
+    release = github.releases_list("o/r", prerelease_only=True)
+    assert release["tag_name"] == "v1.7.4-beta.6"
+
+
 def test_selfupdate_check_uses_web_release(env_web_fallback) -> None:
     web_release = {
         "tag_name": "v9.9.9", "name": "v9.9.9", "source": "web",

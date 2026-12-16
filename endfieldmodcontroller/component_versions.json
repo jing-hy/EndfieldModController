@@ -27,13 +27,13 @@
       "repo": "SpectrumQT/EFMI-Package"
     },
     "Poser": {
-      "latest": "0.5.116",
+      "latest": "0.5.118",
       "repo": "OedoSoldier/Endfield-Poser"
     }
   },
   "external": {
     "reshade": {
-      "latest": "6.8.0",
+      "latest": "6.9.0",
       "note": "官方新版可能与 DLSS5 插件不兼容"
     },
     "secondary_motion": {

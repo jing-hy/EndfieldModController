@@ -4,7 +4,8 @@
 
 钉住三件事：
   ① 默认与非法值都落到 stable（普通用户永远拿不到测试包）；
-  ② preview 走 release 列表（含预发布），stable 走 releases/latest；preview 查不到时回退正式版；
+  ② preview 同时查最新预发布与 releases/latest，按版本号取更高者；stable 只走 releases/latest；
+     preview 任一条查不到时回退另一条；
   ③ 缓存按通道区分 —— 切了通道不能再吃旧通道的 6 小时缓存。
 """
 # 打桩迁移（卡 #41）：通道判断与两条查询路线在 usecases/appupdate/channel.py + check.py，
@@ -78,6 +79,7 @@ def test_preview_channel_uses_release_list(tmp_path: Path, fake_github) -> None:
     assert result["channel"] == "preview"
     assert result["latest"] == "1.7.4-beta.2"
     assert fake_github["list"] == 1
+    assert fake_github["latest"] == 1, "preview 必须同时查正式版 latest 再比较"
 
 
 def test_preview_falls_back_when_no_prerelease(tmp_path: Path, monkeypatch) -> None:
@@ -86,6 +88,52 @@ def test_preview_falls_back_when_no_prerelease(tmp_path: Path, monkeypatch) -> N
     monkeypatch.setattr(selfupdate, "_fetch_json", lambda *a, **k: {})
     result = selfupdate.check_update(_Cfg(tmp_path, "preview"), use_cache=False)
     assert result["latest"] == "1.7.3", "没有预发布时必须回退正式版，不能让预览通道永远查不到更新"
+
+
+def test_preview_picks_newer_stable_over_older_prerelease(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(github, "releases_latest", lambda repo, **k: {"tag_name": "v1.7.5", "assets": []})
+    monkeypatch.setattr(github, "releases_list",
+                        lambda repo, **k: {"tag_name": "v1.7.4-beta.6", "prerelease": True, "assets": []})
+    monkeypatch.setattr(selfupdate, "_fetch_json", lambda *a, **k: {})
+    result = selfupdate.check_update(_Cfg(tmp_path, "preview"), use_cache=False)
+    assert result["latest"] == "1.7.5"
+
+
+def test_preview_picks_newer_prerelease_over_stable(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(github, "releases_latest", lambda repo, **k: {"tag_name": "v1.7.5", "assets": []})
+    monkeypatch.setattr(github, "releases_list",
+                        lambda repo, **k: {"tag_name": "v2.0.0-beta.1", "prerelease": True, "assets": []})
+    monkeypatch.setattr(selfupdate, "_fetch_json", lambda *a, **k: {})
+    result = selfupdate.check_update(_Cfg(tmp_path, "preview"), use_cache=False)
+    assert result["latest"] == "2.0.0-beta.1"
+
+
+def test_preview_falls_back_when_latest_fails(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(github, "releases_latest",
+                        lambda repo, **k: (_ for _ in ()).throw(github.GitHubError("空")))
+    monkeypatch.setattr(github, "releases_list",
+                        lambda repo, **k: {"tag_name": "v1.7.4-beta.6", "prerelease": True, "assets": []})
+    monkeypatch.setattr(selfupdate, "_fetch_json", lambda *a, **k: {})
+    result = selfupdate.check_update(_Cfg(tmp_path, "preview"), use_cache=False)
+    assert result["latest"] == "1.7.4-beta.6"
+
+
+def test_beta_and_stable_builds_both_see_updates(tmp_path: Path, monkeypatch) -> None:
+    from endfieldmodcontroller.usecases.appupdate import check as uc_check
+
+    monkeypatch.setattr(uc_check, "current_version", lambda: "1.7.4-beta.6")
+    monkeypatch.setattr(github, "releases_latest", lambda repo, **k: {"tag_name": "v1.7.5", "assets": []})
+    monkeypatch.setattr(github, "releases_list",
+                        lambda repo, **k: {"tag_name": "v1.7.6-beta.1", "prerelease": True, "assets": []})
+    monkeypatch.setattr(selfupdate, "_fetch_json", lambda *a, **k: {})
+
+    stable = selfupdate.check_update(_Cfg(tmp_path, "stable"), use_cache=False)
+    assert stable["latest"] == "1.7.5" and stable["update_available"] is True
+    # 正式版只跟 latest，不会被 beta 抢走
+    assert stable["channel"] == "stable"
+
+    preview = selfupdate.check_update(_Cfg(tmp_path, "preview"), use_cache=False)
+    assert preview["latest"] == "1.7.6-beta.1" and preview["update_available"] is True
 
 
 def test_cache_is_per_channel(tmp_path: Path, fake_github) -> None:

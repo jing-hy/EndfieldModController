@@ -54,6 +54,22 @@ def resource_root() -> Path:
     return Path(__file__).resolve().parents[1]
 
 
+def resolve_dependency_manifest(value: str, base_dir: Path) -> Path:
+    """依赖清单路径：数据根那份优先；默认名缺失时回退到随包资源里的默认清单。"""
+    raw = str(value or "dependencies.json").strip()
+    resolved = Path(raw).expanduser()
+    if not resolved.is_absolute():
+        resolved = base_dir / resolved
+    resolved = resolved.resolve()
+    if resolved.is_file():
+        return resolved
+    if raw == "dependencies.json":
+        bundled = resource_root() / "dependencies.json"
+        if bundled.is_file():
+            return bundled
+    return resolved
+
+
 def builtin_xxmi_launcher(builtin_runtime_root: Path) -> Path | None:
     """在内置运行环境里找 XXMI Launcher（找不到返回 None，调用方会去下载）。"""
     root = Path(builtin_runtime_root) / "XXMI"

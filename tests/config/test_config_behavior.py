@@ -110,3 +110,19 @@ def test_secondary_motion_keeps_old_private_names():
     assert callable(secondary_motion._source_candidates)
     assert secondary_motion._pick([], "plugin", "sbm.dll") is None
 
+
+def test_default_dependency_manifest_falls_back_to_bundled_copy(tmp_path, monkeypatch):
+    """发布版数据根没有 dependencies.json 时，默认清单走 exe 内随包那份。"""
+    bundled = tmp_path / "bundle"
+    bundled.mkdir()
+    (bundled / "dependencies.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr(config, "resource_root", lambda: bundled)
+    from endfieldmodcontroller import config_roots
+    monkeypatch.setattr(config_roots, "resource_root", lambda: bundled)
+    cfg = AppConfig(dependency_manifest="dependencies.json")
+    cfg._config_path = str(tmp_path / "config.json")
+    assert cfg.dependency_manifest_path == bundled / "dependencies.json"
+    # 数据根自己有一份时仍优先用它（可被用户/旧版本覆盖）
+    own = tmp_path / "dependencies.json"
+    own.write_text("{}", encoding="utf-8")
+    assert cfg.dependency_manifest_path == own

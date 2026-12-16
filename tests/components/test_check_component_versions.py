@@ -22,6 +22,10 @@ def _load(*, offline_bundle: Path | None = None):
     assert spec.loader is not None
     spec.loader.exec_module(module)
     module.OFFLINE_BUNDLE = offline_bundle or _NO_BUNDLE
+    module.OFFLINE_BUNDLES = {
+        "full": offline_bundle or _NO_BUNDLE,
+        "lite": offline_bundle or _NO_BUNDLE,
+    }
     # 第四道（角色表 vs 官网）会联网：这些用例只测版本比对，统一打成"没查到"，
     # 免得测试依赖网络与时延。角色表自己的用例在 test_check_component_versions_characters.py。
     module.collect_characters = lambda: {
@@ -345,4 +349,3 @@ def test_strict_fails_when_offline_bundle_is_stale(tmp_path, monkeypatch):
 
     assert module.main(["--strict"]) == 1
     assert module.main([]) == 0
-

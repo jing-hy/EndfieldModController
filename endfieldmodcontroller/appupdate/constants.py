@@ -11,7 +11,7 @@ UPDATE_DIR_NAME = "_update"
 #: 检查结果缓存的有效期（秒）。6 小时 —— 用户主动点的入口必须绕过它（见 check_update）。
 CHECK_CACHE_SECONDS = 6 * 3600
 
-#: 更新通道：stable = releases/latest（只含正式版，默认）；preview = 最新预发布（beta）。
+#: 更新通道：stable = releases/latest（只含正式版，默认）；preview = 预发布与 latest 按版本取更高者。
 CHANNELS = ("stable", "preview")
 
 #: 安装记录的清单名（上一次点重启安装时到底装了哪一份）。

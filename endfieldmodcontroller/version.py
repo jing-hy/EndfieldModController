@@ -18,9 +18,8 @@ GitHub 上只推了源码（main 更新）但没发 Release 时，版本号不�
     ⇒ 用户手上装着 `1.0.9-beta.9` 时，一旦 `1.0.9` 正式发布，更新检测**必须**提示可更新；
     同号 beta 之间按序号排：`1.0.9-beta.2` > `1.0.9-beta.1`；
   * **发 Release 时去掉 beta**：tag 与正文都是 `1.0.10`（`strip_prerelease` 负责这一步）。
-  * **自更新只认 GitHub 的 `releases/latest`**（API 与网页两条路线都会跳过预发布）
-    ⇒ 程序永远不会自动下载 beta；`github.releases_list(include_prerelease=True)` 只服务于
-    Poser 这类"只发预发布"的上游，EMC 自己的检查更新与自更新都不走它。
+  * **更新通道**（默认 `stable`）：正式版只认 GitHub 的 `releases/latest`；
+    `preview` 同时查最新预发布与 `releases/latest`，按版本号取更高者（正式版更新则装正式版）。
 
 `1.0.9` 与 `1.0.10-beta.1` 谁新？**后者**（数字大）；`1.0.9` 与 `1.0.9-beta.1` 谁新？**前者**。
 两种情形都由 `parse_version` 一套口径回答，别再各处自己用正则抠数字 —— 全项目
@@ -32,7 +31,7 @@ from __future__ import annotations
 import re
 
 APP_NAME = "EndfieldModController"
-__version__ = "2.0.0-beta.78"
+__version__ = "2.0.0-beta.81"
 
 # 自我更新与"检查更新"指向的仓库
 REPO = "jing-hy/EndfieldModController"

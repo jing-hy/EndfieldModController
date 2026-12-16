@@ -91,7 +91,7 @@ function act(name) {
           </select>
         </div>
         <div class="text-muted text-xs" style="line-height: 1.6">
-          {{ t("正式版只认最新正式发布；预览版跟预发布，没有就回退正式版。") }}
+          {{ t("正式版只跟最新正式发布；预览版同时比较最新预发布与正式版，取版本更高的一个。") }}
         </div>
       </div>
     </Card>

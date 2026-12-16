@@ -27,7 +27,7 @@ class Upstream(Protocol):
         ...
 
     def list_releases(self, repo_slug: str) -> dict[str, Any]:
-        """预发布路线（release 列表第一条，含 beta）。"""
+        """预发布路线（按版本号最新的 beta）。"""
         ...
 
     def enrich(self, release: dict[str, Any], *, timeout: int = 25,

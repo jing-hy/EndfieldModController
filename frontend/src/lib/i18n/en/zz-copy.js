@@ -288,7 +288,7 @@ export default {
   "正在获取官方文件信息…": "Fetching info…",
   "正在读取…": "Reading…",
   "正在运行的游戏会被强制结束，没保存的进度会丢。": "The running game will be killed; unsaved progress is lost.",
-  "正式版只认最新正式发布；预览版跟预发布，没有就回退正式版。": "Stable follows the latest release; preview follows pre-releases.",
+  "正式版只跟最新正式发布；预览版同时比较最新预发布与正式版，取版本更高的一个。": "Stable follows only the latest stable release; preview compares the latest pre-release with the latest stable release and picks the newer version.",
   "正式版（推荐）": "Stable (recommended)",
   "没下完的可在「下载」页重新开始。": "Restart unfinished on DL.",
   "没下成，稍后再试。": "Failed; retry later.",

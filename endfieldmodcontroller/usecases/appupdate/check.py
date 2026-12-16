@@ -64,17 +64,24 @@ def fetch_release(ports: _ports.Ports, repo_slug: str, route: str) -> tuple[dict
     release: dict[str, Any] = {}
     error = ""
     if route == _channel.PREVIEW:
-        # 预发布路线：列表第一条就是最新；仓库还没有任何预发布时**回退正式版**
-        # —— 不能让预览通道变成"永远查不到更新"。
-        try:
-            release = ports.upstream.list_releases(repo_slug)
-        except Exception as exc:  # noqa: BLE001
-            error = str(exc)
-        if not release:
+        # 预览通道：同时查最新预发布与最新正式版，按**版本号**取更高者
+        # （不能按发布日期/列表顺序，也不能只看预发布 —— 正式版可能更新）；
+        # 任一条失败或没有预发布时仍用另一条，保证预览通道不会查不到更新。
+        candidates: list[dict[str, Any]] = []
+        errors: list[str] = []
+        for fetch in (ports.upstream.list_releases, ports.upstream.latest_release):
             try:
-                release = ports.upstream.latest_release(repo_slug)
+                item = fetch(repo_slug)
             except Exception as exc:  # noqa: BLE001
-                error = error or str(exc)
+                errors.append(str(exc))
+                continue
+            if item:
+                candidates.append(item)
+        if candidates:
+            release = max(candidates, key=lambda item: parse_version(
+                str(item.get("tag_name") or "")))
+        elif errors:
+            error = errors[0]
     else:
         try:
             release = ports.upstream.latest_release(repo_slug)

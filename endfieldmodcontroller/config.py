@@ -68,6 +68,7 @@ from .config_roots import (  # noqa: F401 —— 旧导出名（app / scripts / 
     _detect_project_root,
     builtin_xxmi_launcher,
     resource_root,
+    resolve_dependency_manifest,
 )
 from .usecases.config import autofill as _autofill
 from .usecases.config import load as _load
@@ -474,8 +475,10 @@ class AppConfig:
     # **程序更新通道**（2026-12-05 用户要求：「设置加个项，更新正式版或预览版，
     #   预览版指向 prelatest」+「默认保持正式版」）：
     #   * `stable`（默认）= GitHub 的 `releases/latest`，只含正式版 —— 普通用户永远撞不上测试包；
-    #   * `preview` = release 列表里最新的**预发布**（beta）；上游没有预发布时自动回退正式版。
-    update_channel: str = "stable"    # 默认为 True：XXMI Launcher 的 exe 要求管理员权限（非管理员启动会直接报
+    #   * `preview` = 同时查**最新预发布**（beta）与正式版 latest，按版本号取更高者；
+    #     任一条查不到时回退另一条。
+    update_channel: str = "stable"
+    # 默认为 True：XXMI Launcher 的 exe 要求管理员权限（非管理员启动会直接报
     # WinError 740），而用户要的是「零配置启动即用」，所以默认就按管理员处理。
     require_admin: bool = True
     # **上次运行时的数据根**（= config.json 所在目录；打包后就是 exe 所在目录）。
@@ -606,8 +609,7 @@ class AppConfig:
 
     @property
     def dependency_manifest_path(self) -> Path:
-        return self.resolve_path(self.dependency_manifest)
-
+        return resolve_dependency_manifest(self.dependency_manifest, self.base_dir)
     @property
     def xxmi_launcher_path(self) -> Path | None:
         """XXMI Launcher 的 exe（四条回落规则与 2026-11-28 的开关口径见 usecases/config/paths.py）。"""

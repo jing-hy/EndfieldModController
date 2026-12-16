@@ -342,6 +342,7 @@ def releases_list(
     *,
     limit: int = 10,
     include_prerelease: bool = True,
+    prerelease_only: bool = False,
     ttl: int = DEFAULT_TTL,
 ) -> dict[str, Any]:
     """列出 release 并返回筛选后的**第一个**（**能拿到预发布版**）。
@@ -352,18 +353,31 @@ def releases_list(
     这里走 API 列表接口（有 token 时 5000 次/小时，且共用 30 分钟磁盘缓存）；
     draft 一律跳过；`include_prerelease=False` 时才把预发布过滤掉（过滤后为空
     则退回全部候选，避免"只有预发布就报没有"）。
+    `prerelease_only=True` 时只保留预发布、并按**版本号**挑最新的一个（不是列表时间顺序）；
+    网页回退没有 prerelease 标记，按 tag 是否带 `-`/`+` 后缀判断。
     """
-    url = f"https://api.github.com/repos/{repo}/releases?per_page={max(1, min(int(limit), 100))}"
+    fetch_limit = max(int(limit), 30) if prerelease_only else int(limit)
+    url = f"https://api.github.com/repos/{repo}/releases?per_page={max(1, min(fetch_limit, 100))}"
+    from_web = False
     try:
         data = api_get(url, ttl=ttl)
     except Exception:  # noqa: BLE001 —— API 不通 / 额度用尽 → 走网页路线（零额度、可借镜像）
-        fallback = _releases_list_via_web(repo, limit=limit)
+        fallback = _releases_list_via_web(repo, limit=fetch_limit)
         if not fallback:
             raise
         data = fallback
+        from_web = True
     if not isinstance(data, list):
         raise GitHubError(f"{repo}: Release 列表格式异常")
     candidates = [item for item in data if isinstance(item, dict) and not item.get("draft")]
+    if prerelease_only:
+        if from_web:
+            candidates = [item for item in candidates
+                          if re.search(r"[-+]", str(item.get("tag_name") or "").lstrip("vV"))]
+        else:
+            candidates = [item for item in candidates if item.get("prerelease")]
+        if candidates:
+            return max(candidates, key=lambda item: _version_tuple(str(item.get("tag_name") or "")))
     if not include_prerelease:
         stable = [item for item in candidates if not item.get("prerelease")]
         if stable:
