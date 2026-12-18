@@ -88,6 +88,7 @@ export interface DownloadTask {
   controls: string[];
   paused: boolean;
   stopped: boolean;
+  cancelled?: boolean;
   /** 角色立绘：总张数 / 已完成张数（只有 avatars 任务给）。 */
   total?: number;
   finished?: number;
@@ -356,11 +357,12 @@ export interface OfficialStats {
   remaining: string[];
 }
 
-/** 官方文件修复里单个文件的状态色调（已完成 / 失败 / 其余都在等）。 */
+/** 官方文件修复里单个文件的状态色调（已完成 / 失败 / 进行中或重试 / 其余）。 */
 export function officialItemTone(status: unknown): string {
   const text = String(status == null ? "" : status);
   if (text === "失败") return "danger";
   if (text === "已完成") return "success";
+  if (text === "下载中" || text.startsWith("重试中")) return "accent";
   return "muted";
 }
 

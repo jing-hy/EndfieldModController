@@ -299,3 +299,50 @@ def ensure_poser(
         "prerelease": True, "license": "AGPL-3.0",
     })
     return _catalog.BuiltinResult("Poser", "installed", "installed", version, str(root))
+
+
+def ensure_eff(
+    ports: _ports.Ports,
+    config: AppConfig,
+    progress: _ports.Progress = None,
+    byte_progress: _ports.ByteProgress = None,
+    log: Callable[[str], None] | None = None,
+    *,
+    force: bool = False,
+) -> _catalog.BuiltinResult:
+    """下载/更新 EFF（Endfield Framework）安装包（只落到数据目录，绝不碰游戏目录）。"""
+    if not force and not getattr(config, "eff_injection", True):
+        return _catalog.BuiltinResult(
+            "EFF", "skipped", "用户已关闭「EFF 资源替换框架」开关", "", str(config.eff_path)
+        )
+    root = config.eff_path
+    marker = ports.files.read_marker(root)
+    present = (ports.files.is_file(root / "plugin" / "eff.dll")
+               or ports.files.is_file(root / "eff.dll"))
+    if not present and not force:
+        if ports.offline.resolve_offline(config, "EFF") is None:
+            return _catalog.needs_download(ports, config, "EFF", "plugin/eff.dll 不存在",
+                                           root, progress, 2)
+    if present:
+        skipped = _catalog.skip_online_check(
+            ports, config, "EFF", marker, root, marker.get("version") or "",
+            progress, 2, force=force)
+        if skipped is not None:
+            return skipped
+    url, version, asset_name, digest = _plan.resolve_builtin_asset(
+        ports, config, "EFF", _kd.EFF_REPO, _kd.EFF_ASSET_PATTERN,
+        include_prerelease=False,
+    )
+    if (present and str(marker.get("version") or "").lstrip("vV")
+            == str(version or "").lstrip("vV")):
+        return _catalog.BuiltinResult("EFF", "up_to_date", "already current", version, str(root))
+    ports.archives.install_archive(url, asset_name, root, byte_progress, 1, 1, "EFF",
+                                   expected_sha256=digest, log=log)
+    if not (ports.files.is_file(root / "plugin" / "eff.dll")
+            or ports.files.is_file(root / "eff.dll")):
+        raise RuntimeError(msg("builtin.eff_dll_missing"))
+    ports.files.write_marker(root, {
+        "version": version, "asset": asset_name, "source": _kd.EFF_REPO,
+        "prerelease": False, "license": "AGPL-3.0",
+    })
+    return _catalog.BuiltinResult("EFF", "installed", "installed", version, str(root))

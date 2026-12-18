@@ -45,6 +45,7 @@ MESSAGES: dict[str, str] = {
     "baseline.official_unreadable": "官方基线写盘后读不回来",
     "baseline.no_download_base_hint": "没有官方下载基址（先获取官方基线）",
     "baseline.download_incomplete": "{path} 下载不完整（{written} / {expected_size} B）",
+    "baseline.download_cancelled": "已取消下载 {path}",
     "baseline.download_failed": "下载 {path} 失败: {error}",
     "baseline.restored": "已还原 {path}（{size} B）",
     "baseline.no_manifest": "没有原版基线 —— 先用官方启动器「校验 / 修复游戏文件」，再备份基线",

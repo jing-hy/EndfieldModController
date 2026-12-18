@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from .. import edition
+from .. import eff as _eff
 from .. import poser as _poser
 from .. import secondary_motion as _secondary_motion
 from ..componentupdate import archives as _archives
@@ -66,6 +67,9 @@ class VersionsAdapter:
     def poser_local_version(self, config: Any) -> str:
         return _files.poser_local_version(config)
 
+    def eff_local_version(self, config: Any) -> str:
+        return _files.eff_local_version(config)
+
     def rabbitfx_local_version(self, config: Any) -> str:
         return _files.rabbitfx_local_version(config)
 
@@ -93,6 +97,12 @@ class UpstreamAdapter:
 
     def poser_asset(self, release: dict[str, Any]) -> dict[str, Any]:
         return _upstream.poser_asset(release)
+
+    def eff_release(self) -> dict[str, Any]:
+        return _upstream.eff_release()
+
+    def eff_asset(self, release: dict[str, Any]) -> dict[str, Any]:
+        return _upstream.eff_asset(release)
 
     def rabbitfx_upstream(self, log: Callable[[str], None] = None) -> dict[str, Any]:
         return _upstream.rabbitfx_upstream(log)
@@ -175,3 +185,14 @@ class InstallersAdapter:
     def ensure_poser_injection(self, config: Any,
                                log: Callable[[str], None] = None) -> dict[str, Any]:
         return _poser.ensure_injection(config, log=log)
+
+    def import_eff(self, config: Any, archive: Any,
+                   log: Callable[[str], None] = None) -> dict[str, Any]:
+        return _eff.import_pack(config, Path(archive), log=log)
+
+    def ensure_eff_pack(self, config: Any, log: Callable[[str], None] = None) -> dict[str, Any]:
+        return _eff.ensure_pack(config, log=log, force=True)
+
+    def ensure_eff_injection(self, config: Any,
+                             log: Callable[[str], None] = None) -> dict[str, Any]:
+        return _eff.ensure_injection(config, log=log)

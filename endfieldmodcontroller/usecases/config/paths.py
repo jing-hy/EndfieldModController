@@ -50,6 +50,7 @@ AUTOPATH_KEYS: tuple[str, ...] = (
     "game_exe",
     "secondary_motion_dir",
     "poser_dir",
+    "eff_dir",
     "jiggle_efmi_dir",
     "dlss5_source_dir",
     "nvngx_assets_dir",

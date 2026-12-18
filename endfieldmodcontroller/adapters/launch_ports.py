@@ -15,7 +15,7 @@ import os
 from pathlib import Path
 from typing import Any, Callable, Mapping
 
-from .. import activation, core, dependencies, diagnostics, edition, integrity, runtime_deps, reshade_integration, selfupdate
+from .. import activation, core, dependencies, diagnostics, edition, eff, integrity, runtime_deps, reshade_integration, selfupdate
 from ..config import AppConfig
 from ..launch import addons as _addons
 from ..launch import efmi_globals as _efmi_globals
@@ -156,6 +156,8 @@ class FilesAdapter:
             hotkey_takeover=hotkey_takeover,
             allow_same_character=allow_same_character,
             prefer_internal_dependencies=prefer_internal_dependencies,
+            eff_mods_dir=eff.mods_dir(config),
+            eff_enabled=bool(getattr(config, "eff_injection", True)),
             log=log,
         )
 

@@ -59,6 +59,16 @@ const isLite = computed(() => ((store.state && store.state.edition) || "full") =
   </div>
 
   <div class="about-card">
+    <h3>{{ t('EFF（Endfield Framework）') }}</h3>
+    <ul>
+      <li>{{ t("上游") }} <a href="https://github.com/ssice-a/EFF" target="_blank" rel="noopener">ssice-a/EFF</a>{{ t("（AGPL-3.0），二进制不随包分发。") }}</li>
+      <li>{{ t("部分 Mod 依赖 EFF 启动；开启后在游戏目录加载 EFF 类 Mod。") }}</li>
+      <li>{{ t("快捷键：") }}<kbd>Ins</kbd> {{ t("控制面板、") }}<kbd>F10</kbd> {{ t("重载、") }}<kbd>F11</kbd> {{ t("临时隐藏全部 Mod。") }}</li>
+      <li>{{ t("关掉仅停用框架，你的配置与 Mod 仍保留。") }}</li>
+    </ul>
+  </div>
+
+  <div class="about-card">
     <h3>{{ t('注意') }}</h3>
     <ul>
       <li>{{ t("游戏目录里别的工具留下的 proxy 会出现在「检查游戏目录注入」里，与本程序无关。") }}</li>

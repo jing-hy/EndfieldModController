@@ -32,6 +32,10 @@ class _Env_RuntimeDepsTests:
         self.poser_zip = self.root / "poser.zip"
         with zipfile.ZipFile(self.poser_zip, "w") as zf:
             zf.writestr("plugin/poser.dll", b"dll")
+        self.eff_zip = self.root / "eff.zip"
+        with zipfile.ZipFile(self.eff_zip, "w") as zf:
+            zf.writestr("d3dcompiler_47.dll", b"proxy")
+            zf.writestr("plugin/eff.dll", b"dll")
         self.manifest_json.write_text('{"version": "v-test", "signatures": {}}', encoding="utf-8")
         self.config_path = self.root / "config.json"
         self.config = AppConfig(
@@ -75,6 +79,8 @@ def test_ensure_builtin_runtime(env_runtime_deps) -> None:
             return env_runtime_deps.xxmi_zip.as_uri(), "v-test", "xxmi.zip", ""
         if repo == runtime_deps.POSER_REPO:
             return env_runtime_deps.poser_zip.as_uri(), "v-test", "poser.zip", ""
+        if repo == runtime_deps.EFF_REPO:
+            return env_runtime_deps.eff_zip.as_uri(), "v-test", "eff.zip", ""
         return env_runtime_deps.efmi_zip.as_uri(), "v-test", "efmi.zip", ""
 
     # ⚠️ 用 `**kwargs` 接住新参数：`_download_extract` 之后又加了 `log`（把 fastnet
@@ -85,6 +91,7 @@ def test_ensure_builtin_runtime(env_runtime_deps) -> None:
             "xxmi.zip": env_runtime_deps.xxmi_zip,
             "XXMI-PACKAGE-v-test.zip": env_runtime_deps.xxmi_libs_zip,
             "efmi.zip": env_runtime_deps.efmi_zip,
+            "eff.zip": env_runtime_deps.eff_zip,
             "poser.zip": env_runtime_deps.poser_zip,
         }
         dependencies.extract_archive(mapping[asset_name], target, strip_root=True)
@@ -138,8 +145,8 @@ def test_ensure_builtin_runtime(env_runtime_deps) -> None:
     # ★ 2026-10-06：`steps` 里多了 **Streamline**（多帧生成 6x 用的运行库，用户要求
     #   "把下载接进依赖列表"）⇒ 前五项是组件、最后一项才是环境检查。
     keys = [r.key for r in results]
-    assert (keys[:5] == ["XXMI", "XXMI-Libs", "EFMI", "Poser", "Streamline"])
-    assert (keys[5:] == ["VC++ 运行库"]), "VC++ 运行库那条检查必须还在（前端靠它弹窗）"
+    assert (keys[:6] == ["XXMI", "XXMI-Libs", "EFMI", "EFF", "Poser", "Streamline"])
+    assert (keys[6:] == ["VC++ 运行库"]), "VC++ 运行库那条检查必须还在（前端靠它弹窗）"
     assert (env_runtime_deps.config.xxmi_launcher.endswith("XXMI Launcher.exe"))
     efmi_root = env_runtime_deps.config.builtin_runtime_path / "XXMI" / "EFMI"
     assert ((efmi_root / "Core" / "EFMI" / "main.ini").is_file())
@@ -148,6 +155,7 @@ def test_ensure_builtin_runtime(env_runtime_deps) -> None:
     assert (report["XXMI"]["present"])
     assert (report["XXMI-Libs"]["present"])
     assert (report["EFMI"]["present"])
+    assert (report["EFF"]["present"])
     # Poser：安装包下到 runtime\poser 之后 present 必须为真（供依赖页显示）
     assert (report["Poser"]["present"])
 

@@ -17,6 +17,7 @@ import {
   hasLaunchFailure,
   normalizeLogText,
   renderApiNotice,
+  selectedEffModsMissingSwitch,
   visibleSwitches,
 } from "../src/domain/launch";
 
@@ -34,6 +35,7 @@ describe("注入开关：顺序、轻量版、总闸锁", () => {
       "panel_enabled",
       "hotkey_takeover",
       "efmi_injection",
+      "eff_injection",
       "secondary_motion_injection",
       "poser_injection",
     ]);
@@ -158,5 +160,17 @@ describe("启动收尾：什么时候打扰用户", () => {
     const failed = launchOutcome({ gameOk: false, needSecondStart: false, reason: "10 秒内退出" });
     expect(failed.promptAgain).toBe(true);
     expect(failed.lines[0]).toBe("10 秒内退出");
+  });
+
+  it("关闭 EFF 时挑出已勾选的 EFF Mod；开启后返回空", () => {
+    const mods = [
+      { id: "m1", name: "小刻 EFF", requires_eff: true },
+      { id: "m2", name: "普通服装", requires_eff: false },
+      { id: "m3", name: "提弗洛斯 EFF", requires_eff: true },
+    ];
+    expect(selectedEffModsMissingSwitch(mods, ["m1", "m2"], false)).toEqual([
+      { id: "m1", name: "小刻 EFF" },
+    ]);
+    expect(selectedEffModsMissingSwitch(mods, ["m1", "m2"], true)).toEqual([]);
   });
 });

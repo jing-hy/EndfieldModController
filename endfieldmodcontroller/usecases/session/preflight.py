@@ -414,6 +414,7 @@ RESTORE_RUNNING_REFUSAL = (
 #: 还原为原版后要关掉的开关（下次启动铺不铺的唯一依据；只清文件不关开关 ⇒ 下次又铺回去）。
 VANILLA_SWITCH_KEYS: tuple[str, ...] = (
     "poser_injection",
+    "eff_injection",
     "secondary_motion_injection",
     "minimal_injection",
     "dlss5_addon_enabled",
@@ -602,7 +603,7 @@ LITE_RESHADE_REFUSAL = "轻量版不含 ReShade 相关功能"
 #: update_component 认的名字（认不出 = 报未知组件，而不是静默什么都不做）。
 #: ⚠️ 2026-12-12（卡 #40）：`jiggle_efmi` 已下线 —— 触摸形变 Mod 不再由本程序下载，
 #: 它是库里的一个普通 Mod（用户自己拖进库），没有"更新组件"这个动作。
-UPDATE_COMPONENT_NAMES: tuple[str, ...] = ("reshade", "secondary_motion", "poser", "rabbitfx")
+UPDATE_COMPONENT_NAMES: tuple[str, ...] = ("reshade", "secondary_motion", "poser", "eff", "rabbitfx")
 
 
 def update_component_target(name: str) -> str:

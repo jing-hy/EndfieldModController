@@ -51,6 +51,8 @@ def builtin_report(ports: _ports.Ports, config: AppConfig) -> dict[str, dict]:
     libs_root = xxmi_root / "Resources" / "Packages" / "XXMI"
     libs_present = ports.files.is_file(libs_root / "d3d11.dll")
     efmi_present = ports.files.is_file(efmi_root / "Core" / "EFMI" / "main.ini")
+    eff_present = (ports.files.is_file(config.eff_path / "plugin" / "eff.dll")
+                   or ports.files.is_file(config.eff_path / "eff.dll"))
     poser_present = (ports.files.is_file(config.poser_path / "plugin" / "poser.dll")
                      or ports.files.is_file(config.poser_path / "poser.dll"))
     builtin_required = bool(config.use_builtin_runtime)
@@ -105,6 +107,19 @@ def builtin_report(ports: _ports.Ports, config: AppConfig) -> dict[str, dict]:
             "status": "已安装" if efmi_present else ("缺失" if builtin_required else "无需"),
             "version": efmi_marker.get("version", ""),
             "enabled": builtin_required,
+        },
+        "EFF": {
+            "display": _catalog.BY_KEY["EFF"].display,
+            "source": "builtin",
+            "install_dir": str(config.eff_path),
+            "present": eff_present,
+            "required": bool(getattr(config, "eff_injection", True)),
+            "needed": bool(getattr(config, "eff_injection", True)),
+            "status": ("已安装" if eff_present
+                       else ("缺失" if getattr(config, "eff_injection", True) else "无需")),
+            "version": ports.files.read_marker(config.eff_path).get("version", ""),
+            "enabled": bool(getattr(config, "eff_injection", True)),
+            "note": msg("component.eff_note"),
         },
         "Poser": {
             "display": _catalog.BY_KEY["Poser"].display,

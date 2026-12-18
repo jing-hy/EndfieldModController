@@ -45,7 +45,9 @@ def auto_clean_before_launch(ports: Ports, config: Any, *, log: Logger = None,
         _log(log, "游戏正在运行 —— 跳过启动前净化（文件被占用，也不该动你正在用的游戏）")
         return {"ok": True, "skipped": "game_running", "moved": [], "backup_dir": "",
                 "message": msg("gameclean.prelaunch_game_running")}
-    run_clean = clean or (lambda cfg, log=None: _clean.backup_and_clean(ports, cfg, log=log))
+    run_clean = clean or (
+        lambda cfg, log=None: _clean.backup_and_clean(
+            ports, cfg, log=log, preserve_enabled_plugins=True))
     report = run_clean(config, log=log)
     moved = report.get("moved") or []
     if moved:

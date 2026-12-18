@@ -53,6 +53,9 @@ from .gameclean.constants import (  # noqa: F401
     BACKUP_DIR_NAME,
     CATEGORY_LABELS,
     DLSS5_ONLY_LIBS,
+    EFF_BACKUP_BASES,
+    EFF_DATA_PATHS,
+    EFF_USER_DATA_PATHS,
     GAME_BUNDLED_SYSTEM_MODULES,
     MANIFEST_NAME,
     NEW_NVNGX_SIZES,
@@ -109,9 +112,10 @@ def _ports():
 
 
 # ── 审计 ────────────────────────────────────────────────────────────────
-def audit(config: Any, *, log: Log = None) -> dict[str, Any]:
+def audit(config: Any, *, log: Log = None,
+          include_user_data: bool = False) -> dict[str, Any]:
     """列出游戏目录里所有**原版不会有**的东西。"""
-    return _scan.audit(_ports(), config, log=log)
+    return _scan.audit(_ports(), config, log=log, include_user_data=include_user_data)
 
 
 def injection_snapshot(config: Any) -> set[str]:
@@ -168,13 +172,25 @@ def backup_and_clean(
     log: Log = None,
     dry_run: bool = False,
     include_plugin_data: bool = True,
+    include_user_data: bool = False,
+    preserve_enabled_plugins: bool = False,
 ) -> dict[str, Any]:
     """先整体备份，再把游戏目录净化成原版状态（只移动，不删除）。"""
+    scan_fn = (
+        (lambda cfg, log=None: audit(cfg, log=log, include_user_data=True))
+        if include_user_data
+        else (lambda cfg, log=None: audit(cfg, log=log))
+    )
     return _clean.backup_and_clean(
         _ports(), config, log=log, dry_run=dry_run,
         include_plugin_data=include_plugin_data,
-        scan=lambda cfg, log=None: audit(cfg, log=log),
+        include_user_data=include_user_data,
+        preserve_enabled_plugins=preserve_enabled_plugins,
+        scan=scan_fn,
     )
+
+
+_default_backup_and_clean = backup_and_clean
 
 
 def quarantine_injector(
@@ -189,9 +205,14 @@ def quarantine_injector(
 
 def auto_clean_before_launch(config: Any, *, log: Log = None) -> dict[str, Any]:
     """一键启动前的自动净化（设置页开关 `clear_game_injections_on_launch`，**默认开**）。"""
+    def _run_clean(cfg: Any, log: Log = None) -> dict[str, Any]:
+        if backup_and_clean is _default_backup_and_clean:
+            return backup_and_clean(cfg, log=log, preserve_enabled_plugins=True)
+        return backup_and_clean(cfg, log=log)
+
     return _prelaunch.auto_clean_before_launch(
         _ports(), config, log=log,
-        clean=lambda cfg, log=None: backup_and_clean(cfg, log=log),
+        clean=_run_clean,
     )
 
 

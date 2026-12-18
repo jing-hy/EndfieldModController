@@ -292,6 +292,8 @@ class Observe(Protocol):
 
     def poser_log_name(self) -> str: ...
 
+    def eff_log_name(self) -> str: ...
+
 
 class Ports(Protocol):
     """组合根注入给用例的一整组端口（只声明形状；载体由接口层提供，不反向依赖本层）。"""

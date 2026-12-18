@@ -19,7 +19,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from .. import (crashwatch, deviceinfo, edition, fsutil, game_original, injecttrace,
+from .. import (crashwatch, deviceinfo, edition, eff, fsutil, game_original, injecttrace,
                 kernel_instability, launcher, nr_autostart, pedeps, poser, reshade_integration,
                 runtime_assets, secondary_motion)
 from ..diag import archive as _archive
@@ -455,3 +455,6 @@ class ObserveAdapter:
 
     def poser_log_name(self) -> str:
         return poser.LOG_NAME
+
+    def eff_log_name(self) -> str:
+        return eff.LOG_NAME

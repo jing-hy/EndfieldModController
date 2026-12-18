@@ -144,6 +144,11 @@ export function useDownloads() {
     const speed = speedText(task.speed_bps);
     return speed === "—" ? base : base + " · " + speed;
   });
+  const officialCanRetry = computed(() => {
+    const task = officialTask.value;
+    if (!task || task.running) return false;
+    return official.value.failed > 0 || official.value.remaining.length > 0 || !!task.cancelled;
+  });
 
   // ── 依赖 / 组件卡要的读数 ─────────────────────────────────────────────────
   const depPercent = computed(() => taskPercent(depTask.value));
@@ -398,6 +403,20 @@ export function useDownloads() {
     store.resumeLaunchAfterRepair = false;
   }
 
+  async function cancelOfficialRepair(): Promise<void> {
+    cancelRepairResume();
+    try {
+      await call("game_original_cancel_repair");
+      showToast(t("已取消官方文件修复"), "info");
+    } catch { /* call() 已弹错误 */ }
+    await refresh();
+  }
+
+  async function retryOfficialRepair(): Promise<void> {
+    store.resumeLaunchAfterRepair = true;
+    await startOfficialRepair();
+  }
+
   function resumeLaunch(): void {
     waitingRepairResume.value = false;
     store.resumeLaunchAfterRepair = false;
@@ -494,11 +513,11 @@ export function useDownloads() {
     tasks, loaded, errorMessage, modTask, depTask, avatarTask, officialTask,
     pendingItems, doneItems, queue, hasQueue, hasDone, nothing, queueAllDone,
     avatars, activeCount, summaryState, summaryBadge, summaryCells, logEntries, stalls,
-    official, officialRows, officialPercent, officialText, officialBadge,
+    official, officialRows, officialPercent, officialText, officialBadge, officialCanRetry,
     depPercent, depText, depBadge,
     // 输入与动作
     draft, starting, controlBusy, setDraft, submit, control, openDir, openPath,
-    refresh, retry, stallOf,
+    refresh, retry, cancelOfficialRepair, retryOfficialRepair, stallOf,
     // 供模板判断的纯函数（都是领域层的再导出，避免视图自己算）
     itemProgressText: progressText,
     itemPercent,

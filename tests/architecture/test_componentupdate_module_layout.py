@@ -250,8 +250,8 @@ def test_adapters_hold_no_business_rules():
     names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
     names |= {node.attr for node in ast.walk(tree) if isinstance(node, ast.Attribute)}
     banned = {"decide", "UpdateIntent", "secondary_motion_intent", "poser_intent",
-              "run_component_updates", "component_versions", "check_updates",
-              "update_reshade_base", "update_secondary_motion", "update_poser",
+              "eff_intent", "run_component_updates", "component_versions", "check_updates",
+              "update_reshade_base", "update_secondary_motion", "update_poser", "update_eff",
               "newer_than", "parse_version"}
     assert not (names & banned), "适配器里出现了业务判断：%s" % sorted(names & banned)
 
@@ -280,6 +280,7 @@ def test_facade_wrappers_inject_ports():
         "update_reshade_base": "update_reshade_base",
         "update_secondary_motion": "update_secondary_motion",
         "update_poser": "update_poser",
+        "update_eff": "update_eff",
         "run_component_updates": "run_component_updates",
     }
     known = set()

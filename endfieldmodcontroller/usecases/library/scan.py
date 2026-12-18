@@ -22,7 +22,7 @@ from typing import Any
 
 from ...mods.constants import CHARACTER_CONFLICT_MERGE
 from ...mods.text import stable_id
-from .actions import parse_mod_actions
+from .actions import mod_requires_eff, parse_mod_actions
 from .characters import infer_character_detail
 from .classify import infer_kind_and_group, is_touch_mod, looks_like_ui_mod
 from .models import ModInfo
@@ -139,6 +139,7 @@ def _make_mod_info(
         actions = []
     else:
         actions = parse_mod_actions(ports, mod_root, mods_root)
+    requires_eff = mod_requires_eff(ports, mod_root)
     cover = ports.files.find_cover(source_root, mod_root, meta)
     meta_path = next(
         (base / n for base in (source_root, mod_root)
@@ -153,6 +154,7 @@ def _make_mod_info(
         #    Mod 都做一次目录探测 —— 探目录本身也走端口。
         is_touch=(is_touch_mod(ports, mod_root, (group or "", name))
                   if kind == "assist" else False),
+        requires_eff=requires_eff,
         id=mod_id,
         name=name,
         path=mod_root.resolve(),

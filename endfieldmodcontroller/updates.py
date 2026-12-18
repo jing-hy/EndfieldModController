@@ -54,6 +54,7 @@ _cache_target = _download._cache_target
 _find_7z = _archives.find_7z
 _fetch_json = _upstream._fetch_json
 _sbm_local_version = _files.sbm_local_version
+_eff_local_version = _files.eff_local_version
 _poser_local_version = _files.poser_local_version
 _builtin_local_version = _files.builtin_local_version
 _rabbitfx_local_version = _files.rabbitfx_local_version
@@ -118,6 +119,12 @@ def update_poser(config: Any, url: str = "",
     return _install.update_poser(_ports(), config, url=url, log=log)
 
 
+def update_eff(config: Any, url: str = "",
+               log: Callable[[str], None] | None = None) -> dict[str, Any]:
+    """下载 EFF 安装包并更新到数据目录，再部署到游戏目录。"""
+    return _install.update_eff(_ports(), config, url=url, log=log)
+
+
 def run_component_updates(config: Any, report: dict[str, Any], *, dry_run: bool = False,
                           log: Callable[[str], None] | None = None) -> list[dict[str, Any]]:
     """一键更新里的**乳摇 / Poser 四态判断与执行**（判断已搬进 `usecases/componentupdate/batch.py`）。"""
@@ -128,6 +135,7 @@ def run_component_updates(config: Any, report: dict[str, Any], *, dry_run: bool 
 #: 所以测试与调用方按门面名打桩/取用都不会失真。
 secondary_motion_update_intent = _batch.secondary_motion_intent
 poser_update_intent = _batch.poser_intent
+eff_update_intent = _batch.eff_intent
 
 
 def _log(log: Callable[[str], None] | None, message: str) -> None:
@@ -139,9 +147,10 @@ __all__ = [
     "GITHUB_API", "RESHADE_HOMEPAGE", "RESHADE_SETUP_URL", "SBM_REPO",
     "USER_AGENT", "_RESHADE_VERSION_KEYS", "_builtin_local_version", "_cache_dir",
     "_cache_target", "_dlssnr_variant_tag", "_fetch_json", "_find_7z",
-    "_log", "_poser_local_version", "_rabbitfx_install_dir",
+    "_log", "_eff_local_version", "_poser_local_version", "_rabbitfx_install_dir",
     "_rabbitfx_local_version", "_sbm_local_version", "_stamp", "_version_from_filename",
-    "_xxmi_versions", "check_updates", "component_versions", "download_file", "file_version",
-    "poser_update_intent", "run_component_updates", "secondary_motion_update_intent",
-    "update_poser", "update_reshade_base", "update_secondary_motion",
+    "_xxmi_versions", "check_updates", "component_versions", "download_file", "eff_update_intent",
+    "file_version", "poser_update_intent", "run_component_updates",
+    "secondary_motion_update_intent", "update_eff", "update_poser", "update_reshade_base",
+    "update_secondary_motion",
 ]

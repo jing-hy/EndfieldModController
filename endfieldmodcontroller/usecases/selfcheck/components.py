@@ -95,6 +95,47 @@ def check_poser(ports: _ports.Ports, config: Any, report: Report,
     report.add("poser", False, str(result.get("message") or "Poser 注入准备失败"), manual=True)
 
 
+def check_eff(ports: _ports.Ports, config: Any, report: Report,
+              log: Callable[[str], None] | None = None) -> None:
+    """EFF（Endfield Framework）自检：关着可逆停用，开着自动部署到游戏 plugin/ 目录。"""
+    if not getattr(config, "eff_injection", True):
+        try:
+            state = ports.components.eff_status(config)
+            if state.get("installed"):
+                result = ports.components.eff_set_enabled(config, False, log=log)
+                if result.get("changed"):
+                    report.add("eff", True, "已按开关停用 EFF（保留配置与 Mod）", fixed=True)
+                    report.action("停用 EFF（启动页开关已关闭）")
+                    return
+                report.add("eff", False, str(result.get("message") or "停用 EFF 失败"), manual=True)
+                return
+        except Exception as exc:  # noqa: BLE001
+            report.add("eff", False, f"停用 EFF 失败: {exc}", manual=True)
+            return
+        report.add("eff", True, "已在启动页关闭 EFF")
+        return
+
+    state = ports.components.eff_status(config)
+    if not state.get("pack_ready"):
+        report.add(
+            "eff", False,
+            f"EFF 安装包未就位（{config.eff_path}）——"
+            "依赖页点「自动安装/更新」，或再点一次「一键启动」会自动下载",
+            manual=True,
+        )
+        return
+
+    result = ports.components.eff_ensure_injection(config, log=log)
+    for action in result.get("actions", []):
+        report.action(f"EFF：{action}")
+    state = result.get("state") or ports.components.eff_status(config)
+    if result.get("ok"):
+        detail = f"EFF 已就位（当前 EFF Mod {state.get('mods_count', 0)} 个）"
+        report.add("eff", True, detail, fixed=bool(result.get("actions")))
+        return
+    report.add("eff", False, str(result.get("message") or "EFF 注入准备失败"), manual=True)
+
+
 def check_secondary_motion(ports: _ports.Ports, config: Any, report: Report,
                            log: Callable[[str], None] | None = None) -> None:
     r"""乳摇（SecondaryMotion）注入自检。

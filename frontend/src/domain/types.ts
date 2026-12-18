@@ -39,6 +39,8 @@ export interface ModItem {
   source_root: string;
   /** 触摸形变 Mod 专用（后端据此提示"自己到上游下载"，本程序不再代它下载/更新）。 */
   is_touch?: boolean;
+  /** 该 Mod 使用 EFF 格式（format=3 / ReplaceS），需要开启 EFF 框架才能生效。 */
+  requires_eff?: boolean;
   [extra: string]: unknown;
 }
 

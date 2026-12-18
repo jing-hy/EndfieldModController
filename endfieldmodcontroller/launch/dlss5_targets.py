@@ -115,6 +115,17 @@ def dlss5_injection_targets(config: AppConfig) -> list[str]:
                             / "sbm_bootstrap.dll") if base is not None else None
             if bridge.is_file() or (asset_bridge is not None and asset_bridge.is_file()):
                 targets.append(str(bridge))
+    if bool(getattr(config, "eff_injection", True)):
+        exe = getattr(config, "game_exe_path", None)
+        if exe is not None:
+            eff_dll = Path(exe).parent / "plugin" / "eff.dll"
+            eff_pack = getattr(config, "eff_path", None)
+            pack_ready = (eff_pack is not None and (
+                (eff_pack / "plugin" / "eff.dll").is_file()
+                or (eff_pack / "eff.dll").is_file()
+            ))
+            if eff_dll.is_file() or pack_ready:
+                targets.append(str(eff_dll))
     return targets
 
 

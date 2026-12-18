@@ -23,17 +23,34 @@ const props = defineProps({
   rows: { type: Array, default: () => [] },
   /** 复检后仍不一致的文件列表。 */
   remaining: { type: Array, default: () => [] },
+  running: { type: Boolean, default: false },
+  canRetry: { type: Boolean, default: false },
 });
+const emit = defineEmits(["cancel", "retry"]);
 /** 仍有文件没补回：说明行与进度条都转警告色（设计稿 .dl-message-line.warn / .dl-progress-fill.warn）。
  * 写成函数调用：模板表达式里不留裸标识符。 */
 function isWarning() {
   return props.warning;
 }
+function isRunning() {
+  return props.running;
+}
+function isRetryable() {
+  return props.canRetry;
+}
 </script>
 
 <template>
   <Card :title="title">
-    <template #badge><span class="card-badge">{{ badge }}</span></template>
+    <template #badge>
+      <div style="display: flex; align-items: center; gap: 8px">
+        <button v-if="isRunning()" type="button" class="btn btn-secondary btn-mini"
+                data-official="cancel" @click="emit('cancel')">{{ t("取消") }}</button>
+        <button v-else-if="isRetryable()" type="button" class="btn btn-primary btn-mini"
+                data-official="retry" @click="emit('retry')">{{ t("重试") }}</button>
+        <span class="card-badge">{{ badge }}</span>
+      </div>
+    </template>
     <div v-if="message" :class="['dl-message-line', isWarning() ? 'warn' : '']">{{ message }}</div>
     <ProgressBar :value="percent" :label="text" :tone="isWarning() ? 'warn' : ''" />
     <div v-if="rows.length" class="dl-file-list">

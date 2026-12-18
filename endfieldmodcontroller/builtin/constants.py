@@ -17,6 +17,8 @@ EFMI_ASSET_PATTERN = "EFMI-PACKAGE"
 # 它不随包分发（AGPL-3.0），下载到这里之后由 poser.py 调它自己的安装向导写游戏目录。
 POSER_REPO = "OedoSoldier/Endfield-Poser"
 POSER_ASSET_PATTERN = "win64.zip"
+EFF_REPO = "ssice-a/EFF"
+EFF_ASSET_PATTERN = "_dll.zip"
 # ★★ **Streamline 运行库（多帧生成解锁要用）**（2026-10-06 用户要求接进依赖页）。
 #
 # 为什么需要它：`DLSS4 多帧生成` 这个 addon 的**真正技术闸门在 NGX 运行库层** ——

@@ -2,7 +2,7 @@
 // ⚠️ 自动生成，勿手改：由 scripts/gen_bridge_types.py 从后端接口层生成。
 // 改了后端接口层就跑一次脚本；忘了跑会被 tests/architecture/test_bridge_types_sync.py 拦下。
 
-/** 后端接口层的公开方法名（共 187 个）。 */
+/** 后端接口层的公开方法名（共 191 个）。 */
 export const API_METHODS = [
   "active_download_count",
   "alert_action",
@@ -54,6 +54,8 @@ export const API_METHODS = [
   "downloads_pause",
   "downloads_resume",
   "downloads_snapshot",
+  "eff_install",
+  "eff_status",
   "enable_anti_cheat_safe_mode",
   "enable_d3d12_proxy_mode",
   "ensure_initialized",
@@ -69,6 +71,7 @@ export const API_METHODS = [
   "game_clean_restore",
   "game_multi_instance_status",
   "game_original_apply_repair",
+  "game_original_cancel_repair",
   "game_original_check",
   "game_original_fetch_official",
   "game_original_import_official",
@@ -165,6 +168,7 @@ export const API_METHODS = [
   "set_dlss5_injection",
   "set_download_mirror",
   "set_download_settings",
+  "set_eff_enabled",
   "set_hotkey_takeover",
   "set_minimal_injection",
   "set_mod_backup_dir",
@@ -256,6 +260,7 @@ export const API_METHODS_BY_GROUP = {
     "game_clean_restore",
     "game_multi_instance_status",
     "game_original_apply_repair",
+    "game_original_cancel_repair",
     "game_original_check",
     "game_original_fetch_official",
     "game_original_import_official",
@@ -321,6 +326,8 @@ export const API_METHODS_BY_GROUP = {
     "component_addon_status",
     "dlss5_status",
     "download_reshade",
+    "eff_install",
+    "eff_status",
     "install_all_new_components",
     "install_dlss5_component",
     "jiggle_efmi_status",
@@ -334,6 +341,7 @@ export const API_METHODS_BY_GROUP = {
     "secondary_motion_status",
     "secondary_motion_uninstall",
     "set_dlss5_injection",
+    "set_eff_enabled",
     "set_poser_enabled",
     "update_component",
   ],
@@ -480,6 +488,7 @@ export interface ApiSignatureMap {
   "game_clean_restore": { args: [stamp?: string]; result: Record<string, unknown> };
   "game_multi_instance_status": { args: []; result: Record<string, unknown> };
   "game_original_apply_repair": { args: []; result: Record<string, unknown> };
+  "game_original_cancel_repair": { args: []; result: Record<string, unknown> };
   "game_original_check": { args: []; result: Record<string, unknown> };
   "game_original_fetch_official": { args: []; result: Record<string, unknown> };
   "game_original_import_official": { args: [json_path?: string]; result: Record<string, unknown> };
@@ -540,6 +549,8 @@ export interface ApiSignatureMap {
   "component_addon_status": { args: []; result: Record<string, unknown> };
   "dlss5_status": { args: []; result: Record<string, unknown> };
   "download_reshade": { args: [version?: string]; result: Record<string, unknown> };
+  "eff_install": { args: []; result: Record<string, unknown> };
+  "eff_status": { args: []; result: Record<string, unknown> };
   "install_all_new_components": { args: []; result: Record<string, unknown>[] };
   "install_dlss5_component": { args: [key: string, force?: boolean]; result: Record<string, unknown> };
   "jiggle_efmi_status": { args: []; result: Record<string, unknown> };
@@ -553,6 +564,7 @@ export interface ApiSignatureMap {
   "secondary_motion_status": { args: []; result: Record<string, unknown> };
   "secondary_motion_uninstall": { args: []; result: Record<string, unknown> };
   "set_dlss5_injection": { args: [enabled?: boolean]; result: Record<string, unknown> };
+  "set_eff_enabled": { args: [enabled?: boolean]; result: Record<string, unknown> };
   "set_poser_enabled": { args: [enabled?: boolean]; result: Record<string, unknown> };
   "update_component": { args: [name: string, url?: string]; result: Record<string, unknown> };
   // ── risk ──

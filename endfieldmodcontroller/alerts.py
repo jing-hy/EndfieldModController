@@ -406,6 +406,7 @@ def mark_seen(config: Any, ids: list[str] | None) -> None:
 # ---------------------------------------------------------------- 还原配置（保护动作）
 INJECTION_FIELDS = (
     "dlss5_injection", "efmi_injection", "secondary_motion_injection", "poser_injection",
+    "eff_injection",
     # ⚠️ 2026-10-19：EndfieldJiggle（触摸形变 Mod）**不在这个名单里了** —— 它已经改成
     # Mod 库里的一个普通辅助 Mod（开关是页面上那个勾选），不再是一个"注入开关"。
 )
@@ -443,7 +444,8 @@ def safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> dict[
 
     clean: dict[str, Any] = {}
     try:
-        clean = game_clean.backup_and_clean(config, include_plugin_data=True) or {}
+        clean = game_clean.backup_and_clean(
+            config, include_plugin_data=True, include_user_data=True) or {}
     except Exception as exc:  # noqa: BLE001
         _log(log, f"还原配置：清理游戏目录失败 {exc}")
 

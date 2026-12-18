@@ -145,6 +145,7 @@ export default {
   "3DMigoto Loader（可选）": "3DMigoto Loader (optional)",
   "乳摇工具目录": "Jiggle tool folder",
   "Endfield Poser 安装包": "Endfield Poser package",
+  "EFF 安装包": "EFF package",
   "ReShade 注入方式": "ReShade injection method",
   "运行目录": "Run folders",
   "下载与网络": "Downloads and network",

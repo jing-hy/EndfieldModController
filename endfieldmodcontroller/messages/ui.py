@@ -62,6 +62,9 @@ MESSAGES: dict[str, str] = {
     "game_original.game_running_exit_first": "游戏正在运行 —— 先退出再修复（文件被占用会失败）",
     "game_original.matches_official": "与官方一致",
     "game_original.repair_already_running": "已经有一个官方文件修复任务在跑",
+    "game_original.repair_cancelled": "已取消官方文件修复",
+    "game_original.repair_cancelling": "正在取消官方文件修复…",
+    "game_original.repair_failed": "官方文件修复失败：{error}",
     "game_original.repair_started": "已开始补回 {count} 个官方文件（进度见下载页）",
     "game_original.repairing_files": "正在补回 {count} 个官方文件",
     # ── 导入会话（usecases/session/imports.py）──

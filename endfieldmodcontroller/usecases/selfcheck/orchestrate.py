@@ -95,6 +95,7 @@ def ensure_all(ports: _ports.Ports, config: Any,
     # 会先生成 sbm 版 loader，白多一次覆盖（两个 loader 都能加载对方的插件，但统一
     # 用 Poser 那份更省事，它还带身份标记可自证）。
     _components.check_poser(ports, config, report, log)
+    _components.check_eff(ports, config, report, log)
     _components.check_secondary_motion(ports, config, report, log)
     # EndfieldJiggle（触摸形变 Mod）：与上面两个**没有 loader 归属纠缠**（它不写游戏目录、
     # 不用 proxy），放在最后只是让"游戏目录侧"的三项连在一起；2026-12-12 起这一项只做

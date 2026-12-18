@@ -85,8 +85,8 @@ describe("总闸开着 ⇒ 依赖 ReShade 的开关点不开", () => {
 
     // 依赖 ReShade 的两个插件开关被灰掉（用户在界面上看到的就是点不开）
     expect(disabledSwitches(wrapper)).toHaveLength(2);
-    // 其余开关（面板 / 锁键 / 皮肤 Mod / 乳摇 / 摆姿 …）仍然可点
-    expect(switches(wrapper).length - disabledSwitches(wrapper).length).toBe(6);
+    // 其余开关（面板 / 锁键 / 皮肤 Mod / EFF / 乳摇 / 摆姿 …）仍然可点
+    expect(switches(wrapper).length - disabledSwitches(wrapper).length).toBe(7);
     wrapper.unmount();
   });
 

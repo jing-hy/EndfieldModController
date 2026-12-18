@@ -192,6 +192,9 @@ describe("状态色调与另外两类任务", () => {
     expect(itemTone("失败")).toBe("danger");
     expect(officialItemTone("已完成")).toBe("success");
     expect(officialItemTone("失败")).toBe("danger");
+    expect(officialItemTone("下载中")).toBe("accent");
+    expect(officialItemTone("重试中 (2/3)")).toBe("accent");
+    expect(officialItemTone("已取消")).toBe("muted");
     expect(officialItemTone("等待中")).toBe("muted");
   });
 

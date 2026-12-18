@@ -189,3 +189,97 @@ def test_download_official_file_rejects_short_payload(env, monkeypatch):
     assert "下载不完整" in result["message"]
     assert not (game / "d3dcompiler_47.dll").exists()
     assert not (game / "d3dcompiler_47.dll.emc-download").exists()
+
+
+def test_download_official_file_aborts_on_cancel_check(env, monkeypatch):
+    config, base, game = env
+    _write_official(base)
+
+    class _Opener:
+        def open(self, url, timeout=None):
+            return _FakeResponse(b"chunk" * 10)
+
+    monkeypatch.setattr(iface_upstream, "_official_opener", lambda: _Opener())
+    calls = {"n": 0}
+
+    def _cancel_after_first() -> bool:
+        calls["n"] += 1
+        return calls["n"] > 1
+
+    result = game_original.download_official_file(
+        config, "d3dcompiler_47.dll", expected_size=50, cancel_check=_cancel_after_first)
+
+    assert result["ok"] is False
+    assert result.get("cancelled") is True
+    assert not (game / "d3dcompiler_47.dll").exists()
+    assert not (game / "d3dcompiler_47.dll.emc-download").exists()
+
+
+def test_official_repair_worker_retries_cancels_and_always_clears_running(env, monkeypatch):
+    import threading
+    from types import SimpleNamespace
+    from endfieldmodcontroller.api.mixins.inject_guard import InjectGuardMixin
+
+    config, _base, _game = env
+
+    class _FakeGuard(InjectGuardMixin):
+        def __init__(self) -> None:
+            self.config = config
+            self.session_ports = SimpleNamespace(observe=SimpleNamespace(log=lambda *a, **k: None))
+            self._official_lock = threading.Lock()
+            self._official_cancel = threading.Event()
+            self._official_task = None
+
+    guard = _FakeGuard()
+    attempts = {"n": 0}
+
+    def _flaky_download(cfg, rel, *, timeout=30, expected_size=0, log=None, cancel_check=None):
+        attempts["n"] += 1
+        if attempts["n"] < 3:
+            return {"ok": False, "message": f"transient-{attempts['n']}"}
+        return {"ok": True, "size": 100, "message": "ok"}
+
+    monkeypatch.setattr(game_original, "download_official_file", _flaky_download)
+    monkeypatch.setattr(game_original, "plan_repair", lambda cfg, log=None: {
+        "ok": True, "state": "planned", "anchor_state": "match",
+        "need_download": [], "need_remove": [], "message": "与官方一致",
+    })
+    monkeypatch.setattr(guard._official_cancel, "wait", lambda _t=None: False)
+
+    guard._official_task = {
+        "running": True, "cancelled": False, "done_bytes": 0, "total_bytes": 100, "speed_bps": 0.0,
+        "items": [{"relative": "d3dcompiler_47.dll", "status": "等待中", "size": 100, "message": ""}],
+        "message": "", "log": [],
+    }
+    guard._official_repair_worker()
+    assert attempts["n"] == 3
+    assert guard._official_task["running"] is False
+    assert guard._official_task["items"][0]["status"] == "已完成"
+
+    # 取消会把等待项标为已取消，且 running 必须归 False
+    guard2 = _FakeGuard()
+    guard2._official_task = {
+        "running": True, "cancelled": False, "done_bytes": 0, "total_bytes": 100, "speed_bps": 0.0,
+        "items": [{"relative": "a.dll", "status": "等待中", "size": 50, "message": ""},
+                  {"relative": "b.dll", "status": "等待中", "size": 50, "message": ""}],
+        "message": "", "log": [],
+    }
+    res = guard2.game_original_cancel_repair()
+    assert res["cancelled"] is True
+    assert guard2._official_task["items"][0]["status"] == "已取消"
+    guard2._official_repair_worker()
+    assert guard2._official_task["running"] is False
+    assert guard2._official_task["cancelled"] is True
+
+    # 未预期异常也绝不能把 running 卡在 True
+    guard3 = _FakeGuard()
+    guard3._official_task = {
+        "running": True, "cancelled": False, "done_bytes": 0, "total_bytes": 100, "speed_bps": 0.0,
+        "items": [{"relative": "a.dll", "status": "等待中", "size": 50, "message": ""}],
+        "message": "", "log": [],
+    }
+    monkeypatch.setattr(game_original, "download_official_file", lambda *a, **k: {"ok": True, "size": 50})
+    monkeypatch.setattr(game_original, "plan_repair", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("boom")))
+    guard3._official_repair_worker()
+    assert guard3._official_task["running"] is False
+    assert "boom" in guard3._official_task["message"]

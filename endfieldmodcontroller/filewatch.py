@@ -154,6 +154,12 @@ WATCHED: tuple[WatchedFile, ...] = (
         enabled_attrs=("poser_injection",),
     ),
     WatchedFile(
+        "game/plugin/eff.dll", "plugin", "plugin/eff.dll",
+        "游戏里的 EFF 插件 eff.dll",
+        base_kind="game",
+        enabled_attrs=("eff_injection",),
+    ),
+    WatchedFile(
         "game/plugin/sbm.dll", "plugin", "plugin/sbm.dll",
         "游戏里的乳摇插件 sbm.dll",
         base_kind="game",

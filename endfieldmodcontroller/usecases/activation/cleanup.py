@@ -10,6 +10,27 @@ from .models import MANAGED_DIR_NAME
 from .ports import Ports
 
 
+def clear_managed_subdirs(ports: Ports, root: Path | None,
+                          library_root: Path | None = None) -> int:
+    """清理目标目录下由控制器生成的 `MC_*` 子目录（绝不动用户手动放入的目录与库路径）。"""
+    if root is None or not ports.files.is_dir(root):
+        return 0
+    if library_root is not None and not ports.safety.is_library_safe(library_root, root):
+        return 0
+    removed = 0
+    try:
+        for child in list(ports.files.iter_dir(root)):
+            if not ports.files.is_dir(child) or not child.name.startswith("MC_"):
+                continue
+            if library_root is not None and not ports.safety.is_library_safe(library_root, child):
+                continue
+            ports.files.remove_tree(child, ignore_errors=True)
+            removed += 1
+    except OSError:
+        pass
+    return removed
+
+
 def cleanup_staging(ports: Ports, staging_root: Path,
                     library_root: Path | None = None) -> list[str]:
     """删掉控制器自己在 staging 里的产物（manifest 记录的 + `MC_*` + probe）。
@@ -45,7 +66,8 @@ def cleanup_staging(ports: Ports, staging_root: Path,
 
 
 def empty_selection(ports: Ports, library_root: Path, staging_root: Path, runtime_dir: Path,
-                    user_ini_path: Path | None = None) -> dict[str, Any]:
+                    user_ini_path: Path | None = None,
+                    eff_mods_dir: Path | None = None) -> dict[str, Any]:
     """selected_ids 显式为空时走这个分支：清空 staging，不 stage 任何 Mod。
 
     不再退化成"全部激活"。同时把上次的 manifest 与控制器产物清掉，避免残留。
@@ -88,6 +110,7 @@ def empty_selection(ports: Ports, library_root: Path, staging_root: Path, runtim
                     pass
     except OSError:
         pass
+    cleared += clear_managed_subdirs(ports, eff_mods_dir, library_root)
     # **空选择也必须生成一份空控制器**：否则"一键启动"会在
     # `Controller files are missing. Run prepare first.` 处直接失败 —— 而
     # "还没装任何 Mod 就点一键启动"是完全正常的用法
@@ -111,4 +134,6 @@ def empty_selection(ports: Ports, library_root: Path, staging_root: Path, runtim
         "controller_dir": str(controller_dir),
         # 用户手动放进 Mods 的目录（不是我们生成的）—— 保留原样，交给调用方提示
         "kept_manual": kept_manual,
+        "eff_mods": [],
+        "eff_staged_targets": [],
     }

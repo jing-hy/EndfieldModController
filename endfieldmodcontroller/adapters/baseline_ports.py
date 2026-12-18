@@ -107,8 +107,10 @@ class UpstreamAdapter:
     def probe(self, url: str, *, timeout: int = 20) -> dict[str, Any]:
         return _upstream.probe(url, timeout=timeout)
 
-    def download_to(self, url: str, dest: Any, *, timeout: int = 120) -> int:
-        return _upstream.download_to(url, Path(dest), timeout=timeout)
+    def download_to(self, url: str, dest: Any, *, timeout: int = 120,
+                    cancel_check: Any = None) -> int:
+        return _upstream.download_to(
+            url, Path(dest), timeout=timeout, cancel_check=cancel_check)
 
 
 class DetectAdapter:

@@ -46,12 +46,12 @@ def generate_controller_mod(
         mod_descriptions[mod.id] = guess_mod_description(mod.name, mod.path)
         if mod.is_dependency:
             continue
-        if mod_requires_eff(ports, mod.path):
+        if mod.requires_eff or mod_requires_eff(ports, mod.path):
             actions.append(Action(
                 id=f"eff-{mod.id}",
                 mod_id=mod.id,
                 mod_name=mod.name,
-                label="需要 EFF 框架（EFMI 不加载）",
+                label="需要 EFF 框架（已交由 EFF 加载）",
                 kind="eff",
                 ini_rel="",
                 section="",

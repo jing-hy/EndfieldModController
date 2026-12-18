@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-from ... import activation, core, dlss5_fetcher, hot_reload, launcher, runtime_assets
+from ... import activation, core, dlss5_fetcher, eff, hot_reload, launcher, runtime_assets
 from ...messages import msg
 from ...usecases.session import preflight as uc_preflight
 
@@ -90,6 +90,8 @@ class LaunchMixin:
                 prefer_internal_dependencies=bool(
                     getattr(self.config, "prefer_internal_dependencies", True)
                 ),
+                eff_mods_dir=eff.mods_dir(self.config),
+                eff_enabled=bool(getattr(self.config, "eff_injection", True)),
             )
         except activation.LibraryGuardError as exc:
             # "不要动用户的 Mod 库"（用户 2026-10-01 硬规则）：转成一句可读的界面提示。

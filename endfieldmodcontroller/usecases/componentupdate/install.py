@@ -139,6 +139,28 @@ def update_poser(ports: _ports.Ports, config: AppConfig, url: str = "",
     return result
 
 
+def update_eff(ports: _ports.Ports, config: AppConfig, url: str = "",
+               log: Logger = None) -> dict[str, Any]:
+    """下载 EFF 安装包并更新到数据目录，再部署到游戏 plugin/ 目录。"""
+    if url:
+        try:
+            with ports.files.temporary("mc-eff-") as tmp:
+                archive = ports.sources.download_file(
+                    url, Path(tmp) / "EFF_dll.zip", log=log, timeout=900)
+                result = ports.installers.import_eff(config, archive, log)
+        except OSError as exc:
+            return {"ok": False, "message": msg("component.download_failed", error=exc)}
+    else:
+        result = ports.installers.ensure_eff_pack(config, log)
+
+    if result.get("ok"):
+        injection = ports.installers.ensure_eff_injection(config, log)
+        result["install"] = injection
+        if not injection.get("ok"):
+            result["note"] = injection.get("message") or "安装包已更新，但游戏目录里的文件没装好"
+    return result
+
+
 def _check_updates_for_url(ports: _ports.Ports, config: AppConfig,
                            log: Logger) -> dict[str, Any]:
     """不给 URL 时取一个下载地址 —— 复用同一份「检查更新」，不另造通道。"""

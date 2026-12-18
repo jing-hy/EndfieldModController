@@ -16,7 +16,7 @@ from __future__ import annotations
 
 from typing import Any, Callable
 
-from .. import dlss5_fetcher, github, poser, rabbitfx, runtime_deps
+from .. import dlss5_fetcher, eff, github, poser, rabbitfx, runtime_deps
 from . import constants as _constants
 
 
@@ -52,6 +52,18 @@ def poser_asset(release: dict[str, Any]) -> dict[str, Any]:
     """Poser 的 `win64.zip` 资产（按名字里的版本号挑最高）。"""
     assets = [asset for asset in (release.get("assets") or [])
               if "win64.zip" in str(asset.get("name") or "").lower()]
+    return max(assets, key=github.asset_sort_key) if assets else {}
+
+
+def eff_release() -> dict[str, Any]:
+    """EFF（Endfield Framework）的最新正式 release。"""
+    return github.releases_latest(eff.REPO)
+
+
+def eff_asset(release: dict[str, Any]) -> dict[str, Any]:
+    """EFF 的 `*_dll.zip` 资产。"""
+    assets = [asset for asset in (release.get("assets") or [])
+              if eff.ASSET_PATTERN.lower() in str(asset.get("name") or "").lower()]
     return max(assets, key=github.asset_sort_key) if assets else {}
 
 

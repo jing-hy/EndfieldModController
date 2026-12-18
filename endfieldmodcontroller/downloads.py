@@ -181,16 +181,18 @@ def normalize_official_task(task: dict | None) -> dict | None:
     done = sum(1 for item in items if str(item.get("status") or "") == "已完成")
     failed = sum(1 for item in items if str(item.get("status") or "") == "失败")
     running = bool(task.get("running"))
+    cancelled = bool(task.get("cancelled"))
     percent = round(done / total * 100.0, 1) if total else 0.0
-    if not running and total:
+    if not running and total and not cancelled and not failed:
         percent = 100.0
     return {
         "id": KIND_OFFICIAL,
         "kind": KIND_OFFICIAL,
         "title": msg("download.task_title_official"),
-        "status": "下载中" if running else ("已完成" if total else "空闲"),
+        "status": "下载中" if running else ("已取消" if cancelled else ("已完成" if total else "空闲")),
         "running": running,
         "done": not running,
+        "cancelled": cancelled,
         "percent": percent,
         "byte_percent": percent,
         "done_bytes": int(task.get("done_bytes") or 0),
@@ -204,7 +206,7 @@ def normalize_official_task(task: dict | None) -> dict | None:
         "dir": "",
         "controls": [],
         "paused": False,
-        "stopped": False,
+        "stopped": cancelled,
     }
 
 

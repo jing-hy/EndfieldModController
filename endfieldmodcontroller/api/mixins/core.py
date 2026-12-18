@@ -186,6 +186,7 @@ class CoreMixin:
         self.exit_confirmed = False
         self._avatar_lock = threading.Lock()
         self._official_lock = threading.Lock()
+        self._official_cancel = threading.Event()
         self._store_lock = threading.Lock()
         self._mod_dl_lock = threading.Lock()
         self._modbackup_lock = threading.Lock()
@@ -425,12 +426,16 @@ class CoreMixin:
         # staging 必须跟选择对齐：库里的文件被删了，可 MC_<它> 还在 Mods 里 —— 那份产物
         # 照样会被 EFMI 加载，于是"界面上没这个 Mod、游戏里却还在"。
         try:
+            from ... import eff
+
             result = activation.stage_and_prepare(
                 self.config.library_path,
                 self.config.staging_mods_path,
                 self.config.runtime_path,
                 selected_ids=kept,
                 prefer_internal_dependencies=self.config.prefer_internal_dependencies,
+                eff_mods_dir=eff.mods_dir(self.config),
+                eff_enabled=bool(getattr(self.config, "eff_injection", True)),
             )
             self.session_ports.observe.log(
                 "已按剩下的勾选重建 staging（未勾选时清空；Mod 库未动）")

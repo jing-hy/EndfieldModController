@@ -92,6 +92,7 @@ class ModInfo:
     # 触摸形变 Mod（EndfieldJiggle）：只在 kind=assist 时才探目录，**扫描时经端口判一次**
     # （端口由扫描层持有；记录本身不摸文件系统，见 to_dict 的说明）。
     is_touch: bool = False
+    requires_eff: bool = False
     actions: list[Action] = field(default_factory=list)
     meta_path: Path | None = None
     cover_path: Path | None = None
@@ -129,6 +130,7 @@ class ModInfo:
             # （2026-12-12 起本程序不再代它下载，「更新到最新版」那一项已删除）。
             # ⚠️ 只对 kind=assist 判，避免给每个服装 Mod 都做一次目录探测。
             "is_touch": self.is_touch,
+            "requires_eff": self.requires_eff,
             "description": guess_mod_description(self.name, self.path),
         }
         if include_actions:

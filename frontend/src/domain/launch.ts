@@ -120,6 +120,7 @@ export const LAUNCH_SWITCHES: readonly LaunchSwitchSpec[] = [
     desc: "开：Mod 快捷键收归面板，不再冲突。",
   },
   { key: "efmi_injection", name: "皮肤 Mod", desc: "开：加载 EFMI 服装；关：不加载皮肤。" },
+  { key: "eff_injection", name: "EFF 资源替换框架", desc: "部分 Mod 依赖 EFF 启动；开启后加载 EFF 类 Mod（游戏内按 Ins 呼出面板）。" },
   { key: "secondary_motion_injection", name: "ShakingBreastManager", desc: "乳摇物理效果" },
   { key: "poser_injection", name: "Endfield Poser", desc: "摆姿 / MMD 播放" },
 ];
@@ -146,6 +147,24 @@ export function visibleSwitches(edition: unknown): LaunchSwitchSpec[] {
 
 export function isSwitchOn(config: Record<string, unknown> | undefined, key: string): boolean {
   return !!(config && config[key]);
+}
+
+/**
+ * 找出「已勾选且依赖 EFF、但启动时未开启 EFF」的 Mod。
+ * 启动前门禁靠它决定要不要先弹窗提醒用户（部分 Mod 没有 EFF 就静默不生效）。
+ */
+export function selectedEffModsMissingSwitch(
+  mods: ReadonlyArray<{ id?: unknown; name?: unknown; requires_eff?: unknown }> | undefined,
+  selectedIds: ReadonlyArray<unknown> | undefined,
+  effEnabled: boolean,
+): Array<{ id: string; name: string }> {
+  if (effEnabled || !Array.isArray(mods) || !Array.isArray(selectedIds) || !selectedIds.length) {
+    return [];
+  }
+  const picked = new Set(selectedIds.map((id) => String(id || "")));
+  return mods
+    .filter((mod) => !!mod && !!mod.requires_eff && picked.has(String(mod.id || "")))
+    .map((mod) => ({ id: String(mod.id || ""), name: String(mod.name || mod.id || "") }));
 }
 
 /** 总闸开着 + 这个开关依赖 ReShade ⇒ 锁住（点了也不发请求）。 */

@@ -50,6 +50,18 @@ def poser_intent(report: dict[str, Any], *, enabled: bool = True) -> _models.Upd
     )
 
 
+def eff_intent(report: dict[str, Any], *, enabled: bool = True) -> _models.UpdateIntent:
+    """EFF 这次该怎么动（开关关着 ⇒ 跳过）。"""
+    row = _section(report, "eff")
+    return _models.decide(
+        str(row.get("current") or ""),
+        str(row.get("latest") or ""),
+        available=bool(row.get("update_available")),
+        enabled=enabled,
+        key="eff",
+    )
+
+
 def run_component_updates(ports: _ports.Ports, config: AppConfig, report: dict[str, Any], *,
                           dry_run: bool = False, log: Logger = None) -> list[dict[str, Any]]:
     """按四态把乳摇 / Poser 处理掉，逐项返回 `{key, status, message}`。
@@ -96,6 +108,26 @@ def run_component_updates(ports: _ports.Ports, config: AppConfig, report: dict[s
     else:
         row = _section(report, "poser")
         results.append({"key": "poser", "status": _models.STATUS_LATEST,
+                        "message": str(row.get("latest") or row.get("current") or "?")})
+
+    eff_enabled = True if dry_run else bool(getattr(config, "eff_injection", True))
+    eff_item = eff_intent(report, enabled=eff_enabled)
+    if eff_item.needs_work:
+        if dry_run:
+            results.append({"key": "eff", "status": eff_item.status, "message": eff_item.message})
+        else:
+            outcome = ports.installers.ensure_eff_pack(config, log)
+            results.append({
+                "key": "eff",
+                "status": (_models.STATUS_DONE_INSTALL if outcome.get("ok")
+                           else _models.STATUS_FAILED),
+                "message": str(outcome.get("message") or outcome.get("version") or ""),
+            })
+    elif eff_item.action == "skip":
+        results.append({"key": "eff", "status": _models.STATUS_SKIP, "message": eff_item.message})
+    else:
+        row = _section(report, "eff")
+        results.append({"key": "eff", "status": _models.STATUS_LATEST,
                         "message": str(row.get("latest") or row.get("current") or "?")})
     return results
 

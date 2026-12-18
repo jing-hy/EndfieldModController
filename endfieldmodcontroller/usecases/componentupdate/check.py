@@ -32,7 +32,7 @@ def _newer(latest: str, current: str) -> bool:
 def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) -> dict[str, Any]:
     """查询各组件的最新可用版本（联网）。"""
     report: dict[str, Any] = {
-        "reshade": {}, "secondary_motion": {}, "poser": {},
+        "reshade": {}, "secondary_motion": {}, "poser": {}, "eff": {},
         # EFMI RabbitFX（GameBanana 651557，随包前置）：2026-10-18 接进检查
         "rabbitfx": {},
         # ⚠️ 内置组件（XXMI / XXMI-Libs / EFMI）单独一段：
@@ -43,6 +43,7 @@ def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) ->
     report["reshade"] = _check_reshade(ports, config, report, log)
     report["secondary_motion"] = _check_secondary_motion(ports, config, report)
     report["poser"] = _check_poser(ports, config, report)
+    report["eff"] = _check_eff(ports, config, report)
     _check_builtin(ports, config, report)
     report["rabbitfx"] = _check_rabbitfx(ports, config, report, log)
 
@@ -58,6 +59,7 @@ def _summary(report: dict[str, Any]) -> str:
         "reshade": report["reshade"].get("latest"),
         "secondary_motion": report["secondary_motion"].get("latest"),
         "poser": report["poser"].get("latest"),
+        "eff": report["eff"].get("latest"),
         "rabbitfx": report["rabbitfx"].get("latest"),
     }, ensure_ascii=False)
 
@@ -165,6 +167,34 @@ def _check_poser(ports: _ports.Ports, config: AppConfig,
         }
     except Exception as exc:  # noqa: BLE001
         report["errors"].append(f"Poser 检查失败: {exc}")
+        return {}
+
+
+def _check_eff(ports: _ports.Ports, config: AppConfig,
+               report: dict[str, Any]) -> dict[str, Any]:
+    """EFF（Endfield Framework）最新正式版检查。"""
+    try:
+        release = ports.upstream.eff_release()
+        asset = ports.upstream.eff_asset(release)
+        local = ports.versions.eff_local_version(config)
+        latest = str(release.get("tag_name") or "").lstrip("vV")
+        return {
+            "current": (local or "").lstrip("vV"),
+            "latest": latest,
+            "update_available": bool(latest and local and _newer(latest, local)),
+            "installed": bool(local),
+            "download_url": str(asset.get("browser_download_url") or ""),
+            "asset": str(asset.get("name") or ""),
+            "size": int(asset.get("size") or 0),
+            "tag": str(release.get("tag_name") or ""),
+            "published": str(release.get("published_at") or ""),
+            "prerelease": bool(release.get("prerelease")),
+            "notes": str(release.get("name") or "").strip(),
+            "license": "AGPL-3.0",
+            "repository": "https://github.com/ssice-a/EFF",
+        }
+    except Exception as exc:  # noqa: BLE001
+        report["errors"].append(f"EFF 检查失败: {exc}")
         return {}
 
 

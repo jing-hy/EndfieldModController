@@ -150,6 +150,8 @@ def stage_and_prepare(
     hotkey_takeover: bool = False,
     allow_same_character: bool = False,
     prefer_internal_dependencies: bool = True,
+    eff_mods_dir: Path | None = None,
+    eff_enabled: bool = True,
     log: Any = None,
 ) -> dict[str, Any]:
     """Plan, stage, patch and generate controller files for the selected mods.。
@@ -166,6 +168,8 @@ def stage_and_prepare(
         hotkey_takeover=hotkey_takeover,
         allow_same_character=allow_same_character,
         prefer_internal_dependencies=prefer_internal_dependencies,
+        eff_mods_dir=eff_mods_dir,
+        eff_enabled=eff_enabled,
         log=log,
     )
 

@@ -184,4 +184,49 @@ describe("下载 Mod 卡（受控组件）", () => {
     expect(wrapper.find('[data-dl="submit"]').attributes("disabled")).toBeDefined();
     wrapper.unmount();
   });
+
+  it("官方文件修复：运行中可点取消，失败或取消后可点重试", async () => {
+    bridge.handler = (method) => {
+      if (method === "downloads_snapshot") {
+        return snapshot([{
+          id: "official", kind: "official", title: "官方文件修复",
+          status: "下载中", running: true, done: false, cancelled: false,
+          percent: 0, byte_percent: 0, done_bytes: 0, total_bytes: 100, speed_bps: 10,
+          message: "正在补回 1 个官方文件", log: [], counts: { done: 0, failed: 0, total: 1 },
+          items: [{ relative: "d3dcompiler_47.dll", status: "下载中", size: 100, message: "" }],
+        }]);
+      }
+      if (method === "game_original_cancel_repair") return { ok: true, cancelled: true };
+      if (method === "game_original_apply_repair") return { ok: true, queued: 1, message: "started" };
+      return { ok: true };
+    };
+    const wrapper = mountPage();
+    await flushPromises();
+
+    await wrapper.find('[data-official="cancel"]').trigger("click");
+    await flushPromises();
+    expect(callsOf("game_original_cancel_repair")).toHaveLength(1);
+    wrapper.unmount();
+
+    bridge.calls = [];
+    bridge.handler = (method) => {
+      if (method === "downloads_snapshot") {
+        return snapshot([{
+          id: "official", kind: "official", title: "官方文件修复",
+          status: "已取消", running: false, done: true, cancelled: true,
+          percent: 0, byte_percent: 0, done_bytes: 0, total_bytes: 100, speed_bps: 0,
+          message: "已取消官方文件修复", log: [], counts: { done: 0, failed: 1, total: 1 },
+          items: [{ relative: "d3dcompiler_47.dll", status: "失败", size: 100, message: "timeout" }],
+        }]);
+      }
+      if (method === "game_original_apply_repair") return { ok: true, queued: 1, message: "started" };
+      return { ok: true };
+    };
+    const wrapper2 = mountPage();
+    await flushPromises();
+    await wrapper2.find('[data-official="retry"]').trigger("click");
+    await flushPromises();
+    expect(callsOf("game_original_apply_repair")).toHaveLength(1);
+    wrapper2.unmount();
+  });
 });

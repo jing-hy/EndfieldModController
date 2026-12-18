@@ -95,14 +95,22 @@ LICENSES: dict[str, str] = {
     "iMMERSE": "MIT",
     "Streamline": "MIT（Copyright (c) 2023 NVIDIA CORPORATION）",
     "Poser": "AGPL-3.0（源码见包内说明）",
+    "EFF": "AGPL-3.0（源码见包内说明）",
 }
 
-#: AGPL-3.0 的 Poser：包内必须带上"源码在哪"（AGPL 的再分发义务）。
+#: AGPL-3.0 的 Poser / EFF：包内必须带上"源码在哪"（AGPL 的再分发义务）。
 POSER_SOURCE_NOTE = (
     "Endfield Poser（AGPL-3.0）源码与许可：\n"
     "  · 上游：https://github.com/OedoSoldier/Endfield-Poser （fork 自 honxi1/Endfield-Poser）\n"
     "  · 本包内对应的安装包版本见 manifest.json 的 deps.Poser.version\n"
     "  · AGPL-3.0 全文见本包 licenses/AGPL-3.0.txt\n"
+    "  按 AGPL-3.0 §4/§6：本包只做原样搬运（未修改任何文件），版权归原作者；\n"
+    "  需要对应源码请从上面的地址按同版本获取。\n"
+    "\n"
+    "EFF / Endfield Framework（AGPL-3.0）源码与许可：\n"
+    "  · 上游：https://github.com/ssice-a/EFF\n"
+    "  · 本包内对应的安装包版本见 manifest.json 的 deps.EFF.version\n"
+    "  · AGPL-3.0 全文见本包 licenses/EFF-AGPL-3.0.txt\n"
     "  按 AGPL-3.0 §4/§6：本包只做原样搬运（未修改任何文件），版权归原作者；\n"
     "  需要对应源码请从上面的地址按同版本获取。\n"
 )
@@ -413,6 +421,16 @@ def collect(dest: Path, *, download: bool = True,
     except Exception as exc:  # noqa: BLE001
         _log(f"!! Poser：{exc}")
 
+    # ---- EFF（Endfield Framework，AGPL-3.0）：**允许再分发**，附许可全文 + 源码途径
+    try:
+        url, version, asset_name, digest = runtime_deps._latest_release_asset(
+            runtime_deps.EFF_REPO, runtime_deps.EFF_ASSET_PATTERN, include_prerelease=False)
+        target = dest / asset_name
+        if fetch(url, target, digest=digest, label="EFF", key="EFF", version=version) and target.is_file():
+            record("EFF", target, version, f"https://github.com/{runtime_deps.EFF_REPO}")
+    except Exception as exc:  # noqa: BLE001
+        _log(f"!! EFF：{exc}")
+
     # ---- 乳摇 SecondaryMotion（插件管理器 + 插件 DLL；上游仓库 release 的 ZH 包）
     #   离线导入后直接装进 runtime/secondary_motion，依赖页不再显示缺少乳摇。
     try:
@@ -559,12 +577,12 @@ def _manifest_note(edition: str) -> str:
         # 名单只维护一份：这里直接从 RESHADE_DEPS 生成，别再手抄一遍（抄漏了说明就会骗人）。
         skipped = " / ".join(RESHADE_DEPS)
         return ("轻量版离线依赖包（应急用，不随 Release 发布）。包含服装 Mod 与乳摇要用的可再分发"
-                "组件原件（XXMI / XXMI-Libs / EFMI / Endfield Poser）与随包资产段"
+                "组件原件（XXMI / XXMI-Libs / EFMI / EFF / Endfield Poser）与随包资产段"
                 f"（assets/，含 EFMI RabbitFX）；**不含**任何 ReShade 链路的东西（{skipped}，"
                 "以及 assets 里的 nvngx / dlss5 / addon）；VC++ 运行库不在包内"
                 "（微软条款：必须跑官方安装器）。")
     return ("离线依赖包（应急用，不随 Release 发布）。包含可再分发的全部组件原件"
-            "（XXMI / XXMI-Libs / EFMI / ReShade / DLSS5-Feeder / iMMERSE / "
+            "（XXMI / XXMI-Libs / EFMI / EFF / ReShade / DLSS5-Feeder / iMMERSE / "
             "Endfield Poser / Streamline）与随包资产段（assets/，含 EFMI "
             "RabbitFX）；VC++ 运行库不在包内（微软条款：必须跑官方安装器）。")
 
@@ -588,7 +606,7 @@ def build(out: Path, *, download: bool = True, min_mb: int = 0,
         if not entries:
             _log("!! 一个组件都没收到（检查网络或本机缓存/旧离线包）")
             return 1
-        required = ["XXMI", "XXMI-Libs", "EFMI", "Poser", "Streamline", "SecondaryMotion"]
+        required = ["XXMI", "XXMI-Libs", "EFMI", "EFF", "Poser", "Streamline", "SecondaryMotion"]
         if edition == "full":
             required += list(RESHADE_DEPS)
         missing = [key for key in required if key not in entries]
@@ -620,6 +638,8 @@ def build(out: Path, *, download: bool = True, min_mb: int = 0,
         licenses.mkdir(parents=True, exist_ok=True)
         (licenses / "AGPL-3.0.txt").write_text(
             _license_text(runtime_deps.POSER_REPO), encoding="utf-8")
+        (licenses / "EFF-AGPL-3.0.txt").write_text(
+            _license_text(runtime_deps.EFF_REPO), encoding="utf-8")
         # 两个形态都收 Streamline（见 RESHADE_DEPS 的说明）⇒ 许可也两份都放。
         (licenses / "Streamline-MIT.txt").write_text(
             _license_text("NVIDIA-RTX/Streamline"), encoding="utf-8")

@@ -31,6 +31,8 @@ from .builtin import procs as _procs
 from .builtin import targets as _targets
 from .builtin import upstream as _upstream
 from .builtin.constants import (  # noqa: F401
+    EFF_ASSET_PATTERN,
+    EFF_REPO,
     EFMI_ASSET_PATTERN,
     EFMI_REPO,
     MARKER_NAME,
@@ -125,6 +127,15 @@ def ensure_efmi(config: Any, progress: Progress = None, byte_progress: ByteProgr
                                 force=force)
 
 
+def ensure_eff(config: Any, progress: Progress = None,
+               byte_progress: ByteProgress = None,
+               log: Callable[[str], None] | None = None, *,
+               force: bool = False) -> BuiltinResult:
+    """下载/更新 EFF 安装包（只落到数据目录，绝不碰游戏目录）。"""
+    return _install.ensure_eff(_build_ports(), config, progress, byte_progress, log,
+                               force=force)
+
+
 def ensure_poser(config: Any, progress: Progress = None,
                  byte_progress: ByteProgress = None,
                  log: Callable[[str], None] | None = None, *,
@@ -173,7 +184,8 @@ def vc_runtime_result() -> BuiltinResult:
 
 
 __all__ = [
-    "BuiltinResult", "ByteProgress", "EFMI_ASSET_PATTERN", "EFMI_REPO", "MARKER_NAME",
+    "BuiltinResult", "ByteProgress", "EFF_ASSET_PATTERN", "EFF_REPO",
+    "EFMI_ASSET_PATTERN", "EFMI_REPO", "MARKER_NAME",
     "POSER_ASSET_PATTERN", "POSER_REPO", "Progress", "STREAMLINE_ASSET_PATTERN",
     "STREAMLINE_KEY", "STREAMLINE_REPO", "STREAMLINE_WANTED", "VC_RUNTIME_KEY",
     "XXMI_ASSET_PATTERN", "XXMI_LIBS_ASSET_PATTERN", "XXMI_LIBS_MANIFEST",
@@ -182,7 +194,7 @@ __all__ = [
     "_note", "_points_at_builtin", "_read_marker", "_release_info",
     "_resolve_builtin_asset", "_same_content", "_streamline_asset", "_write_marker",
     "builtin_report", "deploy_streamline_libs", "dry_run_results", "efmi_target_root",
-    "ensure_all", "ensure_efmi", "ensure_poser", "ensure_streamline", "ensure_xxmi",
-    "ensure_xxmi_libs", "streamline_download_required", "vc_runtime_result",
+    "ensure_all", "ensure_eff", "ensure_efmi", "ensure_poser", "ensure_streamline",
+    "ensure_xxmi", "ensure_xxmi_libs", "streamline_download_required", "vc_runtime_result",
     "xxmi_launcher_running", "xxmi_target_root",
 ]

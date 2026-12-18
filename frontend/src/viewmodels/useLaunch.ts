@@ -34,6 +34,7 @@ import {
   normalizeLogText,
   renderApiNotice,
   risksVerdict,
+  selectedEffModsMissingSwitch,
   stageText,
   visibleSwitches,
   type AlertItem,
@@ -167,6 +168,13 @@ export function useLaunch() {
           if (installed && installed.ok === false) return installed;   // 装机失败就别翻开关
         }
         return call("set_poser_enabled", value);
+      }
+      case "eff_injection": {
+        if (value) {
+          const installed = await call<{ ok?: boolean; message?: string }>("eff_install");
+          if (installed && installed.ok === false) return installed;
+        }
+        return call("set_eff_enabled", value);
       }
       default:
         return null;   // 没有专用接口的（皮肤 Mod）只写配置
@@ -446,10 +454,57 @@ export function useLaunch() {
     return true;
   }
 
-  /** 三段预警按顺序跑；任一环节用户选择「不启动」就返回 false。 */
+  /** ③.5 已勾选依赖 EFF 的 Mod，但启动时未勾选「EFF 资源替换框架」⇒ 弹窗提示。 */
+  async function effModGate(): Promise<boolean> {
+    const mods = (store.state && Array.isArray(store.state.mods)
+      ? store.state.mods
+      : []) as Array<{ id?: unknown; name?: unknown; requires_eff?: unknown }>;
+    const rawSelected = config.value.selected_mods
+      ?? (store.state && store.state.config
+        ? (store.state.config as Record<string, unknown>).selected_mods
+        : undefined);
+    const selectedIds = Array.isArray(rawSelected) ? rawSelected : [];
+    const needed = selectedEffModsMissingSwitch(
+      mods,
+      selectedIds,
+      isSwitchOn(config.value, "eff_injection"),
+    );
+    if (!needed.length) return true;
+    const shown = needed.slice(0, 5).map((item) => "· " + item.name);
+    if (needed.length > 5) {
+      shown.push(t("…等") + " " + needed.length + " " + t("个"));
+    }
+    try {
+      const choice = await showModalDialog({
+        title: t("已勾选需要 EFF 的 Mod"),
+        message: [
+          t("以下已勾选的 Mod 依赖 EFF 框架才能生效，但当前启动时未开启 EFF："),
+          ...shown,
+          "",
+          t("部分 Mod 依赖 EFF 启动；不开 EFF 直接启动时这些 Mod 不会生效。"),
+        ].join("\n"),
+        okText: t("开启 EFF 并启动"),
+        cancelText: t("取消启动"),
+        extraButtons: [{ text: t("暂不开启，继续启动"), value: "continue" }],
+      });
+      if (choice === true) {
+        await saveSetting("eff_injection", true);
+        try { await call("set_eff_enabled", true); } catch { /* 尚未装包时由后面自动安装补齐 */ }
+        await refreshState();
+        return true;
+      }
+      if (choice === "continue") return true;
+      return false;
+    } catch {
+      return true;
+    }
+  }
+
+  /** 四段预警按顺序跑；任一环节用户选择「不启动」就返回 false。 */
   async function preflightGate(): Promise<boolean> {
     if (!(await alertGate())) return false;
     if (!(await riskGate())) return false;
+    if (!(await effModGate())) return false;
     await fileWatchdogGate();
     await antivirusGate();
     return true;

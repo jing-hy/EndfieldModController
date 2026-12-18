@@ -89,6 +89,9 @@ def _latest_from_report(report: dict[str, Any], section: str, key: str) -> tuple
     if section == "builtin" and key == "Poser":
         value = str((report.get("poser") or {}).get("latest") or "").strip()
         return (value, "") if value else ("", "查询失败或无数据")
+    if section == "builtin" and key == "EFF":
+        value = str((report.get("eff") or {}).get("latest") or "").strip()
+        return (value, "") if value else ("", "查询失败或无数据")
     if section == "builtin":
         row = (report.get("builtin") or {}).get(key) or {}
         value = str(row.get("latest") or "").strip()
@@ -211,6 +214,7 @@ OFFLINE_KEY_MAP: dict[str, str] = {
     "XXMI": "XXMI",
     "XXMI-Libs": "XXMI-Libs",
     "EFMI": "EFMI",
+    "EFF": "EFF",
     "Poser": "Poser",
     "ReShade": "reshade",
 }

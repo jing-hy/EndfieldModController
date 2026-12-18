@@ -33,7 +33,7 @@ from endfieldmodcontroller import dlss5_fetcher
 # `start_full_update` 里"总是 append 一条结果"的第三方组件：乳摇 / Poser。
 # ⚠️ 它与 `api.start_full_update` 里那两条 `results.append(SimpleNamespace(key=...))` 一一对应
 #    （触摸形变 Mod 2026-12-12 起不再由本程序下载，已从这条链上摘掉）。
-EXTERNAL_COMPONENTS = 2
+EXTERNAL_COMPONENTS = 3
 
 CONFIG = None
 
@@ -81,7 +81,7 @@ def test_empty_inputs_do_not_inflate(env_estimate_update_total) -> None:
     with mock.patch.object(api_mod.runtime_assets, "manifest_entries", return_value=[]), \
          mock.patch.object(api_mod.dependencies, "load_manifest", return_value={}):
         got = env_estimate_update_total.inst._estimate_update_total()
-    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    builtin = 5 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
     expect = builtin + len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS
     assert (got == expect), f"空输入被虚增：{got} != {expect}"
 
@@ -94,7 +94,7 @@ def test_counts_match_each_part(env_estimate_update_total) -> None:
          mock.patch.object(api_mod.dependencies, "load_manifest",
                            return_value={"a": {}, "b": {}}):
         got = env_estimate_update_total.inst._estimate_update_total()
-    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    builtin = 5 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
     expect = 5 + builtin + len(dlss5_fetcher.COMPONENTS) + 2 + EXTERNAL_COMPONENTS
     assert (got == expect)
 
@@ -107,7 +107,7 @@ def test_reader_exceptions_count_as_zero(env_estimate_update_total) -> None:
          mock.patch.object(api_mod.dependencies, "load_manifest",
                            side_effect=OSError("boom")):
         got = env_estimate_update_total.inst._estimate_update_total()
-    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    builtin = 5 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
     assert (got == builtin + len(dlss5_fetcher.COMPONENTS) + EXTERNAL_COMPONENTS)
 
 
@@ -134,7 +134,7 @@ def test_matches_real_dry_run_shape(env_estimate_update_total) -> None:
     real_assets = len(api_mod.runtime_assets.manifest_entries(env_estimate_update_total.inst.config))
     real_deps = len(api_mod.dependencies.load_manifest(
         env_estimate_update_total.inst.config.dependency_manifest_path))
-    builtin = 4 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
+    builtin = 5 if getattr(env_estimate_update_total.inst.config, "use_builtin_runtime", True) else 0
     expect = (real_assets + builtin + len(dlss5_fetcher.COMPONENTS) + real_deps
               + EXTERNAL_COMPONENTS)
     assert (env_estimate_update_total.inst._estimate_update_total() == expect)

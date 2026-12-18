@@ -11,7 +11,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from ..messages import msg
 from . import constants as _constants
@@ -91,16 +91,23 @@ def probe(url: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) -> dict[str, 
         return {"exists": False, "size": 0, "state": "network_error", "message": str(exc)}
 
 
-def download_to(url: str, dest: Path, *, timeout: int = 120) -> int:
+def download_to(url: str, dest: Path, *, timeout: int = 120,
+                cancel_check: Callable[[], bool] | None = None) -> int:
     """把官方 CDN 上的文件**流式**写进 dest，返回写入的字节数。
 
     ⚠️ 这里只负责"写进临时文件"：校验与**原子替换**由用例层的 `download_official_file`
     决定（先写临时文件、校验通过再 `replace`，半截文件永远不会落到游戏目录）。
     """
     written = 0
+    if cancel_check and cancel_check():
+        raise InterruptedError("cancelled")
     with _official_opener().open(url, timeout=timeout) as resp, Path(dest).open("wb") as handle:
         while True:
+            if cancel_check and cancel_check():
+                raise InterruptedError("cancelled")
             chunk = resp.read(256 * 1024)
+            if cancel_check and cancel_check():
+                raise InterruptedError("cancelled")
             if not chunk:
                 break
             handle.write(chunk)

@@ -18,6 +18,7 @@ from .. import crashwatch as _crashwatch
 from .. import deviceinfo as _deviceinfo
 from .. import diagnostics as _diagnostics
 from .. import edition as _edition
+from .. import eff as _eff
 from .. import game_clean as _game_clean
 from .. import game_original as _game_original
 from .. import launcher as _launcher
@@ -331,6 +332,17 @@ class ComponentsAdapter:
                                log: Callable[[str], None] | None = None) -> dict[str, Any]:
         return _poser.ensure_injection(config, log=log)
 
+    def eff_status(self, config: Any) -> dict[str, Any]:
+        return _eff.status(config)
+
+    def eff_set_enabled(self, config: Any, enabled: bool, *,
+                        log: Callable[[str], None] | None = None) -> dict[str, Any]:
+        return _eff.set_enabled(config, enabled, log=log)
+
+    def eff_ensure_injection(self, config: Any, *,
+                             log: Callable[[str], None] | None = None) -> dict[str, Any]:
+        return _eff.ensure_injection(config, log=log)
+
     def proxy_names(self) -> tuple[str, ...]:
         return _secondary_motion.PROXY_NAMES
 
@@ -387,7 +399,9 @@ class ComponentsAdapter:
             config.library_path, config.staging_mods_path, config.runtime_path,
             selected_ids=selected_ids, hotkey_takeover=hotkey_takeover,
             allow_same_character=allow_same_character,
-            prefer_internal_dependencies=prefer_internal_dependencies)
+            prefer_internal_dependencies=prefer_internal_dependencies,
+            eff_mods_dir=_eff.mods_dir(config),
+            eff_enabled=bool(getattr(config, "eff_injection", True)))
 
     def conflict_pair_proven(self, config: Any, first: str, second: str) -> bool:
         return _crashwatch.conflict_pair_proven(config, first, second)

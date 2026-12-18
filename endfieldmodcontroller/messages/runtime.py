@@ -48,6 +48,7 @@ MESSAGES: dict[str, str] = {
     "component.sm_unsupported": "不支持",
     "component.reshade_update_note": "官方新版可能与 DLSS5 插件不兼容（本方案实测版本为 6.8.0），更新前会备份旧底座。",
     "component.rabbitfx_note": "终末地 Mod 的共享 shader 特效前置；全库只能有一份（多份会崩）。",
+    "component.eff_note": "部分 Mod 依赖 EFF 框架启动；开启后在游戏目录加载 EFF 类 Mod（游戏内按 Ins 呼出面板）。",
     "component.lite_no_reshade_base": "轻量版不含 ReShade 底座，无法更新它",
     "component.dlss5_dir_missing": "DLSS5 目录不存在: {path}",
     "component.reshade_setup_unpack_failed": "解包 ReShade 安装器失败：它不是标准 ZIP，且这台机器上没有 7z.exe",
@@ -168,6 +169,23 @@ MESSAGES: dict[str, str] = {
     "poser.web_ui_not_ready": "游戏还没在跑（或面板未就绪）：先启动游戏并进入可操作角色的场景，再打开摆姿页。（{reason}）",
     # 读不到 18923 端口的兜底理由。
     "poser.web_ui_port_unreadable": "读不到 18923 端口",
+
+    # ── EFF（eff.py / usecases/eff/）────────────────────────────────────
+    "eff.pack_download_failed": "EFF 安装包下载失败: {error}",
+    "eff.pack_not_ready": "EFF 安装包未就位（{status}）",
+    "eff.pack_missing": "找不到 EFF 安装包（{path}）—— 请先在依赖页下载补齐",
+    "eff.already_enabled": "EFF 已经是启用状态",
+    "eff.not_installed_cannot_enable": "还没装 EFF（先在依赖页安装），没法启用",
+    "eff.enable_failed": "启用失败（游戏在运行时文件会被占用，先退出游戏）: {error}",
+    "eff.enabled": "已启用 EFF",
+    "eff.already_disabled": "EFF 已经是停用状态",
+    "eff.not_installed_no_disable": "还没装 EFF，无需停用",
+    "eff.disable_failed": "停用失败（游戏在运行时文件会被占用，先退出游戏）: {error}",
+    "eff.disabled": "已停用 EFF（下次进游戏不再加载，你的 EFF 配置与 Mod 仍保留）",
+    "eff.pack_not_ready_hint": "EFF 安装包未就位（{path}）—— 依赖页点「自动安装/更新」，或直接点「一键启动」会自动下载",
+    "eff.archive_unreadable": "压缩包无法读取: {error}",
+    "eff.archive_not_eff": "压缩包里没有 plugin\\eff.dll，不像 EFF 安装包",
+    "eff.deploy_failed": "部署 EFF 文件到游戏目录失败: {error}",
 
     # ── 覆盖层门禁（usecases/overlay/）───────────────────────────────
     "overlay.gate_game_not_running": "终末地没在运行",

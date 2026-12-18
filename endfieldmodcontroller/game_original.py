@@ -189,10 +189,12 @@ def plan_repair(config: Any, *, log: Log = None,
 
 
 def download_official_file(config: Any, relpath: str, *, timeout: int = 120,
-                           log: Log = None, expected_size: int = 0) -> dict[str, Any]:
+                           log: Log = None, expected_size: int = 0,
+                           cancel_check: Callable[[], bool] | None = None) -> dict[str, Any]:
     """把官方 CDN 上的某个文件下载回来（**先写临时文件、校验通过再原子替换**）。"""
     return _repair.download_official_file(_ports(), config, relpath, timeout=timeout,
-                                          log=log, expected_size=expected_size)
+                                          log=log, expected_size=expected_size,
+                                          cancel_check=cancel_check)
 
 
 def restore_module(config: Any, relative: str, *, log: Log = None) -> dict[str, Any]:

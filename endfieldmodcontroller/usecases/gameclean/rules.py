@@ -24,7 +24,10 @@ from typing import Any
 
 from ...gameclean.constants import (
     BACKUP_VARIANT_SUFFIXES,
+    _EFF_GENERATED_LOGS_LOWER,
     _GAME_BUNDLED_LOWER,
+    _POSER_GENERATED_LOGS_LOWER,
+    _SBM_GENERATED_LOGS_LOWER,
     NGX_CONFLICT_KIND,
     NGX_CONFLICT_PREFIX,
     RESTORABLE_KINDS,
@@ -63,6 +66,27 @@ def is_user_config(relative: str) -> bool:
     判据仍是"原版有没有"，但**用户数据不得因净化而丢失**（与"Mod 库只读"同一条红线）。
     """
     return str(relative or "").replace("\\", "/").lower() in USER_CONFIG_PATHS_LOWER
+
+
+def is_enabled_plugin_generated(
+    category: str,
+    relative: str,
+    *,
+    poser_enabled: bool = False,
+    sbm_enabled: bool = False,
+    eff_enabled: bool = False,
+) -> bool:
+    """该项是否属于本次启动已启用插件自身生成的数据或日志（自动净化保留）。"""
+    rel = str(relative or "").replace("\\", "/").lower()
+    specs = (
+        (poser_enabled, "poser_data", _POSER_GENERATED_LOGS_LOWER),
+        (sbm_enabled, "plugin_data", _SBM_GENERATED_LOGS_LOWER),
+        (eff_enabled, "eff_data", _EFF_GENERATED_LOGS_LOWER),
+    )
+    return any(
+        enabled and (category == data_category or (category == "plugin_log" and rel in log_paths))
+        for enabled, data_category, log_paths in specs
+    )
 
 
 def has_path_separator(name: str) -> bool:

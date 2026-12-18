@@ -113,7 +113,8 @@ class InjectGuardMixin:
         stopped = self._stop_restore_blockers()
         log(f"{uc_preflight.guard_stage('purge')}：备份并净化游戏目录 requested from UI")
         result = game_clean.backup_and_clean(
-            self.config, log=log, include_plugin_data=bool(include_plugin_data))
+            self.config, log=log, include_plugin_data=bool(include_plugin_data),
+            include_user_data=bool(include_plugin_data))
         log(str(result.get("message", "")))
         result["stopped_processes"] = stopped
         if not result.get("ok", True):
@@ -174,6 +175,11 @@ class InjectGuardMixin:
             except Exception as exc:  # noqa: BLE001
                 self.session_ports.observe.log(f"还原后保存开关失败（内存已关）: {exc}", level="WARN")
             self.session_ports.observe.log("还原游戏本体：已关闭注入开关 " + "、".join(keys))
+            if self.config.xxmi_launcher_path is not None:
+                try:
+                    launcher.configure_dlss5_injection(self.config, enabled=True, persist=False)
+                except Exception as exc:  # noqa: BLE001
+                    self.session_ports.observe.log(f"还原后刷新 XXMI 注入库失败（忽略）: {exc}", level="WARN")
         return keys
 
     def _locked_file_holders(self, result: dict[str, Any]) -> dict[str, list[dict[str, Any]]]:
@@ -287,6 +293,9 @@ class InjectGuardMixin:
             return {"ok": False, "state": "error", "need_download": [], "need_remove": [],
                     "message": uc_preflight.failure_text(msg("preflight.action_verify_official_sizes"), exc)}
 
+    _OFFICIAL_MAX_RETRIES = 3
+    _OFFICIAL_DOWNLOAD_TIMEOUT = 30
+
     def game_original_apply_repair(self) -> dict[str, Any]:
         """执行修复：后台把「与官方大小不符」的文件逐个补回，跑完再复检一次。
 
@@ -313,9 +322,11 @@ class InjectGuardMixin:
             "local_size": int(item.get("local_size") or 0),
             "message": "",
         } for item in pending]
+        self._official_cancel.clear()
         with self._official_lock:
             self._official_task = {
                 "running": bool(items),
+                "cancelled": False,
                 "items": items,
                 "started_at": time.strftime("%Y-%m-%d %H:%M:%S"),
                 "done_bytes": 0,
@@ -332,37 +343,99 @@ class InjectGuardMixin:
         return {"ok": True, "queued": len(items), "plan": plan,
                 "message": msg("game_original.repair_started", count=len(items))}
 
+    def game_original_cancel_repair(self) -> dict[str, Any]:
+        """取消正在进行的官方文件修复，避免网络阻塞时一直卡在下载中。"""
+        self._official_cancel.set()
+        with self._official_lock:
+            task = self._official_task
+            if task and task.get("running"):
+                task["cancelled"] = True
+                task["message"] = msg("game_original.repair_cancelling")
+                for item in task.get("items") or []:
+                    if str(item.get("status") or "") == "等待中":
+                        item["status"] = "已取消"
+        self.session_ports.observe.log("官方文件修复：用户请求取消")
+        return {"ok": True, "cancelled": True,
+                "message": msg("game_original.repair_cancelled")}
+
+    def _download_official_with_retry(self, relative: str, expected_size: int,
+                                      item: dict[str, Any], log: Any) -> dict[str, Any]:
+        from ... import game_original
+
+        result: dict[str, Any] = {"ok": False, "message": ""}
+        for attempt in range(1, self._OFFICIAL_MAX_RETRIES + 1):
+            if self._official_cancel.is_set():
+                return {"ok": False, "cancelled": True,
+                        "message": msg("game_original.repair_cancelled")}
+            item["status"] = ("下载中" if attempt == 1
+                              else f"重试中 ({attempt}/{self._OFFICIAL_MAX_RETRIES})")
+            try:
+                result = game_original.download_official_file(
+                    self.config,
+                    relative,
+                    timeout=self._OFFICIAL_DOWNLOAD_TIMEOUT,
+                    expected_size=expected_size,
+                    log=log,
+                    cancel_check=self._official_cancel.is_set,
+                )
+            except Exception as exc:  # noqa: BLE001
+                result = {"ok": False, "message": str(exc)}
+            if result.get("ok") or result.get("cancelled") or self._official_cancel.is_set():
+                return result
+            if attempt < self._OFFICIAL_MAX_RETRIES:
+                log(f"官方补回 {relative} 失败，第 {attempt + 1} 次自动重试…（{result.get('message') or ''}）")
+                if self._official_cancel.wait(float(attempt)):
+                    return {"ok": False, "cancelled": True,
+                            "message": msg("game_original.repair_cancelled")}
+        return result
+
     def _official_repair_worker(self) -> None:
-        """官方文件修复的后台线程：**逐项下载 → 复检 → 收尾**（收尾文案见用例层）。"""
+        """官方文件修复的后台线程：**逐项下载（失败自动重试 + 可取消）→ 复检 → 收尾**。"""
         from ... import game_original
 
         log = self.session_ports.observe.log
         task = self._official_task
         if task is None:
             return
-        for item in task.get("items") or []:
-            relative = str(item.get("relative") or "")
-            item["status"] = "下载中"
-            started = time.time()
-            result = game_original.download_official_file(
-                self.config, relative, expected_size=int(item.get("size") or 0), log=log)
-            item["status"] = "已完成" if result.get("ok") else "失败"
-            item["message"] = str(result.get("message") or "")
-            if result.get("ok"):
-                task["done_bytes"] = int(task.get("done_bytes") or 0) + int(result.get("size") or 0)
-            task["speed_bps"] = float(result.get("size") or 0) / max(0.001, time.time() - started)
-        # ★ 复检（用户要求「下载完再检查大小」）：重跑一次计划，只看还剩几项。
-        verify = game_original.plan_repair(self.config, log=log)
-        remaining = uc_preflight.verify_remaining(verify)
-        task["verify"] = {
-            "state": verify.get("state"),
-            "anchor_state": verify.get("anchor_state"),
-            "remaining": remaining,
-            "message": verify.get("message"),
-        }
-        task["speed_bps"] = 0.0
-        task["running"] = False
-        task["message"] = uc_preflight.official_verify_message(verify, remaining)
+        try:
+            for item in task.get("items") or []:
+                if self._official_cancel.is_set():
+                    item["status"] = "已取消"
+                    item["message"] = msg("game_original.repair_cancelled")
+                    continue
+                relative = str(item.get("relative") or "")
+                started = time.time()
+                result = self._download_official_with_retry(
+                    relative, int(item.get("size") or 0), item, log)
+                if result.get("cancelled") or self._official_cancel.is_set():
+                    item["status"] = "已取消"
+                    item["message"] = msg("game_original.repair_cancelled")
+                    continue
+                item["status"] = "已完成" if result.get("ok") else "失败"
+                item["message"] = str(result.get("message") or "")
+                if result.get("ok"):
+                    task["done_bytes"] = int(task.get("done_bytes") or 0) + int(result.get("size") or 0)
+                task["speed_bps"] = float(result.get("size") or 0) / max(0.001, time.time() - started)
+            if self._official_cancel.is_set():
+                task["cancelled"] = True
+                task["message"] = msg("game_original.repair_cancelled")
+                return
+            # ★ 复检（用户要求「下载完再检查大小」）：重跑一次计划，只看还剩几项。
+            verify = game_original.plan_repair(self.config, log=log)
+            remaining = uc_preflight.verify_remaining(verify)
+            task["verify"] = {
+                "state": verify.get("state"),
+                "anchor_state": verify.get("anchor_state"),
+                "remaining": remaining,
+                "message": verify.get("message"),
+            }
+            task["message"] = uc_preflight.official_verify_message(verify, remaining)
+        except Exception as exc:  # noqa: BLE001
+            log(f"官方文件修复线程异常：{exc}", level="ERROR")
+            task["message"] = msg("game_original.repair_failed", error=exc)
+        finally:
+            task["speed_bps"] = 0.0
+            task["running"] = False
 
     def game_original_purge_backup(self) -> dict[str, Any]:
         """清理旧的本地备份副本（2026-12-04：不再从游戏里搬，官方 CDN 才是唯一真源）。"""

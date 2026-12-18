@@ -274,3 +274,103 @@ def test_audit_lists_no_duplicates_for_same_path(env):
     report = game_clean.audit(config)
     relatives = [item["relative"] for item in report["findings"]]
     assert len(relatives) == len(set(relatives)), relatives
+
+
+def _seed_poser_files(game: Path) -> Path:
+    plugin = game / "plugin"
+    plugin.mkdir(parents=True, exist_ok=True)
+    (plugin / "poser.dll").write_bytes(b"poser")
+    (plugin / "poser_agreement.txt").write_text("rev=2\n", encoding="utf-8")
+    (plugin / "poser_config.txt").write_text("hk=L\n", encoding="utf-8")
+    (plugin / "poser_layout.ini").write_text("[Win]\n", encoding="utf-8")
+    (plugin / "poser_log.txt").write_text("log\n", encoding="utf-8")
+    (plugin / "poser_bones.txt").write_text("bones\n", encoding="utf-8")
+    (plugin / "poser-install.json").write_text("{}", encoding="utf-8")
+    for subdir in ("poser-backups", "poses", "mmd", "screenshots", "recordings"):
+        d = plugin / subdir
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "sample.dat").write_text("x", encoding="utf-8")
+    return plugin
+
+
+def test_prelaunch_clean_preserves_enabled_poser_generated_files(env):
+    """Poser 开启时，启动前自动净化不得动协议确认、配置与自身数据/日志。"""
+    config, game = env
+    config.poser_injection = True
+    plugin = _seed_poser_files(game)
+
+    res = game_clean.auto_clean_before_launch(config)
+    assert res["ok"] is True
+    assert not (plugin / "poser.dll").exists()
+    for kept in (
+        "poser_agreement.txt", "poser_config.txt", "poser_layout.ini",
+        "poser_log.txt", "poser_bones.txt", "poser-install.json",
+        "poser-backups/sample.dat", "poses/sample.dat", "mmd/sample.dat",
+        "screenshots/sample.dat", "recordings/sample.dat",
+    ):
+        assert (plugin / kept).is_file(), f"开启 Poser 时不应被自动净化搬走: {kept}"
+
+
+def test_prelaunch_clean_cleans_disabled_poser_data_but_keeps_user_config(env):
+    """Poser 关闭时，启动前自动净化清理安装记录/数据目录/日志，但仍保留协议与设置。"""
+    config, game = env
+    config.poser_injection = False
+    plugin = _seed_poser_files(game)
+
+    res = game_clean.auto_clean_before_launch(config)
+    assert res["ok"] is True
+    for removed in ("poser.dll", "poser_log.txt", "poser-install.json", "poser-backups", "mmd"):
+        assert not (plugin / removed).exists(), f"未启用 Poser 时应当移走: {removed}"
+    for kept in ("poser_agreement.txt", "poser_config.txt", "poser_layout.ini"):
+        assert (plugin / kept).is_file(), f"用户协议与配置应保留: {kept}"
+
+
+def test_prelaunch_clean_respects_sbm_switch_for_self_generated_files(env):
+    """乳摇开关决定启动前自动净化是否保留 SecondaryMotion 数据目录与自产日志。"""
+    config, game = env
+    plugin = game / "plugin"
+    plugin.mkdir(parents=True, exist_ok=True)
+    sm_dir = game / "SecondaryMotion"
+    sm_dir.mkdir()
+    (sm_dir / "state.json").write_text("{}", encoding="utf-8")
+
+    def _seed_sbm() -> None:
+        (plugin / "sbm.dll").write_bytes(b"sbm")
+        (plugin / "sbm_log.txt").write_text("log", encoding="utf-8")
+        (plugin / "sbm_bootstrap.log").write_text("boot", encoding="utf-8")
+        (plugin / "breast_probe_log.txt").write_text("probe", encoding="utf-8")
+
+    _seed_sbm()
+    config.secondary_motion_injection = True
+    res_on = game_clean.auto_clean_before_launch(config)
+    assert res_on["ok"] is True
+    assert not (plugin / "sbm.dll").exists()
+    assert (sm_dir / "state.json").is_file()
+    assert (plugin / "sbm_log.txt").is_file()
+    assert (plugin / "sbm_bootstrap.log").is_file()
+    assert (plugin / "breast_probe_log.txt").is_file()
+
+    _seed_sbm()
+    config.secondary_motion_injection = False
+    res_off = game_clean.auto_clean_before_launch(config)
+    assert res_off["ok"] is True
+    assert not (plugin / "sbm.dll").exists()
+    assert not sm_dir.exists()
+    assert not (plugin / "sbm_log.txt").exists()
+    assert not (plugin / "sbm_bootstrap.log").exists()
+    assert not (plugin / "breast_probe_log.txt").exists()
+
+
+def test_manual_vanilla_restore_removes_all_user_configs_and_agreements(env):
+    """手动还原游戏本体（include_user_data=True）会彻底清零 Poser/SBM/EFF 与空 plugin 目录。"""
+    config, game = env
+    plugin = _seed_poser_files(game)
+    (game / "SecondaryMotion").mkdir()
+    (game / "SecondaryMotion" / "cfg.json").write_text("{}", encoding="utf-8")
+    (plugin / "eff.ini").write_text("[Hotkeys]\n", encoding="utf-8")
+    (plugin / "eff_ui.ini").write_text("[Win]\n", encoding="utf-8")
+
+    res = game_clean.backup_and_clean(config, include_plugin_data=True, include_user_data=True)
+    assert res["ok"] is True
+    assert not plugin.exists()
+    assert not (game / "SecondaryMotion").exists()

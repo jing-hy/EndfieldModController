@@ -131,6 +131,10 @@ GROUPS: dict[str, tuple[str, ...]] = {
         "endfieldmodcontroller/componentupdate/",
         "endfieldmodcontroller/usecases/componentupdate/",
         "endfieldmodcontroller/adapters/componentupdate_ports.py",
+        "endfieldmodcontroller/eff.py",
+        "endfieldmodcontroller/effpack/",
+        "endfieldmodcontroller/usecases/eff/",
+        "endfieldmodcontroller/adapters/eff_ports.py",
     ),
     "downloads": (
         "endfieldmodcontroller/fastnet.py", "endfieldmodcontroller/downloads.py",
@@ -152,6 +156,7 @@ GROUPS: dict[str, tuple[str, ...]] = {
         # NR 自动启动：与 DLSS5 / NR 同一套，测试在 tests/reshade-dlss
         "endfieldmodcontroller/nr_autostart.py",
         "endfieldmodcontroller/sbm_data_sync.py", "endfieldmodcontroller/poser.py",
+        "endfieldmodcontroller/eff.py",
     ),
     "store": (
         "endfieldmodcontroller/modstore.py", "endfieldmodcontroller/store/",

@@ -348,6 +348,8 @@ def repair_integrity(config: AppConfig, log: Callable[[str], None] | None = None
         note(f"准备 XXMI 签名密钥失败: {exc}")
 
     note("重新铺 staging 与控制器文件")
+    from . import eff
+
     activation.stage_and_prepare(
         config.library_path,
         config.staging_mods_path,
@@ -360,6 +362,8 @@ def repair_integrity(config: AppConfig, log: Callable[[str], None] | None = None
         prefer_internal_dependencies=bool(
             getattr(config, "prefer_internal_dependencies", True)
         ),
+        eff_mods_dir=eff.mods_dir(config),
+        eff_enabled=bool(getattr(config, "eff_injection", True)),
     )
     # Lite 不含 ReShade ⇒ 不铺面板（它会往 ReShade 会读的目录写真文件）
     if edition.has_reshade():

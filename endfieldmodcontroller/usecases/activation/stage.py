@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, Any, Iterable
 from ...mods.text import safe_name
 from . import guard
 from .active_set import resolve_active_set
-from .cleanup import empty_selection
+from .cleanup import clear_managed_subdirs, empty_selection
 from .defaults import apply_default_action_states
 from .fingerprint import compose, read_table, unchanged, write_table
 from .manual import same_mod
@@ -42,6 +42,59 @@ def _safe_target(staging_root: Path, mod: ModInfo) -> Path:
     return staging_root / f"MC_{safe_name(mod.group)}_{safe_name(mod.name)}"
 
 
+def _copy_tree_with_retry(
+    ports: Ports,
+    src: Path,
+    dest: Path,
+    *,
+    ignore_names: tuple[str, ...] = (),
+) -> Exception | None:
+    """带瞬时占用重试（最多 3 次）的目录复制；成功返回 None，否则返回最后一次异常。"""
+    last_exc: Exception | None = None
+    for attempt in range(3):
+        try:
+            ports.files.copy_tree(src, dest, dirs_exist_ok=True, ignore_names=ignore_names)
+            return None
+        except OSError as exc:
+            last_exc = exc
+            if attempt < 2:
+                ports.files.sleep(0.4 * (attempt + 1))
+    return last_exc
+
+
+def _stage_eff_mods(
+    ports: Ports,
+    library_root: Path,
+    eff_mods_dir: Path | None,
+    eff_plan: list[ModInfo],
+    *,
+    eff_enabled: bool,
+    log: Logger | None,
+) -> list[str]:
+    """把需要 EFF 的 Mod 铺设到 `<游戏目录>/plugin/mods/MC_*`；绝不写入 EFMI 的 Mods。"""
+    clear_managed_subdirs(ports, eff_mods_dir, library_root)
+    if not eff_plan or eff_mods_dir is None:
+        return []
+    if not eff_enabled:
+        log_line(log, f"已跳过 {len(eff_plan)} 个 EFF Mod 铺设（EFF 资源替换框架开关未开启）")
+        return []
+    if not ports.safety.is_library_safe(library_root, eff_mods_dir):
+        log_line(log, "WARN EFF Mod 目标目录与 Mod 库存在重叠，已跳过铺设")
+        return []
+    ports.files.mkdirs(eff_mods_dir)
+    staged: list[str] = []
+    for mod in eff_plan:
+        dest = _safe_target(eff_mods_dir, mod)
+        err = _copy_tree_with_retry(ports, mod.path, dest)
+        if err is not None:
+            log_line(log, f"WARN EFF Mod 复制失败（跳过）: {mod.name} ({err})")
+            continue
+        staged.append(str(dest))
+    if staged:
+        log_line(log, f"已将 {len(staged)} 个 EFF Mod 铺设到 EFF 目录: {eff_mods_dir}")
+    return staged
+
+
 def stage_and_prepare(
     ports: Ports,
     library_root: Path,
@@ -53,6 +106,8 @@ def stage_and_prepare(
     hotkey_takeover: bool = False,
     allow_same_character: bool = False,
     prefer_internal_dependencies: bool = True,
+    eff_mods_dir: Path | None = None,
+    eff_enabled: bool = True,
     log: Logger | None = None,
 ) -> dict[str, Any]:
     """Plan, stage, patch and generate controller files for the selected mods.
@@ -85,7 +140,8 @@ def stage_and_prepare(
 
     if selected_ids is not None and not all_when_empty:
         if not list(selected_ids):
-            return empty_selection(ports, library_root, staging_root, runtime_dir, user_ini_path)
+            return empty_selection(ports, library_root, staging_root, runtime_dir, user_ini_path,
+                                   eff_mods_dir=eff_mods_dir)
 
     # First scan only to obtain metadata/identity.
     provisional = ports.library.scan_library(library_root, staging_root)
@@ -96,6 +152,10 @@ def stage_and_prepare(
         allow_same_character=allow_same_character,
         prefer_internal_dependencies=prefer_internal_dependencies,
     )
+    eff_plan = [mod for mod in active_plan if getattr(mod, "requires_eff", False)]
+    efmi_plan = [mod for mod in active_plan if not getattr(mod, "requires_eff", False)]
+    eff_staged_targets = _stage_eff_mods(
+        ports, library_root, eff_mods_dir, eff_plan, eff_enabled=eff_enabled, log=log)
 
     managed_root = staging_root / MANAGED_DIR_NAME
     previous_manifest = managed_root / "active_targets.json"
@@ -198,7 +258,7 @@ def stage_and_prepare(
     #    手动目录**不做任何移动/删除**（用户 2026-10-01 红线：宁可留着让他自己删）。
     manual_paths = [staging_root / name for name in kept_manual]
     skipped_manual_conflict: list[str] = []
-    for mod in active_plan:
+    for mod in efmi_plan:
         if manual_paths:
             clash = next((p for p in manual_paths if same_mod(ports, mod.path, p)), None)
             if clash is not None:
@@ -237,21 +297,10 @@ def stage_and_prepare(
         #    指个别 dds/ini 复制不过去；而 XXMI 已经在别处拉起来了，用户却看到"启动失败"）。
         #    这类失败多半是瞬时的（杀软正在扫那个文件、EFMI 恰好读了一下目录），所以：
         #    先**重试两次**，仍失败就**记一条警告继续往下走**，让启动流程照常完成。
-        ok = False
-        last_exc: Exception | None = None
-        for attempt in range(3):
-            try:
-                ports.files.copy_tree(mod.path, dest, dirs_exist_ok=True,
-                                      ignore_names=("d3dx.ini", "d3dx_user.ini"))
-                ok = True
-                break
-            except OSError as exc:
-                last_exc = exc
-                if attempt < 2:
-                    ports.files.sleep(0.4 * (attempt + 1))   # 给杀软/占用者一点时间松手
-        if not ok:
-            stage_failed.append({"name": mod.name, "error": str(last_exc)})
-            log_line(log, f"WARN staging 复制失败（跳过这个 Mod，不打断启动）: {mod.name} ({last_exc})")
+        err = _copy_tree_with_retry(ports, mod.path, dest, ignore_names=("d3dx.ini", "d3dx_user.ini"))
+        if err is not None:
+            stage_failed.append({"name": mod.name, "error": str(err)})
+            log_line(log, f"WARN staging 复制失败（跳过这个 Mod，不打断启动）: {mod.name} ({err})")
             continue
         try:
             ports.ini.sanitize_copies(dest)
@@ -347,4 +396,6 @@ def stage_and_prepare(
         # 因为 Mods 里已经有一份同名/同 namespace 的手动目录而**主动跳过**的 Mod：
         # 再 stage 一份会让 EFMI 同时加载同角色两份（2026-11-16）。
         "skipped_manual_conflict": skipped_manual_conflict,
+        "eff_mods": [m.to_dict() for m in eff_plan],
+        "eff_staged_targets": eff_staged_targets,
     }

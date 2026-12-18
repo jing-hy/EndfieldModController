@@ -154,6 +154,46 @@ class PluginsMixin:
             self.config, bool(enabled), log=self.session_ports.observe.log)
         return self._persist_injection_switch("poser_injection", bool(enabled), result)
 
+    # ------------------------------------------------------------------
+    # EFF（Endfield Framework）
+    # ------------------------------------------------------------------
+
+    def eff_status(self) -> dict[str, Any]:
+        from ... import eff
+
+        return eff.status(self.config)
+
+    def eff_install(self) -> dict[str, Any]:
+        from ... import eff
+
+        self.session_ports.observe.log("安装/修复 EFF requested from UI")
+        log = self.session_ports.observe.log
+        pack: dict[str, Any] | None = None
+        if uc_preflight.poser_needs_pack(eff.status(self.config).get("pack_ready")):
+            pack = eff.ensure_pack(self.config, log=log, force=True)
+        else:
+            self.session_ports.observe.log("EFF 安装包已在位 → 不下载，直接部署到游戏目录")
+        if uc_preflight.poser_pack_failed(pack):
+            return dict(pack or {})
+        result = eff.ensure_injection(self.config, log=log)
+        if pack is not None:
+            result["pack"] = pack
+        return result
+
+    def set_eff_enabled(self, enabled: bool = True) -> dict[str, Any]:
+        from ... import eff
+
+        self.session_ports.observe.log(f"EFF 开关 → {bool(enabled)} requested from UI")
+        result = eff.set_enabled(
+            self.config, bool(enabled), log=self.session_ports.observe.log)
+        persisted = self._persist_injection_switch("eff_injection", bool(enabled), result)
+        if self.config.xxmi_launcher_path is not None:
+            try:
+                launcher.configure_dlss5_injection(self.config, enabled=True, persist=False)
+            except Exception as exc:  # noqa: BLE001
+                self.session_ports.observe.log(f"刷新 XXMI 注入库失败（忽略）：{exc}", level="WARN")
+        return persisted
+
     def open_poser_web_ui(self) -> dict[str, Any]:
         """打开它自带的摆姿页（http://127.0.0.1:18923）——只读状态，不代它下写操作。"""
         from ... import poser
@@ -302,6 +342,16 @@ class PluginsMixin:
             if target == "poser":
                 result = updates.update_poser(self.config, url=url,
                                               log=self.session_ports.observe.log)
+                return {
+                    "ok": bool(result.get("ok")),
+                    "version": str(result.get("version") or ""),
+                    "message": str(result.get("message") or ""),
+                    "note": str(result.get("note") or ""),
+                    "changed": bool(result.get("changed", result.get("ok"))),
+                }
+            if target == "eff":
+                result = updates.update_eff(self.config, url=url,
+                                            log=self.session_ports.observe.log)
                 return {
                     "ok": bool(result.get("ok")),
                     "version": str(result.get("version") or ""),

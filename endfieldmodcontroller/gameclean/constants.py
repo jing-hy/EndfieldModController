@@ -19,10 +19,38 @@ POSER_DATA_PATHS = (
     "plugin/poser-backups",
     "plugin/poses",
     "plugin/mmd",
+    "plugin/screenshots",
+    "plugin/recordings",
     # ⚠️ **`plugin/poser_layout.ini` 已从这里移除**（2026-10-12）：Poser 自带文档写明
     #    「设置、快捷键 / 窗口布局 → `plugin/poser_config.txt` / `plugin/poser_layout.ini`」
     #    —— 它是**用户配置**，不是注入物。原先净化把它搬走、重铺时写回默认，
     #    用户那边就是「Poser 的快捷键被复写」。详见下面的 `USER_CONFIG_PATHS`。
+)
+# Poser 的用户协议记录与界面配置：启动前自动净化不动它；手动「还原游戏本体」才一并备份移出。
+POSER_USER_DATA_PATHS = (
+    "plugin/poser_agreement.txt",
+    "plugin/poser_config.txt",
+    "plugin/poser_layout.ini",
+)
+# EFF（Endfield Framework）在游戏目录里写的非 DLL 附属文件
+EFF_DATA_PATHS = (
+    "plugin/package-protocol.json",
+    "plugin/eff_log.lock",
+    "plugin/LICENSE",
+    "plugin/THIRD_PARTY_NOTICES",
+    "plugin/.eff-cache",
+)
+# EFF 的用户配置与独立 Mod 目录：启动前自动净化不动它；手动「还原游戏本体」才一并备份移出。
+EFF_USER_DATA_PATHS = (
+    "plugin/eff.ini",
+    "plugin/eff_ui.ini",
+    "plugin/mods",
+)
+EFF_BACKUP_BASES = (
+    "eff.dll",
+    "package-protocol.json",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES",
 )
 #: **用户可改的设置/配置 —— 净化绝不搬走**（2026-10-12 修，来自"Poser 的快捷键被复写"）。
 #: 上游自带文档原文：`| 设置、快捷键 / 窗口布局 | plugin/poser_config.txt / plugin/poser_layout.ini |`。
@@ -30,10 +58,30 @@ POSER_DATA_PATHS = (
 #: 都把用户的改键搬走，重新铺设时写回默认。判据仍是"原版有没有"，但**用户数据不得因净化而
 #: 丢失** —— 这与"Mod 库只读"是同一条红线。
 USER_CONFIG_PATHS = (
+    "plugin/poser_agreement.txt",
     "plugin/poser_config.txt",
     "plugin/poser_layout.ini",
+    "plugin/eff.ini",
+    "plugin/eff_ui.ini",
 )
 USER_CONFIG_PATHS_LOWER = frozenset(item.lower() for item in USER_CONFIG_PATHS)
+# 各插件自己产生的运行日志（若本次启动启用该插件，启动前自动净化不再搬走，避免清掉当次状态/日志）。
+POSER_GENERATED_LOGS = (
+    "plugin/poser_log.txt",
+    "plugin/poser_bones.txt",
+)
+SBM_GENERATED_LOGS = (
+    "plugin/sbm_log.txt",
+    "plugin/sbm_bootstrap.log",
+    "plugin/breast_probe_log.txt",
+)
+EFF_GENERATED_LOGS = (
+    "plugin/eff_log.txt",
+    "plugin/eff_log.previous.txt",
+)
+_POSER_GENERATED_LOGS_LOWER = frozenset(item.lower() for item in POSER_GENERATED_LOGS)
+_SBM_GENERATED_LOGS_LOWER = frozenset(item.lower() for item in SBM_GENERATED_LOGS)
+_EFF_GENERATED_LOGS_LOWER = frozenset(item.lower() for item in EFF_GENERATED_LOGS)
 #: 这几种「位置 + 名字」在**游戏原版本体**里本来就有（Unity 运行时 / CefView 自带）。
 #: 没有可信基线时，`is_third_party_proxy()` 的第 ③ 条判据（「与 System32 不同」）对它们
 #: **分不出「原版」与「被顶替」** —— 2026-12-05 实测事故：新装环境（还没有官方基线）
@@ -68,6 +116,7 @@ CATEGORY_LABELS = {
     "plugin_log": "插件日志 / 探针输出",
     "plugin_data": "插件在游戏目录写的数据目录",
     "poser_data": "Endfield Poser 的数据（安装记录 / 姿态库 / 表情校准 / 它的备份）",
+    "eff_data": "EFF（Endfield Framework）的数据与配置",
     "reshade": "ReShade 注入痕迹",
     "dlss5_lib": "DLSS5 专属运行库（游戏原版没有）",
     "nvngx_overridden": "被替换过的 NVIDIA 运行库",

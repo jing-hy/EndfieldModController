@@ -26,6 +26,10 @@
       "latest": "v1.5.1",
       "repo": "SpectrumQT/EFMI-Package"
     },
+    "EFF": {
+      "latest": "v2.0.34",
+      "repo": "ssice-a/EFF"
+    },
     "Poser": {
       "latest": "0.5.118",
       "repo": "OedoSoldier/Endfield-Poser"

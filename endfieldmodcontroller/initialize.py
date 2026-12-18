@@ -262,6 +262,12 @@ def _check_poser(config: Any, report: Report,
     return _uc_components.check_poser(_build_ports(), config, report, log)
 
 
+def _check_eff(config: Any, report: Report,
+               log: Callable[[str], None] | None) -> None:
+    """EFF 状态（判定在 `usecases/selfcheck/components.py`）。"""
+    return _uc_components.check_eff(_build_ports(), config, report, log)
+
+
 def _check_secondary_motion(config: Any, report: Report,
                             log: Callable[[str], None] | None) -> None:
     """乳摇注入状态（判定在 `usecases/selfcheck/components.py`）。"""

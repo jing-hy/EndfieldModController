@@ -31,6 +31,8 @@
   "secondary_motion_dll": "",
   "poser_dir": "",
   "poser_injection": true,
+  "eff_dir": "",
+  "eff_injection": true,
   "theme": "light",
   "last_tab": "library",
   "inject_reshade_ui": true,

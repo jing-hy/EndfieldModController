@@ -110,6 +110,9 @@ def collect_game_products(ports: Ports, archive: Any, config: Any, game_path: Pa
     poser_log = plugin / ports.observe.poser_log_name()
     if not ports.files.is_file(poser_log):
         zip_tracked(ports, archive, poser_log, f"plugin/{ports.observe.poser_log_name()}", manifest)
+    eff_log = plugin / ports.observe.eff_log_name()
+    if not ports.files.is_file(eff_log):
+        zip_tracked(ports, archive, eff_log, f"plugin/{ports.observe.eff_log_name()}", manifest)
     # ①c SecondaryMotion 的 json（插件运行状态 / 角色数据 / 预设）
     secondary = game_path / "SecondaryMotion"
     if ports.files.is_dir(secondary):

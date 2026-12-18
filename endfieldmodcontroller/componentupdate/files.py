@@ -133,6 +133,13 @@ def poser_local_version(config: AppConfig) -> str:
     return str(data.get("version") or "")
 
 
+def eff_local_version(config: AppConfig) -> str:
+    """EFF 安装包本地版本：读 `runtime_deps` 写的 marker（记录上游 tag）。"""
+    marker = config.eff_path / runtime_deps.MARKER_NAME
+    data = read_json(marker)
+    return str(data.get("version") or "")
+
+
 def rabbitfx_local_version(config: AppConfig) -> str:
     """本机 `_deps/RabbitFX` 的版本号（读不到返回空串 = 未知/未装）。"""
     return rabbitfx.local_version(config)

@@ -39,12 +39,13 @@ def ensure_all(
         ("XXMI", _install.ensure_xxmi, 0),
         ("XXMI-Libs", _install.ensure_xxmi_libs, 1),
         ("EFMI", _install.ensure_efmi, 2),
-        ("Poser", _install.ensure_poser, 3),
+        ("EFF", _install.ensure_eff, 3),
+        ("Poser", _install.ensure_poser, 4),
         # ★ Streamline 运行库（2026-10-06 加）：多帧生成解锁的 6x 需要
         #   `nvngx_dlssg.dll` 310.9.x + Streamline 2.14.1，而游戏自带的是 310.5.2 / 2.10.3。
         #   它只是**下载**（落 `runtime\\streamline\\`）；写进游戏目录由
         #   `deploy_streamline_libs()` 负责（先备份、可一键还原）。
-        ("Streamline", _streamline.ensure_streamline, 4),
+        ("Streamline", _streamline.ensure_streamline, 5),
     ]
     total = len(steps)
     # ⚠️ `update_available` 也算"正常结束"（它是"等用户决定"，不是失败）——

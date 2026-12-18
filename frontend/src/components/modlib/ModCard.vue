@@ -38,6 +38,10 @@ const needsAssign = () =>
               :style="{ color: selected ? 'var(--accent)' : 'var(--text-muted)' }">
           {{ selected ? t("已启用") : t("未启用") }}
         </span>
+        <span v-if="mod.requires_eff" class="badge badge-accent"
+              :title="t('该 Mod 依赖 EFF 框架，需开启「EFF 资源替换框架」才能生效。')">
+          {{ t("需要 EFF") }}
+        </span>
         <span v-if="mod.site_category_root"
               :class="['badge', mod.site_category_root === 'Skins' ? 'badge-accent' : 'badge-muted']"
               :title="`${t('分类：')}${mod.site_category}`"

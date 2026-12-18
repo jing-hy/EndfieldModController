@@ -33,6 +33,7 @@ const {
   avatarTask, avatars,
   // 官方文件修复
   officialTask, official, officialRows, officialPercent, officialText, officialBadge,
+  officialCanRetry, cancelOfficialRepair, retryOfficialRepair,
   // 依赖 / 组件
   depTask, depPercent, depText, depBadge, logEntries,
   // 空态
@@ -93,6 +94,10 @@ const {
       :text="officialText"
       :rows="officialRows"
       :remaining="official.remaining"
+      :running="Boolean(officialTask.running)"
+      :can-retry="officialCanRetry"
+      @cancel="cancelOfficialRepair"
+      @retry="retryOfficialRepair"
     />
 
     <!-- 已下载：本次运行里下完并入库的（重启后清空；单独一张卡，用户 2026-11-28 要求） -->

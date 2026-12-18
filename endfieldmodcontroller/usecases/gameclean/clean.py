@@ -113,6 +113,8 @@ def backup_and_clean(
     log: Logger = None,
     dry_run: bool = False,
     include_plugin_data: bool = True,
+    include_user_data: bool = False,
+    preserve_enabled_plugins: bool = False,
     scan: ScanFn | None = None,
 ) -> dict[str, Any]:
     """先整体备份，再把游戏目录净化成原版状态（只移动，不删除）。
@@ -120,7 +122,8 @@ def backup_and_clean(
     `scan` 由组合根注入（门面把自己的 `audit` 传进来）：测试按门面属性打桩时，
     这里必须真的走到被替换的那一份。
     """
-    run_scan = scan or (lambda cfg, log=None: _scan.audit(ports, cfg, log=log))
+    run_scan = scan or (lambda cfg, log=None: _scan.audit(
+        ports, cfg, log=log, include_user_data=include_user_data))
     report = run_scan(config, log=log)
     if not report.get("game_dir"):
         return {"ok": False,
@@ -130,6 +133,20 @@ def backup_and_clean(
     findings = [Finding.from_dict(item) for item in report["findings"]]
     if not include_plugin_data:
         findings = [f for f in findings if f.category != "plugin_data"]
+    if preserve_enabled_plugins and not include_user_data:
+        poser_on = bool(getattr(config, "poser_injection", False))
+        sbm_on = bool(getattr(config, "secondary_motion_injection", False))
+        eff_on = bool(getattr(config, "eff_injection", False))
+        findings = [
+            f for f in findings
+            if not _rules.is_enabled_plugin_generated(
+                f.category,
+                f.relative,
+                poser_enabled=poser_on,
+                sbm_enabled=sbm_on,
+                eff_enabled=eff_on,
+            )
+        ]
     if not findings:
         return {"ok": True, "message": msg("gameclean.already_clean"),
                 "moved": [], "backup_dir": "", "game_dir": str(game_dir)}
@@ -251,6 +268,15 @@ def backup_and_clean(
     #    这一步也让"以前用过还原、备份文件留在游戏目录"的老用户，在下次净化时自动被搬到外部。
     for finding in backup_findings:
         move_finding(ports, finding, files_dir, log, entries, moved, errors, failed)
+
+    # 手动还原且 plugin/ 已经彻底搬空时，移除空目录，确保游戏内完全无遗留。
+    if include_user_data:
+        plugin_dir = game_dir / ports.layout.plugin_dir_name()
+        if ports.files.is_dir(plugin_dir) and not ports.files.has_entries(plugin_dir):
+            try:
+                ports.files.remove_tree(plugin_dir)
+            except OSError:
+                pass
 
     manifest = {
         "stamp": stamp,

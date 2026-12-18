@@ -27,6 +27,7 @@ def env(tmp_path, monkeypatch):
     plugin = game / "plugin"
     plugin.mkdir(parents=True)
     (plugin / "poser.dll").write_bytes(b"poser-dll")
+    (plugin / "poser_agreement.txt").write_text("agreed=1\n", encoding="utf-8")
     (plugin / "poser_config.txt").write_text("hk_toggle=L\nfreeze=P\n", encoding="utf-8")
     (plugin / "poser_layout.ini").write_text("[layout]\nwin=120,80\n", encoding="utf-8")
     (plugin / "sbm_log.txt").write_text("probe output\n", encoding="utf-8")
@@ -46,16 +47,20 @@ def test_audit_never_lists_poser_user_config(env):
     relatives = _relatives(report)
     assert "plugin/poser.dll" in relatives, relatives          # 插件本体照旧要清
     assert "plugin/sbm_log.txt" in relatives, relatives        # 日志照旧要清
+    assert "plugin/poser_agreement.txt" not in relatives, relatives
     assert "plugin/poser_config.txt" not in relatives, relatives
     assert "plugin/poser_layout.ini" not in relatives, relatives
 
 
 def test_clean_keeps_the_file_on_disk(env):
-    """真跑一次净化：两个用户配置文件必须**原样留在游戏目录**、内容不变。"""
+    """真跑一次净化：用户协议与配置文件必须**原样留在游戏目录**、内容不变。"""
     result = game_clean.backup_and_clean(env.config)
     assert result.get("ok") is not False, result
+    agreement_file = env.plugin / "poser_agreement.txt"
     config_file = env.plugin / "poser_config.txt"
     layout_file = env.plugin / "poser_layout.ini"
+    assert agreement_file.is_file(), "用户协议记录被净化搬走了"
+    assert "agreed=1" in agreement_file.read_text(encoding="utf-8")
     assert config_file.is_file(), "设置文件被净化搬走了"
     assert "hk_toggle=L" in config_file.read_text(encoding="utf-8")
     assert layout_file.is_file(), "快捷键/布局文件被净化搬走了"

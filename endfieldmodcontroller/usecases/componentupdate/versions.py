@@ -71,6 +71,15 @@ def component_versions(ports: _ports.Ports, config: AppConfig) -> dict[str, Any]
             "repository": "https://github.com/OedoSoldier/Endfield-Poser",
             "license": "AGPL-3.0",
         },
+        "eff": {
+            "name": "EFF (Endfield Framework)",
+            "version": ports.versions.eff_local_version(config),
+            "path": str(config.eff_path),
+            "exists": (ports.files.is_file(config.eff_path / "plugin" / "eff.dll")
+                       or ports.files.is_file(config.eff_path / "eff.dll")),
+            "repository": "https://github.com/ssice-a/EFF",
+            "license": "AGPL-3.0",
+        },
         "rabbitfx": {
             "name": "EFMI RabbitFX（前置）",
             # ⚠️ 它**不装游戏目录**，落点是 `<Mod 库>/_deps/RabbitFX`（随包展开）。

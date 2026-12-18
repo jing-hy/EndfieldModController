@@ -205,8 +205,12 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
 
 def download_official_file(ports: _ports.Ports, config: AppConfig, relpath: str, *,
                            timeout: int = 120, log: Log = None,
-                           expected_size: int = 0) -> dict[str, Any]:
+                           expected_size: int = 0,
+                           cancel_check: Callable[[], bool] | None = None) -> dict[str, Any]:
     """把官方 CDN 上的某个文件下载回来，**先写临时文件、校验通过再原子替换**。"""
+    if cancel_check and cancel_check():
+        return {"ok": False, "cancelled": True,
+                "message": msg("baseline.download_cancelled", path=relpath)}
     game = _paths.game_dir(ports, config)
     if game is None:
         return {"ok": False, "message": msg("common.game_dir_not_found")}
@@ -218,13 +222,23 @@ def download_official_file(ports: _ports.Ports, config: AppConfig, relpath: str,
     written = 0
     try:
         ports.files.mkdir(target.parent)
-        written = ports.upstream.download_to(url, temp, timeout=timeout)
+        dl_kwargs: dict[str, Any] = {"timeout": timeout}
+        if cancel_check is not None:
+            dl_kwargs["cancel_check"] = cancel_check
+        written = ports.upstream.download_to(url, temp, **dl_kwargs)
         if expected_size and written != expected_size:
             ports.files.unlink(temp)
             return {"ok": False,
                     "message": msg("baseline.download_incomplete", path=relpath,
                                    written=written, expected_size=expected_size)}
         ports.files.replace(temp, target)
+    except InterruptedError:
+        try:
+            ports.files.unlink(temp)
+        except OSError:
+            pass
+        return {"ok": False, "cancelled": True,
+                "message": msg("baseline.download_cancelled", path=relpath)}
     except Exception as exc:  # noqa: BLE001
         try:
             ports.files.unlink(temp)

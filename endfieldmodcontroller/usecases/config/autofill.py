@@ -72,6 +72,12 @@ def autofill(ports: Any, config: Any, *, deep: bool = True) -> list[str]:
             config.poser_dir = "runtime/poser"
             filled.append("poser_dir")
 
+    # ③-b EFF 安装包：默认落在 runtime/eff（由依赖页/一键启动下载）
+    if not config.eff_dir.strip():
+        if ports.files.is_file(config.runtime_path / "eff" / "plugin" / "eff.dll"):
+            config.eff_dir = "runtime/eff"
+            filled.append("eff_dir")
+
     # ④ DLSS5 底座 DLL：永远指向内嵌 dlss5
     # Lite 跳过：这是 ReShade 侧的回填，两版共用同一份 config.json，不替用户写。
     if not ports.environment.is_lite() and not config.reshade_dll.strip():

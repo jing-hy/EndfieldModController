@@ -180,7 +180,7 @@ class DepsMixin:
                 assets = len(runtime_assets.manifest_entries(self.config))
             except Exception:  # noqa: BLE001 - 读不到就当没有，别虚报
                 assets = 0
-        builtin = 4 if self.config.use_builtin_runtime else 0      # XXMI / XXMI-Libs / EFMI / Poser
+        builtin = 5 if self.config.use_builtin_runtime else 0      # XXMI / XXMI-Libs / EFMI / EFF / Poser
         dlss5 = 0 if lite else len(dlss5_fetcher.COMPONENTS)       # 底座 / Feeder / iMMERSE
         try:
             dependency_rows = len(dependencies.load_manifest(self.config.dependency_manifest_path))
@@ -531,6 +531,12 @@ class DepsMixin:
                 from ... import poser
 
                 installed["Poser"] = str(poser.installed_version(self.config) or "")
+            except Exception:            # noqa: BLE001
+                pass
+            try:
+                from ... import eff
+
+                installed["EFF"] = str(eff.installed_version(self.config) or "")
             except Exception:            # noqa: BLE001
                 pass
         except Exception as exc:         # noqa: BLE001

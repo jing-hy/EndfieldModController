@@ -18,9 +18,13 @@ from typing import Any
 from ...gameclean.constants import (
     CATEGORY_LABELS,
     DLSS5_ONLY_LIBS,
+    EFF_BACKUP_BASES,
+    EFF_DATA_PATHS,
+    EFF_USER_DATA_PATHS,
     NEW_NVNGX_SIZES,
     PLUGIN_DATA_DIRS,
     POSER_DATA_PATHS,
+    POSER_USER_DATA_PATHS,
     RESHADE_MARKERS,
 )
 from ...messages import msg
@@ -204,13 +208,15 @@ def _plugin_data_dirs(ports: Ports, game_dir: Path) -> list[Finding]:
     return found
 
 
-def _poser_data(ports: Ports, game_dir: Path) -> list[Finding]:
+def _poser_data(ports: Ports, game_dir: Path, *, include_user_data: bool = False) -> list[Finding]:
     """③-b Endfield Poser 的数据（安装记录 / 它的备份 / 姿态库 / 表情校准）。
 
     只移动不删除；还原时按 manifest 原样搬回（与其它分类同一条路径）。
+    手动还原（`include_user_data=True`）时一并收走用户协议确认记录与界面配置。
     """
     found: list[Finding] = []
-    for relative in POSER_DATA_PATHS:
+    targets = list(POSER_DATA_PATHS) + (list(POSER_USER_DATA_PATHS) if include_user_data else [])
+    for relative in targets:
         path = game_dir / relative
         if ports.files.is_file(path):
             found.append(Finding(
@@ -224,6 +230,43 @@ def _poser_data(ports: Ports, game_dir: Path) -> list[Finding]:
                 size=ports.files.dir_size(path),
                 detail="Endfield Poser 的数据目录（姿态库 / 表情校准 / 安装备份）",
             ))
+    return found
+
+
+def _eff_data(ports: Ports, game_dir: Path, *, include_user_data: bool = False) -> list[Finding]:
+    """③-c EFF（Endfield Framework）的附属文件；手动还原时一并收走配置与 mods。"""
+    found: list[Finding] = []
+    targets = list(EFF_DATA_PATHS) + (list(EFF_USER_DATA_PATHS) if include_user_data else [])
+    for relative in targets:
+        path = game_dir / relative
+        if ports.files.is_file(path):
+            found.append(Finding(
+                "eff_data", relative, str(path), size=ports.files.stat_size(path),
+                sha256=_sha(ports, path),
+                detail="EFF 写的文件（净化会先备份，可用「一键还原」搬回）",
+            ))
+        elif ports.files.is_dir(path):
+            found.append(Finding(
+                "eff_data", relative, str(path), is_dir=True,
+                size=ports.files.dir_size(path),
+                detail="EFF 的 Mod 目录（手动还原时一并备份移出，可一键还原）",
+            ))
+    plugin_dir = game_dir / ports.layout.plugin_dir_name()
+    if ports.files.is_dir(plugin_dir):
+        for base in EFF_BACKUP_BASES:
+            for pattern in _rules.backup_variant_patterns(base):
+                try:
+                    candidates = ports.files.glob(plugin_dir, pattern)
+                except OSError:
+                    continue
+                for item in candidates:
+                    if ports.files.is_file(item):
+                        rel = f"{plugin_dir.name}/{item.name}"
+                        found.append(Finding(
+                            "eff_data", rel, str(item),
+                            size=ports.files.stat_size(item), sha256=_sha(ports, item),
+                            detail="EFF 升级留下的旧文件备份（净化会先备份，可一键还原）",
+                        ))
     return found
 
 
@@ -430,7 +473,8 @@ def _dedupe(findings: list[Finding]) -> list[Finding]:
     return unique
 
 
-def audit(ports: Ports, config: Any, *, log: Logger = None) -> dict[str, Any]:
+def audit(ports: Ports, config: Any, *, log: Logger = None,
+          include_user_data: bool = False) -> dict[str, Any]:
     """列出游戏目录里所有**原版不会有**的东西。"""
     # ⚠️ `prefer_actual=True`（2026-10-04）：审计必须针对"**用户实际在玩的那份**"——
     #    反馈者那台 `config.game_exe` 指向 D 盘、XXMI 实际跑 E 盘，于是整份审计结论
@@ -445,7 +489,8 @@ def audit(ports: Ports, config: Any, *, log: Logger = None) -> dict[str, Any]:
     findings.extend(_injector_data_files(ports, game_dir))
     findings.extend(_plugin_entries(ports, game_dir))
     findings.extend(_plugin_data_dirs(ports, game_dir))
-    findings.extend(_poser_data(ports, game_dir))
+    findings.extend(_poser_data(ports, game_dir, include_user_data=include_user_data))
+    findings.extend(_eff_data(ports, game_dir, include_user_data=include_user_data))
     findings.extend(_reshade_traces(ports, game_dir, log, findings))
     findings.extend(_reshade_rotated_logs(ports, game_dir))
     findings.extend(_dlss5_libs(ports, game_dir))

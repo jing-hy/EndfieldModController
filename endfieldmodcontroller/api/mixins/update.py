@@ -126,5 +126,6 @@ class UpdateMixin:
         "reshade": "ReShade 底座",
         "secondary_motion": "乳摇插件 (SecondaryMotion)",
         "poser": "Endfield Poser",
+        "eff": "EFF (Endfield Framework)",
         "rabbitfx": "EFMI RabbitFX（前置）",
     }

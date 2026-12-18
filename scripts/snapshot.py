@@ -186,7 +186,7 @@ class Snapshot:
                     self.manifest["config_keys"] = {
                         k: cfg.get(k) for k in (
                             "selected_mods", "hotkey_takeover", "dlss5_addon_enabled", "firstperson_addon_enabled",
-                            "efmi_injection", "secondary_motion_injection", "poser_injection", "reshade_injection",
+                            "efmi_injection", "eff_injection", "secondary_motion_injection", "poser_injection", "reshade_injection",
                             "use_builtin_runtime", "game_exe", "xxmi_launcher", "staging_mods_dir", "library_dir",
                         ) if k in cfg
                     }

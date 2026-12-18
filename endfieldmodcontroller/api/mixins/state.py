@@ -341,7 +341,7 @@ class StateMixin:
         #           切回 Universal 时用户原来的值必须原样还在（Lite 对 ReShade 配置只读）。
         if not edition.is_lite():
             self._enforce_master_switch_consistency()
-        from ... import desktop_root, diagnostics, poser, secondary_motion
+        from ... import desktop_root, diagnostics, eff, poser, secondary_motion
 
         # 留痕：用来判断前端是否真的完成了初始化（界面空白时先看这几行有没有）
         diagnostics.log_event(self.config, "UI 调用 get_state()", category="ui")
@@ -412,6 +412,7 @@ class StateMixin:
             #   密集调 get_state 的（见过 1 秒内 5 次），于是整个界面都发滞。
             #   Poser 的 Web UI 现状改由专门接口 `poser_status()` 按需取。
             "poser_status": poser.status(self.config, include_web=False),
+            "eff_status": eff.status(self.config),
             # Mod 修复工具是否就位（库页用它提示"找不到工具"的原因）
                 # 未读的公告（info/warning）：前端首屏就绪后弹一次，**不锁启动**。
             # 异常状态预警（critical）不在这里 —— 见 prelaunch_alerts()。

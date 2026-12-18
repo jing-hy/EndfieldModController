@@ -154,6 +154,7 @@ function set(key, value) {
       <div>
         <SettingsRowInput :label="t('乳摇工具目录')" :placeholder="t('留空 = 自动')" :hint="t('装在别处才填。')" browse v-bind="rowState('secondary_motion_dir')" :model-value="valueOf('secondary_motion_dir', t('留空 = 自动'))" @update="(v) => set('secondary_motion_dir', v)" @browse="emit('browse', 'secondary_motion_dir', 'dir', t('乳摇工具目录'))" />
         <SettingsRowInput :label="t('Endfield Poser 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('poser_dir')" :model-value="valueOf('poser_dir', t('留空 = 自动'))" @update="(v) => set('poser_dir', v)" @browse="emit('browse', 'poser_dir', 'dir', t('Endfield Poser 安装包'))" />
+        <SettingsRowInput :label="t('EFF 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('eff_dir')" :model-value="valueOf('eff_dir', t('留空 = 自动'))" @update="(v) => set('eff_dir', v)" @browse="emit('browse', 'eff_dir', 'dir', t('EFF 安装包'))" />
         <template v-if="!lite">
           <SettingsRowInput :label="t('DLSS5 / 第一人称')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('dlss5_dir')" :model-value="valueOf('dlss5_dir', t('留空 = 自动'))" @update="(v) => set('dlss5_dir', v)" @browse="emit('browse', 'dlss5_dir', 'dir', t('DLSS5 / 第一人称'))" />
           <SettingsRowInput :label="t('ReShade 底座')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('reshade_dll')" :model-value="valueOf('reshade_dll', t('留空 = 自动'))" @update="(v) => set('reshade_dll', v)" @browse="emit('browse', 'reshade_dll', 'file', t('ReShade 底座'))" />

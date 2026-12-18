@@ -62,7 +62,8 @@ class Upstream(Protocol):
 
     def probe(self, url: str, *, timeout: int = 20) -> dict[str, Any]: ...
 
-    def download_to(self, url: str, dest: Any, *, timeout: int = 120) -> int: ...
+    def download_to(self, url: str, dest: Any, *, timeout: int = 120,
+                    cancel_check: Any = None) -> int: ...
 
 
 class Detect(Protocol):

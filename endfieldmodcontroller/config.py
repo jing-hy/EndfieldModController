@@ -498,6 +498,8 @@ class AppConfig:
     #   加载/保存覆盖一遍），设置页路径栏置灰收起；关着 = 完全回到原行为。
     #   ⚠️ 默认 **False**；必须追加在类末尾（字段顺序守护要求老字段一个字不动）。
     auto_manage_paths: bool = False
+    eff_dir: str = ""                         # EFF 安装包目录，留空 = <主路径>/runtime/eff
+    eff_injection: bool = True                # 启动前自动补齐并注入 EFF（Lite 与完整版均保留）
 
     # ---------------------------------------------------------------
     # Persistence
@@ -679,9 +681,6 @@ class AppConfig:
         """EFMI 注入用的 `d3d11.dll`（含回退到 XXMI 包目录那段，见 usecases/config/paths.py）。"""
         return _uc_paths.efmi_dll_path(_ports(), self)
 
-    # ---------------------------------------------------------------
-    # SecondaryMotion（乳摇管理器）
-    # ---------------------------------------------------------------
     @property
     def secondary_motion_root(self) -> Path | None:
         return _uc_paths.secondary_motion_root(_ports(), self)
@@ -694,9 +693,6 @@ class AppConfig:
     def secondary_motion_tool_dir(self) -> Path | None:
         return _uc_paths.secondary_motion_tool_dir(_ports(), self)
 
-    # ---------------------------------------------------------------
-    # Endfield Poser（摆姿 / MMD 播放插件）
-    # ---------------------------------------------------------------
     @property
     def poser_path(self) -> Path:
         """Poser 安装包目录：默认 `<主路径>/runtime/poser`。
@@ -707,9 +703,12 @@ class AppConfig:
         value = self.poser_dir.strip()
         return self.resolve_path(value) if value else self.runtime_path / "poser"
 
-    # ---------------------------------------------------------------
-    # EndfieldJiggle（触摸形变 Mod）**老版本**留下的目录（只作本地收编源）
-    # ---------------------------------------------------------------
+    @property
+    def eff_path(self) -> Path:
+        """EFF 安装包目录：默认 `<主路径>/runtime/eff`。"""
+        value = self.eff_dir.strip()
+        return self.resolve_path(value) if value else self.runtime_path / "eff"
+
     @property
     def jiggle_efmi_path(self) -> Path:
         """老版本组件目录：默认 `<主路径>/runtime/jiggle_efmi`。

@@ -83,10 +83,11 @@ def test_disabled_switch_means_skip_even_if_outdated():
 
 
 def test_dry_run_reports_status_without_calling_installers(config: AppConfig):
-    """dry_run 只报状态：乳摇与 Poser 的安装器**一次都不许被调用**。"""
+    """dry_run 只报状态：乳摇、Poser 与 EFF 的安装器**一次都不许被调用**。"""
     report = {
         "secondary_motion": {"current": "", "latest": "3.1.2", "download_url": "http://x/sbm.zip"},
         "poser": {"current": "0.5.1", "latest": "0.5.18", "update_available": True},
+        "eff": {"current": "2.0.33", "latest": "2.0.34", "update_available": True},
     }
     ports = fake_componentupdate_ports()
 
@@ -95,10 +96,12 @@ def test_dry_run_reports_status_without_calling_installers(config: AppConfig):
     assert [(row["key"], row["status"]) for row in rows] == [
         ("secondary_motion", uc_models.STATUS_INSTALL),
         ("poser", uc_models.STATUS_UPDATE),
+        ("eff", uc_models.STATUS_UPDATE),
     ]
     assert not ports.recorder.called("installers", "import_secondary_motion"), (
         "dry_run 里不许真的下载/安装")
     assert not ports.recorder.called("installers", "ensure_poser_pack")
+    assert not ports.recorder.called("installers", "ensure_eff_pack")
 
 
 # ───────────────────── ③ 一键更新：真跑时按四态动手 ─────────────────────

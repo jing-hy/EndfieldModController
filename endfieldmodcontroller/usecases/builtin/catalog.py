@@ -45,6 +45,7 @@ COMPONENTS: tuple[Component, ...] = (
     Component("XXMI", "XXMI Launcher", "XXMI"),
     Component("XXMI-Libs", "XXMI Libraries (d3d11.dll)", "XXMI-Libs"),
     Component("EFMI", "EFMI Package", "EFMI"),
+    Component("EFF", "EFF (Endfield Framework)", "EFF"),
     Component("Poser", "Endfield Poser (摆姿 / MMD 播放)", "Poser"),
     Component("Streamline", "Streamline 运行库（多帧生成）", "Streamline"),
 )

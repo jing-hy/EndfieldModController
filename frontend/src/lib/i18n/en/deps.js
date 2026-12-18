@@ -39,6 +39,7 @@ export default {
   "DLSS 运行库 (nvngx)": "DLSS runtime (nvngx)",
   "乳摇插件 (SecondaryMotion)": "Jiggle plugin (SecondaryMotion)",
   "Endfield Poser (摆姿 / MMD 播放)": "Endfield Poser (posing / MMD)",
+  "EFF (Endfield Framework)": "EFF (Endfield Framework)",
   "EFMI RabbitFX（前置）": "EFMI RabbitFX (prerequisite)",
   "已是最新": "Up to date",
   "缺失": "Missing",

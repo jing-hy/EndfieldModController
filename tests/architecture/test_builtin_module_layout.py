@@ -230,7 +230,7 @@ def test_adapters_hold_no_business_rules():
               "efmi_target_root", "skip_online_check", "needs_download",
               "streamline_download_required", "resolve_builtin_asset", "xxmi_libs_zip",
               "manifest_asset", "streamline_members", "ensure_xxmi", "ensure_xxmi_libs",
-              "ensure_efmi", "ensure_poser", "ensure_streamline", "ensure_all",
+              "ensure_efmi", "ensure_eff", "ensure_poser", "ensure_streamline", "ensure_all",
               "deploy_streamline_libs", "builtin_report", "dry_run_results",
               "vc_runtime_result", "vc_runtime_state"}
     assert not (names & banned), "适配器里出现了业务判断：%s" % sorted(names & banned)
@@ -253,6 +253,7 @@ def test_facade_wrappers_inject_ports():
         "ensure_xxmi": "ensure_xxmi",
         "ensure_xxmi_libs": "ensure_xxmi_libs",
         "ensure_efmi": "ensure_efmi",
+        "ensure_eff": "ensure_eff",
         "ensure_poser": "ensure_poser",
         "ensure_streamline": "ensure_streamline",
         "ensure_all": "ensure_all",
@@ -297,9 +298,10 @@ def test_facade_keeps_the_symbols_the_rest_of_the_app_calls():
         "_read_marker", "_write_marker", "xxmi_target_root", "efmi_target_root",
         "ensure_xxmi", "ensure_all", "ensure_poser", "deploy_streamline_libs",
         "builtin_report", "dry_run_results", "BuiltinResult", "STREAMLINE_WANTED",
-        "POSER_REPO", "POSER_ASSET_PATTERN", "xxmi_launcher_running", "_download_extract",
+        "POSER_REPO", "POSER_ASSET_PATTERN", "EFF_REPO", "EFF_ASSET_PATTERN",
+        "xxmi_launcher_running", "_download_extract",
         "_release_info", "_asset_url", "_streamline_asset", "vc_runtime_result",
-        "ensure_streamline", "ensure_efmi", "ensure_xxmi_libs", "_note",
+        "ensure_streamline", "ensure_eff", "ensure_efmi", "ensure_xxmi_libs", "_note",
     }
     missing = sorted(name for name in required if not hasattr(runtime_deps, name))
     assert not missing, "门面丢了外部在用的符号：%s" % missing

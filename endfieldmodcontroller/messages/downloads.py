@@ -37,6 +37,8 @@ MESSAGES: dict[str, str] = {
     "builtin.offline_missing_manifest": "离线依赖包里缺 Manifest.json（XXMI Libraries 需要它）",
     # Poser 安装包解压后没有 plugin\poser.dll
     "builtin.poser_dll_missing": "解压后没找到 plugin\\poser.dll —— 上游安装包结构可能变了，请到上游 Release 页手动下载",
+    # EFF 安装包解压后没有 plugin\eff.dll
+    "builtin.eff_dll_missing": "解压后没找到 plugin\\eff.dll —— 上游安装包结构可能变了，请到上游 Release 页手动下载",
     # 安装器没有返回 BuiltinResult
     "builtin.install_no_result": "{key}: 安装没有返回结果",
     # 安装器返回了失败状态
