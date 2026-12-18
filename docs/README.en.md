@@ -71,7 +71,7 @@ Component status (green = present / red = missing). The main action is `Download
 
 - **One-click Launch**: gate → built-in components → version table → VC++ → start the injector → follow the log → check the result. The current step is shown under the button; it does **not** start the game for you.
 - **Hot reload**: appears on the right while the game is running.
-- **8 injection switches** (5 in Lite): `Disable all ReShade injections` (master switch: DLSS5 and first-person become unavailable and existing ReShade injections are cleaned out of the game, restorable), `DLSS5 neural rendering`, `First-person view` (absent in Lite — use the Poser page for the same look), `Unified panel`, `Mod hotkey locking`, `Skin Mods`, `ShakingBreastManager`, `Endfield Poser`. Implemented by moving files, fully reversible.
+- **9 injection switches** (6 in Lite): `Disable all ReShade injections` (master switch: DLSS5 and first-person become unavailable and existing ReShade injections are cleaned out of the game, restorable), `DLSS5 neural rendering`, `First-person view` (absent in Lite — use the Poser page for the same look), `Unified panel`, `Mod hotkey locking`, `Skin Mods`, `EFF resource replacement framework` (press `Ins` in game), `ShakingBreastManager`, `Endfield Poser`. Implemented by moving files, fully reversible.
 - **Diagnostics & tools**: open the jiggle manager UI, open the Poser page, check/repair integrity, audit game-folder injections; on the right, the render API seen on the last launch (Vulkan / D3D12 is the usual reason outfit mods do nothing).
 - **Runtime log**: follows the tail only when you are already at the bottom.
 

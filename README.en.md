@@ -26,7 +26,7 @@
 
 ## ✨ What you get
 
-- 👗 **Outfit swaps**: drop a mod archive into the window and you are done. Characters are recognised automatically (Chinese names, community nicknames, English codenames, pinyin), and only one mod per character stays active so two mods never fight over the same assets and crash the game.
+- 👗 **Outfit swaps**: drop a mod archive into the window and you are done. Characters and required frameworks (including EFF) are recognised automatically, and only one mod per character stays active so two mods never fight over the same assets and crash the game.
 - 🌊 **Physics**: add jiggle to a character with one switch, and turn it off whenever you like.
 - 🕺 **Posing / MMD**: once Endfield Poser is installed, press `L` in game to pose and play animations — handy for screenshots too.
 - 🛒 **Browsing for mods**: GameBanana is built in; click what you like and it downloads, unpacks and files itself into your library.
