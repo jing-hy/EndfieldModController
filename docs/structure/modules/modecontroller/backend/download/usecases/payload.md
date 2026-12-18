@@ -11,8 +11,8 @@ description:
   en: >
       Decides whether the returned bytes are really an installer: Content-Type plus magic bytes, judged at probe time instead of after a full download.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.941Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.719Z"
 fingerprint: d96e3743429b94d7099e431d374143210c5ae0a0df0af936e436ac88b7354a0b
 source:
   - path: "endfieldmodcontroller/usecases/net/payload.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Filter by edition, prefer the main name, then compare versions.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.908Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.617Z"
 fingerprint: 530246294177e2a2252cd2e920e51c94b068dd95b4ed6991485829dee18ba09c
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/choose.py"

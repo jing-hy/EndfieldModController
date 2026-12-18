@@ -11,9 +11,9 @@ description:
   en: >
       Whether to purge before a launch: forced when the master switch (including Lite) is on, skipped when the setting is off or the game is running; otherwise the purge orchestration does the work. The order must be purge first, re-deploy after.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.944Z"
-fingerprint: 672a6c2b8ce413d2ed6484b7d62fbf9580112776b87e7d9a58c4557fdcd0d00c
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:36:57.409Z"
+fingerprint: f78a671c50ee432d35893c0ed5a1d8d6f178f885c05ad9c42cab631012413332
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/prelaunch.py"
     line: 1

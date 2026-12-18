@@ -11,9 +11,9 @@ description:
   en: >
       文件、上游、探测、快照、审计五类能力的形状。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.915Z"
-fingerprint: 818bfdbd067213885e4c5ccd8b4bb761e57d46723664aed87e972c5f2ae5edf4
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T16:42:32.036Z"
+fingerprint: 11c53f0c97dfa9f49d76c8867b524adf11fb619b8952db3eee6783f1fb83bb7e
 source:
   - path: "endfieldmodcontroller/usecases/baseline/ports.py"
 apis:

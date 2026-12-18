@@ -11,8 +11,8 @@ description:
   en: >
       受管模块、目录名、锚点文件名、官方接口地址与超时、候选文件清单（纯数据，零 IO）。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.913Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.633Z"
 fingerprint: 4ae4768ccc939dbfcd97ad5753da7dd19d892d8439a16f6bd60f7011029dec8f
 source:
   - path: "endfieldmodcontroller/baseline/constants.py"

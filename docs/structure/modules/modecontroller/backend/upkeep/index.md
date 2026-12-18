@@ -11,9 +11,9 @@ description:
   en: >
       Keeping things healthy over time: trashing user-removed mods, mirroring the library, checking and applying program self-updates, and fetching remote announcements that can gate a launch.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.985Z"
-fingerprint: e2f92978cee47edf85b2fdd4cedd624e9622724aa773c1114ccbebf85983c824
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:10:25.259Z"
+fingerprint: d216f0259a6d6757449ab1cf31f9144563a540d6e407895c33dba0a619742ff3
 source:
   - path: "endfieldmodcontroller/modlib.py"
     line: 1

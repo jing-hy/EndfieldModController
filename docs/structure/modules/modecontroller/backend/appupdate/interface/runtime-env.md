@@ -11,8 +11,8 @@ description:
   en: >
       Whether frozen, the exe path, clearing PyInstaller env vars and launching the script host.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.906Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.614Z"
 fingerprint: 01f93d5bbbac5c1b7f0fccda55c6b541a0a8261f3716278c0563045258725a75
 source:
   - path: "endfieldmodcontroller/appupdate/runtime_env.py"

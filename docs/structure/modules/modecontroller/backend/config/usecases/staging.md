@@ -11,8 +11,8 @@ description:
   en: >
       The staging Mods directory must equal the Mods of whichever EFMI actually launches: built-in when the built-in switch is on, otherwise the one the XXMI config's importer_folder points at. If they differ, mods staged by the controller are never read by the game. Old user values are overwritten; overlap with the Mod library or an unknown EFMI blocks launch.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.925Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.668Z"
 fingerprint: b7fa64556574f1720a5d33670b4e32888a196d36dab01d366704d5834d785051
 source:
   - path: "endfieldmodcontroller/usecases/config/staging.py"

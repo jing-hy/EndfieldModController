@@ -11,8 +11,8 @@ description:
   en: >
       Pure data for task states and counting semantics.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.957Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.775Z"
 fingerprint: b712bdd3ce8f59b8bc49e8f4d3bb9ddb27efa4eb31b8ed9eab3963fb1ef2a599
 source:
   - path: "endfieldmodcontroller/usecases/moddl/models.py"

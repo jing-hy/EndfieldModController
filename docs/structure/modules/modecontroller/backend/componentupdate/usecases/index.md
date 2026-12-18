@@ -11,9 +11,9 @@ description:
   en: >
       Component version roll-up, per-component update checks, update execution, and the four-state judgement for updating everything.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.921Z"
-fingerprint: 48ce82ee3088df09435ebdd2dccca40ad856a42f3e91abaee06443ca430a2d5a
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.657Z"
+fingerprint: 48c0b8a8f04e5e22da9ca64aea82f76107f33b43a482c812b00808e3b5d1ce1d
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/ports.py"
     line: 1

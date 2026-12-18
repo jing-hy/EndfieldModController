@@ -11,8 +11,8 @@ description:
   en: >
       Pick the target, download, fix the suffix from content, clean up on failure; the order lives only here.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.956Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.773Z"
 fingerprint: 5b590d0b613c89f8adeb54ef1a7455d8bcbc6f2a0addce14cc4ac1a624d7c613
 source:
   - path: "endfieldmodcontroller/usecases/moddl/download.py"

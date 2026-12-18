@@ -11,8 +11,8 @@ description:
   en: >
       Extracts the host and answers whether a URL may be prefixed with a mirror (release assets, raw files, whole-repo downloads).
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.939Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.716Z"
 fingerprint: ca8518d2c8403ded6204cb28555e48a29dff3009ccfe05910321ce0e034a5eb0
 source:
   - path: "endfieldmodcontroller/net/urls.py"

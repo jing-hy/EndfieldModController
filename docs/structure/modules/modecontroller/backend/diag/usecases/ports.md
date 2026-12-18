@@ -11,9 +11,9 @@ description:
   en: >
       Files/Processes/Shell/Paths/Archives/Observe 六组 Protocol。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.933Z"
-fingerprint: ace6592ad1a306173eb7d09b3e4cf36563084b48b11db94a50c1c5bc2f83c2af
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.697Z"
+fingerprint: 7762d897efdbdd70ed3e1a27f45bcc7590ebfbf16416db9ea86d23e8d1db5f5c
 source:
   - path: "endfieldmodcontroller/usecases/diag/ports.py"
     line: 1

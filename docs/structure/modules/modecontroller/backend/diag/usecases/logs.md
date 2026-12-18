@@ -11,8 +11,8 @@ description:
   en: >
       读尾、清空、按保留天数自动清理。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.933Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.696Z"
 fingerprint: 87ec4fb22cbb2e8dd85920d2261cf0b446264a3d6772cab9c53369ed0ebb0277
 source:
   - path: "endfieldmodcontroller/usecases/diag/logs.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Pass the user's policy and cancel through; clean partial downloads on failure or stall.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.955Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.769Z"
 fingerprint: aade7f45d4569dbd40e386b111cca684dc486328b3bac0e65e4847c415f9d0d6
 source:
   - path: "endfieldmodcontroller/moddownload/download_file.py"

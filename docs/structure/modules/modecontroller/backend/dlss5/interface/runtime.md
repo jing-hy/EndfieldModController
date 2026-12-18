@@ -11,8 +11,8 @@ description:
   en: >
       Local GPU generation, architectures inside a DLL, the nvngx asset group root, and placing the chosen runtime under its fixed target name.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.936Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.704Z"
 fingerprint: 66780d838b20ed23b14b81c5f3fb97720670131fec11413b7edfb7c2c16f3764
 source:
   - path: "endfieldmodcontroller/dlss5/runtime.py"

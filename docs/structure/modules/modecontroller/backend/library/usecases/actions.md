@@ -11,9 +11,9 @@ description:
   en: >
       从 ini 解析动作、条件、变量与分组标签。
       
-revision: e90e871531387b04bed4d70e2b525f5df827819a
-updated_at: "2026-12-15T16:28:20.257Z"
-fingerprint: 5fd92f822b3500e137a050408e2fad17d11f5184e4aab36d058658ef45d57f93
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.757Z"
+fingerprint: 4b98e076b58c3f04a35a24e1c9444b520260f4e3d6926ab28b2d16bf56405622
 source:
   - path: "endfieldmodcontroller/usecases/library/actions.py"
     line: 1

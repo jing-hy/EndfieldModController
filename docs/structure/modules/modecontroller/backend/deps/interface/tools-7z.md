@@ -11,8 +11,8 @@ description:
   en: >
       Prefer the bundled 7-Zip, fall back to PATH, and accept only System32's bsdtar.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.928Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.679Z"
 fingerprint: c2c81388bae0df8374bfa1b5d8331249f1bf7abdd3b7279e6404c123135aefff
 source:
   - path: "endfieldmodcontroller/deps/tools_7z.py"

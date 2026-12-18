@@ -11,8 +11,8 @@ description:
   en: >
       Explicit values already in old configs ignore changed defaults: the theme whitelist and legacy mapping, the hotkey default, the EFMI injection order, the DLSS5 GPU scope, and the jiggle cut-over. The shared rules are never change anything (or set the marker) when a probe fails, and never touch what the user chose.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.924Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.666Z"
 fingerprint: 50aead04b94865cc03d82e4fdcb0f4cb63fb6d09d009dd43f110db8e2339ff6c
 source:
   - path: "endfieldmodcontroller/usecases/config/migrate.py"

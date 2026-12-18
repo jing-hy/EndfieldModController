@@ -11,9 +11,9 @@ description:
   en: >
       Version comparison, update checks and update execution for every component (ReShade base, SBM tool pack, Poser, the bundled trio, RabbitFX, the touch mod); files are always backed up before replacement.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.919Z"
-fingerprint: 32687ec41361b0a8d9e59decc42173477aec7ed278099550b24da20fad4e7fff
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.653Z"
+fingerprint: 1b051d1fe2896adffe052972dce1efd2e9d34d6d50d85fd4a71cda808b7eae31
 source:
   - path: "endfieldmodcontroller/updates.py"
     line: 1

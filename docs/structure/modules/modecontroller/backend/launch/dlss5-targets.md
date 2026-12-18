@@ -11,9 +11,9 @@ description:
   en: >
       DLSS5 injection targets and switches.
       
-revision: e90e871531387b04bed4d70e2b525f5df827819a
-updated_at: "2026-12-15T15:03:54.566Z"
-fingerprint: 793ddaa270ef8705cc85b8f7808a641987fe882df0ce9a111310daa8756fbaf3
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.740Z"
+fingerprint: 2f638e7525f3e7b4c691443c51a7c0838b26208f4f68b6a80c0963c7f7c1f5b3
 source:
   - path: "endfieldmodcontroller/launch/dlss5_targets.py"
     line: 1

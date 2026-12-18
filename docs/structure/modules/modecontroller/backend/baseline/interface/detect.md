@@ -11,8 +11,8 @@ description:
   en: >
       游戏目录定位、loader/OptiScaler 标记、随包 proxy 哈希白名单与随包 dll 名。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.913Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.634Z"
 fingerprint: 9377917267d0b335e3323e24796b1d56ab455048fb13f152689527e145e5d3f5
 source:
   - path: "endfieldmodcontroller/baseline/detect.py"

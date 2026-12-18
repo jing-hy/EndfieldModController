@@ -11,8 +11,8 @@ description:
   en: >
       取回资产、解包、按 basename 挑成员、逐文件原子合并（旧版本文件要先删干净）。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.915Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.641Z"
 fingerprint: 91987431c66963361c7b3997f4861c6fd7c520382fb0722d947325bce0e4d1ae
 source:
   - path: "endfieldmodcontroller/builtin/archives.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Per-component state, the deps-page report and the downloadable-name set. A missing optional runtime is never needed; Lite reports nothing.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.937Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.708Z"
 fingerprint: 9112e1d1b2a0f1ae4b2d7efc9eda85860d052777ee8443906a08faac7a12b466
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/state.py"

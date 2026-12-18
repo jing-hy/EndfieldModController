@@ -11,8 +11,8 @@ description:
   en: >
       读随包里那份候选文件官方结论快照（没有/读不出时退回只按基线判定）。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.913Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.635Z"
 fingerprint: bdbf5482d18ff2e7689c2510be37f7de42fa5bf1d08cbdc9d54228a4b8452da9
 source:
   - path: "endfieldmodcontroller/baseline/snapshot.py"

@@ -11,8 +11,8 @@ description:
   en: >
       Pure functions: pick the newest stable asset from a release, compare versions, decide whether a DLL carries the local architecture. One version policy project-wide.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.937Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.707Z"
 fingerprint: 4d18425cd7b6433e9e0cc98b6bfc5ffca66f58528c13cc6daba84fafb5e09855
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/plan.py"

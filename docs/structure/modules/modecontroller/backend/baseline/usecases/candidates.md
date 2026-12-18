@@ -11,8 +11,8 @@ description:
   en: >
       要核对的文件清单（固定候选 + 随包扫到的 dll 名）与快照查询。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.914Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.636Z"
 fingerprint: 31083276f4eb0693960c55e00d67e782cf4c62ebe126522742b1087401aaa95d
 source:
   - path: "endfieldmodcontroller/usecases/baseline/candidates.py"

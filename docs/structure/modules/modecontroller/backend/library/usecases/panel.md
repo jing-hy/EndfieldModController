@@ -11,8 +11,8 @@ description:
   en: >
       MC_Panel 段落注入、条件→开关映射、面板列表写入。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.953Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.761Z"
 fingerprint: c01a8bcac299c27cf7f8f2e1b3fff7f5346c65e24432751dd6971f90d8ac42ec
 source:
   - path: "endfieldmodcontroller/usecases/library/panel.py"

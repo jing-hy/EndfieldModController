@@ -11,8 +11,8 @@ description:
   en: >
       Fetch JSON with tolerant parsing, timeout and cancel.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.955Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.770Z"
 fingerprint: 605e1534eea9d19752afc94de498d4e5118993657f6970fd7a1e1d2c2d872938
 source:
   - path: "endfieldmodcontroller/moddownload/http.py"

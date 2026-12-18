@@ -11,8 +11,8 @@ description:
   en: >
       Reuse the download cache per URL; the multi-line engine does the actual transfer.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.919Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.654Z"
 fingerprint: f012450dc5eff13a190ce5ba01112d1d68599cf0133d38f715a1c80bfba9be72
 source:
   - path: "endfieldmodcontroller/componentupdate/download.py"

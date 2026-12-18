@@ -11,8 +11,8 @@ description:
   en: >
       改名 / 分组 / 角色 / 封面 / 移除的判定。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.904Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.607Z"
 fingerprint: 734e806f15788030fe14c421078182f532deb1bd8da5c00357894e7161ef2bce
 source:
   - path: "endfieldmodcontroller/usecases/session/modlib.py"

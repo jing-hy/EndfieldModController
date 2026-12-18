@@ -11,8 +11,8 @@ description:
   en: >
       文件、压缩包、上游、离线、进程、目标、日志、崩溃旁证、游戏侧、VC++、批量重试 —— 11 类能力的形状。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.917Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.647Z"
 fingerprint: f29e45b3b334bb9d0bbddae3bf6ddefb3ab4d475da7163c867319b26353f0422
 source:
   - path: "endfieldmodcontroller/usecases/builtin/ports.py"

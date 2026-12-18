@@ -11,8 +11,8 @@ description:
   en: >
       marker 读写、原子写、同内容免写、用户配置快照与还原、临时目录、哈希、库冲突判据转发。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.916Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.642Z"
 fingerprint: 10054a1cfa3c590fd48966ce33cb7328539e89fd9e94b3b4d76c6a89bb6b0b98
 source:
   - path: "endfieldmodcontroller/builtin/files.py"

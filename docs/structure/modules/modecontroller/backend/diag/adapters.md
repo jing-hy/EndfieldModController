@@ -11,9 +11,9 @@ description:
   en: >
       把领域声明的 109 个端口方法薄转发到 diag/*，零判断。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.930Z"
-fingerprint: 2deb793606072e58ffb46382743120f666a74a6d518f0c3928debf4d1cd49f7f
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.684Z"
+fingerprint: f4da045a59b24d063872d68544aab11666879532275ef930e27c95a54bce2c21
 source:
   - path: "endfieldmodcontroller/adapters/diag_ports.py"
     line: 1

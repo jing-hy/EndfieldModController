@@ -11,8 +11,8 @@ description:
   en: >
       Three rejections: absolute paths, parent-directory escapes, and paths inside the library but outside _deps.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.929Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.681Z"
 fingerprint: f1adb23ba740115df2974011bdfaaeb8df70f63afbd0f2ad3a00d83ff7f124b7
 source:
   - path: "endfieldmodcontroller/usecases/deps/paths.py"

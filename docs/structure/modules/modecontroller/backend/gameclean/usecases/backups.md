@@ -11,8 +11,8 @@ description:
   en: >
       Which kind a backup is (clean, libs, ngx_conflict), whether it looks incomplete, and in which order users see them. A backup without a readable manifest is still listed as long as files holds something.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.943Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.733Z"
 fingerprint: defa6acafe280f61d1ef77b8942b827d0d3d309e5009c9c3e48144a4446a0b09
 source:
   - path: "endfieldmodcontroller/usecases/gameclean/backups.py"

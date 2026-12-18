@@ -11,8 +11,8 @@ description:
   en: >
       Per-item present/required/needed/status plus undeclared names; library queries go through ports.
       
-revision: e90e871531387b04bed4d70e2b525f5df827819a
-updated_at: "2026-12-14T16:01:24.102Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.683Z"
 fingerprint: a3b4633f3e6f016f6a8f9fc64dc5b6bca37d3184eaec41d7ce5129cb978cc7c9
 source:
   - path: "endfieldmodcontroller/usecases/deps/report.py"

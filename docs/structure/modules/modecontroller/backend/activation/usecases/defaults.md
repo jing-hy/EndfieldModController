@@ -11,8 +11,8 @@ description:
   en: >
       用户还没保存过状态时，给选中 Mod 一个可见的默认档位。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.898Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.590Z"
 fingerprint: 9f70adb97e1f1ca2253f812c944db22bcbe4c1302507488fc97517102b0627da
 source:
   - path: "endfieldmodcontroller/usecases/activation/defaults.py"

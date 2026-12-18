@@ -11,8 +11,8 @@ description:
   en: >
       Pure data: the two theme whitelists (they must match the frontend exactly, or a chosen palette is silently reset on the next start), the legacy-theme to accent map, and the data-root-relative field list with its layout markers. No rules, no IO.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.921Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.660Z"
 fingerprint: fdbab19c2f2a5de9faf71236e420f98ed986d54491093ebb0e904a398bbe0e43
 source:
   - path: "endfieldmodcontroller/config_defaults.py"

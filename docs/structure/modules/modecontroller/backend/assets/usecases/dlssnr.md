@@ -11,8 +11,8 @@ description:
   en: >
       Decides which DLSS5 neural-rendering runtime this machine should use: first checks whether the installed file really carries this machine's architectures (reading only marker arch, never sm), then picks the first available candidate containing them, and otherwise explains what is missing and what to do next. Pure judgement, no placement.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.911Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.628Z"
 fingerprint: fb306761d7128900002658038af15853c1c72d891ffb9ffb330082c87e08c38d
 source:
   - path: "endfieldmodcontroller/usecases/assets/dlssnr.py"

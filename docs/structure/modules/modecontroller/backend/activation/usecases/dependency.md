@@ -11,8 +11,8 @@ description:
   en: >
       为每个需要的依赖挑唯一一份（内部优先），记下屏蔽了哪些与为什么，并翻译成给人看的日志。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.898Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.591Z"
 fingerprint: 856d9b8e1dbb27974c3d6cc27094b0e9f0a135d4127fa699d9e9bb0e633efdbd
 source:
   - path: "endfieldmodcontroller/usecases/activation/dependency.py"

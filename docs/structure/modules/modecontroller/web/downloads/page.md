@@ -11,9 +11,9 @@ description:
   en: >
       Assembles all download cards.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.030Z"
-fingerprint: 8aa1455a779ab1d2f11022b67926887b2d9e523afa796a842d20a70a57b37124
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T16:42:32.045Z"
+fingerprint: 1b417a1b0e11f787111cff9803420565bedede41104f28b215207944dbb3ef7e
 source:
   - path: "frontend/src/pages/DownloadsPage.vue"
 apis:

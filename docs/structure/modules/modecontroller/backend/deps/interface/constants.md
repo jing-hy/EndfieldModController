@@ -11,8 +11,8 @@ description:
   en: >
       Timeout, user agent, manifest file name, source marker name and the non-mod description words.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.927Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.676Z"
 fingerprint: 3c3e70b1fb534fea3cace304713b0d01ecbac1f71628a36db5680f80213ea9ab
 source:
   - path: "endfieldmodcontroller/deps/constants.py"

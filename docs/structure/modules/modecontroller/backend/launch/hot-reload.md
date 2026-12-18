@@ -10,8 +10,8 @@ description:
   en: >
       Sends one F10 (3DMigoto/EFMI config_reload) to the running game: finds the window, bypasses the foreground lock, and injects the key so edited ini files take effect immediately.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T16:07:55.390Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.743Z"
 fingerprint: 4512a61b8214558079d7cd2a031a92187542dfef3e2eae09a75010715e64a456
 source:
   - path: "endfieldmodcontroller/hot_reload.py"

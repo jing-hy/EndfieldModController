@@ -11,8 +11,8 @@ description:
   en: >
       Paste a URL, download in parallel to a temp folder, import archives into the library automatically and flag the rest for manual extraction; includes GameBanana support and download-info sidecars.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.955Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.768Z"
 fingerprint: 468dbaa66eaf63a3838c444bda663bcfe3f18ff7586a78e070c626409a87e042
 source:
   - path: "endfieldmodcontroller/moddl.py"

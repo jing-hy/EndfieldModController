@@ -11,9 +11,9 @@ description:
   en: >
       Talk to GitHub without getting rate-limited or blocked: token resolution, a cached api_get, latest-commit probing, release lookup with a web-page fallback when the API is unreachable (common on this network), and asset sorting by version.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.918Z"
-fingerprint: 798a018cdb17519fe9bd5dffab2fda7c7b2bf7f1dab735f4749d0105b355bdf9
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.648Z"
+fingerprint: 105a0c3e46d1f720c7eea6820b2e8476b4469cc6a16a5adad69c67d7f0d0041d
 source:
   - path: "endfieldmodcontroller/github.py"
     line: 147

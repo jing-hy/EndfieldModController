@@ -11,8 +11,8 @@ description:
   en: >
       Disk primitives: content-aware copy, atomic ini write, non-clobbering backup names.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.947Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.743Z"
 fingerprint: cf7592a93bc003a324898b661c99e99f16e7c74d962355be15ed21db506f3c85
 source:
   - path: "endfieldmodcontroller/launch/fs.py"

@@ -11,8 +11,8 @@ description:
   en: >
       源指纹与产物指纹都记，两边都与上次一致才跳过复制；表放在 staging 之外，读不到就当没记录。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.898Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.591Z"
 fingerprint: 6b8db24b7ced2feac2228cba5be6cff06b784c181595db238d571f09cd5e34cb
 source:
   - path: "endfieldmodcontroller/usecases/activation/fingerprint.py"

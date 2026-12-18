@@ -11,9 +11,9 @@ description:
   en: >
       Local version semantics per component plus Lite filtering.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.921Z"
-fingerprint: d1dadb276110509d067da7e676267b16474ae75529265b746232382905c65f30
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.659Z"
+fingerprint: 8a2157157916e7478a257cda66238f6f17eec626725e95b0dc072e0cb447a5a7
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/versions.py"
     line: 1

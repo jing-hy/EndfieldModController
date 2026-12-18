@@ -11,8 +11,8 @@ description:
   en: >
       Leftover .old/.new/.vbs files and stale payloads.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.908Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.618Z"
 fingerprint: 4d00e95555b42ed10d725eebb89ba203ca89bc07cf16a7d1a0c7d095356fb9e1
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/cleanup.py"

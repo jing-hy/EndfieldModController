@@ -11,8 +11,8 @@ description:
   en: >
       Landing folder; partial cleanup always asks the download engine so file lists cannot drift.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.956Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.772Z"
 fingerprint: 0a9e172f4bddba1bb99afe3b3848917d80133edd3d8230d1762ea7fc069c0b5f
 source:
   - path: "endfieldmodcontroller/moddownload/paths.py"

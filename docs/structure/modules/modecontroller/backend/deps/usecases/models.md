@@ -11,8 +11,8 @@ description:
   en: >
       Pure data structures for manifest entries and update results.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.929Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.681Z"
 fingerprint: 112c9daa793c6f7a5785cdb3d5ddb4b12cedf60676bde2197042dee881291bea
 source:
   - path: "endfieldmodcontroller/usecases/deps/models.py"

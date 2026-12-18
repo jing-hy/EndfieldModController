@@ -11,8 +11,8 @@ description:
   en: >
       Recognise the touch mod in the library, fill in missing sidecar fields (kind, group, display name, version) and adopt legacy local copies without touching the network.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.953Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.763Z"
 fingerprint: 7f1c1c5fafbe1dec64431d27cb0e33b752eb7526d481d786d9b8c60459bcf440
 source:
   - path: "endfieldmodcontroller/usecases/library/touch_mod.py"

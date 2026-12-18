@@ -11,9 +11,9 @@ description:
   en: >
       One section per component; a single failure does not sink the rest and errors are collected verbatim.
       
-revision: e90e871531387b04bed4d70e2b525f5df827819a
-updated_at: "2026-12-14T16:01:24.102Z"
-fingerprint: e3478f406b1dbb8b97a7bd8086ab116d62d2c6849eb2ee2a398534faefb6cbea
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.657Z"
+fingerprint: e18b6c4d4bc6078e8cd429df52fa71f5a5a9876ce33ac126a0aa5addaf248dba
 source:
   - path: "endfieldmodcontroller/usecases/componentupdate/check.py"
     line: 1

@@ -11,8 +11,8 @@ description:
   en: >
       NTSTATUS 表、折无符号、正常退出判据。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.933Z"
+revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
+updated_at: "2026-12-18T15:07:25.694Z"
 fingerprint: f7702491f9cbd1dbe46623378a60b481a47a5937e6279b60125b3b77476e0dc9
 source:
   - path: "endfieldmodcontroller/usecases/diag/exit_codes.py"
