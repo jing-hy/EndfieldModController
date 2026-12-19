@@ -404,9 +404,86 @@ def _note_flaky(targets, attempt):
 def _is_full_targets(targets):
     return [t.rstrip("/") for t in targets] == ["tests"]
 
+def _has_marker_or_parallel(extra: list[str]) -> bool:
+    """用户是否显式指定了 `-m` / `-n` / `--numprocesses`（指定后不再自动拆双通道）。"""
+    for item in extra:
+        text = str(item)
+        if text in ("-m", "-n") or text.startswith(("--numprocesses", "-m")):
+            return True
+    return False
+
+
+def _run_dual_lane(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None) -> int:
+    """全量双通道并发：**主体测试（离线串行）** 与 **联网测试（串行）** 两个独立进程同时跑。
+
+    各自保持单线程，不启用 xdist，避免文件 IO 踩踏与共享缓存竞态；
+    任一通道失败只重试失败通道，重试成功同样记入 `flaky.md`。
+    """
+    extra_args = list(extra or [])
+    lanes = [
+        ("主体", [*targets, "-m", "not online"]),
+        ("联网", [*targets, "-m", "online"]),
+    ]
+    started = time.time()
+    pending = list(lanes)
+    final_ok = True
+
+    for attempt in range(1, attempts + 1):
+        procs: list[tuple[str, list[str], subprocess.Popen[str], float]] = []
+        for label, lane_targets in pending:
+            cmd = [sys.executable, "-m", "pytest", *lane_targets, "-q", *extra_args]
+            proc = subprocess.Popen(
+                cmd, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, encoding="utf-8", errors="replace",
+            )
+            procs.append((label, lane_targets, proc, time.time()))
+
+        next_pending: list[tuple[str, list[str]]] = []
+        for label, lane_targets, proc, lane_start in procs:
+            stdout, stderr = proc.communicate()
+            output = (stdout or "") + (stderr or "")
+            lane_elapsed = time.time() - lane_start
+            if proc.returncode == 0 or (proc.returncode == 5 and label == "联网"):
+                summary = [ln.strip() for ln in output.splitlines() if " passed" in ln or "deselected" in ln]
+                note = summary[-1] if summary else ("no online tests" if proc.returncode == 5 else "pytest ok")
+                if attempt > 1:
+                    print(f"[tests/{label}] 第 {attempt} 次通过（前 {attempt - 1} 次是偶发失败）", flush=True)
+                    _note_flaky([f"{label}:{' '.join(lane_targets)}"], attempt)
+                print(f"      [{label} {lane_elapsed:.1f}s] {note}", flush=True)
+            else:
+                failed = [ln.strip() for ln in output.splitlines() if ln.startswith("FAILED")]
+                detail = "；".join(failed[:5]) or "（没解析出 FAILED 行，见下方输出）"
+                print(f"      [{label} {lane_elapsed:.1f}s] 第 {attempt}/{attempts} 次失败：{detail}", flush=True)
+                next_pending.append((label, lane_targets))
+                if attempt == attempts:
+                    print(output[-4000:], flush=True)
+
+        pending = next_pending
+        if not pending:
+            break
+    else:
+        final_ok = False
+
+    if pending:
+        final_ok = False
+        if attempts > 1:
+            print(f"!! 连续 {attempts} 次失败 —— 不是偶发，请照上面的失败行排查", flush=True)
+
+    elapsed = time.time() - started
+    print(f"      双通道总耗时：{elapsed:.1f}s", flush=True)
+    if final_ok and elapsed > FULL_BUDGET_SECONDS:
+        print(f"!! 全量用了 {elapsed:.0f}s，超过 {FULL_BUDGET_SECONDS}s 预算 —— "
+              "先看 `pytest --durations=10` 挑出新增的慢测试，别默认调大重试/预算", flush=True)
+    return 0 if final_ok else 1
+
+
 def run(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None) -> int:
-    """跑 pytest（**串行**，除非用户自己传了 `-n`）；偶发失败自动重试，返回进程退出码。"""
-    cmd = [sys.executable, "-m", "pytest", *targets, "-q", *(extra or [])]
+    """跑 pytest（全量默认双通道并发：主体离线 + 联网校验；其余场景一律串行）。"""
+    extra_args = list(extra or [])
+    if _is_full_targets(targets) and not _has_marker_or_parallel(extra_args):
+        return _run_dual_lane(targets, attempts=attempts, extra=extra_args)
+
+    cmd = [sys.executable, "-m", "pytest", *targets, "-q", *extra_args]
     last_output = ""
     started = time.time()
     for attempt in range(1, attempts + 1):
@@ -478,6 +555,8 @@ def main(argv: list[str] | None = None) -> int:
     if wants_parallel(extra):
         print("      并发：⚠️ 你显式传了 -n/--numprocesses —— 按你的参数跑（**不推荐**："
               "这套测试是 IO 密集型，多进程还会因共享缓存出现随机失败）", flush=True)
+    elif _is_full_targets(targets) and not _has_marker_or_parallel(extra):
+        print("      并发：双通道（主体离线串行 + 联网校验串行）", flush=True)
     else:
         print("      并发：串行（用户 2026-10-12：「以后构建测试都用串行」）", flush=True)
     print(f"== 跑测试：{' '.join([*targets, *extra])} ==", flush=True)

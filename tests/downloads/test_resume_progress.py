@@ -70,7 +70,7 @@ class _SlowHandler(http.server.BaseHTTPRequestHandler):
                 self.wfile.flush()
             except OSError:
                 return
-            time.sleep(0.03)
+            time.sleep(0.005)
 
 
 @pytest.fixture()

@@ -37,6 +37,7 @@ def cfg(tmp_path: Path) -> AppConfig:
     return config
 
 
+@pytest.mark.online
 def test_check_updates_covers_builtin_components(cfg: AppConfig) -> None:
     """★ `builtin` 段必须存在，且含 XXMI（用户最常要更新的就是它）。"""
     report = updates.check_updates(cfg)
@@ -46,6 +47,7 @@ def test_check_updates_covers_builtin_components(cfg: AppConfig) -> None:
     assert "XXMI" in builtin, f"builtin 里没有 XXMI：{list(builtin.keys())}"
 
 
+@pytest.mark.online
 def test_builtin_entries_have_required_keys(cfg: AppConfig) -> None:
     """每项都要有 current/latest/update_available，且 update_available 必须是 bool。"""
     report = updates.check_updates(cfg)
@@ -57,6 +59,7 @@ def test_builtin_entries_have_required_keys(cfg: AppConfig) -> None:
             "（前端靠它过滤，类型不对就静默失效）")
 
 
+@pytest.mark.online
 def test_errors_is_a_list_not_a_component(cfg: AppConfig) -> None:
     """`errors` 是**列表**，不是组件 —— 前端遍历时要区分（否则会当成 dict 处理）。"""
     report = updates.check_updates(cfg)

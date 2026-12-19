@@ -88,8 +88,11 @@ def test_rebuilt_asset_restores_prompting(env):
     payload = _make_payload(update_dir)
     _record_applied(update_dir, payload)
 
-    time.sleep(1.1)                      # 让 mtime 明确变化
-    _make_payload(update_dir, BODY + b"rebuilt")   # 重打后的附件：内容/大小都变了
+    import os
+
+    new_payload = _make_payload(update_dir, BODY + b"rebuilt")   # 重打后的附件：内容/大小都变了
+    bumped = int(new_payload.stat().st_mtime) + 2
+    os.utime(new_payload, (bumped, bumped))                      # 显式拨后 mtime，无需 sleep 等待
 
     result = selfupdate.pending_payload(config)
 

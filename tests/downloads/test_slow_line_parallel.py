@@ -67,7 +67,7 @@ class _SlowHandler(http.server.BaseHTTPRequestHandler):
             except Exception:            # noqa: BLE001
                 return
             remaining -= n
-            time.sleep(0.12)             # ~0.5 MB/s 量级（仍低于 SLOW_MBPS=1.5）
+            time.sleep(0.02)             # 仍低于 SLOW_MBPS=1.5，触发慢线路并发路径
 
 
 @pytest.fixture()

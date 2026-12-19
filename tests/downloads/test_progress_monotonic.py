@@ -54,7 +54,7 @@ class _FlakySlowHandler(http.server.BaseHTTPRequestHandler):
                 return
             remaining -= n
             sent += n
-            time.sleep(0.05)
+            time.sleep(0.008)
             # 送了 1/4 之后有一定概率**直接断开**，逼客户端重试
             if sent > length // 4 and random.random() < 0.5:
                 try:
@@ -123,7 +123,7 @@ def test_no_timed_out_object_errors(tmp_path: Path, monkeypatch) -> None:
             self.end_headers()
             self.wfile.write(b"Z")       # 只发 1 字节
             self.wfile.flush()
-            time.sleep(4)                # 然后挂住（触发多次轮询）
+            time.sleep(1.5)                # 然后挂住（触发多次轮询，大于 _stall_window=1.0）
 
     # ⚠️ 2026-11-28：无数据窗口按"块大小 ÷ 实测速度"算（本文件那条链路看不到速度时给到
     #   上限），实测这条要等 **20 秒**才走完"线路不通"。—— 这里压到 1 秒：

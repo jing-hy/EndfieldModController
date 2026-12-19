@@ -73,12 +73,14 @@ def slow_server():
 def test_pause_takes_effect_within_seconds(tmp_path: Path, slow_server: str) -> None:
     """★ 点暂停后必须**秒级**停下（改之前要等整个无数据窗口，实测 3 分钟）。"""
     flag = {"stop": False}
+    started_evt = threading.Event()
 
     def run() -> None:
         try:
             fastnet._download_parallel(
                 slow_server, tmp_path / "x.bin",
                 size=SIZE, start=0, threads=4, timeout=30,
+                progress=lambda done, total: started_evt.set(),
                 cancel=lambda: flag["stop"], log=lambda m: None,
             )
         except fastnet.Cancelled:
@@ -88,7 +90,7 @@ def test_pause_takes_effect_within_seconds(tmp_path: Path, slow_server: str) -> 
 
     worker = threading.Thread(target=run)
     worker.start()
-    time.sleep(1.5)                              # 先让它真的跑起来
+    started_evt.wait(timeout=3.0)                # 等首块数据到达后再暂停，无需固定睡 1.5s
     flag["stop"] = True                          # ← 用户点「暂停」
     started = time.time()
     worker.join(timeout=15)

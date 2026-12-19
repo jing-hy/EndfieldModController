@@ -56,7 +56,10 @@ def step_python() -> tuple[str, bool, str]:
 
 def step_tests(full: bool) -> tuple[str, bool, str]:
     cmd = [sys.executable, "scripts/run_tests.py"]
-    if not full:
+    if full:
+        # 前端 vitest 统一由 step_frontend(True) 跑一次，避免全量重复执行两遍
+        cmd.append("--skip-frontend")
+    else:
         cmd.append("--changed")
     label = "测试（全量）" if full else "测试（改动相关）"
     ok = _run(cmd, label=label)

@@ -233,6 +233,7 @@ def test_tasklist_no_match_hint_never_becomes_a_row() -> None:
     assert procs._tasklist_unavailable('"Endfield.exe","1234","Console","1","1,000 K"') is False
 
 
+@pytest.mark.direct_diag
 def test_tasklist_runs_with_local_code_page(monkeypatch) -> None:
     """必须按系统 OEM 代码页解（`encoding="oem"`），不能写死 utf-8。"""
     from endfieldmodcontroller.diag import procs

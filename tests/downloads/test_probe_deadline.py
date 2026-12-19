@@ -39,7 +39,7 @@ class _SilentHandler(http.server.BaseHTTPRequestHandler):
             self.wfile.flush()
         except Exception:                # noqa: BLE001
             return
-        time.sleep(60)
+        time.sleep(10)
 
 
 def test_probe_deadline_applies_with_zero_data(tmp_path: Path) -> None:
@@ -52,7 +52,7 @@ def test_probe_deadline_applies_with_zero_data(tmp_path: Path) -> None:
         started = time.time()
         fastnet._download_sequential(
             f"http://127.0.0.1:{port}/x.bin", tmp_path / "x.bin",
-            total=1_000_000, stop_after=200_000, deadline_seconds=12,
+            total=1_000_000, stop_after=200_000, deadline_seconds=1.5,
             log=lambda m: None,
         )
         elapsed = time.time() - started
@@ -60,10 +60,10 @@ def test_probe_deadline_applies_with_zero_data(tmp_path: Path) -> None:
         srv.shutdown()
         srv.server_close()   # 监听 socket 也要关：只 shutdown 会漏句柄
 
-    # 12 秒的 deadline：允许一点抖动，但绝不该是 180 秒那个量级
-    assert elapsed < 60, f"探测花了 {elapsed:.1f}s —— deadline 没在'没数据'时生效"
-  # 并行/满载下 wall-clock 会被拉长 —— 这里守的是**量级**（真回归是分钟级：等整个无数据窗口 / 下完整个文件），不是精确秒数
-    assert elapsed >= 5, f"太快了（{elapsed:.1f}s），可能没真的等过 deadline"
+    # 1.5 秒的 deadline：允许一点抖动，但绝不该是 180 秒那个量级
+    assert elapsed < 10, f"探测花了 {elapsed:.1f}s —— deadline 没在'没数据'时生效"
+    # 并行/满载下 wall-clock 会被拉长 —— 这里守的是**量级**（真回归是分钟级：等整个无数据窗口 / 下完整个文件），不是精确秒数
+    assert elapsed >= 0.5, f"太快了（{elapsed:.1f}s），可能没真的等过 deadline"
 
 
 def test_probe_window_is_capped_by_deadline(tmp_path: Path) -> None:
