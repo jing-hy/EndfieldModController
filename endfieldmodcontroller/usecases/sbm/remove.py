@@ -42,8 +42,19 @@ def remove(ports: _ports.Ports, config: Any,
             actions.append(f"保留 loader {name}（plugin 里还有其它插件：{', '.join(others)}）")
             continue
         if not ports.files.is_file(backup):
+            # 未安装备份时，如果目标本身不是 proxy（已是官方原版），直接跳过，避免离线误报失败。
+            if not ports.files.is_file(target) or not ports.files.is_proxy(target):
+                continue
             got = ports.originals.download_official(config, name, log)
             if not got.get("ok"):
+                if name.lower() == "vulkan-1.dll":
+                    # 官方清单不包含根目录 vulkan-1.dll，确认是 proxy 时可直接安全移除。
+                    try:
+                        ports.files.unlink(target)
+                        actions.append(f"移除注入 {name}")
+                    except OSError as exc:
+                        warnings.append(f"处理 {name} 失败: {exc}")
+                    continue
                 warnings.append(
                     f"{name}: 没有本地原版副本，且从官方 CDN 取回失败 —— "
                     f"**保留注入不动**（删了游戏可能起不来）：{got.get('message') or ''}")

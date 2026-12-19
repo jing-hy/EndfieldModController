@@ -63,6 +63,8 @@ export interface DownloadItem {
   cover_data: string;
   /** 「已解压但没有 .ini」的特殊标记（后端 mod_item 之外的旁路字段）。 */
   warning?: boolean;
+  /** 失败但保留了半成品，支持点「继续」续传。 */
+  resumable?: boolean;
   [extra: string]: unknown;
 }
 
@@ -233,11 +235,15 @@ export function clampPercent(value: unknown): number {
  * 任务已完结且有总量时直接给 100 —— 后端的百分数可能因为"最后一项没上报"停在 99.x。
  */
 export function taskPercent(
-  task: Pick<DownloadTask, "byte_percent" | "percent" | "done" | "total_bytes"> | null | undefined,
+  task: Pick<DownloadTask, "byte_percent" | "percent" | "done" | "total_bytes" | "cancelled" | "stopped" | "paused" | "counts"> | null | undefined,
 ): number {
   if (!task) return 0;
   const raw = Number(task.byte_percent || task.percent || 0);
-  if (task.done && Number(task.total_bytes || 0) > 0) return 100;
+  const failed = Number((task.counts && task.counts.failed) || 0);
+  if (task.done && Number(task.total_bytes || 0) > 0
+      && !task.cancelled && !task.stopped && !task.paused && failed <= 0) {
+    return 100;
+  }
   return clampPercent(raw);
 }
 

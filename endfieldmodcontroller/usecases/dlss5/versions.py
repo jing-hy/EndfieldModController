@@ -20,6 +20,8 @@ Logger = Callable[[str], None] | None
 
 def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) -> dict[str, Any]:
     """更新页用：查各组件最新版本（联网）。"""
+    if ports.environment.is_lite():
+        return {"errors": []}
     report: dict[str, Any] = {"errors": []}
 
     try:
@@ -49,7 +51,7 @@ def check_updates(ports: _ports.Ports, config: AppConfig, log: Logger = None) ->
                 report[key] = {
                     "current": installed,
                     "latest": tag,
-                    "update_available": bool(tag and installed != tag),
+                    "update_available": bool(tag and installed and installed != tag),
                     "asset": str((asset or {}).get("name") or ""),
                     "size": int((asset or {}).get("size") or 0),
                     "download_url": str((asset or {}).get("browser_download_url") or ""),

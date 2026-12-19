@@ -83,15 +83,30 @@ def _check_reshade(ports: _ports.Ports, config: AppConfig, report: dict[str, Any
             # ⚠️ 这个表达式**别"化简"成 `latest != current`**：`current` 来自 dll 的
             #    `FileVersion`（形如 `6.8.0.2155`，带 build 段），而 `latest` 只有 `6.8.0` ——
             #    直接比会**永远判成"有更新"`。原来就是截前两段来比的，保持不变。
-            "update_available": bool(
-                latest and current
-                and latest != current.split(".")[0] + "." + ".".join(current.split(".")[1:3])),
+            "update_available": _reshade_newer(latest, current),
             "download_url": _kd.RESHADE_SETUP_URL.format(version=latest) if latest else "",
             "note": msg("component.reshade_update_note"),
         }
     except Exception as exc:  # noqa: BLE001
         report["errors"].append(f"ReShade 检查失败: {exc}")
         return {}
+
+
+def _version_tuple(text: str) -> tuple[int, ...]:
+    nums: list[int] = []
+    for part in str(text or "").lstrip("vV").split("."):
+        digits = "".join(ch for ch in part if ch.isdigit())
+        if not digits:
+            break
+        nums.append(int(digits))
+    return tuple(nums[:3])
+
+
+def _reshade_newer(latest: str, current: str) -> bool:
+    """语义比较：只有上游版本严格高于本机版本（前 3 段）才算有更新。"""
+    lt = _version_tuple(latest)
+    ct = _version_tuple(current)
+    return bool(lt and ct and lt > ct)
 
 
 def _current_reshade_version(ports: _ports.Ports, config: AppConfig) -> str:

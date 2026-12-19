@@ -175,27 +175,8 @@ def stage_and_prepare(
         legacy = staging_root / legacy_name
         if ports.files.exists(legacy) and ports.safety.is_library_safe(library_root, legacy):
             ports.files.remove_tree(legacy, ignore_errors=True)
-    # 无条件清空所有既存的 MC_* 产物：不能只信 manifest —— manifest 丢失时（例如
-    # 内置 XXMI 是后复制进来的）旧产物会留在原地，与本次 staging 形成**同角色成对**，
-    # EFMI 同时加载两个同角色 Mod 会直接把游戏搞崩（2026-09-27 实测）。
-    try:
-        for child in ports.files.iter_dir(staging_root):
-            if child.name.startswith("MC_") and ports.files.is_dir(child):
-                if not ports.safety.is_library_safe(library_root, child):
-                    continue
-                ports.files.remove_tree(child, ignore_errors=True)
-    except OSError:
-        pass
-    # ⚠️ **只清「我们自己的产物」**（2026-10-01 数据安全加固）：
-    #    以前这里是"清空 staging 目录里**所有** Mod（含有人手动放进去的）"，理由是
-    #    "控制器是 Mods 目录的唯一管理者"。这条在真实环境里会咬人：`staging_mods_dir`
-    #    完全可以指向**用户自己那份 XXMI 的 Mods**（一份真实诊断包就是
-    #    `F:\\XXMI Launcher\\EFMI\\Mods`），而那里躺着用户手工放进去的皮肤 —— 一次
-    #    "库为空的一键启动"就会把它们删光（用户红线：「任何情况（除用户手动点击移出库外）
-    #    都不要动用户的 mod 库」）。
-    #    判据改成两者之一才算我们的：① 名字以 `MC_` 开头（`stage_and_prepare` 的命名）；
-    #    ② 在 `active_targets.json` 里记录过（我们上次复制进去的）。其余一律**保留**，
-    #    并在结果里列出来，由收编流程/自检提示用户处置 —— 宁可留着让他自己删，也不静默删他文件。
+    # 只删已不存在/未选中的旧 MC_* 目录，保留仍选中且指纹未变的目录让快路径真正生效。
+    planned_names = {f"MC_{safe_name(mod.group)}_{safe_name(mod.name)}" for mod in efmi_plan}
     keep = {"MC_Controller", "DISABLED"}
     previous_targets = {str(ports.files.resolve(Path(item))) for item in manifest_targets}
     kept_manual: list[str] = []
@@ -209,7 +190,8 @@ def stage_and_prepare(
                 ports.files.remove_tree(child, ignore_errors=True)
                 continue
             if child.name.startswith("MC_") or str(ports.files.resolve(child)) in previous_targets:
-                ports.files.remove_tree(child, ignore_errors=True)
+                if child.name not in planned_names:
+                    ports.files.remove_tree(child, ignore_errors=True)
                 continue
             kept_manual.append(child.name)
     except OSError:
@@ -278,6 +260,7 @@ def stage_and_prepare(
         if unchanged(recorded, source_fp, dest_fp):
             new_fingerprints[dest.name] = compose(source_fp, dest_fp)
             skipped_unchanged.append(dest.name)
+            active_targets.append(str(dest))
             # ⚠️ 与下面"复制成功"那条**用同一种形式**（`str(dest)`）：`active_pairs` 的
             #    第二项会被后续当作**路径**用（生成控制器、写 actions），
             #    一个给目录名一个给完整路径会让两者行为不一致。
@@ -396,6 +379,7 @@ def stage_and_prepare(
         # 因为 Mods 里已经有一份同名/同 namespace 的手动目录而**主动跳过**的 Mod：
         # 再 stage 一份会让 EFMI 同时加载同角色两份（2026-11-16）。
         "skipped_manual_conflict": skipped_manual_conflict,
+        "stage_failed": stage_failed,
         "eff_mods": [m.to_dict() for m in eff_plan],
         "eff_staged_targets": eff_staged_targets,
     }

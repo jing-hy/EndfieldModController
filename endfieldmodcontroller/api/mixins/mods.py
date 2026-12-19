@@ -19,7 +19,8 @@ from ...usecases.session import state as uc_state
 #: 「分类」下拉里的四个辅助分组名（顺序 = 界面顺序）。
 #: 它们**不许**当角色名写（判据在用例层 character_gate）。
 ASSIST_GROUPS: tuple[str, ...] = (
-    core.WALLPAPER_GROUP, core.ASSIST_GROUP_HIDE, core.ASSIST_GROUP_TOOL, core.ASSIST_GROUP_OTHER,
+    core.WALLPAPER_GROUP, core.ASSIST_GROUP_HIDE, core.ASSIST_GROUP_TOOL,
+    core.ASSIST_GROUP_TEXTURE, core.ASSIST_GROUP_OTHER,
 )
 #: 换预览图的选图框：**只列图片**，别让用户在一堆 dll 里翻。
 COVER_FILE_TYPES: tuple[str, ...] = (
@@ -218,17 +219,19 @@ class ModsMixin:
         if mod is None:
             return uc_modlib.mod_not_found(mod_id)
         self.session_ports.observe.log(uc_modlib.delete_log(mod.name))
+        top = self._library_top_dir(mod)
+        target_path = top if (top is not None and top.is_dir()) else mod.path
         result = modlib.delete_mod(
-            self.config, mod.path,
+            self.config, target_path,
             log=self.session_ports.observe.log,
         )
         reason = uc_modlib.delete_follow_up(result)
         if reason:
-            # ⚠️ 2026-12-12（卡 #40）：触摸形变 Mod 的"移出库就别再装回来"（optout）已删除 ——
-            # 本程序不再代为下载/安装它，所以没有"被自动补回来"这回事，只需取消勾选。
             try:
-                self._unselect_mod(mod_id)
-            except OSError:
+                was_selected = bool(self._unselect_mod(mod_id))
+                if was_selected:
+                    self.apply_selection()
+            except Exception:  # noqa: BLE001
                 pass
         self._invalidate_mods()
         return result
@@ -271,6 +274,11 @@ class ModsMixin:
             return uc_modlib.purge_failed(exc)
 
         self._invalidate_mods()
+        if unselected:
+            try:
+                self.apply_selection()
+            except Exception:  # noqa: BLE001
+                pass
         # ⚠️ 2026-12-12（卡 #40）：这里不再记"别再装回来"（optout）—— 本程序不再下载/安装
         # 触摸形变 Mod，删掉就是删掉，下次一键启动也不会自己冒出来。
         self.session_ports.observe.log(uc_modlib.purge_log(mod.name, str(top)))
@@ -381,7 +389,7 @@ class ModsMixin:
         """可选角色名单，供弹窗下拉使用（拼装规则在用例层 known_characters）。"""
         base = [name for name, _aliases in core.load_character_aliases()]
         return uc_modlib.known_characters(
-            base, ((mod.group, mod.is_dependency) for mod in self._mods()))
+            base, ((mod.group, mod.is_dependency or mod.kind == "assist") for mod in self._mods()))
 
     def pending_characters(self) -> dict[str, Any]:
         """列出**角色归属不确定**的 Mod，供界面弹窗让用户选择。

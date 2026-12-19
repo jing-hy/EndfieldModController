@@ -69,6 +69,9 @@ export const store = reactive({
   autoStartOfficialNote: "",      // 下载页提示用的一句话（缺了哪些 dll）
   resumeLaunchAfterRepair: false, // 修复跑完要回启动页继续启动（用户主动取消时清掉）
   autoLaunchPending: false,       // 启动页 onActivated 看到就直接再点一次一键启动
+  // 全局冲突处理弹窗（启动前风险与崩溃弹窗可直接打开，不必跳去 Mod 库干等）
+  conflictDialogOpen: false,
+  conflictGroups: [],
   // **侧栏「下载」徽标 + 商城页"已加入下载"的同一份真源**（2026-10-07）：
   // 用户要求「看商城不用下一个就跳转一次，**但是要有动态**」—— 那个"动态"就是它：
   // App.vue 每 2 秒问一次 `downloads_active_count`，商城/下载页都读这一个数字，
@@ -167,6 +170,18 @@ export function closeSettings() {
 export function showAbout() {
   store.settingsMode = "about";
   store.settingsOpen = true;
+}
+
+/** 打开全局冲突处理弹窗。 */
+export function openConflictDialog(groups) {
+  store.conflictGroups = Array.isArray(groups) ? groups : [];
+  store.conflictDialogOpen = store.conflictGroups.length > 0;
+}
+
+/** 关闭全局冲突处理弹窗。 */
+export function closeConflictDialog() {
+  store.conflictDialogOpen = false;
+  store.conflictGroups = [];
 }
 
 /** 从说明返回设置（保留上次的分类）。 */

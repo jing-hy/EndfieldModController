@@ -428,11 +428,14 @@ class CoreMixin:
         try:
             from ... import eff
 
+            active_ids = kept if getattr(self.config, "efmi_injection", True) else []
             result = activation.stage_and_prepare(
                 self.config.library_path,
                 self.config.staging_mods_path,
                 self.config.runtime_path,
-                selected_ids=kept,
+                selected_ids=active_ids,
+                hotkey_takeover=bool(getattr(self.config, "hotkey_takeover", False)),
+                allow_same_character=bool(getattr(self.config, "allow_same_character_mods", False)),
                 prefer_internal_dependencies=self.config.prefer_internal_dependencies,
                 eff_mods_dir=eff.mods_dir(self.config),
                 eff_enabled=bool(getattr(self.config, "eff_injection", True)),

@@ -73,6 +73,8 @@ class StateMixin:
         self._ui_ready.wait(timeout=15)
 
     def _warm_autofill_config(self) -> None:
+        if uc_settings.is_autopath_locked(self.config):
+            return
         try:
             if self.config.autofill(deep=True):
                 try:
@@ -107,7 +109,10 @@ class StateMixin:
         """乳摇（SBM）角色参数：上游 Release 停在旧版 ⇒ 管理器自己补**缺失**的角色。
 
         只补缺失（不覆盖用户调过的幅度/频率）；24 小时节流、失败静默。
+        关掉乳摇开关时不往游戏目录写数据（免得刚还原干净的原版目录又变脏）。
         """
+        if not getattr(self.config, "secondary_motion_injection", True):
+            return
         try:
             from ... import sbm_data_sync
             report = sbm_data_sync.sync(self.config, log=self.session_ports.observe.log)
@@ -452,7 +457,7 @@ class StateMixin:
             "xxmi_launcher": _cfg.auto_detect_xxmi(refresh=True),
             "migoto_loader": _cfg.auto_detect_migoto_loader(refresh=True),
             "official_launcher": _cfg.auto_detect_official_launcher(refresh=True),
-            "game_exe": _cfg.auto_detect_game_dir(refresh=True),
+            "game_exe": _cfg.auto_detect_game_exe(refresh=True),
             "secondary_motion_dir": _cfg.auto_detect_secondary_motion(),
         }
         current = {key: getattr(self.config, key, "") for key in detected}

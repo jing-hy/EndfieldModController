@@ -57,6 +57,7 @@ def download_update(
     actual = ports.payload.sha256(target)
     size = int(ports.files.stat_size(target))
     if size < MIN_PAYLOAD_BYTES:
+        _unlink_quietly(ports, target)
         return {"ok": False, "message": msg("appupdate.payload_too_small", size=size),
                 "path": str(target)}
     expected = str(digest or "").replace("sha256:", "").strip().lower()

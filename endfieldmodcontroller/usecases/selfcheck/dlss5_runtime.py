@@ -56,7 +56,8 @@ def check_dlss5_gpu_support(ports: _ports.Ports, config: Any, report: Report,
             pass
         try:
             ports.components.set_component_addons(config, "dlss5", False)
-            ports.components.configure_dlss5_injection(config, enabled=True)
+            if getattr(config, "dlss5_injection", False):
+                ports.components.configure_dlss5_injection(config, enabled=True)
         except Exception:  # noqa: BLE001 - 关不掉文件不影响判词
             pass
         turned_off = True

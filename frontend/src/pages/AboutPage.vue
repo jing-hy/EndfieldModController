@@ -8,6 +8,19 @@
 import { computed } from "vue";
 import { store } from "../store.js";
 import { t } from "../lib/i18n.js";
+import { showToast } from "../lib/dialog.js";
+import Btn from "../components/ui/Btn.vue";
+
+const AI_PROMPT = "我在使用终末地 Mod 管理器，请你先读 https://github.com/jing-hy/EndfieldModController/blob/main/AGENTS.md ，再按它排查；需要时可以问我要程序位置和游戏位置。我的问题是：";
+async function copyAiPrompt() {
+  const text = t(AI_PROMPT);
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(t("已复制提示词"), "success");
+  } catch {
+    showToast(t("复制失败，请手动选中复制"), "warn");
+  }
+}
 
 const REPO = "https://github.com/jing-hy/EndfieldModController";
 const repo = computed(() => store.state.repo_url || REPO);
@@ -25,7 +38,7 @@ const isLite = computed(() => ((store.state && store.state.edition) || "full") =
     <ul>
       <li>{{ t("DLSS5、第一人称与服装 Mod 由同一套底座承载，底座随程序内置。") }}</li>
       <li>{{ t("注入交给 XXMI 完成，游戏目录里不额外放文件。") }}</li>
-      <li>{{ t("启动页的「三件套注入」开关：开 = 三个都启用，关 = 只跑服装 Mod。") }}</li>
+      <li>{{ t("启动页的「禁用 ReShade 注入」开关：开 = 清走注入更安全，关 = DLSS5 与第一人称可用。") }}</li>
     </ul>
   </div>
 
@@ -44,7 +57,7 @@ const isLite = computed(() => ((store.state && store.state.edition) || "full") =
       <li>{{ t("按") }} <kbd>Home</kbd> {{ t("打开 ReShade：插件页里应有 DLSS5 与 Endfield Enhancer。") }}</li>
       <li>{{ t("DLSS5：勾「启用 DLSS 神经渲染」与「启用超分」。") }}</li>
       <li>{{ t("第一人称：Camera Controls 打开，战斗时不强制第三人称。") }}</li>
-      <li>{{ t("快捷键：") }}<kbd>F6</kbd> {{ t("神经渲染、") }}<kbd>F11</kbd> {{ t("Mod 显示、") }}<kbd>,</kbd> {{ t("第一人称、") }}<kbd>F12</kbd> {{ t("帮助。") }}</li>
+      <li>{{ t("快捷键：") }}<kbd>F6</kbd> {{ t("神经渲染、") }}<kbd>F11</kbd> {{ t("Mod 显示、") }}<kbd>F1</kbd> {{ t("第一人称、") }}<kbd>F12</kbd> {{ t("帮助。") }}</li>
     </ul>
   </div>
 
@@ -71,7 +84,7 @@ const isLite = computed(() => ((store.state && store.state.edition) || "full") =
   <div class="about-card">
     <h3>{{ t('注意') }}</h3>
     <ul>
-      <li>{{ t("游戏目录里别的工具留下的 proxy 会出现在「检查游戏目录注入」里，与本程序无关。") }}</li>
+      <li>{{ t("游戏目录里别的工具留下的插件可在「设置 → 维护 → 还原游戏本体」中一并备份移走。") }}</li>
     </ul>
     <div class="about-warning-block">
       <b>{{ t("Mod 有 ToS / 账号风险") }}</b>：{{ t("显卡压力也比单开大，请自行判断是否使用。") }}
@@ -109,6 +122,9 @@ const isLite = computed(() => ((store.state && store.state.edition) || "full") =
       <li>{{ t("把下面这段发给 AI，最后一句换成你的问题并附上诊断包：") }}</li>
     </ul>
     <pre class="result-mono">{{ t("我在使用终末地 Mod 管理器，请你先读 https://github.com/jing-hy/EndfieldModController/blob/main/AGENTS.md ，再按它排查；需要时可以问我要程序位置和游戏位置。我的问题是：") }}</pre>
+    <div style="margin-top: var(--sp-2)">
+      <Btn size="sm" @click="copyAiPrompt">{{ t("复制提示词") }}</Btn>
+    </div>
     <div class="text-muted text-xs" style="line-height: 1.75">
       {{ t("确认是程序的问题就提 PR，没账号就在群里发。") }}
     </div>

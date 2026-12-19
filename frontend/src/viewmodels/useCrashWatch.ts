@@ -6,7 +6,7 @@
 import { call, currentPort } from "../lib/bridge/index";
 import { t } from "../lib/i18n.js";
 import { showModalDialog, showToast } from "../lib/dialog.js";
-import { store } from "../store.js";
+import { openConflictDialog, store } from "../store.js";
 
 /** 崩溃轮询间隔（旧实现就是 3 秒）。 */
 export const CRASH_POLL_MS = 3000;
@@ -43,11 +43,13 @@ async function maybeShowInjectionNotice(notice: Dict) {
   //   用户只会问"为什么不生效"。用户原话：「现在不是已经有检查 xxmi 是否注入成功的吗，
   //   如果没成功可以弹个弹窗说明」。
   const notD3d11 = String(notice.kind || "") === "not_d3d11";
+  const isLite = String((store.state && store.state.edition) || "full").toLowerCase() === "lite";
+  const reshadeOff = isLite || !!(store.state && store.state.config && (store.state.config as Dict).reshade_disabled);
   const lines = official
     ? [
-        t("这局游戏没带上 ReShade 和服装 Mod。"),
+        t(reshadeOff ? "这局游戏没带上服装 Mod。" : "这局游戏没带上 ReShade 和服装 Mod。"),
         t("这局是从官方启动器进的，绕过一键启动。"),
-        t("所以 DLSS5、第一人称、面板和服装 Mod 都不生效。"),
+        t(reshadeOff ? "所以面板和服装 Mod 都不生效。" : "所以 DLSS5、第一人称、面板和服装 Mod 都不生效。"),
         "",
         t("想带上它们：退出游戏，在 XXMI Launcher 点 Start。"),
         t("别用官方启动器或桌面快捷方式进游戏。"),
@@ -68,14 +70,22 @@ async function maybeShowInjectionNotice(notice: Dict) {
         t("还这样就导出诊断包发出来。"),
       ];
   try {
-    await showModalDialog({
+    const choice = await showModalDialog({
       title: official ? t("不是从 XXMI 进")
         : notD3d11 ? t("这局没走 DX11")
         : t("注入没进本局"),
       message: lines.join("\n"),
       okText: t("知道了"),
+      cancelText: t("导出诊断包"),
+      extraButtons: !official && !notD3d11 ? [{ text: t("导出诊断包"), value: "export" }] : [],
       showCancel: false,
     });
+    if (choice === "export") {
+      try {
+        const diag = dict(await call("export_diagnostics"));
+        if (diag.ok && diag.path) showToast(t("诊断包已导出"), "success");
+      } catch { /* 忽略 */ }
+    }
   } catch { /* 弹窗失败不该影响轮询 */ }
   try { await call("dismiss_injection_notice", key); } catch { /* 清不掉下次再弹一次而已 */ }
 }
@@ -174,12 +184,11 @@ async function pollCrash() {
       if (choice === "redownload") {
         await redownloadDependencies();
       } else if (choice === "conflict") {
-        // 跳到 Mod 库并让那边自己把冲突窗弹出来（它读 `conflict_groups`）
-        store.tab = "library";
+        // 直接打开全局冲突处理弹窗，无需先跳页干等
         try {
           const info = dict(await call("conflict_groups"));
           const groups = Array.isArray(info.groups) ? info.groups : [];
-          if (groups.length) showToast(t("发现") + " " + groups.length + " " + t("组冲突，去「Mod 库」页处理。"), "warn");
+          if (groups.length) openConflictDialog(groups);
           else showToast(t("没检测到冲突组（可能是旧记录）。"), "info");
         } catch { /* 忽略 */ }
       } else if (choice && path) {

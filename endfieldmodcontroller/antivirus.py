@@ -138,6 +138,10 @@ def status(config: AppConfig) -> dict[str, Any]:
     if err:
         info["note"] = err
         return info
+    if not paths and not info["admin"]:
+        # 非管理员在 Win10/11 下 Get-MpPreference 不报错而是返回空数组，不能误报"白名单全缺失"。
+        info["note"] = msg("antivirus.non_admin_exclusions_unreadable")
+        return info
     info["supported"] = True
     info["exclusions"] = paths
     lowered = {str(p).rstrip("\\").lower() for p in paths}
@@ -195,6 +199,19 @@ def apply_exclusions(config: AppConfig, *, log: Callable[[str], None] | None = N
     return result
 
 
+def _strip_defender_prefix(resource: str) -> str:
+    """剥掉 Defender Resources 前缀（如 `file:_C:\\...`、`containerfile:_C:\\...`）。"""
+    text = resource.strip()
+    if ":_" in text:
+        return text.split(":_", 1)[1].strip()
+    return text
+
+
+def _path_under_root(path_text: str, prefix: str) -> bool:
+    norm = path_text.rstrip("\\").lower()
+    return norm == prefix or norm.startswith(prefix + "\\")
+
+
 def recent_detections(roots: Sequence[Path], *, limit: int = 10) -> tuple[list[dict[str, Any]], str]:
     """Defender 近期的**检测/处置记录**，只留**路径落在 roots 下**的那些。
 
@@ -221,7 +238,7 @@ def recent_detections(roots: Sequence[Path], *, limit: int = 10) -> tuple[list[d
         when, threat, resources = parts[0].strip(), parts[1].strip(), parts[2].strip()
         files = [item.strip() for item in resources.split(";") if item.strip()]
         related = [f for f in files
-                   if any(f.rstrip("\\").lower().startswith(prefix) for prefix in lowered)]
+                   if any(_path_under_root(_strip_defender_prefix(f), prefix) for prefix in lowered)]
         if not related:
             continue                      # 与本项目无关的隔离记录 —— 不打扰用户
         hits.append({"time": when, "threat_id": threat, "files": related})

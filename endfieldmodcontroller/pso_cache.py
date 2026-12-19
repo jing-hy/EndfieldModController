@@ -40,10 +40,19 @@ CACHE_NAMES = ("vulkan_pso_cache.bin", "dx11_pso_cache.bin")
 #: "驱动安装时间" —— DriverStore 里的文件保留安装时间，跨机器可比。
 #: ⚠️ 目录前缀**随驱动包名变**（实测见过 nvlti / nv_dispi / nvmi 三种），所以只按 nv* 扫，
 #: 再按文件名认驱动 —— 写死某一种前缀会在别的驱动版本上**静默失效**。
-_DRIVER_DIR_GLOBS = ("DriverStore/FileRepository/nv*",)
-_DRIVER_FILE_NAMES = ("nvoglv64.dll", "nvwgf2umx.dll", "nvapi64.dll")
-#: 后备：System32 下的 NVIDIA 用户态库（DriverStore 里一个都没命中时用它；同样是驱动更新时被改写）。
-_SYSTEM32_DRIVER_FILES = ("nvapi64.dll",)
+_DRIVER_DIR_GLOBS = (
+    "DriverStore/FileRepository/nv*",
+    "DriverStore/FileRepository/u0*",
+    "DriverStore/FileRepository/ati*",
+    "DriverStore/FileRepository/iigd*",
+)
+_DRIVER_FILE_NAMES = (
+    "nvoglv64.dll", "nvwgf2umx.dll", "nvapi64.dll",
+    "amdxc64.dll", "amdvlk64.dll", "aticfx64.dll",
+    "igd10iumd64.dll", "igvk64.dll",
+)
+#: 后备：System32 下的用户态显卡库（DriverStore 里一个都没命中时用它；同样是驱动更新时被改写）。
+_SYSTEM32_DRIVER_FILES = ("nvapi64.dll", "amdxc64.dll", "igvk64.dll")
 
 #: 缓存比驱动早这么多秒才算"旧驱动时代的"。
 #: ⚠️ 用 6 小时而不是 60 秒：驱动装完当天玩过一次，缓存 mtime 就会被游戏写成"驱动之后"；

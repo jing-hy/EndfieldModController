@@ -18,6 +18,7 @@ from typing import Any
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...messages import msg
 from ...usecases.session import diagnostics_ui as uc_diag
+from ...usecases.session import tasks as uc_tasks
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
 
@@ -234,17 +235,16 @@ class DepsMixin:
                     manifest_all, self.config.library_path, required_names)
                 combined_specs = {key: spec for key, spec in manifest_all.items() if spec.enabled}
                 combined_specs.update(missing_specs)
+                lite = edition.is_lite()
                 try:
-                    # ⚠️ **不要写 `len(...) or 1`**（2026-10-04 修）：清单为空 = 真的没有要
-                    # 处理的项，`0 or 1` 会**凭空把分母加 1**，于是完成时"100%"和"N/N 项"
-                    # 对不上（多出的一项永远补不齐）。`_estimate_update_total()` 里已经因为
-                    # 同一个写法踩过一次并留了注释，这里是漏改的同一处。
-                    asset_count = len(runtime_assets.manifest_entries(self.config))
+                    # ⚠️ **不要写 `len(...) or 1`**（2026-10-04 修）
+                    asset_count = 0 if lite else len(runtime_assets.manifest_entries(self.config))
                 except Exception:  # noqa: BLE001
                     asset_count = 0
+                dlss5_count = 0 if lite else len(dlss5_fetcher.COMPONENTS)
                 self._dep_task["total"] = max(
                     len(combined_specs), 1,
-                ) + 3 + len(dlss5_fetcher.COMPONENTS) + asset_count + 1
+                ) + 3 + dlss5_count + asset_count + 1
                 # 把预估值单独留一份：完成时用它和实际项数比对，差得多就说明预估公式要校准
                 self._dep_task["estimated_total"] = self._dep_task["total"]
                 self._dep_task["current"] = 0
@@ -444,8 +444,7 @@ class DepsMixin:
                 #   `✓` = 成功（前端绿字）。**只有真的失败才提示离线包** ——
                 #   中途"换线路/重试"那些是正常自动切换，不许当失败报（老教训）。
                 failed_items = [item for item in results
-                                if str(getattr(item, "status", "")) in
-                                {"error", "missing", "missing_source"}]
+                                if uc_tasks.is_dep_failure(getattr(item, "status", ""))]
                 if failed_items:
                     names = "、".join(str(getattr(item, "key", "") or "?")
                                       for item in failed_items[:4])
@@ -530,7 +529,7 @@ class DepsMixin:
             try:
                 from ... import poser
 
-                installed["Poser"] = str(poser.installed_version(self.config) or "")
+                installed["Poser"] = str((poser.status(self.config, include_web=False) or {}).get("version") or "")
             except Exception:            # noqa: BLE001
                 pass
             try:

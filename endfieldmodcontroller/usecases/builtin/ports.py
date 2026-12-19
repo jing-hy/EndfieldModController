@@ -117,13 +117,15 @@ class Targets(Protocol):
 
 
 class Launcher(Protocol):
-    """XXMI 门面：依赖页日志、XXMI 配置里的 importer_folder。"""
+    """XXMI 门面：依赖页日志、XXMI 配置里的 importer_folder、版本形态。"""
 
     def note(self, config: Any, message: str) -> None: ...
 
     def log(self, config: Any, message: str) -> None: ...
 
     def importer_folder(self, config: Any) -> dict[str, Any]: ...
+
+    def is_lite(self) -> bool: ...
 
 
 class Crashwatch(Protocol):

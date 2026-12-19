@@ -3,8 +3,9 @@
 // 服装 Mod页（旧 #tab-library）：三个分区卡片 —— 皮肤 Mod / 下载 Mod / Mod 列表。
 // 分组与过滤规则照抄旧 renderMods：按 conflict_group||group 分组，
 // 跳过 _deps 分组与 kind=dependency/tool/assist（那些由依赖页 / 辅助页管）。
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { t } from "../lib/i18n.js";
+import { isLibraryMod } from "../domain/modlib";
 import { saveSetting, settings } from "../lib/settings.js";
 // 工具栏的「已发现 N 个 Mod」读的是全局状态（只读展示，不在这里改）。
 import { store } from "../store.js";
@@ -34,6 +35,9 @@ const {
   downloadAvatars, avatarSrc, openCharacter, backToCharacters, setCharacterView,
   toggleMod, openMenu, cancelMenuClose, scheduleMenuClose, closeMenu, menuAct, scan, setMenuElement,
 } = vm;
+const libraryModCount = computed(() =>
+  Array.isArray(store.state.mods) ? store.state.mods.filter((m) => isLibraryMod(m)).length : 0,
+);
 </script>
 
 <template>
@@ -100,7 +104,7 @@ const {
       <div class="toolbar">
         <Btn @click="scan" :disabled="busy">{{ t("重新扫描") }}</Btn>
         <span class="toolbar-status">
-          <template v-if="store.ready">{{ t("已发现") }} {{ store.state.mods ? store.state.mods.length : 0 }} {{ t("个 Mod，已按角色分组") }}</template>
+          <template v-if="store.ready">{{ t("已发现") }} {{ libraryModCount }} {{ t("个 Mod，已按角色分组") }}</template>
           <template v-else>{{ t("正在读取 Mod 库…") }}</template>
         </span>
         <span class="toolbar-search">
@@ -158,10 +162,13 @@ const {
       </div>
       <div v-else-if="!groups.length" class="empty-state">
         <Library :size="30" class="empty-icon" />
-        <!-- 两种情况必须说清楚：库里真的没有 vs 搜索没匹配上（文案混用会让人以为 Mod 丢了） -->
-        <div class="empty-title">{{ keyword ? t("没有匹配的 Mod") : t("还没有发现 Mod") }}</div>
+        <!-- 两种/三种情况必须说清楚：搜索没匹配 / 某角色暂无 Mod / 库里真的没有 -->
+        <div class="empty-title">{{ keyword ? t("没有匹配的 Mod") : (characterView && character ? t("该角色还没有 Mod") : t("还没有发现 Mod")) }}</div>
         <template v-if="keyword">
           <div>{{ t("当前搜索「") }}{{ keyword }}{{ t("」没有结果，换关键词或清空。") }}</div>
+        </template>
+        <template v-else-if="characterView && character">
+          <div>{{ t("「") }}{{ t(character) }}{{ t("」目前还没有归属的服装 Mod，可拖入压缩包或从「其他」改归属。") }}</div>
         </template>
         <template v-else>
           <div>{{ t("拖入压缩包即可导入，也可粘贴网址。") }}</div>

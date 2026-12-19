@@ -44,19 +44,22 @@ def read_official(ports: _ports.Ports, config: AppConfig) -> dict[str, Any] | No
     return data
 
 
+def _norm_rel(path: str) -> str:
+    return str(path or "").replace("\\", "/").strip("/").lower()
+
+
 def official_index(official: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
-    """`{文件名(小写): {md5, sha256, size}}` —— 只按文件名匹配（官方清单是相对游戏根）。"""
+    """`{相对路径(小写, 正斜杠): {md5, sha256, size}}` —— 防止子目录同名文件覆盖根目录条目。"""
     index: dict[str, dict[str, Any]] = {}
     if not official:
         return index
     for item in official.get("files") or []:
         if not isinstance(item, dict):
             continue
-        path = str(item.get("path") or item.get("relative") or "").replace("\\", "/")
-        name = path.rsplit("/", 1)[-1].lower()
-        if not name:
+        rel = _norm_rel(str(item.get("path") or item.get("relative") or ""))
+        if not rel:
             continue
-        index[name] = {
+        index[rel] = {
             "md5": str(item.get("md5") or "").lower(),
             "sha256": str(item.get("sha256") or "").lower(),
             "size": int(item.get("size") or 0),
@@ -67,7 +70,7 @@ def official_index(official: dict[str, Any] | None) -> dict[str, dict[str, Any]]
 def official_coverage(official: dict[str, Any] | None, entries: list[dict[str, Any]]) -> int:
     """基线里有几项在官方清单里也认得（用来提示"这份官方清单覆盖了多少"）。"""
     index = official_index(official)
-    return sum(1 for entry in entries if str(entry.get("relative") or "").lower() in index)
+    return sum(1 for entry in entries if _norm_rel(str(entry.get("relative") or "")) in index)
 
 
 def compare_official(ports: _ports.Ports, relpath: str, path: Path | None,
@@ -76,7 +79,7 @@ def compare_official(ports: _ports.Ports, relpath: str, path: Path | None,
     if not official:
         return {"status": "official_unknown"}
     index = official_index(official)
-    expected = index.get(relpath.lower())
+    expected = index.get(_norm_rel(relpath))
     if not expected:
         return {"status": "not_covered"}
     if path is None or not ports.files.is_file(path):

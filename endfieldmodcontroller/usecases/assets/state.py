@@ -11,6 +11,7 @@ from typing import Any
 from ...assets import constants as _kd
 
 from . import dlssnr as _dlssnr
+from . import expand as _expand
 from . import ports as _ports
 from . import sources as _sources
 
@@ -82,18 +83,21 @@ def asset_report(ports: _ports.Ports, config: Any) -> dict[str, dict[str, Any]]:
             "in_use": bool(in_use),
             "arch": [int(item) for item in (entry.get("arch") or []) if str(item).isdigit()],
         }
-    # 资产包整体一条：本地 `assets\\` 有没有展开、要不要去 Release 取或导入本地 zip。
+    # 资产包整体一条：用 missing_asset_groups() 核对缺哪些组（避免单文件 exe 自带 dlss5 掩盖缺失 nvngx）。
     groups = sorted({group for group, _root, _name, _entry in _sources.manifest_entries(ports, config)})
+    missing_groups = _expand.missing_asset_groups(ports, config) if hasattr(_expand, "missing_asset_groups") else []
+    bundle_ok = bool(groups) and not missing_groups
     report["bundle"] = {
         # ⚠️ 名字要写全（用户 2026-10-05：「需要写明是**依赖的随包 zip**」）：
         # 依赖页上必须一眼看出它是"依赖组件"，不是给 Mod 压缩包用的入口。
         "display": "依赖的随包资产包（assets-bundle.zip）· 不是 Mod 包",
         "source": "本地 assets\\；缺失时一键启动会自动拉取，也可导入依赖的随包 zip",
         "install_dir": str(ports.roots.project_root() / "assets"),
-        "present": bool(groups),
+        "present": bundle_ok,
         "required": True,
-        "needed": not groups,
-        "status": ("已展开（" + "、".join(groups) + "）") if groups else "缺失",
+        "needed": not bundle_ok,
+        "status": ("已展开（" + "、".join(groups) + "）") if bundle_ok else (
+            ("缺少：" + "、".join(missing_groups)) if missing_groups else "缺失"),
         "enabled": True,
         "version": "" if not groups else f"{len(groups)} 组",
         "packed": "",
@@ -107,15 +111,18 @@ def asset_report(ports: _ports.Ports, config: Any) -> dict[str, dict[str, Any]]:
 
 def stage_report(ports: _ports.Ports, config: Any) -> dict[str, Any]:
     """资产整体可用性（供"完整性检查"用）。"""
+    if ports.environment.is_lite():
+        return {"total": 0, "extracted": 0, "problems": []}
     present = extracted = 0
     problems: list[str] = []
     for group, root, name, entry in _sources.manifest_entries(ports, config):
-        target = Path(config.dlss5_path) / name
+        install_name = str(entry.get("install_as") or name)
+        target = Path(config.dlss5_path) / install_name
         if ports.files.is_file(target) and ports.files.size(target) == int(entry.get("size") or 0):
             extracted += 1
         else:
             missing = [p for p in (entry.get("parts") or []) if not ports.files.is_file(Path(root) / p)]
             if missing:
-                problems.append(f"{name}: 内置资产缺 {missing}")
+                problems.append(f"{install_name}: 内置资产缺 {missing}")
         present += 1
     return {"total": present, "extracted": extracted, "problems": problems}

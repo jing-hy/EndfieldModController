@@ -380,10 +380,12 @@ def summary_lines(data: dict[str, Any] | None, *, since: float | None = None) ->
         before = [event for event in events if event["at"] and event["at"] <= float(since) + 600]
         if before:
             event = before[-1]
-            gap = _human_delta(float(since) - event["at"]) if event["at"] else "?"
+            delta = float(since) - event["at"] if event["at"] else 0.0
+            gap = _human_delta(abs(delta)) if event["at"] else "?"
+            relation = f"提前 {gap}" if delta >= 0 else f"启动后 {gap}"
             label = KIND_LABELS.get(event["kind"], event["kind"])
             lines.append(f"  距本次启动最近的一条：{event['at_text']} {label}"
-                         f"（提前 {gap}）")
+                         f"（{relation}）")
 
     lines.append("  说明：以上只说明「这台机器在窗口内有过内核级异常 / 异常重启」。"
                  "蓝屏是**整机**事件，**相关不等于因果** —— "

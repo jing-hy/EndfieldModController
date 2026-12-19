@@ -344,6 +344,7 @@ class DownloadMixin:
         # ⚠️ **配套小文件一并下载**（2026-10-03）：作者单独发的 @BT@_Core.ini@BT@ 这类文件
         # 主包缺它根本不工作（实测那个 UI Mod 就是），而它一直没被下载过。
         # 失败**不算主包失败**（主包已经下好了），只记一条日志。
+        downloaded_aux: list[Path] = []
         if path is not None and aux_files:
             for extra in aux_files:
                 if cancelled():
@@ -352,10 +353,12 @@ class DownloadMixin:
                     launcher._append_log(
                         self.config,
                         f"Mod 下载: 配套文件 {extra.get('file')}（{extra.get('size')} B）")
-                    moddl.download(
+                    aux_path, _aux_err, _aux_slow = moddl.download(
                         extra["url"], dest_dir, name=extra.get("file") or "",
                         cancel=cancelled,
                         log=lambda message: launcher._append_log(self.config, message))
+                    if aux_path is not None:
+                        downloaded_aux.append(Path(aux_path))
                 except Exception as exc:  # noqa: BLE001 —— 配套失败不影响主包
                     launcher._append_log(
                         self.config, f"Mod 下载: 配套文件 {extra.get('file')} 失败（已忽略）：{exc}")
@@ -417,7 +420,16 @@ class DownloadMixin:
             launcher._append_log(self.config, f"Mod 下载: 源包没删掉（{exc}），留着不影响使用")
         installed = result.get("dest") or ""
         if installed:
-            self._finish_import_side_effects(item, Path(installed))
+            dest_path = Path(installed)
+            for aux_path in downloaded_aux:
+                try:
+                    if aux_path.is_file():
+                        shutil.copy2(aux_path, dest_path / aux_path.name)
+                        aux_path.unlink()
+                        launcher._append_log(self.config, f"Mod 下载: 配套文件已放入 {aux_path.name}")
+                except OSError as exc:
+                    launcher._append_log(self.config, f"Mod 下载: 配套文件 {aux_path.name} 放入失败：{exc}")
+            self._finish_import_side_effects(item, dest_path)
 
     def _finish_import_side_effects(self, item: dict[str, Any], dest: Path) -> None:
         """入库成功后的收尾：写下载信息 → 补来源 → 移走同源旧版 → 拷封面 → **最后清缓存**。
@@ -579,11 +591,7 @@ class DownloadMixin:
         return {"ok": True, "resumed": len(pending)}
 
     def clear_mod_downloads(self) -> dict[str, Any]:
-        """清掉下载任务记录（界面上的「清除记录」按钮）。
-
-        用户 2026-10-02：「这个卡片要去掉」—— 残留的任务行（尤其卡死的那些）得能让用户
-        自己扫掉。**有任务正在跑时拒绝**：清记录不能把正在下的东西也抹掉。
-        """
+        """清记录（有任务正在跑时拒绝）。"""
         ports = self.session_ports
         with self._mod_dl_lock:
             items = ports.state.get("mod_dl").get("items") or []
@@ -591,22 +599,12 @@ class DownloadMixin:
             if refused is not None:
                 return refused
             ports.state.set("mod_dl", uc_tasks.empty_queue())
-            # ⚠️ **待办也要一起清**（2026-10-07 加）：worker 循环取件之后，"清记录"和
-            # "待办队列"是两份状态；只清前者的话，队列里剩下的旧项会把刚清空的记录
-            # 重新拉起来（用户看到的是"清了又自己冒出来"）。
             ports.state.get("mod_dl_pending").clear()
         ports.observe.log("Mod 下载: 已清除任务记录")
         return {"ok": True}
 
-    # ── 下载中心（用户 2026-10-07：「把下载从依赖里面抽出来，之前是所有下载跳转依赖的
-    #    现在都跳转下载，依赖也跳转下载，下载可以后台进行，可以追加任务」）──────────
-
     def downloads_snapshot(self) -> dict[str, Any]:
-        """下载页要的全部状态：Mod 队列 + 依赖/组件任务，归一化成同一形状。
-
-        侧栏「下载」徽标读这里的 @BT@active@BT@，页面读 @BT@tasks@BT@ —— **只有这一份真源**，
-        依赖页不再自己维护一份进度（那是用户明确要求瘦身掉的东西）。
-        """
+        """下载页状态：Mod 队列 + 依赖/组件任务，归一化成同一形状。"""
         ports = self.session_ports
         with self._mod_dl_lock:
             state = ports.state.get("mod_dl") or {}

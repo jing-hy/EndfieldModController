@@ -93,6 +93,9 @@ class ArchivesAdapter:
     def extract_member(self, archive: Any, member: str, dest: Any) -> None:
         return _archives.extract_member(archive, member, Path(dest))
 
+    def extract_with_external_tool(self, path: Any, dest: Any, basename: str = "") -> bytes | None:
+        return _archives.extract_with_external_tool(Path(path), Path(dest), basename)
+
 
 class UpstreamAdapter:
     """上游事实。"""

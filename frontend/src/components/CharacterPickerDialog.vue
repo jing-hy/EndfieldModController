@@ -11,7 +11,7 @@
 // 为什么必须做：识别错会让「同角色互斥」失效 —— 两个同角色 Mod 同时生效会导致游戏崩溃。
 import { ref, computed, watch } from "vue";
 import { call } from "../lib/bridge.js";
-import { store } from "../store.js";
+import { refreshState, store } from "../store.js";
 import { showToast } from "../lib/dialog.js";
 import Btn from "./ui/Btn.vue";
 import { t } from "../lib/i18n.js";
@@ -79,6 +79,7 @@ async function save() {
   pending.value = [];
   if (saved) showToast(t("已确认") + " " + saved + " " + t("个 Mod 的角色归属"), "success");
   try { await call("scan"); } catch (e) { /* 忽略 */ }
+  await refreshState().catch(() => {});
 }
 
 function skip() { pending.value = []; }

@@ -11,6 +11,7 @@
 import { ref, computed } from "vue";
 import { call } from "../lib/bridge.js";
 import { showToast, showAlert } from "../lib/dialog.js";
+import { refreshState } from "../store.js";
 import Btn from "./ui/Btn.vue";
 import { t } from "../lib/i18n.js";
 
@@ -23,7 +24,7 @@ const busy = ref(false);
 const open = computed(() => !!target.value);
 
 // 辅助 Mod 的分组 —— 与后端 `core.WALLPAPER_GROUP` / `ASSIST_GROUP_*` 对齐
-const ASSIST_GROUPS = ["加载页与壁纸", "界面功能类", "工具画质类", "其它辅助"];
+const ASSIST_GROUPS = ["加载页与壁纸", "界面功能类", "工具画质类", "贴图替换类", "其它辅助"];
 
 const isAssist = computed(() => kind.value === "assist");
 
@@ -67,6 +68,7 @@ async function save() {
       showToast(picked.value ? t("已归到服装") + " ·「" + picked.value + "」" : t("已设为未分类"), "success");
     }
     target.value = null;
+    await refreshState().catch(() => {});
   } catch (e) { /* call 已弹窗 */ } finally {
     busy.value = false;
   }

@@ -58,6 +58,7 @@ def test_peek_cache_reads_disk_only(tmp_path, monkeypatch):
         "current": "0.0.1",
         "latest": "99.0.0",
         "checked_at": int(time.time()),
+        "download_url": "https://example.com/EndfieldModController.exe",
     })
     data = selfupdate.peek_cache(_config(tmp_path))
     assert data["latest"] == "99.0.0"

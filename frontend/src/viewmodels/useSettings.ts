@@ -16,7 +16,7 @@ import { showAlert, showModalDialog, showToast } from "../lib/dialog.js";
 import { i18n, setLang as persistLang, t } from "../lib/i18n.js";
 import { loadSettings, saveSetting as persistSetting, settings } from "../lib/settings.js";
 import { humanSize } from "../domain/format";
-import { refreshState, setTheme, setThemeAccent, store } from "../store.js";
+import { closeSettings, refreshState, setTheme, setThemeAccent, store } from "../store.js";
 import type { BridgePayload, DownloadStatusView, RenderApiInfo, RunDirRow, SettingsPaths, ThemeOption } from "../domain/settings";
 import {
   backgroundImageUrl,
@@ -297,8 +297,10 @@ export function useSettings() {
 
   async function toggleUiApi(): Promise<void> {
     const next = !currentSettings().ui_api_enabled;
-    await save("ui_api_enabled", next);
-    showToast(next ? t("本机 Web 服务已开启") : t("本机 Web 服务已关闭"), next ? "success" : "info");
+    const ok = await save("ui_api_enabled", next);
+    if (ok) {
+      showToast(next ? t("本机 Web 服务已开启") : t("本机 Web 服务已关闭"), next ? "success" : "info");
+    }
     await loadUiApi();
   }
 
@@ -435,8 +437,13 @@ export function useSettings() {
 
   // ── 背景图 ────────────────────────────────────────────────────────────
   async function chooseBackground(): Promise<void> {
-    const result = await run("choose_background_image");
-    if (!result || asPayload(result).ok === false) return;
+    const result = await call("choose_background_image");
+    const payload = asPayload(result);
+    if (!result || payload.cancelled) return;
+    if (payload.ok === false) {
+      showToast(messageOf(payload) || t("选择失败"), "danger");
+      return;
+    }
     await refreshState().catch(() => {});
     loadSettings();
     showToast(t("背景图已设置"), "success");
@@ -530,11 +537,12 @@ export function useSettings() {
           cancelText: t("稍后再说"),
         });
         if (!go) {
-          showToast(t("已跳过下载；随时可在下载页重试"), "info");
+          showToast(t("已跳过下载；随时可在「设置 → 维护」重新核对"), "info");
           return;
         }
         const started = asPayload(await call("game_original_apply_repair"));
         if (started.ok) {
+          closeSettings();
           store.tab = "downloads";
           showToast(String(started.message || t("已开始补回官方文件")), "success");
         } else {
@@ -648,7 +656,46 @@ export function useSettings() {
       case "restore-game": await restoreGameToVanilla(); return;
       case "export-diagnostics": await exportDiagnostics(); return;
       case "force-close": await confirmForceClose(); return;
-      case "check-app-update": await showResult("check_app_update", t("程序更新检查")); return;
+      case "check-app-update": {
+        const result = asPayload(await run("check_app_update", false));
+        if (!result || result.ok === false) return;
+        if (result.error) {
+          await showAlert(t("程序更新检查"), formatResult("check_app_update", result, t));
+          return;
+        }
+        if (result.update_available) {
+          const pendingInfo = asPayload(await call("pending_update").catch(() => ({})));
+          const isPending = !!pendingInfo.pending;
+          const ok = await showModalDialog({
+            title: t("发现新版本"),
+            message: formatResult("check_app_update", result, t),
+            okText: isPending ? t("重启并安装") : t("下载并更新"),
+            cancelText: t("稍后"),
+          });
+          if (ok) {
+            if (isPending) {
+              await call("apply_app_update");
+            } else {
+              const r = asPayload(await call("start_app_update"));
+              if (r && r.ok !== false) {
+                closeSettings();
+                store.tab = "downloads";
+                showToast(t("已开始下载新版本，进度见「下载」页"), "info");
+              } else {
+                showToast(String(r.message || t("无法开始更新")), "danger");
+              }
+            }
+          }
+          return;
+        }
+        await showModalDialog({
+          title: t("程序更新检查"),
+          message: formatResult("check_app_update", result, t),
+          okText: t("知道了"),
+          showCancel: false,
+        });
+        return;
+      }
       case "clear-logs": await clearLogsNow(); return;
       case "open-repo": await run("open_external", "https://github.com/jing-hy/EndfieldModController"); return;
       case "open-issues": await run("open_external", "https://github.com/jing-hy/EndfieldModController/issues"); return;

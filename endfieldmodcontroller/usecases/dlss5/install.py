@@ -46,7 +46,10 @@ def install_reshade_base(ports: _ports.Ports, config: AppConfig, *, version: str
                     "message": msg("dlss5.reshade_version_query_failed", error=exc)}
 
     current = ports.upstream.file_version(target) if ports.files.is_file(target) else ""
-    if ports.files.is_file(target) and _plan.up_to_date(current, latest) and not force:
+    if ports.files.is_file(target) and (
+        (_plan.up_to_date(current, latest) and not force)
+        or (offline is not None and _plan.newer_than(current, latest))
+    ):
         return {"ok": True, "changed": False, "version": current,
                 "message": msg("dlss5.already_latest_no_download",
                                current=current, latest=latest)}
@@ -60,17 +63,21 @@ def install_reshade_base(ports: _ports.Ports, config: AppConfig, *, version: str
             else:
                 setup = ports.sources.fetch_to(
                     url, Path(tmp) / f"ReShade_Setup_{latest}_Addon.exe", log=log, timeout=900)
-            with ports.archives.open_archive(setup) as archive:
-                candidates = ports.archives.members_by_basename(archive, "ReShade64.dll")
-                if not candidates:
+            try:
+                with ports.archives.open_archive(setup) as archive:
+                    candidates = ports.archives.members_by_basename(archive, "ReShade64.dll")
+                    if not candidates:
+                        return {"ok": False, "changed": False,
+                                "message": msg("dlss5.reshade_dll_missing_in_setup")}
+                    data = ports.archives.read_member(archive, candidates[0])
+            except _kd.ArchiveError:
+                extracted = ports.archives.extract_with_external_tool(
+                    setup, Path(tmp) / "sfx", "ReShade64.dll")
+                if not extracted:
                     return {"ok": False, "changed": False,
-                            "message": msg("dlss5.reshade_dll_missing_in_setup")}
-                data = ports.archives.read_member(archive, candidates[0])
+                            "message": msg("dlss5.reshade_setup_not_zip")}
+                data = extracted
             ports.files.write_atomic(target, data, log=log)
-    except _kd.ArchiveError:
-        # 兜底：某些版本可能是 7z SFX，需要系统 7z
-        return {"ok": False, "changed": False,
-                "message": msg("dlss5.reshade_setup_not_zip")}
     except OSError as exc:
         return {"ok": False, "changed": False,
                 "message": msg("dlss5.download_replace_failed", error=exc)}
@@ -108,9 +115,12 @@ def install_dlss5_feed(ports: _ports.Ports, config: AppConfig, *,
     component = _catalog.BY_KEY["dlss5_feed"]
     state = _state.component_state(ports, config, component)
     installed = str((ports.files.read_marker(config).get("dlss5_feed") or {}).get("version") or "")
-    if state["present"] and installed == tag and not force:
-        return {"ok": True, "changed": False, "version": tag,
-                "message": msg("dlss5.already_latest_tag", tag=tag)}
+    if state["present"] and (
+        (installed == tag and not force)
+        or (offline is not None and _plan.newer_than(installed, tag))
+    ):
+        return {"ok": True, "changed": False, "version": installed if offline is not None else tag,
+                "message": msg("dlss5.already_latest_tag", tag=installed if offline is not None else tag)}
 
     written: list[str] = []
     try:

@@ -316,7 +316,7 @@ class MaintenanceMixin:
             + (f"（{', '.join(failed[:5])}）" if failed else "")
             + "；接着会重新下载依赖")
         return {
-            "ok": True,
+            "ok": not failed,
             "removed": removed,
             "failed": failed,
             "restore": restore_info,

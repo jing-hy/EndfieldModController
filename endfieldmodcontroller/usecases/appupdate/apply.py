@@ -57,7 +57,11 @@ def check_stale(log: _ports.Logger, ports: _ports.Ports, config: Any,
     reason = _pending.payload_stale_reason(ports, config, payload, check_hash=True)
     if not reason:
         return None
-    result = _fail(log, f"已下载的更新包不是最新版：{reason}")
+    try:
+        ports.files.unlink(payload)
+    except OSError:
+        pass
+    result = _fail(log, f"已下载的更新包不是最新版（已清理过期文件）：{reason}")
     result["stale"] = True
     return result
 

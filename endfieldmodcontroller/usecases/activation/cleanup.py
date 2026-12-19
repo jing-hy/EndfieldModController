@@ -32,8 +32,9 @@ def clear_managed_subdirs(ports: Ports, root: Path | None,
 
 
 def cleanup_staging(ports: Ports, staging_root: Path,
-                    library_root: Path | None = None) -> list[str]:
-    """删掉控制器自己在 staging 里的产物（manifest 记录的 + `MC_*` + probe）。
+                    library_root: Path | None = None,
+                    eff_mods_dir: Path | None = None) -> list[str]:
+    """删掉控制器自己在 staging 里的产物（manifest 记录的 + `MC_*` + probe + EFF `MC_*`）。
 
     ``library_root`` 传了就走"不要动 Mod 库"护栏：**清单里指向库的路径一律跳过**
     （用户 2026-10-01 硬规则：「任何情况都不要动用户的 mod 库」）。
@@ -53,6 +54,16 @@ def cleanup_staging(ports: Ports, staging_root: Path,
                     removed.append(str(path))
         except Exception:
             pass
+    try:
+        for child in list(ports.files.iter_dir(staging_root)):
+            if (child.name.startswith("MC_") and ports.files.is_dir(child)
+                    and ports.safety.is_library_safe(library_root, child)):
+                ports.files.remove_tree(child, ignore_errors=True)
+                removed.append(str(child))
+    except OSError:
+        pass
+    if eff_mods_dir is not None:
+        clear_managed_subdirs(ports, eff_mods_dir, library_root)
     for name in ("MC_Controller", "_endfieldmodcontroller_managed", MANAGED_DIR_NAME):
         path = staging_root / name
         if ports.files.exists(path) and ports.safety.is_library_safe(library_root, path):
@@ -125,6 +136,21 @@ def empty_selection(ports: Ports, library_root: Path, staging_root: Path, runtim
         )
     except OSError:
         pass
+    # 同步清空 runtime/reshade/actions.tsv 并重置 active_targets 与指纹表，防止旧动作残留。
+    try:
+        reshade_dir = Path(runtime_dir) / "reshade"
+        if ports.files.is_dir(reshade_dir) and ports.files.is_file(controller_dir / "actions.tsv"):
+            ports.files.copy_file(controller_dir / "actions.tsv", reshade_dir / "actions.tsv")
+    except OSError:
+        pass
+    managed_root = staging_root / MANAGED_DIR_NAME
+    try:
+        if ports.files.is_file(managed_root / "active_targets.json"):
+            ports.files.write_json(managed_root / "active_targets.json", [], indent=2)
+        if ports.files.is_file(managed_root / "fingerprints.json"):
+            ports.files.write_json(managed_root / "fingerprints.json", {}, indent=2)
+    except OSError:
+        pass
     return {
         "active": [],
         "report": "empty-selection: 未选择任何 Mod，已清空 staging",
@@ -134,6 +160,7 @@ def empty_selection(ports: Ports, library_root: Path, staging_root: Path, runtim
         "controller_dir": str(controller_dir),
         # 用户手动放进 Mods 的目录（不是我们生成的）—— 保留原样，交给调用方提示
         "kept_manual": kept_manual,
+        "stage_failed": [],
         "eff_mods": [],
         "eff_staged_targets": [],
     }

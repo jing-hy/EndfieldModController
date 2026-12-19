@@ -46,9 +46,12 @@ def apply_selection_busy() -> dict[str, Any]:
 
 
 def apply_selection_payload(result: dict[str, Any], *, running: bool) -> dict[str, Any]:
-    """把 prepare() 的结果翻成界面那句话；顺序固定：失败原因 → 生效数 → 跳过 → 保留 → 热重载。"""
+    """把 prepare() 的结果翻成界面那句话；顺序固定：失败原因 → 生效数 → 复制失败 → 跳过 → 保留 → 热重载。"""
+    stage_failed = list(result.get("stage_failed") or [])
     failed = result.get("ok") is False
     staged = list(result.get("staged") or [])
+    eff_staged = list(result.get("eff_staged_targets") or [])
+    total_staged = len(staged) + len(eff_staged)
     kept = list(result.get("kept_manual") or [])
     skipped = list(result.get("skipped_manual_conflict") or [])
     parts: list[str] = []
@@ -56,7 +59,10 @@ def apply_selection_payload(result: dict[str, Any], *, running: bool) -> dict[st
         parts.append(str(result.get("message")
                          or "同步 EFMI 的 Mods 失败（看日志里那次 prepare 的报错）"))
     else:
-        parts.append(f"已同步到 EFMI 的 Mods：本次生效 {len(staged)} 个 Mod")
+        parts.append(f"已同步到 EFMI 的 Mods：本次生效 {total_staged} 个 Mod")
+    if stage_failed:
+        names = "、".join(str(item.get("name") or "?") for item in stage_failed[:5])
+        parts.append(f"有 {len(stage_failed)} 个 Mod 复制失败（{names}）")
     if skipped:
         parts.append("这些 Mod 在 Mods 里已有一份手动放的同名/同 namespace 目录，没有重复放置："
                      + "、".join(skipped))
@@ -64,7 +70,8 @@ def apply_selection_payload(result: dict[str, Any], *, running: bool) -> dict[st
         parts.append(f"Mods 里另有 {len(kept)} 个手动放的目录，本程序不接管、也不动它们")
     if running and not failed:
         parts.append("游戏正在运行：点「热重载」让它生效")
-    return {"ok": not failed, "busy": False, "staged": staged, "kept_manual": kept,
+    return {"ok": (not failed) and (not stage_failed), "busy": False, "staged": staged,
+            "stage_failed": stage_failed, "eff_staged_targets": eff_staged, "kept_manual": kept,
             "skipped_manual_conflict": skipped, "game_running": bool(running),
             "message": "；".join(parts)}
 

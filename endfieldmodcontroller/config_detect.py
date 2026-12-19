@@ -70,12 +70,23 @@ def auto_detect_game_dir(refresh: bool = False) -> str:
     return result
 
 
+def auto_detect_game_exe(refresh: bool = False) -> str:
+    """返回探测到的《终末地》主程序路径（`<游戏目录>/Endfield.exe`）；不存在则返回空串。"""
+    game_dir = auto_detect_game_dir(refresh=refresh)
+    if not game_dir:
+        return ""
+    exe = Path(game_dir) / "Endfield.exe"
+    return str(exe) if exe.is_file() else ""
+
+
 def _scan_game_dir() -> str:
     layouts = (
         "games/Endfield Game",
         "games/EndField Game",
+        "games/Arknights Endfield",
         "Endfield Game",
         "EndField Game",
+        "Arknights Endfield",
     )
     # ① 常见启动器目录
     for drive in available_drives():
@@ -267,17 +278,33 @@ def auto_detect_official_launcher(refresh: bool = False) -> str:
     return result
 
 
+def _launcher_candidates(root: Path) -> list[Path]:
+    """在启动器根目录下找 `Launcher.exe`（根目录或任意版本号子目录）。"""
+    found: list[Path] = []
+    direct = root / "Launcher.exe"
+    if direct.is_file():
+        found.append(direct)
+    try:
+        children = sorted(root.iterdir(), key=lambda p: p.name, reverse=True)
+    except OSError:
+        return found
+    for child in children:
+        if not child.is_dir():
+            continue
+        candidate = child / "Launcher.exe"
+        if candidate.is_file():
+            found.append(candidate)
+    return found
+
+
 def _scan_official_launcher() -> str:
-    """Find the Hypergryph official launcher near the game directory."""
+    """Find the Hypergryph / Gryphline official launcher near the game directory."""
     candidates: list[Path] = []
     # 先由自动搜到的游戏目录反推启动器（游戏目录通常是 <root>\\games\\Endfield Game）
     game = auto_detect_game_dir()
     if game:
         for parent in list(Path(game).parents)[:3]:
-            for name in ("Launcher.exe", "1.6.0/Launcher.exe"):
-                candidate = parent / name
-                if candidate.is_file():
-                    candidates.append(candidate)
+            candidates.extend(_launcher_candidates(parent))
     if candidates:
         return str(candidates[0])
     for drive in available_drives():
@@ -286,11 +313,12 @@ def _scan_official_launcher() -> str:
             continue
         try:
             for child in base.iterdir():
-                if "hypergryph" not in child.name.lower() or not child.is_dir():
+                low = child.name.lower()
+                if not child.is_dir() or not any(tag in low for tag in ("hypergryph", "gryphline", "gryphlink")):
                     continue
-                for candidate in (child / "Launcher.exe", child / "1.6.0" / "Launcher.exe"):
-                    if candidate.is_file():
-                        return str(candidate)
+                found = _launcher_candidates(child)
+                if found:
+                    return str(found[0])
         except OSError:
             continue
     return ""

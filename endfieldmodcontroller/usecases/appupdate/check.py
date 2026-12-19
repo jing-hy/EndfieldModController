@@ -42,13 +42,18 @@ def cached_if_fresh(ports: _ports.Ports, config: Any, channel: str) -> dict[str,
         return None
     if str(cached.get("channel") or _channel.STABLE) != channel:
         return None
+    if cached.get("error"):
+        return None
     checked_at = float(cached.get("checked_at") or 0)
     if (time.time() - checked_at) >= cache_seconds():
         return None
     cached["cached"] = True
     latest = str(cached.get("latest") or "")
     cached["current"] = current_version()
-    cached["update_available"] = _choose.update_available(latest, current_version())
+    cached["update_available"] = (
+        _choose.update_available(latest, current_version())
+        and bool(cached.get("download_url"))
+    )
     return cached
 
 
@@ -123,8 +128,7 @@ def check_update(
         ports.upstream.enrich(release, timeout=timeout, log=log)
     if not release:
         result["error"] = error or "查询失败"
-        result["checked_at"] = int(time.time())
-        ports.files.write_cache(config, result)
+        result["checked_at"] = 0
         return result
 
     tag = str(release.get("tag_name") or "").lstrip("vV")
@@ -141,7 +145,7 @@ def check_update(
         "notes": str(release.get("body") or "")[:4000],
         "published": str(release.get("published_at") or ""),
         "html_url": str(release.get("html_url") or REPO_URL),
-        "update_available": bool(tag) and parse_version(tag) > parse_version(current),
+        "update_available": bool(tag) and parse_version(tag) > parse_version(current) and asset is not None,
         "asset": str((asset or {}).get("name") or ""),
         "asset_size": int((asset or {}).get("size") or 0),
         "download_url": str((asset or {}).get("browser_download_url") or ""),

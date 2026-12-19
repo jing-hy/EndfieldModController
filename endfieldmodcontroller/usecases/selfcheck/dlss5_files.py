@@ -99,6 +99,14 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
     plugin = ports.files.find_plugin(config)
     if plugin is None:
         report.add("dlss5:plugin", False, "找不到 RenoDX-DLSS5 插件(renodx-dlss5*.addon64)", manual=True)
+    elif plugin.parent != dlss5 and plugin.parent != (dlss5 / "_disabled"):
+        dest = dlss5 / plugin.name
+        try:
+            ports.files.copy(plugin, dest)
+            report.add("dlss5:plugin", True, f"已从 {plugin.parent} 补齐 {plugin.name}", fixed=True)
+            report.action(f"补齐 {plugin.name}")
+        except OSError as exc:
+            report.add("dlss5:plugin", False, f"复制 {plugin.name} 失败: {exc}", manual=True)
     else:
         report.add("dlss5:plugin", True, plugin.name)
 
@@ -118,8 +126,18 @@ def check_dlss5_dir(ports: _ports.Ports, config: Any, report: Report,
                 source_zip = parent_zip
                 break
         if source_zip is None:
-            report.add("dlss5:shader_deps", False,
-                       "reshade-shaders 缺失且找不到 reshade-shaders.zip", manual=True)
+            # DLSS5_Feed.fx 等关键 shader 会由随后的 check_dlss5_shaders 从随包资产补齐，
+            # 这里不再提前记假红灯。
+            has_local_feed = any(
+                ports.files.is_file(d / "shaders" / DLSS5_FEED_EFFECT)
+                or ports.files.is_file(d / DLSS5_FEED_EFFECT)
+                for d in ports.files.source_dirs(config)
+            )
+            if has_local_feed:
+                report.add("dlss5:shader_deps", True, "等待随包 shader 资产补齐")
+            else:
+                report.add("dlss5:shader_deps", False,
+                           "reshade-shaders 缺失且找不到 reshade-shaders.zip", manual=True)
         else:
             try:
                 # 同名文件先留备份（U6）：这个包里含 ReShade.ini / d3d12.dll，

@@ -211,12 +211,17 @@ def minimal_message(enabled: bool, moved: int) -> str:
                moved=moved)
 
 
-def panel_enabled_result(enabled: bool) -> dict[str, Any]:
-    """「统一面板」开关：面板窗口在管理器启动时创建 ⇒ 只能改配置 + 要求重启。
-
-    用 `ok=False + config` 的组合：前端据此"保持开关状态不动 + 弹窗说明"，
-    而不是把开关弹回去（配置确实已经落盘，回滚反而骗人）。
-    """
+def panel_enabled_result(enabled: bool, *, instant: bool = False) -> dict[str, Any]:
+    """「统一面板」开关：支持立即切换待命状态；无法热切换时退回提示重启。"""
+    if instant:
+        return {
+            "ok": True,
+            "config": {"panel_enabled": bool(enabled)},
+            "enabled": bool(enabled),
+            "restart_required": False,
+            "message": msg("components.panel_enabled_instant_on" if enabled
+                           else "components.panel_enabled_instant_off"),
+        }
     return {
         "ok": False,
         "config": {"panel_enabled": bool(enabled)},
@@ -240,7 +245,8 @@ def hotkey_takeover_result(config: Any, enabled: bool, *, panel_ok: bool,
     """
     possible = bool(panel_ok and lock_enabled)
     if not enabled:
-        message = "已关闭：Mod 自带按键照常生效"
+        message = (msg("components.hotkey_takeover_off_running") if running
+                   else "已关闭：Mod 自带按键照常生效")
     elif not panel_ok:
         message = ("已记录，但统一面板当前不可用（面板开关关着 / 载体为 off / 产物缺失）—— "
                    "这时不会锁键，Mod 自带按键继续有效")

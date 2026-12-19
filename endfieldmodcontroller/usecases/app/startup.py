@@ -107,8 +107,8 @@ def run(ports: _ports.Ports, argv: list[str] | None = None) -> int:
     )
 
     # ── 统一面板（外部覆盖层，2026-11-29）─────────────────────────────────────
-    # 待命只**构造服务**（不建窗）；生命周期编排在 `usecases/overlay/service.py` 一处。
-    overlay_service = _overlay.standby(ports, api)
+    # 待命只**构造控制器**（不建窗）；支持开关热启停，生命周期编排在 service.py 一处。
+    overlay_service = _overlay.create_controller(ports, api)
 
     _trace.mark(ports, "window")
 

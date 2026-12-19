@@ -139,6 +139,12 @@ def find_plugin(config: Any) -> Path | None:
         found = list(config.dlss5_path.glob(pattern))
         if found:
             return found[0]
+    if not getattr(config, "dlss5_addon_enabled", True):
+        disabled_dir = config.dlss5_path / "_disabled"
+        for pattern in DLSS5_PLUGIN_GLOBS:
+            found = list(disabled_dir.glob(pattern))
+            if found:
+                return found[0]
     for directory in source_dirs(config):
         for pattern in DLSS5_PLUGIN_GLOBS:
             found = list(directory.glob(pattern))

@@ -196,9 +196,10 @@ def _targets(config: AppConfig, relative: tuple[str, ...]) -> list[Path]:
             meipass_path = None
 
     out: list[Path] = []
-    game = secondary_motion.game_dir(config)
-    if game is not None:
-        out.append(Path(game) / "SecondaryMotion" / Path(*relative))
+    if getattr(config, "secondary_motion_injection", True):
+        game = secondary_motion.game_dir(config)
+        if game is not None:
+            out.append(Path(game) / "SecondaryMotion" / Path(*relative))
     out.append(secondary_motion.assets_root(config) / "secondary_motion" / Path(*relative))
     tool = secondary_motion.tool_dir(config)
     if tool is not None:

@@ -121,10 +121,11 @@ def test_preview_falls_back_when_latest_fails(tmp_path: Path, monkeypatch) -> No
 def test_beta_and_stable_builds_both_see_updates(tmp_path: Path, monkeypatch) -> None:
     from endfieldmodcontroller.usecases.appupdate import check as uc_check
 
+    exe_asset = [{"name": "EndfieldModController.exe", "browser_download_url": "https://example.com/app.exe"}]
     monkeypatch.setattr(uc_check, "current_version", lambda: "1.7.4-beta.6")
-    monkeypatch.setattr(github, "releases_latest", lambda repo, **k: {"tag_name": "v1.7.5", "assets": []})
+    monkeypatch.setattr(github, "releases_latest", lambda repo, **k: {"tag_name": "v1.7.5", "assets": exe_asset})
     monkeypatch.setattr(github, "releases_list",
-                        lambda repo, **k: {"tag_name": "v1.7.6-beta.1", "prerelease": True, "assets": []})
+                        lambda repo, **k: {"tag_name": "v1.7.6-beta.1", "prerelease": True, "assets": exe_asset})
     monkeypatch.setattr(selfupdate, "_fetch_json", lambda *a, **k: {})
 
     stable = selfupdate.check_update(_Cfg(tmp_path, "stable"), use_cache=False)
@@ -134,6 +135,11 @@ def test_beta_and_stable_builds_both_see_updates(tmp_path: Path, monkeypatch) ->
 
     preview = selfupdate.check_update(_Cfg(tmp_path, "preview"), use_cache=False)
     assert preview["latest"] == "1.7.6-beta.1" and preview["update_available"] is True
+
+    # 没有任何匹配资产（assets 为空）时不得误报有可下载更新
+    monkeypatch.setattr(github, "releases_latest", lambda repo, **k: {"tag_name": "v1.7.5", "assets": []})
+    empty = selfupdate.check_update(_Cfg(tmp_path, "stable"), use_cache=False)
+    assert empty["update_available"] is False
 
 
 def test_cache_is_per_channel(tmp_path: Path, fake_github) -> None:

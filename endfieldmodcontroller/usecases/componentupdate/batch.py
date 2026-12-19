@@ -12,6 +12,7 @@ from __future__ import annotations
 from typing import Any, Callable
 
 from ...config import AppConfig
+from ...messages import msg
 
 from . import models as _models
 from . import ports as _ports
@@ -72,9 +73,13 @@ def run_component_updates(ports: _ports.Ports, config: AppConfig, report: dict[s
     """
     results: list[dict[str, Any]] = []
 
+    sm_enabled = True if dry_run else bool(getattr(config, "secondary_motion_injection", True))
     sm = secondary_motion_intent(report)
     url = str(_section(report, "secondary_motion").get("download_url") or "")
-    if sm.needs_work and url:
+    if not sm_enabled:
+        results.append({"key": "secondary_motion", "status": _models.STATUS_SKIP,
+                        "message": msg("componentupdate.switch_off")})
+    elif sm.needs_work and url:
         if dry_run:
             results.append({"key": "secondary_motion", "status": sm.status, "message": sm.message})
         else:
@@ -86,9 +91,17 @@ def run_component_updates(ports: _ports.Ports, config: AppConfig, report: dict[s
                            if outcome.get("ok") else _models.STATUS_FAILED),
                 "message": outcome.get("message") or outcome.get("note", ""),
             })
+    elif sm.needs_work and not url:
+        results.append({"key": "secondary_motion", "status": _models.STATUS_FAILED,
+                        "message": msg("componentupdate.no_download_url")})
     else:
-        results.append({"key": "secondary_motion", "status": _models.STATUS_LATEST,
-                        "message": f"v{str(_section(report, 'secondary_motion').get('current') or '?')}"})
+        sm_row = _section(report, "secondary_motion")
+        if not sm_row:
+            results.append({"key": "secondary_motion", "status": _models.STATUS_FAILED,
+                            "message": msg("componentupdate.upstream_missing")})
+        else:
+            results.append({"key": "secondary_motion", "status": _models.STATUS_LATEST,
+                            "message": f"v{str(sm_row.get('current') or '?')}"})
 
     enabled = True if dry_run else bool(getattr(config, "poser_injection", True))
     poser = poser_intent(report, enabled=enabled)
@@ -107,8 +120,12 @@ def run_component_updates(ports: _ports.Ports, config: AppConfig, report: dict[s
         results.append({"key": "poser", "status": _models.STATUS_SKIP, "message": poser.message})
     else:
         row = _section(report, "poser")
-        results.append({"key": "poser", "status": _models.STATUS_LATEST,
-                        "message": str(row.get("latest") or row.get("current") or "?")})
+        if not row:
+            results.append({"key": "poser", "status": _models.STATUS_FAILED,
+                            "message": msg("componentupdate.upstream_missing")})
+        else:
+            results.append({"key": "poser", "status": _models.STATUS_LATEST,
+                            "message": str(row.get("latest") or row.get("current") or "?")})
 
     eff_enabled = True if dry_run else bool(getattr(config, "eff_injection", True))
     eff_item = eff_intent(report, enabled=eff_enabled)
@@ -127,8 +144,12 @@ def run_component_updates(ports: _ports.Ports, config: AppConfig, report: dict[s
         results.append({"key": "eff", "status": _models.STATUS_SKIP, "message": eff_item.message})
     else:
         row = _section(report, "eff")
-        results.append({"key": "eff", "status": _models.STATUS_LATEST,
-                        "message": str(row.get("latest") or row.get("current") or "?")})
+        if not row:
+            results.append({"key": "eff", "status": _models.STATUS_FAILED,
+                            "message": msg("componentupdate.upstream_missing")})
+        else:
+            results.append({"key": "eff", "status": _models.STATUS_LATEST,
+                            "message": str(row.get("latest") or row.get("current") or "?")})
     return results
 
 

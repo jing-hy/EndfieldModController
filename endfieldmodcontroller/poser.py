@@ -85,7 +85,7 @@ def _log(log: Log, message: str) -> None:
 def game_dir(config: AppConfig) -> Path | None:
     from . import reshade_integration
 
-    return reshade_integration.detect_game_dir(config)
+    return reshade_integration.detect_game_dir(config, prefer_actual=True)
 
 
 def pack_root(config: AppConfig) -> Path | None:
@@ -488,6 +488,10 @@ def ensure_loader(config: AppConfig, log: Log = None) -> dict[str, Any]:
     if game is None:
         return {"ok": False, "message": msg("common.game_dir_unresolved"),
                 "actions": actions, "warnings": warnings}
+    running = _game_running()
+    if running:
+        return {"ok": False, "actions": actions, "warnings": warnings,
+                "message": msg("poser.game_running_install", pid=running)}
 
     # `d3dcompiler_47.dll` 是**必需**的那个 proxy：只要它已经是 loader，游戏就能加载
     # `plugin\*.dll`（各 loader 都是"扫一遍全加载"）⇒ 一个都不动，别去多改系统文件。
@@ -541,12 +545,12 @@ def _needs_install(state: dict[str, Any]) -> tuple[bool, str]:
         if state.get("parked"):
             return False, ""            # 只是被开关停用，不是缺文件
         return True, f"plugin\\{PLUGIN_DLL} 缺失"
+    if not state.get("loader_kind"):
+        return True, "游戏目录里的 loader proxy 已不在位"
     if not state.get("record"):
         return True, "缺少安装记录 plugin\\poser-install.json"
     if state.get("record_consistent") is False:
         return True, "安装记录与实际文件不一致"
-    if not state.get("loader_kind"):
-        return True, "游戏目录里的 loader proxy 已不在位"
     if not state.get("face_count"):
         return True, "角色表情校准未随包复制"
     return False, ""
@@ -560,6 +564,10 @@ def ensure_injection(config: AppConfig, log: Log = None) -> dict[str, Any]:
     if game is None:
         return {"ok": False, "message": msg("common.game_dir_unresolved"),
                 "actions": actions, "warnings": warnings}
+    running = _game_running()
+    if running:
+        return {"ok": False, "actions": actions, "warnings": warnings,
+                "message": msg("poser.game_running_install", pid=running)}
     root = pack_root(config)
     if not _payload_present(root):
         return {
@@ -625,6 +633,10 @@ def remove_injection(config: AppConfig, log: Log = None) -> dict[str, Any]:
     if game is None:
         return {"ok": False, "message": msg("common.game_dir_unresolved"),
                 "actions": actions, "warnings": warnings}
+    running = _game_running()
+    if running:
+        return {"ok": False, "actions": actions, "warnings": warnings,
+                "message": msg("poser.game_running_install", pid=running)}
     running = _game_running()
     if running:
         return {"ok": False, "actions": [], "warnings": [],

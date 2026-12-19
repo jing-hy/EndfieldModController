@@ -276,10 +276,14 @@ def import_deps_bundle(config: AppConfig, archive: str | Path,
     root = offline_dir(config)
     root.mkdir(parents=True, exist_ok=True)
     written: list[str] = []
+    lite_skip_names = {"reshade", "dlss5", "immersse"} if edition.is_lite() else set()
     with zipfile.ZipFile(path) as archive_zip:
         for item in archive_zip.infolist():
             name = item.filename.replace("\\", "/")
             if item.is_dir() or not name.startswith(DEPS_PREFIX):
+                continue
+            low = name.lower()
+            if lite_skip_names and any(tok in low for tok in lite_skip_names):
                 continue
             target = root / name[len(DEPS_PREFIX):]
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -301,16 +305,43 @@ def import_deps_bundle(config: AppConfig, archive: str | Path,
             _log(log, f"离线依赖包：读资产组失败（{exc}）")
         assets_skipped = sorted(present & skip)
         if assets_skipped:
-            # Lite 不含 ReShade 链路 ⇒ ReShade 那两组一个文件都不落盘（整份不导入，
-            # 而不是"导入后再挑"—— 落到磁盘就算违反「轻量版不含 ReShade」）。
-            # shortcut: 资产包目前只有 ReShade 两组；将来真加了别的组，这里要改成
-            # "过滤 ReShade 组后导入"，否则 Lite 会把这些新组也一起跳过。
-            assets_message = "轻量版已跳过 ReShade 组件：" + "、".join(
-                f"assets/{name}" for name in assets_skipped)
             others = sorted(present - skip)
             if others:
-                assets_message += "（包内还有非 ReShade 资产组，本次未导入：" + "、".join(others) + "）"
-            _log(log, "离线依赖包：" + assets_message)
+                # 仅提取非 ReShade 组到临时 zip 再交给同一套校验与解包流程，避免 ReShade 文件落盘。
+                import tempfile
+
+                tmp_zip_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(suffix=".zip", delete=False) as tf:
+                        tmp_zip_path = Path(tf.name)
+                    with zipfile.ZipFile(path) as src_zf, zipfile.ZipFile(tmp_zip_path, "w") as dst_zf:
+                        for info in src_zf.infolist():
+                            norm = info.filename.replace("\\", "/")
+                            if info.is_dir() or not norm.startswith(ASSETS_PREFIX):
+                                continue
+                            parts = [p for p in norm[len(ASSETS_PREFIX):].split("/") if p]
+                            if parts and parts[0] in skip:
+                                continue
+                            dst_zf.writestr(info, src_zf.read(info.filename))
+                    assets = runtime_assets.import_bundle(config, tmp_zip_path)
+                    assets_message = (
+                        f"轻量版已跳过 ReShade 组件：{'、'.join(f'assets/{name}' for name in assets_skipped)}"
+                        f"；{assets.get('message') or assets.get('kind') or ''}"
+                    )
+                    _log(log, "离线依赖包：" + assets_message)
+                except Exception as exc:  # noqa: BLE001
+                    assets_message = f"轻量版已跳过 ReShade 组件，但非 ReShade 资产导入失败：{exc}"
+                    _log(log, "!! " + assets_message)
+                finally:
+                    if tmp_zip_path is not None:
+                        try:
+                            tmp_zip_path.unlink(missing_ok=True)
+                        except OSError:
+                            pass
+            else:
+                assets_message = "轻量版已跳过 ReShade 组件：" + "、".join(
+                    f"assets/{name}" for name in assets_skipped)
+                _log(log, "离线依赖包：" + assets_message)
         else:
             try:
                 assets = runtime_assets.import_bundle(config, path)

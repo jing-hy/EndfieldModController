@@ -137,6 +137,13 @@ describe("进度口径", () => {
     expect(taskPercent(null)).toBe(0);
   });
 
+  it("取消 / 终止 / 暂停 / 有失败项时，绝不强制显示 100%", () => {
+    expect(taskPercent(task({ done: true, total_bytes: 100, byte_percent: 42, cancelled: true }))).toBe(42);
+    expect(taskPercent(task({ done: true, total_bytes: 100, byte_percent: 42, stopped: true }))).toBe(42);
+    expect(taskPercent(task({ done: true, total_bytes: 100, byte_percent: 42, paused: true }))).toBe(42);
+    expect(taskPercent(task({ done: true, total_bytes: 100, byte_percent: 60, counts: { failed: 1 } }))).toBe(60);
+  });
+
   it("项的 percent 还是 0 但字节在动时按字节补一个（别看着像卡住）", () => {
     expect(itemPercent(item({ percent: 0, received: 512, size: 2048 }))).toBe(25);
     // 没有分母时不做补偿

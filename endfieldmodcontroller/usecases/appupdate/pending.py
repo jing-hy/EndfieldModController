@@ -38,16 +38,15 @@ def update_candidates(ports: _ports.Ports, config: Any) -> list[Any]:
 
 
 def pending_payload_path(ports: _ports.Ports, config: Any) -> Any:
-    """`_update` 里"属于本形态、已下载但还没安装"的那一份载荷（没有返回 None）。
-
-    Lite 的产物名带 `lite`（不叫 `EndfieldModController.exe`）=> 必须按形态挑；
-    完整版仍用原来的固定名，行为保持不变。
-    """
-    if ports.observe.is_lite():
-        candidates = update_candidates(ports, config)
-        return candidates[0] if candidates else None
-    candidate = Path(ports.files.update_dir(config)) / "EndfieldModController.exe"
-    return candidate if ports.files.is_file(candidate) else None
+    """`_update` 里"属于本形态、已下载但还没安装"的那一份载荷（没有返回 None）。"""
+    candidates = update_candidates(ports, config)
+    if candidates:
+        return candidates[0]
+    if not ports.observe.is_lite():
+        fallback = Path(ports.files.update_dir(config)) / "EndfieldModController.exe"
+        if ports.files.is_file(fallback):
+            return fallback
+    return None
 
 
 def payload_identity(ports: _ports.Ports, payload: Any) -> _models.PayloadIdentity | None:
@@ -94,7 +93,9 @@ def pending_payload(ports: _ports.Ports, config: Any) -> dict[str, Any]:
     if payload is None:
         return {"pending": False}
     latest = pending_version(ports, config)
-    if latest and parse_version(latest) <= parse_version(__version__):
+    if not latest:
+        return {"pending": False, "stale": True, "latest": ""}
+    if parse_version(latest) <= parse_version(__version__):
         # 已经是最新（或本地更高）=> 这个包没必要再装
         return {"pending": False, "stale": True, "latest": latest}
     # 还必须确认这个包**就是 latest 那一份**（只比"latest 更新"是不够的）。

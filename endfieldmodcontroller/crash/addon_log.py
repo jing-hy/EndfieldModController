@@ -51,7 +51,10 @@ def addon_exit_kind(config: AppConfig) -> str:
         except OSError:
             continue
         seen_any = True
-        if "DllMain detach" in text:
+        # 只看最后一次会话块，避免历史 DllMain detach 让后续强杀/崩溃误判为正常卸载。
+        parts = text.rsplit("DllMain attach", 1)
+        last_session = parts[-1] if len(parts) > 1 else text
+        if "DllMain detach" in last_session:
             return msg("crash.addon_log.exit")
     if not seen_any:
         return msg("crash.addon_log.unknown")

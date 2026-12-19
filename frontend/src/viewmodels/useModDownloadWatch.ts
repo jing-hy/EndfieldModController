@@ -34,7 +34,7 @@ interface ModDownloadSnapshot {
   [extra: string]: unknown;
 }
 
-export function useModDownloadWatch() {
+export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Promise<void> } = {}) {
   /** 已经提示过「失败 / 太慢」的任务（每个只弹一次，否则每秒轮询都会弹）。 */
   const warned = new Set<string>();
   let manualShown = false;
@@ -55,7 +55,7 @@ export function useModDownloadWatch() {
     if (!manual.length || manualShown) return;
     manualShown = true;
     const first = manual[0] || {};
-    const open = await showModalDialog({
+    const choice = await showModalDialog({
       title: manual.length + " " + t("个包需手动解压"),
       message: [
         t("这些包无法自动解压，已原样留在磁盘上："),
@@ -71,8 +71,17 @@ export function useModDownloadWatch() {
         t("提示损坏多为下载出错，重下一次即可。"),
       ].filter((line) => line !== "").join("\n"),
       okText: t("打开下载目录"), cancelText: t("知道了"),
+      extraButtons: [{ text: t("打开 Mod 库目录"), value: "library" }],
     });
-    if (!open) return;
+    if (choice === "library") {
+      try {
+        const dirs = (await call("log")) as Record<string, unknown> | null;
+        const lib = String((dirs && dirs.library) || first.target_dir || "");
+        if (lib) await call("open_path_in_explorer", lib, true);
+      } catch { /* call 已弹窗 */ }
+      return;
+    }
+    if (!choice) return;
     const result = (await call("open_download_dir")) as Record<string, unknown> | null;
     if (result && result.ok === false) {
       showToast(String(result.message || t("打不开下载目录")), "danger");
@@ -123,29 +132,38 @@ export function useModDownloadWatch() {
     const manualItems = items.filter((item) => String(item.status || "") === "需手动解压");
     const unknown = imported.filter((item) => !item.group);
     if (stopped.length) {
+      const onlyPaused = stopped.every((item) => String(item.status) === "已暂停");
+      if (onlyPaused && !imported.length && !badItems.length && !manualItems.length) {
+        return; // 手动暂停不弹窗打扰
+      }
       const isPaused = stopped.some((item) => String(item.status) === "已暂停");
-      await showAlert(
-        isPaused ? t("Mod 下载已暂停") : t("Mod 下载已终止"),
-        (isPaused ? t("已停下（断点保留）。") : t("已终止（半成品已清理）。")) + "\n\n"
-          + (imported.length
-            ? t("本次已经完成入库") + " " + imported.length + t(" 个：") + "\n"
-              + imported.map((item) => "· " + nameOf(item)).join("\n") + "\n\n"
-            : "")
-          + (isPaused
-            ? t("还有") + " " + stopped.filter((item) => String(item.status) === "已暂停").length + " "
-              + t("个没下完") + t(" —— ") + t("去「下载」页点「继续」接着下，已下的不用重来。")
-            : t("没下完的可在「下载」页重新开始。")),
-      );
+      if (!isPaused || imported.length || badItems.length) {
+        await showAlert(
+          isPaused ? t("Mod 下载已暂停") : t("Mod 下载已终止"),
+          (isPaused ? t("已停下（断点保留）。") : t("已终止（半成品已清理）。")) + "\n\n"
+            + (imported.length
+              ? t("本次已经完成入库") + " " + imported.length + t(" 个：") + "\n"
+                + imported.map((item) => "· " + nameOf(item)).join("\n") + "\n\n"
+              : "")
+            + (isPaused
+              ? t("还有") + " " + stopped.filter((item) => String(item.status) === "已暂停").length + " "
+                + t("个没下完") + t(" —— ") + t("去「下载」页点「继续」接着下，已下的不用重来。")
+              : t("没下完的可在「下载」页重新开始。")),
+        );
+      }
     } else if (imported.length) {
       const lines = imported.map((item) =>
         "· " + nameOf(item) + (item.group ? t(" —— ") + t("识别为") + "「" + item.group + "」" : ""));
+      if (unknown.length && options.onNeedConfirm) {
+        await options.onNeedConfirm();
+      }
       await showAlert(
         t("Mod 下载完成"),
         t("已下载并入库") + " " + imported.length + t(" 个（列表已刷新）：") + "\n" + lines.join("\n") + "\n\n"
           + (badItems.length ? t("另有") + " " + badItems.length + t(" 个失败，可在「下载」页重试。") + "\n\n" : "")
           + (unknown.length
             ? t("有") + " " + unknown.length + t(" 个没识别出角色（") + unknown.map(nameOf).join(t("、"))
-              + t("），去「服装 Mod / 辅助 Mod」页设置归属。")
+              + t("），已在角色确认窗打开（或去 Mod 库页设置归属）。")
             : ""),
       );
     } else if (manualItems.length) {

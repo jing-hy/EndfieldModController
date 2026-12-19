@@ -43,6 +43,8 @@ from __future__ import annotations
 
 import re
 import time
+
+from .messages import msg
 from pathlib import Path
 from typing import Any, Callable
 
@@ -194,6 +196,9 @@ def poll(config: AppConfig, *, log: Callable[[str], None] | None = None) -> dict
     #   在相机 hook 装好后补按一次 NR 键，否则 NR 永远不开。
     from . import reshade_integration
 
+    if not getattr(config, "dlss5_addon_enabled", False):
+        _STATE["sent"] = True
+        return {"ok": True, "action": "skip", "reason": msg("nr_autostart.dlss5_disabled")}
     if (getattr(config, "start_dlss5_nr_immediately", True)
             and not reshade_integration.firstperson_camera_wanted(config)):
         _STATE["sent"] = True

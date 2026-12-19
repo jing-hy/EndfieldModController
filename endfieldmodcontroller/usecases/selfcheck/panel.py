@@ -67,7 +67,8 @@ def check_panel_hotkey_conflicts(ports: _ports.Ports, config: Any, report: Repor
                 continue
             name, _, value = line.partition("=")
             name = name.strip()
-            if not (name.lower().startswith("key") or "shortcut" in name.lower()):
+            low_name = name.lower()
+            if not (low_name.startswith("key") or low_name.endswith("key") or "shortcut" in low_name):
                 continue
             first = value.split(",")[0].strip()
             if not first.isdigit():
@@ -85,6 +86,41 @@ def check_panel_hotkey_conflicts(ports: _ports.Ports, config: Any, report: Repor
             legacy.append(str(staged))
 
     if conflicts:
+        # 备份后清空冲突的 F13..F24 快捷键（仅清命中项，不改其它用户键位）
+        conflict_names = {c.split("=", 1)[0] for c in conflicts}
+        cleared = 0
+        if ports.files.is_file(ini):
+            try:
+                raw_text = ports.files.read_text(ini, encoding="utf-8", errors="replace")
+                new_lines: list[str] = []
+                for line in raw_text.splitlines():
+                    stripped = line.strip()
+                    if "=" in stripped and not stripped.startswith((";", "#", "[")):
+                        k, _sep, v = stripped.partition("=")
+                        first_tok = v.split(",", 1)[0].strip()
+                        if k.strip() in conflict_names and first_tok.isdigit() and 124 <= int(first_tok) <= 135:
+                            new_lines.append(f"{k.strip()}=")
+                            cleared += 1
+                            continue
+                    new_lines.append(line)
+                if cleared:
+                    bak = ini.with_name(ini.name + ".bak-before-panel-key")
+                    idx = 2
+                    while ports.files.is_file(bak):
+                        bak = ini.with_name(f"{ini.name}.bak-before-panel-key-{idx}")
+                        idx += 1
+                    ports.files.copy(ini, bak)
+                    ports.files.write_text(ini, "\n".join(new_lines) + "\n", encoding="utf-8")
+            except OSError:
+                cleared = 0
+        if cleared:
+            report.add(
+                "panel:hotkey_conflicts", True,
+                f"{note_ok}；已备份并清空占用了面板保留键位 F13..F24 的 {cleared} 项快捷键：" + "、".join(conflicts),
+                fixed=True,
+            )
+            report.action(f"清空 {cleared} 项与面板保留键位 F13..F24 冲突的快捷键")
+            return
         report.add(
             "panel:hotkey_conflicts", False,
             f"{note_ok}；另外，这些快捷键占用了旧协议键位 F13..F24：" + "、".join(conflicts)

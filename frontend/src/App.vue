@@ -5,13 +5,14 @@ import {
   Library, Wrench, PackageCheck, Rocket, Settings, Download, ShoppingBag,
 } from "lucide-vue-next";
 import {
-  store, refreshState, PAGE_IDS, onStateRefreshed, openSettings, showAbout,
+  store, refreshState, PAGE_IDS, onStateRefreshed, openSettings, showAbout, closeConflictDialog,
 } from "./store.js";
 import { waitForBridge, reportFrontendError } from "./lib/bridge.js";
 import { currentPort } from "./lib/bridge/index";
 import { useAnnouncements } from "./viewmodels/useAnnouncements";
 import { useCrashWatch } from "./viewmodels/useCrashWatch";
 import { useDownloadsBadge } from "./viewmodels/useDownloadsBadge";
+import { useModDownloadWatch } from "./viewmodels/useModDownloadWatch";
 import { t } from "./lib/i18n.js";
 import { loadSettings } from "./lib/settings.js";
 import { dragHasFiles, importDroppedFile } from "./lib/importMod.js";
@@ -25,6 +26,7 @@ import SideBar from "./components/shell/SideBar.vue";
 import TopBar from "./components/shell/TopBar.vue";
 import OnboardingTour from "./components/OnboardingTour.vue";
 import CharacterPickerDialog from "./components/CharacterPickerDialog.vue";
+import ConflictDialog from "./components/ConflictDialog.vue";
 import ToastHost from "./components/ToastHost.vue";
 import SettingsDialog from "./components/SettingsDialog.vue";
 import AssistPage from "./pages/AssistPage.vue";
@@ -62,6 +64,23 @@ const tourVisible = ref(false);
 const { maybeShowAnnouncements, maybePromptDesktopRoot, refreshThenShowAnnouncements } = useAnnouncements({ hold: () => tourVisible.value });
 const badge = useDownloadsBadge();
 const crashWatch = useCrashWatch();
+const modDownloadWatch = useModDownloadWatch({
+  onNeedConfirm: async () => { await pickerRef.value?.reload?.(); },
+});
+let modDlTimer = null;
+
+async function onResolveConflicts(keepIds) {
+  closeConflictDialog();
+  try {
+    const r = await call("resolve_mod_conflicts", keepIds);
+    if (r && r.ok === false) {
+      showToast(String(r.message || t("处理冲突失败")), "danger");
+      return;
+    }
+    showToast(String((r && r.message) || t("已整理冲突并重铺 Mod")), "success");
+    await refreshState();
+  } catch { /* call 已弹窗 */ }
+}
 
 const dragging = ref(false);
 // ⚠️ 原来这里还有一个 `notices` 公告条 ref（以及模板里那块卡片）——公告改成**弹窗**之后
@@ -129,6 +148,9 @@ onMounted(() => {
     bootElapsed.value = Math.round((Date.now() - bootStartedAt) / 100) / 10;
   }, 100);
   badge.start();
+  modDlTimer = setInterval(() => {
+    if (currentPort()) void modDownloadWatch.check();
+  }, 2000);
 });
 
 // ── 终末地异常退出的**弹窗**（用户 2026-10-03：「我需要崩溃的弹窗」）──────────
@@ -413,6 +435,7 @@ function clearAnnounceTimers() {
   if (bootFallbackTimer) { clearTimeout(bootFallbackTimer); bootFallbackTimer = null; }
   badge.stop();
   crashWatch.stop();
+  if (modDlTimer) { clearInterval(modDlTimer); modDlTimer = null; }
   announceTimers.forEach((t) => { clearInterval(t); clearTimeout(t); });
   announceTimers.length = 0;
 }
@@ -460,8 +483,14 @@ window.addEventListener("pagehide", clearAnnounceTimers);
     <!-- 拖放提示层：松手即消失 -->
     <DropOverlay v-if="dragging" />
 
-    <!-- 角色归属待确认 / 新手引导 / 设置浮窗 / 对话框 / 提示 -->
+    <!-- 角色归属待确认 / 冲突处理 / 新手引导 / 设置浮窗 / 对话框 / 提示 -->
     <CharacterPickerDialog ref="pickerRef" />
+    <ConflictDialog
+      v-if="store.conflictDialogOpen"
+      :groups="store.conflictGroups"
+      @resolve="onResolveConflicts"
+      @cancel="closeConflictDialog"
+    />
     <OnboardingTour v-model="tourVisible" :steps="TOUR_STEPS" @finish="finishTour" />
     <SettingsDialog />
     <DialogHost @open-link="(url) => openExternal(url)" />

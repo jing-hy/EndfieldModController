@@ -74,8 +74,7 @@ def check_poser(ports: _ports.Ports, config: Any, report: Report,
     if not state.get("pack_ready"):
         report.add(
             "poser", False,
-            f"Endfield Poser 安装包未就位（{config.poser_path}）——"
-            "依赖页点「自动安装/更新」，或再点一次「一键启动」会自动下载",
+            f"Endfield Poser 安装包未就位（{config.poser_path}）——请到「依赖」页下载安装",
             manual=True,
         )
         return
@@ -119,8 +118,7 @@ def check_eff(ports: _ports.Ports, config: Any, report: Report,
     if not state.get("pack_ready"):
         report.add(
             "eff", False,
-            f"EFF 安装包未就位（{config.eff_path}）——"
-            "依赖页点「自动安装/更新」，或再点一次「一键启动」会自动下载",
+            f"EFF 安装包未就位（{config.eff_path}）——请到「依赖」页下载安装",
             manual=True,
         )
         return

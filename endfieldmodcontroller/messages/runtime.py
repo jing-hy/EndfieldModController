@@ -34,12 +34,17 @@ MESSAGES: dict[str, str] = {
     "alerts.raw_invalid": "raw 路线拿到的不是合法的 alerts 文档",
     # 「还原配置」完成 / 撤销时的三句。
     "alerts.safe_mode_restored": "已还原配置：注入开关全部关闭、游戏目录第三方文件已备份移走",
+    "alerts.safe_mode_partial": "还原配置未全部完成（开关已关闭，请查看日志确认哪一步失败）",
     "alerts.no_restore_point": "没有找到还原点（可能没执行过还原配置）",
-    "alerts.switches_restored": "注入开关已恢复；游戏目录文件需用「一键还原游戏本体」搬回",
+    "alerts.switches_restored": "注入开关已恢复；如游戏仍在运行，退出后可从备份还原游戏目录",
+    "alerts.switches_and_game_restored": "注入开关与游戏目录备份已一并恢复",
 
     # ── 杀毒隔离区还原（antivirus.py）──────────────────────────────────
     "antivirus.restore_needs_admin": "需要管理员权限才能从隔离区还原",
     "antivirus.mpcmdrun_missing": "找不到 MpCmdRun.exe（{path}）",
+    "antivirus.non_admin_exclusions_unreadable": "非管理员权限无法读取 Defender 白名单（不代表白名单缺失）",
+    "panel.overlay_disabled": "统一面板已关闭",
+    "nr_autostart.dlss5_disabled": "DLSS5 插件已关闭",
 
     # ── 组件更新（componentupdate/、usecases/componentupdate/）───────────
     # 本机 DLSS5 运行库变体 + 架构，形如 official（RTX 50 系（sm_120））。
@@ -263,7 +268,7 @@ MESSAGES: dict[str, str] = {
     "hot_reload.foreground_unreadable": "（读取失败）",
     "hot_reload.foreground_desc": "{process}[{cls}] {title!r} {width}x{height}（{mark}）",
     "hot_reload.foreground_is_game": "游戏主窗口",
-    "hot_reload.foreground_other_window": "游戏主窗口（句柄不一致）",
+    "hot_reload.foreground_other_window": "其他程序窗口",
     "hot_reload.not_foreground_note": "热重载: 游戏窗口没抢到前台（F10 仍然照发）；此刻前台 = {foreground}",
     "hot_reload.panel_hide_retry": "面板重载：游戏窗口没抢到前台 —— 先收起面板再发一次 F10",
     "hot_reload.keys_windows_only": "发键只支持 Windows",

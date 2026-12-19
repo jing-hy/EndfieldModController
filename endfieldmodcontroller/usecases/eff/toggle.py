@@ -8,6 +8,8 @@ from ...config import AppConfig
 from ...effpack import constants as _kd
 from ...messages import msg
 
+from . import deploy as _deploy
+from . import models as _models
 from . import ports as _ports
 
 
@@ -26,6 +28,12 @@ def set_enabled(ports: _ports.Ports, config: AppConfig, enabled: bool,
             return {"ok": True, "changed": False, "message": msg("eff.already_enabled"),
                     "path": str(target)}
         if not ports.files.is_file(parked):
+            if _models.payload_present(ports, config.eff_path):
+                ensured = _deploy.ensure_injection(ports, config, log=log)
+                if ensured.get("ok"):
+                    return {"ok": True, "changed": True, "message": msg("eff.enabled"), "path": str(target)}
+                return {"ok": False, "changed": False,
+                        "message": str(ensured.get("message") or msg("eff.not_installed_cannot_enable"))}
             return {"ok": False, "changed": False,
                     "message": msg("eff.not_installed_cannot_enable")}
         try:

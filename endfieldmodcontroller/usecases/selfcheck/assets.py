@@ -61,9 +61,17 @@ def check_bundled_assets(ports: _ports.Ports, config: Any, report: Report,
         elif result.status == "extracted":
             report.add(key, True, result.message, fixed=True)
             report.action(f"展开内置资产 {result.name}")
+        elif result.status == "skipped":
+            report.add(key, True, result.message)
         else:
             report.add(key, False, result.message, manual=True)
 
+    check_rabbitfx_bundled(ports, config, report, log)
+
+
+def check_rabbitfx_bundled(ports: _ports.Ports, config: Any, report: Report,
+                           log: Callable[[str], None] | None = None) -> None:
+    """RabbitFX 随包展开（两版通用，不依赖 ReShade）。"""
     # ⚠️ **RabbitFX 随包展开**（2026-10-03 用户：「那把他随包」）。
     # 它本体只有 6 KB，而从 GameBanana 拉取在国内线路上实测只有 8 KB/s ——
     # 为这 6 KB 让用户等/失败不值得，所以随包放在 `assets\rabbitfx\`，启动时展开到

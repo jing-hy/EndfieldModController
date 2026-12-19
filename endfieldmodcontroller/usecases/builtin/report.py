@@ -15,23 +15,25 @@ from . import ports as _ports
 
 
 def vc_runtime_state(ports: _ports.Ports) -> tuple[bool, str]:
-    """(缺不缺, 版本摘要)。**读不到就当"不缺"** —— 别让检查本身变成故障。"""
+    """(缺不缺或过旧, 版本摘要)。**读不到就当"不缺"** —— 别让检查本身变成故障。"""
     try:
         found = ports.vc_runtime.missing_versions()
-        missing = any(v.get("missing") for v in found.values())
+        missing = any(v.get("missing") or v.get("outdated") for v in found.values())
         return missing, ports.vc_runtime.summary(found)
     except Exception:  # noqa: BLE001
         return False, ""
 
 
 def vc_runtime_result(ports: _ports.Ports) -> _catalog.BuiltinResult:
-    """VC++ 运行库这条**不是组件**：缺了要走微软安装器，所以只报"要不要装"。"""
+    """VC++ 运行库这条**不是组件**：缺了或过旧要走微软安装器，所以只报"要不要装"。"""
     missing, summary = vc_runtime_state(ports)
     if missing:
-        mine = [n for n, v in ports.vc_runtime.missing_versions().items() if v.get("missing")]
+        found = ports.vc_runtime.missing_versions()
+        mine = [n for n, v in found.items() if v.get("missing") or v.get("outdated")]
+        need_hint = "运行库" if ports.launcher.is_lite() else "ReShade 与插件"
         return _catalog.BuiltinResult(
             key=_kd.VC_RUNTIME_KEY, status="needs_install",
-            message=f"缺少 {'、'.join(mine)} —— ReShade 的插件需要它，建议安装（微软官方）",
+            message=f"缺少或过旧 {'、'.join(mine)} —— {need_hint}需要它，建议安装（微软官方）",
             version=summary, path=ports.vc_runtime.url(),
         )
     return _catalog.BuiltinResult(key=_kd.VC_RUNTIME_KEY, status="present",

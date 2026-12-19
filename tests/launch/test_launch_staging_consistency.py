@@ -71,6 +71,7 @@ def test_launch_realigns_before_staging(tmp_path: Path, monkeypatch) -> None:
         reshade_integration,
         runtime_deps,
     )
+    from endfieldmodcontroller.launch import procs as launch_procs
     from endfieldmodcontroller.launch import reshade_runtime as launch_reshade
     from endfieldmodcontroller.launch import sequence as launch_sequence
 
@@ -82,6 +83,8 @@ def test_launch_realigns_before_staging(tmp_path: Path, monkeypatch) -> None:
     (builtin_efmi / "Mods" / "MC_Controller" / "actions.tsv").write_text(
         "id\tlabel\n", encoding="utf-8")
 
+    monkeypatch.setattr(launch_procs, "check_game_multi_instance",
+                        lambda *a, **k: {"blocked": False, "running": False, "message": ""})
     monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda *a, **k: tmp_path / "game")
     monkeypatch.setattr(runtime_deps, "ensure_all", lambda *a, **k: [])
     monkeypatch.setattr(launch_sequence, "install_missing_dependencies", lambda *a, **k: [])

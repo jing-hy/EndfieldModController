@@ -126,12 +126,14 @@ def loader_proxy_verdict(
     if snapshot is not None and not snapshot.get("exists"):
         # 官方清单明确没有这个位置（根目录 vulkan-1.dll 就是这种）→ 本地有就是第三方。
         return MOVE
-    if snapshot is not None and origin == "third-party" and int(snapshot.get("size") or 0):
-        # 官方说有、且与官方大小一致 ⇒ 官方原版（日志里不必刷一条"保留"）。
-        return KEEP if local_size == int(snapshot.get("size") or 0) else MOVE
+    # 最新基线优先于随包静态快照：游戏大版本更新后静态快照 size 可能过期，
+    # 若把静态快照排在前面会把新版官方系统库误判为第三方代理移走并陷入死循环。
     if baseline_recorded:
         # 基线里记过这个位置：内容一致才是原版，对不上就是真被顶替了。
         return KEEP if baseline_matches else MOVE
+    if snapshot is not None and origin == "third-party" and int(snapshot.get("size") or 0):
+        # 官方说有、且与官方大小一致 ⇒ 官方原版（日志里不必刷一条"保留"）。
+        return KEEP if local_size == int(snapshot.get("size") or 0) else MOVE
     if origin == "third-party" and may_be_game_bundled(relative):
         # 基线里**没有这个位置**（不是"有基线"就够了）⇒ 无从证明它被顶替。
         # 现场：CefView 下两个官方原版文件从不在本地基线里，却每轮被判成第三方移走

@@ -194,9 +194,7 @@ def swap_dxgi_to_d3d12(ports, config: Any, info: dict[str, Any] | None = None) -
 
     disabled: Path | None = None
     if ports.files.is_file(dxgi):
-        disabled = dxgi.with_name("dxgi.dll.endfieldmodcontroller.disabled")
-        if ports.files.exists(disabled):
-            ports.files.unlink(disabled)
+        disabled = ports.files.unique_sibling(dxgi.with_name("dxgi.dll.endfieldmodcontroller.disabled"))
         ports.files.rename(dxgi, disabled)
     elif old_data.get("disabled_dxgi"):
         candidate = Path(str(old_data["disabled_dxgi"]))
@@ -206,9 +204,7 @@ def swap_dxgi_to_d3d12(ports, config: Any, info: dict[str, Any] | None = None) -
     marker = game_dir / "dxgi.dll.dlss5oneclick"
     disabled_marker: Path | None = None
     if ports.files.is_file(marker):
-        disabled_marker = marker.with_name("dxgi.dll.dlss5oneclick.endfieldmodcontroller.disabled")
-        if ports.files.exists(disabled_marker):
-            ports.files.unlink(disabled_marker)
+        disabled_marker = ports.files.unique_sibling(marker.with_name("dxgi.dll.dlss5oneclick.endfieldmodcontroller.disabled"))
         ports.files.rename(marker, disabled_marker)
     elif old_data.get("disabled_marker"):
         candidate = Path(str(old_data["disabled_marker"]))
@@ -272,10 +268,11 @@ def restore_dxgi_from_d3d12(ports, config: Any) -> dict[str, Any]:
                 actions.append(f"removed {d3d12}")
             except OSError as exc:
                 errors.append(f"{d3d12}: {exc}")
-    try:
-        ports.files.unlink(_paths.d3d12_swap_manifest_path(config))
-    except OSError:
-        pass
+    if not errors:
+        try:
+            ports.files.unlink(_paths.d3d12_swap_manifest_path(config))
+        except OSError:
+            pass
     return {"ok": not errors, "actions": actions, "errors": errors}
 
 
@@ -349,6 +346,21 @@ def restore_global_reshade_apps(ports, config: Any) -> dict[str, Any]:
         return {"ok": False, "restored": [],
                 "message": msg("reshade.manifest_no_target")}
     if not ports.files.is_file(backup):
+        original_apps = manifest.get("original_apps")
+        if isinstance(original_apps, list) and original_apps:
+            try:
+                if ports.files.is_file(target):
+                    safe_bak = ports.files.unique_sibling(target.with_name(target.name + ".pre-restore.bak"))
+                    ports.files.copy(target, safe_bak)
+                ports.files.write_text(target, _rules.render_apps([str(a) for a in original_apps]), encoding="utf-8-sig")
+            except OSError as exc:
+                return {"ok": False, "restored": [],
+                        "message": msg("reshade.restore_target_failed", target=target, error=exc)}
+            try:
+                ports.files.unlink(manifest_path)
+            except OSError:
+                pass
+            return {"ok": True, "restored": [str(target)]}
         return {
             "ok": False, "restored": [],
             "message": msg("reshade.backup_missing_manual",

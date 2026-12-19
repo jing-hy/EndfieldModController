@@ -112,6 +112,7 @@ def monitor_process(ports: Any, config: Any, game_dir: Path | None,
 
     log_event(ports, config, "进程监视启动", category="monitor", image=image_name, timeout=timeout)
     found_pid: int | None = None
+    game_started_at: float | None = None
     handle: int | None = None
     started = time.monotonic()
     # ★ 运行时取证（2026-10-05）：采样曲线 + 注入现场时间线 + 退出后的统一取证。
@@ -135,11 +136,12 @@ def monitor_process(ports: Any, config: Any, game_dir: Path | None,
                     # 否则每次重启都泄漏一个句柄（2026-10-01 修）。
                     ports.processes.close_handle(handle)
                     found_pid = pid
+                    game_started_at = time.time()
                     handle = ports.processes.open_handle(pid)
                     command_line = ports.processes.command_line(pid)
                     # 记下"这次游戏是什么时候起来的" —— 采集层用它判断抓到的日志
                     # 是**本次现场**还是上一次留下的旧文件（2026-10-04 加）。
-                    state.mark_game_started(time.time())
+                    state.mark_game_started(game_started_at)
                     # ★ 注入时间线·**时机 3／5：终末地启动后** + 重置运行时采样
                     runtime_state = _arm_runtime(ports, config, pid, command_line)
                     log_event(ports, config, "检测到游戏进程", category="monitor", image=image_name,
@@ -168,6 +170,9 @@ def monitor_process(ports: Any, config: Any, game_dir: Path | None,
                               pid=pid, exit_code=code, exit_text=describe_exit_code(code))
                     ports.processes.close_handle(handle)
                     _postmortem.capture_postmortem(ports, config, game_dir, f"exit_code={code}", pid=pid)
+                    after_game_exit(ports, config, game_dir, pid=pid,
+                                    started_at=game_started_at, exit_time=time.time(),
+                                    exit_code=code)
                     return
             elif found_pid is not None:
                 # ⚠️⚠️ **进程消失时也必须读退出码**（见模块头第 1 条）。
@@ -181,6 +186,9 @@ def monitor_process(ports: Any, config: Any, game_dir: Path | None,
                           pid=found_pid, **extra)
                 ports.processes.close_handle(handle)
                 _postmortem.capture_postmortem(ports, config, game_dir, reason, pid=found_pid)
+                after_game_exit(ports, config, game_dir, pid=found_pid,
+                                started_at=game_started_at, exit_time=time.time(),
+                                exit_code=code)
                 return
             ports.processes.sleep(FAST_POLL_SECONDS if time.monotonic() - started < FAST_POLL_WINDOW
                                   else SLOW_POLL_SECONDS)

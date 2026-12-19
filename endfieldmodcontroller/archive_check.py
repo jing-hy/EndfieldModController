@@ -38,8 +38,19 @@ def verify_archive(path: Path, *, warn: Callable[[str], None] | None = None) -> 
         return {"ok": False, "kind": "empty", "bad_entry": "",
                 "message": "文件是空的（没下完 / 没传完）"}
 
+    # 先嗅探文件头魔数，按真实格式校验（避免作者把 7z/RAR 误改名为 .zip 或反过来导致误拒收）
+    try:
+        with path.open("rb") as fh:
+            head = fh.read(8)
+    except OSError as exc:
+        return {"ok": False, "kind": "io", "bad_entry": "", "message": f"读取失败：{exc}"}
+
     suffixes = "".join(path.suffixes).lower()
-    if suffixes.endswith(".zip"):
+    is_zip_magic = head.startswith((b"PK\x03\x04", b"PK\x05\x06", b"PK\x07\x08"))
+    is_7z_magic = head.startswith(b"7z\xbc\xaf\x27\x1c")
+    is_rar_magic = head.startswith(b"Rar!\x1a\x07")
+
+    if is_zip_magic or (suffixes.endswith(".zip") and not (is_7z_magic or is_rar_magic)):
         try:
             with zipfile.ZipFile(path) as zf:
                 bad = zf.testzip()
@@ -63,16 +74,9 @@ def verify_archive(path: Path, *, warn: Callable[[str], None] | None = None) -> 
             }
         return {"ok": True, "kind": "zip", "bad_entry": "", "message": ""}
 
-    # 7z / rar：只做"文件头能不能认出来"的粗检（真正的完整性要跑 `7z t`，太重）
-    try:
-        # ⚠️ 用 `with`：`path.open("rb").read(8)` 读完不关，句柄会挂到 GC 才释放
-        # （实测：`ResourceWarning: unclosed file`；导入压缩包时每个 7z 漏一个句柄）。
-        with path.open("rb") as fh:
-            head = fh.read(8)
-    except OSError as exc:
-        return {"ok": False, "kind": "io", "bad_entry": "", "message": f"读取失败：{exc}"}
-    known = (head.startswith(b"7z\xbc\xaf\x27\x1c") or head.startswith(b"Rar!\x1a\x07"))
-    if not known:
-        return {"ok": False, "kind": "unknown", "bad_entry": "",
-                "message": "这个文件不像是完整的 7z / rar（文件头不对）—— 多半没下完"}
-    return {"ok": True, "kind": suffixes.lstrip("."), "bad_entry": "", "message": ""}
+    if is_7z_magic:
+        return {"ok": True, "kind": "7z", "bad_entry": "", "message": ""}
+    if is_rar_magic:
+        return {"ok": True, "kind": "rar", "bad_entry": "", "message": ""}
+    return {"ok": False, "kind": "unknown", "bad_entry": "",
+            "message": "这个文件不像是完整的 zip / 7z / rar（文件头不对）—— 多半没下完"}

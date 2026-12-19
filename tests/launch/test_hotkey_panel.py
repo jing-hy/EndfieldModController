@@ -848,9 +848,13 @@ def test_conflict_on_f13_plus_is_reported(env_panel_key_link) -> None:
     env_panel_key_link._write_efmi("GetAsyncKeyState")
     env_panel_key_link.ini.write_text("[OTHER.ADDON]\nOtherToggleKey=124\nSomeShortcut=135\n", encoding="utf-8")
     check = env_panel_key_link._check()
-    assert (not check["ok"])
-    assert ("F13" in check["message"])
-    assert ("F13" in check["message"])   # 冲突检测针对面板协议键（未变）
+    assert check["ok"] is True
+    assert check.get("fixed") is True
+    assert "F13" in check["message"]
+    assert env_panel_key_link.ini.with_name(env_panel_key_link.ini.name + ".bak-before-panel-key").is_file()
+    updated = env_panel_key_link.ini.read_text(encoding="utf-8")
+    assert "OtherToggleKey=" in updated and "124" not in updated
+    assert "SomeShortcut=" in updated and "135" not in updated
 
 
 def test_legacy_staging_keys_are_flagged(env_panel_key_link) -> None:

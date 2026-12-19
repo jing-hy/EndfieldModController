@@ -52,6 +52,8 @@ class Archives(Protocol):
 
     def extract_member(self, archive: Any, member: str, dest: Any) -> None: ...
 
+    def extract_with_external_tool(self, path: Any, dest: Any, basename: str = "") -> bytes | None: ...
+
 
 class Upstream(Protocol):
     """上游事实：版本号、release、提交、已装文件版本。"""

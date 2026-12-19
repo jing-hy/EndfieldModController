@@ -66,7 +66,11 @@ def test_launch_returns_result_instead_of_raising(tmp_path: Path, monkeypatch) -
         panel_backend="reshade",
     )
 
+    from endfieldmodcontroller.launch import procs as launch_procs
+
     # 启动流程里那些重活全部跳过，只留净化那一步 —— 要验的就是它之后返回什么
+    monkeypatch.setattr(launch_procs, "check_game_multi_instance",
+                        lambda *a, **k: {"blocked": False, "running": False, "message": ""})
     monkeypatch.setattr(reshade_integration, "detect_game_dir", lambda *a, **k: game)
     monkeypatch.setattr(runtime_deps, "ensure_all", lambda *a, **k: [])
     monkeypatch.setattr(launch_sequence, "install_missing_dependencies", lambda *a, **k: [])

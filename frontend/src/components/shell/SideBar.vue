@@ -19,7 +19,9 @@ const emit = defineEmits(["navigate", "settings"]);
 </script>
 <template>
   <nav class="sidebar" :data-mc-current-tab="current">
-    <div class="sidebar-title">{{ t("终末地 Mod 管理器") }}</div>
+    <div class="sidebar-title">
+      <span class="sidebar-brand">{{ t("终末地 Mod 管理器") }}</span>
+    </div>
     <div class="nav-list">
       <!-- ⚠️ v-for 的别名不能叫 t：它会遮蔽 i18n 的 t() 函数（2026-11-28 白屏事故）。 -->
       <button v-for="tab in tabs" :key="tab.id"

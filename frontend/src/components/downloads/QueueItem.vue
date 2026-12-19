@@ -8,7 +8,10 @@
 import { t } from "../../lib/i18n.js";
 import { showsSpeed } from "../../domain/downloads";
 import Badge from "../ui/Badge.vue";
+import Btn from "../ui/Btn.vue";
 import ProgressBar from "./ProgressBar.vue";
+
+const emit = defineEmits(["retry-stalled"]);
 
 const props = defineProps({
   item: { type: Object, default: () => ({}) },
@@ -54,10 +57,11 @@ const fillTone = () => (failed() ? "danger" : "");
       <div v-if="stall.verdict === 'stalled'" class="dl-cond-row">
         <span class="dl-stall-hint">
           <template v-if="stall.seconds > 0">
-            ⚠ {{ t("已停滞") }} {{ stall.seconds }} {{ t("秒（线路不动，可暂停后继续换线）") }}
+            ⚠ {{ t("已停滞") }} {{ stall.seconds }} {{ t("秒（线路不动，可点右侧换线重试）") }}
           </template>
-          <template v-else>⚠ {{ t("已停滞（可暂停再继续换线路）") }}</template>
+          <template v-else>⚠ {{ t("已停滞（可点右侧换线重试）") }}</template>
         </span>
+        <Btn size="sm" @click="emit('retry-stalled')">{{ t("换线重试") }}</Btn>
       </div>
       <div v-else-if="stall.verdict === 'unreachable'" class="dl-cond-row">
         <span class="dl-stall-hint">⚠ {{ t("线路不通，正在自动换线") }}</span>

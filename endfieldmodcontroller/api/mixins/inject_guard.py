@@ -118,7 +118,20 @@ class InjectGuardMixin:
         log(str(result.get("message", "")))
         result["stopped_processes"] = stopped
         if not result.get("ok", True):
-            return self._explain_restore_failure(result)
+            explained = self._explain_restore_failure(result)
+            if uc_preflight.should_retry_restore(explained):
+                time.sleep(0.5)
+                log("还原游戏本体：已结束占文件进程，自动重试一次…")
+                retried = game_clean.backup_and_clean(
+                    self.config, log=log, include_plugin_data=bool(include_plugin_data),
+                    include_user_data=bool(include_plugin_data))
+                retried["stopped_processes"] = stopped
+                retried["killed_pids"] = explained.get("killed_pids") or []
+                if not retried.get("ok", True):
+                    return self._explain_restore_failure(retried)
+                result = retried
+            else:
+                return explained
         disabled = self._disable_injection_switches_for_vanilla()
         result["switches_disabled"] = disabled
         result["message"] = (str(result.get("message") or "")
@@ -177,7 +190,8 @@ class InjectGuardMixin:
             self.session_ports.observe.log("还原游戏本体：已关闭注入开关 " + "、".join(keys))
             if self.config.xxmi_launcher_path is not None:
                 try:
-                    launcher.configure_dlss5_injection(self.config, enabled=True, persist=False)
+                    launcher.configure_dlss5_injection(
+                        self.config, enabled=bool(getattr(self.config, "dlss5_injection", False)), persist=False)
                 except Exception as exc:  # noqa: BLE001
                     self.session_ports.observe.log(f"还原后刷新 XXMI 注入库失败（忽略）: {exc}", level="WARN")
         return keys
@@ -205,6 +219,8 @@ class InjectGuardMixin:
         from ... import game_clean
 
         log = self.session_ports.observe.log
+        if bool(self.game_running().get("running")):
+            return uc_preflight.restore_running_refusal()
         log(f"{uc_preflight.guard_stage('restore')}：从备份还原游戏目录 requested from UI")
         return game_clean.restore(self.config, stamp=stamp, log=log)
 
@@ -309,11 +325,14 @@ class InjectGuardMixin:
                 return {"ok": False, "message": msg("game_original.repair_already_running")}
         if game_clean._game_running():
             return {"ok": False, "message": msg("game_original.game_running_exit_first")}
+        self._stop_restore_blockers()
         plan = game_original.plan_repair(
             self.config, log=self.session_ports.observe.log)
         state = str(plan.get("state") or "")
         if state in uc_preflight.VERIFY_FAILED_STATES:
             return plan
+        if plan.get("need_remove"):
+            game_clean.backup_and_clean(self.config, log=self.session_ports.observe.log)
         pending = list(plan.get("need_download") or [])
         items = [{
             "relative": item.get("relative"),
@@ -493,6 +512,8 @@ class InjectGuardMixin:
         from ... import game_clean
 
         log = self.session_ports.observe.log
+        if bool(self.game_running().get("running")):
+            return uc_preflight.restore_running_refusal()
         log(f"{uc_preflight.guard_stage('restore')}：撤销清除 requested from UI")
         try:
             return game_clean.restore(self.config, log=log)

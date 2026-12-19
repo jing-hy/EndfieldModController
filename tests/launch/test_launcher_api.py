@@ -234,8 +234,13 @@ def test_launch_aborts_when_builtin_components_missing(env_launcher_api) -> None
         往下走，只会撞上"找不到 XXMI Launcher"之类的半截失败 —— 所以这里必须中止。
         """
     from endfieldmodcontroller import runtime_deps
+    from endfieldmodcontroller.launch import procs as launch_procs
 
     original = runtime_deps.ensure_all
+    original_multi = launch_procs.check_game_multi_instance
+    launch_procs.check_game_multi_instance = lambda *args, **kwargs: {
+        "blocked": False, "running": False, "message": "",
+    }
     runtime_deps.ensure_all = lambda *args, **kwargs: [
         runtime_deps.BuiltinResult("XXMI", "update_available", "本机还没有", "", str(env_launcher_api.root)),
         runtime_deps.BuiltinResult("EFMI", "up_to_date", "present", "", str(env_launcher_api.root)),
@@ -246,6 +251,7 @@ def test_launch_aborts_when_builtin_components_missing(env_launcher_api) -> None
             launcher.launch(env_launcher_api.config, dry_run=False)
     finally:
         runtime_deps.ensure_all = original
+        launch_procs.check_game_multi_instance = original_multi
     message = str(ctx.value)
     assert ("XXMI" in message)
     assert ("下载" in message)

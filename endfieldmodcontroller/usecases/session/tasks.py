@@ -304,6 +304,14 @@ def fill_cover_data(items: Iterable[dict[str, Any]], *, data_uri: Callable[[str]
             item["cover_data"] = data_uri(str(item["cover"]))
 
 
+FAILED_DEP_STATUSES = frozenset({"error", "missing", "missing_source", "失败", "缺失", "缺少资产包"})
+
+
+def is_dep_failure(status: Any) -> bool:
+    """依赖更新结果状态是否算失败（兼容原始英文状态与已本地化的中文状态）。"""
+    return str(status or "") in FAILED_DEP_STATUSES
+
+
 def active_summary(*, mod_active: int, mod_speed: float,
                    dep: dict[str, Any] | None = None,
                    avatars: dict[str, Any] | None = None,

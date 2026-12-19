@@ -202,6 +202,21 @@ def guess_character(ports: Ports, haystack: str) -> str:
     return best if best_score >= 2 else ""
 
 
+def site_category_character(ports: Ports, meta: dict[str, Any]) -> str:
+    """从下载记录的站点分类字段里提取高置信度角色名。"""
+    cat = meta.get("site_category")
+    if isinstance(cat, dict):
+        text = " ".join(str(cat.get(k) or "") for k in ("name", "path")).strip()
+    elif isinstance(cat, str):
+        text = cat.strip()
+    else:
+        return ""
+    if not text:
+        return ""
+    detail = match_character_detail(ports, text.lower())
+    return str(detail.get("character") or "") if detail.get("confidence") == "high" else ""
+
+
 def infer_character_detail(
     ports: Ports,
     rel_parts: Sequence[str],
@@ -222,5 +237,8 @@ def infer_character_detail(
                 "guess": explicit}
     if kind == "assist":
         return {"character": "", "confidence": "high", "candidates": [], "guess": ""}
+    site_char = site_category_character(ports, meta)
+    if site_char:
+        return {"character": site_char, "confidence": "high", "candidates": [site_char], "guess": site_char}
     return match_character_detail(ports, " ".join(rel_parts).lower())
 

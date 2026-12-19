@@ -38,6 +38,9 @@ MESSAGES: dict[str, str] = {
     "components.minimal_disabled": "统一管理器关闭（移动 {moved} 个面板文件）",
     "components.minimal_enabled": "统一管理器开启（移动 {moved} 个面板文件）",
     "components.panel_enabled_saved_off": "已保存：面板窗口在管理器启动时创建 —— 重启管理器后不再创建游戏内面板。",
+    "components.panel_enabled_instant_off": "已关闭统一面板：监督线程已停止，下次启动游戏不会弹出覆盖层。",
+    "components.panel_enabled_instant_on": "已开启统一面板：已进入待命，启动游戏并注入后按热键呼出。",
+    "components.hotkey_takeover_off_running": "已关闭：退出游戏后点「一键启动」才会还原 Mod 自带按键",
     "components.panel_enabled_saved_on": "已保存：面板窗口在管理器启动时创建 —— 重启管理器后才会出现/消失。\n\n重启后：游戏里按热键呼出统一面板。",
     # ── 依赖批量安装进度（api/mixins/deps.py）──
     "deps.preparing_update": "准备自动安装/更新...",

@@ -28,10 +28,10 @@ def crash_forensics(ports: Ports, config: AppConfig, evidence: dict[str, Any] | 
     else:
         lines.append("异常：本次时段内没有 WER 报告"
                      "（被 TerminateProcess 结束不会留事件，见 `environment.txt` 的说明）")
-    lines.append(f"退出方式：{ports.evidence.addon_exit_kind(config)}")
-    # Lite 不含 ReShade / DLSS5 ⇒ 这一组判据（日志进展 / NR 档位 / 引擎版本 / provider 冲突 /
+    # Lite 不含 ReShade / DLSS5 ⇒ 这一组判据（退出方式 / 日志进展 / NR 档位 / 引擎版本 / provider 冲突 /
     # 运行库崩点 / 开关抖动）在 Lite 里没有对象可判，跳过 —— 否则会给出"DLSS5 有问题"的错结论。
     if not edition.is_lite():
+        lines.append(f"退出方式：{ports.evidence.addon_exit_kind(config)}")
         lines.append(f"ReShade 日志：{ports.evidence.reshade_log_verdict(config)}")
         snapshot = ports.evidence.nr_settings_snapshot(config)
         if snapshot:

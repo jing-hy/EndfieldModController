@@ -194,12 +194,18 @@ async function checkNow() {
 async function startUpdate() {
   if (busy.value) return;
   busy.value = true;             // 弹确认框期间就置忙，避免连点开出多个确认框、重复触发更新
+  const isPending = pending.value;
   const ok = await showModalDialog({
-    title: latest.value ? t("更新到") + ` v${latest.value}？` : t("重启以完成更新？"),
-    message: latest.value
-      ? t(`会下载新版并替换程序，然后自动重启。\nMod 库、配置与备份都不动。`)
-      : t(`更新包已下好，重启即可安装。`),
-    okText: latest.value ? t("下载并更新") : t("重启并安装"), cancelText: t("稍后"),
+    title: isPending
+      ? t("重启以完成更新？")
+      : (latest.value ? t("更新到") + ` v${latest.value}？` : t("重启以完成更新？")),
+    message: isPending
+      ? t(`更新包已下好，重启即可安装。\nMod 库、配置与备份都不动。`)
+      : (latest.value
+        ? t(`会下载新版并替换程序，然后自动重启。\nMod 库、配置与备份都不动。`)
+        : t(`更新包已下好，重启即可安装。`)),
+    okText: isPending ? t("重启并安装") : (latest.value ? t("下载并更新") : t("重启并安装")),
+    cancelText: t("稍后"),
   });
   if (!ok) { busy.value = false; return; }
   note.value = t("正在处理…");

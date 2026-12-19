@@ -57,10 +57,14 @@ def ensure_xxmi(
             return skipped
     url, version, asset_name, digest = _plan.resolve_builtin_asset(
         ports, config, "XXMI", _kd.XXMI_REPO, _kd.XXMI_ASSET_PATTERN)
-    if existing and marker.get("version") == version:
+    installed_ver = str(marker.get("version") or "")
+    if existing and (installed_ver == version
+                     or _plan.is_offline_downgrade(ports, config, "XXMI", installed_ver, version)):
         if progress:
             progress(1, 3, "XXMI", "up_to_date")
-        return _catalog.BuiltinResult("XXMI", "up_to_date", "already current", version, str(existing))
+        note = (msg("builtin.offline_older_kept", current=installed_ver, offline=version)
+                if installed_ver != version else "already current")
+        return _catalog.BuiltinResult("XXMI", "up_to_date", note, installed_ver, str(existing))
     # 走到这里只有两种情形：**本地根本没有**（必须下载，否则没法用），或者用户显式点了
     # 「一键更新全部组件」（`force=True`）/ 开着「自动更新依赖」—— 都要真的下。
     # 「关着开关、本地旧版」那条路已经在 `skip_online_check` 里提前返回了。
@@ -158,12 +162,17 @@ def ensure_xxmi_libs(
                        == str(version or "").lstrip("vV"))
     except Exception:  # noqa: BLE001
         manifest_ok = False
-    if (ports.files.is_file(d3d11) and marker.get("version") == version
-            and manifest_ok):
+    installed_libs_ver = str(marker.get("version") or "")
+    if (ports.files.is_file(d3d11) and manifest_ok
+            and (installed_libs_ver == version
+                 or (offline is not None and bool(installed_libs_ver)
+                     and _plan.version_tuple(installed_libs_ver) > _plan.version_tuple(version)))):
         if progress:
             progress(2, 3, "XXMI-Libs", "up_to_date")
-        return _catalog.BuiltinResult("XXMI-Libs", "up_to_date", "already current",
-                                      version, str(target))
+        note = (msg("builtin.offline_older_kept", current=installed_libs_ver, offline=version)
+                if installed_libs_ver != version else "already current")
+        return _catalog.BuiltinResult("XXMI-Libs", "up_to_date", note,
+                                      installed_libs_ver, str(target))
     ports.archives.install_archive(archive_url, zip_name, target, byte_progress, 2, 3,
                                    "XXMI-Libs", expected_sha256=zip_digest, log=log)
     if manifest_local is not None:
@@ -192,7 +201,7 @@ def ensure_efmi(
     xxmi_root, external = _catalog.xxmi_target_root(ports, config)
     xxmi_exe = ports.targets.find_xxmi_exe(xxmi_root)
     if xxmi_exe is None:
-        ensure_xxmi(ports, config, progress, byte_progress)
+        ensure_xxmi(ports, config, progress, byte_progress, log=log, force=force)
         xxmi_root, external = _catalog.xxmi_target_root(ports, config)
     # EFMI 的落点 = **他实际在用的那个目录**（XXMI 配置里的 `importer_folder`）；
     # 拿不准就退回 `<XXMI 根>\\EFMI`（见 `efmi_target_root`）。
@@ -213,10 +222,16 @@ def ensure_efmi(
             return skipped
     url, version, asset_name, digest = _plan.resolve_builtin_asset(
         ports, config, "EFMI", _kd.EFMI_REPO, _kd.EFMI_ASSET_PATTERN)
-    if ports.files.is_file(core_ini) and marker.get("version") == version:
+    installed_efmi_ver = str(marker.get("version") or "")
+    if ports.files.is_file(core_ini) and (
+        installed_efmi_ver == version
+        or _plan.is_offline_downgrade(ports, config, "EFMI", installed_efmi_ver, version)
+    ):
         if progress:
             progress(3, 3, "EFMI", "up_to_date")
-        return _catalog.BuiltinResult("EFMI", "up_to_date", "already current", version, str(target))
+        note = (msg("builtin.offline_older_kept", current=installed_efmi_ver, offline=version)
+                if installed_efmi_ver != version else "already current")
+        return _catalog.BuiltinResult("EFMI", "up_to_date", note, installed_efmi_ver, str(target))
     ports.archives.install_archive(url, asset_name, target, byte_progress, 3, 3, "EFMI",
                                    expected_sha256=digest, log=log)
     ports.files.write_marker(target, {"version": version, "asset": asset_name,
@@ -286,9 +301,15 @@ def ensure_poser(
     )
     # 同一版本已经在位 ⇒ 即使 force=True（用户点「一键更新」）也不再重下整个安装包；
     # force 只负责绕开「开关关着 / 启动时不联网」那两道守卫，不等于「同一版本也重装」。
-    if (present and str(marker.get("version") or "").lstrip("vV")
-            == str(version or "").lstrip("vV")):
-        return _catalog.BuiltinResult("Poser", "up_to_date", "already current", version, str(root))
+    installed_poser_ver = str(marker.get("version") or "")
+    if present and (
+        installed_poser_ver.lstrip("vV") == str(version or "").lstrip("vV")
+        or _plan.is_offline_downgrade(ports, config, "Poser", installed_poser_ver, version)
+    ):
+        note = (msg("builtin.offline_older_kept", current=installed_poser_ver, offline=version)
+                if installed_poser_ver.lstrip("vV") != str(version or "").lstrip("vV")
+                else "already current")
+        return _catalog.BuiltinResult("Poser", "up_to_date", note, installed_poser_ver, str(root))
     ports.archives.install_archive(url, asset_name, root, byte_progress, 1, 1, "Poser",
                                    expected_sha256=digest, log=log)
     if not (ports.files.is_file(root / "plugin" / "poser.dll")
@@ -333,9 +354,15 @@ def ensure_eff(
         ports, config, "EFF", _kd.EFF_REPO, _kd.EFF_ASSET_PATTERN,
         include_prerelease=False,
     )
-    if (present and str(marker.get("version") or "").lstrip("vV")
-            == str(version or "").lstrip("vV")):
-        return _catalog.BuiltinResult("EFF", "up_to_date", "already current", version, str(root))
+    installed_eff_ver = str(marker.get("version") or "")
+    if present and (
+        installed_eff_ver.lstrip("vV") == str(version or "").lstrip("vV")
+        or _plan.is_offline_downgrade(ports, config, "EFF", installed_eff_ver, version)
+    ):
+        note = (msg("builtin.offline_older_kept", current=installed_eff_ver, offline=version)
+                if installed_eff_ver.lstrip("vV") != str(version or "").lstrip("vV")
+                else "already current")
+        return _catalog.BuiltinResult("EFF", "up_to_date", note, installed_eff_ver, str(root))
     ports.archives.install_archive(url, asset_name, root, byte_progress, 1, 1, "EFF",
                                    expected_sha256=digest, log=log)
     if not (ports.files.is_file(root / "plugin" / "eff.dll")

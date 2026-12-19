@@ -406,30 +406,34 @@ def mark_seen(config: Any, ids: list[str] | None) -> None:
 # ---------------------------------------------------------------- 还原配置（保护动作）
 INJECTION_FIELDS = (
     "dlss5_injection", "efmi_injection", "secondary_motion_injection", "poser_injection",
-    "eff_injection",
+    "eff_injection", "reshade_disabled", "dlss5_addon_enabled",
+    "firstperson_addon_enabled", "minimal_injection",
     # ⚠️ 2026-10-19：EndfieldJiggle（触摸形变 Mod）**不在这个名单里了** —— 它已经改成
     # Mod 库里的一个普通辅助 Mod（开关是页面上那个勾选），不再是一个"注入开关"。
 )
+#: 安全模式下各个开关的目标值（只有 reshade_disabled 是 True = 禁用总闸，其余一律 False）。
+_SAFE_MODE_TARGETS: dict[str, bool] = {"reshade_disabled": True}
+#: 轻量版没有 ReShade / DLSS5 / 第一人称，还原配置时不改这些字段。
+_FULL_ONLY_FIELDS = {"reshade_disabled", "dlss5_addon_enabled", "firstperson_addon_enabled", "dlss5_injection"}
 
 
 def safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> dict[str, Any]:
     """「还原配置」：把环境退回**纯原版可启动**状态，全程可逆。
 
     做两件事（都对应用户「要更强劲的保护」）：
-    1. **关掉所有注入开关**（DLSS5 / 服装 Mod / 乳摇 / 摆姿）并重写 XXMI 注入库 → 游戏进程里
-       不再挂任何第三方东西；
-    2. 调 `game_clean_backup_and_clean` **把游戏目录里的第三方文件先备份再移走** → 连 proxy
-       都不留（只移动、不删除，可一键还原）。
+    1. **关掉所有注入开关**（含 ReShade 总闸 `reshade_disabled=True`）并重写 XXMI 注入库；
+    2. 调 `game_clean.backup_and_clean` **把游戏目录里的第三方文件先备份再移走**（记录 backup_stamp）。
 
-    还原前的开关状态存进 `runtime\\_state\\alert_restore_point.json`，`undo_safe_mode()` 可撤回。
+    还原前的开关状态与备份戳存进 `runtime\\_state\\alert_restore_point.json`，`undo_safe_mode()` 可撤回。
     """
-    from . import game_clean, launcher
+    from . import edition, game_clean, launcher
 
-    previous = {name: bool(getattr(config, name, True)) for name in INJECTION_FIELDS}
-    _write_json(restore_point_path(config), {"at": int(time.time()), "switches": previous})
+    lite = edition.is_lite()
+    fields = [name for name in INJECTION_FIELDS if not (lite and name in _FULL_ONLY_FIELDS)]
+    previous = {name: bool(getattr(config, name, _SAFE_MODE_TARGETS.get(name, True))) for name in fields}
 
-    for name in INJECTION_FIELDS:
-        setattr(config, name, False)
+    for name in fields:
+        setattr(config, name, _SAFE_MODE_TARGETS.get(name, False))
     try:
         config.save()
     except OSError as exc:
@@ -438,7 +442,7 @@ def safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> dict[
     injection: dict[str, Any] = {}
     try:
         injection = launcher.ensure_injections(config) or {}
-        _log(log, "还原配置：已按新开关重写 XXMI 注入库（现在不注入任何第三方 DLL）")
+        _log(log, "还原配置：已按新开关重写 XXMI 注入库")
     except Exception as exc:  # noqa: BLE001
         _log(log, f"还原配置：重写注入库失败 {exc}")
 
@@ -449,17 +453,30 @@ def safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> dict[
     except Exception as exc:  # noqa: BLE001
         _log(log, f"还原配置：清理游戏目录失败 {exc}")
 
+    backup_stamp = str(clean.get("stamp") or "")
+    if not backup_stamp and clean.get("backup_dir"):
+        backup_stamp = Path(str(clean["backup_dir"])).name
+    _write_json(restore_point_path(config), {
+        "at": int(time.time()),
+        "switches": previous,
+        "backup_stamp": backup_stamp,
+    })
+
+    inj_ok = bool(injection) and injection.get("ok", True) is not False
+    clean_ok = bool(clean) and clean.get("ok", True) is not False
+    ok = inj_ok and clean_ok
     return {
-        "ok": bool(injection) or bool(clean),
+        "ok": ok,
         "switches_before": previous,
+        "backup_stamp": backup_stamp,
         "injection": injection,
         "clean": clean,
-        "message": msg("alerts.safe_mode_restored"),
+        "message": msg("alerts.safe_mode_restored") if ok else msg("alerts.safe_mode_partial"),
     }
 
 
 def undo_safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> dict[str, Any]:
-    """撤销「还原配置」：把开关恢复成还原前的样子（游戏目录用「一键还原」那条路走）。"""
+    """撤销「还原配置」：恢复开关；若还原点记有备份戳且游戏未运行，一并把备份放回游戏目录。"""
     point = _read_json(restore_point_path(config))
     switches = point.get("switches") or {}
     if not isinstance(switches, dict) or not switches:
@@ -478,6 +495,19 @@ def undo_safe_mode(config: Any, *, log: Callable[[str], None] | None = None) -> 
         launcher.ensure_injections(config)
     except Exception as exc:  # noqa: BLE001
         _log(log, f"撤销还原配置：重写注入库失败 {exc}")
-    _log(log, "已撤销还原配置：注入开关恢复原状（游戏目录文件请用「一键还原游戏本体」搬回）")
+    backup_stamp = str(point.get("backup_stamp") or "")
+    game_restored = False
+    if backup_stamp:
+        try:
+            from . import game_clean
+
+            if not game_clean._game_running():
+                res = game_clean.restore(config, stamp=backup_stamp, log=log)
+                game_restored = bool(res.get("ok"))
+        except Exception as exc:  # noqa: BLE001
+            _log(log, f"撤销还原配置：恢复游戏目录备份失败 {exc}")
+    message = msg("alerts.switches_and_game_restored") if game_restored else msg("alerts.switches_restored")
+    _log(log, message)
     return {"ok": True, "restored": {k: bool(v) for k, v in switches.items()},
-            "message": msg("alerts.switches_restored")}
+            "game_restored": game_restored, "backup_stamp": backup_stamp,
+            "message": message}

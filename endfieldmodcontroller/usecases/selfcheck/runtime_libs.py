@@ -82,6 +82,30 @@ def check_vc_runtime(ports: _ports.Ports, config: Any, report: Report,
                f"（ReShade 的插件依赖它；需要更新时用微软官方安装包：{VC_RUNTIME_URL}）")
 
 
+def check_game_dir_mismatch(ports: _ports.Ports, config: Any, report: Report,
+                            log: Callable[[str], None] | None = None) -> Any:
+    """检查配置游戏目录与 XXMI 实际启动目录是否一致（两版通用，只读）。"""
+    game = ports.files.game_dir(config, prefer_actual=True)
+    if game is None:
+        report.add("game_dir", False, "未定位到游戏目录", manual=True)
+        return None
+    # 游戏目录错位必须**说出来**（配置写的那份 ≠ XXMI 实际启动的那份）：它会让所有
+    # "游戏目录"结论一起失效，而用户完全看不到（2026-10-04 反馈者现场就是这样）。
+    try:
+        configured_exe = config.game_exe_path
+        if configured_exe is not None and ports.files.is_file(configured_exe):
+            configured_dir = configured_exe.parent
+            if not ports.files.same_dir(configured_dir, game):
+                report.add(
+                    "game_dir:mismatch", False,
+                    f"游戏目录以 XXMI 实际启动的那份为准：{game}"
+                    f"（配置里写的是 {configured_dir}）—— 建议到设置页把游戏目录改成前者",
+                    manual=True)
+    except Exception:  # noqa: BLE001 - 这条提示失败不该影响运行库部署
+        pass
+    return game
+
+
 def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
                     log: Callable[[str], None] | None = None) -> None:
     r"""游戏目录的 DLSS 运行库。
@@ -101,24 +125,9 @@ def check_game_libs(ports: _ports.Ports, config: Any, report: Report,
     # ⚠️ `prefer_actual=True`（2026-10-04）：这一步**会把 nvngx 运行库写进游戏目录** ——
     #    打在错的那份安装上毫无意义（反馈者那台正是如此：组件被铺到他根本不玩的 D 盘那份，
     #    而 XXMI 实际跑的是 E 盘）。
-    game = ports.files.game_dir(config, prefer_actual=True)
+    game = check_game_dir_mismatch(ports, config, report, log)
     if game is None:
-        report.add("game_dir", False, "未定位到游戏目录", manual=True)
         return
-    # 游戏目录错位必须**说出来**（配置写的那份 ≠ XXMI 实际启动的那份）：它会让所有
-    # "游戏目录"结论一起失效，而用户完全看不到（2026-10-04 反馈者现场就是这样）。
-    try:
-        configured_exe = config.game_exe_path
-        if configured_exe is not None and ports.files.is_file(configured_exe):
-            configured_dir = configured_exe.parent
-            if not ports.files.same_dir(configured_dir, game):
-                report.add(
-                    "game_dir:mismatch", False,
-                    f"游戏目录以 XXMI 实际启动的那份为准：{game}"
-                    f"（配置里写的是 {configured_dir}）—— 建议到设置页把游戏目录改成前者",
-                    manual=True)
-    except Exception:  # noqa: BLE001 - 这条提示失败不该影响运行库部署
-        pass
     deploy_new = bool(getattr(config, "deploy_new_nvngx", False))
     for name in GAME_LIBS:
         source = config.dlss5_path / name

@@ -41,12 +41,10 @@ def ensure_all(
         ("EFMI", _install.ensure_efmi, 2),
         ("EFF", _install.ensure_eff, 3),
         ("Poser", _install.ensure_poser, 4),
-        # ★ Streamline 运行库（2026-10-06 加）：多帧生成解锁的 6x 需要
-        #   `nvngx_dlssg.dll` 310.9.x + Streamline 2.14.1，而游戏自带的是 310.5.2 / 2.10.3。
-        #   它只是**下载**（落 `runtime\\streamline\\`）；写进游戏目录由
-        #   `deploy_streamline_libs()` 负责（先备份、可一键还原）。
-        ("Streamline", _streamline.ensure_streamline, 5),
     ]
+    if not ports.launcher.is_lite():
+        # Streamline 仅完整版 DLSS/多帧生成需要，Lite 版跳过。
+        steps.append(("Streamline", _streamline.ensure_streamline, 5))
     total = len(steps)
     # ⚠️ `update_available` 也算"正常结束"（它是"等用户决定"，不是失败）——
     # 否则关掉自动更新时 `ensure_all` 会把每一项都当失败并重试 3 次（2026-10-03）。

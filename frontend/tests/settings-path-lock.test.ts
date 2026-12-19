@@ -94,17 +94,24 @@ describe("锁定所有路径", () => {
     wrapper.unmount();
   });
 
-  it("锁着时整块路径栏收起，只有「锁定所有路径」开关本身还能拨", async () => {
+  it("锁着时路径区保持可见，受锁字段置灰，只有「锁定所有路径」开关本身还能拨", async () => {
     installState(true);
     const wrapper = mountPage();
     await flush();
 
     const section = wrapper.find("#settings-section-paths");
     expect(section.exists()).toBe(true);
-    expect((section.element as HTMLElement).style.display).toBe("none");
+    expect((section.element as HTMLElement).style.display).not.toBe("none");
+
+    const libraryInput = section.findAll("input").find(
+      (input) => (input.element as HTMLInputElement).value === "library",
+    );
+    expect(libraryInput, "没找到「Mod 库目录」输入框").toBeTruthy();
+    expect((libraryInput!.element as HTMLInputElement).disabled).toBe(true);
 
     const lockRow = wrapper.findAll(".switch-row").find((row) => row.text().includes("锁定所有路径"));
     expect(lockRow, "没找到「锁定所有路径」开关").toBeTruthy();
+    expect(lockRow!.classes()).not.toContain("disabled");
     await lockRow!.trigger("click");
     await flush();
     expect(mocks.calls.some((entry) => entry[0] === "save_config"
@@ -112,13 +119,15 @@ describe("锁定所有路径", () => {
     wrapper.unmount();
   });
 
-  it("锁着时整块路径区（含「锁定内置 XXMI」）一起收起；解锁后它又能拨", async () => {
+  it("锁着时「锁定内置 XXMI」置灰不可拨；解锁后它又能拨", async () => {
     installState(true);
     const lockedPage = mountPage();
     await flush();
     const section = lockedPage.find("#settings-section-paths");
-    expect((section.element as HTMLElement).style.display).toBe("none");
-    expect(section.text()).toContain("锁定内置 XXMI");     // 仍在 DOM 里，只是整块不摆出来
+    expect((section.element as HTMLElement).style.display).not.toBe("none");
+    const lockedBuiltinRow = lockedPage.findAll(".switch-row").find((item) => item.text().includes("锁定内置 XXMI"));
+    expect(lockedBuiltinRow, "没找到「锁定内置 XXMI」开关").toBeTruthy();
+    expect(lockedBuiltinRow!.classes()).toContain("disabled");
     lockedPage.unmount();
 
     installState(false);

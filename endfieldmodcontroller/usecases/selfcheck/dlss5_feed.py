@@ -122,7 +122,9 @@ def check_dlss5_feed_redundant(ports: _ports.Ports, config: Any, report: Report,
                        + " → 已把之前停用的喂帧组件**放回**",
                        fixed=True)
         else:
-            report.add("dlss5:feed", True, "喂帧组件已停用，且当前游戏未检测到自带 DLSS（放回失败，稍后重试）")
+            why = ("当前游戏未检测到自带 DLSS" if not native.get("present")
+                   else f"游戏自带 DLSS 但运行时不在 D3D12（{render_api}）")
+            report.add("dlss5:feed", False, f"喂帧组件已停用，{why}（放回失败，稍后重试）", manual=True)
         return
 
     report.add("dlss5:feed", True,

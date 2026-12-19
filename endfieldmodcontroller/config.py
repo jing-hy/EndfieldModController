@@ -45,6 +45,7 @@ from .config_detect import (  # noqa: F401 —— 旧导出名（api mixins / cr
     _scan_official_launcher,
     _scan_xxmi,
     auto_detect_game_dir,
+    auto_detect_game_exe,
     auto_detect_migoto_loader,
     auto_detect_official_launcher,
     auto_detect_secondary_motion,

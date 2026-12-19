@@ -132,13 +132,14 @@ class PluginsMixin:
         result = poser.ensure_injection(self.config, log=log)
         if pack is not None:
             result["pack"] = pack
-        return result
+        return self._persist_injection_switch("poser_injection", True, result)
 
     def poser_uninstall(self) -> dict[str, Any]:
         from ... import poser
 
         self.session_ports.observe.log("卸载 Endfield Poser requested from UI")
-        return poser.remove_injection(self.config, log=self.session_ports.observe.log)
+        result = poser.remove_injection(self.config, log=self.session_ports.observe.log)
+        return self._persist_injection_switch("poser_injection", False, result)
 
     def set_poser_enabled(self, enabled: bool = True) -> dict[str, Any]:
         """开关落地：重命名 plugin\\poser.dll（可逆、不动 proxy、不动其它插件）。
@@ -178,7 +179,7 @@ class PluginsMixin:
         result = eff.ensure_injection(self.config, log=log)
         if pack is not None:
             result["pack"] = pack
-        return result
+        return self._persist_injection_switch("eff_injection", True, result)
 
     def set_eff_enabled(self, enabled: bool = True) -> dict[str, Any]:
         from ... import eff
@@ -238,12 +239,13 @@ class PluginsMixin:
         self.session_ports.observe.log("检查组件更新 requested from UI")
         report = updates.check_updates(
             self.config, log=self.session_ports.observe.log)
-        # DLSS5 组件（ReShade 底座 / DLSS5-Feeder / iMMERSE）也一并检查
-        try:
-            report["dlss5"] = dlss5_fetcher.check_updates(
-                self.config, log=self.session_ports.observe.log)
-        except Exception as exc:  # noqa: BLE001
-            report.setdefault("errors", []).append(f"DLSS5 组件检查失败：{exc}")
+        # DLSS5 组件（ReShade 底座 / DLSS5-Feeder / iMMERSE）也一并检查（Lite 版不含）
+        if not edition.is_lite():
+            try:
+                report["dlss5"] = dlss5_fetcher.check_updates(
+                    self.config, log=self.session_ports.observe.log)
+            except Exception as exc:  # noqa: BLE001
+                report.setdefault("errors", []).append(f"DLSS5 组件检查失败：{exc}")
         # 同时给一份**列表**（前端"检查组件更新"/"检查状态"都按 components 渲染）
         report["components"] = self._component_rows(report)
         return report

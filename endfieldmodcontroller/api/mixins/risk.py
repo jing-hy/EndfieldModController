@@ -111,13 +111,11 @@ class RiskMixin:
         launcher._append_log(
             self.config,
             f"冲突处理：取消勾选 {'、'.join(dropped_names)}（保留 {len(plan.keep)} 个），已重铺 Mods")
-        summary: dict[str, Any] = {"skipped": True}
-        if plan.remaining:
-            result = self.prepare(list(plan.remaining))
-            summary = {
-                "patch_count": result.get("patch_count"),
-                "action_count": result.get("action_count"),
-            }
+        result = self.prepare(list(plan.remaining))
+        summary = {
+            "patch_count": result.get("patch_count"),
+            "action_count": result.get("action_count"),
+        }
         return {
             "ok": True,
             "changed": True,

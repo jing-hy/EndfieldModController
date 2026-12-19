@@ -90,7 +90,7 @@ def _dlss5_state(config: Any) -> dict[str, Any]:
     return sizes
 
 
-def _process_state(pid: int | None) -> dict[str, Any]:
+def _process_state(pid: int | None, config: Any = None) -> dict[str, Any]:
     """游戏进程此刻的模块情况 + 「应该进进程的两条在不在」。
 
     复用 `watchsample.sample()`（它已经处理好了 ctypes 的 argtypes/restype 与权限降级），
@@ -119,8 +119,16 @@ def _process_state(pid: int | None) -> dict[str, Any]:
         if name in ("d3d11.dll", "d3d12.dll", "dxgi.dll"):
             dupes.setdefault(name, []).append(path)
     duplicate_loaders = {name: paths for name, paths in dupes.items() if len(paths) > 1}
-    # Lite 没有 ReShade 底座 ⇒ "该进进程的"只剩 EFMI 的 d3d11.dll
+    # Lite 没有 ReShade 底座；完整版关了 ReShade 总闸/无需底座时同样只期望 EFMI 的 d3d11.dll
     expected = _EXPECT_IN_PROCESS_LITE if edition.is_lite() else _EXPECT_IN_PROCESS
+    try:
+        from . import reshade_integration
+        if config is not None and not edition.is_lite():
+            want_base, _why = reshade_integration.reshade_base_wanted(config)
+            if not want_base:
+                expected = _EXPECT_IN_PROCESS_LITE
+    except Exception:  # noqa: BLE001
+        pass
     return {
         "pid": int(pid),
         "alive": True,
@@ -177,6 +185,16 @@ def snapshot(config: Any, *, phase: str, pid: int | None = None, note: str = "")
     data["game_injections"] = injections
     process = _process_state(pid)
     if process:
+        try:
+            if config is not None and not edition.is_lite() and "modules" in process:
+                want_base, _why = reshade_integration.reshade_base_wanted(config)
+                if not want_base:
+                    names = {str(n).lower() for n in (process.get("modules") or [])}
+                    process["expect_missing"] = [
+                        n for n in _EXPECT_IN_PROCESS_LITE if n.lower() not in names
+                    ]
+        except Exception:  # noqa: BLE001
+            pass
         data["process"] = process
     return data
 
@@ -218,7 +236,7 @@ def _one_line(entry: dict[str, Any]) -> str:
         if process.get("modules_unreadable"):
             parts.append("模块读不到（权限/反作弊），不判注入")
         else:
-            parts.append("**缺 " + "、".join(missing) + "**" if missing else "该进的两条都在")
+            parts.append("**缺 " + "、".join(missing) + "**" if missing else "期望的注入库都在")
         for name, paths in (process.get("duplicate_loaders") or {}).items():
             parts.append(f"**{name} 进了 {len(paths)} 份（两个 loader 会撞）**")
     elif process.get("error"):
@@ -282,7 +300,7 @@ def render(entries: list[dict[str, Any]] | None = None, *, config: Any = None) -
                              "不能据此判注入，别把这条当成\"缺 loader\"")
             else:
                 lines.append("        ⚠ 该进进程却没进的: " + "、".join(missing) if missing
-                             else "        ✓ 该进进程的两条（d3d12.dll / d3d11.dll）都在")
+                             else "        ✓ 期望的注入库都在")
             # ★ 同名 loader 进了两份：这是"两条都在"却依然起不来的典型（2026-10-07 lzh18）
             for name, paths in (process.get("duplicate_loaders") or {}).items():
                 lines.append(f"        ⚠⚠ 进程里有 {len(paths)} 份不同路径的 {name} —— "

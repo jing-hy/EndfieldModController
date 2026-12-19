@@ -50,7 +50,12 @@ def crash_advice(ports: Ports, config: AppConfig, evidence: dict[str, Any]) -> d
     # ★★ 2026-11-28：**驱动层的 Vulkan 崩溃要单独说，且不要给"重装依赖"**。
     #   `-force-d3d11` 起游戏却崩在 `nvoglv64` / `NVP_Init_Vulkan`，那是显卡驱动侧的事，
     #   重装/清空依赖治不了，只会让人白折腾一轮（同一台机器三次崩溃栈完全一致）。
-    _driver_hint = ports.evidence.gpu_driver_vulkan_crash(config)
+    _started = evidence.get("_started_at")
+    _driver_hint = (
+        ports.evidence.gpu_driver_vulkan_crash(config, since=_started)
+        if _started
+        else ports.evidence.gpu_driver_vulkan_crash(config)
+    )
     if _driver_hint:
         return {
             "kind": "gpu_driver_vulkan",

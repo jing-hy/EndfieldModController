@@ -58,8 +58,18 @@ class UpdateMixin:
             self.config, log=lambda message: launcher._append_log(self.config, message)
         )
         if result.get("ok") and result.get("restart"):
-            # 留一点时间让前端把提示画出来，然后退出，交给 VBS 换文件并重启
-            threading.Timer(1.8, lambda: os._exit(0)).start()
+            # 留一点时间让前端把提示画出来，然后干净释放覆盖层与单实例锁再退出
+            def _clean_exit() -> None:
+                try:
+                    controller = getattr(self, "_overlay_controller", None)
+                    if controller is not None:
+                        controller.shutdown()
+                    from ... import app as _app
+                    _app._release_lock()
+                except Exception:  # noqa: BLE001
+                    pass
+                os._exit(0)
+            threading.Timer(1.8, _clean_exit).start()
         return result
 
     def start_app_update(self) -> dict[str, Any]:

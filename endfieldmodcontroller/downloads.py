@@ -75,6 +75,8 @@ def mod_item(item: dict) -> dict:
         "retired": list(item.get("retired") or []),
         "unreachable": bool(item.get("unreachable")),
         "stalled": bool(item.get("stalled")),
+        "warning": bool(item.get("warning")),
+        "resumable": bool(item.get("resumable")),
         "cover_data": str(item.get("cover_data") or ""),
     }
 
@@ -89,16 +91,30 @@ def normalize_mod_task(mod_dl: dict, *, downloads_dir: Any = "", counts: dict | 
     speed = uc_tasks.downloading_speed((mod_dl or {}).get("items", []))
     active = [item for item in items if is_active(item)]
     done = bool((mod_dl or {}).get("done", True))
+    paused = bool((mod_dl or {}).get("pause"))
+    stopped = bool((mod_dl or {}).get("cancel"))
+    failed_items = sum(1 for item in items if "失败" in item["status"])
+    done_items = sum(1 for item in items if item["status"] == "已入库")
+    paused_items = sum(1 for item in items if item["status"] == "已暂停")
+    stopped_items = sum(1 for item in items if item["status"] == "已终止")
     if active:
         status = "下载中"
     elif items and not done:
         status = "收尾中"
+    elif items and (paused or paused_items):
+        status = "已暂停"
+    elif items and (stopped or stopped_items) and done_items == 0:
+        status = "已终止"
+    elif items and failed_items and done_items == 0:
+        status = "失败"
+    elif items and (failed_items or stopped_items):
+        status = "部分完成"
     elif items:
         status = "已完成"
     else:
         status = "空闲"
     percent = round(done_bytes / total_bytes * 100.0, 1) if total_bytes else 0.0
-    if done and items:
+    if done and items and not (paused or paused_items or stopped or stopped_items or failed_items):
         percent = 100.0
     return {
         "id": KIND_MODS,
@@ -139,14 +155,21 @@ def normalize_dep_task(dep_task: dict | None) -> dict | None:
         return None
     running = bool(dep_task.get("running"))
     items = dep_task.get("results") or []
+    failed_count = sum(1 for item in items if isinstance(item, dict) and uc_tasks.is_dep_failure(item))
+    raw_msg = str(dep_task.get("message") or "")
+    has_error = bool(failed_count or raw_msg.startswith("失败"))
     percent = float(dep_task.get("byte_percent") or dep_task.get("percent") or 0.0)
-    if not running and dep_task.get("percent") == 100.0:
+    if not running and dep_task.get("percent") == 100.0 and not has_error:
         percent = 100.0
+    status = ("下载中" if running
+              else ("失败" if has_error and failed_count >= max(len(items), 1)
+                    else ("部分完成" if has_error
+                          else ("已完成" if dep_task.get("total") else "空闲"))))
     return {
         "id": KIND_DEPS,
         "kind": KIND_DEPS,
         "title": msg("download.task_title_deps"),
-        "status": "下载中" if running else ("已完成" if dep_task.get("total") else "空闲"),
+        "status": status,
         "running": running,
         "done": not running,
         "percent": round(percent, 1),
@@ -165,6 +188,7 @@ def normalize_dep_task(dep_task: dict | None) -> dict | None:
         "controls": [],
         "paused": False,
         "stopped": False,
+        "offline_hint": str(dep_task.get("offline_hint") or ""),
     }
 
 
@@ -189,7 +213,11 @@ def normalize_official_task(task: dict | None) -> dict | None:
         "id": KIND_OFFICIAL,
         "kind": KIND_OFFICIAL,
         "title": msg("download.task_title_official"),
-        "status": "下载中" if running else ("已取消" if cancelled else ("已完成" if total else "空闲")),
+        "status": ("下载中" if running
+                   else ("已取消" if cancelled
+                         else ("失败" if failed and done == 0
+                               else ("部分完成" if failed
+                                     else ("已完成" if total else "空闲"))))),
         "running": running,
         "done": not running,
         "cancelled": cancelled,
@@ -207,6 +235,7 @@ def normalize_official_task(task: dict | None) -> dict | None:
         "controls": [],
         "paused": False,
         "stopped": cancelled,
+        "verify": task.get("verify"),
     }
 
 
@@ -223,13 +252,16 @@ def normalize_avatar_task(task: dict | None) -> dict | None:
     failed = int(task.get("failed") or 0)
     running = bool(task.get("running"))
     percent = round(done / total * 100.0, 1) if total else 0.0
-    if not running and total:
+    if not running and total and not failed:
         percent = 100.0
     return {
         "id": KIND_AVATARS,
         "kind": KIND_AVATARS,
         "title": msg("download.task_title_avatars"),
-        "status": "下载中" if running else ("已完成" if total else "空闲"),
+        "status": ("下载中" if running
+                   else ("部分失败" if failed and done > 0
+                         else ("失败" if failed
+                               else ("已完成" if total else "空闲")))),
         "running": running,
         "done": not running,
         "percent": percent,
@@ -270,7 +302,10 @@ def snapshot(*, mod_dl: dict | None = None, dep_task: dict | None = None,
         "ok": True,
         "tasks": tasks,
         "active": len(active),
-        "active_mod_items": sum(len(task["items"]) for task in active if task["kind"] == KIND_MODS),
+        "active_mod_items": sum(
+            1 for task in active if task["kind"] == KIND_MODS
+            for item in task["items"] if is_active(item)
+        ),
         "speed_bps": sum(float(task["speed_bps"] or 0.0) for task in tasks),
         "kinds": [task["kind"] for task in tasks],
     }

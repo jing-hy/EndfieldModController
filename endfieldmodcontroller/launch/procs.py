@@ -229,6 +229,9 @@ def _stop_locked_files_processes(config: AppConfig, *, include_game: bool = Fals
         "taskkill /F /IM migoto_loader.exe >nul 2>&1",
         "taskkill /F /IM loader.exe >nul 2>&1",
         "taskkill /F /IM loader_new.exe >nul 2>&1",
+        "taskkill /F /IM 3dmloader.exe >nul 2>&1",
+        'taskkill /F /IM "3DMigoto Loader.exe" >nul 2>&1',
+        "taskkill /F /IM 3DMigotoLoader.exe >nul 2>&1",
     ]
     if include_game:
         lines.append("taskkill /F /IM Endfield.exe >nul 2>&1")

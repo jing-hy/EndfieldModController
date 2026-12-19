@@ -16,7 +16,7 @@ def game_dir(config: Any) -> Path | None:
     """用户实际在玩的游戏目录（与净化/基线同一口径）。"""
     from .. import reshade_integration
 
-    return reshade_integration.detect_game_dir(config)
+    return reshade_integration.detect_game_dir(config, prefer_actual=True)
 
 
 def tool_dir(config: Any) -> Path | None:

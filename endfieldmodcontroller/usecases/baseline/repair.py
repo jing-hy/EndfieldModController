@@ -186,6 +186,9 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
         message = "与官方一致：候选 %d 个文件都对得上" % len(wanted)
     if anchor_state == "mismatch":
         message += "；版本锚点与官方不一致（游戏可能更新过，建议重新获取官方基线）"
+    low_game = str(game).lower()
+    if "gryphline" in low_game or "gryphlink" in low_game:
+        message += "；" + msg("baseline.global_server_notice")
     _log(log, "官方核查：%s（另有 %d 项非原版文件）" % (message, len(need_remove)))
     return {
         "ok": ok,
@@ -267,21 +270,52 @@ def restore_module(ports: _ports.Ports, config: AppConfig, relative: str, *,
     if game is None:
         return {"ok": False, "message": msg("common.game_dir_not_found")}
     manifest = _capture.read_manifest(ports, config)
-    if not manifest:
-        return {"ok": False, "message": msg("baseline.no_manifest")}
     wanted = str(relative or "").replace("\\", "/").strip("/").lower()
-    entry = next((item for item in manifest.get("files") or []
-                  if str(item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted), None)
-    if entry is None:
-        return {"ok": False, "message": msg("baseline.not_in_manifest", relative=relative)}
+    entry: dict[str, Any] | None = None
+    if manifest:
+        entry = next((item for item in manifest.get("files") or []
+                      if str(item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted), None)
+        if entry is None:
+            return {"ok": False, "message": msg("baseline.not_in_manifest", relative=relative)}
+        relative_path = str(entry.get("relative") or relative)
+        expected_size = int(entry.get("size") or 0)
+        digest = str(entry.get("sha256") or "")
+        expected_md5 = ""
+    else:
+        # 生产态不再保存本地 manifest.json（已下线清理），改为走官方基线 official.json。
+        official = _official.read_official(ports, config)
+        if not official:
+            return {"ok": False, "message": msg("baseline.no_manifest")}
+        relative_path = str(relative or "").replace("\\", "/").strip("/")
+        expected_size = 0
+        digest = ""
+        expected_md5 = ""
+        official_entry = next(
+            (item for item in official.get("files") or []
+             if str(item.get("path") or item.get("relative") or "").replace("\\", "/").strip("/").lower() == wanted),
+            None,
+        )
+        if official_entry is not None:
+            relative_path = str(official_entry.get("path") or official_entry.get("relative") or relative_path)
+            expected_size = int(official_entry.get("size") or 0)
+            digest = str(official_entry.get("sha256") or "").lower()
+            expected_md5 = str(official_entry.get("md5") or "").lower()
+        else:
+            url = ports.upstream.official_file_url(official, relative_path)
+            if not url:
+                return {"ok": False, "message": msg("baseline.no_download_base_hint")}
+            probe = ports.upstream.probe(url, timeout=_constants.OFFICIAL_TIMEOUT)
+            if not probe.get("exists"):
+                if probe.get("state") == "not_found":
+                    return {"ok": False, "message": msg("baseline.not_in_official", relative=relative)}
+                return {"ok": False, "message": probe.get("message") or msg("baseline.download_failed_plain", relative=relative)}
+            expected_size = int(probe.get("size") or 0)
     # 2026-12-11（用户要求）：不再从本地 `files/` 副本还原 —— 一律按官方下载基址联网取，
-    # 下载后仍用清单里的 sha256 校验（防串味/半截文件）。
-    relative_path = str(entry.get("relative") or relative)
-    digest = str(entry.get("sha256") or "")
+    # 下载后仍用基线指纹校验（防串味/半截文件）。
     do_download = download or (lambda cfg, rel, **kw: download_official_file(
         ports, cfg, rel, **kw))
     got = do_download(config, relative_path, log=log,
-                      expected_size=int(entry.get("size") or 0))
+                      expected_size=expected_size)
     if not got.get("ok"):
         return {"ok": False,
                 "message": got.get("message") or msg("baseline.download_failed_plain",
@@ -292,17 +326,20 @@ def restore_module(ports: _ports.Ports, config: AppConfig, relative: str, *,
         if actual != digest:
             return {"ok": False,
                     "message": msg("baseline.digest_mismatch", relative=relative)}
+    elif expected_md5:
+        if _anchors.md5(ports, target) != expected_md5:
+            return {"ok": False,
+                    "message": msg("baseline.digest_mismatch", relative=relative)}
     _log(log, f"已从官方补回 {relative}（{ports.files.stat_size(target):,} B）")
     # ★ 2026-12-04（用户指出「EMC 改完之后你也没保存 md5」）：写回之后**把清单里这条的
-    #   实际 mtime 同步过去**。内容没变（上面已核过 sha256），变的只是文件时间；
-    #   不同步的话，清单还停在"采集那一刻"，`status` / 诊断里"与游戏目录一致"这句话
-    #   与磁盘上的文件时间对不上，看起来像基线没生效。
-    try:
-        entry["mtime"] = int(ports.files.stat_mtime(target))
-        entry["restored_at"] = int(time.time())
-        ports.files.write_json(_paths.manifest_path(config), manifest)
-    except OSError as exc:
-        _log(log, f"WARN 同步基线清单的 mtime 失败（不影响本次还原）: {exc}")
+    #   实际 mtime 同步过去**。
+    if manifest is not None and entry is not None:
+        try:
+            entry["mtime"] = int(ports.files.stat_mtime(target))
+            entry["restored_at"] = int(time.time())
+            ports.files.write_json(_paths.manifest_path(config), manifest)
+        except OSError as exc:
+            _log(log, f"WARN 同步基线清单的 mtime 失败（不影响本次还原）: {exc}")
     return {"ok": True, "message": msg("baseline.restored_short", relative=relative),
             "path": str(target),
             "sha256": digest, "size": ports.files.stat_size(target),

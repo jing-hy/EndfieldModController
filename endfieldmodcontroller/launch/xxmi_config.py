@@ -11,6 +11,7 @@ from ..config import AppConfig
 from ..messages import msg
 
 from . import errors as _errors
+from . import signing as _signing
 from . import state as _state
 from . import procs as _procs
 
@@ -88,13 +89,23 @@ def ensure_xxmi_available(config: AppConfig) -> dict[str, Any]:
             "message": msg("launch.xxmi_builtin_download_failed", error=exc),
         }
 
+    status = str(getattr(result, "status", "") or "")
+    if status in ("update_available", "error", "missing", "missing_source"):
+        return {
+            "ok": False,
+            "path": "",
+            "installed": False,
+            "changed": False,
+            "message": str(getattr(result, "message", "") or msg("launch.xxmi_builtin_exe_missing")),
+        }
+
     path = config.xxmi_launcher_path
     if path is None or not Path(path).is_file():
         return {
             "ok": False,
             "path": "",
-            "installed": True,
-            "changed": True,
+            "installed": False,
+            "changed": False,
             "message": msg("launch.xxmi_builtin_exe_missing"),
         }
     return {
@@ -138,6 +149,8 @@ def configure_xxmi_extra_libraries(config: AppConfig) -> dict[str, Any]:
         existing.append(reshade_path)
     importer["extra_libraries_enabled"] = True
     importer["extra_libraries"] = "\n".join(existing)
+    importer["extra_libraries_signature"] = _signing.sign_xxmi_setting(
+        config_path, importer["extra_libraries"])
     backup = config_path.with_suffix(config_path.suffix + ".mc.bak")
     if not backup.exists():
         shutil.copy2(config_path, backup)

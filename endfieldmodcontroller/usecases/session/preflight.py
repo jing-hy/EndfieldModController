@@ -102,16 +102,19 @@ def risk_from_injection(notice: Mapping[str, Any] | None) -> Risk | None:
 
 
 def risk_from_watchdog(report: Mapping[str, Any] | None) -> Risk | None:
-    """文件守护：关键文件被反复删掉（多半是杀毒）。**只读**，补齐是自检的事。"""
-    if not isinstance(report, Mapping) or not report.get("alert"):
+    """文件守护（兼容 scan 的 `{alert: ...}` 与 pending 的平铺字典）。**只读**。"""
+    if not isinstance(report, Mapping):
         return None
-    payload = dict(report.get("alert") or {})
-    labels = "、".join(str(item.get("label") or "") for item in (payload.get("items") or [])
-                      if isinstance(item, Mapping))
-    return _risk("watchdog", RISK_WARN,
-                 "关键文件不见了" + (f"：{labels}" if labels else "")
-                 + " —— 多半是杀毒软件删除，请把管理器目录加进白名单",
-                 alert=payload)
+    raw = report.get("alert")
+    if isinstance(raw, Mapping):
+        payload = dict(raw)
+    elif report.get("items") and not report.get("acknowledged"):
+        payload = dict(report)
+    else:
+        return None
+    labels = "、".join(str(i.get("label") or "") for i in (payload.get("items") or []) if isinstance(i, Mapping))
+    tail = f"：{labels}" if labels else ""
+    return _risk("watchdog", RISK_WARN, f"关键文件不见了{tail} —— 多半是杀毒软件删除，请把管理器目录加进白名单", alert=payload)
 
 
 def collect_risks(*risks: Risk | None) -> list[Risk]:
@@ -441,8 +444,14 @@ def restore_files_locked(errors: Sequence[Any]) -> bool:
 
 
 def verify_remaining(verify: Mapping[str, Any]) -> list[str]:
-    """复检后还差哪些文件（相对路径；复检没算成就是空）。"""
-    return [str(item.get("relative")) for item in (verify.get("need_download") or [])]
+    """复检后还差哪些文件或待移走项（相对路径）。"""
+    return [str(i.get("relative")) for k in ("need_download", "need_remove")
+            for i in (verify.get(k) or []) if i.get("relative")]
+
+
+def should_retry_restore(result: Mapping[str, Any]) -> bool:
+    """杀掉白名单阻塞进程后值得自动重试一次还原。"""
+    return not result.get("ok", True) and bool(result.get("killed_pids"))
 
 
 def multi_instance_count(status: Mapping[str, Any] | None) -> int:

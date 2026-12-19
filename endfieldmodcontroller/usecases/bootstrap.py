@@ -320,8 +320,8 @@ def launch(
             ports.observe.record_injection_timeline(config, "launch-begin")
         except Exception as exc:  # noqa: BLE001 —— 取证失败绝不能影响启动
             log(f"注入时间线: 记录失败（忽略）: {exc}")
-    # 防多开：真的要启动游戏时，先确认没有别的事例在跑
-    if not dry_run and start_game:
+    # 防多开：真的要启动游戏时（或 --nogui 直启游戏时），先确认没有别的实例在跑
+    if not dry_run and (start_game or bool(getattr(config, "launch_nogui", False))):
         state = ports.processes.check_game_multi_instance(config)
         if state["blocked"]:
             raise _errors.LaunchError(state["message"])
@@ -366,7 +366,8 @@ def launch(
         if need_download:
             names = "、".join(need_download)
             log(f"缺少内置组件：{names} —— 已停止启动，请到「下载」页下载")
-            raise _errors.LaunchError(msg("launch.builtin_components_missing", names=names))
+            raise _errors.LaunchError(msg("launch.builtin_components_missing", names=names),
+                                      code="missing_builtin_components")
 
     dependency_updates: list[dict[str, Any]] = []
     if not dry_run:
@@ -434,7 +435,7 @@ def launch(
     # 第一人称两个插件）和 EFMI 的 d3d11.dll（服装 Mod）一起注入。
     # 因此不再往游戏目录写任何文件，也不接管游戏目录里可能残留的旧 ReShade。
     integration: dict[str, Any] | None = None
-    if existing_reshade is not None:
+    if existing_reshade is not None and not getattr(config, "clear_game_injections_on_launch", True):
         log(reshade_notice(existing_reshade, lite=lite))
 
     # ★ 2026-12-02：**原版基线核对**，必须排在净化**之前** —— 净化会把 proxy 搬走，
@@ -557,7 +558,7 @@ def launch(
             ports.thirdparty.repair_integrity(config, log)
             controller_dir = config.controller_dir
             reshade = ports.files.prepare_reshade_runtime(config, controller_dir)
-            if config.dlss5_injection:
+            if not lite and config.dlss5_injection:
                 ports.thirdparty.configure_dlss5_injection(config, True)
             integrity_report = ports.thirdparty.check_integrity(config)
         if not integrity_report["ok"]:

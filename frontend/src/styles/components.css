@@ -37,45 +37,56 @@
 
 /* 侧栏容器（无视觉，布局由外层 flex 控制）*/
 .sidebar {
-  width: 208px;
+  width: 216px;
   flex: none;
   background: var(--surface);
-  border-right: 1px solid var(--border);
+  border-right: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
   display: flex;
   flex-direction: column;
-  padding: var(--sp-3) 0;
+  padding: 0 0 var(--sp-3);
   overflow: hidden;
 }
 
 /* 导航列表：可滚动，侧栏底部（自更新/设置）始终可见 */
 .nav-list {
   flex: 1;
-  padding: var(--sp-2) 0;
+  padding: 0 var(--sp-2);
   overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
+/* 品牌标题区：与顶栏等高（56px）并共用同一条底部分割线，文字左边缘与导航图标对齐 */
 .sidebar-title {
-  padding: 0 var(--sp-6);
-  height: 48px;
+  height: 56px;
+  flex: none;
+  padding: 0 var(--sp-5);
   display: flex;
   align-items: center;
-  font-size: var(--fs-sm);
+  margin: 0 0 var(--sp-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
+}
+
+.sidebar-brand {
+  min-width: 0;
+  font-size: var(--fs-md);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-  border-bottom: 1px solid var(--border);
-  margin-bottom: var(--sp-2);
+  letter-spacing: -0.005em;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .nav-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  height: 36px;
+  height: 38px;
   padding: 0 var(--sp-3);
-  margin: 1px var(--sp-2);
-  border-radius: var(--r-md);
+  margin: 0;
+  border-radius: 10px;
   font-size: var(--fs-base);
   color: var(--text-muted);
   background: transparent;
@@ -83,10 +94,9 @@
   cursor: pointer;
   text-align: left;
   position: relative;
-  transition: background 0.12s, color 0.12s;
+  transition: background 0.15s, color 0.15s;
   user-select: none;
-  /* 按钮默认按内容宽度铺，margin 左右各 sp-2 后要自己吃掉这 8px */
-  width: calc(100% - var(--sp-4));
+  width: 100%;
 }
 
 .nav-item:hover {
@@ -117,9 +127,15 @@
 }
 
 .sidebar-footer {
-  margin-top: auto;
-  padding: var(--sp-2) 0;
-  border-top: 1px solid var(--border);
+  margin: auto var(--sp-2) 0;
+  padding: var(--sp-1) 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-footer .nav-item {
+  margin: 0;
+  width: 100%;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -132,7 +148,7 @@
   display: flex;
   align-items: center;
   padding: 0 var(--sp-6);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 45%, transparent);
   background: var(--surface);
 }
 

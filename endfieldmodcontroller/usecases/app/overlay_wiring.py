@@ -49,6 +49,57 @@ def standby(ports: _ports.Ports, api: Any) -> Any:
         return None
 
 
+class OverlayController:
+    """持有可热启停的覆盖层服务（开关变动且游戏未运行时无需重启管理器）。"""
+
+    def __init__(self, ports: _ports.Ports, api: Any) -> None:
+        self._ports = ports
+        self._api = api
+        self._service: Any = standby(ports, api)
+
+    def start(self) -> None:
+        if self._service is not None:
+            self._service.start()
+
+    def sync(self, enabled: bool) -> bool:
+        """根据开关状态立即启用或停用覆盖层待命。返回是否完成热切换。"""
+        if not enabled:
+            service = self._service
+            self._service = None
+            if service is not None:
+                try:
+                    service.shutdown()
+                except Exception:  # noqa: BLE001
+                    pass
+            return True
+        if self._service is not None:
+            return True
+        service = standby(self._ports, self._api)
+        if service is None:
+            return False
+        self._service = service
+        service.start()
+        return True
+
+    def shutdown(self) -> None:
+        service = self._service
+        self._service = None
+        if service is not None:
+            service.shutdown()
+
+    def status(self) -> dict[str, Any]:
+        if self._service is None:
+            return {"started": False, "window": False}
+        return self._service.status()
+
+
+def create_controller(ports: _ports.Ports, api: Any) -> OverlayController:
+    """创建并挂载覆盖层控制器，供设置页开关热启停。"""
+    controller = OverlayController(ports, api)
+    api._overlay_controller = controller
+    return controller
+
+
 def on_closing(service: Any) -> Callable[[], bool]:
     """关主窗时的收尾：**先停监督线程、再销毁面板窗口**，然后才允许关闭。
 

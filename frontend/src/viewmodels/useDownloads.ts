@@ -348,7 +348,7 @@ export function useDownloads() {
         // ⚠️ 暂停**不弹提示**（2026-12-12 用户：「下载页暂停不应该专门弹窗」）：
         // 它是常规操作，按下后卡片当场变成「已暂停 + 继续」，再飘一条提示只是噪音。
         // 失败仍然弹（上一分支）；终止/继续/清除保留提示 —— 它们的后果不是一眼可见。
-        showToast(t(DONE_TEXT[act]), act === "cancel" ? "warning" : "success");
+        showToast(t(DONE_TEXT[act]), act === "cancel" ? "warn" : "success");
       }
     } catch {
       return; // call 已经弹过错误窗
@@ -413,7 +413,6 @@ export function useDownloads() {
   }
 
   async function retryOfficialRepair(): Promise<void> {
-    store.resumeLaunchAfterRepair = true;
     await startOfficialRepair();
   }
 
@@ -458,10 +457,14 @@ export function useDownloads() {
     if (!waitingRepairResume.value) return;
     const task = officialTask.value;
     if (!task || task.running) return;
+    const failed = Number((task.counts && task.counts.failed) || 0);
     const remaining = ((task.verify && task.verify.remaining) || []) as string[];
-    if (remaining.length) {
+    if (task.cancelled || failed > 0 || remaining.length) {
       cancelRepairResume();
-      showToast(t("还有") + " " + remaining.length + " " + t("个文件没补回，先不自动启动"), "danger");
+      const why = remaining.length
+        ? t("还有") + " " + remaining.length + " " + t("个文件没补回，先不自动启动")
+        : (failed > 0 ? t("有") + " " + failed + " " + t("个文件修复失败，先不自动启动") : t("已取消修复，先不自动启动"));
+      showToast(why, "danger");
       return;
     }
     resumeLaunch();

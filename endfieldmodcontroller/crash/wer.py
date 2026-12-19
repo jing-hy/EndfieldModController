@@ -115,9 +115,10 @@ def wer_exception_detail(since: float | None = None) -> dict[str, str]:
         fields = _wer_named_fields(text)
         if not fields:
             continue
-        code = (fields.get("异常代码") or "").strip().lower()
-        data = (fields.get("异常数据") or "").strip().lower()
-        module = (fields.get("故障模块名称") or fields.get("故障模块") or "").strip()
+        code = (fields.get("异常代码") or fields.get("Exception Code") or "").strip().lower()
+        data = (fields.get("异常数据") or fields.get("Exception Offset") or fields.get("Exception Data") or "").strip().lower()
+        module = (fields.get("故障模块名称") or fields.get("故障模块")
+                  or fields.get("Fault Module Name") or fields.get("Fault Module") or "").strip()
         parts: list[str] = []
         if code:
             known = _constants._EXCEPTION_NAMES.get(code)

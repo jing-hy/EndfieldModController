@@ -115,7 +115,9 @@ def deploy(ports: _ports.Ports, config: Any,
                 ports.files.mkdir(boot_target.parent)
                 ports.files.copy(boot_source, boot_target)
             except OSError as exc:
-                _log(f"WARN 部署 plugin\\sbm_bootstrap.dll 失败: {exc}")
+                message = f"部署 plugin\\sbm_bootstrap.dll 失败: {exc}"
+                _log("WARN " + message)
+                return {"ok": False, "changed": changed, "path": str(target), "message": message}
             else:
                 _log("安装插件 plugin\\sbm_bootstrap.dll")
                 changed = True

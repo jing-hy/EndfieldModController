@@ -26,14 +26,15 @@ def dlss5_injection_targets(config: AppConfig) -> list[str]:
     targets: list[str] = []
     lite = edition.is_lite()
     dll = config.dlss5_dll_path
-    # Lite 不含 ReShade：底座本来就没有，缺它不是故障（不许拦启动），只留 EFMI loader。
-    if not lite and not dll.is_file():
-        raise _errors.LaunchError(msg("launch.dlss5_base_missing", dll=dll))
     # 要不要注入底座：**判据唯一来源**是 `reshade_integration.reshade_base_wanted()`
     # ——「Mod 快捷键锁定」的"能不能锁"也读它。两边必须同一口径，否则就会出现
     # "文件在磁盘上所以放行、可实际根本没注入"那种事故（2026-10-06 反馈者现场）。
+    # 注意必须先判 `want_base` 再查文件存在：完整版默认关闭 ReShade（`reshade_disabled=True`）
+    # 时缺 d3d12.dll 不是故障，不该拦住启动。
     want_base, _base_reason = reshade_integration.reshade_base_wanted(config)
     if want_base:
+        if not lite and not dll.is_file():
+            raise _errors.LaunchError(msg("launch.dlss5_base_missing", dll=dll))
         targets.append(str(dll))
     # ❌ **绝不要把 EFMI 的 `d3d11.dll` 列进 `extra_libraries`**（2026-10-03 实测定位）。
     #    原因：**XXMI 自己就会注入它** —— 它的日志里那条注入请求长这样：

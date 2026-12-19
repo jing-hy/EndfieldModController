@@ -51,6 +51,12 @@ def collect_evidence(ports: Ports, config: AppConfig, *, started_at: float | Non
         section = ports.evidence.crash_player_log_section(d)
         if section:
             evidence["crashes"].append(section)
+    # Player.log 崩溃标记：只认本次会话（started_at 为空时不猜测旧报告）
+    evidence["player_log_crash"] = bool(
+        started_at
+        and any(item.get("at") is not None for item in evidence["crashes"])
+        and bool(ports.evidence.wer_crash_modules(started_at) or "Crash!!!" in str(ports.evidence.player_log_text()))
+    )
 
     # 运行时采样时间线（每 5 秒一次）—— "跑几十秒就闪退"最需要的证据
     try:

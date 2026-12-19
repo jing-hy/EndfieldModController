@@ -340,9 +340,12 @@ class StoreMixin:
         except modstore.StoreUnreachable as exc:
             return {"ok": False, "unreachable": True,
                     "message": msg("store.unreachable") + (msg("store.detail_suffix", detail=exc) if str(exc) else "")}
-        rows = self._store_filter(raw["items"], sort=sort, nsfw=nsfw, query=query)
+        rows = self._store_filter(
+            raw["items"], category=("" if query else category),
+            character=character, sort=sort, nsfw=nsfw, query=("" if query else query))
         page_size = raw.get("per_page") or modstore.SUBFEED_PER_PAGE
-        return self._store_payload(rows, total=raw["total"], page=page, per_page=page_size,
+        total = len(rows) if (character or nsfw == "hide") else raw["total"]
+        return self._store_payload(rows, total=total, page=page, per_page=page_size,
                                    source=raw["source"], installed=installed, indexed=False)
 
     def mod_store_categories(self, force: bool = False) -> dict[str, Any]:
@@ -423,18 +426,7 @@ class StoreMixin:
         return {"ok": bool(result["base"]), **result}
 
     def character_gallery(self) -> dict[str, Any]:
-        """「角色墙」布局的数据（用户 2026-10-07：「第一页展示所有角色（包括头像），点进去是他自己的 mod」）。
-
-        返回**全部角色**（不只是有 Mod 的那些 —— 他要的就是"所有角色"），每个角色带中文名、
-        代号、头像、Mod 数与该角色的 Mod 简要清单；认不出角色的 Mod 单独归到 `other`。
-
-        ⚠️ **认不出就不硬塞**（照 JASM 的做法：它认不出时进 `Others`，而不是猜测）——
-        以前我们只要"匹配上就算"，很容易把别人的皮肤算到某个角色头上、
-        于是同角色互斥逻辑跟着误判。归 `other` 是诚实的做法，界面上也能看见。
-
-        头像：官网直链（由 `character_sync` 抓，**不随包分发**）。这里只负责
-        "把缺的丢后台下 + 返回本地文件名"，前端按 `pending` 轮询 ⇒ 头像逐张出现。
-        """
+        """「角色墙」数据：全部角色（含头像与 Mod 数），认不出的归入 other。"""
         from ... import character_avatars, character_sync
 
         table = character_sync.load_local(self.config)
@@ -444,38 +436,34 @@ class StoreMixin:
         other: list[dict[str, Any]] = []
         for mod in self._mods():
             payload = mod.to_dict(include_actions=False)
-            # ⚠️ **只统计"会出现在 Mod 列表里"的那些**（2026-10-07 用户实测：
-            #    「其他显示有 6 个，但是我点进去一个都没有」）—— 因为 Mod 列表会跳过
-            #    依赖 / 工具 / 辅助与 `_deps` 分组，而"其他"里当时恰好全是这些
-            #    （RabbitFX、HideUID、湿润效果修复…）⇒ 数字与内容对不上。
-            #    **两边必须用同一套可见性规则**（这里与 `ModLibraryPage.groups` 的跳过条件一致）。
+            # 只统计会出现在 Mod 列表里的条目（与 ModLibraryPage.groups 一致）。
             kind = str(payload.get("kind") or "")
             group = str(payload.get("conflict_group") or payload.get("group") or "")
             if group == "_deps" or kind in ("dependency", "tool", "assist"):
                 continue
             item = {"id": mod.id, "name": mod.name}
-            # ⚠️ 角色字段叫 **`char_guess`**（不是 `character`）—— 实测打出来才确认的；
-            #    另外它带 `char_confidence`：置信度低的**不该硬算给某个角色**（照 JASM 的
-            #    "认不出就进 Others"），否则同角色互斥会被误判成冲突。
+            # 角色字段叫 char_guess；低置信度不硬塞给某个角色。
             owner = str(payload.get("char_guess") or "").strip()
             confidence = payload.get("char_confidence")
-            try:
-                weak = confidence is not None and float(confidence) < 0.5
-            except (TypeError, ValueError):
-                weak = False
-            if owner and not weak:
-                by_character.setdefault(owner, []).append(item)
+            if isinstance(confidence, str):
+                weak = confidence.strip().lower() in ("low", "none", "")
             else:
-                other.append(item)
+                try:
+                    weak = confidence is not None and float(confidence) < 0.5
+                except (TypeError, ValueError):
+                    weak = True
+            (by_character.setdefault(owner, []) if (owner and not weak) else other).append(item)
 
         rows: list[dict[str, Any]] = []
         urls: list[str] = []
+        seen_names: set[str] = set()
         for entry in table.get("characters") or []:
             if not isinstance(entry, dict):
                 continue
             name = str(entry.get("name") or "").strip()
             if not name:
                 continue
+            seen_names.add(name)
             url = avatars.get(name, "")
             if url:
                 urls.append(url)
@@ -489,22 +477,23 @@ class StoreMixin:
                 "count": len(owned),
                 "mods": owned,
             })
+        # 不在官网表里的自定义/新角色 Mod 归入 other，避免在角色墙彻底消失
+        for extra_name, extra_mods in by_character.items():
+            if extra_name not in seen_names:
+                other.extend(extra_mods)
 
-        # 头像**不随包、也不在进页面时自动下载**（2026-11-28 用户：「不应该每次启动都连接」）：
-        # 这里只回"本地已经有哪几张"与"还缺几张"，缺的由角色墙顶部那个按钮触发一次
-        # **显式下载任务**（下载中心里可见、带进度、可看着它逐张下完）。
+        # 头像按显式任务下载；这里只回本地已有的和缺失数。
         for row in rows:
             row["avatar"] = character_avatars.local_avatar(self.config, row["avatar_url"])
         missing = sum(1 for row in rows if row["avatar_url"] and not row["avatar"])
         port = modstore._SERVER.ensure(modstore.thumb_root(self.config))
-
         return {
             "ok": True,
             "base": f"http://127.0.0.1:{port}" if port else "",
             "characters": rows,
             "other": {"count": len(other), "mods": other},
             "avatar_missing": missing,
-            "pending": [],          # 保留字段：前端据此轮询；现在下载是显式任务，不再自动补
+            "pending": [],
         }
 
     def character_avatar_status(self) -> dict[str, Any]:
@@ -547,6 +536,7 @@ class StoreMixin:
 
         def run() -> None:
             message = ""
+            failed = 0
             try:
                 result = character_avatars.download_avatars(
                     self.config, missing, progress=progress,
@@ -555,12 +545,14 @@ class StoreMixin:
                 done = int(result.get("done") or 0)
                 message = f"完成 {done} 张" + (f"，{failed} 张失败（可再点一次重试）" if failed else "")
             except Exception as exc:  # noqa: BLE001 —— 失败要如实回写，不让进度条永远转
+                failed = max(1, len(missing) - int((self._avatar_task or {}).get("done") or 0))
                 message = f"下载失败：{exc}"
             finally:
                 launcher._append_log(self.config, f"角色立绘: {message}")
                 with self._avatar_lock:
                     if self._avatar_task is not None:
                         self._avatar_task["running"] = False
+                        self._avatar_task["failed"] = failed
                         self._avatar_task["message"] = message
 
         threading.Thread(target=run, daemon=True, name="mc-avatar-dl").start()

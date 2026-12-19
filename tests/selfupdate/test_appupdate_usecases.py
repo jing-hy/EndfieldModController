@@ -53,6 +53,7 @@ def test_fresh_cache_is_reused_without_network(config):
         files={"read_cache": lambda cfg: {
             "channel": "stable", "latest": "9.9.9",
             "checked_at": 9_999_999_999, "update_available": False,
+            "download_url": "https://example.com/EndfieldModController.exe",
         }},
     )
     result = uc_check.check_update(ports, config, use_cache=True)

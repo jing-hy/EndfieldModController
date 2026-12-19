@@ -164,7 +164,8 @@ def test_dlss5_targets_include_eff_only_when_enabled(tmp_path: Path):
 # ────────────────────────── 净化保留用户数据 vs 手动无遗留还原 ──────────────────────────
 
 
-def test_game_clean_prelaunch_preserves_eff_user_data_while_vanilla_restore_cleans_all(tmp_path: Path):
+def test_game_clean_prelaunch_preserves_eff_user_data_while_vanilla_restore_cleans_all(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(game_clean, "_game_running", lambda: False)
     cfg = _make_config(tmp_path)
     _populate_eff_pack(cfg.eff_path, dll_bytes=b"eff-v1")
     eff.ensure_injection(cfg)

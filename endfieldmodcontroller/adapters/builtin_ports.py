@@ -18,6 +18,7 @@ from typing import Any, Callable
 
 from .. import crashwatch as _crashwatch
 from .. import dependencies as _dependencies
+from .. import edition as _edition
 from .. import game_clean as _game_clean
 from .. import reshade_integration as _reshade_integration
 from ..launch import efmi_layout as _efmi_layout
@@ -200,6 +201,9 @@ class LauncherAdapter:
         # 直取实现模块（`launcher` 门面在模块级 import 本域门面，走它会成环，见 notes.py）
         return _efmi_layout.xxmi_importer_folder(config)
 
+    def is_lite(self) -> bool:
+        return _edition.is_lite()
+
 
 class CrashwatchAdapter:
     """崩溃取证判据。"""
@@ -212,7 +216,7 @@ class GameAdapter:
     """游戏目录与统一备份。"""
 
     def detect_game_dir(self, config: Any) -> str:
-        return _reshade_integration.detect_game_dir(config)
+        return _reshade_integration.detect_game_dir(config, prefer_actual=True)
 
     def backup_files(self, config: Any, game_dir: Any, names: list[str], *,
                      kind: str, note: str,

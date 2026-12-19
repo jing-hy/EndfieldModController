@@ -95,9 +95,11 @@ class ArchiveImportMixin:
                         result["message"] = (str(result.get("message") or "")
                                              + f"；已自动安装组件：{'、'.join(installed)}")
                     if failed:
+                        result["ok"] = False
                         result["message"] = (str(result.get("message") or "")
                                              + f"；部分组件安装失败：{'；'.join(failed)}")
                 except Exception as exc:  # noqa: BLE001
+                    result["ok"] = False
                     result["message"] = (str(result.get("message") or "")
                                          + f"；自动安装组件失败：{exc}")
             else:
@@ -178,6 +180,7 @@ class ArchiveImportMixin:
         #（不是 Mod 的问题、也不是解压器的错）。原来的体验是"解压到一半才炸"，
         # 用户看到一句 `BadZipFile` 不知道该重下还是该换包。
         # 现在先跑一次检查，坏了就明确说"传输过程中坏了、建议重新下载"。
+        sniffed_kind = ""
         try:
             from ... import archive_check
 
@@ -188,12 +191,6 @@ class ArchiveImportMixin:
             if not verdict.get("ok"):
                 launcher._append_log(
                     self.config, f"导入: {name} 完整性检查未通过（{verdict.get('kind')}）")
-                # ⚠️ **必须给出"文件在哪、要解压到哪"**（2026-10-03 用户要求：
-                # 「解压失败弹窗应该给出文件地址和目标地址，让用户自行解压放进去，
-                #  **下载的解压也是**」）。用户拿到一个坏包时，最有用的不是"失败了"，
-                # 而是**这两个路径** —— 他可以自己去别处下/修，然后手动放进去。
-                # 把包**搬到用户能找到的地方**（临时目录会被 finally 清掉，
-                # 直接给它的路径等于给一个马上失效的地址）
                 kept = _keep_failed_import(self.config, archive_path, name)
                 return {"ok": False, "integrity": verdict.get("kind"),
                         "source_path": str(kept),
@@ -201,25 +198,34 @@ class ArchiveImportMixin:
                         "message": _manual_extract_hint(
                             verdict.get("message") or msg("archive.corrupt_redownload"),
                             kept, self.config.library_path)}
+            sniffed_kind = str(verdict.get("kind") or "").lower()
         except Exception as exc:  # noqa: BLE001 —— 检查本身出问题不该挡住导入
             launcher._append_log(self.config, f"导入: 完整性检查出错（忽略继续）：{exc}")
+        extract_kind = sniffed_kind if sniffed_kind in ("zip", "7z", "rar") else suffix.lstrip(".")
+        extract_path = archive_path
+        temp_alias: Path | None = None
+        if extract_kind in ("7z", "rar") and archive_path.suffix.lower() != f".{extract_kind}":
+            temp_alias = archive_path.with_name(f"{archive_path.stem}.__sniffed__.{extract_kind}")
+            try:
+                shutil.copy2(archive_path, temp_alias)
+                extract_path = temp_alias
+            except OSError:
+                temp_alias = None
+                extract_path = archive_path
         base = re.sub(r'[\\/:*?"<>|]', "_", Path(name).stem).strip() or "imported_mod"
         dest = self.config.library_path / base
         counter = 1
         while dest.exists():
             counter += 1
             dest = self.config.library_path / f"{base}_{counter}"
-        # ⚠️⚠️ **解压前先处理"长路径"**（issue #12：「mod无法解压」；实测那条路径 264 字符，
-        # 超过 Windows 上限 259 ⇒ 父目录建得出、文件写不进 ⇒ `[Errno 2] No such file or directory`）。
-        # 不做这一步的话，解到一半才抛英文 errno，用户既不知道原因也不知道怎么办。
         _extracted = False
-        if suffix == ".zip":
+        if extract_kind == "zip":
             try:
                 from ... import longpath as _lp
 
                 import zipfile as _zf
 
-                with _zf.ZipFile(archive_path) as _arc:
+                with _zf.ZipFile(extract_path) as _arc:
                     _verdict = _lp.check_lengths(dest, _arc.namelist())
                 if _verdict.get("too_long"):
                     launcher._append_log(
@@ -227,7 +233,7 @@ class ArchiveImportMixin:
                         f"导入: {name} 有 {len(_verdict['too_long'])} 个条目路径过长"
                         f"（最长 {_verdict['worst']}，上限 {_verdict['limit']}）—— 先试长路径解压")
                     dest.mkdir(parents=True, exist_ok=True)
-                    _extracted = self._extract_zip_into_long(archive_path, dest)
+                    _extracted = self._extract_zip_into_long(extract_path, dest)
                     if not _extracted:
                         kept = _keep_failed_import(self.config, archive_path, name)
                         return {"ok": False, "long_path": True,
@@ -243,29 +249,29 @@ class ArchiveImportMixin:
             dest.mkdir(parents=True, exist_ok=True)
             if _extracted:
                 pass                                  # 上面已经用扩展前缀解好了
-            elif suffix == ".zip":
-                self._extract_zip_into(archive_path, dest)
+            elif extract_kind == "zip":
+                self._extract_zip_into(extract_path, dest)
             else:
-                # 7z/rar 在**临时目录**里解，再整份搬进库：这样即使包里有
-                # `../` 之类的路径逃逸，也只会落在临时目录里，进不了 Mod 库。
-                # tolerate_partial：bsdtar 解部分 rar 时会为个别目录条目返回 exit 1，
-                # 而文件其实已经解出来了 —— 那种情况继续导入，把原因写进日志。
                 dependencies.extract_archive(
-                    archive_path, dest, strip_root=True,
+                    extract_path, dest, strip_root=True,
                     warn=lambda message: launcher._append_log(self.config, message),
                     tolerate_partial=True,
                 )
         except Exception as exc:  # noqa: BLE001  （BadZipFile / RuntimeError / OSError …）
             launcher._append_log(self.config, f"导入失败（解压）: {exc}")
             shutil.rmtree(dest, ignore_errors=True)
-            # ⚠️ 同上面：**给出文件地址与目标地址**，让用户能自己解压放进去
-            #（2026-10-03 用户要求：「…让用户自行解压放进去，下载的解压也是」）。
             kept = _keep_failed_import(self.config, archive_path, name)
             return {"ok": False,
                     "source_path": str(kept),
                     "target_dir": str(self.config.library_path),
                     "message": _manual_extract_hint(
                         msg("archive.extract_failed", error=exc), kept, self.config.library_path)}
+        finally:
+            if temp_alias is not None:
+                try:
+                    temp_alias.unlink(missing_ok=True)
+                except OSError:
+                    pass
 
         # 很多 Mod 包外面还套了一层同名目录；若里面只有一个子目录且没有文件，把内容提上来，
         # 否则扫描时会把那一层当成 Mod 名、角色也识别不到。
@@ -285,13 +291,16 @@ class ArchiveImportMixin:
         # sha256 完全相同）。这里把刚解压的这份与已有那份比指纹，一样就撤掉刚建的，
         # 按"已经在库里了"返回 —— 只在**同名冲突**时才算指纹（判据见用例层 dedupe_candidate）。
         if uc_imports.dedupe_candidate(counter):
-            original = self.config.library_path / base
             try:
-                if original.is_dir() and _tree_digest(dest) == _tree_digest(original):
-                    shutil.rmtree(dest, ignore_errors=True)
-                    self.session_ports.observe.log(
-                        f"导入: 「{base}」与库里已有内容完全相同，跳过重复入库（未新增文件）")
-                    return uc_imports.duplicate_payload(base, original)
+                new_digest = _tree_digest(dest)
+                for idx in range(1, counter):
+                    sibling_name = base if idx == 1 else f"{base}_{idx}"
+                    original = self.config.library_path / sibling_name
+                    if original.is_dir() and _tree_digest(original) == new_digest:
+                        shutil.rmtree(dest, ignore_errors=True)
+                        self.session_ports.observe.log(
+                            f"导入: 「{sibling_name}」与库里已有内容完全相同，跳过重复入库（未新增文件）")
+                        return uc_imports.duplicate_payload(sibling_name, original)
             except OSError as exc:
                 self.session_ports.observe.log(f"导入: 重复检查失败（照常入库）: {exc}")
 
@@ -299,24 +308,17 @@ class ArchiveImportMixin:
             f"导入: 解压完成 → {dest.name}，开始收编与角色识别")
         try:
             synced = self.import_manual_mods()
-            # **解压进库的新目录要立刻可见**：_mods() 是有缓存的，而"收编"只处理手动放进
-            # 游戏 Mods 目录的东西（found 为空时不会失效缓存）。少了这一行，下面拿到的就是
-            # **导入前的旧列表** → 找不到新 Mod → 永远判定"角色已识别"，于是识别不出角色的包
-            # **根本不弹角色确认窗**（2026-10-01 用户反馈的 bug）。
             self._invalidate_mods()
             mods = self._mods()
-            # ⚠️ **别用字符串前缀判断"这个 Mod 是不是刚解压的那个"**（2026-10-04 修）：
-            # 旧写法在库里同时存在 foo 与 foo_bar 时会命中错的那个，于是"插入了 A、界面却
-            # 提示 B 的角色归属"。统一走 fsutil.is_within（resolve + is_relative_to）。
-            target = next((m for m in mods if fsutil.is_within(dest, m.path)), None)
+            targets = [m for m in mods if fsutil.is_within(dest, m.path)]
+            target = targets[0] if targets else None
             pending = self.pending_characters()
             pending_ids = {item.get("id") for item in (pending.get("pending") or [])}
         except Exception as exc:  # noqa: BLE001
-            # 收编/识别阶段出问题时**不要**让整个进程崩：把原因写进日志并如实返回
             self.session_ports.observe.log(f"导入: 收编或识别失败（文件已解压到库）: {exc}")
             return uc_imports.adopt_failed(dest, exc)
         found = uc_imports.found_row(target)
-        need_confirm = bool(target is not None and target.id in pending_ids)
+        need_confirm = any(m.id in pending_ids for m in targets)
         self.session_ports.observe.log(
             f"导入: 完成 {dest.name}（识别={found['group'] if found else '未识别'}"
             f"，置信度={found['confidence'] if found else '-'}"

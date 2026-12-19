@@ -144,11 +144,15 @@ def restore_anti_cheat_safe_mode(config: AppConfig) -> dict[str, Any]:
     restored = reshade_integration.restore_game_reshade_proxies(config)
     actions.extend(f"restored {item}" for item in restored.get("restored", []))
     warnings.extend(restored.get("errors", []))
-    xxmi = _xxmi_config.restore_xxmi_extra_libraries(config)
-    if xxmi.get("ok"):
-        actions.append(f"restored {xxmi.get('config_path')}")
-    else:
-        warnings.append(str(xxmi.get("message")))
+    launcher_exe = config.xxmi_launcher_path
+    cfg_path = reshade_integration.xxmi_config_path(launcher_exe) if launcher_exe else None
+    bak_path = cfg_path.with_suffix(cfg_path.suffix + ".mc.bak") if cfg_path else None
+    if bak_path is not None and bak_path.is_file():
+        xxmi = _xxmi_config.restore_xxmi_extra_libraries(config)
+        if xxmi.get("ok"):
+            actions.append(f"restored {xxmi.get('config_path')}")
+        else:
+            warnings.append(str(xxmi.get("message")))
     reshade_integration.clear_safe_mode_manifest(config)
     global_restore = restore_global_reshade_elevated(config)
     actions.extend(f"restored global ReShade apps: {item}" for item in global_restore.get("restored", []))
@@ -216,11 +220,15 @@ def restore_d3d12_proxy_mode(config: AppConfig) -> dict[str, Any]:
     removed = reshade_integration.remove_existing_reshade(config)
     actions.extend(f"removed {item}" for item in removed.get("removed", []))
     actions.extend(f"restored {item}" for item in removed.get("restored", []))
-    xxmi = _xxmi_config.restore_xxmi_extra_libraries(config)
-    if xxmi.get("ok"):
-        actions.append(f"restored {xxmi.get('config_path')}")
-    else:
-        warnings.append(str(xxmi.get("message")))
+    launcher_exe = config.xxmi_launcher_path
+    cfg_path = reshade_integration.xxmi_config_path(launcher_exe) if launcher_exe else None
+    bak_path = cfg_path.with_suffix(cfg_path.suffix + ".mc.bak") if cfg_path else None
+    if bak_path is not None and bak_path.is_file():
+        xxmi = _xxmi_config.restore_xxmi_extra_libraries(config)
+        if xxmi.get("ok"):
+            actions.append(f"restored {xxmi.get('config_path')}")
+        else:
+            warnings.append(str(xxmi.get("message")))
     global_restore = restore_global_reshade_elevated(config)
     actions.extend(f"restored global ReShade apps: {item}" for item in global_restore.get("restored", []))
     if not global_restore.get("ok", True):

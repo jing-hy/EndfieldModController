@@ -61,6 +61,9 @@ def ensure_streamline(
         （带远端版本号，前端可引导去依赖页），**一个字节都不下**；
       * 本地已有 ⇒ 照旧走 `skip_online_check`（自动更新关着就一次网络都不发）。
     """
+    if ports.launcher.is_lite():
+        return _catalog.BuiltinResult(_kd.STREAMLINE_KEY, "skipped",
+                                      msg("builtin.streamline_lite_skipped"), "", "")
     key = _kd.STREAMLINE_KEY
     target = Path(config.runtime_path) / "streamline"
     core = target / "nvngx_dlssg.dll"
@@ -95,7 +98,7 @@ def ensure_streamline(
             progress(3, 3, key, "update_available")
         return _catalog.BuiltinResult(
             key, "update_available",
-            "本机还没有 Streamline 运行库（约 263 MB）—— 到依赖页点它才会下载",
+            msg("builtin.streamline_needs_download"),
             "", str(target))
     # ★ 离线优先（2026-10-12）：离线依赖包里放的是"只含 9 个 dll"的小包（≈11 MB，上游 SDK
     #   本体 263 MB 进包会把离线包撑到 600 MB），所以这里既认本地路径、也认扁平结构（见下）。

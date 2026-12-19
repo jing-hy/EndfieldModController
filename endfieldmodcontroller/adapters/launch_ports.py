@@ -18,6 +18,7 @@ from typing import Any, Callable, Mapping
 from .. import activation, core, dependencies, diagnostics, edition, eff, integrity, runtime_deps, reshade_integration, selfupdate
 from ..config import AppConfig
 from ..launch import addons as _addons
+from ..launch import dlss5_targets as _dlss5_targets
 from ..launch import efmi_globals as _efmi_globals
 from ..launch import efmi_layout as _efmi_layout
 from ..launch import importers as _importers
@@ -233,7 +234,7 @@ class ThirdPartyAdapter:
         return integrity.repair_integrity(config, log=log)
 
     def configure_dlss5_injection(self, config: AppConfig, enabled: bool) -> Any:
-        return _importers.configure_dlss5_injection(config, enabled=enabled)
+        return _dlss5_targets.configure_dlss5_injection(config, enabled=enabled)
 
     def apply_minimal_injection(self, config: AppConfig, log: Logger) -> Any:
         return _addons.apply_minimal_injection(config, log=log)

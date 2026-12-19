@@ -315,34 +315,36 @@ def disable_game_dir_injections(ports, config: Any, game_dir: Path | None = None
     warnings: list[str] = []
     entries: list[dict[str, Any]] = []
 
-    for name in _c.LOADER_PROXY_MODULES:
-        path = target / name
-        if not ports.files.is_file(path) or not looks_like_loader_proxy(ports, path):
-            continue
-        # ⚠️ **不许"先 unlink 旧的 `.disabled` 再 rename"**（2026-10-04 修）：
-        # 那个 `.disabled` 里很可能就是**游戏自带的原始 dll**，删掉就永久无主了。
-        # 用"只增不删"的唯一名（备份只增不删）。
-        parked = ports.files.unique_sibling(path.with_name(name + _c.LOADER_PROXY_DISABLED_SUFFIX))
-        try:
-            ports.files.rename(path, parked)
-            disabled.append(str(parked))
-        except OSError as exc:
-            warnings.append(f"{name}: 无法重命名代理 DLL: {exc}")
-            continue
-        restored_from: str | None = None
-        backup = path.with_name(name + ".bak")
-        if ports.files.is_file(backup):
+    for root in injection_scan_roots(ports, target):
+        for name in _c.LOADER_PROXY_MODULES:
+            label = name if root == target else f"{root.name}/{name}"
+            path = root / name
+            if not ports.files.is_file(path) or not looks_like_loader_proxy(ports, path):
+                continue
+            # ⚠️ **不许"先 unlink 旧的 `.disabled` 再 rename"**（2026-10-04 修）：
+            # 那个 `.disabled` 里很可能就是**游戏自带的原始 dll**，删掉就永久无主了。
+            # 用"只增不删"的唯一名（备份只增不删）。
+            parked = ports.files.unique_sibling(path.with_name(name + _c.LOADER_PROXY_DISABLED_SUFFIX))
             try:
-                ports.files.copy(backup, path)
-                restored.append(str(path))
-                restored_from = str(backup)
+                ports.files.rename(path, parked)
+                disabled.append(str(parked))
             except OSError as exc:
-                warnings.append(f"{name}: 恢复原文件失败: {exc}")
-        entries.append({
-            "name": name,
-            "disabled": str(parked),
-            "restored_from": restored_from,
-        })
+                warnings.append(f"{label}: 无法重命名代理 DLL: {exc}")
+                continue
+            restored_from: str | None = None
+            backup = path.with_name(name + ".bak")
+            if ports.files.is_file(backup):
+                try:
+                    ports.files.copy(backup, path)
+                    restored.append(str(path))
+                    restored_from = str(backup)
+                except OSError as exc:
+                    warnings.append(f"{label}: 恢复原文件失败: {exc}")
+            entries.append({
+                "name": label,
+                "disabled": str(parked),
+                "restored_from": restored_from,
+            })
 
     plugin_dir = target / _c.PLUGIN_DIR_NAME
     if ports.files.is_dir(plugin_dir):

@@ -43,7 +43,9 @@ def restore(ports: Ports, config: Any, *, stamp: str = "", log: Logger = None,
     #    第三方注入器文件，把它"还原"回游戏目录等于把问题装回去。
     #    ★ 2026-10-06：`libs`（Streamline 运行库替换前的原版）**必须能还原** ——
     #      用户要求「备份要接进 mod 管理器，一键还原能直接还原」。
-    usable = [b for b in rows if _rules.is_restorable_kind(str(b.get("kind") or ""))] or rows
+    usable = [b for b in rows if _rules.is_restorable_kind(str(b.get("kind") or ""))]
+    if not usable:
+        return {"ok": False, "message": msg("gameclean.no_restorable_backups"), "restored": []}
     if stamp:
         target = next((b for b in usable if b["stamp"] == stamp), None)
         if target is None:
@@ -89,8 +91,9 @@ def restore(ports: Ports, config: Any, *, stamp: str = "", log: Logger = None,
         path = game_dir / name
         if not ports.files.is_file(path):
             continue
+        norm_name = name.replace("\\", "/").strip("/").lower()
         restorable = any(
-            Path(str(entry.get("relative") or "")).name.lower() == name.lower()
+            str(entry.get("relative") or "").replace("\\", "/").strip("/").lower() == norm_name
             and ports.files.exists(root / "files" / str(entry.get("relative") or ""))
             for entry in proxy_entries
         )
@@ -143,7 +146,9 @@ def restore(ports: Ports, config: Any, *, stamp: str = "", log: Logger = None,
         "game_dir": str(game_dir),
         "restored": restored,
         "errors": errors,
-        "message": msg("gameclean.restored", stamp=target["stamp"], count=len(restored)),
+        "message": (msg("gameclean.restored_partial", stamp=target["stamp"],
+                        count=len(restored), failed=len(errors))
+                    if errors else msg("gameclean.restored", stamp=target["stamp"], count=len(restored))),
     }
 
 
@@ -172,7 +177,8 @@ def backup_files(
       ③ 文件不存在就跳过（不报错）—— 它本来就不在游戏目录里，没什么可备份的。
     """
     stamp = ports.environment.now_stamp()
-    root = _paths.backup_root(config) / stamp
+    root = ports.files.unique_sibling(_paths.backup_root(config) / stamp)
+    stamp = root.name
     files_dir = _paths.files_dir(root)
     entries: list[dict[str, Any]] = []
     errors: list[str] = []

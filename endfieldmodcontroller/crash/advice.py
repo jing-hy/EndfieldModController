@@ -44,23 +44,14 @@ def _crash_player_logs(config: AppConfig) -> list[Path]:
 
 
 
-def gpu_driver_vulkan_crash(config: AppConfig) -> str:
-    """这次崩溃是不是落在 **NVIDIA 驱动的 Vulkan 初始化**上？命中返回一句人话。
-
-    2026-11-28 实测栈（诊断包 diagnostics-20261128-225854，三次崩溃一字不差）：
-
-        nvoglv64!vk_gr2608GetInstanceProcAddr   ← NVIDIA 驱动的 GL/Vulkan 驱动 DLL
-        NvPresent64!NVP_Init_Vulkan             ← NVIDIA Present 的 Vulkan 初始化
-        vulkan-1!vkResetEvent
-        unityplayer → 0xC0000005
-
-    为什么要单认这条：`-force-d3d11` 起游戏（走 EFMI 必定 DX11）**正常不该出现 Vulkan 初始化**，
-    所以这既不是"注入 DLL 缺依赖"、也不是"组件配套坏了" —— 重装依赖治不了它；
-    而 WER 把故障模块记成 `unityplayer.dll`，既有的按模块名判据完全不命中、弹窗给不出建议。
-    """
+def gpu_driver_vulkan_crash(config: AppConfig, *, since: float | None = None) -> str:
+    """这次崩溃是不是落在 **NVIDIA 驱动的 Vulkan 初始化**上？命中返回一句人话。"""
     for path in _crash_player_logs(config):
         try:
-            if path.stat().st_size > 4 * 1024 * 1024:
+            st = path.stat()
+            if st.st_size > 4 * 1024 * 1024:
+                continue
+            if since and st.st_mtime < float(since):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:

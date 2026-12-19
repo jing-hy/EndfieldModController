@@ -178,7 +178,8 @@ def test_locked_files_name_the_process_and_kill_it(env_restore_api_blocker) -> N
     holders = {str(target): [{"pid": 9328, "name": "PlatformProcess.exe",
                               "app": "PlatformProcess.exe"}]}
     with mock.patch.object(launcher, "_stop_file_blockers_for_restore", return_value=[]), \
-         mock.patch.object(game_clean, "backup_and_clean", return_value=dict(payload)), \
+         mock.patch.object(game_clean, "backup_and_clean",
+                            side_effect=[dict(payload), dict(payload)]) as cleaner, \
          mock.patch("endfieldmodcontroller.winlocks.lock_holders",
                     return_value=holders) as lock_probe, \
          mock.patch.object(launcher, "_restore_blocker_images",
@@ -186,9 +187,40 @@ def test_locked_files_name_the_process_and_kill_it(env_restore_api_blocker) -> N
          mock.patch.object(launcher, "_kill_process_ids", return_value=[9328]) as killer:
         result = env_restore_api_blocker.api.game_clean_backup_and_clean(True)
 
-    lock_probe.assert_called_once()
-    killer.assert_called_once_with([9328])
+    # 第一次失败杀掉持锁进程后会自动重试一次，仍失败才把占用信息报出来。
+    assert cleaner.call_count == 2
+    assert lock_probe.call_count >= 1
+    killer.assert_called_with([9328])
     assert (result["killed_pids"] == [9328])
     assert ("PlatformProcess.exe" in result["message"])
     assert ("PID 9328" in result["message"])
     assert ("再点一次" in result["message"])
+
+
+def test_locked_files_retry_succeeds_after_killing_blocker(env_restore_api_blocker) -> None:
+    """杀掉白名单持锁进程后自动重试一次，成功就不再报失败让用户手点第二次。"""
+    game_dir = env_restore_api_blocker.root / "game"
+    game_dir.mkdir(parents=True, exist_ok=True)
+    target = game_dir / "d3dcompiler_47.dll"
+    target.write_bytes(b"MZ")
+    fail_payload = {
+        "ok": False,
+        "moved": [],
+        "game_dir": str(game_dir),
+        "failed": [{"relative": "d3dcompiler_47.dll", "error": "[WinError 5] 拒绝访问。"}],
+        "errors": ["d3dcompiler_47.dll: [WinError 5] 拒绝访问。"],
+        "message": "已备份并移走 0 项",
+    }
+    ok_payload = {"ok": True, "moved": [{"relative": "d3dcompiler_47.dll"}], "backup_dir": "", "message": "已备份并移走 1 项"}
+    holders = {str(target): [{"pid": 9328, "name": "PlatformProcess.exe", "app": "PlatformProcess.exe"}]}
+    with mock.patch.object(launcher, "_stop_file_blockers_for_restore", return_value=[]), \
+         mock.patch.object(game_clean, "backup_and_clean",
+                            side_effect=[dict(fail_payload), dict(ok_payload)]) as cleaner, \
+         mock.patch("endfieldmodcontroller.winlocks.lock_holders", return_value=holders), \
+         mock.patch.object(launcher, "_restore_blocker_images", return_value=["PlatformProcess.exe"]), \
+         mock.patch.object(launcher, "_kill_process_ids", return_value=[9328]):
+        result = env_restore_api_blocker.api.game_clean_backup_and_clean(True)
+
+    assert cleaner.call_count == 2
+    assert result["ok"] is True
+    assert result["killed_pids"] == [9328]

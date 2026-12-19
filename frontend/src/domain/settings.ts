@@ -545,10 +545,12 @@ export function formatResult(method: string, raw: unknown, t: Translator): strin
       return lines.length ? lines.join("\n") : (str(payload.message) || t("检查完成。"));
     }
     case "check_app_update": {
+      if (payload.error) return t("检查失败：") + str(payload.error);
       const lines: string[] = [];
       if (payload.current) lines.push(t("当前版本：") + str(payload.current));
       if (payload.latest) lines.push(t("最新版本：") + str(payload.latest));
-      if (payload.published_at) lines.push(t("发布时间：") + str(payload.published_at));
+      const published = payload.published || payload.published_at;
+      if (published) lines.push(t("发布时间：") + str(published));
       if (num(payload.asset_size)) {
         lines.push(t("更新包大小：") + (num(payload.asset_size) / 1048576).toFixed(1) + " MB");
       }

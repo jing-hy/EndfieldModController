@@ -194,8 +194,8 @@ class EvidenceAdapter:
                             started_at: float | None = None) -> dict[str, Any] | None:
         return _dlss5_record.dlss5_crash_record(config, started_at)
 
-    def gpu_driver_vulkan_crash(self, config: AppConfig) -> str:
-        return _advice.gpu_driver_vulkan_crash(config)
+    def gpu_driver_vulkan_crash(self, config: AppConfig, *, since: float | None = None) -> str:
+        return _advice.gpu_driver_vulkan_crash(config, since=since)
 
 
 class SamplesAdapter:

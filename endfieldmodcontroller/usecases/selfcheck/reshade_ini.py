@@ -107,7 +107,7 @@ def check_reshade_ini(ports: _ports.Ports, config: Any, report: Report,
                     ports.files.copy(ini, backup)
             ports.files.write_text(ini, language_text, encoding="utf-8", newline="\r\n")
             text = language_text
-            report.action("写入中文语言（第一人称插件 Language=ZH、ReShade 面板 Language=zh-CN）")
+            report.action("写入中文语言（第一人称插件 Language=ZH）")
     except OSError as exc:  # noqa: PERF203
         report.add("reshade_language", False, f"写入中文语言设置失败: {exc}", manual=True)
 
@@ -163,8 +163,15 @@ def check_defer_nr_until_camera_hook(ports: _ports.Ports, config: Any, report: R
         return
     try:
         if ports.files.stat_size(ini) > 1_048_576:
-            report.add("dlss5:nr_defer", False, "ReShade.ini 异常巨大，跳过（疑损坏）", manual=True)
-            return
+            backup = ports.files.unique_sibling(ini.with_name(ini.name + ".bloated.bak"))
+            try:
+                ports.files.rename(ini, backup)
+                ports.files.write_text(ini, "", encoding="utf-8", newline="\r\n")
+                report.add("reshade_ini:bloated", True, f"生效 ReShade.ini 异常膨胀已备份并重置（{backup.name}）", fixed=True)
+                report.action(f"备份并重置异常膨胀的 ReShade.ini → {backup.name}")
+            except OSError as exc:
+                report.add("dlss5:nr_defer", False, f"ReShade.ini 异常巨大且重置失败: {exc}", manual=True)
+                return
         text = ports.files.read_text(ini, encoding="utf-8", errors="replace")
     except OSError as exc:
         report.add("dlss5:nr_defer", False, f"读取生效 ReShade.ini 失败: {exc}", manual=True)

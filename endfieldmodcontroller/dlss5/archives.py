@@ -50,3 +50,23 @@ def open_archive(path: Path) -> Any:
         return zipfile.ZipFile(path)
     except zipfile.BadZipFile as exc:
         raise _constants.ArchiveError(str(exc)) from exc
+
+
+def extract_with_external_tool(path: Path, dest: Path, basename: str = "") -> bytes | None:
+    """用外部解压器（7z / bsdtar）解开非 zip 安装器（如 7z SFX）并读取 ``basename``。
+
+    没找到工具或没找到目标文件返回 None。
+    """
+    from ..deps import archive as _deps_archive
+    from ..deps import tools_7z as _tools_7z
+
+    tool = _tools_7z.find_archive_tool()
+    if not tool:
+        return None
+    dest.mkdir(parents=True, exist_ok=True)
+    _deps_archive.extract_with_tool(path, dest, tool)
+    if not basename:
+        return b""
+    lowered = basename.lower()
+    matches = [item for item in dest.rglob("*") if item.is_file() and item.name.lower() == lowered]
+    return matches[0].read_bytes() if matches else None

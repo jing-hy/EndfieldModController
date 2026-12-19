@@ -42,6 +42,9 @@ def ensure_all(ports: _ports.Ports, config: Any,
     if not lite:
         # 先把随包资产展开（DLSS5 底座与游戏目录补齐都要用到它们）
         _assets.check_bundled_assets(ports, config, report, log)
+    else:
+        # Lite 不含 ReShade/DLSS5，但 RabbitFX 随包前置与 ReShade 无关
+        _assets.check_rabbitfx_bundled(ports, config, report, log)
     # ★ 游戏本体路径自愈（2026-10-13）：必须排在**任何会写游戏目录的动作之前** ——
     #   否则下面那些"补 proxy / 部署运行库 / 净化还原"全打在一个已不存在的旧目录上，
     #   界面还全绿（用户原话：「机器问题需要管理器能自己修，比如 exe 不存在自动寻找」）。
@@ -64,13 +67,18 @@ def ensure_all(ports: _ports.Ports, config: Any,
         _dlss5_runtime.check_dlss5_gpu_support(ports, config, report, log)
         # 运行库架构自检：这份 `nvngx_dlssnr.dll` 含不含**本机显卡的内核**（不含就自动换一份）
         _dlss5_runtime.check_dlssnr_arch(ports, config, report, log)
+        _arch_just_fixed = any(
+            item.get("key") == "dlss5:nr_arch" and item.get("fixed")
+            for item in (getattr(report, "items", None) or [])
+        )
         _dlss5_runtime.check_dlss5_ngx_consumer(ports, config, report, log)
         # 面板合成键有没有和别的 addon 快捷键撞车（F6/F7 撞车事故的兜底检查）
         _panel.check_panel_hotkey_conflicts(ports, config, report, log)
         # 面板协议的**语法**体检（生成 controller.ini 时同时产出的 controller.lint.txt）
         _panel.check_panel_protocol_lint(ports, config, report, log)
-        # DLSS5 的 NR 上次到底绑上没有（游戏内超分档位选成"原生/DLAA"时它永远绑不上）
-        _dlss5_runtime.check_dlss5_nr_binding(ports, config, report, log)
+        # DLSS5 的 NR 上次到底绑上没有（刚自动换完运行库架构时跳过旧日志误报）
+        if not _arch_just_fixed:
+            _dlss5_runtime.check_dlss5_nr_binding(ports, config, report, log)
         # 游戏自带 DLSS → 自动停用「喂帧组件」（设置页有开关，默认开启）
         _feed.check_dlss5_feed_redundant(ports, config, report, log)
         # ⚠️ `NRStyle` **只报告、不改动**（2026-10-07 更正：这条注释原来写着"→ 自动改回 0"，
@@ -83,10 +91,11 @@ def ensure_all(ports: _ports.Ports, config: Any,
         # VC++ 运行库版本（2026-10-05 加）：issue #16 的退出码是 STATUS_DLL_NOT_FOUND，
         # 而注入链上唯一依赖它的组件是 dlss5-feed.addon64 ⇒ 先把版本号这条判据采下来。
         _runtime_libs.check_vc_runtime(ports, config, report, log)
+    else:
+        _runtime_libs.check_game_dir_mismatch(ports, config, report, log)
     _components.check_controller(ports, config, report, log)
-    if not lite:
-        # 统一面板（整合 Mod 快捷键用）：必须在控制器生成之后 —— 它要读 actions.tsv，
-        # 而且面板本身装在 ReShade 目录里（Lite 没有）。
+    # 统一面板（覆盖层两版通用；ReShade 插件模式仅完整版）。必须在控制器生成之后。
+    if not lite or str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower() == "overlay":
         _panel.check_hotkey_panel(ports, config, report, log)
     _staging.check_staging(ports, config, report, log)
     _mods.check_mod_conflicts(ports, config, report, log)

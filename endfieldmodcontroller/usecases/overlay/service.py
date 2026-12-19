@@ -71,6 +71,7 @@ class OverlayService:
         self._injected_seen = False
         self._injection_unreadable = False
         self._last_gate_check = 0.0
+        self._shown_this_session = False
 
     # -- 生命周期 ------------------------------------------------------------
 
@@ -199,6 +200,18 @@ class OverlayService:
     def _create(self) -> bool:
         """终末地起来后再创建覆盖层窗口（只建一次），建完绑句柄 + 注册热键。"""
         if self._window is not None:
+            if self._host is not None:
+                try:
+                    active_key = self._host.start_hotkey()
+                    if isinstance(active_key, str) and active_key:
+                        self._hotkey = active_key
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
+                    self._host.show()
+                except Exception as exc:  # noqa: BLE001
+                    self._log(f"统一面板再次显示失败（忽略）：{exc}")
+            self._shown_this_session = True
             return True
         try:
             window = self._ports.shell.create_window(self._panel, _style.DEFAULT_SIZE)
@@ -207,8 +220,15 @@ class OverlayService:
             info = self._host.bind()
             if not info.get("ok"):
                 self._log(f"统一面板窗口不可用：{info.get('error')}")
+                try:
+                    window.destroy()
+                except Exception:  # noqa: BLE001
+                    pass
+                self._window = None
                 return False
-            self._host.start_hotkey()
+            active_key = self._host.start_hotkey()
+            if isinstance(active_key, str) and active_key:
+                self._hotkey = active_key
             # 2026-11-29 用户要求「进游戏应该默认显示」：建窗/绑好后**直接显示**一次，
             # 不用先按热键；之后热键仍然是显示↔隐藏的切换。
             try:
@@ -216,6 +236,7 @@ class OverlayService:
             except Exception as exc:  # noqa: BLE001
                 self._log(f"统一面板首次显示失败（忽略）：{exc}")
             self._log(f"统一面板已随游戏启动（{self._hotkey} 呼出）")
+            self._shown_this_session = True
             return True
         except Exception as exc:  # noqa: BLE001
             self._log(f"统一面板创建失败（忽略）：{exc}")
@@ -263,7 +284,7 @@ class OverlayService:
                 except Exception:  # noqa: BLE001
                     pass
             ready = running and _gate.overlay_ready(self._running_since, now, self._ready_delay)
-            if ready and self._window is None and not self._failed:
+            if ready and not self._shown_this_session and not self._failed:
                 if (now - self._last_gate_check) >= gate_interval:
                     self._last_gate_check = now
                     self._injected_seen = self._injected_seen or any(
@@ -301,9 +322,14 @@ class OverlayService:
                         self._log("统一面板：本次不显示面板 —— " + reason)
             elif not running and self._window is not None:
                 try:
+                    self._host.stop_hotkey()
+                except Exception:  # noqa: BLE001
+                    pass
+                try:
                     self._host.hide()
                 except Exception:  # noqa: BLE001
                     pass
+                self._shown_this_session = False
             self._stop.wait(self._poll)
 
     def _probe_injected(self, pid: int) -> bool:

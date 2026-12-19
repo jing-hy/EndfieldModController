@@ -61,6 +61,18 @@ MESSAGES: dict[str, str] = {
     "builtin.streamline_nothing_replaced": "没有任何文件被替换",
     # 依赖页：更新会打到用户自己在用的那份 XXMI
     "builtin.xxmi_external_update_note": "更新会打到你正在用的那份：{root}",
+    # 轻量版不含 Streamline
+    "builtin.streamline_lite_skipped": "轻量版不含 Streamline",
+    # 一键启动遇到本地缺失 Streamline（不静默下载大包）
+    "builtin.streamline_needs_download": "本机还没有 Streamline 运行库（约 263 MB）—— 到依赖页点它才会下载",
+    # 组件批量更新：开关已关闭
+    "componentupdate.switch_off": "开关已关闭",
+    # 组件批量更新：上游查询未拿到下载地址
+    "componentupdate.no_download_url": "未拿到下载地址（上游查询可能失败）",
+    # 组件批量更新：未查到上游版本
+    "componentupdate.upstream_missing": "未查到上游版本（请检查网络）",
+    # 离线包版本低于已装版本，避免静默降级
+    "builtin.offline_older_kept": "已保留较新的本地版本 {current}（离线包为 {offline}）",
 
     # ── assets：随包资产（基线 / 资产包 / 导入 / 修复）─────────────────────
     # 运行库偏离基线意味着什么、怎么修（接在 message 后面）
@@ -134,7 +146,9 @@ MESSAGES: dict[str, str] = {
     # 导入：写入失败
     "assets.import_write_failed": "写入失败（{error}）。\n文件：{path}\n目标目录：{dest_dir}",
     # 导入：单份运行库导入成功
-    "assets.import_runtime_ok": "已导入 DLSS 神经渲染运行库，识别为变体 **{variant}**（内含架构 {archs}）。下一步点「一键安装/更新全部组件」让它按你的显卡落位。",
+    "assets.import_runtime_ok": "已导入 DLSS 神经渲染运行库，识别为变体 **{variant}**（内含架构 {archs}）。{deploy_note}",
+    # 导入：单份运行库导入后尚未落位时的补充提示
+    "assets.import_runtime_next_step": "下一步点「一键安装/更新全部组件」让它按你的显卡落位。",
     # 导入：既不是资产包也不是运行库
     "assets.import_not_asset_bundle": "这个 zip 里既没有 assets\\ 目录、也没有 nvngx_dlssnr*.dll —— 不是随包资产包。\n文件：{path}\n（随包资产包应含 assets/…；单份运行库 zip 应含 nvngx_dlssnr.dll）",
     # 修复：没有需要修的随包组件

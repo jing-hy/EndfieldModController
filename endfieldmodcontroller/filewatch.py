@@ -114,6 +114,7 @@ WATCHED: tuple[WatchedFile, ...] = (
         "xxmi/xxmi-launcher.exe", "xxmi", "XXMI/Resources/Bin/XXMI Launcher.exe",
         "内置 XXMI Launcher",
         base_attr="builtin_runtime_path",
+        enabled_attrs=("use_builtin_runtime",),
     ),
     WatchedFile(
         "xxmi/efmi-d3d11.dll", "xxmi", "XXMI/Resources/Packages/XXMI/d3d11.dll",
@@ -386,9 +387,14 @@ def _collect(config: AppConfig, present: dict[str, bool], alive: dict[str, bool]
         entry = files.get(item.key)
         if not isinstance(entry, dict):
             continue
-        isolated = bool(alive.get(item.group)) and any(
-            other.group == item.group and present.get(other.key) for other in WATCHED
-        )
+        group_members = [other for other in WATCHED if other.group == item.group]
+        if len(group_members) <= 1:
+            # 单成员分组（如 sbm/sbm.dll）不可能存在“同组其它文件还在”，直接按 streak>=2 提醒。
+            isolated = True
+        else:
+            isolated = bool(alive.get(item.group)) and any(
+                other.group == item.group and present.get(other.key) for other in WATCHED
+            )
         if not _alertable(entry, isolated=isolated):
             continue
         path = _path_for(config, item)

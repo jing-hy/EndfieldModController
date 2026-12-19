@@ -11,7 +11,7 @@ from .constants import MODS_DIR_NAME, PLUGIN_DIR_NAME
 def game_dir(config: Any) -> Path | None:
     from .. import reshade_integration
 
-    return reshade_integration.detect_game_dir(config)
+    return reshade_integration.detect_game_dir(config, prefer_actual=True)
 
 
 def pack_root(config: Any) -> Path | None:

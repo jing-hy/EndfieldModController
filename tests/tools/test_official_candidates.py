@@ -133,9 +133,10 @@ def test_removed_subdir_module_is_restored_back_to_subdir(env, monkeypatch):
 
     config, game, tmp_path = env
     original = b"MZ" + b"\x00" * 500
+    tampered = b"MZ" + b"\x99" * 600
     cef = game / "CefView"
     cef.mkdir()
-    (cef / "d3dcompiler_47.dll").write_bytes(original)
+    (cef / "d3dcompiler_47.dll").write_bytes(tampered)
     digest = hashlib.sha256(original).hexdigest()
     def _fake_download(cfg, relpath, *, timeout=120, log=None, expected_size=0):
         path = game / relpath

@@ -63,6 +63,10 @@ def already_running(ports: _ports.Ports) -> bool:
                 # 而且屏幕上也没有我们的窗口 ⇒ 陈旧锁，接管（"关掉再打开没反应"的根因）
             # 陈旧锁（进程早没了 / 内容坏了 / PID 被复用）⇒ 删掉后重新抢
             ports.instance.unlink(lock)
+        # 锁文件不在当前数据根时仍查可见窗口：例如新版 exe 在桌面因旧实例占用搬家失败、
+        # 退回桌面根启动时，这里能挡住第二份实例把数据铺满桌面。
+        if ports.instance.our_windows():
+            return True
         if not ports.instance.write_lock(lock):
             return True                       # 竞态：刚好被别人抢到了
         return False

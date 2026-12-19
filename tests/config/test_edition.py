@@ -147,12 +147,18 @@ def test_lite_does_not_require_reshade_dll(tmp_path, monkeypatch):
 
 
 def test_full_still_requires_reshade_dll(tmp_path, monkeypatch):
-    """完整版仍然要校验（别把这条判据一起删掉）。"""
+    """完整版启用 ReShade 时仍然要校验；禁用 ReShade 总闸时不拦。"""
     from endfieldmodcontroller.config import AppConfig
 
     monkeypatch.delenv("MC_EDITION", raising=False)
     edition.reset_cache()
-    cfg = AppConfig(runtime_dir=str(tmp_path / "runtime"),
-                    reshade_dll=str(tmp_path / "nope" / "d3d12.dll"))
-    problems = cfg.validate()
+    cfg_enabled = AppConfig(runtime_dir=str(tmp_path / "runtime"),
+                            reshade_disabled=False,
+                            reshade_dll=str(tmp_path / "nope" / "d3d12.dll"))
+    problems = cfg_enabled.validate()
     assert any("ReShade DLL not found" in item for item in problems), problems
+
+    cfg_disabled = AppConfig(runtime_dir=str(tmp_path / "runtime"),
+                             reshade_disabled=True,
+                             reshade_dll=str(tmp_path / "nope" / "d3d12.dll"))
+    assert not any("ReShade DLL not found" in item for item in cfg_disabled.validate())

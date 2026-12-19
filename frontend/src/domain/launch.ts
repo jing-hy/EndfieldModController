@@ -431,11 +431,16 @@ export function launchOutcome(input: {
   }
   return {
     title: "终末地没有起来",
-    lines: [
-      String(input.reason || "等了 30 秒没看到终末地进程 —— 游戏没有启动"),
-      "**第一次启动常起不来**，再点一次通常就好。",
-      "连续几次都不行，去「依赖」页看日志。",
-    ],
+    lines: input.needSecondStart
+      ? [
+          String(input.reason || "等了 30 秒没看到终末地进程 —— 游戏没有启动"),
+          "**第一次启动常起不来**，再点一次通常就好。",
+          "连续几次都不行，查看启动页下方运行日志或到「设置」导出诊断包。",
+        ]
+      : [
+          String(input.reason || "等了 30 秒没看到终末地进程 —— 游戏没有启动"),
+          "可以查看启动页下方运行日志了解原因；连续失败请到「设置」导出诊断包。",
+        ],
     promptAgain: true,
   };
 }

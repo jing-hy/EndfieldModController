@@ -34,14 +34,16 @@ def is_crash(evidence: dict[str, Any]) -> bool:
     # ① 真正上传了崩溃转储 —— 最可靠的崩溃证据
     if evidence.get("crash_upload"):
         return True
-    # ② 有正常退出卸载统计 —— 正常退出
+    # ② 有正常退出卸载统计 —— 正常退出优先于 WER（挡住时间窗没卡准的旧报告）
     if evidence.get("normal_exit"):
         return False
     # ③ 本次运行时段里留下了 WER 应用程序错误报告
     if evidence.get("wer_crash"):
         return True
-    # ④ 都没有时，再看 Player.log 里有没有崩溃标记
-    return bool(evidence.get("player_log_crash"))
+    # ④ Player.log 里出现明确崩溃标记
+    if evidence.get("player_log_crash"):
+        return True
+    return False
 
 
 def combo_succeeded(evidence: dict[str, Any]) -> bool:

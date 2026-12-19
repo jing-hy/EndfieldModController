@@ -266,3 +266,50 @@ def test_installed_flag_follows_the_library_not_the_download_history(api):
     assert payload["items"][0]["installed"] is True      # 名字对上（大小写/连字符不算）
     assert payload["items"][0]["installed_folder"].endswith("manual-mod")
     assert payload["items"][1]["installed"] is False     # 库里没有它
+
+
+def test_mod_task_terminal_statuses_and_flags():
+    """暂停 / 终止 / 失败不得虚报 100%，且必须透传 warning / resumable，active_mod_items 只数活跃项。"""
+    paused = downloads.normalize_mod_task({
+        "items": [{"url": "u1", "status": "已暂停", "size": 100, "received": 40, "resumable": True, "warning": True}],
+        "done": True, "pause": True,
+    })
+    assert paused["status"] == "已暂停" and paused["percent"] == 40.0
+    assert paused["items"][0]["resumable"] is True and paused["items"][0]["warning"] is True
+
+    failed = downloads.normalize_mod_task({
+        "items": [{"url": "u1", "status": "失败", "size": 100, "received": 25}],
+        "done": True,
+    })
+    assert failed["status"] == "失败" and failed["percent"] == 25.0
+
+    snap = downloads.snapshot(mod_dl={
+        "items": [
+            {"url": "u1", "status": "已入库", "size": 100, "received": 100},
+            {"url": "u2", "status": "下载中", "size": 100, "received": 10, "speed_bps": 50.0},
+        ],
+        "done": False,
+    })
+    assert snap["active_mod_items"] == 1
+
+    avatar_partial = downloads.normalize_avatar_task({"running": False, "total": 4, "done": 3, "failed": 1})
+    assert avatar_partial["status"] == "部分失败" and avatar_partial["percent"] == 75.0
+
+    official_partial = downloads.normalize_official_task({
+        "running": False,
+        "items": [{"relative": "a.dll", "status": "已完成"}, {"relative": "b.dll", "status": "失败"}],
+    })
+    assert official_partial["status"] == "部分完成" and official_partial["percent"] == 50.0
+
+
+def test_offline_downgrade_guard_keeps_newer_installed():
+    """离线包版本低于已装版本时不得静默降级。"""
+    from types import SimpleNamespace
+    from endfieldmodcontroller.usecases.builtin import plan as uc_plan
+
+    fake_ports = SimpleNamespace(
+        offline=SimpleNamespace(resolve_offline=lambda cfg, key: ("local.zip", "2.4.6", "x.zip", "")),
+    )
+    assert uc_plan.is_offline_downgrade(fake_ports, None, "XXMI", "2.4.8", "2.4.6") is True
+    assert uc_plan.is_offline_downgrade(fake_ports, None, "XXMI", "2.4.6", "2.4.8") is False
+    assert uc_plan.is_offline_downgrade(fake_ports, None, "XXMI", "", "2.4.6") is False

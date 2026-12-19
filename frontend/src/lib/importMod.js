@@ -47,21 +47,26 @@ export async function importDroppedFile(file, { onDone, onNeedConfirm } = {}) {
     // 这条在前端就拦下了（还没发给后端），所以用户拖的那个包**就在他自己手上**，
     // 缺的只是"该解压到哪" —— 那就是 Mod 库。
     hideProgressToast("import");
-    await showModalDialog({
+    const libPath = await libraryDir();
+    const choice = await showModalDialog({
       title: t("无法自动导入"),
       message: [
         `${t("文件：")}${file.name}`,
         t("只支持 .zip / .7z / .rar。"),
         "",
         t("**应该解压到**（把 Mod 文件夹放这里）："),
-        `  ${(await libraryDir()) || t("（Mod 库目录）")}`,
+        `  ${libPath || t("（Mod 库目录）")}`,
         "",
         t("手动：解压后取出 Mod 文件夹")
           + t("（套了多层就只留最外层），放进上面目录。")
           + t("回来点「重新扫描」。"),
       ].join("\n"),
       okText: t("知道了"), showCancel: false,
+      extraButtons: libPath ? [{ text: t("打开 Mod 库"), value: "lib" }] : [],
     });
+    if (choice === "lib" && libPath) {
+      try { await call("open_path_in_explorer", libPath, true); } catch (e) { /* 忽略 */ }
+    }
     return;
   }
   try {
@@ -98,10 +103,30 @@ export async function importDroppedFile(file, { onDone, onNeedConfirm } = {}) {
     const result = await call("import_mod_finish", begin.token);
     if (!result || !result.ok) {
       hideProgressToast("import");       // 失败也要撤掉进度，否则停在"正在解压…"
-      await showAlert(t("导入 Mod"), (result && result.message) || t("导入失败"));
+      const srcPath = String((result && result.source_path) || "");
+      const targetDir = String((result && result.target_dir) || "");
+      const extraButtons = [];
+      if (srcPath) extraButtons.push({ text: t("打开压缩包位置"), value: "src" });
+      if (targetDir) extraButtons.push({ text: t("打开 Mod 库"), value: "lib" });
+      const choice = await showModalDialog({
+        title: t("导入 Mod"),
+        message: (result && result.message) || t("导入失败"),
+        okText: t("知道了"),
+        showCancel: false,
+        extraButtons,
+      });
+      if (choice === "src" && srcPath) {
+        try { await call("open_path_in_explorer", srcPath); } catch (e) { /* 忽略 */ }
+      } else if (choice === "lib" && targetDir) {
+        try { await call("open_path_in_explorer", targetDir, true); } catch (e) { /* 忽略 */ }
+      }
       return;
     }
     hideProgressToast("import");   // 收尾：把进度提示撤掉
+    if (result.duplicate) {
+      await showAlert(t("已在 Mod 库中"), result.message || `${t("「")}${result.name}${t("」与库里已有内容完全相同，跳过重复入库。")}`);
+      return;
+    }
     if (onDone) await onDone(result);
     if (result.need_confirm && result.mod_id) {
       // ⚠️⚠️ **B12：识别不出角色时直接推角色选择窗**（2026-10-03 补回归）。

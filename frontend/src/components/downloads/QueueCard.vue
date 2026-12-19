@@ -28,9 +28,17 @@ const stats = computed(() => queueStats(
   (props.task && props.task.counts) || null,
 ));
 const running = computed(() => !!(props.task && props.task.running));
-/** 「继续」在暂停/终止/可续的失败之后才有意义；跑着的队列不给一个点了没反应的继续。 */
-const canResume = computed(() => !running.value
-  || (props.pending || []).some((item) => item && item.resumable));
+/** 「继续」在未全部完成且处于暂停/终止/可续传失败时才有意义；全下完不显示。 */
+const canResume = computed(() => !running.value && !props.allDone
+  && (!!(props.task && (props.task.paused || props.task.stopped))
+    || (props.pending || []).some((item) => item && (
+      item.resumable || item.status === "已暂停" || item.status === "已终止"
+    ))));
+async function retryStalled() {
+  emit("control", "pause");
+  await new Promise((r) => setTimeout(r, 400));
+  emit("control", "resume");
+}
 const busy = (act) => props.busyAction === act;
 const stallOf = (item) => (props.stalls && props.stalls[String(item && item.id)]) || { verdict: "idle", seconds: 0 };
 </script>
@@ -66,6 +74,7 @@ const stallOf = (item) => (props.stalls && props.stalls[String(item && item.id)]
       :progress-text="progressText(item)"
       :speed-text="speedText(item.speed_bps)"
       :tone="itemTone(item.status)"
+      @retry-stalled="retryStalled"
     />
   </Card>
 </template>

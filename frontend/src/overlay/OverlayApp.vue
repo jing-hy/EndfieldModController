@@ -24,7 +24,7 @@
         v-else-if="phase === 'error'"
         tone="danger"
         :title="fatal"
-        :next="t('还不行就回管理器重新生成控制器。')"
+        :next="t('还不行就回管理器点一次「一键启动」或重新扫描。')"
       />
       <OverlayNotice
         v-else-if="phase === 'empty'"

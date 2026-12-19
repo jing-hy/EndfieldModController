@@ -31,6 +31,8 @@ export interface UiStore {
   autoStartOfficialNote: string;
   resumeLaunchAfterRepair: boolean;
   autoLaunchPending: boolean;
+  conflictDialogOpen: boolean;
+  conflictGroups: unknown[];
 }
 
 export const store: UiStore;
@@ -47,3 +49,5 @@ export function openSettings(section?: string): void;
 export function closeSettings(): void;
 export function showAbout(): void;
 export function backToSettings(): void;
+export function openConflictDialog(groups: unknown[]): void;
+export function closeConflictDialog(): void;

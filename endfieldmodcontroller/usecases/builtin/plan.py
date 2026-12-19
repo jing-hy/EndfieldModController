@@ -9,12 +9,36 @@
 """
 from __future__ import annotations
 
+import re
 import time
 
 from ...builtin import constants as _kd
 from ...config import AppConfig
 
 from . import ports as _ports
+
+
+def version_tuple(value: str) -> tuple[int, ...]:
+    """纯数字版本元组（用于离线包防降级比较，不引入外部模块）。"""
+    parts = re.findall(r"\d+", str(value or ""))
+    return tuple(int(p) for p in parts[:6]) if parts else ()
+
+
+def is_offline_downgrade(
+    ports: _ports.Ports,
+    config: AppConfig,
+    key: str,
+    current: str,
+    candidate: str,
+) -> bool:
+    """离线包版本严格低于已装版本时，避免静默降级覆盖本地新版。"""
+    cur_t = version_tuple(current)
+    cand_t = version_tuple(candidate)
+    if not cur_t or not cand_t:
+        return False
+    if ports.offline.resolve_offline(config, key) is None:
+        return False
+    return cur_t > cand_t
 
 
 def resolve_builtin_asset(

@@ -205,6 +205,14 @@ def on_game_exit(
             emit("崩溃监控: 建议 —— " + str(advice.get("title") or ""))
     except Exception as exc:  # noqa: BLE001 —— 建议算不出来不该影响崩溃包本身
         emit(f"崩溃监控: 生成建议失败（忽略）: {exc}")
+    # ⑦ 回写监视器共享状态，确保主启动路径与 start_watch 两条监视器都能被前端取到崩溃包、
+    #    连续失败档位与崩溃建议（只在崩溃时把 bundle 放进待弹窗槽位）。
+    if result.get("launch_failure"):
+        _watch_state._WATCH["launch_failure"] = result["launch_failure"]
+    if result.get("crashed") and result.get("bundle"):
+        _watch_state._WATCH["bundle"] = result["bundle"]
+    if result.get("advice"):
+        _watch_state._WATCH["advice"] = result["advice"]
     return result
 
 
@@ -259,28 +267,11 @@ def start_watch(ports: Ports, config: AppConfig, *, timeout: float = 6 * 3600.0,
             exit_time = time.time()
             alive = exit_time - started
             _emit(f"崩溃监控: 游戏已退出（存活 {alive:.0f} 秒），正在收集现场…")
-            # ★ 注入现场时间线·**时机 4／5：终末地关闭**（用户 2026-10-05 要求）。
-            #   放在"等 WER 落盘那 6 秒"**之前**记，时间戳才贴着真实退出时刻。
-            try:
-
-                ports.samples.record_phase(config, phase="game-exited", pid=pid,
-                                   note=f"存活 {alive:.0f} 秒", log=_emit)
-            except Exception as exc:  # noqa: BLE001
-                _emit(f"注入时间线: 记录失败（忽略）: {exc}")
-
             # ③ 收集现场 + 写报告 + 归因 + 记账 + 打崩溃包 + 出建议
-            #    —— 全在 `on_game_exit()` 里，**与 `diagnostics._monitor_process` 共用
-            #    同一个入口**（判据只有一处）。抽出来之前的教训：这一整套只挂在
-            #    `start_watch` 身上，而它只在"以系统默认方式启动 XXMI"那条分支里被调用 ⇒
-            #    主路径下从来没有采样/归因/记忆/计数，反馈者崩 5 次都没等到那个弹窗。
-            outcome = on_game_exit(ports, config, pid=pid, started_at=started, exit_time=exit_time,
-                                   alive_seconds=alive, log=_emit)
-            if outcome.get("launch_failure"):
-                _watch_state._WATCH["launch_failure"] = outcome["launch_failure"]
-            if outcome.get("crashed") and outcome.get("bundle"):
-                _watch_state._WATCH["bundle"] = outcome["bundle"]
-            if outcome.get("advice"):
-                _watch_state._WATCH["advice"] = outcome["advice"]
+            #    —— 全在 `on_game_exit()` 里（含 game-exited 时间线与 `_WATCH` 回写），
+            #    **与 `diagnostics._monitor_process` 共用同一个入口**（判据只有一处）。
+            on_game_exit(ports, config, pid=pid, started_at=started, exit_time=exit_time,
+                         alive_seconds=alive, log=_emit)
         except Exception as exc:  # noqa: BLE001
             _emit(f"崩溃监控异常: {exc}")
         finally:

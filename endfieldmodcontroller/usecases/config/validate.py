@@ -40,10 +40,14 @@ def validate(ports: Any, config: Any) -> list[str]:
         problems.append(f"3DMigoto loader not found: {config.migoto_loader}")
     if config.official_launcher and not ports.files.is_file(official_launcher_path(config)):
         problems.append(f"Official launcher not found: {config.official_launcher}")
-    # ★★ 2026-11-28（Lite 版实测：`launch failed: ReShade DLL not found: runtime/dlss5/d3d12.dll`）：
-    #   **Lite 版根本不含 ReShade**，可配置里 `reshade_dll` 往往还留着默认值 ⇒ 这条校验必然失败、
-    #   直接把启动拦掉。这不是「文件缺了要补」，是「这一版不要它」⇒ 跳过。
-    if not ports.environment.is_lite() and config.reshade_dll:
+    # Lite 版不含 ReShade；完整版主动禁用 ReShade 总闸（默认 reshade_disabled=True）或
+    # reshade_injection="none" 时同样不注入底座，缺文件不该拦启动。
+    reshade_wanted = (
+        not ports.environment.is_lite()
+        and not bool(getattr(config, "reshade_disabled", False))
+        and str(getattr(config, "reshade_injection", "") or "") != "none"
+    )
+    if reshade_wanted and config.reshade_dll:
         if not ports.files.is_file(reshade_dll_path(ports, config)):
             problems.append(f"ReShade DLL not found: {config.reshade_dll}")
     conflict = ports.files.library_conflict(config.library_path, config.staging_mods_path)

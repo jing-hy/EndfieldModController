@@ -100,18 +100,19 @@ def load(cls: type, path: Path, ports: Any) -> Any:
     # 「留空 = 自动」的字段被清空过 → 补回默认值（空串会被解析成数据根本身）
     if _autofill.normalize_blank_paths(config):
         migrated = True
-    # ★ 2026-12-13「自动管理路径」开着 ⇒ **每次加载都把路径覆盖成程序算的那份**。
-    #   放在 autofill 之后：那时内置布局已经就位，覆盖写进去的是真实可用的值；
-    #   没有这个字段锁的用户（`auto_manage_paths=False`）行为一个字不变。
-    if _paths_view.autopath_enabled(config) and config.apply_autopath():
-        migrated = True
     # 关键路径留空时按工作区内的内嵌组件补齐并落盘：
     # 这样把 config.json 整个删掉，一键启动依然能自建出完整可用配置。
     # **必须 deep=False**：默认的 deep=True 会扫遍所有盘符找 XXMI/乳摇/官方启动器/
     # migoto loader —— 实测这一行让「config 已存在」的加载路径多花 6.93 秒，
     # 而从零分支反而是快的，正好造成「从零启动慢、之后快」的错觉
     # （2026-10-01 实测定位：窗口要等到 9.8 秒才可见）。缺的字段交给后台预热补。
-    if _autofill.autofill(ports, config, deep=False) or migrated:
+    autofilled = _autofill.autofill(ports, config, deep=False)
+    # ★ 2026-12-13「自动管理路径」开着 ⇒ **每次加载都把路径覆盖成程序算的那份**。
+    #   放在 autofill 之后：那时内置布局已经就位，且不会被随后的 autofill 写回外部路径；
+    #   没有这个字段锁的用户（`auto_manage_paths=False`）行为一个字不变。
+    if _paths_view.autopath_enabled(config) and config.apply_autopath():
+        migrated = True
+    if autofilled or migrated:
         _persist.safe_save(ports, config, path)
     # ⚠️ **加载完成后必须清掉「有未落盘改动」标记**（2026-10-06 实测暴露）：
     #    上面这些迁移/补齐都会走 `__setattr__` 把标记置为 True，可那**不是用户的改动**，

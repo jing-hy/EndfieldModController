@@ -52,7 +52,7 @@ function act(name) {
             </Badge>
           </span>
         </div>
-        <div v-if="!lite" class="maint-status-row">
+        <div class="maint-status-row">
           <span class="maint-status-name">{{ t("统一面板") }}</span>
           <span class="maint-status-val">{{ status.hotkeyMessage || "—" }}</span>
         </div>

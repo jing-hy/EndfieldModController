@@ -148,21 +148,23 @@ def test_safe_mode_closes_injections_and_is_undoable(env_alerts) -> None:
     # 之后，下面"undo 要把它们恢复成原状"的断言必然失败 —— 因为新键从来没被打开过。
     # 遍历白名单本身，以后再加组件就自动覆盖，不必回来改这个测试。
     for name in alerts.INJECTION_FIELDS:
-        setattr(env_alerts.config, name, True)
+        setattr(env_alerts.config, name, not bool(alerts._SAFE_MODE_TARGETS.get(name, False)))
     with mock.patch("endfieldmodcontroller.launcher.ensure_injections", return_value={"ok": True}), \
             mock.patch("endfieldmodcontroller.game_clean.backup_and_clean",
                        return_value={"ok": True, "moved": ["d3d12.dll"], "backup_dir": "x"}):
         result = alerts.safe_mode(env_alerts.config)
     assert (result["ok"])
     for name in alerts.INJECTION_FIELDS:
-        assert (not getattr(env_alerts.config, name)), name
+        expected = bool(alerts._SAFE_MODE_TARGETS.get(name, False))
+        assert bool(getattr(env_alerts.config, name)) is expected, name
     assert (alerts.restore_point_path(env_alerts.config).is_file())
 
     with mock.patch("endfieldmodcontroller.launcher.ensure_injections", return_value={"ok": True}):
         undo = alerts.undo_safe_mode(env_alerts.config)
     assert (undo["ok"])
     for name in alerts.INJECTION_FIELDS:
-        assert (getattr(env_alerts.config, name)), name
+        expected_before = not bool(alerts._SAFE_MODE_TARGETS.get(name, False))
+        assert bool(getattr(env_alerts.config, name)) is expected_before, name
 
 
 def test_undo_without_restore_point(env_alerts) -> None:

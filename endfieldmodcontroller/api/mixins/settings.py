@@ -68,7 +68,14 @@ class SettingsMixin:
             self._modbackup_running = True
         try:
             result = modbackup.backup_all(self.config, self._mods(), log=_note)
-            total_mb = sum(Path(p).stat().st_size for p in result["created"] if Path(p).is_file()) / 1048576
+            total_bytes = 0
+            for p in result["created"]:
+                pp = Path(p)
+                if pp.is_file():
+                    total_bytes += pp.stat().st_size
+                elif pp.is_dir():
+                    total_bytes += sum(f.stat().st_size for f in pp.rglob("*") if f.is_file())
+            total_mb = total_bytes / 1048576
             if result.get("created"):
                 _note(uc_settings.backup_done_message(result, total_mb))
             if result.get("failed"):
@@ -286,6 +293,8 @@ class SettingsMixin:
                 cleaned = game_clean.backup_and_clean(self.config, log=self.session_ports.observe.log)
                 result["moved"] = cleaned.get("moved") or []
                 result["backup_dir"] = cleaned.get("backup_dir") or ""
+                if cleaned.get("ok", True) is False:
+                    warnings.append(str(cleaned.get("message") or "清理游戏目录注入未完成"))
             except Exception as exc:  # noqa: BLE001 —— 清理失败不该让这个开关本身失败
                 warnings.append(f"清理游戏目录注入失败: {exc}")
         if warnings:
@@ -307,19 +316,26 @@ class SettingsMixin:
             launcher.apply_minimal_injection(self.config, log=self.session_ports.observe.log)
 
     def set_panel_enabled(self, enabled: bool = True) -> dict[str, Any]:
-        """「统一面板」开关的后端（2026-11-29，**两版都有，与 ReShade 无关**）。
-
-        面板是外部覆盖层窗口，窗口在管理器启动时创建 ⇒ 这里只能改配置，
-        要**重启管理器**才真正生效（返回值形状与文案在用例层 panel_enabled_result）。
-        """
+        """「统一面板」开关的后端（2026-11-29，**两版都有，与 ReShade 无关**）。"""
         self.config.panel_enabled = bool(enabled)
         try:
             self.config.save()
         except Exception as exc:  # noqa: BLE001
             return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
+        instant = False
+        controller = getattr(self, "_overlay_controller", None)
+        if controller is not None:
+            running = False
+            try:
+                running = bool(self.game_running().get("running"))
+            except Exception:  # noqa: BLE001
+                running = False
+            if not running:
+                instant = bool(controller.sync(bool(enabled)))
+        note = "已立即生效" if instant else "重启管理器后生效"
         self.session_ports.observe.log(
-            f"统一面板开关{'开启' if enabled else '关闭'}（重启管理器后生效）")
-        return uc_components.panel_enabled_result(bool(enabled))
+            f"统一面板开关{'开启' if enabled else '关闭'}（{note}）")
+        return uc_components.panel_enabled_result(bool(enabled), instant=instant)
 
     def set_hotkey_takeover(self, enabled: bool) -> dict[str, Any]:
         """「Mod 快捷键锁定」的后端（2026-11-29 起**与 ReShade 解绑**）。
@@ -397,7 +413,7 @@ class SettingsMixin:
             launcher._append_log(self.config, f"选择路径失败：{exc}")
             return {"ok": False, "message": msg("dialog.open_failed", error=exc)}
         if not selected:
-            return {"ok": False, "message": "cancelled"}
+            return {"ok": False, "cancelled": True, "message": "cancelled"}
         return {"ok": True, "path": selected}
 
     def choose_background_image(self) -> dict[str, Any]:

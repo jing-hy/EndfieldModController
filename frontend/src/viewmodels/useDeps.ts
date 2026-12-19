@@ -21,7 +21,6 @@ import {
   requiredNames, summarizeDeps,
   type DepComponent,
 } from "../domain/deps";
-import { useModDownloadWatch } from "./useModDownloadWatch";
 
 /** 依赖进度的轮询节奏（毫秒）。1200ms 是历史实测值：更快没有新信息，更慢按钮反馈发钝。 */
 const POLL_MS = 1200;
@@ -35,8 +34,6 @@ export function useDeps() {
   const busy = ref(false);      // 本地动作进行中（按钮禁用）
   const percent = ref(0);       // 进度口径（本页不画进度条，规则仍守在这里）
   const loadError = ref("");    // 读取组件状态失败的原因（出错态用）
-
-  const downloadWatch = useModDownloadWatch();
 
   /** 卡头右上角：就绪时是「N 个组件 · 已就位 M」，未就绪/检查中如实说。 */
   const headline = computed(() => {
@@ -148,10 +145,7 @@ export function useDeps() {
   async function pollProgress() {
     try {
       const snapshot = (await call("get_dependency_progress")) as Record<string, unknown> | null;
-      if (!snapshot) {
-        await downloadWatch.check();
-        return;
-      }
+      if (!snapshot) return;
       const view = dependencyProgress(snapshot);
       running.value = view.running;
       percent.value = view.percent;
@@ -181,8 +175,6 @@ export function useDeps() {
     } catch {
       /* 轮询失败保持上一次显示，不打扰用户 */
     }
-    // Mod 下载的边沿提醒（历史行为，界面已归「下载」页）：与本页轮询同一节奏。
-    await downloadWatch.check();
   }
 
   let timer: ReturnType<typeof setInterval> | null = null;

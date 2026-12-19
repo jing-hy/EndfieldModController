@@ -10,3 +10,7 @@ from __future__ import annotations
 
 class LaunchError(RuntimeError):
     """启动无法继续（要中止并告诉用户原因）。"""
+
+    def __init__(self, message: str = "", *, code: str = "") -> None:
+        super().__init__(message)
+        self.code = code

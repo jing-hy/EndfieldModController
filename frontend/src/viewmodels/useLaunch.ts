@@ -15,7 +15,7 @@ import { loadSettings, saveSetting, settings, syncConfig } from "../lib/settings
 import { showAlert, showToast } from "../lib/dialog.js";
 import * as dialogApi from "../lib/dialog.js";
 import { promptVcRuntimeInstall } from "../lib/vcRuntime.js";
-import { refreshState, store } from "../store.js";
+import { openConflictDialog, refreshState, store } from "../store.js";
 import {
   LAUNCH_SWITCHES,
   RESHADE_LOCK_REASON,
@@ -210,10 +210,13 @@ export function useLaunch() {
           return;
         }
         if (reply && reply.ok === false && persisted) {
-          // 做了但没做全（找不到注入源 / 游戏正在运行占用 dll）：开关保持你点的样子，
-          // 把遗留问题说清楚 —— 弹回去才是真正的「关不掉」。
-          await showAlert(t("开关已改，有遗留问题"),
+          // 做了但没做全（找不到注入源 / 游戏正在运行占用 dll）：开关保持你点的样子；
+          // 统一面板只是提示重启，不是「遗留问题」。
+          const title = spec.key === "panel_enabled" ? t("开关已保存") : t("开关已改，有遗留问题");
+          await showAlert(title,
             reply.message || (reply.warnings || []).join("\n") || t("未知原因"));
+        } else if (spec.key === "hotkey_takeover" && reply && (reply as Record<string, unknown>).ready === false && reply.message) {
+          showToast(String(reply.message), "warn");
         }
         const applied = persisted && reply && reply.config
           ? reply.config[spec.key]
@@ -282,7 +285,7 @@ export function useLaunch() {
       const message = (reply && reply.message) || t("热重载已发起");
       appendLog(message);
       if (reply && reply.ok === false) {
-        await showModalDialog({ title: t("热重载没成功"), message: String(message) });
+        await showModalDialog({ title: t("热重载没成功"), message: String(message), showCancel: false });
       }
     } catch (e) {
       appendLog(t("热重载失败：") + String((e as Error)?.message || e));
@@ -373,7 +376,14 @@ export function useLaunch() {
       focusCancel: false,
     });
     if (cleanup) {
-      store.tab = "library";
+      try {
+        const info = (await call("conflict_groups")) as { groups?: unknown[] } | null;
+        const groups = Array.isArray(info?.groups) ? info.groups : [];
+        if (groups.length) openConflictDialog(groups);
+        else store.tab = "library";
+      } catch {
+        store.tab = "library";
+      }
       appendLog(t("已按提示先去清理冲突，这次不启动。"));
       return false;
     }
@@ -388,7 +398,7 @@ export function useLaunch() {
       if (!info || !info.flagged || info.acknowledged) return true;
       const names = (info.files || []).slice(0, 6)
         .map((file) => "· " + String(file.name || file)).join("\n");
-      const acknowledged = await showModalDialog({
+      const choice = await showModalDialog({
         title: t("有文件被反复删除"),
         message: [
           t("这些关键文件被删过不止一次："),
@@ -397,12 +407,18 @@ export function useLaunch() {
           t("**多半是杀毒误删**，把下面目录加进白名单："),
           String(info.watch_dir || store.state.data_root || ""),
           "",
-          t("「知道了」不再提醒，「继续提醒」保留提示。"),
+          t("「不再提醒」关闭本次提醒，「继续提醒我」保留提示。"),
         ].join("\n"),
         okText: t("不再提醒"),
         cancelText: t("继续提醒我"),
+        extraButtons: [{ text: t("一键加入 Defender 白名单"), value: "whitelist" }],
       });
-      if (acknowledged) {
+      if (choice === "whitelist") {
+        try {
+          const reply = (await call("antivirus_apply_exclusions")) as { ok?: boolean; message?: string } | null;
+          showToast(String((reply && reply.message) || t("已尝试加入白名单")), reply && reply.ok ? "success" : "danger");
+        } catch { /* call 已弹窗 */ }
+      } else if (choice) {
         try { await call("file_watchdog_ack"); } catch { /* 忽略 */ }
         await refreshState();
       }
@@ -423,19 +439,27 @@ export function useLaunch() {
     for (const hit of hits.slice(0, 3)) {
       for (const file of (hit.files || []).slice(0, 3)) names.push("· " + file);
     }
-    const ok = await showModalDialog({
+    const choice = await showModalDialog({
       title: t("杀毒动过文件"),
       message: [
         t("Defender 隔离 / 删除了要用的文件："),
         ...names,
         "",
         t("缺了它们游戏可能起不来；点下面按钮还原。"),
-        t("反复发生就去设置确认「自动加 Defender 白名单」已开。"),
+        t("反复发生就点下方按钮加入 Defender 白名单。"),
       ].join("\n"),
       okText: t("从隔离区还原"),
       cancelText: t("知道了"),
+      extraButtons: [{ text: t("一键加入 Defender 白名单"), value: "whitelist" }],
     });
-    if (!ok) return true;
+    if (choice === "whitelist") {
+      try {
+        const reply = (await call("antivirus_apply_exclusions")) as { ok?: boolean; message?: string } | null;
+        showToast(String((reply && reply.message) || t("已尝试加入白名单")), reply && reply.ok ? "success" : "danger");
+      } catch { /* call 已弹窗 */ }
+      return true;
+    }
+    if (!choice) return true;
     let done = 0;
     for (const hit of hits) {
       for (const file of (hit.files || []).slice(0, 3)) {
@@ -553,7 +577,7 @@ export function useLaunch() {
         const go = await showModalDialog({
           title: outdated.length + " " + t("个组件有新版本"),
           message: t("这些组件有新版本：") + "\n" + lines + "\n\n"
-            + t("去「下载」页点「一键更新全部组件」即可。") + "\n\n"
+            + t("点「去下载页更新」会自动开始补齐。") + "\n\n"
             + t("也可以先不管，直接启动。"),
           okText: t("去下载页更新"),
           cancelText: t("仍然启动"),
@@ -582,12 +606,30 @@ export function useLaunch() {
         const names = (result.missing_modules || []).join(t("、")) || t("未知文件");
         appendLog(t("缺少系统模块：") + names
           + t(" —— 已转到「下载」页从官方 CDN 补回，补完自动回来继续启动"));
-        showToast(t("缺少系统模块：") + names + t("，已转到「下载」页补回"), "warning");
+        showToast(t("缺少系统模块：") + names + t("，已转到「下载」页补回"), "warn");
         store.autoStartOfficialNote = t("缺少系统模块") + " " + names + t("，正在从官方 CDN 补回…");
         store.autoStartOfficialRepair = true;
         store.resumeLaunchAfterRepair = true;
         store.tab = "downloads";
         return;                          // finally 会复位按钮
+      }
+      if (result && result.ok === false && result.code === "missing_builtin_components") {
+        goToDepsDownload(result.missing_modules || []);
+        return;
+      }
+      if (result && result.ok === false && /已在运行|多开|running/i.test(String(result.message || ""))) {
+        const closeIt = await showModalDialog({
+          title: t("终末地已在运行"),
+          message: String(result.message || t("检测到游戏进程仍在运行。")),
+          okText: t("强制结束游戏"),
+          cancelText: t("知道了"),
+          focusCancel: true,
+        });
+        if (closeIt) {
+          try { await call("force_close_game"); } catch { /* call 已弹窗 */ }
+          void refreshGameLive();
+        }
+        return;
       }
       renderApi.value = String((store.state && store.state.render_api) || "");
       // ⚠️ 不打印 launch() 的返回值（那是 JSON，不是启动过程）—— 跟日志才看得出发生了什么。
@@ -687,15 +729,23 @@ export function useLaunch() {
 
   /** 清空日志：先确认（默认聚焦「保留日志」），清成功后立刻重拉一次。 */
   async function clearLaunchLog(): Promise<void> {
-    const ok = await showModalDialog({
+    const choice = await showModalDialog({
       title: t("清空启动日志"),
       message: t("会清空本次启动的运行日志。") + "\n\n"
         + t("建议先导出诊断包再清。"),
       okText: t("清空"),
       cancelText: t("保留日志"),
       focusCancel: true,
+      extraButtons: [{ text: t("导出诊断包"), value: "export" }],
     });
-    if (!ok) return;
+    if (choice === "export") {
+      try {
+        const diag = await call<{ ok?: boolean; path?: string }>("export_diagnostics");
+        if (diag && diag.ok && diag.path) showToast(t("诊断包已导出"), "success");
+      } catch { /* call 已弹窗 */ }
+      return;
+    }
+    if (!choice) return;
     const result = await run("clear_launch_log") as Record<string, unknown> | null;
     if (result && result.ok !== false) {
       showToast(t("启动日志已清空"), "success");

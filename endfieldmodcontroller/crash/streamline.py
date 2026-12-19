@@ -57,16 +57,20 @@ def _broken_config_file(path: Path) -> str:
 
 
 
-def streamline_manifest_broken(config: AppConfig) -> str:
-    """游戏 `Player.log` 里有没有"Streamline 读不懂它的 server manifest"。
+def streamline_manifest_broken(config: AppConfig, *, since: float | None = None) -> str:
+    """游戏当前 `Player.log` 里有没有"Streamline 读不懂它的 server manifest"。
 
-    为什么要它：这类失败**不是崩溃**（没有 WER、面板 addon 也正常 detach），
-    表现是"游戏启动后很快就自己退出"，光看崩溃取证什么都抓不到。
+    仅检查当前活跃的 `Player.log`（跳过轮转的 `Player-prev.log` 与归档旧日志），
+    防止修好后仍被历史日志劫持并反复搬走健康的 NGX 清单。
     """
     for path in _paths._player_log_candidates(config):
+        if "prev" in path.name.lower():
+            continue
         if not path.is_file():
             continue
         try:
+            if since and path.stat().st_mtime < float(since):
+                continue
             text = path.read_text(encoding="utf-8", errors="replace")
         except OSError:
             continue
@@ -74,6 +78,7 @@ def streamline_manifest_broken(config: AppConfig) -> str:
                    if any(mark in line for mark in _constants._STREAMLINE_MANIFEST_MARKERS))
         if hits:
             return msg("crash.streamline.manifest_unreadable", hits=hits)
+        break
     return ""
 
 

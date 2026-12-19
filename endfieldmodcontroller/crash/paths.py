@@ -34,15 +34,27 @@ def _endfield_local_low() -> Path:
 
 def _crash_root() -> Path:
     """游戏的崩溃报告目录（`%TEMP%\\<厂商>\\Endfield\\Crashes`）—— 同样**两家都要认**。"""
-    for base in (os.environ.get("LOCALAPPDATA", ""), os.environ.get("TEMP", "")):
-        if not base:
-            continue
-        for vendor in ("Hypergryph", "Gryphline"):
-            root = Path(base) / "Temp" / vendor / "Endfield" / "Crashes"
+    candidates: list[Path] = []
+    localapp = os.environ.get("LOCALAPPDATA", "")
+    temp = os.environ.get("TEMP", "")
+    if temp:
+        candidates.append(Path(temp))
+    if localapp:
+        candidates.append(Path(localapp) / "Temp")
+    preferred_vendors = ("Hypergryph", "Gryphline")
+    try:
+        low = _endfield_local_low()
+        if low is not None and "gryphline" in str(low).lower():
+            preferred_vendors = ("Gryphline", "Hypergryph")
+    except Exception:  # noqa: BLE001
+        pass
+    for base in candidates:
+        for vendor in preferred_vendors:
+            root = base / vendor / "Endfield" / "Crashes"
             if root.is_dir():
                 return root
-    return (Path(os.environ.get("LOCALAPPDATA", "")) / "Temp"
-            / "Hypergryph" / "Endfield" / "Crashes")
+    fallback_base = Path(localapp) / "Temp" if localapp else Path(temp or ".")
+    return fallback_base / preferred_vendors[0] / "Endfield" / "Crashes"
 
 
 

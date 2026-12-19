@@ -112,6 +112,20 @@ def takeover_possible(ports, config: Any) -> tuple[bool, str]:
 
 def panel_status(ports, config: Any) -> dict[str, Any]:
     """面板现状（自检 / 界面共用一套判据）。"""
+    backend = str(getattr(config, "panel_backend", "overlay") or "overlay").strip().lower()
+    if backend == "overlay":
+        enabled = bool(getattr(config, "panel_enabled", True))
+        return {
+            "base_dir": "",
+            "addon": "",
+            "addon_present": False,
+            "actions_present": False,
+            "built_addon": "",
+            "backend": "overlay",
+            "possible": enabled,
+            "reason": "" if enabled else msg("panel.overlay_disabled"),
+            "ready": enabled,
+        }
     base = config.dlss5_path
     addon = base / _c.ADDON_NAME
     actions = base / "actions.tsv"

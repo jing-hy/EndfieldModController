@@ -652,29 +652,32 @@ export function useStore() {
   // 「索引更新」= 重建索引；「一键更新」= 检查已下载 Mod 有没有新版本，有就加入下载。
   let pendingUpdateAll = false;
 
-  async function scanUpdates(): Promise<void> {
+  async function scanUpdates(): Promise<boolean> {
     try {
       const result = (await call("mod_store_check_updates")) as { ok?: boolean; message?: string } | null;
       if (!result || result.ok === false) {
         pendingUpdateAll = false; // 没启动成功 ⇒ 别让"扫完自动更新"的旗子挂着
         showAlert(t("扫描没能开始"), (result && result.message) || t("未知原因"));
-        return;
+        return false;
       }
-      scan.value = { ...scan.value, running: true, message: t("正在检查 Mod 更新…") };
+      scan.value = { ...scan.value, running: true, kind: "scan", message: t("正在检查 Mod 更新…") };
+      return true;
     } catch {
       pendingUpdateAll = false;
+      return false;
     }
   }
 
   async function updateAll(auto = false): Promise<void> {
     if (!auto) {
       if (scan.value.running) {
-        showToast(t("正在刷新索引，稍等…"), "info");
+        showToast(scan.value.kind === "index" ? t("正在刷新索引，稍等…") : t("正在检查 Mod 更新，稍等…"), "info");
         return;
       }
       pendingUpdateAll = true;
-      await scanUpdates();
-      showToast(t("在查新版本，有就自动加入下载。"), "info");
+      if (await scanUpdates()) {
+        showToast(t("在查新版本，有就自动加入下载。"), "info");
+      }
       return;
     }
     if (!updateCount.value) {

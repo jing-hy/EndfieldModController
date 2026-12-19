@@ -167,11 +167,21 @@ def import_bundle(
             return {"ok": False, "message": msg(
                 "assets.import_write_failed", error=exc, path=path, dest_dir=dest_dir)}
         _ports.emit(log, f"已导入运行库变体 `{variant}`（内含 {sorted(archs)}）→ {dest_dir}")
+        deploy_note = msg("assets.import_runtime_next_step")
+        try:
+            from . import install as _install
+
+            switched = _install.ensure_dlssnr(ports, config, log=log, force=True)
+            if switched.ok:
+                deploy_note = switched.message
+        except Exception:  # noqa: BLE001 - 本地落位失败不影响导入成功结论
+            pass
         return {
             "ok": True, "kind": "runtime", "variant": variant,
             "arch": sorted(archs), "files": 1,
             "message": msg("assets.import_runtime_ok", variant=variant,
-                           archs=", ".join("sm_" + str(item) for item in sorted(archs))),
+                           archs=", ".join("sm_" + str(item) for item in sorted(archs)),
+                           deploy_note=deploy_note),
         }
 
     return {"ok": False, "message": msg("assets.import_not_asset_bundle", path=path)}

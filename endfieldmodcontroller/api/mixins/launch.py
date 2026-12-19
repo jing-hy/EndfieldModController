@@ -133,6 +133,8 @@ class LaunchMixin:
             # Mods 目录里**不是我们生成**的目录（用户手动放的）：一个都不动，只如实上报。
             "kept_manual": list(result.get("kept_manual") or []),
             "skipped_manual_conflict": list(result.get("skipped_manual_conflict") or []),
+            "stage_failed": list(result.get("stage_failed") or []),
+            "eff_staged_targets": list(result.get("eff_staged_targets") or []),
             "staged": [str(m.get("name") or "") for m in (result.get("mods") or [])],
         }
 
@@ -383,6 +385,10 @@ class LaunchMixin:
 
         prepared = self._run_launch_steps(
             uc_preflight.ENTRY_HOT, {"stage": restage}, running=True).get("stage") or {}
+        if prepared.get("ok") is False:
+            message = str(prepared.get("message") or "重铺 Mod 失败，未确认热重载生效")
+            log(f"热重载失败: {message}")
+            return {"ok": False, "message": message, "prepare": prepared, "f10": {}}
         sent = hot_reload.send_f10(self.config, log=log)
         message = uc_preflight.hot_reload_message(sent)
         log(f"热重载结果: {message}")

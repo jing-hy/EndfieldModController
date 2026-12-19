@@ -12,25 +12,36 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from . import channel as _channel
 from . import check as _check
 from . import choose as _choose
 from . import ports as _ports
 
 
 def peek_cache(ports: _ports.Ports, config: Any) -> dict[str, Any]:
-    """返回结构与 check_update 同构，额外多一个 stale（缓存过期/缺失）。"""
+    """返回结构与 check_update 同构，额外多一个 stale（缓存过期/缺失/通道不一致/上次报错）。"""
     current = _check.current_version()
+    channel = _channel.channel_of(config)
     data = ports.files.read_cache(config)
     checked_at = int(float(data.get("checked_at") or 0)) if data else 0
     latest = str(data.get("latest") or "")
-    stale = (not data) or (time.time() - float(checked_at or 0) >= _check.cache_seconds())
+    same_channel = bool(data) and str(data.get("channel") or _channel.STABLE) == channel
+    has_error = bool(data and data.get("error"))
+    stale = (not data) or (not same_channel) or has_error or (
+        time.time() - float(checked_at or 0) >= _check.cache_seconds()
+    )
+    if not same_channel:
+        latest = ""
     return {
         "current": current,
         "latest": latest,
-        "tag": str(data.get("tag") or ""),
-        "checked_at": checked_at,
+        "channel": channel,
+        "tag": str(data.get("tag") or "") if same_channel else "",
+        "checked_at": checked_at if same_channel else 0,
         "cached": True,
         "stale": stale,
-        "error": str(data.get("error") or ""),
-        "update_available": _choose.update_available(latest, current),
+        "error": str(data.get("error") or "") if same_channel else "",
+        "update_available": _choose.update_available(latest, current) and bool(
+            data.get("download_url") if same_channel else False
+        ),
     }
