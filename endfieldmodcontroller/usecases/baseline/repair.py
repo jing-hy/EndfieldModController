@@ -177,13 +177,18 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
                 "action": "remove",
             })
 
-    ok = not need_download and not need_remove
+    probe_failed = [item for item in files if item.get("state") == "probe_failed"]
+    ok = not need_download and not need_remove and not probe_failed
     if need_download:
         message = "需要补 %d 个官方文件" % len(need_download)
     elif need_remove:
         message = "有 %d 项非原版文件需要移走" % len(need_remove)
+    elif probe_failed:
+        message = msg("baseline.probe_failed_summary", count=len(probe_failed))
     else:
         message = "与官方一致：候选 %d 个文件都对得上" % len(wanted)
+    if probe_failed and (need_download or need_remove):
+        message += "；" + msg("baseline.probe_failed_summary", count=len(probe_failed))
     if anchor_state == "mismatch":
         message += "；版本锚点与官方不一致（游戏可能更新过，建议重新获取官方基线）"
     low_game = str(game).lower()
@@ -202,6 +207,7 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
         "files": files,
         "need_download": need_download,
         "need_remove": need_remove,
+        "probe_failed": probe_failed,
         "candidates": len(wanted),
     }
 

@@ -331,9 +331,16 @@ class InjectGuardMixin:
         state = str(plan.get("state") or "")
         if state in uc_preflight.VERIFY_FAILED_STATES:
             return plan
+        probe_failed = list(plan.get("probe_failed") or [])
+        pending = list(plan.get("need_download") or [])
+        if probe_failed and not pending:
+            # 拉取不到官方文件信息时不能提前净化，也不能报 nothing_to_do（否则前端会误以为
+            # 已与官方一致而直接继续启动 XXMI）。
+            return {"ok": False, "state": "probe_failed", "plan": plan,
+                    "message": str(plan.get("message")
+                                   or msg("baseline.probe_failed_summary", count=len(probe_failed)))}
         if plan.get("need_remove"):
             game_clean.backup_and_clean(self.config, log=self.session_ports.observe.log)
-        pending = list(plan.get("need_download") or [])
         items = [{
             "relative": item.get("relative"),
             "status": "等待中",
@@ -356,6 +363,9 @@ class InjectGuardMixin:
                 "log": [],
             }
         if not items:
+            if plan.get("ok") is False:
+                return {"ok": False, "state": state or "probe_failed", "plan": plan,
+                        "message": str(plan.get("message") or "")}
             return {"ok": True, "nothing_to_do": True, "plan": plan,
                     "message": str(plan.get("message") or "")}
         threading.Thread(target=self._official_repair_worker, daemon=True).start()

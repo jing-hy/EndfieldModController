@@ -52,6 +52,7 @@ MESSAGES: dict[str, str] = {
     "baseline.not_in_manifest": "基线里没有 {relative}（它可能是用户没备份过的模块）",
     "baseline.not_in_official": "官方基线里没有 {relative}（原版可能不包含该文件）",
     "baseline.global_server_notice": "当前游戏目录疑似国际服（GRYPHLINK），官方基线校验仅支持国服接口，请勿按国服差异直接替换文件",
+    "baseline.probe_failed_summary": "有 {count} 个官方文件拉取/核对失败，无法确认是否与官方一致",
     "baseline.download_failed_plain": "下载 {relative} 失败",
     "baseline.digest_mismatch": "官方下载的 {relative} 与基线指纹不一致（拒绝使用）",
     "baseline.restored_short": "已还原 {relative}",

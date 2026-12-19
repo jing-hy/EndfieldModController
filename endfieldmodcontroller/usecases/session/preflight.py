@@ -593,7 +593,7 @@ def persist_decision(result: Any) -> PersistPlan:
 
 
 #: 官方核对**没算成**的三种状态（不是「有差异」，不能拿它指导用户去补文件）。
-VERIFY_FAILED_STATES: tuple[str, ...] = ("no_game_dir", "official_unknown", "error")
+VERIFY_FAILED_STATES: tuple[str, ...] = ("no_game_dir", "official_unknown", "probe_failed", "error")
 
 
 def official_verify_message(verify: Mapping[str, Any], remaining: Sequence[Any]) -> str:

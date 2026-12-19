@@ -423,8 +423,17 @@ export function useDownloads() {
     store.tab = "launch";
   }
 
+  function abortLaunchRepairResume(fromLaunch: boolean): void {
+    cancelRepairResume();
+    if (fromLaunch) {
+      store.autoLaunchPending = false;   // 拉取失败只回启动页，绝不自动拉起 XXMI
+      store.tab = "launch";
+    }
+  }
+
   async function startOfficialRepair(): Promise<void> {
     const note = store.autoStartOfficialNote || "";
+    const fromLaunch = !!store.resumeLaunchAfterRepair;
     store.autoStartOfficialNote = "";
     if (note) showToast(note, "info");
     try {
@@ -435,17 +444,26 @@ export function useDownloads() {
         await call("game_original_fetch_official");
         start = (await call("game_original_apply_repair")) as Record<string, unknown> | null;
       }
+      const plan = (start && start.plan && typeof start.plan === "object")
+        ? (start.plan as Record<string, unknown>)
+        : null;
+      const probeFailed = plan && Array.isArray(plan.probe_failed) ? plan.probe_failed.length : 0;
       if (!start || start.ok === false) {
         showToast(String((start && start.message) || t("修复没能开始")), "danger");
-        cancelRepairResume();
+        abortLaunchRepairResume(fromLaunch);
       } else if (start.nothing_to_do) {
-        resumeLaunch();                    // 没有要补的（可能已被别处补过）⇒ 回去继续启动
+        if (probeFailed > 0 || (plan && plan.ok === false)) {
+          showToast(String(start.message || t("修复没能开始")), "danger");
+          abortLaunchRepairResume(fromLaunch);
+        } else {
+          resumeLaunch();                    // 没有要补的（可能已被别处补过）⇒ 回去继续启动
+        }
       } else {
-        waitingRepairResume.value = !!store.resumeLaunchAfterRepair;
+        waitingRepairResume.value = fromLaunch;
         showToast(String(start.message || t("已开始补回官方文件")), "success");
       }
     } catch {
-      cancelRepairResume();
+      abortLaunchRepairResume(fromLaunch);
     }
     await sleep(300);
     await refresh();

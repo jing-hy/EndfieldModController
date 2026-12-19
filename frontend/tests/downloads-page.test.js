@@ -229,4 +229,59 @@ describe("下载 Mod 卡（受控组件）", () => {
     expect(callsOf("game_original_apply_repair")).toHaveLength(1);
     wrapper2.unmount();
   });
+
+  it("启动自净化拉取失败时取消自动续启并跳回启动页（不拉起 XXMI）", async () => {
+    store.tab = "downloads";
+    store.autoStartOfficialRepair = true;
+    store.resumeLaunchAfterRepair = true;
+    store.autoLaunchPending = false;
+    bridge.handler = (method) => {
+      if (method === "downloads_snapshot") return snapshot([]);
+      if (method === "game_original_apply_repair") {
+        return {
+          ok: false,
+          state: "probe_failed",
+          message: "有 1 个官方文件拉取/核对失败，无法确认是否与官方一致",
+        };
+      }
+      return { ok: true };
+    };
+
+    const wrapper = mountPage();
+    await flushPromises();
+
+    expect(store.tab).toBe("launch");
+    expect(store.resumeLaunchAfterRepair).toBe(false);
+    expect(store.autoLaunchPending).toBe(false);
+    expect(dialog.toasts.some(([, tone]) => tone === "danger")).toBe(true);
+    wrapper.unmount();
+  });
+
+  it("启动自净化返回 nothing_to_do 但 plan.probe_failed 非空时不续启并跳回启动页", async () => {
+    store.tab = "downloads";
+    store.autoStartOfficialRepair = true;
+    store.resumeLaunchAfterRepair = true;
+    store.autoLaunchPending = false;
+    bridge.handler = (method) => {
+      if (method === "downloads_snapshot") return snapshot([]);
+      if (method === "game_original_apply_repair") {
+        return {
+          ok: true,
+          nothing_to_do: true,
+          message: "无法确认是否与官方一致",
+          plan: { ok: false, probe_failed: [{ relative: "d3dcompiler_47.dll" }] },
+        };
+      }
+      return { ok: true };
+    };
+
+    const wrapper = mountPage();
+    await flushPromises();
+
+    expect(store.tab).toBe("launch");
+    expect(store.resumeLaunchAfterRepair).toBe(false);
+    expect(store.autoLaunchPending).toBe(false);
+    expect(dialog.toasts.some(([, tone]) => tone === "danger")).toBe(true);
+    wrapper.unmount();
+  });
 });

@@ -283,3 +283,50 @@ def test_official_repair_worker_retries_cancels_and_always_clears_running(env, m
     guard3._official_repair_worker()
     assert guard3._official_task["running"] is False
     assert "boom" in guard3._official_task["message"]
+
+
+def test_plan_repair_probe_failed_is_not_ok_and_blocks_apply_repair(env, monkeypatch):
+    """探测官方文件失败时不能报 ok/nothing_to_do，也不能提前执行净化。"""
+    import threading
+    from types import SimpleNamespace
+    from endfieldmodcontroller import game_clean
+    from endfieldmodcontroller.api.mixins.inject_guard import InjectGuardMixin
+
+    config, base, game = env
+    _write_official(base)
+    (game / "d3dcompiler_47.dll").write_bytes(b"x" * 10)
+    monkeypatch.setattr(game_original, "official_probe", lambda url, timeout=20: {
+        "exists": False, "size": 0, "state": "error", "message": "network timeout"})
+    monkeypatch.setattr(game_original, "candidate_files", lambda cfg: ["d3dcompiler_47.dll"])
+
+    plan = game_original.plan_repair(config)
+    assert plan["ok"] is False
+    assert plan["need_download"] == []
+    assert [item["relative"] for item in plan["probe_failed"]] == ["d3dcompiler_47.dll"]
+    assert "无法确认" in plan["message"]
+
+    cleaned = []
+
+    class _FakeGuard(InjectGuardMixin):
+        def __init__(self):
+            self.config = config
+            self._official_lock = threading.Lock()
+            self._official_cancel = threading.Event()
+            self._official_task = None
+            self.session_ports = SimpleNamespace(observe=SimpleNamespace(log=lambda _m: None))
+
+        def _stop_restore_blockers(self):
+            return []
+
+    monkeypatch.setattr(game_clean, "_game_running", lambda: False)
+    monkeypatch.setattr(game_clean, "backup_and_clean", lambda *a, **k: cleaned.append(True))
+    monkeypatch.setattr(game_original, "plan_repair", lambda cfg, log=None: {
+        **plan,
+        "need_remove": [{"relative": "d3dcompiler_47.dll", "action": "remove"}],
+    })
+
+    result = _FakeGuard().game_original_apply_repair()
+    assert result["ok"] is False
+    assert result["state"] == "probe_failed"
+    assert not result.get("nothing_to_do")
+    assert cleaned == []
