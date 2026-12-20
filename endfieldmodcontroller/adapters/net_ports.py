@@ -124,13 +124,15 @@ class TransfersAdapter:
                           alt_urls: list[str] | None = None,
                           adaptive: bool = False, step_seconds: float = 5.0,
                           max_threads: int = 0, dead_mbps: float = 0.0,
-                          can_ramp: bool = True) -> int:
+                          can_ramp: bool = True,
+                          on_tuned: Callable[[int, float], None] | None = None) -> int:
         return _parallel._download_parallel(
             url, dest, size=size, start=start, threads=threads,
             chunk=chunk or CHUNK_BYTES, timeout=timeout, progress=progress, log=log,
             max_seconds=max_seconds, cancel=cancel, expected_mbps=expected_mbps,
             alt_urls=alt_urls, adaptive=adaptive, step_seconds=step_seconds,
-            max_threads=max_threads, dead_mbps=dead_mbps, can_ramp=can_ramp)
+            max_threads=max_threads, dead_mbps=dead_mbps, can_ramp=can_ramp,
+            on_tuned=on_tuned)
 
 
 class FilesAdapter:
@@ -204,6 +206,12 @@ class LinesAdapter:
                       cert_error: bool = False, rate_limited: bool = False) -> None:
         return _lines_cache._remember_line(
             name, ok, mbps, cert_error=cert_error, rate_limited=rate_limited)
+
+    def load_tuning(self, key: str) -> dict[str, Any]:
+        return _lines_cache.load_tuning(key)
+
+    def remember_tuning(self, key: str, threads: int, mbps: float) -> None:
+        return _lines_cache.remember_tuning(key, threads, mbps)
 
     def cache_path(self) -> Any:
         return _lines_cache._cache_path()

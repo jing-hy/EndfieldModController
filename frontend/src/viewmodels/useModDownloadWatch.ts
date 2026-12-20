@@ -132,25 +132,19 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
     const manualItems = items.filter((item) => String(item.status || "") === "需手动解压");
     const unknown = imported.filter((item) => !item.group);
     if (stopped.length) {
-      const onlyPaused = stopped.every((item) => String(item.status) === "已暂停");
-      if (onlyPaused && !imported.length && !badItems.length && !manualItems.length) {
-        return; // 手动暂停不弹窗打扰
+      const hasTerminated = stopped.some((item) => String(item.status) === "已终止");
+      if (!hasTerminated) {
+        return; // 手动暂停一律不弹窗打扰（无论同批是否已有已入库/失败项）
       }
-      const isPaused = stopped.some((item) => String(item.status) === "已暂停");
-      if (!isPaused || imported.length || badItems.length) {
-        await showAlert(
-          isPaused ? t("Mod 下载已暂停") : t("Mod 下载已终止"),
-          (isPaused ? t("已停下（断点保留）。") : t("已终止（半成品已清理）。")) + "\n\n"
-            + (imported.length
-              ? t("本次已经完成入库") + " " + imported.length + t(" 个：") + "\n"
-                + imported.map((item) => "· " + nameOf(item)).join("\n") + "\n\n"
-              : "")
-            + (isPaused
-              ? t("还有") + " " + stopped.filter((item) => String(item.status) === "已暂停").length + " "
-                + t("个没下完") + t(" —— ") + t("去「下载」页点「继续」接着下，已下的不用重来。")
-              : t("没下完的可在「下载」页重新开始。")),
-        );
-      }
+      await showAlert(
+        t("Mod 下载已终止"),
+        t("已终止（半成品已清理）。") + "\n\n"
+          + (imported.length
+            ? t("本次已经完成入库") + " " + imported.length + t(" 个：") + "\n"
+              + imported.map((item) => "· " + nameOf(item)).join("\n") + "\n\n"
+            : "")
+          + t("没下完的可在「下载」页重新开始。"),
+      );
     } else if (imported.length) {
       const lines = imported.map((item) =>
         "· " + nameOf(item) + (item.group ? t(" —— ") + t("识别为") + "「" + item.group + "」" : ""));

@@ -158,9 +158,12 @@ def test_adaptive_download_is_one_pass_without_separate_speed_probe():
                               timeout=60, progress=None, log=None, max_seconds=0,
                               cancel=None, expected_mbps=0.0, alt_urls=None,
                               adaptive=False, step_seconds=5.0, max_threads=0,
-                              dead_mbps=0.0, can_ramp=True):
+                              dead_mbps=0.0, can_ramp=True, on_tuned=None):
             seen.update(adaptive=adaptive, can_ramp=can_ramp, threads=threads,
-                        max_threads=max_threads, dead_mbps=dead_mbps)
+                        max_threads=max_threads, dead_mbps=dead_mbps,
+                        has_on_tuned=callable(on_tuned))
+            if callable(on_tuned):
+                on_tuned(4, 2.5)
             state["have"] = size
             return 0
 
@@ -172,9 +175,45 @@ def test_adaptive_download_is_one_pass_without_separate_speed_probe():
 
     assert report.ok, report.message
     assert seen["adaptive"] is True and seen["can_ramp"] is True
-    assert seen["threads"] == 1, "自适应模式从 1 路真实下载起步，由引擎边下边加"
+    assert seen["threads"] == 1, "无调优记忆时从 1 路真实下载起步，由引擎边下边加"
     assert seen["dead_mbps"] == 0.02
+    assert seen["has_on_tuned"] is True
     assert not any("试 " in line for line in logs), logs
+
+
+def test_adaptive_download_starts_from_remembered_tuning():
+    """已有调优记忆时，下次下载直接从记忆的并发数起步并继续微调。"""
+    size = 40 * 1024 * 1024
+    state = {"have": 0}
+    seen: dict = {}
+    saved: dict = {}
+
+    class Transfers:
+        def download_sequential(self, *a, **k):
+            raise AssertionError("大文件不该先单连接测速")
+
+        def download_parallel(self, url, dest, *, size, start, threads, chunk=0,
+                              timeout=60, progress=None, log=None, max_seconds=0,
+                              cancel=None, expected_mbps=0.0, alt_urls=None,
+                              adaptive=False, step_seconds=5.0, max_threads=0,
+                              dead_mbps=0.0, can_ramp=True, on_tuned=None):
+            seen["threads"] = threads
+            if callable(on_tuned):
+                on_tuned(8, 3.2)
+            state["have"] = size
+            return 0
+
+    ports = _build_ports(Transfers(), state, size, deterministic_mbps=True)
+    ports.lines.load_tuning = lambda key: {"best_threads": 4, "best_mbps": 1.8}
+    ports.lines.remember_tuning = lambda key, threads, mbps: saved.update(
+        key=key, threads=threads, mbps=mbps)
+    report = uc_attempt.attempt_line(
+        ports, "https://gamebanana.com/dl/1", Path("x.zip"), line=C.DIRECT,
+        policy="auto", expected_size=size, dead_mbps=0.02)
+
+    assert report.ok, report.message
+    assert seen["threads"] == 4
+    assert saved["threads"] == 8 and saved["mbps"] == 3.2
 
 
 def test_probe_failure_keeps_partial_and_does_not_rewrite_work():

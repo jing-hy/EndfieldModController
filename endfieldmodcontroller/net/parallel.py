@@ -65,6 +65,7 @@ def _download_parallel(
     max_threads: int = 0,
     dead_mbps: float = 0.0,
     can_ramp: bool = True,
+    on_tuned: Callable[[int, float], None] | None = None,
 ) -> int:
     """并发分块下载，**块级断点续传**：已完成的块记在 sidecar 里，中断后不重下。
 
@@ -263,8 +264,10 @@ def _download_parallel(
                         # 但 `read()` 要用**这个块的窗口**做预算 —— 慢线路上读满 256 KB
                         # 可能要几十秒，用 1 秒必然超时 ⇒ 每一块都被记成"失败"。
                         _http._restore_sock_timeout(response, _window)
-                        # 按当下速度决定这一次读多少（慢线路读小块 ⇒ 暂停秒级生效）
-                        chunk = response.read(_pacing._adaptive_read_size(_live_mbps))
+                        # 优先使用 read1() 只读缓冲区已到字节（毫秒级返回），避免慢网阻塞到 read(256KB) 满才响应暂停
+                        read_size = _pacing._adaptive_read_size(_live_mbps)
+                        read1 = getattr(response, "read1", None)
+                        chunk = read1(read_size) if callable(read1) else response.read(read_size)
                         # 读完立刻收回短超时，下一轮轮询才能 1 秒内响应"暂停"
                         _http._sock_timeout(response, POLL_SECONDS)
                         if not chunk:
@@ -435,13 +438,24 @@ def _download_parallel(
             for item in items:
                 item["thread"].join(timeout=5)  # type: ignore[union-attr]
 
-        last_batch = _spawn(1)
+        start_n = max(1, min(cap, int(threads or 1)))
+        last_batch = _spawn(start_n)
         ramping = bool(can_ramp)
+        best_threads = start_n
         best_mbps = 0.0
         first_window = True
         last_time = time.time()
         last_sample = state["n"] + state["live"]
+        def _notify_tuned() -> None:
+            if on_tuned and best_mbps > 0 and best_threads >= 1:
+                try:
+                    on_tuned(int(best_threads), float(best_mbps))
+                except Exception:  # noqa: BLE001
+                    pass
         while True:
+            if cancel and cancel():
+                _stop_workers(list(workers))
+                raise Cancelled(msg("download.cancelled_pause"))
             with failure_lock:
                 if failure:
                     for item in workers:
@@ -478,11 +492,13 @@ def _download_parallel(
                         _stop_workers(list(workers))
                         raise err
                     best_mbps = mbps
+                    best_threads = count
                     _log(log, f"边下边测：{count} 路 {mbps:.2f} MB/s")
                 if ramping:
                     if mbps >= best_mbps * 0.85:
                         if mbps > best_mbps:
                             best_mbps = mbps
+                            best_threads = count
                         if count < cap and has_pending:
                             new_total = min(cap, max(count + 1, count * 2))
                             add_n = new_total - count
@@ -490,19 +506,29 @@ def _download_parallel(
                             last_batch = _spawn(add_n)
                         else:
                             ramping = False
+                            _notify_tuned()
                     else:
+                        keep_n = max(1, count - len(last_batch))
                         _log(log, f"{count} 路实测 {mbps:.2f} MB/s 比最好 {best_mbps:.2f} 慢"
-                                  f" → 关掉最后加的 {len(last_batch)} 路，用 {count - len(last_batch)} 路下完")
-                        _stop_workers(last_batch)
-                        last_batch = []
+                                  f" → 关掉最后加的 {len(last_batch)} 路，用 {keep_n} 路下完")
+                        if last_batch and count > len(last_batch):
+                            _stop_workers(last_batch)
+                            last_batch = []
+                        else:
+                            # 初次起步就比最佳慢（记忆值本身偏高）：降回 1 路
+                            best_threads = 1
+                            _stop_workers(list(workers))
+                            last_batch = _spawn(1)
                         last_sample = state["n"] + state["live"]
                         ramping = False
+                        _notify_tuned()
             time.sleep(0.15 if has_pending else 0.25)
         for item in workers:
             item["thread"].join(timeout=5)  # type: ignore[union-attr]
         with failure_lock:
             if failure:
                 raise failure[0]
+        _notify_tuned()
         if len(done_spans) >= len(spans):
             _parts._clear_parts(dest)
         return state["retries"]

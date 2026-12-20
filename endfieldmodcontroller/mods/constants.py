@@ -56,6 +56,7 @@ CHARACTER_ALIASES: list[tuple[str, tuple[str, ...]]] = [
     # 男管理员必须明确写「男管理员」。同角色互斥由 CHARACTER_CONFLICT_MERGE 归到一组。
     ("女管理员", ("女管理员", "女管理", "管理员", "endministrator", "endministrator1", "endmin", "guanliyuan")),
     ("男管理员", ("男管理员", "男管理", "endministrator2")),
+    ("米米诺", ("米米诺", "mimino")),
     ("陈千语", ("陈千语", "陈", "chengqianyu", "chen")),
     ("莱万汀", ("莱万汀", "laevatain")),
     ("佩丽卡", ("佩丽卡", "佩利卡", "perlica")),

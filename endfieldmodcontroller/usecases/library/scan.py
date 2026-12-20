@@ -82,11 +82,16 @@ def scan_library(ports: Ports, library_root: Path, mods_root: Path) -> list[ModI
                                            char_detail=infer_character_detail(ports, parts, meta, kind)))
             continue
 
-        if not ports.files.has_any_ini(entry):
+        has_ini = ports.files.has_any_ini(entry)
+        shader_only = (not has_ini) and ports.files.is_dir(entry / "ShaderFixes")
+        if not has_ini and not shader_only:
             continue
         meta = ports.files.load_sidecar(entry)
         parts = [entry.name]
-        kind, group = infer_kind_and_group(ports, parts, meta, entry)
+        if shader_only:
+            kind, group = "assist", str(meta.get("group") or "隐藏界面")
+        else:
+            kind, group = infer_kind_and_group(ports, parts, meta, entry)
         mods.append(_make_mod_info(ports, entry, entry, group, kind, meta, mods_root,
                                    char_detail=infer_character_detail(ports, parts, meta, kind)))
 

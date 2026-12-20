@@ -7,9 +7,11 @@
 //   · 第一排第一个 button = 「返回商城」；
 //   · 每张预览图的外层带 data-thumb；占位块是它的**直接子 div**；
 //   · 图认输后的重试入口是 [data-thumb] a 且带 cursor-pointer。
+import { computed } from "vue";
 import { t } from "../../lib/i18n.js";
+import { downloadActionOf } from "../../domain/store";
 
-defineProps({
+const props = defineProps({
   detail: { type: Object, default: () => ({}) },
   images: { type: Array, default: () => [] },
   /** 由视图模型注入：一张详情图该画哪一档（preview 优先，thumb 兜底）。 */
@@ -25,6 +27,9 @@ defineProps({
 });
 
 const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-images"]);
+
+const action = computed(() => downloadActionOf(props.detail, props.queued));
+const isDisabled = computed(() => !props.downloadable || action.value.disabled);
 </script>
 
 <template>
@@ -41,9 +46,10 @@ const emit = defineEmits(["back", "download", "open-page", "lightbox", "retry-im
         <span v-if="detail.installed" class="badge badge-success">{{ t("已安装") }}</span>
       </div>
       <div class="back-bar-actions">
-        <button class="btn btn-primary btn-sm" :class="downloadable ? '' : 'disabled'"
-                :disabled="!downloadable" @click="emit('download')">
-          {{ queued ? t("已加入下载") : t("下载") }}
+        <button class="btn btn-sm"
+                :class="[action.kind === 'secondary' ? 'btn-secondary' : 'btn-primary', isDisabled ? 'disabled' : '']"
+                :disabled="isDisabled" @click="emit('download')">
+          {{ t(action.label) }}
         </button>
         <a class="btn btn-ghost btn-mini link-text" @click="emit('open-page', detail.url)">{{ t("网页") }}</a>
       </div>

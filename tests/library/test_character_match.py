@@ -174,3 +174,30 @@ def test_infer_kind_and_group_uses_table(env_character_match) -> None:
     assert (core.infer_kind_and_group(["whatever"], {"group": "自定义角色"}) == ("character", "自定义角色"))
     # 依赖仍然按关键词识别
     assert (core.infer_kind_and_group(["_deps", "RabbitFX"], {})[0] == "dependency")
+
+
+def test_mimino_on_duty_and_site_category_path(env_character_match) -> None:
+    """米米诺标题与香蕉网多级站点分类路径都必须高置信度识别为「米米诺」。"""
+    detail = core.match_character_detail("米米诺 出警中 On Duty")
+    assert detail["confidence"] == "high"
+    assert detail["character"] == "米米诺"
+
+    en_detail = core.match_character_detail("Mimino On Duty")
+    assert en_detail["confidence"] == "high"
+    assert en_detail["character"] == "米米诺"
+
+    # 多级路径以前整串匹配会因超过 LEADING_NAME_LIMIT 而误判成 low
+    from endfieldmodcontroller.adapters.library_ports import build_ports
+    from endfieldmodcontroller.usecases.library import characters as uc_chars
+
+    assert uc_chars.site_category_character(
+        build_ports(), {"site_category": "Skins / Operators / Mimino"}
+    ) == "米米诺"
+
+
+def test_fallback_aliases_include_mimino(env_character_match) -> None:
+    """内置兜底表必须包含米米诺，避免表损坏/缺失时认不出来。"""
+    from endfieldmodcontroller.mods.constants import CHARACTER_ALIASES
+
+    names = {name for name, _ in CHARACTER_ALIASES}
+    assert "米米诺" in names

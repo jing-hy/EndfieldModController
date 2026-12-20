@@ -8,7 +8,7 @@
 import { computed } from "vue";
 import { Eye, Heart } from "lucide-vue-next";
 import { t } from "../../lib/i18n.js";
-import { characterLabelOf, statOf } from "../../domain/store";
+import { characterLabelOf, downloadActionOf, statOf } from "../../domain/store";
 
 const props = defineProps({
   item: { type: Object, default: () => ({}) },
@@ -27,6 +27,8 @@ const views = computed(() => statOf(props.item.views));
 const character = computed(() => characterLabelOf(props.item));
 /** 没装、也没更新时徽章位留给根分类（设计稿 tile 6 / 7 的 badge-accent）。 */
 const rootCategory = computed(() => String(props.item.root_category_zh || props.item.root_category || ""));
+const action = computed(() => downloadActionOf(props.item, props.queued));
+const isDisabled = computed(() => !props.downloadable || action.value.disabled);
 </script>
 
 <template>
@@ -73,9 +75,10 @@ const rootCategory = computed(() => String(props.item.root_category_zh || props.
       </div>
       <div class="tile-actions">
         <!-- 下载是这张卡唯一的主操作；动作行结构照设计稿（主按钮吃满剩余宽度 + 详情文字链） -->
-        <button class="btn btn-sm flex-1" :class="[queued ? 'btn-secondary' : 'btn-primary', downloadable ? '' : 'disabled']"
-                :disabled="!downloadable" @click="emit('download')">
-          {{ queued ? t("已加入下载") : t("下载") }}
+        <button class="btn btn-sm flex-1"
+                :class="[action.kind === 'secondary' ? 'btn-secondary' : 'btn-primary', isDisabled ? 'disabled' : '']"
+                :disabled="isDisabled" @click="emit('download')">
+          {{ t(action.label) }}
         </button>
         <button class="btn btn-ghost btn-mini link-text" @click="emit('open')">{{ t("详情") }}</button>
       </div>

@@ -203,18 +203,37 @@ def guess_character(ports: Ports, haystack: str) -> str:
 
 
 def site_category_character(ports: Ports, meta: dict[str, Any]) -> str:
-    """从下载记录的站点分类字段里提取高置信度角色名。"""
+    """从下载记录的站点分类字段里提取高置信度角色名。
+
+    香蕉网分类常带多级路径（如 ``Skins / Operators / Mimino``），整串匹配时角色名会
+    落在 ``LEADING_NAME_LIMIT`` 之后而被判成 low —— 因此含 ``/`` 时优先从最后一段逐级匹配。
+    """
     cat = meta.get("site_category")
+    candidates: list[str] = []
     if isinstance(cat, dict):
-        text = " ".join(str(cat.get(k) or "") for k in ("name", "path")).strip()
+        for k in ("name", "path"):
+            val = str(cat.get(k) or "").strip()
+            if val:
+                candidates.append(val)
     elif isinstance(cat, str):
-        text = cat.strip()
+        val = cat.strip()
+        if val:
+            candidates.append(val)
     else:
         return ""
-    if not text:
+    if not candidates:
         return ""
-    detail = match_character_detail(ports, text.lower())
-    return str(detail.get("character") or "") if detail.get("confidence") == "high" else ""
+    segments: list[str] = []
+    for text in candidates:
+        if "/" in text:
+            parts = [p.strip() for p in text.split("/") if p.strip()]
+            segments.extend(reversed(parts))
+        segments.append(text)
+    for seg in segments:
+        detail = match_character_detail(ports, seg.lower())
+        if detail.get("confidence") == "high" and detail.get("character"):
+            return str(detail["character"])
+    return ""
 
 
 def infer_character_detail(

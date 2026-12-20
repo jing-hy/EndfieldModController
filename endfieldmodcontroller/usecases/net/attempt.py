@@ -313,23 +313,40 @@ def attempt_line(
             return report
 
         # 大文件 + 支持 Range：**边下载边加减并发** —— 不再先单独测速再重开一轮下载。
-        # 先 1 路真实下载，按窗口实测速度逐档加倍；一旦降速就关掉最后加的那批连接，
-        # 保留下来的那批继续把剩下的块下完（字节始终写进同一份工作文件，续传不丢）。
+        # 有上次调优记忆时直接从记忆的并发数起步并继续微调；没有则从 1 路起步。
         gate_allowed, gate_note = _gate._parallel_gate(url, 0.0, policy)
         can_ramp = policy == "always" or gate_allowed
+        tune_key = (ports.environment.host_of(final_url or url) or line.name).strip().lower()
+        load_tuning = getattr(ports.lines, "load_tuning", None)
+        remember_tuning = getattr(ports.lines, "remember_tuning", None)
+        saved_tune = (load_tuning(tune_key) if callable(load_tuning) else {}) or {}
+        remembered_threads = int(saved_tune.get("best_threads") or 0)
+        start_threads = (max(1, min(MAX_THREADS, remembered_threads))
+                         if (can_ramp and remembered_threads > 1) else 1)
         report.boosted = can_ramp
-        report.threads = ports.pacing.recommended_threads(size) if can_ramp else 1
-        report.reason = ("边下载边调并发（降速就关掉最后加的那几路）" if can_ramp
-                         else f"单路下载（{gate_note}）")
+        report.threads = (start_threads if remembered_threads > 1
+                          else (ports.pacing.recommended_threads(size) if can_ramp else 1))
+        if can_ramp and start_threads > 1:
+            report.reason = f"沿用上次调优 {start_threads} 路并发，继续自适应微调"
+        else:
+            report.reason = ("边下载边调并发（降速就关掉最后加的那几路）" if can_ramp
+                             else f"单路下载（{gate_note}）")
         emit(log, report.reason)
+
+        def _on_tuned(best_t: int, best_m: float) -> None:
+            if callable(remember_tuning) and best_t >= 1 and best_m > 0:
+                remember_tuning(tune_key, best_t, best_m)
+                report.threads = int(best_t)
+
         with _STATE_LOCK:
             _STATE["active"] = int(_STATE.get("active") or 0) + 1
         try:
             report.retries = ports.transfers.download_parallel(
-                url, work, size=size, start=resume_from, threads=1,
+                url, work, size=size, start=resume_from, threads=start_threads,
                 timeout=timeout, progress=progress, log=log, cancel=cancel,
                 alt_urls=alt_urls, adaptive=True, step_seconds=5.0,
-                max_threads=MAX_THREADS, dead_mbps=dead_mbps, can_ramp=can_ramp)
+                max_threads=MAX_THREADS, dead_mbps=dead_mbps, can_ramp=can_ramp,
+                on_tuned=_on_tuned if can_ramp else None)
         finally:
             with _STATE_LOCK:
                 _STATE["active"] = max(0, int(_STATE.get("active") or 0) - 1)

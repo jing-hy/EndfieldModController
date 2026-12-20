@@ -15,7 +15,7 @@ import { showModalDialog, showToast } from "../lib/dialog.js";
 import { t } from "../lib/i18n.js";
 import { sleep } from "../lib/util.js";
 import { humanSize } from "../domain/format";
-import { store } from "../store.js";
+import { refreshState, store } from "../store.js";
 import {
   activeTaskCount,
   avatarStats,
@@ -105,7 +105,21 @@ export function useDownloads() {
 
   const split = computed(() => splitItems((modTask.value && modTask.value.items) || []));
   const pendingItems = computed(() => split.value.pending);
-  const doneItems = computed(() => split.value.done);
+  const avatarDone = computed(() => Boolean(avatarTask.value && !avatarTask.value.running));
+  const doneItems = computed(() => {
+    const list = split.value.done.slice();
+    if (avatarDone.value && avatarTask.value) {
+      const done = Number(avatars.value.done || 0);
+      const total = Number(avatars.value.total || done);
+      list.push({
+        id: "avatars-done",
+        title: t("角色立绘"),
+        status: "已入库",
+        message: String(avatarTask.value.message || (done + " / " + total)),
+      } as DownloadItem);
+    }
+    return list;
+  });
   const queue = computed(() => queueStats(
     (modTask.value && modTask.value.items) || [],
     (modTask.value && modTask.value.counts) || null,
@@ -215,7 +229,11 @@ export function useDownloads() {
     const now = Date.now();
     const list = (result && result.tasks) || [];
     tasks.value = list;
-    store.activeDownloads = Number((result && result.active) || 0);
+    store.activeDownloads = Number(
+      result && typeof result.active_mod_items === "number"
+        ? result.active_mod_items + list.filter((t) => t && t.kind !== "mods" && t.running).length
+        : ((result && result.active) || 0),
+    );
     const next: Record<string, StallInfo> = {};
     const seen = new Set<string>();
     for (const task of list) {
@@ -250,6 +268,10 @@ export function useDownloads() {
       loaded.value = true;
       applySnapshot(result);
       maybeSuggestOffline(depTask.value);
+      // Mod 下载刚跑完 ⇒ 主动刷新一次 Mod 库（服装/辅助页无需手动重扫）
+      maybeRefreshLibraryAfterMods();
+      // 角色立绘刚下完 ⇒ 归入「已下载」并自动跳回服装页
+      maybeReturnAfterAvatars();
       // 官方文件修复跑完 ⇒ 若这次是启动页送来的，回启动页继续启动
       maybeResumeAfterRepair();
     } catch {
@@ -262,6 +284,31 @@ export function useDownloads() {
   async function retry(): Promise<void> {
     errorMessage.value = "";
     await refresh();
+  }
+
+  let modsWereRunning = false;
+  async function maybeRefreshLibraryAfterMods(): Promise<void> {
+    const running = Boolean(modTask.value && modTask.value.running);
+    if (modsWereRunning && !running) {
+      try {
+        await call("scan");
+        await refreshState();
+      } catch {
+        /* 刷新失败不影响下载页显示 */
+      }
+    }
+    modsWereRunning = running;
+  }
+
+  let avatarsWereRunning = false;
+  function maybeReturnAfterAvatars(): void {
+    const task = avatarTask.value;
+    const running = Boolean(task && task.running);
+    if (avatarsWereRunning && !running && task) {
+      showToast(t("角色立绘已下载完成，已返回服装页"), "success");
+      store.tab = "outfits";
+    }
+    avatarsWereRunning = running;
   }
 
   // ★ 下载失败 ⇒ 建议改用离线依赖包（后端只在**真失败**时给 offline_hint；
@@ -355,7 +402,9 @@ export function useDownloads() {
     } finally {
       controlBusy.value = "";
     }
-    await sleep(250);   // 给后端一点时间落状态
+    if (act !== "pause") {
+      await sleep(250);   // 给后端一点时间落状态
+    }
     await refresh();
   }
 
@@ -531,7 +580,7 @@ export function useDownloads() {
 
   return {
     // 数据
-    tasks, loaded, errorMessage, modTask, depTask, avatarTask, officialTask,
+    tasks, loaded, errorMessage, modTask, depTask, avatarTask, avatarDone, officialTask,
     pendingItems, doneItems, queue, hasQueue, hasDone, nothing, queueAllDone,
     avatars, activeCount, summaryState, summaryBadge, summaryCells, logEntries, stalls,
     official, officialRows, officialPercent, officialText, officialBadge, officialCanRetry,

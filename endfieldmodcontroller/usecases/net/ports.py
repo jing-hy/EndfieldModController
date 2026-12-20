@@ -76,7 +76,8 @@ class Transfers(Protocol):
                           alt_urls: list[str] | None = None,
                           adaptive: bool = False, step_seconds: float = 5.0,
                           max_threads: int = 0, dead_mbps: float = 0.0,
-                          can_ramp: bool = True) -> int: ...
+                          can_ramp: bool = True,
+                          on_tuned: Callable[[int, float], None] | None = None) -> int: ...
 
 
 class Files(Protocol):
@@ -129,6 +130,10 @@ class Lines(Protocol):
 
     def remember_line(self, name: str, ok: bool, mbps: float, *,
                       cert_error: bool = False, rate_limited: bool = False) -> None: ...
+
+    def load_tuning(self, key: str) -> dict[str, Any]: ...
+
+    def remember_tuning(self, key: str, threads: int, mbps: float) -> None: ...
 
     def cache_path(self) -> Any: ...
 

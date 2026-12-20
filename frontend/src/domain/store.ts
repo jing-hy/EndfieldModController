@@ -518,9 +518,36 @@ export function fileSizeLabel(bytes: unknown): string {
   return value > 0 ? humanSize(value) : "";
 }
 
-/** 详情里"下载"能不能点（没文件就不能点）。 */
+export interface DownloadActionState {
+  /** 按钮文案键（中文原文即 i18n key）。 */
+  label: "已加入下载" | "更新" | "已安装" | "下载";
+  /** 按钮视觉样式。 */
+  kind: "primary" | "secondary";
+  /** 是否禁用。 */
+  disabled: boolean;
+}
+
+/** 详情/卡片里主下载按钮的状态：已加入 > 可更新 > 已安装 > 可下载。 */
+export function downloadActionOf(
+  item: StoreListItem | null | undefined,
+  queued: boolean,
+): DownloadActionState {
+  if (queued) {
+    return { label: "已加入下载", kind: "secondary", disabled: true };
+  }
+  const hasFiles = !!item && item.has_files !== false;
+  if (item && item.installed && item.update_available) {
+    return { label: "更新", kind: "primary", disabled: !hasFiles };
+  }
+  if (item && item.installed) {
+    return { label: "已安装", kind: "secondary", disabled: true };
+  }
+  return { label: "下载", kind: "primary", disabled: !hasFiles };
+}
+
+/** 详情里"下载"能不能点（没文件、已入队、或已安装且无更新时不能点）。 */
 export function canDownload(item: StoreListItem | null | undefined, queued: boolean): boolean {
-  return !queued && !!item && item.has_files !== false;
+  return !downloadActionOf(item, queued).disabled;
 }
 
 /** 这一条是不是已经进过下载队列。 */

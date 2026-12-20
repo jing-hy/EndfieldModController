@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   appendItems,
+  downloadActionOf,
   headAgeOf,
   indexAgeOf,
   nextPageOf,
@@ -121,5 +122,29 @@ describe("扫描结果只读它该读的字段", () => {
     expect(updateCountOf({ updates: [{ id: 1 }, { id: 2 }] })).toBe(2);
     expect(updateCountOf({})).toBe(0);
     expect(updateCountOf(null)).toBe(0);
+  });
+});
+
+describe("商城主按钮状态（已安装 / 更新 / 已加入下载 / 下载）", () => {
+  it("已安装且无更新 ⇒ 显示「已安装」并禁用", () => {
+    expect(downloadActionOf({ id: 1, installed: true, update_available: false }, false))
+      .toEqual({ label: "已安装", kind: "secondary", disabled: true });
+  });
+
+  it("已安装且有更新 ⇒ 显示「更新」并保持可点", () => {
+    expect(downloadActionOf({ id: 2, installed: true, update_available: true, has_files: true }, false))
+      .toEqual({ label: "更新", kind: "primary", disabled: false });
+  });
+
+  it("已加入下载队列 ⇒ 优先显示「已加入下载」并禁用", () => {
+    expect(downloadActionOf({ id: 3, installed: true, update_available: true }, true))
+      .toEqual({ label: "已加入下载", kind: "secondary", disabled: true });
+  });
+
+  it("未安装 ⇒ 显示「下载」，无文件时禁用", () => {
+    expect(downloadActionOf({ id: 4, installed: false, has_files: true }, false))
+      .toEqual({ label: "下载", kind: "primary", disabled: false });
+    expect(downloadActionOf({ id: 5, installed: false, has_files: false }, false))
+      .toEqual({ label: "下载", kind: "primary", disabled: true });
   });
 });

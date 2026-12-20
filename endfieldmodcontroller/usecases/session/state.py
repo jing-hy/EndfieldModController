@@ -142,16 +142,16 @@ def app_update_entry(version: str, repo: str, install_dir: str,
         "needed": False,
         "enabled": True,
         "version": version,
-        "status": f"v{version}",
+        "status": "已安装",
         "is_app": True,
     }
     latest = str(peek.get("latest") or "")
     entry["latest"] = latest
     entry["update_available"] = bool(peek.get("update_available"))
     if peek.get("error"):
-        entry["status"] = f"v{version}（检查失败：{str(peek['error'])[:40]}）"
+        entry["status"] = f"检查失败：{str(peek['error'])[:40]}"
     elif peek.get("update_available"):
-        entry["status"] = f"v{version} → v{latest} 可更新"
+        entry["status"] = f"可更新 → v{latest}"
         entry["needed"] = True
     elif latest:
         entry["status"] = f"v{version} 已是最新"

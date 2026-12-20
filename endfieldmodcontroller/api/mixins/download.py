@@ -17,6 +17,7 @@ from ... import downloads, launcher, moddl
 from ...messages import msg
 from ...usecases.session import tasks as uc_tasks
 
+from . import download_prefetch as _prefetch
 from .core import _manual_extract_hint
 
 
@@ -61,23 +62,19 @@ class DownloadMixin:
                 self._mod_dl_running = True
         ports.observe.log(uc_tasks.queue_message(
             added=len(new_items), skipped=skipped, queued=len(queued), downloads_dir=target_dir))
+        # 加入下载列表后立刻在后台预取香蕉网元信息与封面，不等轮到它下载时才查。
+        _prefetch.spawn_prefetch_gamebanana(self, new_items, Path(target_dir))
         if start_worker:
             threading.Thread(target=self._mod_download_worker, daemon=True).start()
         return uc_tasks.add_result(added=len(new_items), skipped=skipped, items=queued)
 
     def _mod_download_worker(self) -> None:
-        """下载工作线程：**循环从待办里取件**，所以新任务可以随时追加进来。
+        """下载工作线程：**逐个串行下载**，同时只保持一个下载任务在跑。
 
-        并行下载、**解压入库串行**（同一把锁）—— 文件系统操作串行更稳，也避免两个包
-        同时往库里写时"重名加后缀"的判断互相打架。
-
-        ⚠️⚠️ **为什么不是"一次一批、跑完退出"**（2026-10-07 改）：用户要求
-        「下载可以后台进行，**可以追加任务**」。改成循环取件之后仍然**任何时刻只有一个
-        worker**（@BT@_mod_dl_running@BT@ 守着）—— 这条不能破：2026-10-04 有过教训，
-        两个 worker 并发改同一份 @BT@_mod_dl@BT@ 会让进度乱跳、完成标志互相覆盖。
+        香蕉网并发多个任务容易互相抢带宽并触发限流，也拖慢暂停响应；
+        改成每次从待办里取 1 条执行（元信息与封面已由入队时的预取线程提前拉好），
+        暂停/终止也能在当前任务间立刻生效。
         """
-        from concurrent.futures import ThreadPoolExecutor
-
         ports = self.session_ports
         dest_dir = moddl.downloads_dir(self.config)
         paused = stopped = False
@@ -86,9 +83,7 @@ class DownloadMixin:
             while True:
                 with self._mod_dl_lock:
                     queue = ports.state.get("mod_dl_pending")
-                    batch = list(queue)
-                    queue.clear()
-                    if not batch:
+                    if not queue:
                         # ⚠️ **"判定没活了"与"复位 worker 标记"必须在同一把锁里做完**：
                         # 否则有竞态 —— worker 刚判完"没活了"、还没把 @BT@_mod_dl_running@BT@
                         # 置 False 的那个瞬间，商城正好追加一批新任务（它会看到
@@ -99,14 +94,25 @@ class DownloadMixin:
                         self._mod_dl_running = False
                         counts = moddl.summarize(state.get("items") or [])
                         break
-                with ThreadPoolExecutor(max_workers=min(4, max(1, len(batch)))) as pool:
-                    futures = [pool.submit(self._mod_download_one, item, dest_dir)
-                               for item in batch]
-                    for future in futures:
-                        future.result()          # 异常已在 _mod_download_one 内部吞掉
+                    if uc_tasks.is_stopped(ports.state.get("mod_dl") or {}):
+                        paused_flag = bool((ports.state.get("mod_dl") or {}).get("pause"))
+                        status, message = uc_tasks.stop_labels(paused_flag)
+                        remaining = list(queue)
+                        queue.clear()
+                        for pending_item in remaining:
+                            pending_item["status"] = status
+                            pending_item["message"] = message
+                        state = ports.state.get("mod_dl") or {}
+                        paused, stopped = uc_tasks.worker_finished(state)
+                        ports.state.set("mod_dl", state)
+                        self._mod_dl_running = False
+                        counts = moddl.summarize(state.get("items") or [])
+                        break
+                    item = queue.pop(0)
+                self._mod_download_one(item, dest_dir)
                 # **封面图一律不留**（用户 2026-10-02：「入库或者中断图片也要删」）——
                 # 放在这里统一做，是因为任务有成功/失败/待手动解压三条出路径，逐条加容易漏。
-                self._cleanup_download_covers(batch)
+                self._cleanup_download_covers([item])
         except Exception as exc:  # noqa: BLE001 —— worker 崩了也必须复位，否则后续追加全卡死
             ports.observe.log(uc_tasks.worker_crashed(exc))
             with self._mod_dl_lock:
@@ -250,7 +256,8 @@ class DownloadMixin:
 
     def _mod_download_one(self, item: dict[str, Any], dest_dir: Path) -> None:
         url = item["url"]
-        item["status"] = "下载中"
+        if not item.get("_prefetched"):
+            item["status"] = "下载中"
         speed_history: list[tuple[float, int]] = []
 
         # ⚠️⚠️ **「用户停了吗」这个判据必须在最前面就能用**（2026-10-04 修，用户实测）。
@@ -266,9 +273,10 @@ class DownloadMixin:
                 return uc_tasks.is_stopped(self._mod_dl)
 
         def finish_cancelled() -> None:
-            """被用户停下时统一收尾：状态写「已暂停 / 已终止」+ 说明（**这不是失败**）。"""
+            """被用户停下时统一收尾：按 stop_reason 区分「已暂停 / 已终止」，不被随后的继续操作篡改。"""
             with self._mod_dl_lock:
-                paused = bool(self._mod_dl.get("pause"))
+                reason = self._mod_dl.get("stop_reason")
+                paused = (reason == "pause") if reason else bool(self._mod_dl.get("pause"))
             item["status"], item["message"] = uc_tasks.stop_labels(paused)
 
         if cancelled():
@@ -284,48 +292,25 @@ class DownloadMixin:
                                    now=time.monotonic(), wall_clock=time.time())
         item["last_tick"] = time.time()
 
-        # ── 香蕉网（GameBanana）链接：先把页面元数据换成**真实文件直链**，顺手带一张封面 ──
-        # 用户 2026-10-02：「看看能不能看到网址是香蕉网…就拉取资源同时拉取一张图片，
-        # 然后如果访问不上，就弹窗提示无法访问，建议检查 vpn」。
+        # ── 香蕉网（GameBanana）链接：优先复用入队预取结果，否则现场拉取 ──
         banana_id = moddl.gamebanana_id(url)
         if banana_id is not None:
-            from ... import fastnet as _fastnet
-
-            item["status"] = "读取香蕉网信息"
-            try:
-                # 把 cancel 传进去 ⇒ 探测本身也能被「暂停 / 终止」打断（见上面 cancelled() 说明）
-                profile = moddl.gamebanana_profile(banana_id, cancel=cancelled)
-            except _fastnet.Cancelled:
-                finish_cancelled()
-                return
-            except moddl.GameBananaUnreachable as exc:
-                # 这里刻意**不**抛给上层：一个任务失败不该影响同一批里的其它任务
-                fields, line = uc_tasks.banana_unreachable(exc)
-                item.update(fields)
-                launcher._append_log(self.config, line)
-                return
-            # 探测拿到结果后**立刻再查一次**：用户可能就是在探测期间点的暂停/终止
-            if cancelled():
-                finish_cancelled()
-                return
-            # ⚠️⚠️ **先看"最新版需要下什么"，再决定下哪些**（用户 2026-10-04 要求）：
-            # 旧写法取"列表第一个未归档的"，而 API 的 @BT@_aFiles@BT@ **不是按时间排的** ⇒ 下到了旧版，
-            # 而作者单独发的 @BT@_Core.ini@BT@ 从来没被下载过（主包缺它根本不工作）。
-            # 完整判据在 @BT@moddl.split_mod_files@BT@ 与 @BT@uc_tasks.gamebanana_note@BT@ 里。
-            picked, aux_files = moddl.split_mod_files(
-                profile["files"], profile.get("required_ids"))
-            if picked is None:
-                item["status"] = "失败"
-                item["message"] = "这个页面里没有可下载的文件"
-                return
-            item.update(uc_tasks.gamebanana_fields(
-                profile, picked=picked, aux_files=aux_files, mod_id=banana_id,
-                current_name=str(item.get("name") or "")))
-            if profile["cover"]:
-                # 封面同样是网络请求（25 秒）—— 也要能被打断
-                cover = moddl.download_cover(profile["cover"], dest_dir, cancel=cancelled)
-                if cover is not None:
-                    item["cover"] = str(cover)
+            events = getattr(self, "_mod_dl_prefetch_events", None) or {}
+            ev = events.get(str(item.get("id") or item.get("url") or ""))
+            if isinstance(ev, threading.Event):
+                ev.wait(timeout=30)
+            if item.get("_prefetched"):
+                if item.get("_prefetch_error"):
+                    return
+                aux_files = list(item.get("_prefetched_aux") or [])
+            else:
+                ok, aux_files, was_cancelled = _prefetch.fetch_gamebanana_item(
+                    self, item, banana_id, dest_dir, cancelled=cancelled, background=False)
+                if was_cancelled:
+                    finish_cancelled()
+                    return
+                if not ok:
+                    return
             if cancelled():
                 finish_cancelled()
                 return
@@ -475,20 +460,28 @@ class DownloadMixin:
         # （用户 2026-10-02：「mod库也读不出图片」）。刻意**复用现成通道**：
         # @BT@core.find_cover()@BT@ 的 COVER_HINTS 里就有 "cover"，前端 @BT@loadCovers()@BT@ 会通过
         # @BT@api.get_mod_cover@BT@ 把它读出来。
-        cover_source = Path(item.get("cover") or "")
-        if cover_source.is_file():
-            try:
-                suffix = cover_source.suffix.lower() or ".jpg"
-                shutil.copyfile(cover_source, dest / f"cover{suffix}")
-                item["cover_saved"] = True
-            except OSError as exc:
-                launcher._append_log(self.config, f"Mod 下载: 封面没存进库（{exc}）")
+        _prefetch.ensure_saved_cover(self, item, dest)
         # ⚠️ 2026-11-29 修（用户：「有图片，不重启识别不到」）：上面这几步改过库目录，
         # 而 @BT@_mods()@BT@ 的扫描结果在**解压那一刻**就缓存好了。只清缓存，不主动扫
         # （不在下载线程里做重活）。
         if uc_tasks.needs_mods_rescan(imported=True, wrote_metadata=written is not None,
                                       cover_saved=bool(item.get("cover_saved"))):
             self._invalidate_mods()
+        # 如果解压时还没认出角色，利用刚写进 mod.meta.json 的站点分类与香蕉网标题补认一次
+        if not item.get("group"):
+            try:
+                from ... import core as _core, fsutil as _fsutil
+                found_mod = next((m for m in self._mods() if _fsutil.is_within(dest, m.path)), None)
+                if found_mod and found_mod.group and found_mod.group != "未分类":
+                    item["group"] = found_mod.group
+                    item["need_confirm"] = False
+                elif item.get("title"):
+                    detail = _core.match_character_detail(str(item.get("title") or ""))
+                    if detail.get("confidence") == "high" and detail.get("character"):
+                        item["group"] = detail["character"]
+                        item["need_confirm"] = False
+            except Exception:  # noqa: BLE001
+                pass
 
     def mod_download_progress(self) -> dict[str, Any]:
         """给前端轮询：任务列表 + 计数（下载中/已入库/需手动解压/失败）。
@@ -551,6 +544,7 @@ class DownloadMixin:
         """
         with self._mod_dl_lock:
             uc_tasks.set_stop_flags(self._mod_dl, paused=False)
+            self._mod_dl["stop_reason"] = "cancel"
         self.session_ports.observe.log(uc_tasks.stop_log(paused=False))
         return {"ok": True}
 
@@ -558,6 +552,12 @@ class DownloadMixin:
         """**暂停**全部下载：停下但**保留断点**，下次「继续」能接着下（fastnet 支持续传）。"""
         with self._mod_dl_lock:
             uc_tasks.set_stop_flags(self._mod_dl, paused=True)
+            self._mod_dl["stop_reason"] = "pause"
+            status, message = uc_tasks.stop_labels(True)
+            for item in (self._mod_dl.get("items") or []):
+                if item.get("status") in ("等待中", "读取香蕉网信息", "下载中"):
+                    item["status"] = status
+                    item["message"] = message
         self.session_ports.observe.log(uc_tasks.stop_log(paused=True))
         return {"ok": True}
 
@@ -581,7 +581,12 @@ class DownloadMixin:
             # @BT@done@BT@ 必须翻回 False：@BT@mod_download_progress@BT@ 靠它告诉界面"还在跑"，
             # 而 worker 结束时刚把它设成 True（不清的话界面立刻显示"已完成"）。
             state["done"] = False
-            ports.state.get("mod_dl_pending").extend(pending)
+            queue = ports.state.get("mod_dl_pending")
+            existing_keys = {id(it) for it in queue}
+            for it in pending:
+                if id(it) not in existing_keys:
+                    queue.append(it)
+                    existing_keys.add(id(it))
             start_worker = not self._mod_dl_running
             if start_worker:
                 self._mod_dl_running = True

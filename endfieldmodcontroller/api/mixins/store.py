@@ -186,9 +186,11 @@ class StoreMixin:
         名单本身走会话态缓存（启动预热建一次、库一变就失效），见 UC_STATE.installed_rows_snapshot。
         """
         facts: list[dict[str, Any]] = []
+        seen_folders: set[Path] = set()
         for mod in self._mods():
             folder = Path(str(getattr(mod, "path", "") or ""))
             try:
+                seen_folders.add(folder.resolve())
                 mtime = folder.stat().st_mtime
             except OSError:
                 mtime = 0.0
@@ -200,6 +202,22 @@ class StoreMixin:
                 "info": fsutil.read_json(folder / moddl.DOWNLOAD_INFO_NAME),
                 "mtime": mtime,
             })
+        # 补扫库里没进 self._mods() 的目录（如无顶层 .ini 的 .bem 包）：
+        # 只要带着 mod.meta.json 或 download-info.json，商城就该认出它「已在库中」。
+        lib = self.config.library_path
+        if lib.is_dir():
+            for entry in (lib.iterdir() if lib.exists() else ()):
+                if not entry.is_dir() or entry.name.startswith(("_", ".")) or entry.resolve() in seen_folders:
+                    continue
+                meta = fsutil.read_json(entry / "mod.meta.json")
+                info = fsutil.read_json(entry / moddl.DOWNLOAD_INFO_NAME)
+                if not (isinstance(meta, dict) and meta) and not (isinstance(info, dict) and info):
+                    continue
+                md, id_ = (meta if isinstance(meta, dict) else {}), (info if isinstance(info, dict) else {})
+                facts.append({"id": str(md.get("id") or ""), "name": str(md.get("name") or id_.get("标题") or entry.name),
+                              "folder": str(entry), "source": str(md.get("source") or ""),
+                              "source_id": str(md.get("source_id") or ""), "source_page": str(md.get("source_page") or ""),
+                              "info": id_, "mtime": entry.stat().st_mtime if entry.exists() else 0.0})
         return uc_installed.build_rows(facts, banana_id_of=moddl.gamebanana_id)
 
     def _installed_maps(self) -> dict[str, Any]:

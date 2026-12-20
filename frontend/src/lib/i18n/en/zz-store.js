@@ -9,6 +9,7 @@ export default {
   "商城还没读到内容": "Nothing read from the store yet",
   "清空搜索": "Clear search",
   "暂无文件": "No files",
+  "更新": "Update",
   // 返工补：设计稿 §§10–13 的新分节标题与灯箱两段（原本是整句，拆成主句 + 小字副句）
   "预览图": "Preview images",
   "这张大图取不回来": "Couldn't load this image",

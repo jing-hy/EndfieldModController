@@ -43,13 +43,13 @@ defineExpose({ el });
     <button type="button" class="menu-item" @click="emit('act', 'rename')">{{ t("重命名…") }}</button>
     <button type="button" class="menu-item" @click="emit('act', 'cover')">{{ t("换预览图…") }}</button>
     <div class="menu-sep"></div>
-    <button type="button" class="menu-item menu-item--danger" @click="emit('act', 'delete')">
+    <button type="button" class="menu-item danger" @click="emit('act', 'delete')">
       {{ t("移出库") }}
     </button>
     <!-- 彻底删除（真删、恢复不了）：红字 + 更重一点的字重，排在最后一个 -->
     <button
       type="button"
-      class="menu-item menu-item--danger"
+      class="menu-item danger"
       style="font-weight: 600"
       @click="emit('act', 'purge')"
     >

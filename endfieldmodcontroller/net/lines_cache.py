@@ -80,6 +80,36 @@ def _remember_line(name: str, ok: bool, mbps: float, *, cert_error: bool = False
         pass
 
 
+def load_tuning(key: str) -> dict[str, Any]:
+    """读取某个主机/线路记忆的自适应并发调优结果（`best_threads` / `best_mbps`）。"""
+    clean = str(key or "").strip().lower()
+    if not clean:
+        return {}
+    entry = _load_lines_cache().get(f"tune:{clean}")
+    return dict(entry) if isinstance(entry, dict) else {}
+
+
+def remember_tuning(key: str, threads: int, mbps: float) -> None:
+    """记住某个主机/线路调优后的最佳并发数与实测速度（原子写进 `lines.json`）。"""
+    clean = str(key or "").strip().lower()
+    if not clean or int(threads or 0) < 1:
+        return
+    cache = _load_lines_cache()
+    cache[f"tune:{clean}"] = {
+        "best_threads": int(threads),
+        "best_mbps": round(max(0.0, float(mbps or 0.0)), 3),
+        "at": int(time.time()),
+    }
+    try:
+        path = _cache_path()
+        path.parent.mkdir(parents=True, exist_ok=True)
+        from .. import fsutil
+
+        fsutil.write_text_atomic(path, json.dumps(cache, ensure_ascii=False, indent=2), newline="\n")
+    except OSError:
+        pass
+
+
 def clear_line_cache() -> None:
     try:
         _cache_path().unlink()

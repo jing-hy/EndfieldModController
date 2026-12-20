@@ -27,7 +27,7 @@
       "repo": "SpectrumQT/EFMI-Package"
     },
     "EFF": {
-      "latest": "v2.0.35",
+      "latest": "v2.0.36",
       "repo": "ssice-a/EFF"
     },
     "Poser": {
@@ -37,7 +37,7 @@
   },
   "external": {
     "reshade": {
-      "latest": "6.9.0",
+      "latest": "6.9.1",
       "note": "官方新版可能与 DLSS5 插件不兼容"
     },
     "secondary_motion": {

@@ -217,3 +217,29 @@ def test_write_latest_lands_in_data_root_and_core_picks_it_up(env):
     canonical = [name for name, _aliases in aliases]
     assert "新角色甲" in canonical           # 新角色立刻能被识别
     assert core.CHARACTERS_OVERRIDE == path
+
+
+def test_merge_payload_keeps_admin_aliases_isolated():
+    """男女管理员共用 codename=Endministrator，合并时绝不能把对方专属别名混进来。"""
+    local = {"schema_version": 2, "characters": [
+        {"name": "女管理员", "codename": "Endministrator", "key": "endministrator1",
+         "aliases": ["女管理员", "管理员", "endministrator", "endministrator1", "endministrator2"]},
+        {"name": "男管理员", "codename": "Endministrator", "key": "endministrator2",
+         "aliases": ["男管理员", "男管理", "endministrator2", "Endministrator"]},
+    ]}
+    official = {"total": 2, "fetched_at": "2026-12-20", "characters": [
+        {"name": "管理员", "codename": "Endministrator", "key": "endministrator1",
+         "aliases": ["管理员", "Endministrator", "endministrator1"]},
+        {"name": "管理员", "codename": "Endministrator", "key": "endministrator2",
+         "aliases": ["管理员", "Endministrator", "endministrator2"]},
+    ]}
+    merged = character_sync.merge_payload(local, official)["payload"]["characters"]
+    by_name = {item["name"]: item for item in merged}
+    female = {a.lower() for a in by_name["女管理员"]["aliases"]}
+    male = {a.lower() for a in by_name["男管理员"]["aliases"]}
+    assert "endministrator2" not in female
+    assert "男管理员" not in female
+    assert "endministrator" not in male
+    assert "endministrator1" not in male
+    assert "管理员" not in male
+    assert "endministrator2" in male

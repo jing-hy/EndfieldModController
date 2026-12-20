@@ -273,11 +273,13 @@ class ArchiveImportMixin:
                 except OSError:
                     pass
 
-        # 很多 Mod 包外面还套了一层同名目录；若里面只有一个子目录且没有文件，把内容提上来，
-        # 否则扫描时会把那一层当成 Mod 名、角色也识别不到。
+        # 很多 Mod 包外面还套了一层或多层同名目录；若里面只有一个子目录且没有文件，把内容提上来，
+        # 否则扫描时会把外层当成空分组/Mod 名、甚至找不到 .ini 而判成"已解压未入库"。
         try:
-            children = list(dest.iterdir())
-            if len(children) == 1 and children[0].is_dir():
+            for _ in range(4):
+                children = list(dest.iterdir())
+                if len(children) != 1 or not children[0].is_dir():
+                    break
                 inner = children[0]
                 for item in list(inner.iterdir()):
                     shutil.move(str(item), str(dest / item.name))

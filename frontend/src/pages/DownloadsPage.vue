@@ -30,7 +30,7 @@ const {
   // 已下载
   hasDone, doneItems,
   // 角色立绘
-  avatarTask, avatars,
+  avatarTask, avatarDone, avatars,
   // 官方文件修复
   officialTask, official, officialRows, officialPercent, officialText, officialBadge,
   officialCanRetry, cancelOfficialRepair, retryOfficialRepair,
@@ -73,9 +73,9 @@ const {
       @control="control"
     />
 
-    <!-- 角色立绘下载（用户点角色墙顶部那个按钮才会出现） -->
+    <!-- 角色立绘下载（进行中显示进度；完成后自动归入下方「已下载」） -->
     <TaskProgressCard
-      v-if="avatarTask"
+      v-if="avatarTask && !avatarDone"
       :title="t('角色立绘')"
       :badge="avatars.text"
       :message="avatarTask.message"

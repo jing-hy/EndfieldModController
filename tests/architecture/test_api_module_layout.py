@@ -37,7 +37,7 @@ ADAPTER = PKG / "adapters" / "session_ports.py"
 
 #: 接口层：16 个 mixin，一个文件一个领域（与 js_api 的方法分组一一对应）。
 MIXIN_MODULES = {
-    "archive_import", "core", "deps", "download", "inject_guard", "launch", "logs",
+    "archive_import", "core", "deps", "download", "download_prefetch", "inject_guard", "launch", "logs",
     "maintenance", "mods", "plugins", "risk", "settings", "state", "store",
     "ui_automation", "update",
 }
