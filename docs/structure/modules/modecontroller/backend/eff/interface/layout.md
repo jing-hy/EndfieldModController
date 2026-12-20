@@ -11,11 +11,12 @@ description:
   en: >
       Resolve game directory and EFF pack root.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.752Z"
-fingerprint: 1202112d54d5cbe76eeae5f6fdb61e577d78cfe5f0c77ba2620765e8c1e09961
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 755d466dab9588e57e86d295ecbce896f737a9f59d5247c4ab726dc3c71b4f1d
 source:
   - path: "endfieldmodcontroller/effpack/layout.py"
     line: 1
+    end_line: 26
 apis: []
 ---

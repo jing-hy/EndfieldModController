@@ -11,11 +11,13 @@ description:
   en: >
       官方清单索引、覆盖度、逐文件比对（ok / mismatch / not_covered / official_unknown）、导入。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.637Z"
-fingerprint: 8fc9f589ba87e2f3eb5b15bc434291e0c3c4e9f139bf2daef9342bc70948a0eb
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 6f56c5c99530a2972e8952f344a5ed706ad33038898cdaa745f302f0938930ea
 source:
   - path: "endfieldmodcontroller/usecases/baseline/official.py"
+    line: 1
+    end_line: 208
 apis:
   - protocol: rpc
     path: "baseline.read_official"

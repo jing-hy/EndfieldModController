@@ -11,13 +11,13 @@ description:
   en: >
       One line from head to tail: probe speed, trust the payload, skip if already complete, choose resume/single/trial-boost, then one shared verify-and-place step.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.717Z"
-fingerprint: cc8dad982b60fb8ae25441ae27fe8f1b86f9c7382e311ac45d15853f3024e734
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 49c7d9b999b65b494f219654fb222567a2c81117106bded01996ac5b79cfd3ba
 source:
   - path: "endfieldmodcontroller/usecases/net/attempt.py"
     line: 1
-    end_line: 367
+    end_line: 375
 apis:
   - protocol: rpc
     path: "net.attempt.attempt_line"

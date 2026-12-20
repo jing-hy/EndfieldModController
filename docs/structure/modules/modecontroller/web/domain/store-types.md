@@ -11,11 +11,13 @@ description:
   en: >
       Type declarations for the JS store.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.028Z"
-fingerprint: 06adcfda4e934c40192f78257f85cd77e8ac670148f0e94ad70f67728ce615d7
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 38cfcfbd5e41b53855cc776652d187d95bce5398cee425195f9fc2fb05a1fba9
 source:
   - path: "frontend/src/store.d.ts"
+    line: 1
+    end_line: 54
 apis:
   - protocol: rpc
     path: "src.store.d.PAGE_IDS"

@@ -11,17 +11,31 @@ description:
   en: >
       Build and release pipeline, version bumping, asset upload, structure sync, addon build shell (skipped when no compiler).
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.022Z"
-fingerprint: 89834393933cd5dbe0cafaf391a08d2ee7e42c29081b5d5011e034441966298c
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: f8df2f24fc25bda841803665dae720fce3bba3178bffb714e52631594b6950d5
 source:
   - path: "tests/tools/test_addon_hook.py"
+    line: 1
+    end_line: 58
   - path: "tests/tools/test_build_release_editions.py"
+    line: 1
+    end_line: 42
   - path: "tests/tools/test_exe_trim.py"
+    line: 1
+    end_line: 99
   - path: "tests/tools/test_official_candidates.py"
+    line: 1
+    end_line: 167
   - path: "tests/tools/test_release_artifact_version.py"
+    line: 1
+    end_line: 76
   - path: "tests/tools/test_sync_structure.py"
+    line: 1
+    end_line: 56
   - path: "tests/tools/test_upload_release_assets.py"
+    line: 1
+    end_line: 90
 apis:
   - protocol: rpc
     path: "tools.tools._Env_AddonHookTests"

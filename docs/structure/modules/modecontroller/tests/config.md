@@ -11,17 +11,31 @@ description:
   en: >
       Atomic config writes and corruption isolation, data-root relocation, edition, lenient JSON, switch persistence round-trips, desktop-launch relocation.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.997Z"
-fingerprint: 3b40d85c8abc986cf98bb027348d5a4107bf70d633136a3042741b42f1a2ad25
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 4c1ecfabe093e34cba3fb79d81a991aaad9f7ea69c48bf2a23cda59a29a12afa
 source:
   - path: "tests/config/test_config_data_root_relocation.py"
+    line: 1
+    end_line: 328
   - path: "tests/config/test_config_unsaved_changes.py"
+    line: 1
+    end_line: 156
   - path: "tests/config/test_desktop_root.py"
+    line: 1
+    end_line: 306
   - path: "tests/config/test_edition.py"
+    line: 1
+    end_line: 165
   - path: "tests/config/test_lenient_json.py"
+    line: 1
+    end_line: 78
   - path: "tests/config/test_settings_extras.py"
+    line: 1
+    end_line: 199
   - path: "tests/config/test_switch_persist_roundtrip.py"
+    line: 1
+    end_line: 54
 apis:
   - protocol: rpc
     path: "config.config.STAGING_TAIL"

@@ -11,13 +11,13 @@ description:
   en: >
       位置优先 + 长度优先的别名匹配，带 high/low/none 置信度与候选。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.758Z"
-fingerprint: 342b6418d5d25672c05dec2ad121ed8533bfb20a929c8edec525fd1e6cba4783
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 42e377eb21bdd5e53203ad46656c5e2d112d33bd544ca1ba6ed7fd7f06b862c4
 source:
   - path: "endfieldmodcontroller/usecases/library/characters.py"
     line: 1
-    end_line: 227
+    end_line: 264
 apis:
   - protocol: rpc
     path: "match_character"

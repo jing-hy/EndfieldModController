@@ -11,13 +11,13 @@ description:
   en: >
       Mod 下载 / 组件更新 / 自更新 的阶段、进度聚合、取消与失效。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.610Z"
-fingerprint: 88a02f346242003554fbd500a4bd9c6c0aed0811f2d6aafadb61d552bcf78c12
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: b09dd55f158aa1955c25bbadf8d712a42a8c37581ed89e3a95767963f0e339d0
 source:
   - path: "endfieldmodcontroller/usecases/session/tasks.py"
     line: 1
-    end_line: 485
+    end_line: 523
 apis:
   - protocol: rpc
     path: "session.tasks.queue_item"

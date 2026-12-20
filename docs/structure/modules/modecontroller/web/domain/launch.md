@@ -11,11 +11,13 @@ description:
   en: >
       Switches, layout, status lines, log tones (pure).
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.756Z"
-fingerprint: ccfca9c04323dcb08c108de30ec8728ffcab5e2d9dd7ec12c5601ac40d8b6f82
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 8774ffdc612f51492e52a11ed93845cafa8004cc1edece0dc7326ba9bda0bc09
 source:
   - path: "frontend/src/domain/launch.ts"
+    line: 1
+    end_line: 449
 apis:
   - protocol: rpc
     path: "domain.launch.RESHADE_MASTER_KEY"

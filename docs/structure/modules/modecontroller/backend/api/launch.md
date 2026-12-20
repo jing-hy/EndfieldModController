@@ -11,13 +11,13 @@ description:
   en: >
       The whole path that brings the game up: staging, pre-launch preview, and the entry points for the official UI / migoto loader / game itself, plus forced shutdown and running-state probes. A real launch records a monotonic timestamp (api._launch_intent_at) so the overlay gate can tell whether this game run was started by us.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.750Z"
-fingerprint: 5042ce84a7363d5fb43fd960d0226f1ab7abf904bd6b2e5375ef6810eaf79873
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: c685c0bf72dbb1b023822448348c5900d6519c1f85a11538e759d30cc8c284c0
 source:
   - path: "endfieldmodcontroller/api/mixins/launch.py"
     line: 1
-    end_line: 394
+    end_line: 407
 apis:
   - protocol: rpc
     path: "prepare"

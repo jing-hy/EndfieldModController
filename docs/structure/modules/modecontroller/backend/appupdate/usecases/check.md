@@ -11,12 +11,13 @@ description:
   en: >
       Cache hit and TTL, per-channel isolation and writing the cache.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.617Z"
-fingerprint: f6665792b886f63c2d737dd9019fa18663b6725ad4e476450bb15adc3d3e3e1b
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 848810012c1637e90809456e6e9d602fd707cd4b1222ece05c64a3d6c1c21a3c
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/check.py"
     line: 1
+    end_line: 163
 apis:
   - protocol: rpc
     path: "appupdate.check.check_update"

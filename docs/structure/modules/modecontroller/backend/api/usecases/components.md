@@ -11,13 +11,13 @@ description:
   en: >
       四道闸门、组件标签表、开关回读。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.605Z"
-fingerprint: c99d5739d3ad6e91279594552aa6c7a2a54be7fd641e7bde8207c65b952dbd39
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 944603b3947b0c13414a456b5baba8af1a27440eacac6998b5731ba89ec2d42f
 source:
   - path: "endfieldmodcontroller/usecases/session/components.py"
     line: 1
-    end_line: 276
+    end_line: 283
 apis:
   - protocol: rpc
     path: "session.components.Gate"

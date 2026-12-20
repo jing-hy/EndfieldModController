@@ -11,12 +11,13 @@ description:
   en: >
       Reversibly toggle EFF via renaming plugin/eff.dll without touching config or mods.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:10:25.285Z"
-fingerprint: fcc7c6cc9de271c022a695e1264a44d16764891316986ef6fc68014bc1b81d83
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: eda8ddc3ec1cb3e06dd715e4c5e953beeb03793f62d666fa7bbb192694bc9156
 source:
   - path: "endfieldmodcontroller/usecases/eff/toggle.py"
     line: 1
+    end_line: 59
 apis:
   - protocol: rpc
     path: "eff.toggle.set_enabled"

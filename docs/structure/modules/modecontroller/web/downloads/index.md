@@ -11,13 +11,13 @@ description:
   en: >
       Download centre UI: a unified task list for mods and components with pause/resume/cancel/clear, plus progress and log box for component tasks.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.044Z"
-fingerprint: 1b417a1b0e11f787111cff9803420565bedede41104f28b215207944dbb3ef7e
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: af61d16241be39006efefd883776bfcaabaaf41cebefdf06d798015a5c3bb25c
 source:
   - path: "frontend/src/pages/DownloadsPage.vue"
     line: 1
-    end_line: 129
+    end_line: 134
 deps:
   - kind: call
     to: modecontroller.web.bridge

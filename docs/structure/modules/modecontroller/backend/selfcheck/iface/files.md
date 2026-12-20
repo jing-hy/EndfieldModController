@@ -11,13 +11,13 @@ description:
   en: >
       素材来源、找文件/找插件、带备份的解压。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.974Z"
-fingerprint: fed82414f7141b1be12e9997cb8619fd187bbd6d62fe696ad0241e81b748b349
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 41415aa687824c568314ca586daaab822d312118062d0b8192ed07359a03b292
 source:
   - path: "endfieldmodcontroller/selfcheck/files.py"
     line: 1
-    end_line: 183
+    end_line: 189
 apis:
   - protocol: rpc
     path: "selfcheck.files.isfile"

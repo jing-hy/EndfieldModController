@@ -11,13 +11,13 @@ description:
   en: >
       Paste URLs on the library page to fetch mods. Up to 4 jobs run in parallel (each through fastnet); files land in `runtime\downloads\`, extractable ones are imported like drag-and-drop, the rest are reported as "manual extraction needed". GameBanana page URLs are resolved via apiv11 into the real file URL plus cover, author and version; unreachable pops a VPN hint. Downloads parallel, importing serial.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.596Z"
-fingerprint: 8462ff50eb7694d21d58831364c881f68a853818d460d37c271d5d67dd676ad0
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: c9fd44ba608383edb097556cc76f21510c8635956994907515c96961714e6aac
 source:
   - path: "endfieldmodcontroller/api/mixins/download.py"
     line: 1
-    end_line: 684
+    end_line: 693
 apis:
   - protocol: rpc
     path: "start_mod_download"

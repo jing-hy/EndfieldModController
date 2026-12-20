@@ -11,13 +11,13 @@ description:
   en: >
       The single launch sequence plus testable pure decisions; reaches the outside only through declared ports.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.740Z"
-fingerprint: 72764ff5b054861e268a2eb2db93ec6d9372cb3b428bf9e0055d184ad0568d55
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 3f024e24f4fa23123379f9d7a0a6ba70027b041084b001d94ab2cc06b965c2bd
 source:
   - path: "endfieldmodcontroller/usecases/bootstrap.py"
     line: 1
-    end_line: 660
+    end_line: 662
 apis:
   - protocol: rpc
     path: "usecases.bootstrap.launch_env_from"

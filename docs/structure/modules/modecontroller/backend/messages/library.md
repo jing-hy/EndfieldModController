@@ -11,11 +11,13 @@ description:
   en: >
       Copy for the mod library, classification, activation, baseline and cleanup.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.037Z"
-fingerprint: 1c3b79a06b5fbbc831816649c80c5c541e743d84fd3f2df89785d32e0fff519c
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 197292142737c8e02fdeacca1b8022faff0d201d4f5b50958d2295359c307414
 source:
   - path: "endfieldmodcontroller/messages/library.py"
+    line: 1
+    end_line: 105
 apis:
   - protocol: file
     path: "library"

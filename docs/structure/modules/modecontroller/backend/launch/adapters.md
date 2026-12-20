@@ -11,13 +11,13 @@ description:
   en: >
       Thin forwarders implementing every declared port method onto existing modules; no business decisions.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.753Z"
-fingerprint: 1bf6adb1fae684cb16d79de8c58f93f87455f20a18ef52fc937b74332b78e228
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 2f6691cd4b82c22b0fdc99d6710884b42739ea2ce3dcf0b8ff884e8c07083b5b
 source:
   - path: "endfieldmodcontroller/adapters/launch_ports.py"
     line: 1
-    end_line: 331
+    end_line: 334
 apis:
   - protocol: rpc
     path: "launch.adapters.LaunchPorts"

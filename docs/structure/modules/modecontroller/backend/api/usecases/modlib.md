@@ -11,13 +11,13 @@ description:
   en: >
       改名 / 分组 / 角色 / 封面 / 移除的判定。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.607Z"
-fingerprint: 734e806f15788030fe14c421078182f532deb1bd8da5c00357894e7161ef2bce
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 4f63f98b9e3210a151827a1882f539fb2ff647b37aae5f1c3c90972f987db37f
 source:
   - path: "endfieldmodcontroller/usecases/session/modlib.py"
     line: 1
-    end_line: 418
+    end_line: 425
 apis:
   - protocol: rpc
     path: "session.modlib.mod_not_found"

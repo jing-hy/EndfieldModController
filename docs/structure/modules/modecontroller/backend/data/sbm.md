@@ -11,9 +11,9 @@ description:
   en: >
       Sync the jiggle-physics parameter table with its upstream source: parse the published table, merge per character, write it to the places the plugin reads, and report whether the installed data is current.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.673Z"
-fingerprint: f6f3965266bcc80125b1ba60af6c02665a667b0a4a22628a9729725a1babf47c
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: dba0dc565ac4a2aa70647dafd46c07ce265c8bf24d2d6e90060ddcff293a01e6
 source:
   - path: "endfieldmodcontroller/sbm_data_sync.py"
     line: 220

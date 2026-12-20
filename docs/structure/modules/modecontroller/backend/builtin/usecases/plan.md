@@ -11,11 +11,13 @@ description:
   en: >
       离线优先还是上游优先、挑哪个资产、包里只要哪几个成员。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.646Z"
-fingerprint: 4bf69cba8eca125394a114230643ef27e1a5768dd81d6889b09bf940f7aaa3f8
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: f09ba056e1f6f9772387a22fa1c937d170a18a7ad734ed85f94e0c8d4df76839
 source:
   - path: "endfieldmodcontroller/usecases/builtin/plan.py"
+    line: 1
+    end_line: 114
 apis:
   - protocol: rpc
     path: "builtin.plan.resolve_asset"

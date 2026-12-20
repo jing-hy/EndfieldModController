@@ -11,20 +11,40 @@ description:
   en: >
       Single instance and process locks, zombie reclamation, file-watch prompts, alerts, antivirus detection, UI automation, elevation hints.
       
-revision: e90e871531387b04bed4d70e2b525f5df827819a
-updated_at: "2026-12-15T15:59:40.204Z"
-fingerprint: 4551346d961751a0ffb94eca47e9d63038c13de3303e445db0c0b8974ef9bce7
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 2497114348207249245cb5ca2e515f729dce33102c33eabeb711b3691a5b74b2
 source:
   - path: "tests/misc/test_alerts.py"
+    line: 1
+    end_line: 340
   - path: "tests/misc/test_antivirus.py"
+    line: 1
+    end_line: 124
   - path: "tests/misc/test_elevated_hint.py"
+    line: 1
+    end_line: 24
   - path: "tests/misc/test_filewatch.py"
+    line: 1
+    end_line: 260
   - path: "tests/misc/test_filewatch_switch_aware.py"
+    line: 1
+    end_line: 185
   - path: "tests/misc/test_single_instance.py"
+    line: 1
+    end_line: 116
   - path: "tests/misc/test_ui_automation.py"
+    line: 1
+    end_line: 212
   - path: "tests/misc/test_who_is_running.py"
+    line: 1
+    end_line: 91
   - path: "tests/misc/test_winlocks.py"
+    line: 1
+    end_line: 74
   - path: "tests/misc/test_zombie_reclaim.py"
+    line: 1
+    end_line: 79
 apis:
   - protocol: rpc
     path: "misc.misc._Env_AlertsTests"

@@ -11,12 +11,13 @@ description:
   en: >
       Re-verify after download.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.618Z"
-fingerprint: 16df606333b03d162cf18bb0ff28bb524b6f629db69fae84fc1138161fabf2ea
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 18faf941784ab25b541deb76c6e96d802d336c0315d4c083100d4949b3014ac3
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/download.py"
     line: 1
+    end_line: 90
 apis:
   - protocol: rpc
     path: "appupdate.download.download_update"

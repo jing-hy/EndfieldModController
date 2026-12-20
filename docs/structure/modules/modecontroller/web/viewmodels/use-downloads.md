@@ -11,11 +11,13 @@ description:
   en: >
       Snapshot polling, serialised controls.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.045Z"
-fingerprint: 2580450a05d5695571f5ed32993c34a098d5135dd6c2bafd6218f747ae0c5cd3
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: aa9397278978017f8631e0468b7bd671a2e246626592d125d558ce52cf97cffe
 source:
   - path: "frontend/src/viewmodels/useDownloads.ts"
+    line: 1
+    end_line: 597
 apis:
   - protocol: rpc
     path: "viewmodels.useDownloads.POLL_INTERVAL_MS"

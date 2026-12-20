@@ -11,39 +11,97 @@ description:
   en: >
       Launch ordering and port injection, hotkey/unified panel protocol, overlay host, first-person and injection switches, first-screen no-network, offline end-to-end. Launch regressions are caught here before a user sees them.
       
-revision: e90e871531387b04bed4d70e2b525f5df827819a
-updated_at: "2026-12-15T16:28:20.264Z"
-fingerprint: dae22c110519a17a1b81d91b59d46d31b3cabe9228611951b54915761a5538ae
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 2386a61c64f3b8f574d7c93e47abd9c79122aabf3911e7ee5111ee3414deb70e
 source:
   - path: "tests/launch/test_component_position_alignment.py"
+    line: 1
+    end_line: 256
   - path: "tests/launch/test_controller_ini_lint.py"
+    line: 1
+    end_line: 106
   - path: "tests/launch/test_e2e_offline.py"
+    line: 1
+    end_line: 139
   - path: "tests/launch/test_firstperson_defaults.py"
+    line: 1
+    end_line: 187
   - path: "tests/launch/test_firstperson_sync.py"
+    line: 1
+    end_line: 48
   - path: "tests/launch/test_game_dir_subdir_injections.py"
+    line: 1
+    end_line: 140
   - path: "tests/launch/test_hot_reload.py"
+    line: 1
+    end_line: 110
   - path: "tests/launch/test_hot_reload_semantics.py"
+    line: 1
+    end_line: 151
   - path: "tests/launch/test_hotkey_lock_guard.py"
+    line: 1
+    end_line: 129
   - path: "tests/launch/test_hotkey_panel.py"
+    line: 1
+    end_line: 1088
   - path: "tests/launch/test_injection_switches.py"
+    line: 1
+    end_line: 373
   - path: "tests/launch/test_injector_backup_externalized.py"
+    line: 1
+    end_line: 182
   - path: "tests/launch/test_injecttrace.py"
+    line: 1
+    end_line: 312
   - path: "tests/launch/test_launch_dedup.py"
+    line: 1
+    end_line: 44
   - path: "tests/launch/test_launch_missing_modules.py"
+    line: 1
+    end_line: 97
   - path: "tests/launch/test_launch_pure_helpers.py"
+    line: 1
+    end_line: 130
   - path: "tests/launch/test_launch_stability_guards.py"
+    line: 1
+    end_line: 108
   - path: "tests/launch/test_launch_stage_progress.py"
+    line: 1
+    end_line: 76
   - path: "tests/launch/test_launcher_api.py"
+    line: 1
+    end_line: 355
   - path: "tests/launch/test_locked_hotkey.py"
+    line: 1
+    end_line: 62
   - path: "tests/launch/test_minimal_injection.py"
+    line: 1
+    end_line: 138
   - path: "tests/launch/test_overlay_api.py"
+    line: 1
+    end_line: 350
   - path: "tests/launch/test_overlay_gate.py"
+    line: 1
+    end_line: 238
   - path: "tests/launch/test_overlay_host.py"
+    line: 1
+    end_line: 81
   - path: "tests/launch/test_overlay_html_path.py"
+    line: 1
+    end_line: 66
   - path: "tests/launch/test_overlay_window_move.py"
+    line: 1
+    end_line: 154
   - path: "tests/launch/test_panel_model.py"
+    line: 1
+    end_line: 244
   - path: "tests/launch/test_startup_no_network.py"
+    line: 1
+    end_line: 119
   - path: "tests/launch/test_launch_staging_consistency.py"
+    line: 1
+    end_line: 117
 apis:
   - protocol: rpc
     path: "launch.test_component_position_alignment.env"

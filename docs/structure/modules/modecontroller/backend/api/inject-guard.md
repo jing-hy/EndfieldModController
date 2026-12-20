@@ -11,13 +11,13 @@ description:
   en: >
       The anti-cheat / injection safety surface: enter and leave the elevated-anti-cheat safe mode, switch the d3d12 proxy mode on and off, audit / clean / restore what third-party files sit in the game folder, and report multi-instance status.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.035Z"
-fingerprint: c457b1b4f782866f2d169dfa8fca15f21575afb111d69428ff4bbb9a2d1835de
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 5dd07f5380f0fa63f641ce66def7edd171c722b2e66dcc12575fa3c275802ced
 source:
   - path: "endfieldmodcontroller/api/mixins/inject_guard.py"
     line: 1
-    end_line: 461
+    end_line: 566
 apis:
   - protocol: rpc
     path: "enable_anti_cheat_safe_mode"

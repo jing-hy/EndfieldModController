@@ -11,13 +11,19 @@ description:
   en: >
       228 offline pytest files under tests/, grouped by subject under test (16 groups): every path is patched to tmp_path, no network, no touching the real game dir or runtime. Grouping rules: docs/dev/测试分组.md; run scripts/run_tests.py (--changed daily / --group one group / tests --serial before delivery).
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.006Z"
-fingerprint: cd12ce8f88cde45e8c9c0deacebf10d5fada7049077b4a3f3c646821a38afe9e
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: d20571f69c805ea5a61fa80bc3b3397970f726ab487c725bc1178d0a3611984d
 source:
   - path: "pytest.ini"
+    line: 1
+    end_line: 19
   - path: "tests/conftest.py"
+    line: 1
+    end_line: 72
   - path: "docs/dev/测试分组.md"
+    line: 1
+    end_line: 335
 deps:
   - kind: reference
     to: modecontroller.backend

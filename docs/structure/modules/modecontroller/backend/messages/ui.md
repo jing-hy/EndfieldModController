@@ -11,11 +11,13 @@ description:
   en: >
       Prompt copy returned by the interface layer and session use cases.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.038Z"
-fingerprint: ba591ee455700cf9f7384eb4d327a36dd20dd479100f473c146ed39268de5421
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 4d72514604f649dc8dd752d745cc99f0dccccdfdbc78b231ad80bc6efe284706
 source:
   - path: "endfieldmodcontroller/messages/ui.py"
+    line: 1
+    end_line: 284
 apis:
   - protocol: file
     path: "ui"

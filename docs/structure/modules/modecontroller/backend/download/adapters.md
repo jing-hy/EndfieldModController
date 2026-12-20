@@ -11,13 +11,13 @@ description:
   en: >
       Thin forwarders from the six ports to the interface layer; no decisions, no exception translation.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.709Z"
-fingerprint: 75f78b2327b275b93d32ef5f2057826f80dcf4bd08ea022d9e71852c56b1491f
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 5ce925f257b2fa91131267c4723bcd70224b077153ea885db9939f580987ce9a
 source:
   - path: "endfieldmodcontroller/adapters/net_ports.py"
     line: 1
-    end_line: 221
+    end_line: 237
 apis:
   - protocol: rpc
     path: "download.adapters.NetPorts"

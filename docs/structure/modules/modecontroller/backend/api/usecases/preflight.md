@@ -11,13 +11,13 @@ description:
   en: >
       风险汇集、启动门禁顺序、注入守卫链（唯一顺序）。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.608Z"
-fingerprint: 5cacba4fa07b14a228ca5e63dff13dc65fa7292122b019719e19350c79c2b613
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: e8c8ff3353f81e8ea297441ea4ef6c3e25ed177dc2cac6319f9b5fb09dce7952
 source:
   - path: "endfieldmodcontroller/usecases/session/preflight.py"
     line: 1
-    end_line: 687
+    end_line: 698
 apis:
   - protocol: rpc
     path: "session.preflight.failure_text"

@@ -11,17 +11,31 @@ description:
   en: >
       Diagnostic bundle scope and zip entries, non-misleading log wording, stale temp cleanup, graphics-stack facts. Whether we can see the user scene at all depends on this group.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.998Z"
-fingerprint: c3cb653adf6b66a26a9648967091037706ba60ac8d8eb6dee97aaa5210c479fa
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 539c8800a0b881fbc5c9f4aa6b6cc7ec1646eb9bbfe76c754e64adc6c1f02671
 source:
   - path: "tests/diagnostics/test_diagnosis_collects_logs.py"
+    line: 1
+    end_line: 105
   - path: "tests/diagnostics/test_diagnosis_files.py"
+    line: 1
+    end_line: 255
   - path: "tests/diagnostics/test_diagnosis_wiring.py"
+    line: 1
+    end_line: 125
   - path: "tests/diagnostics/test_diagnostics_capture.py"
+    line: 1
+    end_line: 527
   - path: "tests/diagnostics/test_graphics_stack_report.py"
+    line: 1
+    end_line: 36
   - path: "tests/diagnostics/test_log_wording_no_misleading.py"
+    line: 1
+    end_line: 93
   - path: "tests/diagnostics/test_stale_temp_cleanup.py"
+    line: 1
+    end_line: 223
 apis:
   - protocol: rpc
     path: "diagnostics.test_diagnosis_collects_logs.env"

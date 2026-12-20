@@ -11,11 +11,13 @@ description:
   en: >
       One queue item.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.029Z"
-fingerprint: fa2a14852fd9d5b9f59b83f7b37b671f11319c7983ee5385a0d06062db83e7a2
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 985e1d2cc13079c28b2a4439affc0db38457f62c8395870c0a2b87d5aa7ae0c4
 source:
   - path: "frontend/src/components/downloads/QueueItem.vue"
+    line: 1
+    end_line: 89
 apis:
   - protocol: rpc
     path: "downloads.QueueItem.item"

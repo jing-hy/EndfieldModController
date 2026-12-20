@@ -11,9 +11,9 @@ description:
   en: >
       The posing / MMD plugin: detect whether its payload is deployed and consistent with its install record, run its own deploy wizard when missing, enable/disable, remove, open its web UI — the program manages it but never reimplements it.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.730Z"
-fingerprint: aec0409e4d2c107b5d069393e1ef4b26279b99569f56827f76f62e866a85b419
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: ed0a7112676ecce2150edc0c2f06d20e503e21b1513495ff42499ff73273c529
 source:
   - path: "endfieldmodcontroller/poser.py"
     line: 202

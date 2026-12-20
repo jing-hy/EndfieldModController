@@ -11,13 +11,13 @@ description:
   en: >
       唯一顺序：Lite 分支、先后依赖、末尾所有人按开关归位。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:10:25.257Z"
-fingerprint: 7cc604041e3c7d0d65ae1f24fc564b6152fbfc034907e28673274a26cdbe6692
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 8417d8bf448eb3d5e27b1cada8d0706f1e9f87a3b49ffe91340422fd95ff0d8a
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/orchestrate.py"
     line: 1
-    end_line: 185
+    end_line: 196
 apis:
   - protocol: rpc
     path: "selfcheck.orchestrate.ensureall"

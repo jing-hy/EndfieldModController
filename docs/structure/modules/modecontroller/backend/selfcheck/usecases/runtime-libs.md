@@ -11,13 +11,13 @@ description:
   en: >
       VC++ 只报不改、游戏目录 DLSS 运行库。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.978Z"
-fingerprint: 23f7577e3e7cd4a7ab9922c08ef2528bc12d5198998e5b2ac88381db0b324787
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 36cff631cc2fb2328abbeaad4ad8a1b36cf2b0b7db1e78fb4c009136c0fed4b7
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/runtime_libs.py"
     line: 1
-    end_line: 158
+    end_line: 166
 apis:
   - protocol: rpc
     path: "selfcheck.runtimelibs.vcruntimeoutdated"

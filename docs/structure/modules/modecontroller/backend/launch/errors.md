@@ -11,16 +11,16 @@ description:
   en: >
       Exception type for the launch pipeline.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.742Z"
-fingerprint: 3ce349e26da197e14dfb59efc4979e9cc228676b201aa0764252afcaf08372cb
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 7923b6883b164b11e53c39576d2f39ef24aba6d9c8aee6403edc459682da2e59
 source:
   - path: "endfieldmodcontroller/launch/errors.py"
     line: 1
-    end_line: 7
+    end_line: 10
   - path: "endfieldmodcontroller/usecases/errors.py"
     line: 1
-    end_line: 9
+    end_line: 17
 apis:
   - protocol: rpc
     path: "usecases.errors.LaunchError"

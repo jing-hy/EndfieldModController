@@ -11,13 +11,13 @@ description:
   en: >
       底座文件、shader/贴图清单与补齐。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.976Z"
-fingerprint: aa606cb30060c7c4eae8ab8a68f7e1243723c5b62258fc8b7304e444483675d6
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: e7536587e7f7322091c68d672a150b442dd5d48ae36ec4ee5706280b2c3f403b
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_files.py"
     line: 1
-    end_line: 260
+    end_line: 274
 apis:
   - protocol: rpc
     path: "selfcheck.dlss5files.checkdlss5dir"

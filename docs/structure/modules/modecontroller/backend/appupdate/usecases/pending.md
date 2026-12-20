@@ -11,12 +11,13 @@ description:
   en: >
       Whether it is the current release, already up to date, or installed without effect.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.620Z"
-fingerprint: f3f4dee9084c9609a8ce5140a69612fca7ad50ea197b942f9426365a9f38aa88
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 7c73ef764456ba5b2c7b89bc5e54237f684c7f44461f3ab24a2df2764cb6646c
 source:
   - path: "endfieldmodcontroller/usecases/appupdate/pending.py"
     line: 1
+    end_line: 113
 apis:
   - protocol: rpc
     path: "appupdate.pending.pending_payload"

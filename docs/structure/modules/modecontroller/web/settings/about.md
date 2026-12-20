@@ -11,11 +11,13 @@ description:
   en: >
       Eight about cards.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.758Z"
-fingerprint: 7e6ee64b393ee666cea06aeaee6ba5c3c3940922ca70a0d1730b4dc6fa8c9def
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: b3387cd784c3bdabceab564ba3837eea01be7218cf310da178ab42e4a88047c4
 source:
   - path: "frontend/src/pages/AboutPage.vue"
+    line: 1
+    end_line: 133
 apis:
   - protocol: file
     path: "AboutPage"

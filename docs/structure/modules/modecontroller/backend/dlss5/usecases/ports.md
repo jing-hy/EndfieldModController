@@ -11,13 +11,13 @@ description:
   en: >
       Seven ports declared by the domain, implemented by the interface layer, injected at the composition root: files, archives, upstream, sources, runtime, edition, batches.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.708Z"
-fingerprint: 32af1a8da7b7d5227ff2c067190fe5c1f36735b9ce54b2e967c2928def9edc93
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 8259747d076fd246e476c0d1f80d8d0c975404a52fe5b904c66160eac430de7b
 source:
   - path: "endfieldmodcontroller/usecases/dlss5/ports.py"
     line: 1
-    end_line: 120
+    end_line: 123
 apis:
   - protocol: rpc
     path: "dlss5.ports.Files"

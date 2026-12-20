@@ -11,29 +11,67 @@ description:
   en: >
       Builtin component manifest and install, bundled asset expansion and baselines, version tables, offline dependency bundles, PE deps, XXMI / RabbitFX update following.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:10:25.266Z"
-fingerprint: 20fd455c34a9bcdff320bdbb7f5e3e0b038d7176a578f5c5793778cd4f94f7c4
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 73f72fa1f73301b99c9b445af21bf687ac92becae40c427448d2bba518b802e5
 source:
   - path: "tests/components/test_asset_expand_idempotent.py"
+    line: 1
+    end_line: 124
   - path: "tests/components/test_asset_fetch_fallback.py"
+    line: 1
+    end_line: 124
   - path: "tests/components/test_asset_group_fallback.py"
+    line: 1
+    end_line: 153
   - path: "tests/components/test_asset_manifest_merge.py"
+    line: 1
+    end_line: 117
   - path: "tests/components/test_asset_report_parked.py"
+    line: 1
+    end_line: 84
   - path: "tests/components/test_assets_bundle_import.py"
+    line: 1
+    end_line: 241
   - path: "tests/components/test_check_component_versions.py"
+    line: 1
+    end_line: 352
   - path: "tests/components/test_check_component_versions_characters.py"
+    line: 1
+    end_line: 99
   - path: "tests/components/test_check_updates_builtin.py"
+    line: 1
+    end_line: 82
   - path: "tests/components/test_component_registry.py"
+    line: 1
+    end_line: 107
   - path: "tests/components/test_component_version_table.py"
+    line: 1
+    end_line: 128
   - path: "tests/components/test_dep_progress_bytes.py"
+    line: 1
+    end_line: 92
   - path: "tests/components/test_dependencies.py"
+    line: 1
+    end_line: 113
   - path: "tests/components/test_offline_deps.py"
+    line: 1
+    end_line: 189
   - path: "tests/components/test_pedeps.py"
+    line: 1
+    end_line: 199
   - path: "tests/components/test_rabbitfx_update.py"
+    line: 1
+    end_line: 267
   - path: "tests/components/test_runtime_deps.py"
+    line: 1
+    end_line: 232
   - path: "tests/components/test_vc_runtime.py"
+    line: 1
+    end_line: 176
   - path: "tests/components/test_xxmi_update_follows_user.py"
+    line: 1
+    end_line: 205
 apis:
   - protocol: rpc
     path: "components.test_asset_expand_idempotent.env"

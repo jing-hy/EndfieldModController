@@ -11,13 +11,13 @@ description:
   en: >
       Reads Windows Error Reporting files: faulting module, exception code and data in plain language.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.962Z"
-fingerprint: 27577fd8088905da0d6c249058b438d1f670211b6a4e71c92245b490b1bd9534
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 0f575d67d95b53f47058c75a77779fe65147345b3e34f97e96efeb02aba03a24
 source:
   - path: "endfieldmodcontroller/crash/wer.py"
     line: 1
-    end_line: 143
+    end_line: 145
 apis:
   - protocol: rpc
     path: "wer_crash_modules"

@@ -11,11 +11,13 @@ description:
   en: >
       Queue sections, progress wording, stall rules.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.044Z"
-fingerprint: 37b4e4575c75695adadfc9996481931e2221887fe77e1f16c16f0c632b70c4e3
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 61c00fded9d2da0f0d90bab62c102930fc0e0b5bc2b34c65713224656043b3bc
 source:
   - path: "frontend/src/domain/downloads.ts"
+    line: 1
+    end_line: 409
 apis:
   - protocol: rpc
     path: "domain.downloads.DONE_STATUS"

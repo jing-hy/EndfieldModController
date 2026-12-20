@@ -10,13 +10,13 @@ description:
   en: >
       Recognises bad archives before extraction by checking zip CRC-32 and naming the real cause instead of failing mid-extract with a raw stack trace.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.750Z"
-fingerprint: 395e7ee77d7db5704bd1b8c8c40848b00d78edb75e6ea29aa1440b4e50a77176
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 69ce7515ddc5530f0ca1dfa3453f88c34d2312f5a32b8df3cc8a6e83b5673705
 source:
   - path: "endfieldmodcontroller/archive_check.py"
     line: 1
-    end_line: 76
+    end_line: 83
 apis:
   - protocol: rpc
     path: "verify_archive"

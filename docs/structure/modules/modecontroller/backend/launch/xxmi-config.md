@@ -11,13 +11,13 @@ description:
   en: >
       XXMI configuration reads and writes.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.749Z"
-fingerprint: ef14bdd6a6932d33548f109c2f13ff9c9f39c96cdf29637148c55ad3c4c39da6
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: bdd92f66cc6a0e2bfb2b8e33889bb0470749fd0e9f2cf0a63f4bdf7a87a8339c
 source:
   - path: "endfieldmodcontroller/launch/xxmi_config.py"
     line: 1
-    end_line: 305
+    end_line: 319
 apis:
   - protocol: rpc
     path: "launch.xxmi_config.dlss5_injection_status"

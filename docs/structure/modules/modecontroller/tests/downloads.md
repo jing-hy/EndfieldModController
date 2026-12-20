@@ -11,33 +11,79 @@ description:
   en: >
       Multi-line downloader (probe / line ordering / pieces / progress / pause / cancel / lock), download center, Mod download tasks. IO-heavy, so always run serially.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.001Z"
-fingerprint: 4a8102cd5ce7b157f6d24c0f4414b74c3b3ea858fa6e0568b7609eff43524741
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 298896ccabd311f1f4ebc3027c96073d85bf995bea407f6b59b468a9d0c791ec
 source:
   - path: "tests/downloads/test_download_center.py"
+    line: 1
+    end_line: 316
   - path: "tests/downloads/test_download_mirror.py"
+    line: 1
+    end_line: 129
   - path: "tests/downloads/test_download_pause.py"
+    line: 1
+    end_line: 180
   - path: "tests/downloads/test_download_retire_old.py"
+    line: 1
+    end_line: 101
   - path: "tests/downloads/test_download_speed_card.py"
+    line: 1
+    end_line: 94
   - path: "tests/downloads/test_download_stall_fixes.py"
+    line: 1
+    end_line: 135
   - path: "tests/downloads/test_downloads_keep_done.py"
+    line: 1
+    end_line: 57
   - path: "tests/downloads/test_fastnet_direct_slow.py"
+    line: 1
+    end_line: 129
   - path: "tests/downloads/test_fastnet_download_lock.py"
+    line: 1
+    end_line: 40
   - path: "tests/downloads/test_fastnet_lines.py"
+    line: 1
+    end_line: 126
   - path: "tests/downloads/test_fastnet_parallel_defaults.py"
+    line: 1
+    end_line: 29
   - path: "tests/downloads/test_fastnet_payload_guard.py"
+    line: 1
+    end_line: 108
   - path: "tests/downloads/test_fastnet_pcl_rules.py"
+    line: 1
+    end_line: 109
   - path: "tests/downloads/test_fastnet_progress_honesty.py"
+    line: 1
+    end_line: 46
   - path: "tests/downloads/test_fastnet_upsell_guard.py"
+    line: 1
+    end_line: 141
   - path: "tests/downloads/test_line_ordering.py"
+    line: 1
+    end_line: 87
   - path: "tests/downloads/test_mod_download.py"
+    line: 1
+    end_line: 757
   - path: "tests/downloads/test_multi_line_download.py"
+    line: 1
+    end_line: 98
   - path: "tests/downloads/test_pause_semantics.py"
+    line: 1
+    end_line: 79
   - path: "tests/downloads/test_probe_deadline.py"
+    line: 1
+    end_line: 79
   - path: "tests/downloads/test_progress_completion_aligned.py"
+    line: 1
+    end_line: 103
   - path: "tests/downloads/test_progress_monotonic.py"
+    line: 1
+    end_line: 150
   - path: "tests/downloads/test_slow_line_parallel.py"
+    line: 1
+    end_line: 104
 apis:
   - protocol: rpc
     path: "downloads.test_download_center.api"

@@ -11,11 +11,13 @@ description:
   en: >
       In-place menu.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.022Z"
-fingerprint: 0873a945eeca94cd2a279703a04414c703dde0f8353107f074cb5051df855cb7
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: fd98c41811a90f4a2dad34e8e18739361d4db95d97737aaef56606ab44d82208
 source:
   - path: "frontend/src/components/assist/AssistMenu.vue"
+    line: 1
+    end_line: 60
 apis:
   - protocol: rpc
     path: "assist.AssistMenu.menu"

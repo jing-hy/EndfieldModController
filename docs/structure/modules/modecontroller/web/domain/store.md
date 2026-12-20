@@ -11,11 +11,13 @@ description:
   en: >
       R18 tiers, paging, counts (pure).
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.028Z"
-fingerprint: 0812d37b8d6ad7ab9b592f59bfd23f22fee00db176183a3294a7f4a0cf2dd646
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 91756d9c32cb3ec0928e1fb7fa0bb250f830be83b9aade597305493ad66f305f
 source:
   - path: "frontend/src/domain/store.ts"
+    line: 1
+    end_line: 573
 apis:
   - protocol: rpc
     path: "domain.store.NSFW_MODES"

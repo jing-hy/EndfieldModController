@@ -11,11 +11,13 @@ description:
   en: >
       Launch sequence, polling, dialogs.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.758Z"
-fingerprint: 5d82a6b71d9f7412170a82eb31fc47ad82b13c6823b555570c312e4e70230e67
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 8604d0cd73ae211d9acd8125f7d83a4b2ac6eba3b77383aa9338ce15e078f96e
 source:
   - path: "frontend/src/viewmodels/useLaunch.ts"
+    line: 1
+    end_line: 788
 apis:
   - protocol: rpc
     path: "viewmodels.useLaunch.useLaunch"

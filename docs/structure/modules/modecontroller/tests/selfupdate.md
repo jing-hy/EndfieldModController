@@ -11,24 +11,52 @@ description:
   en: >
       Self-update query / download / replace, update channel and announcement feeds, estimate, web fallbacks, version semantics. If this breaks users never receive fixes.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:10:25.277Z"
-fingerprint: 40eef4dac259e43fda1549c42e66ab1c7da8afae3263209299681d93f2ed6c72
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 7b69a3f253704ed93acc107b3d3d1af4ecfa6eb6a2c3e06ceb8bed25f6a403d5
 source:
   - path: "tests/selfupdate/test_app_update_cache.py"
+    line: 1
+    end_line: 100
   - path: "tests/selfupdate/test_explicit_update_not_blocked.py"
+    line: 1
+    end_line: 106
   - path: "tests/selfupdate/test_feed_addon_toggle.py"
+    line: 1
+    end_line: 130
   - path: "tests/selfupdate/test_feed_auto_disable.py"
+    line: 1
+    end_line: 221
   - path: "tests/selfupdate/test_feed_known_good_versions.py"
+    line: 1
+    end_line: 80
   - path: "tests/selfupdate/test_selfupdate_forensics.py"
+    line: 1
+    end_line: 75
   - path: "tests/selfupdate/test_selfupdate_ineffective.py"
+    line: 1
+    end_line: 118
   - path: "tests/selfupdate/test_selfupdate_stale.py"
+    line: 1
+    end_line: 128
   - path: "tests/selfupdate/test_selfupdate_template.py"
+    line: 1
+    end_line: 75
   - path: "tests/selfupdate/test_update_channel.py"
+    line: 1
+    end_line: 152
   - path: "tests/selfupdate/test_update_entry_conflict.py"
+    line: 1
+    end_line: 160
   - path: "tests/selfupdate/test_update_estimate.py"
+    line: 1
+    end_line: 141
   - path: "tests/selfupdate/test_version_beta.py"
+    line: 1
+    end_line: 137
   - path: "tests/selfupdate/test_web_fallback.py"
+    line: 1
+    end_line: 144
 apis:
   - protocol: rpc
     path: "selfupdate.test_app_update_cache.test_app_update_api_defaults_to_force"

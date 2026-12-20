@@ -11,13 +11,13 @@ description:
   en: >
       随包资产展开与组件版本一致性。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.976Z"
-fingerprint: f781242cee65d60dc02b7b16ce4b124a2c10a3f6a637d093a0aebeebacbe5625
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 9d8e5cecd1dae1395e51d7553891c1ae1f79eacc5bca5bc9cdb0f6152e0f7954
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/assets.py"
     line: 1
-    end_line: 157
+    end_line: 163
 apis:
   - protocol: rpc
     path: "selfcheck.assets.checkbundledassets"

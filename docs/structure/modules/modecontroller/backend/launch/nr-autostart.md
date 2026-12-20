@@ -10,13 +10,13 @@ description:
   en: >
       Presses the NR toggle once the first-person camera hook is installed, so NR never grabs the trampoline first and breaks the hook with error 8.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.745Z"
-fingerprint: 899cce8b28b3c19abeb804cc90e5765a11378362f7e2d0548bf3b016f78a91a8
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: d189964988adb48306da2ab48561eb10b6ba8f01441262c1998f602b520cd9f5
 source:
   - path: "endfieldmodcontroller/nr_autostart.py"
     line: 1
-    end_line: 266
+    end_line: 271
 apis:
   - protocol: rpc
     path: "arm"

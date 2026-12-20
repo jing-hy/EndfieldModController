@@ -11,13 +11,13 @@ description:
   en: >
       显卡支持、NR 架构、NGX 消费者、NR 绑定。
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:35.976Z"
-fingerprint: 58e61f2bf9f9e992f3fab47307c3befee53adf16d5be2809964177efc3c64f27
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 5ff5b19aef0e7755235f1a215391fd5ccc3953e5c65399bfc6ad12950629d9bc
 source:
   - path: "endfieldmodcontroller/usecases/selfcheck/dlss5_runtime.py"
     line: 1
-    end_line: 327
+    end_line: 321
 apis:
   - protocol: rpc
     path: "selfcheck.dlss5runtime.checkdlss5gpusupport"

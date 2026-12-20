@@ -11,9 +11,9 @@ description:
   en: >
       The guard rails the UI must show before or after a run: pre-launch risk payload, conflict groups and the resolve-conflicts action, announcements and threat alerts (including the safe-mode restore / undo), crash-bundle status and the crash watcher state.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.601Z"
-fingerprint: 653b26ac5cc41922091997e80c2e4ff01fd35c108adf864ef708aa9e3de0bfff
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 943e85e706a43ae992e79f31c9c20ef826a777d76f76af8702d057eb579ed842
 source:
   - path: "endfieldmodcontroller/api/mixins/risk.py"
     line: 1

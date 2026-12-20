@@ -11,11 +11,13 @@ description:
   en: >
       Sidebar navigation and entries.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.036Z"
-fingerprint: c94fa8c8723c53a08e2c624a651557e76915d9183ba17f104dc388e928a6e25d
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 18ec3988e30b951c749a2856eab8961727a676ba339dd01eb0c0f091e3017a60
 source:
   - path: "frontend/src/components/shell/SideBar.vue"
+    line: 1
+    end_line: 47
 apis:
   - protocol: rpc
     path: "shell.SideBar.tabs"

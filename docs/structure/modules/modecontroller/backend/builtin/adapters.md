@@ -11,11 +11,13 @@ description:
   en: >
       把 11 个端口逐个薄转发到接口层与既有门面（github / offline_deps / dependencies / crashwatch / game_clean / reshade_integration / initialize / fsutil），零判断。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.640Z"
-fingerprint: 0cf961280558e8ca9ee500c47984709d2a328600276106f57ef9dd8c2c521d3a
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 618ee1a7b02a8d380a4d45080c89e4ce8525a6a1eac6d3d0eac21f105100c8e7
 source:
   - path: "endfieldmodcontroller/adapters/builtin_ports.py"
+    line: 1
+    end_line: 253
 apis:
   - protocol: rpc
     path: "builtin.ports.build"

@@ -11,25 +11,55 @@ description:
   en: >
       Clean and restore (backup-based, content-level), vanilla baselines, system-module hijacking, integrity self-check, shader cache cleanup.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:42:32.043Z"
-fingerprint: c84541a190c321fe2df3bf2af78ed219a0029a4b9993ea4e9dfe504388bd75cc
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 6885146b1e995ecab106a4716808976e7633559ab02b7a2986e69c5a67243781
 source:
   - path: "tests/game/test_baseline_repair.py"
+    line: 1
+    end_line: 118
   - path: "tests/game/test_clean_and_backup_judgements.py"
+    line: 1
+    end_line: 195
   - path: "tests/game/test_force_repair.py"
+    line: 1
+    end_line: 207
   - path: "tests/game/test_game_clean_auto.py"
+    line: 1
+    end_line: 377
   - path: "tests/game/test_game_clean_user_config.py"
+    line: 1
+    end_line: 68
   - path: "tests/game/test_game_original.py"
+    line: 1
+    end_line: 282
   - path: "tests/game/test_game_original_official.py"
+    line: 1
+    end_line: 333
   - path: "tests/game/test_integrity.py"
+    line: 1
+    end_line: 250
   - path: "tests/game/test_integrity_respects_switches.py"
+    line: 1
+    end_line: 75
   - path: "tests/game/test_integrity_xxmi_root.py"
+    line: 1
+    end_line: 69
   - path: "tests/game/test_optiscaler_and_clean.py"
+    line: 1
+    end_line: 179
   - path: "tests/game/test_pso_cache.py"
+    line: 1
+    end_line: 87
   - path: "tests/game/test_restore_blockers.py"
+    line: 1
+    end_line: 227
   - path: "tests/game/test_restore_vanilla_switches.py"
+    line: 1
+    end_line: 115
   - path: "tests/game/test_gameclean_usecases.py"
+    line: 1
+    end_line: 553
 apis:
   - protocol: rpc
     path: "game.test_baseline_repair.env"

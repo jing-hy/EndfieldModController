@@ -308,6 +308,22 @@ def latest_release_version() -> str:
     return best
 
 
+def check_structure(args: list[str]) -> bool:
+    """结构树门禁：release / 构建前必须确认 `docs/structure/` 已更新，没更新直接拒。"""
+    if "--skip-structure-check" in args:
+        if "--release" in args:
+            print("!! 发版构建（--release）禁止使用 --skip-structure-check 跳过结构树校验。", flush=True)
+            return False
+        print("[结构树] 已按参数跳过（--skip-structure-check）", flush=True)
+        return True
+    print("[结构树] 核对 docs/structure/ 是否与当前源码同步…", flush=True)
+    cmd = [sys.executable, "scripts/check_structure.py"]
+    if "--release" in args:
+        cmd.append("--check-stale")
+    completed = subprocess.run(cmd, cwd=str(ROOT))
+    return completed.returncode == 0
+
+
 def check_docs() -> bool:
     """对外文档与 skill 的合规检查（版本行中英四份 + 发布说明标题 + skill 违禁词）。
 
@@ -734,6 +750,8 @@ def main() -> int:
         print(f"   {edition_label(edition)}：dist\\{exe_name(edition)}"
               f"（带版本号副本 {versioned_name(edition, version)}）", flush=True)
     if not check_docs():
+        return 1
+    if not check_structure(args):
         return 1
     # 版本号规则核对（用户 2026-10-02）：**只跟"最新 Release"比** —— 本地应为「最新 Release + 1」；
     # 只推了源码没发 Release 时不动号。查不到只提示、不中止（这条是软约束）。

@@ -11,13 +11,13 @@ description:
   en: >
       Remembers which line was fast and which was blocked in a small JSON so the next download tries the fast ones first and respects per-failure cooldowns.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.712Z"
-fingerprint: 70ef6e727f76ed56726d5a5ce3ff13bc316aa6c1967b9f743691e6eb6951dd18
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: f5d27e742bd4ab80e5933d3810dffd029d8ebb6312dc17fa43330e2aaca270fc
 source:
   - path: "endfieldmodcontroller/net/lines_cache.py"
     line: 1
-    end_line: 92
+    end_line: 123
 apis:
   - protocol: rpc
     path: "net.lines_cache.clear_line_cache"

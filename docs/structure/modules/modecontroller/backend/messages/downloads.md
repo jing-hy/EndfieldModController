@@ -11,11 +11,13 @@ description:
   en: >
       Copy for the downloader, routing, store, download tasks, components and DLSS5.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.765Z"
-fingerprint: 15bb767e3e21ce289cfb3cd8aa660d4be310c1e817acefc1546c182fadce0d97
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 90e5e14347f8caa1bbd882e6ffe06a6d799f9dcbaf0de7dcce7649828d110d97
 source:
   - path: "endfieldmodcontroller/messages/downloads.py"
+    line: 1
+    end_line: 319
 apis:
   - protocol: file
     path: "messages.downloads"

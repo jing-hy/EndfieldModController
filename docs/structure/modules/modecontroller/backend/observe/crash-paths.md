@@ -11,22 +11,22 @@ description:
   en: >
       Path derivation for both vendors, game process lookup, crash log sink and the constants table.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.786Z"
-fingerprint: a6f3220157729391dfa775193c122529bc1dc44615fd6ebd6e9fe1cf333b046f
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 38311e715d93a471f741f09b4fab6c4b96901e64e249f89254b21261ade0684a
 source:
   - path: "endfieldmodcontroller/crash/paths.py"
     line: 1
-    end_line: 132
+    end_line: 145
   - path: "endfieldmodcontroller/crash/procs.py"
     line: 1
-    end_line: 32
+    end_line: 34
   - path: "endfieldmodcontroller/crash/log.py"
     line: 1
-    end_line: 21
+    end_line: 22
   - path: "endfieldmodcontroller/crash/constants.py"
     line: 1
-    end_line: 217
+    end_line: 218
 apis:
   - protocol: rpc
     path: "local_low"

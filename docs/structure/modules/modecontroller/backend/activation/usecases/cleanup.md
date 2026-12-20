@@ -11,11 +11,13 @@ description:
   en: >
       清理时只删 MC_ 前缀或 active_targets 记录过的产物，其余一律保留并如实列出；空选集走另一条分支。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T16:02:51.749Z"
-fingerprint: 87e6f12e42403b08690314885c684e85f4b9ca957d390bbb0b22a09a0d7dad76
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 20065f7858c7e8df9f82aa28f0f86687a932f851815740cdc62fda8a716fcadd
 source:
   - path: "endfieldmodcontroller/usecases/activation/cleanup.py"
+    line: 1
+    end_line: 167
 apis:
   - protocol: rpc
     path: "cleanup_staging"

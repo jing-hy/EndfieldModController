@@ -11,11 +11,13 @@ description:
   en: >
       Component classes.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.038Z"
-fingerprint: 7ff2297a57509cfc3a49119991b2270540dc4dd27d3f833e5f9a78306623929b
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: bde5198f8fb74a6818fca8d472939e2d7fa91de73e71456f1d1d8a773da97a11
 source:
   - path: "frontend/src/styles/components.css"
+    line: 1
+    end_line: 1431
 apis:
   - protocol: file
     path: "styles.components"

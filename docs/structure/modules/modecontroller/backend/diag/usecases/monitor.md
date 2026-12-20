@@ -11,13 +11,13 @@ description:
   en: >
       开始/停止/超时、退出判定顺序、退出码解释。
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.696Z"
-fingerprint: 626278c65710a19f8ae7b40d218c6b2f14771a64d6ff69a2f8937fca63b82955
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 47ef99ea970ce0c60b03c1feb9a64b9f75bdf2198ca95d78b255918ab59258f6
 source:
   - path: "endfieldmodcontroller/usecases/diag/monitor.py"
     line: 1
-    end_line: 224
+    end_line: 233
 apis:
   - protocol: rpc
     path: "gone_reason"

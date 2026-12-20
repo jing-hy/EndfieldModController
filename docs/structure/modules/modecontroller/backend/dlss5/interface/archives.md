@@ -11,13 +11,13 @@ description:
   en: >
       Finds members by file name rather than fixed paths, reads them, and streams large ones out. Upstream layouts drift, so name matching is deliberate.
       
-revision: 1a07039d2b9024de035f7a983b8748822d5fcc8b
-updated_at: "2026-12-18T15:07:25.703Z"
-fingerprint: d7b272be0fe796429edef002d414a52412f64bbb0ec0198e603c767fc66126d4
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 52211e8bdb1f2f0cd1a6f5a73647b7c41785395f7e911fe9690aeff1bc162138
 source:
   - path: "endfieldmodcontroller/dlss5/archives.py"
     line: 1
-    end_line: 52
+    end_line: 73
 apis:
   - protocol: rpc
     path: "members_by_basename"

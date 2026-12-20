@@ -11,11 +11,13 @@ description:
   en: >
       Controls plus queue items.
       
-revision: 4aff21d6cf4ec60ff429de90c17d9958bcb08c74
-updated_at: "2026-12-13T13:51:36.029Z"
-fingerprint: 6d739310e1d43837ff79fe08fb18d70013dbde00c794acd16688b9b68002fe69
+revision: 2ab659ec9162eb619510e7528472f9127cf45dbe
+updated_at: "2026-12-20T12:57:30.624Z"
+fingerprint: 1cb65a2e0c172c9e25a73dac64051e6faca8e0efbd18099bc48a7d7b37c98dd4
 source:
   - path: "frontend/src/components/downloads/QueueCard.vue"
+    line: 1
+    end_line: 81
 apis:
   - protocol: rpc
     path: "downloads.QueueCard.task"
