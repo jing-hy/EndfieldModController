@@ -107,3 +107,16 @@ describe("selectedIds", () => {
     expect(selectedIds(undefined).size).toBe(0);
   });
 });
+
+describe("characterIds", () => {
+  it("角色卡片计数与点开列表同源：conflict_group 与角色名不同时仍按 characterIds 展示", () => {
+    const adminMod = mod("m1", "管理员", { name: "女管理员外观", conflict_group: "管理员" });
+    const otherMod = mod("m2", "小刻", { name: "小刻外观" });
+    const groups = groupLibraryMods([adminMod, otherMod], new Set(), {
+      character: "女管理员",
+      characterIds: new Set(["m1"]),
+    });
+    expect(groups).toHaveLength(1);
+    expect(groups[0].mods.map((m) => m.id)).toEqual(["m1"]);
+  });
+});

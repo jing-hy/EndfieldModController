@@ -413,6 +413,7 @@ PUBLIC_METHODS = {
     "set_minimal_injection",
     "set_mod_backup_dir",
     "set_mod_backup_enabled",
+    "set_panel_hotkey",
     "set_mod_character",
     "set_mod_cover",
     "set_mod_group",

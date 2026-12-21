@@ -178,6 +178,7 @@ MESSAGES: dict[str, str] = {
     "settings.mirror_auto": "自动",
     "settings.no_extension": "（无扩展名）",
     "settings.no_logs_to_clear": "没有需要清理的旧日志",
+    "settings.panel_hotkey_invalid": "快捷键格式不支持，请用 Ctrl / Alt / Shift / Win 搭配字母、数字或 F1–F24（例如 Ctrl+Alt+F9）",
     "settings.skin_all_off": "皮肤 Mod 已全部关闭（Mods 目录已清空）",
     "settings.skin_restored": "皮肤 Mod 已恢复加载（{count} 个）",
     # ── 会话状态与预热（usecases/session/state.py）──

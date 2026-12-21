@@ -14,7 +14,7 @@ import { call } from "../lib/bridge.js";
 import * as dialogApi from "../lib/dialog.js";
 import { showAlert, showModalDialog, showToast } from "../lib/dialog.js";
 import { i18n, setLang as persistLang, t } from "../lib/i18n.js";
-import { loadSettings, saveSetting as persistSetting, settings } from "../lib/settings.js";
+import { loadSettings, saveSetting as persistSetting, settings, syncConfig } from "../lib/settings.js";
 import { humanSize } from "../domain/format";
 import { closeSettings, refreshState, setTheme, setThemeAccent, store } from "../store.js";
 import type { BridgePayload, DownloadStatusView, RenderApiInfo, RunDirRow, SettingsPaths, ThemeOption } from "../domain/settings";
@@ -307,6 +307,21 @@ export function useSettings() {
   async function setUiPort(value: string | number): Promise<void> {
     await save("ui_api_port", value);
     await loadUiApi();
+  }
+
+  // ── 统一面板快捷键 ───────────────────────────────────────────────────
+  async function savePanelHotkey(value: string): Promise<void> {
+    const raw = String(value == null ? "" : value).trim();
+    const result = asPayload(await call("set_panel_hotkey", raw));
+    if (result.ok === false) {
+      showToast(messageOf(result) || t("快捷键格式不支持"), "warn");
+      return;
+    }
+    const next = String(result.hotkey || raw);
+    syncConfig("panel_hotkey", next);
+    currentSettings().panel_hotkey = next;
+    showToast(messageOf(result) || t("统一面板快捷键已保存"), "success");
+    loadSettings();
   }
 
   // ── 路径 ──────────────────────────────────────────────────────────────
@@ -749,6 +764,8 @@ export function useSettings() {
     pickMirror, clearDownloadLines, loadDownloadStatus,
     // Web 服务
     toggleUiApi, setUiPort, loadUiApi,
+    // 统一面板快捷键
+    savePanelHotkey,
     // 路径 / 目录
     browsePath, setModBackupDir, chooseModBackupDir, autodetectPaths,
     openRunDir, openModBackupDir, openDebugPath,

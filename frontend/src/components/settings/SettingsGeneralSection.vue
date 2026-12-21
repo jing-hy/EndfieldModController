@@ -5,6 +5,7 @@
 //
 // 文案口径（#64）：开关说明**一句话、≤24 字**，只说"开了会怎样"，不写原因、不写踩坑、
 // 不写 runtime 路径与参数 —— 那些进日志与文档，不进设置页。
+import { computed, ref } from "vue";
 import { t } from "../../lib/i18n.js";
 import Card from "../ui/Card.vue";
 import Btn from "../ui/Btn.vue";
@@ -20,10 +21,90 @@ defineProps({
   langOptions: { type: Array, default: () => [] },
   retentionOptions: { type: Array, default: () => [] },
 });
-const emit = defineEmits(["save", "language", "clear-logs"]);
+const emit = defineEmits(["save", "language", "clear-logs", "panel-hotkey"]);
 
 function set(key, value) {
   emit("save", key, value);
+}
+
+const DEFAULT_PANEL_HOTKEY = "Ctrl+Alt+F9";
+const recordingHotkey = ref(false);
+const pendingMods = ref("");
+const hotkeyBtnRef = ref(null);
+
+const hotkeyPrompt = computed(() => (
+  pendingMods.value
+    ? `${pendingMods.value}+…`
+    : t("请按下新的组合键…（Esc 取消）")
+));
+
+function modifierParts(event) {
+  const parts = [];
+  if (event.ctrlKey) parts.push("Ctrl");
+  if (event.altKey) parts.push("Alt");
+  if (event.shiftKey) parts.push("Shift");
+  if (event.metaKey) parts.push("Win");
+  return parts;
+}
+
+function formatKeyCombo(event) {
+  const key = event.key;
+  if (["Control", "Alt", "Shift", "Meta"].includes(key)) return "";
+  const parts = modifierParts(event);
+  const upper = key.toUpperCase();
+  const isFnKey = upper.startsWith("F") && Number.isInteger(Number(upper.slice(1)))
+    && Number(upper.slice(1)) >= 1 && Number(upper.slice(1)) <= 24;
+  if (isFnKey || /^[A-Z0-9]$/.test(upper)) {
+    parts.push(upper);
+  } else {
+    return "";
+  }
+  return parts.join("+");
+}
+
+function startRecordingHotkey() {
+  recordingHotkey.value = true;
+  pendingMods.value = "";
+}
+
+function stopRecordingHotkey() {
+  recordingHotkey.value = false;
+  pendingMods.value = "";
+}
+
+function onHotkeyKeydown(event) {
+  if (!recordingHotkey.value) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      startRecordingHotkey();
+    }
+    return;
+  }
+  if (event.key === "Escape") {
+    event.preventDefault();
+    stopRecordingHotkey();
+    hotkeyBtnRef.value?.blur?.();
+    return;
+  }
+  if (event.key === "Tab") {
+    stopRecordingHotkey();
+    return;
+  }
+  event.preventDefault();
+  if (["Control", "Alt", "Shift", "Meta"].includes(event.key)) {
+    pendingMods.value = modifierParts(event).join("+");
+    return;
+  }
+  const combo = formatKeyCombo(event);
+  if (!combo) return;
+  stopRecordingHotkey();
+  hotkeyBtnRef.value?.blur?.();
+  emit("panel-hotkey", combo);
+}
+
+function onHotkeyKeyup(event) {
+  if (!recordingHotkey.value) return;
+  pendingMods.value = modifierParts(event).join("+");
 }
 </script>
 
@@ -105,6 +186,43 @@ function set(key, value) {
           <Btn size="sm" @click="emit('clear-logs')">{{ t("立即清理一次") }}</Btn>
           <span class="text-muted text-xs">{{ t("按保留天数清理，清理本身也会写日志。") }}</span>
         </div>
+      </div>
+    </Card>
+
+    <!-- 统一面板（两版都有） -->
+    <Card :title="t('统一面板')">
+      <div class="path-row">
+        <span class="path-label">{{ t("呼出 / 收起快捷键") }}</span>
+        <div class="path-value-wrap">
+          <button
+            ref="hotkeyBtnRef"
+            type="button"
+            class="field"
+            :aria-label="t('呼出 / 收起快捷键')"
+            :style="{
+              flex: 1,
+              minWidth: 0,
+              textAlign: 'left',
+              cursor: 'pointer',
+              color: recordingHotkey ? 'var(--accent)' : 'var(--fg)',
+              borderColor: recordingHotkey ? 'var(--accent)' : undefined,
+            }"
+            @click="startRecordingHotkey"
+            @keydown="onHotkeyKeydown"
+            @keyup="onHotkeyKeyup"
+            @blur="stopRecordingHotkey"
+          >
+            {{ recordingHotkey ? hotkeyPrompt : (values.panel_hotkey || DEFAULT_PANEL_HOTKEY) }}
+          </button>
+          <Btn
+            size="sm"
+            :disabled="(values.panel_hotkey || DEFAULT_PANEL_HOTKEY) === DEFAULT_PANEL_HOTKEY"
+            @click="emit('panel-hotkey', DEFAULT_PANEL_HOTKEY)"
+          >{{ t("恢复默认") }}</Btn>
+        </div>
+      </div>
+      <div class="text-muted text-xs" style="margin-top: var(--sp-1)">
+        {{ t("点击上方按键框后按下组合键录入，支持 Ctrl / Alt / Shift / Win 搭配字母、数字或 F1–F24。") }}
       </div>
     </Card>
 

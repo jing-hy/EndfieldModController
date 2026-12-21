@@ -34,6 +34,8 @@ export interface FilterOptions {
   character?: string;
   /** 「其他」那一格的成员 id（后端给的名单，不能拿分组名去比）。 */
   otherIds?: ReadonlySet<string>;
+  /** 当前点开的角色卡片成员 id（后端 character_gallery 给的名单，与卡片计数同源）。 */
+  characterIds?: ReadonlySet<string>;
 }
 
 /**
@@ -61,6 +63,8 @@ export function groupLibraryMods(
     }
     if (character === OTHER_GROUP_NAME) {
       if (!otherIds.has(String(mod.id))) continue;
+    } else if (character && options.characterIds) {
+      if (!options.characterIds.has(String(mod.id))) continue;
     } else if (character && groupNameOf(mod) !== character) {
       continue;
     }

@@ -71,7 +71,7 @@ def test_alias_variants(env_character_match) -> None:
         "弭弗连衣裙": "弭弗",
         "弥弗连衣裙": "弭弗",
         "小羊换装": "艾尔黛拉",        # 社区简称（用户纠正：小羊是艾尔黛拉，不是昼雪）
-        "18+女管理员": "女管理员",   # 2026-11-28 起管理员拆成男/女两条
+        "18+女管理员": "管理员",     # 男女管理员是同一个角色
     }
     for text, want in cases.items():
     # 原 unittest subTest：失败粒度合并到本用例（pytest 下不再拆）

@@ -20,7 +20,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from ...mods.constants import CHARACTER_CONFLICT_MERGE
+from ...mods.constants import LEGACY_CHARACTER_NAMES
 from ...mods.text import stable_id
 from .actions import mod_requires_eff, parse_mod_actions
 from .characters import infer_character_detail
@@ -130,8 +130,8 @@ def _make_mod_info(
         conflict_group = f"assist:{source_root.resolve()}"
     else:
         conflict_group = str(meta.get("conflict_group") or meta.get("character") or group)
-        # 男女管理员是同一角色 ⇒ 互斥归到同一组（展示仍按各自 canonical 名分开）。
-        conflict_group = CHARACTER_CONFLICT_MERGE.get(conflict_group, conflict_group)
+        # 男女管理员已合并为同一角色「管理员」⇒ 旧名统一归到同一互斥组。
+        conflict_group = LEGACY_CHARACTER_NAMES.get(conflict_group, conflict_group)
     requires = meta.get("requires") or meta.get("dependencies") or []
     if isinstance(requires, str):
         requires = [requires]

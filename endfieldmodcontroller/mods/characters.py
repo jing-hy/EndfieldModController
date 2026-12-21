@@ -9,8 +9,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
-from .constants import CHARACTER_ALIASES
+from .constants import CHARACTER_ALIASES, LEGACY_CHARACTER_NAMES
 from .text import compact_text
 
 CHARACTERS_JSON = Path(__file__).parents[1] / "characters.json"
@@ -26,6 +27,55 @@ _CHARACTER_ALIAS_CACHE: list[tuple[str, tuple[str, ...]]] | None = None
 #: 缓存可能被外部赋值（测试打桩、门面转发）成另一张表算出来的列表 —— 只要这里对不上，
 #: 下一次调用就重算，别让一张表的别名表一直顶着另一张表用。
 _CHARACTER_ALIAS_SOURCE: Path | None = None
+
+
+def fold_legacy_names(items: list[Any]) -> list[Any]:
+    """把角色表里的**旧名条目合成一条现名**（男管理员 / 女管理员 → 管理员）。
+
+    随包表、运行时表、官网同步结果里都可能还带着拆开的两条：别名取并集、头像取女管理员那张
+    （没有就取别的）、位置留在第一条出现的地方。没有旧名条目时原样返回（不动顺序）。
+    """
+    legacy_targets = set(LEGACY_CHARACTER_NAMES.values())
+
+    def _target(item: Any) -> str:
+        name = str(item.get("name") or "").strip() if isinstance(item, dict) else ""
+        return LEGACY_CHARACTER_NAMES.get(name, name if name in legacy_targets else "")
+
+    def _has_legacy(item: Any) -> bool:
+        name = str(item.get("name") or "").strip() if isinstance(item, dict) else ""
+        return name in LEGACY_CHARACTER_NAMES
+
+    if not any(_has_legacy(item) for item in items):
+        return list(items)
+
+    out: list[Any] = []
+    groups: dict[str, list[dict[str, Any]]] = {}
+    slots: dict[str, int] = {}
+    for item in items:
+        target = _target(item)
+        if not target:
+            out.append(item)
+            continue
+        if target not in groups:
+            groups[target] = []
+            slots[target] = len(out)
+            out.append(None)
+        groups[target].append(item)
+    for target, members in groups.items():
+        # 女管理员（默认外观）排前面：头像 / key 优先用它的。
+        members = sorted(members, key=lambda m: 0 if "女" in str(m.get("name") or "") else 1)
+        aliases: list[str] = [target]
+        for member in members:
+            aliases.append(str(member.get("name") or "").strip())
+            aliases.extend(str(a).strip() for a in (member.get("aliases") or []))
+        seen: set[str] = set()
+        unique = [a for a in aliases if a and not (a.lower() in seen or seen.add(a.lower()))]
+        merged = {k: v for k, v in members[0].items() if k not in ("name", "aliases")}
+        for field in ("codename", "key", "avatar"):
+            merged[field] = next(
+                (str(m.get(field) or "").strip() for m in members if str(m.get(field) or "").strip()), "")
+        out[slots[target]] = {"name": target, **merged, "aliases": unique}
+    return out
 
 
 def set_characters_override(path: Path | None) -> None:
@@ -63,10 +113,12 @@ def load_character_aliases() -> list[tuple[str, tuple[str, ...]]]:
     entries: list[tuple[str, tuple[str, ...]]] = []
     try:
         payload = json.loads(source.read_text(encoding="utf-8"))
-        # ① **明确写给这个角色的**别名先收：名字、key（`endministrator1/2`）、表里的 aliases。
+        # ⓪ 旧表里拆开的男/女管理员先合成一条「管理员」（同一个角色，只认一个名字）。
+        items = fold_legacy_names(list(payload.get("characters", [])))
+        # ① **明确写给这个角色的**别名先收：名字、key、表里的 aliases。
         claimed: set[str] = set()
         staged: list[tuple[str, list[str], str]] = []
-        for item in payload.get("characters", []):
+        for item in items:
             if not isinstance(item, dict):
                 continue
             name = str(item.get("name", "")).strip()
@@ -80,11 +132,8 @@ def load_character_aliases() -> list[tuple[str, tuple[str, ...]]]:
             aliases = list(dict.fromkeys(aliases))
             claimed.update(alias.lower() for alias in aliases)
             staged.append((name, aliases, str(item.get("codename") or "").strip()))
-        # ② codename 后补，**不抢已被占用的写法**：官网把男女管理员都写成
-        #    `Endministrator`，这条对两者没有区分力。原先两条都收 ⇒ 名字里一出现
-        #    `endministrator` 就同时命中男女管理员、置信度永远是 low
-        #    （商城下载的 `Skins / Operators / Endministrator (F)` 明明带着角色，却认不出来）。
-        #    裸 `endministrator` 已经在女管理员的表内别名里 ⇒ 男管理员这条自动让出。
+        # ② codename 后补，**不抢已被占用的写法**（两个角色共用同一个 codename 时，
+        #    后到的那个自动让出，免得一个名字同时命中两个角色）。
         for name, aliases, codename in staged:
             if codename and codename.lower() not in claimed:
                 aliases.append(codename)
@@ -119,10 +168,8 @@ def compact_alias_pairs() -> list[tuple[str, str]]:
     """``character_alias_pairs()`` 的紧凑版：别名同样折叠，按长度降序。
 
     ⚠️ **去重键是 `(折叠别名, 角色)`，不是"折叠别名"**（2026-12-10 修，真实回归）：
-    官网同步版 `characters.json` 里男女管理员**共享别名**（男也带 `Endministrator` /
-    `endministrator2`，女也带），折叠后完全一样。只按折叠值去重就是"先到先得"——
-    男管理员排在前面，于是 `endministrator` 被折叠匹配判成`男管理员`（high 置信），
-    真歧义被吞掉、性别判反。保留两份 ⇒ `_match_in` 看到同一位置两个角色 ⇒ 判
+    两个角色若共享别名，只按折叠值去重就是"先到先得"，真歧义被吞掉。
+    保留两份 ⇒ `_match_in` 看到同一位置两个角色 ⇒ 判
     `low`、把候选交给用户选（产品语义：「如果不确定就弹窗让用户选择」）。
     """
     global _COMPACT_ALIAS_CACHE, _COMPACT_ALIAS_SOURCE

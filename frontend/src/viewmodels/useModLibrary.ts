@@ -40,7 +40,7 @@ export function useModLibrary(deps: ModLibraryDeps) {
 
   // ── 角色视图（config.library_character_view）────────────────────────────
   const characterView = computed(() => !!(settings as Record<string, unknown>).library_character_view);
-  const gallery = ref<{ characters: Array<{ name: string; count?: number; avatar?: string; codename?: string }>; base: string; other: { count: number; mods?: Array<{ id: string }> } }>({ characters: [], base: "", other: { count: 0 } });
+  const gallery = ref<{ characters: Array<{ name: string; count?: number; avatar?: string; codename?: string; mods?: Array<{ id: string }> }>; base: string; other: { count: number; mods?: Array<{ id: string }> } }>({ characters: [], base: "", other: { count: 0 } });
   const avatarMissing = ref(0);
   const character = ref("");
   let avatarTimer: ReturnType<typeof setInterval> | null = null;
@@ -51,6 +51,12 @@ export function useModLibrary(deps: ModLibraryDeps) {
   const otherIds = computed(
     () => new Set(((gallery.value.other || {}).mods || []).map((m) => String(m.id))),
   );
+  const characterIds = computed(() => {
+    if (!character.value || character.value === OTHER_NAME) return undefined;
+    const row = gallery.value.characters.find((c) => c.name === character.value);
+    if (!row || !Array.isArray(row.mods)) return undefined;
+    return new Set(row.mods.map((m) => String(m.id)));
+  });
 
   // ── 角色墙数据 ─────────────────────────────────────────────────────────
   async function loadGallery() {
@@ -167,6 +173,7 @@ export function useModLibrary(deps: ModLibraryDeps) {
       keyword: keyword.value,
       character: character.value,
       otherIds: otherIds.value,
+      characterIds: characterIds.value,
     }),
   );
 

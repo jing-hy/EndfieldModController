@@ -137,6 +137,14 @@ class OverlayService:
             except Exception:  # noqa: BLE001
                 pass
 
+    def set_hotkey(self, hotkey: str) -> str:
+        """热更新面板呼出/收起热键（若宿主已建窗并挂着热键则立刻重注册）。"""
+        self._hotkey = str(hotkey or _hotkey.DEFAULT_HOTKEY)
+        host = self._host
+        if host is not None:
+            return host.set_hotkey(self._hotkey)
+        return self._hotkey
+
     def status(self) -> dict[str, Any]:
         """诊断用：这条链上每一步的实况（日志里那条"面板没出来"要能一眼定位到哪一步）。"""
         host = self._host

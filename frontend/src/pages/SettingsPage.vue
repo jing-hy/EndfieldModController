@@ -36,7 +36,7 @@ const {
   language, themeBase, themeAccent,
   download, mirrorsRead, debugInfo, uiApi, backupDirNote,
   status, versionLine, uiApiRunning, uiApiUrl, uiApiTokenFile,
-  save, act, changeLang, changeThemeBase, changeThemeAccent, setUiPort, toggleUiApi,
+  save, act, changeLang, changeThemeBase, changeThemeAccent, setUiPort, toggleUiApi, savePanelHotkey,
   browsePath, pickMirror, clearDownloadLines, openDebugPath,
   chooseBackground, clearBackgroundImage,
 } = vm;
@@ -59,6 +59,7 @@ const channels = computed(() => updateChannelOptions(t));
     @save="save"
     @language="changeLang"
     @clear-logs="act('clear-logs')"
+    @panel-hotkey="savePanelHotkey"
   />
 
   <SettingsAppearanceSection

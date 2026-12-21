@@ -24,6 +24,7 @@ from ...mods.constants import (
     ASSIST_SKIP_RE,
     DEPENDENCY_NAME_HINTS,
     GARMENT_HINTS,
+    LEGACY_CHARACTER_NAMES,
     LOADING_PAGE_HINTS,
     MESH_DIR_HINTS,
     TEXTURE_DIR_HINTS,
@@ -335,6 +336,7 @@ def infer_kind_and_group(
     """
     kind = str(meta.get("kind") or "").strip().lower()
     explicit_group = str(meta.get("group") or meta.get("character") or "").strip()
+    explicit_group = LEGACY_CHARACTER_NAMES.get(explicit_group, explicit_group)
     matched = explicit_group or _characters.match_character(ports, " ".join(rel_parts).lower())
     # ── 网站分类兜底角色（2026-10-04 接入）──────────────────────────────────────
     # 名字/目录里看不出是谁时，拿香蕉网分类里的角色名再试一次

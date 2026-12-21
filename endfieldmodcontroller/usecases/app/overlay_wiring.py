@@ -81,6 +81,13 @@ class OverlayController:
         service.start()
         return True
 
+    def set_hotkey(self, hotkey: str) -> str:
+        """热更新面板呼出/收起热键；未启用服务时返回空串。"""
+        service = self._service
+        if service is None:
+            return ""
+        return str(service.set_hotkey(hotkey) or "")
+
     def shutdown(self) -> None:
         service = self._service
         self._service = None

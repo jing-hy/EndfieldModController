@@ -6,7 +6,7 @@
 自己再解析一遍 `characters.json` 就等于养第二份真相，两边迟早对不上。
 
 ⚠️ 括号后缀要单独处理：香蕉网把男女管理员拆成两个分类（`Endministrator (F)` / `(M)`），
-而我们的表里只有一个「管理员」—— 直接归一化会匹配不上（实测 32 个里正好差这两个）。
+而我们的表里只有一个「管理员」—— 先去掉括号再查表，管理员不再拼性别。
 """
 from __future__ import annotations
 
@@ -53,13 +53,11 @@ def chinese_character(ports: Any, name: str) -> str:
     zh = _character_table(ports).get(_norm_name(text))
     if not zh:
         return str(name)
-    if suffix in ("F", "M"):
+    if suffix in ("F", "M") and zh != "管理员":
+        # 管理员男女是同一个角色（只有一张卡）⇒ 香蕉网的 (F)/(M) 对它没有区分意义；
+        # 其它角色的括号后缀照旧按性别拼出来。
         gender = "女" if suffix == "F" else "男"
-        # 表里已经把管理员拆成「男管理员 / 女管理员」两个角色 ⇒ 按香蕉网的 (F)/(M) 定，
-        # 不要再拼一遍性别。2026-11-29 现场：卡片显示「男管理员（女）」—— 裸
-        # `endministrator` 当时在别名表里男女各一条，`_character_table()` 的 setdefault
-        # 取到了男的那条（core 侧已修成唯一归属，这里再按后缀把它纠正回正确的性别）。
-        zh = f"{gender}管理员" if zh in ("男管理员", "女管理员") else f"{zh}（{gender}）"
+        zh = f"{zh}（{gender}）"
     return zh
 
 

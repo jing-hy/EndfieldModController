@@ -110,16 +110,16 @@ def test_merge_is_idempotent():
     assert character_sync.merge_payload(once, parsed)["added"] == []
 
 
-def test_merge_splits_administrators_by_key():
-    """官网把男女管理员列成两条（同名、key 不同）→ **拆成男/女两条**（2026-11-28）。
+def test_merge_folds_administrators_into_one():
+    """官网把男女管理员列成两条（同名、key 不同）→ 同一个角色，只留一条「管理员」。
 
-    历史：以前聚合成一条「管理员」，头像取的是男的那张 ⇒ 用户实测「只会识别男管理员」。
-    现在按 key（endministrator2 男 / endministrator1 女）拆开；旧本地表里的合并条目
-    会被吸收进「女管理员」，两条各留自己的别名（裸「管理员」只给女的那条）。
+    旧本地表里拆开的男/女条目、合并的旧条目都被吸收，别名取并集（旧写法仍然认）。
     """
     local = {"schema_version": 2, "characters": [
-        {"name": "管理员", "codename": "Endministrator", "key": "endministrator",
-         "aliases": ["管理员", "女管理员", "男管理员", "endmin"]},
+        {"name": "女管理员", "codename": "Endministrator", "key": "endministrator1",
+         "aliases": ["女管理员", "管理员", "endmin"]},
+        {"name": "男管理员", "codename": "Endministrator", "key": "endministrator2",
+         "aliases": ["男管理员", "男管理"]},
     ]}
     official = {"total": 2, "characters": [
         {"name": "管理员", "codename": "Endministrator", "key": "endministrator2",
@@ -129,14 +129,10 @@ def test_merge_splits_administrators_by_key():
     ]}
     merged = character_sync.merge_payload(local, official)
     rows = merged["payload"]["characters"]
-    names = [c["name"] for c in rows]
-    assert set(names) == {"男管理员", "女管理员"}      # 不再有合并的「管理员」条目
+    assert [c["name"] for c in rows] == ["管理员"]
     assert merged["added"] == []                     # 旧条目被吸收，不算新增
-    female = next(c for c in rows if c["name"] == "女管理员")
-    male = next(c for c in rows if c["name"] == "男管理员")
-    assert "endministrator1" in female["aliases"]
-    assert "男管理员" not in female["aliases"]          # 裸名/女向别名只给女
-    assert "管理员" not in male["aliases"]             # 男条目不能命中裸「管理员」
+    aliases = {a.lower() for a in rows[0]["aliases"]}
+    assert {"男管理员", "女管理员", "endministrator1", "endministrator2", "endmin"} <= aliases
 
 
 # --------------------------------------------------------------- 节流 / 失败静默
@@ -217,29 +213,3 @@ def test_write_latest_lands_in_data_root_and_core_picks_it_up(env):
     canonical = [name for name, _aliases in aliases]
     assert "新角色甲" in canonical           # 新角色立刻能被识别
     assert core.CHARACTERS_OVERRIDE == path
-
-
-def test_merge_payload_keeps_admin_aliases_isolated():
-    """男女管理员共用 codename=Endministrator，合并时绝不能把对方专属别名混进来。"""
-    local = {"schema_version": 2, "characters": [
-        {"name": "女管理员", "codename": "Endministrator", "key": "endministrator1",
-         "aliases": ["女管理员", "管理员", "endministrator", "endministrator1", "endministrator2"]},
-        {"name": "男管理员", "codename": "Endministrator", "key": "endministrator2",
-         "aliases": ["男管理员", "男管理", "endministrator2", "Endministrator"]},
-    ]}
-    official = {"total": 2, "fetched_at": "2026-12-20", "characters": [
-        {"name": "管理员", "codename": "Endministrator", "key": "endministrator1",
-         "aliases": ["管理员", "Endministrator", "endministrator1"]},
-        {"name": "管理员", "codename": "Endministrator", "key": "endministrator2",
-         "aliases": ["管理员", "Endministrator", "endministrator2"]},
-    ]}
-    merged = character_sync.merge_payload(local, official)["payload"]["characters"]
-    by_name = {item["name"]: item for item in merged}
-    female = {a.lower() for a in by_name["女管理员"]["aliases"]}
-    male = {a.lower() for a in by_name["男管理员"]["aliases"]}
-    assert "endministrator2" not in female
-    assert "男管理员" not in female
-    assert "endministrator" not in male
-    assert "endministrator1" not in male
-    assert "管理员" not in male
-    assert "endministrator2" in male

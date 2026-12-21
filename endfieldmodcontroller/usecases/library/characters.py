@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
-from ...mods.constants import CHARACTER_CONFLICT_MERGE, LEADING_NAME_LIMIT, _GENDER_SUFFIX_RE
+from ...mods.constants import LEADING_NAME_LIMIT, LEGACY_CHARACTER_NAMES
 from ...mods.text import compact_text
 from .ports import Ports
 
@@ -64,67 +64,27 @@ def match_character_detail(ports: Ports, haystack: str) -> dict[str, Any]:
     text = str(haystack or "")
     pairs = ports.characters.alias_pairs()
     compact_pairs = ports.characters.compact_pairs()
-    if "男管理" in text:
-        # 「男管理员」里含有「管理员」，而「管理员」是女管理员的别名 ⇒ 直接匹配会变成
-        # "两个角色都出现"（low）。明确写了男管理员时，先把女性向的裸名去掉再匹配。
-        pairs = [(alias, canonical) for alias, canonical in pairs
-                 if not (canonical == "女管理员" and alias == "管理员")]
-        compact_pairs = [(alias, canonical) for alias, canonical in compact_pairs
-                         if not (canonical == "女管理员" and alias == "管理员")]
     plain = _match_in(text.lower(), pairs)
     if plain["confidence"] == "high":
-        return _apply_gender_suffix({**plain, "guess": plain["character"]}, text)
+        return {**plain, "guess": plain["character"]}
 
     compact = _match_in(compact_text(text), compact_pairs)
     if compact["confidence"] == "high":
-        return _apply_gender_suffix({**compact, "guess": compact["character"]}, text)
+        return {**compact, "guess": compact["character"]}
 
     guess = guess_character(ports, text)
     if plain["confidence"] == "low" or compact["confidence"] == "low":
         merged = list(dict.fromkeys(list(plain["candidates"]) + list(compact["candidates"])))
-        return _apply_gender_suffix(
-            {"character": "", "confidence": "low", "candidates": merged, "guess": guess}, text)
-    return _apply_gender_suffix(
-        {"character": "", "confidence": "none", "candidates": [], "guess": guess}, text)
-
-
-def _apply_gender_suffix(result: dict[str, Any], haystack: str) -> dict[str, Any]:
-    """按名字里的 `(F)` / `(M)` 换到对应的男女外观。
-
-    2026-11-29 现场：香蕉网把分类写成 `Endministrator (M)`，而别名表里裸
-    `endministrator` 归女管理员 ⇒ **男管理员的包会被认成女管理员**。这里只对
-    `CHARACTER_CONFLICT_MERGE` 登记过的"同一角色、不同外观"生效（目前只有管理员），
-    其它角色完全不受影响 —— 它们的括号后缀是投稿备注，不代表性别。
-    """
-    match = _GENDER_SUFFIX_RE.search(str(haystack or ""))
-    if not match:
-        return result
-    wanted = "女" if match.group(1).upper() == "F" else "男"
-
-    def switch(name: str) -> str:
-        group = CHARACTER_CONFLICT_MERGE.get(name)
-        if not group:
-            return name
-        for candidate, merged in CHARACTER_CONFLICT_MERGE.items():
-            if merged == group and wanted in candidate:
-                return candidate
-        return name
-
-    candidates = [switch(name) for name in (result.get("candidates") or [])]
-    return {
-        **result,
-        "character": switch(str(result.get("character") or "")),
-        "candidates": list(dict.fromkeys(candidates)),
-        "guess": switch(str(result.get("guess") or "")),
-    }
+        return {"character": "", "confidence": "low", "candidates": merged, "guess": guess}
+    return {"character": "", "confidence": "none", "candidates": [], "guess": guess}
 
 
 def _match_in(text: str, pairs: Sequence[tuple[str, str]]) -> dict[str, Any]:
     """在 ``text`` 上跑一遍"位置靠前优先"的匹配（``pairs`` 已按长度降序）。
 
     2026-11-29 补一条：**同一起点上，更长的别名压过短的**。
-    `Endministrator2`（男管理员）里必然含 `endministrator`（女管理员），
-    不剔除就会同时命中男女两条 ⇒ 置信度永远 low、猜出来还可能是另一个性别。
+    同一个名字里常含另一个角色的别名（短名是长名的前缀 / 子串），
+    不剔除就会同时命中两条 ⇒ 置信度永远 low。
     长别名是更具体的写法，同一起点就说明它才是这个名字的主体。
     """
     hits: dict[str, tuple[int, int]] = {}      # canonical -> (最早位置, 该处的别名长度)
@@ -251,6 +211,7 @@ def infer_character_detail(
     * 否则按目录名匹配，返回 ``match_character_detail`` 的结果。
     """
     explicit = str(meta.get("group") or meta.get("character") or "").strip()
+    explicit = LEGACY_CHARACTER_NAMES.get(explicit, explicit)
     if explicit:
         return {"character": explicit, "confidence": "high", "candidates": [explicit],
                 "guess": explicit}

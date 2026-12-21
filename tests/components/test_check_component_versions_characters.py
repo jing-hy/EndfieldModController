@@ -22,9 +22,9 @@ def _load():
     return module
 
 
-def test_compare_detects_missing_characters_and_splits_administrators() -> None:
+def test_compare_detects_missing_characters_and_folds_administrators() -> None:
     module = _load()
-    local = {"characters": [{"name": "小刻"}, {"name": "女管理员"}, {"name": "男管理员"}]}
+    local = {"characters": [{"name": "小刻"}, {"name": "管理员"}]}
     official = {"characters": [
         {"name": "小刻"},
         {"name": "沫沫"},
@@ -36,15 +36,14 @@ def test_compare_detects_missing_characters_and_splits_administrators() -> None:
 
     assert result["status"] == "outdated"
     assert "沫沫" in result["missing"]
-    # 官网两条同名管理员按 key 拆成男/女，本地已有 ⇒ 不算缺
-    assert "女管理员" not in result["missing"]
-    assert "男管理员" not in result["missing"]
+    # 官网两条同名管理员是同一个角色，本地已有「管理员」⇒ 不算缺
+    assert "管理员" not in result["missing"]
     assert result["problems"] == result["missing"]
 
 
 def test_compare_is_ok_when_local_has_everything() -> None:
     module = _load()
-    payload = {"characters": [{"name": "小刻"}, {"name": "女管理员"}]}
+    payload = {"characters": [{"name": "小刻"}, {"name": "管理员"}]}
     result = module.compare_characters(payload, {"characters": [
         {"name": "小刻"}, {"name": "管理员", "key": "endministrator1"},
     ]})

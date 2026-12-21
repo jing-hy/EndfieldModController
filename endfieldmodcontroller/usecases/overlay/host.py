@@ -299,15 +299,28 @@ class OverlayHost:
             self._log(f"热键注册失败（{self._hotkey_text} / 备用组合都被占用），只能从主窗口入口打开面板")
         return active
 
-    def stop(self) -> None:
+    def stop_hotkey(self) -> None:
+        """只停热键消息循环并注销热键，不改变窗口显隐。"""
         self._stop.set()
         self._ports.hotkeys.unregister()
         thread = self._hotkey_thread
         if thread is not None and thread.is_alive():
             # 用 PostThreadMessage 唤醒 GetMessage，让它退出
             self._ports.hotkeys.quit_thread(thread.ident or 0)
-        self.hide()
+            thread.join(timeout=1.0)
         self._hotkey_thread = None
+
+    def set_hotkey(self, hotkey: str) -> str:
+        """更新全局热键；若消息循环已在跑则立刻重注册，返回最终生效的组合。"""
+        self._hotkey_text = str(hotkey or _hotkey.DEFAULT_HOTKEY)
+        if self._hotkey_thread is None:
+            return self._hotkey_text
+        self.stop_hotkey()
+        return self.start_hotkey()
+
+    def stop(self) -> None:
+        self.stop_hotkey()
+        self.hide()
 
     # -- 内部 ----------------------------------------------------------------
 

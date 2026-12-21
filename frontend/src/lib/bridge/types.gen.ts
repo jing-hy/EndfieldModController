@@ -2,7 +2,7 @@
 // ⚠️ 自动生成，勿手改：由 scripts/gen_bridge_types.py 从后端接口层生成。
 // 改了后端接口层就跑一次脚本；忘了跑会被 tests/architecture/test_bridge_types_sync.py 拦下。
 
-/** 后端接口层的公开方法名（共 191 个）。 */
+/** 后端接口层的公开方法名（共 192 个）。 */
 export const API_METHODS = [
   "active_download_count",
   "alert_action",
@@ -178,6 +178,7 @@ export const API_METHODS = [
   "set_mod_group",
   "set_mod_kind",
   "set_panel_enabled",
+  "set_panel_hotkey",
   "set_poser_enabled",
   "set_reshade_disabled",
   "shutdown",
@@ -380,6 +381,7 @@ export const API_METHODS_BY_GROUP = {
     "set_mod_backup_dir",
     "set_mod_backup_enabled",
     "set_panel_enabled",
+    "set_panel_hotkey",
     "set_reshade_disabled",
   ],
   "state": [
@@ -601,6 +603,7 @@ export interface ApiSignatureMap {
   "set_mod_backup_dir": { args: [value?: string]; result: Record<string, unknown> };
   "set_mod_backup_enabled": { args: [enabled?: boolean]; result: Record<string, unknown> };
   "set_panel_enabled": { args: [enabled?: boolean]; result: Record<string, unknown> };
+  "set_panel_hotkey": { args: [hotkey?: string]; result: Record<string, unknown> };
   "set_reshade_disabled": { args: [enabled?: boolean]; result: Record<string, unknown> };
   // ── state ──
   "autodetect_paths": { args: []; result: Record<string, unknown> };

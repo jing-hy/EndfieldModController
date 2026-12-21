@@ -42,8 +42,13 @@ def test_other_hosts_still_split() -> None:
 
 def test_github_direct_still_needs_token() -> None:
     """别的源该禁的仍要禁：没有 token 的 GitHub 直连不许自己开多连接（抢块不含直连）。"""
-    allowed, _reason = fastnet._parallel_gate(
-        "https://github.com/o/r/releases/download/v1/x.zip", probe_mbps=0.2, policy="auto")
+    old = fastnet._TOKEN_CACHE[0]
+    fastnet._TOKEN_CACHE[0] = False
+    try:
+        allowed, _reason = fastnet._parallel_gate(
+            "https://github.com/o/r/releases/download/v1/x.zip", probe_mbps=0.2, policy="auto")
+    finally:
+        fastnet._TOKEN_CACHE[0] = old
     assert allowed is False
 
 

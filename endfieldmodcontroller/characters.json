@@ -28,30 +28,22 @@
       ]
     },
     {
-      "name": "男管理员",
-      "codename": "Endministrator",
-      "key": "endministrator2",
-      "aliases": [
-        "男管理员",
-        "男管理",
-        "endministrator2"
-      ],
-      "avatar": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/endministrator2.5ccb44a8.png"
-    },
-    {
-      "name": "女管理员",
+      "name": "管理员",
       "codename": "Endministrator",
       "key": "endministrator1",
+      "avatar": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/endministrator1.c391b13d.png",
       "aliases": [
+        "管理员",
         "女管理员",
         "女管理",
-        "管理员",
         "endministrator",
         "endministrator1",
         "endmin",
-        "guanliyuan"
-      ],
-      "avatar": "https://web.hycdn.cn/endfield/official-v4/_next/static/media/endministrator1.c391b13d.png"
+        "guanliyuan",
+        "男管理员",
+        "男管理",
+        "endministrator2"
+      ]
     },
     {
       "name": "佩丽卡",

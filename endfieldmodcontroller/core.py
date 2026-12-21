@@ -55,7 +55,7 @@ from .mods.constants import (  # noqa: F401
     ASSIST_RESOURCE_EXTS,
     ASSIST_SKIP_RE,
     CHARACTER_ALIASES,
-    CHARACTER_CONFLICT_MERGE,
+    LEGACY_CHARACTER_NAMES,
     CONTROLLER_ACTION_VAR,
     CONTROLLER_NAMESPACE,
     CONTROLLER_VALUE_VAR,
@@ -86,7 +86,6 @@ from .mods.constants import (  # noqa: F401
     _ASM_TEXT_SECTION_SUFFIXES,
     _COMMANDLIST_REF,
     _COMMENT,
-    _GENDER_SUFFIX_RE,
     _PANEL_BEGIN,
     _PANEL_END,
 )
@@ -154,10 +153,7 @@ from .usecases.library.actions import (  # noqa: F401
     _humanize_action_label,
     internal_marker_vars,
 )
-from .usecases.library.characters import (  # noqa: F401
-    _apply_gender_suffix,
-    _match_in,
-)
+from .usecases.library.characters import _match_in  # noqa: F401
 from .usecases.library.classify import (  # noqa: F401
     assist_group_of,
     fold_name,

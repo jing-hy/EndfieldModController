@@ -337,6 +337,45 @@ class SettingsMixin:
             f"统一面板开关{'开启' if enabled else '关闭'}（{note}）")
         return uc_components.panel_enabled_result(bool(enabled), instant=instant)
 
+    def set_panel_hotkey(self, hotkey: str = "") -> dict[str, Any]:
+        """自定义「统一面板」呼出/收起快捷键，校验通过后落盘并热更新。"""
+        from ...usecases.overlay import hotkey as uc_hotkey
+
+        raw = str(hotkey or "").strip()
+        parsed = uc_hotkey.parse_hotkey(raw)
+        if parsed is None:
+            return {
+                "ok": False,
+                "message": msg("settings.panel_hotkey_invalid"),
+            }
+        normalized = uc_hotkey.format_hotkey(*parsed)
+        self.config.panel_hotkey = normalized
+        try:
+            self.config.save()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
+        active = ""
+        controller = getattr(self, "_overlay_controller", None)
+        if controller is not None and hasattr(controller, "set_hotkey"):
+            try:
+                active = str(controller.set_hotkey(normalized) or "")
+            except Exception:  # noqa: BLE001
+                active = ""
+        if active and active != normalized:
+            message = f"「{normalized}」已被占用，当前先用「{active}」"
+        elif active:
+            message = f"统一面板快捷键已改为 {active}（已生效）"
+        else:
+            message = f"统一面板快捷键已保存为 {normalized}"
+        self.session_ports.observe.log(message)
+        return {
+            "ok": True,
+            "hotkey": normalized,
+            "active": active or normalized,
+            "instant": bool(active),
+            "message": message,
+        }
+
     def set_hotkey_takeover(self, enabled: bool) -> dict[str, Any]:
         """「Mod 快捷键锁定」的后端（2026-11-29 起**与 ReShade 解绑**）。
 

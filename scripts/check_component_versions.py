@@ -318,7 +318,7 @@ def compare_characters(local_payload: dict[str, Any],
     """随包角色表 vs 官网角色页（纯比较，不联网 —— 便于单测）。
 
     判据：官网有、随包没有 = **缺角色**（发版前必须补），随包有、官网没有 = 下架/改名，
-    保留不报错（老 Mod 还要能认）。管理员按 canonical 名拆成男/女两条。
+    保留不报错（老 Mod 还要能认）。男女管理员是同一个角色，统一按「管理员」比。
     """
     from endfieldmodcontroller import character_sync
 
@@ -333,7 +333,7 @@ def compare_characters(local_payload: dict[str, Any],
     local_names: set[str] = set()
     for item in (local_payload.get("characters") or []):
         if isinstance(item, dict) and str(item.get("name") or "").strip():
-            local_names.add(str(item["name"]).strip())
+            local_names.add(character_sync.canonical_name(str(item["name"]).strip()))
     missing = sorted(official_names - local_names)
     extra = sorted(local_names - official_names)
     return {

@@ -51,11 +51,9 @@ SKIP_WALK_DIRS = {
 # 内置兜底表：characters.json 缺失或损坏时仍能工作。
 # 完整表见同目录 characters.json（数据来自官网干员情报页，共 33 位）。
 CHARACTER_ALIASES: list[tuple[str, tuple[str, ...]]] = [
-    # 男女管理员**分开识别**（2026-11-28 用户：「管理员那里似乎只会识别男管理员」）：
-    # 官网/游戏里是两个外观（同一角色），mod 也是两套。裸「管理员」按默认女主归女管理员；
-    # 男管理员必须明确写「男管理员」。同角色互斥由 CHARACTER_CONFLICT_MERGE 归到一组。
-    ("女管理员", ("女管理员", "女管理", "管理员", "endministrator", "endministrator1", "endmin", "guanliyuan")),
-    ("男管理员", ("男管理员", "男管理", "endministrator2")),
+    # 男女管理员是**同一个角色**，只有一张卡、一个名字（旧名写法仍然认，见 LEGACY_CHARACTER_NAMES）。
+    ("管理员", ("管理员", "男管理员", "女管理员", "男管理", "女管理", "endministrator",
+              "endministrator1", "endministrator2", "endmin", "guanliyuan")),
     ("米米诺", ("米米诺", "mimino")),
     ("陈千语", ("陈千语", "陈", "chengqianyu", "chen")),
     ("莱万汀", ("莱万汀", "laevatain")),
@@ -77,9 +75,9 @@ CHARACTER_ALIASES: list[tuple[str, tuple[str, ...]]] = [
 ]
 
 
-# 同一个游戏角色的不同外观（男女管理员）：**识别与展示分开**（各一张卡、各自头像），
-# 但「同角色互斥」必须归到同一组 —— 否则两个外观的 Mod 能同时装，游戏里是同一个模型。
-CHARACTER_CONFLICT_MERGE = {"男管理员": "管理员", "女管理员": "管理员"}
+# 角色改名后的**旧名 → 现名**（男女管理员合并成「管理员」）。
+# 用户库里、元数据里、旧角色表里可能还留着旧名 —— 读到时一律折成现名，别让同一角色裂成两组。
+LEGACY_CHARACTER_NAMES = {"男管理员": "管理员", "女管理员": "管理员"}
 
 
 # 角色名出现在名称前多少个字符内，才认为它是这个 Mod 的"主体"，
@@ -274,11 +272,6 @@ UI_INPUT_HINTS = ("vk_lbutton", "vk_rbutton", "vk_mbutton", "xbutton1", "xbutton
 # **修法**：改绑 `VK_F23` —— 它是 F13..F24 里**唯一既不在数字位范围、也不是提交键**的键。
 # ⚠️ 改动面板协议（增删数字位或换提交键）时**必须同步复核这里**。
 LOCKED_MOD_HOTKEY = "VK_F23"
-
-
-# ── 香蕉网分类里的性别后缀 ──────────────────────────────────────────────────
-# 香蕉网的分类写法带性别后缀：`Skins / Operators / Endministrator (F)`。
-_GENDER_SUFFIX_RE = re.compile(r"\(\s*([FfMm])\s*\)")
 
 
 # ── 控制器命名空间与面板协议（与 reshade_addon/src/*.cpp 是双端契约）─────────
