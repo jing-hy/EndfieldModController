@@ -28,12 +28,12 @@ const stats = computed(() => queueStats(
   (props.task && props.task.counts) || null,
 ));
 const running = computed(() => !!(props.task && props.task.running));
-/** 「继续」在未全部完成且处于暂停/终止/可续传失败时才有意义；全下完不显示。 */
-const canResume = computed(() => !running.value && !props.allDone
-  && (!!(props.task && (props.task.paused || props.task.stopped))
-    || (props.pending || []).some((item) => item && (
-      item.resumable || item.status === "已暂停" || item.status === "已终止"
-    ))));
+const hasResumable = computed(() => (props.pending || []).some((item) => item && (
+  item.resumable || item.status === "已暂停" || item.status === "已终止"
+)));
+/** 「继续」在未全部完成且处于暂停/终止/有可续传项时显示；边下边有失败项也允许直接续传。 */
+const canResume = computed(() => !props.allDone
+  && (hasResumable.value || (!running.value && !!(props.task && (props.task.paused || props.task.stopped)))));
 async function retryStalled() {
   emit("control", "pause");
   await new Promise((r) => setTimeout(r, 400));
@@ -57,7 +57,7 @@ const stallOf = (item) => (props.stalls && props.stalls[String(item && item.id)]
         <Btn size="sm" data-dl="pause" :disabled="busy('pause')" @click="emit('control', 'pause')">{{ t("暂停") }}</Btn>
         <Btn size="sm" variant="danger" data-dl="cancel" :disabled="busy('cancel')" @click="emit('control', 'cancel')">{{ t("终止") }}</Btn>
       </template>
-      <Btn v-else-if="canResume" size="sm" data-dl="resume" :disabled="busy('resume')" @click="emit('control', 'resume')">{{ t("继续") }}</Btn>
+      <Btn v-if="canResume" size="sm" data-dl="resume" :disabled="busy('resume')" @click="emit('control', 'resume')">{{ t("继续") }}</Btn>
       <Btn size="sm" data-dl="clear" :disabled="busy('clear')" @click="emit('control', 'clear')">{{ t("清除记录") }}</Btn>
       <span class="dl-ctrl-hint">{{ t("暂停保断点，终止清半成品。") }}</span>
     </div>

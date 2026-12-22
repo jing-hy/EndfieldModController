@@ -15,6 +15,7 @@ import { showModalDialog, showToast } from "../lib/dialog.js";
 import { t } from "../lib/i18n.js";
 import { sleep } from "../lib/util.js";
 import { humanSize } from "../domain/format";
+import { loadSettings } from "../lib/settings.js";
 import { refreshState, store } from "../store.js";
 import {
   activeTaskCount,
@@ -293,6 +294,7 @@ export function useDownloads() {
       try {
         await call("scan");
         await refreshState();
+        loadSettings();
       } catch {
         /* 刷新失败不影响下载页显示 */
       }
@@ -306,7 +308,7 @@ export function useDownloads() {
     const running = Boolean(task && task.running);
     if (avatarsWereRunning && !running && task) {
       showToast(t("角色立绘已下载完成，已返回服装页"), "success");
-      store.tab = "outfits";
+      store.tab = "library";
     }
     avatarsWereRunning = running;
   }

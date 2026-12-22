@@ -6,7 +6,7 @@
 自己再解析一遍 `characters.json` 就等于养第二份真相，两边迟早对不上。
 
 ⚠️ 括号后缀要单独处理：香蕉网把男女管理员拆成两个分类（`Endministrator (F)` / `(M)`），
-而我们的表里只有一个「管理员」—— 先去掉括号再查表，管理员不再拼性别。
+商城左侧筛选需要区分「女管理员 / 男管理员」（Mod 库内仍合并为一张「管理员」卡）。
 """
 from __future__ import annotations
 
@@ -53,11 +53,11 @@ def chinese_character(ports: Any, name: str) -> str:
     zh = _character_table(ports).get(_norm_name(text))
     if not zh:
         return str(name)
-    if suffix in ("F", "M") and zh != "管理员":
-        # 管理员男女是同一个角色（只有一张卡）⇒ 香蕉网的 (F)/(M) 对它没有区分意义；
+    if suffix in ("F", "M"):
+        # 商城筛选要区分男女管理员（库内仍合并为「管理员」）；
         # 其它角色的括号后缀照旧按性别拼出来。
         gender = "女" if suffix == "F" else "男"
-        zh = f"{zh}（{gender}）"
+        zh = f"{gender}管理员" if zh == "管理员" else f"{zh}（{gender}）"
     return zh
 
 

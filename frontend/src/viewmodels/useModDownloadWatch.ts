@@ -11,6 +11,7 @@
 // ⚠️ 已知遗留（见交付报告）：这三类提醒最终应该归到「下载」页；本轮不越界改别的页面。
 import { call } from "../lib/bridge.js";
 import { t } from "../lib/i18n.js";
+import { loadSettings } from "../lib/settings.js";
 import { refreshState, store } from "../store.js";
 import { showAlert, showModalDialog, showToast } from "../lib/dialog.js";
 
@@ -96,6 +97,7 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
       if (warned.has(key)) continue;
       warned.add(key);
       const message = String(item.message || "");
+      const resumable = item.resumable === true;
       const sluggish = item.slow === true || item.unreachable === true
         || /太慢|慢到|超时|timed out|timeout|无法访问|连不上|卡死/i.test(message);
       await showModalDialog({
@@ -110,7 +112,7 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
               "",
               t("建议："),
               t("· 开加速器或 VPN 后重试"),
-              t("· 去「下载」页点「继续」接着下"),
+              resumable ? t("· 去「下载」页点「继续」接着下") : t("· 当前任务无法断点续传，可在商城或「下载」页重新开始"),
               t("· 确认设置里「下载加速」没关"),
             ].filter((line) => line !== "").join("\n")
           : ["「" + (item.name || key) + "」" + t("下载失败："), "", message || t("（详见「下载」页日志）")].join("\n"),
@@ -183,6 +185,7 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
         try {
           await call("scan");
           await refreshState();
+          loadSettings();
         } catch {
           /* 刷不动不影响弹窗 */
         }

@@ -39,7 +39,12 @@ export function useModLibrary(deps: ModLibraryDeps) {
   const keyword = ref("");
 
   // ── 角色视图（config.library_character_view）────────────────────────────
-  const characterView = computed(() => !!(settings as Record<string, unknown>).library_character_view);
+  const characterView = computed(() => {
+    const s = settings as Record<string, unknown>;
+    if (typeof s.library_character_view === "boolean") return s.library_character_view;
+    const cfg = (store.state.config || {}) as Record<string, unknown>;
+    return !!cfg.library_character_view;
+  });
   const gallery = ref<{ characters: Array<{ name: string; count?: number; avatar?: string; codename?: string; mods?: Array<{ id: string }> }>; base: string; other: { count: number; mods?: Array<{ id: string }> } }>({ characters: [], base: "", other: { count: 0 } });
   const avatarMissing = ref(0);
   const character = ref("");
@@ -400,6 +405,7 @@ export function useModLibrary(deps: ModLibraryDeps) {
   });
   onMounted(async () => {
     await refreshState().catch(() => {});
+    loadSettings();
     queueCovers((store.state.mods || []) as Array<{ id?: string }>);
     if (characterView.value) loadGallery();
   });

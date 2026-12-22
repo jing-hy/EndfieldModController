@@ -435,12 +435,12 @@ def test_index_cache_with_an_old_schema_is_ignored(tmp_path):
 
 
 def test_chinese_character_does_not_double_the_gender():
-    """男女管理员是同一个角色：商城的 `Endministrator (F)` / `(M)` 都显示「管理员」，不再拼性别。"""
+    """商城筛选需区分男女管理员：`Endministrator (F)` / `(M)` 分别显示「女管理员 / 男管理员」。"""
     saved = uc_names._CHARACTER_CACHE
     uc_names._CHARACTER_CACHE = None
     try:
-        assert modstore.chinese_character("Endministrator (F)") == "管理员"
-        assert modstore.chinese_character("Endministrator (M)") == "管理员"
+        assert modstore.chinese_character("Endministrator (F)") == "女管理员"
+        assert modstore.chinese_character("Endministrator (M)") == "男管理员"
         # 其它角色的括号写法照旧补性别（别把这条规则一并砍掉）
         assert modstore.chinese_character("Perlica (F)") == "佩丽卡（女）"
         # 认不出来的保持原样，不猜

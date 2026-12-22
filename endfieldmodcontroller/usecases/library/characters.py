@@ -213,6 +213,9 @@ def infer_character_detail(
     explicit = str(meta.get("group") or meta.get("character") or "").strip()
     explicit = LEGACY_CHARACTER_NAMES.get(explicit, explicit)
     if explicit:
+        matched_explicit = match_character_detail(ports, explicit.lower())
+        if matched_explicit.get("confidence") == "high" and matched_explicit.get("character"):
+            explicit = str(matched_explicit["character"])
         return {"character": explicit, "confidence": "high", "candidates": [explicit],
                 "guess": explicit}
     if kind == "assist":

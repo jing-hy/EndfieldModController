@@ -144,3 +144,14 @@ def test_site_category_lands_on_the_administrator() -> None:
         meta = {"site_category": f"Skins / Operators / Endministrator ({suffix})",
                 "site_category_root": "Skins"}
         assert core.infer_kind_and_group(["-__0130c"], meta, None) == ("character", "管理员")
+
+
+def test_explicit_english_admin_alias_lands_on_the_administrator() -> None:
+    """meta 里显式写了 `Endministrator (F)` / `(M)` 也要折成「管理员」，不能掉进「其他」。"""
+    for value in ("Endministrator (F)", "Endministrator (M)", "endministrator1", "endministrator2"):
+        meta = {"group": value}
+        kind, group = core.infer_kind_and_group(["x"], meta, None)
+        assert (kind, group) == ("character", "管理员")
+        detail = core.infer_character_detail(["x"], meta, kind)
+        assert detail["character"] == "管理员"
+        assert detail["confidence"] == "high"

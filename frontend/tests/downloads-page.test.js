@@ -122,6 +122,27 @@ describe("下载页：队列控制", () => {
     expect(callsOf("downloads_resume")).toHaveLength(1);
     wrapper.unmount();
   });
+
+  it("一个在跑、另一个失败且可续传时，同时提供「暂停」「终止」和「继续」按钮", async () => {
+    bridge.handler = () => snapshot([modsTask({
+      running: true,
+      items: [
+        { id: "m1", title: "RunningMod", status: "下载中", percent: 40, received: 1024, size: 4096, speed_bps: 2048 },
+        { id: "m2", title: "FailedMod", status: "失败", resumable: true, message: "超时" },
+      ],
+    })]);
+    const wrapper = mountPage();
+    await flushPromises();
+
+    expect(wrapper.find('[data-dl="pause"]').exists()).toBe(true);
+    expect(wrapper.find('[data-dl="cancel"]').exists()).toBe(true);
+    expect(wrapper.find('[data-dl="resume"]').exists()).toBe(true);
+
+    await wrapper.find('[data-dl="resume"]').trigger("click");
+    await flushPromises();
+    expect(callsOf("downloads_resume")).toHaveLength(1);
+    wrapper.unmount();
+  });
 });
 
 describe("下载页：状态与出错", () => {

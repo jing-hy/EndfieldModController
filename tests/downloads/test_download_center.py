@@ -268,6 +268,26 @@ def test_installed_flag_follows_the_library_not_the_download_history(api):
     assert payload["items"][1]["installed"] is False     # 库里没有它
 
 
+def test_installed_flag_ignores_unscanned_bem_only_folder(api):
+    """没有 .ini / ShaderFixes 的目录（如纯 .bem 包）不会进库列表，商城也不应标为已下载。"""
+    import json
+
+    bem_dir = api.config.library_path / "-__0130c"
+    bem_dir.mkdir(parents=True, exist_ok=True)
+    (bem_dir / "女管-基石.bem").write_bytes(b"BEM\x00")
+    (bem_dir / "mod.meta.json").write_text(json.dumps({
+        "name": "基石配色-管理员",
+        "source": "gamebanana",
+        "source_id": "745087",
+    }, ensure_ascii=False), encoding="utf-8")
+    (bem_dir / "download-info.json").write_text(json.dumps({
+        "标题": "基石配色-管理员",
+        "页面": "https://gamebanana.com/mods/745087",
+    }, ensure_ascii=False), encoding="utf-8")
+    api._invalidate_mods()
+    assert api.mod_store_installed_list() == []
+
+
 def test_mod_task_terminal_statuses_and_flags():
     """暂停 / 终止 / 失败不得虚报 100%，且必须透传 warning / resumable，active_mod_items 只数活跃项。"""
     paused = downloads.normalize_mod_task({
