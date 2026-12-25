@@ -121,28 +121,59 @@ def _is_group_layout(entry: Path) -> bool:
     return bool(children_with_ini)
 
 
+_SMALL_SHA1_CACHE: dict[tuple[str, int, int], bytes] = {}
+_SMALL_SHA1_EXTS = {".ini", ".json", ".txt", ".cfg"}
+
+
 def mod_fingerprint(path: Path, *, max_files: int = 400) -> str:
     """Mod 的「内容指纹」：文件相对路径 + 大小，小文本文件（ini/json/txt/cfg ≤1 MB）再算内容 hash。
 
-    只用于**标注"可能是同一个 Mod 的重复副本"**（用户 2026-10-01 要求 B），
-    **不用于任何自动删除** —— 所以刻意**不读大文件**：几百 MB 的贴图包也只是一堆 stat，
-    扫库不会被拖慢。返回空串表示读不到（该 Mod 跳过重复判定）。
+    改用 `os.scandir` 递归收集（复用 `DirEntry.stat()`），并对小文本文件按 `(路径, mtime_ns, size)`
+    缓存 SHA-1 摘要，避免冷扫/重扫时反复读盘。
     """
-    digest = hashlib.sha1()
+    import os
+
+    root_str = str(path)
+    collected: list[tuple[str, str, int, int]] = []
     try:
-        files = sorted((p for p in path.rglob("*") if p.is_file()),
-                       key=lambda p: str(p).lower())[:max_files]
+        stack = [root_str]
+        while stack:
+            current = stack.pop()
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False):
+                            st = entry.stat(follow_symlinks=False)
+                            rel = os.path.relpath(entry.path, root_str).lower()
+                            collected.append((rel, entry.path, st.st_size, st.st_mtime_ns))
+                    except OSError:
+                        continue
     except OSError:
         return ""
-    for file in files:
-        try:
-            size = file.stat().st_size
-            digest.update(str(file.relative_to(path)).lower().encode("utf-8", "replace"))
-            digest.update(str(size).encode())
-            if size <= 1_048_576 and file.suffix.lower() in {".ini", ".json", ".txt", ".cfg"}:
-                digest.update(hashlib.sha1(file.read_bytes()).digest())
-        except OSError:
-            continue
+    collected.sort(key=lambda item: item[0])
+    if len(collected) > max_files:
+        collected = collected[:max_files]
+    digest = hashlib.sha1()
+    for rel, full_path, size, mtime_ns in collected:
+        digest.update(rel.encode("utf-8", "replace"))
+        digest.update(str(size).encode("ascii"))
+        if size <= 1_048_576:
+            dot = rel.rfind(".")
+            ext = rel[dot:] if dot >= 0 else ""
+            if ext in _SMALL_SHA1_EXTS:
+                cache_key = (full_path, mtime_ns, size)
+                h = _SMALL_SHA1_CACHE.get(cache_key)
+                if h is None:
+                    try:
+                        h = hashlib.sha1(Path(full_path).read_bytes()).digest()
+                    except OSError:
+                        continue
+                    if len(_SMALL_SHA1_CACHE) > 4096:
+                        _SMALL_SHA1_CACHE.clear()
+                    _SMALL_SHA1_CACHE[cache_key] = h
+                digest.update(h)
     return digest.hexdigest()
 
 

@@ -89,8 +89,10 @@ def test_completion_aligns_byte_percent_and_expected_bytes(inst):
     out = _run_full_update(inst)
     mid, final = out["mid"], out["final"]
 
-    # 前提：中途**确实**是"只下到一半"（否则这条用例什么也没验证）
-    assert mid.get("byte_percent") == pytest.approx(50.0, abs=0.5), mid.get("byte_percent")
+    # 前提：中途已接入全进度（plan_ready=True），byte_percent 与 percent 一致且落在 (0, 50)
+    assert mid.get("plan_ready") is True
+    assert 0.0 < float(mid.get("byte_percent") or 0.0) < 50.0, mid.get("byte_percent")
+    assert mid.get("byte_percent") == mid.get("percent")
     assert mid.get("expected_bytes") == EXPECTED_BYTES
 
     assert final.get("running") is False

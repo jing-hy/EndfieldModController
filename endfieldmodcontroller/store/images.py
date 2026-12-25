@@ -116,34 +116,44 @@ _SERVER = ThumbServer()
 _IMAGE_LOCAL = threading.local()
 
 
-def image_get(url: str, *, timeout: int = 20, attempts: int = 2) -> bytes:
-    """取一张图 —— **复用连接**，这台机器上最关键的一处优化。
+def image_get(url: str, *, timeout: int = 12, attempts: int = 2) -> bytes:
+    """取一张图 —— **复用连接并接入代理配置**。
 
-    ⚠️ 2026-10-07 实测（推翻了我当天先前的"带宽只有 9 KB/s"判断）：图片慢的**主因不是带宽，
-    而是每张图都重建 TCP+TLS** —— 新建连接的首张 TTFB **2.58 秒**（其中 TLS 握手 1.43 秒），
-    而同一条连接上的第 2~4 张只要 **0.28~0.55 秒**（快 5~9 倍）。
-
-    所以这里按 host 维护"**每线程一条长连接**"（`http.client` 的连接不是线程安全的，
-    用 `threading.local()` 天然隔离）。连接被对端掐掉时丢掉重来一次 —— 这条域实测会
-    **间歇性完全不通**（同一 URL 前一刻 1.9 秒成功、后一刻 30 秒超时），所以超时与重试都要有。
+    ⚠️ 2026-10-07 实测：图片慢的主因是每张图都重建 TCP+TLS（新建连接首张 TTFB 2.58s，
+    复用后 0.28~0.55s）。这里按 `(host, proxy)` 维护每线程一条长连接。
+    连接被对端掐掉时快速丢掉重来一次；如果是静默超时则不再等满第二轮，避免拖饿并发槽位。
     """
     import http.client
 
+    from .. import fastnet
+
     parts = urllib.parse.urlsplit(url)
     host = parts.netloc
+    port = parts.port or 443
+    hostname = parts.hostname or host
     path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    proxy = str(fastnet.get_proxy() or "").strip()
+    pool_key = f"{host}|{proxy}"
     pool: dict[str, Any] = getattr(_IMAGE_LOCAL, "pool", None)
     if pool is None:
         pool = {}
         _IMAGE_LOCAL.pool = pool
 
     last: Exception | None = None
-    for _attempt in range(max(1, attempts)):
-        conn = pool.get(host)
+    for attempt in range(max(1, attempts)):
+        conn = pool.get(pool_key)
+        reused = conn is not None
         try:
             if conn is None:
-                conn = http.client.HTTPSConnection(host, timeout=timeout)
-                pool[host] = conn
+                if proxy:
+                    p = urllib.parse.urlsplit(proxy if "://" in proxy else f"http://{proxy}")
+                    phost = p.hostname or ""
+                    pport = p.port or 80
+                    conn = http.client.HTTPSConnection(phost, pport, timeout=timeout)
+                    conn.set_tunnel(hostname, port)
+                else:
+                    conn = http.client.HTTPSConnection(host, timeout=timeout)
+                pool[pool_key] = conn
             conn.request("GET", path,
                          headers={"User-Agent": user_agent(), "Accept": "image/*"})
             response = conn.getresponse()
@@ -153,14 +163,26 @@ def image_get(url: str, *, timeout: int = 20, attempts: int = 2) -> bytes:
             if not blob:
                 raise OSError(msg("store.image_empty_response"))
             return blob
-        except Exception as exc:  # noqa: BLE001 —— 连接坏了（对端关闭/超时）就丢掉重来
+        except TimeoutError as exc:
             last = exc
             try:
                 if conn is not None:
                     conn.close()
             except Exception:  # noqa: BLE001
                 pass
-            pool.pop(host, None)
+            pool.pop(pool_key, None)
+            if not reused:
+                break
+        except Exception as exc:  # noqa: BLE001 —— 连接坏了（对端关闭）就丢掉重来
+            last = exc
+            try:
+                if conn is not None:
+                    conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+            pool.pop(pool_key, None)
+            if attempt >= attempts - 1:
+                break
     raise OSError(msg("store.image_fetch_failed", last=last))
 
 

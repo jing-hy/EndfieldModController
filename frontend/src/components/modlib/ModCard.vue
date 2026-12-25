@@ -25,7 +25,7 @@ const needsAssign = () =>
        :aria-pressed="selected ? 'true' : 'false'"
        @click="emit('toggle')">
     <div class="mod-cover">
-      <img v-if="cover" :src="cover" alt="" style="width: 100%; height: 100%; object-fit: cover" />
+      <img v-if="cover" :src="cover" alt="" loading="lazy" decoding="async" style="width: 100%; height: 100%; object-fit: cover" />
       <span v-else style="display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--text-muted)">
         <ImageOff :size="20" />
         <span style="font-size: var(--fs-xs)">{{ t("无封面") }}</span>

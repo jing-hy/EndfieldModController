@@ -175,7 +175,13 @@ def pending(config: AppConfig, mods: Sequence[Any]) -> list[Any]:
     return out
 
 
-def backup_mod(config: AppConfig, mod: Any, *, log: Callable[[str], None] | None = None) -> dict[str, Any]:
+def backup_mod(
+    config: AppConfig,
+    mod: Any,
+    *,
+    log: Callable[[str], None] | None = None,
+    _index_data: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """把一个 Mod **整份复制**进备份仓；已有同名目录/旧 zip 就只登记不重拷。"""
     if not enabled(config):
         # 关掉总开关：连备份目录都不建（否则"关了还凭空多个空目录"）。
@@ -215,17 +221,23 @@ def backup_mod(config: AppConfig, mod: Any, *, log: Callable[[str], None] | None
             return {"ok": False, "skipped": False, "message": f"复制失败：{exc}"}
 
     size = _dir_bytes(target) if target.is_dir() else 0
-    data = _read_index(config)
-    data["entries"] = [e for e in data.get("entries", []) if str(e.get("id") or "") != str(getattr(mod, "id", ""))]
-    data["entries"].append({
+    entry = {
         "id": str(getattr(mod, "id", "")),
         "name": str(getattr(mod, "name", "")),
         "folder": target.name,
         "size": size,
         "at": time.strftime("%Y-%m-%d %H:%M:%S"),
-    })
-    data["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
-    _write_index(config, data)
+    }
+    if _index_data is None:
+        data = _read_index(config)
+        data["entries"] = [e for e in data.get("entries", []) if str(e.get("id") or "") != entry["id"]]
+        data["entries"].append(entry)
+        data["updated"] = entry["at"]
+        _write_index(config, data)
+    else:
+        _index_data["entries"] = [e for e in _index_data.get("entries", []) if str(e.get("id") or "") != entry["id"]]
+        _index_data["entries"].append(entry)
+        _index_data["updated"] = entry["at"]
     message = (f"{'已备份' if created else '已有备份'} {getattr(mod, 'name', '')} → {target.name}\\"
                f"（{size / 1048576:.1f} MB）")
     if log is not None:
@@ -239,25 +251,30 @@ def backup_all(
     *,
     log: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
-    """把这一批里"新见到的"Mod 逐个备份（单项失败不中断，最后汇总）。"""
+    """把这一批里"新见到的"Mod 逐个备份（单项失败不中断，最后统一原子写一次索引）。"""
     if not enabled(config):
         return {"checked": 0, "created": [], "failed": [], "disabled": True,
                 "dir": str(backup_dir(config))}
     todo = pending(config, list(mods))
     created: list[str] = []
     failed: list[str] = []
+    index_data = _read_index(config) if todo else None
+    dirty = False
     for mod in todo:
         try:
-            result = backup_mod(config, mod, log=log)
+            result = backup_mod(config, mod, log=log, _index_data=index_data)
         except Exception as exc:  # noqa: BLE001 - 单项失败不能拖垮整批
             result = {"ok": False, "message": str(exc)}
         if result.get("ok"):
+            dirty = True
             if result.get("created"):
                 created.append(str(result.get("path")))
         else:
             failed.append(f"{getattr(mod, 'name', '')}: {result.get('message')}")
             if log is not None:
                 log(f"WARN Mod 备份失败：{failed[-1]}")
+    if dirty and index_data is not None:
+        _write_index(config, index_data)
     return {"checked": len(todo), "created": created, "failed": failed,
             "dir": str(backup_dir(config))}
 

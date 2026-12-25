@@ -16,6 +16,7 @@ from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...messages import msg
+from ...store import cache as _sc
 from ...store import paths as store_paths
 from ...usecases.session import index_tasks as uc_index
 from ...usecases.session import state as uc_state
@@ -28,20 +29,18 @@ class StoreMixin:
 
     def _store_index(self, *, allow_build: bool = False, force: bool = False,
                      cancel: Any = None, progress: Any = None) -> dict[str, Any]:
-        """取全量索引：**GUI 线程上只读缓存，绝不发网络请求**（判据见用例层 index_action）。
-
-        allow_build=True 才真去拉（只该由后台线程用）：这个方法会被界面按需调用，
-        而拉一次索引是 15 个请求。
-        """
-        cached = modstore.load_index(self.config)
+        """取全量索引：**GUI 线程上只读缓存，绝不发网络请求**（判据见用例层 index_action）。"""
+        cached = _sc.load_index_cached(self)
         action = uc_index.index_action(cached, allow_build=allow_build, force=force)
         if action == uc_index.INDEX_CACHED:
             return cached
         if action == uc_index.INDEX_STALE_ONLY:
             return uc_index.stale_index_payload()
-        return modstore.ensure_index(
+        fresh = modstore.ensure_index(
             self.config, force=force, cancel=cancel, progress=progress,
             log=self.session_ports.observe.log)
+        _sc.invalidate_index(self)
+        return fresh
 
     def _store_task_snapshot(self) -> dict[str, Any]:
         with self._store_lock:
@@ -222,14 +221,7 @@ class StoreMixin:
     def _store_filter(items: list[dict[str, Any]], *, category: int = 0, character: str = "",
                       sort: str = "updated", nsfw: str = "blur",
                       query: str = "") -> list[dict[str, Any]]:
-        """本地筛选 + 排序 —— 服务端**不给**排序能力，点赞/浏览排行只能在这儿做。
-
-        `category` 是香蕉网的根分类 id（`moddl.GAMEBANANA_ROOT_CATEGORIES` 里有全部三个）；
-        `character` 来自分类树里的角色名（如 `Chen Qianyu`）。
-
-        *nsfw* **三档**（用户 2026-10-07：「r18 应该是**显示、模糊、隐藏**三档」，照 JASM 的策略）：
-        `show` 原样、`blur` 原样返回但由前端打码、`hide` 直接滤掉。
-        """
+        """本地筛选 + 排序（分类、角色、R18 档位、关键词）。"""
         rows = list(items)
         if category:
             root = moddl.GAMEBANANA_ROOT_CATEGORIES.get(int(category), "")
@@ -246,7 +238,9 @@ class StoreMixin:
             needle = query.lower()
             rows = [row for row in rows
                     if needle in str(row.get("name") or "").lower()
-                    or needle in str(row.get("author") or "").lower()]
+                    or needle in str(row.get("author") or "").lower()
+                    or needle in str(row.get("character") or "").lower()
+                    or needle in str(row.get("root_category") or "").lower()]
         return modstore.sort_items(rows, sort)
 
     def _store_payload(self, rows: list[dict[str, Any]], *, total: int, page: int,
@@ -261,7 +255,7 @@ class StoreMixin:
         两个都只在该次列表确实来自本地索引时给 —— 界面据此把左边数字和右上角总数
         绑在同一份数据上（2026-11-07「分类数字和右上角不符」的修法）。
         """
-        items_compat = fsutil.read_json(store_paths.compat_path(self.config)).get("items")
+        items_compat = _sc.load_compat_cached(self).get("items")
         out: list[dict[str, Any]] = []
         for row in rows:
             item = dict(row)
@@ -298,14 +292,7 @@ class StoreMixin:
         return lookup
 
     def mod_store_list(self, options: Any = None) -> dict[str, Any]:
-        """商城列表。
-
-        `options`（对象）：`page` / `per_page` / `category`(根分类 id) / `character`(角色名) /
-        `sort`(updated|added|likes|views) / `query` / `nsfw`(show|blur|hide)。
-
-        **有全量索引时全部本地做**（筛选、排序、分页都是秒出，且不碰网络）；
-        索引还没补好时才退回服务端分页 —— 界面因此**永远不会空等**。
-        """
+        """商城列表：有本地索引时全部本地筛选、排序、分页。"""
         opts = options if isinstance(options, dict) else {}
         page = max(1, int(opts.get("page") or 1))
         per_page = max(1, min(int(opts.get("per_page") or 24), 60))
@@ -319,16 +306,14 @@ class StoreMixin:
         installed = self._installed_maps()
 
         index = self._store_index(allow_build=False)
-        if index.get("items") and not query:
+        if index.get("items"):
             batch = self._store_filter(index["items"], category=category, character=character,
-                                       sort=sort, nsfw=nsfw)
+                                       sort=sort, nsfw=nsfw, query=query)
             start = (page - 1) * per_page
             return self._store_payload(
                 batch[start:start + per_page], total=len(batch), page=page,
                 per_page=per_page, source="index", installed=installed, indexed=True,
-                # ⚠️ 分类数字与列表**同源**：同一个索引、同一条 nsfw 口径（R18「隐藏」时
-                #    数字也要跟着少，否则又变成"写着 N 个、点进去只有 N 减 R18"）。
-                counts=modstore.category_counts(index["items"], nsfw=nsfw),
+                counts=_sc.store_counts_cached(self, index, nsfw=nsfw),
                 index_meta=modstore.index_state(index))
 
         try:
@@ -366,9 +351,9 @@ class StoreMixin:
         # ⚠️ 数字以**本地索引**为准（与列表同源，见 `modstore.category_counts`）。
         #    只有索引还没建好时才退回站点自报的 `_nItemCount`——那份缓存 TTL 一周，
         #    而列表索引 TTL 一天，两个时间点天然会对不上（2026-11-07 用户实测）。
-        index = modstore.load_index(self.config)
+        index = _sc.load_index_cached(self)
         if index.get("items"):
-            counted = modstore.category_counts(index["items"])
+            counted = _sc.store_counts_cached(self, index, nsfw="blur")
             roots = self._counts_lookup(counted.get("roots"))
             characters = self._counts_lookup(counted.get("characters"))
             payload["counts_source"] = "index"
@@ -379,15 +364,34 @@ class StoreMixin:
                 for row in (data.get("roots") or [])
             ]
             payload["characters"] = [
-                {**row, "count": characters.get(str(row.get("name") or "").strip().lower(), 0)}
+                {
+                    **row,
+                    "name_zh": modstore.chinese_character(str(row.get("name") or "")),
+                    "count": characters.get(str(row.get("name") or "").strip().lower(), 0),
+                }
                 for row in (data.get("characters") or [])
             ]
         return payload
 
     def mod_store_detail(self, mod_id: Any = 0) -> dict[str, Any]:
-        """商城详情（版本 / 更新说明 / 文件大小 / 许可 / 作者）—— 点开卡片才调，属网络请求。"""
+        """商城详情（版本 / 更新说明 / 文件大小 / 许可 / 作者）—— 并行拉取详情与更新记录。"""
+        from concurrent.futures import ThreadPoolExecutor
+
+        mid = int(mod_id)
+
+        # 更新记录与详情并行拉取，缩短首开延迟；兼容结果同步写入缓存。
+        def _fetch_updates() -> list[dict[str, Any]]:
+            try:
+                return moddl.gamebanana_updates(mid)[:8]
+            except Exception:  # noqa: BLE001
+                return []
+
         try:
-            data = modstore.detail(int(mod_id))
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                detail_fut = pool.submit(modstore.detail, mid)
+                updates_fut = pool.submit(_fetch_updates)
+                data = detail_fut.result()
+                updates_list = updates_fut.result()
         except modstore.StoreBadRequest as exc:
             return {"ok": False, "message": msg("store.bad_request", error=exc)}
         except (modstore.StoreUnreachable, ValueError):
@@ -402,17 +406,13 @@ class StoreMixin:
         data.update(compat)
         try:
             cpath = store_paths.compat_path(self.config)
-            updated_cache, changed = uc_compat.update_cache(fsutil.read_json(cpath), mod_id, compat)
+            updated_cache, changed = uc_compat.update_cache(_sc.load_compat_cached(self), mod_id, compat)
             if changed:
                 fsutil.write_json(cpath, updated_cache)
+                _sc.invalidate_compat(self)
         except Exception:  # noqa: BLE001 —— 缓存写入失败不影响详情展示
             pass
-        # 更新记录（用户 2026-10-07：「详情内容也参考 jasm」—— JASM 详情里有 Updates 页签）。
-        # 直接复用现成实现：下载链路早就在用它决定"这一版需要下哪些文件"。
-        try:
-            data["updates"] = moddl.gamebanana_updates(int(mod_id))[:8]
-        except Exception:  # noqa: BLE001 —— 拿不到更新记录不该让详情失败
-            data["updates"] = []
+        data["updates"] = updates_list
         return {"ok": True, "item": data}
 
     def mod_store_prepare_images(self, urls: Any = None) -> dict[str, Any]:

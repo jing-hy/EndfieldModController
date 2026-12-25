@@ -4,7 +4,9 @@
 这里只回答"怎么连、连上了没有、现在有没有数据"，不判断"该不该换线路"。"""
 from __future__ import annotations
 
+import http.client
 import socket
+import threading
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -17,14 +19,26 @@ from .constants import BASE_HEADERS, DIRECT_TCP_TIMEOUT, POLL_SECONDS, Cancelled
 from .log import _log
 from .urls import _host_of
 
+_OPENER_CACHE: dict[str, urllib.request.OpenerDirector] = {}
+_OPENER_LOCK = threading.Lock()
+_KEEPALIVE_LOCAL = threading.local()
+
+
+def _get_opener(proxy: str) -> urllib.request.OpenerDirector:
+    with _OPENER_LOCK:
+        opener = _OPENER_CACHE.get(proxy)
+        if opener is None:
+            opener = urllib.request.build_opener(
+                urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
+            _OPENER_CACHE[proxy] = opener
+        return opener
+
+
 def _open(url: str, *, headers: dict[str, str] | None = None, timeout: int = 30):
     request = urllib.request.Request(url, headers={**BASE_HEADERS, **(headers or {})})
     proxy = _env.get_proxy()
     if proxy:
-        # 显式走代理：http 与 https 都指到同一个地址（本地代理一般都同时支持 CONNECT）
-        opener = urllib.request.build_opener(
-            urllib.request.ProxyHandler({"http": proxy, "https": proxy}))
-        return opener.open(request, timeout=timeout)
+        return _get_opener(proxy).open(request, timeout=timeout)
     return urllib.request.urlopen(request, timeout=timeout)
 
 
@@ -180,6 +194,80 @@ def _tcp_reachable(url: str, *, timeout: float = DIRECT_TCP_TIMEOUT) -> bool:
     except OSError:
         return False
 
+_DEFAULT_OPEN = _open
+
+
+def _keepalive_get(url: str, *, headers: dict[str, str] | None, timeout: int,
+                   cancel: Any, tolerate_error_status: bool) -> tuple[str, bytes] | None:
+    """直连 HTTPS/HTTP 的线程本地 keep-alive GET；遇到重定向/代理/不支持时返回 None 回退 urllib。"""
+    if _env.get_proxy():
+        return None
+    parts = urlsplit(url)
+    scheme = (parts.scheme or "").lower()
+    if scheme not in ("http", "https") or not parts.netloc:
+        return None
+    key = f"{scheme}://{parts.netloc}"
+    path = (parts.path or "/") + (f"?{parts.query}" if parts.query else "")
+    req_headers = {**BASE_HEADERS, **(headers or {}), "Connection": "keep-alive"}
+    pool: dict[str, Any] = getattr(_KEEPALIVE_LOCAL, "pool", None)
+    if pool is None:
+        pool = {}
+        _KEEPALIVE_LOCAL.pool = pool
+    for attempt in range(2):
+        if cancel and cancel():
+            raise Cancelled(msg("download.cancelled_pause_reading"))
+        conn = pool.get(key)
+        reused = conn is not None
+        try:
+            if conn is None:
+                cls = http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection
+                conn = cls(parts.netloc, timeout=timeout)
+                pool[key] = conn
+            else:
+                conn.timeout = timeout
+            conn.request("GET", path, headers=req_headers)
+            resp = conn.getresponse()
+            status = int(resp.status)
+            if status in (301, 302, 303, 307, 308):
+                resp.read()
+                return None
+            # 若服务端主动声明关闭连接，读取后移出连接池
+            conn_hdr = (resp.getheader("Connection") or "").lower()
+            chunks: list[bytes] = []
+            while True:
+                if cancel and cancel():
+                    raise Cancelled(msg("download.cancelled_pause_reading"))
+                chunk = resp.read(1 << 16)
+                if not chunk:
+                    break
+                chunks.append(chunk)
+            body = b"".join(chunks)
+            if conn_hdr == "close":
+                try:
+                    conn.close()
+                except OSError:
+                    pass
+                pool.pop(key, None)
+            if status >= 400:
+                if tolerate_error_status and body:
+                    return url, body
+                raise HttpStatusError(status, url)
+            return url, body
+        except (HttpStatusError, Cancelled):
+            raise
+        except (http.client.HTTPException, OSError):
+            try:
+                if conn is not None:
+                    conn.close()
+            except OSError:
+                pass
+            pool.pop(key, None)
+            if reused and attempt == 0:
+                continue
+            return None
+    return None
+
+
 def read_body(
     url: str,
     *,
@@ -196,6 +284,14 @@ def read_body(
     500，但正文里有 ReShade 版本号）；容忍时只回正文，错误码由调用方自己判断够不够用。
     非容忍时抛 `HttpStatusError`（带 code/url），用例层据此记账，不需要 import urllib。
     """
+    keepalive = (
+        _keepalive_get(
+            url, headers=headers, timeout=timeout,
+            cancel=cancel, tolerate_error_status=tolerate_error_status)
+        if _open is _DEFAULT_OPEN else None
+    )
+    if keepalive is not None:
+        return keepalive
     try:
         with _open(url, headers=headers, timeout=timeout) as response:
             final = response.geturl()

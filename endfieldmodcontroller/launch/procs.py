@@ -19,6 +19,41 @@ def _running_process_names(names: list[str]) -> list[str]:
     if os.name != "nt":
         return []
     try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _PROCESSENTRY32W(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", wintypes.DWORD),
+                ("cntUsage", wintypes.DWORD),
+                ("th32ProcessID", wintypes.DWORD),
+                ("th32DefaultHeapID", ctypes.c_size_t),
+                ("th32ModuleID", wintypes.DWORD),
+                ("cntThreads", wintypes.DWORD),
+                ("th32ParentProcessID", wintypes.DWORD),
+                ("pcPriClassBase", wintypes.LONG),
+                ("dwFlags", wintypes.DWORD),
+                ("szExeFile", wintypes.WCHAR * 260),
+            ]
+
+        kernel32 = ctypes.windll.kernel32
+        snap = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
+        if snap and snap != wintypes.HANDLE(-1).value:
+            try:
+                entry = _PROCESSENTRY32W()
+                entry.dwSize = ctypes.sizeof(_PROCESSENTRY32W)
+                found: set[str] = set()
+                ok = kernel32.Process32FirstW(snap, ctypes.byref(entry))
+                while ok:
+                    if entry.szExeFile:
+                        found.add(entry.szExeFile.lower())
+                    ok = kernel32.Process32NextW(snap, ctypes.byref(entry))
+                return [name for name in names if name.lower() in found]
+            finally:
+                kernel32.CloseHandle(snap)
+    except Exception:
+        pass
+    try:
         result = subprocess.run(
             ["tasklist", "/NH"],
             capture_output=True,

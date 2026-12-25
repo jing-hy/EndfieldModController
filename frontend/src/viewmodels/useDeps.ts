@@ -9,7 +9,7 @@
 // 页面**不显示**下载进度/速度/日志（2026-10-07 用户要求整体搬到「下载」页）；
 // `percent` 仍然维护，是因为"完成即 100%、异常退出不许谎报"这条口径属于本页的状态机
 // （`frontend/tests/deps-progress.test.js` 钉着它），换页展示时可以直接搬。
-import { computed, onMounted, onUnmounted, ref } from "vue";
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from "vue";
 import { call } from "../lib/bridge.js";
 import { t } from "../lib/i18n.js";
 import { loadSettings } from "../lib/settings.js";
@@ -178,14 +178,29 @@ export function useDeps() {
   }
 
   let timer: ReturnType<typeof setInterval> | null = null;
+  function startPolling() {
+    if (!timer) timer = setInterval(() => { void pollProgress(); }, POLL_MS);
+  }
+  function stopPolling() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
 
   onMounted(() => {
     void refresh();
-    timer = setInterval(() => { void pollProgress(); }, POLL_MS);
+    startPolling();
+  });
+  onActivated(() => {
+    void refresh();
+    startPolling();
+  });
+  onDeactivated(() => {
+    stopPolling();
   });
   onUnmounted(() => {
-    if (timer) clearInterval(timer);
-    timer = null;
+    stopPolling();
   });
 
   return {

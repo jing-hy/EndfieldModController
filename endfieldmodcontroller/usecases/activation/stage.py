@@ -72,26 +72,59 @@ def _stage_eff_mods(
     log: Logger | None,
 ) -> list[str]:
     """把需要 EFF 的 Mod 铺设到 `<游戏目录>/plugin/mods/MC_*`；绝不写入 EFMI 的 Mods。"""
-    clear_managed_subdirs(ports, eff_mods_dir, library_root)
-    if not eff_plan or eff_mods_dir is None:
-        return []
-    if not eff_enabled:
-        log_line(log, f"已跳过 {len(eff_plan)} 个 EFF Mod 铺设（EFF 资源替换框架开关未开启）")
+    if not eff_plan or eff_mods_dir is None or not eff_enabled:
+        clear_managed_subdirs(ports, eff_mods_dir, library_root)
+        if eff_plan and eff_mods_dir is not None and not eff_enabled:
+            log_line(log, f"已跳过 {len(eff_plan)} 个 EFF Mod 铺设（EFF 资源替换框架开关未开启）")
         return []
     if not ports.safety.is_library_safe(library_root, eff_mods_dir):
         log_line(log, "WARN EFF Mod 目标目录与 Mod 库存在重叠，已跳过铺设")
         return []
     ports.files.mkdirs(eff_mods_dir)
+    planned_names = {f"MC_{safe_name(mod.group)}_{safe_name(mod.name)}" for mod in eff_plan}
+    try:
+        for child in list(ports.files.iter_dir(eff_mods_dir)):
+            if not ports.files.is_dir(child) or not child.name.startswith("MC_"):
+                continue
+            if not ports.safety.is_library_safe(library_root, child):
+                continue
+            if child.name not in planned_names:
+                ports.files.remove_tree(child, ignore_errors=True)
+    except OSError:
+        pass
+    fingerprints = read_table(ports, eff_mods_dir)
+    new_fingerprints: dict[str, str] = {}
     staged: list[str] = []
+    skipped = 0
     for mod in eff_plan:
         dest = _safe_target(eff_mods_dir, mod)
+        source_fp = ports.files.dir_fingerprint(mod.path)
+        recorded = fingerprints.get(dest.name)
+        dest_fp = ""
+        if ports.files.is_dir(dest) and source_fp and recorded:
+            dest_fp = ports.files.dir_fingerprint(dest)
+        if unchanged(recorded, source_fp, dest_fp):
+            new_fingerprints[dest.name] = compose(source_fp, dest_fp)
+            staged.append(str(dest))
+            skipped += 1
+            continue
+        if ports.files.exists(dest):
+            try:
+                ports.files.remove_tree(dest)
+            except OSError as exc:
+                log_line(log, f"WARN EFF 旧产物未删干净（将就地覆盖）: {dest.name} ({exc})")
         err = _copy_tree_with_retry(ports, mod.path, dest)
         if err is not None:
             log_line(log, f"WARN EFF Mod 复制失败（跳过）: {mod.name} ({err})")
             continue
+        new_fingerprints[dest.name] = compose(source_fp, ports.files.dir_fingerprint(dest))
         staged.append(str(dest))
-    if staged:
-        log_line(log, f"已将 {len(staged)} 个 EFF Mod 铺设到 EFF 目录: {eff_mods_dir}")
+    write_table(ports, eff_mods_dir, new_fingerprints)
+    if skipped:
+        log_line(log, f"EFF 跳过 {skipped} 个没变化的 Mod（省去重复复制）")
+    copied = len(staged) - skipped
+    if copied > 0:
+        log_line(log, f"已将 {copied} 个 EFF Mod 铺设到 EFF 目录: {eff_mods_dir}")
     return staged
 
 
@@ -167,10 +200,6 @@ def stage_and_prepare(
             ]
         except Exception:
             manifest_targets = []
-    for old_target in manifest_targets:
-        if not ports.safety.is_library_safe(library_root, Path(old_target)):
-            continue          # 清单里的路径若指向库（历史配置变化），一律不删
-        ports.files.remove_tree(Path(old_target), ignore_errors=True)
     for legacy_name in ("_endfieldmodcontroller_managed", "EndfieldModControllerManaged"):
         legacy = staging_root / legacy_name
         if ports.files.exists(legacy) and ports.safety.is_library_safe(library_root, legacy):

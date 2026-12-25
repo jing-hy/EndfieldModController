@@ -244,19 +244,31 @@ def required_from_latest(updates: list[dict], files: list[dict]) -> tuple[dict, 
     return latest, [fid for fid in wanted if fid in known], \
         [fid for fid in wanted if fid not in known]
 
+_PROFILE_CACHE: dict[int, tuple[float, dict]] = {}
+_PROFILE_CACHE_TTL = 180.0
+
+
 def profile(ports: _ports.Ports, mod_id: int, *, timeout: int = 25,
             cancel: Any = None) -> dict:
-    """取一个 Mod 的元数据（含真实下载直链与封面图）。
+    """取一个 Mod 的元数据（含真实下载直链与封面图），带 3 分钟进程内短缓存。
 
     访问不上时抛 `GameBananaUnreachable` —— **这条是给用户看的**（"检查 VPN"），
     所以不要把底层异常原样丢出去。用户点的暂停/终止则**原样抛**（那不是网络错误）。
     """
+    import time
+
     from ...moddownload.constants import Stopped
 
     from .errors import GameBananaUnreachable
 
+    mid = int(mod_id)
+    now = time.monotonic()
+    cached = _PROFILE_CACHE.get(mid)
+    if cached is not None and (now - cached[0]) < _PROFILE_CACHE_TTL:
+        return dict(cached[1])
+
     try:
-        data = ports.upstream.profile_payload(int(mod_id), timeout=timeout, cancel=cancel)
+        data = ports.upstream.profile_payload(mid, timeout=timeout, cancel=cancel)
     except Stopped:
         raise
     except Exception as exc:  # noqa: BLE001 —— 网络层各种异常统一成"访问不上"
@@ -270,29 +282,30 @@ def profile(ports: _ports.Ports, mod_id: int, *, timeout: int = 25,
 
     # 更新记录拿不到不该让整次下载失败（`updates` 已经吞掉所有异常）
     try:
-        records = updates(ports, int(mod_id), cancel=cancel)
+        records = updates(ports, mid, cancel=cancel)
     except Exception:  # noqa: BLE001 —— 含用户暂停：这里不接管，后面照常回传
         records = []
     latest, required_ids, missing = required_from_latest(records, files)
 
-    return {
-        "mod_id": int(data.get("_idRow") or mod_id),
+    result = {
+        "mod_id": int(data.get("_idRow") or mid),
         "name": data.get("_sName") or "",
         "game": ((data.get("_aGame") or {}).get("_sName")) or "",
         "author": ((data.get("_aSubmitter") or {}).get("_sName")) or "",
         "version": data.get("_sVersion") or "",
         "likes": int(data.get("_nLikeCount") or 0),
-        "page": data.get("_sProfileUrl") or f"https://gamebanana.com/mods/{mod_id}",
+        "page": data.get("_sProfileUrl") or f"https://gamebanana.com/mods/{mid}",
         "cover": cover_url(data),
-        # 网站分类（作者投稿时选的："皮肤 / UI / 其它"，Skins 下还带角色名）——
-        # 就是这一个字段解析出来，**不需要多发任何请求**（ProfilePage 本来就带）。
         "category": category(data),
         "files": files,
-        # 最新更新（"这一版改了什么 + 要下哪些"）
         "latest_update": latest,
         "required_ids": required_ids,
         "required_missing": missing,
     }
+    if len(_PROFILE_CACHE) > 256:
+        _PROFILE_CACHE.clear()
+    _PROFILE_CACHE[mid] = (now, result)
+    return dict(result)
 
 def cover_name(ports: _ports.Ports, url: str) -> str:
     """封面落盘名：`cover_ +` 从 URL 推出来的文件名；没有后缀就补 `.jpg`。

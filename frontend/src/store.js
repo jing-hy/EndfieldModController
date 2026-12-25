@@ -104,33 +104,40 @@ function withTimeout(promise, ms, fallback) {
   ]);
 }
 
+let refreshInFlight = null;
+
 export async function refreshState() {
-  const data = await withTimeout(call("get_state"), 8000, null);
-  if (!data) return null;      // 没拿到就保持原样，别把 store 清空
-  store.state = data || {};
-  store.config = (data && data.config) || {};
-  store.ready = true;
-  // 主题：**以 config 为准**回填界面真源（两个入口最终收敛到同一份持久设置；
-  // 只在真的不一样时才动，避免每次刷新都重设 data-theme 引发闪烁）。
-  // 界面语言（zh / en）：config 是权威，localStorage 只做首帧回填
-  const cfgLanguage = String((data && data.config && data.config.language) || "");
-  if (cfgLanguage) applyLang(cfgLanguage);
-  const cfgTheme = String((data && data.config && data.config.theme) || "");
-  const cfgAccent = String((data && data.config && data.config.theme_accent) || "");
-  if (cfgTheme || cfgAccent) {
-    const [base, accent] = normalizeTheme(cfgTheme || store.theme,
-                                          cfgAccent || store.themeAccent);
-    if (base !== store.theme || accent !== store.themeAccent) {
-      applyTheme(base, accent);
-      store.theme = base;
-      store.themeAccent = accent;
+  if (refreshInFlight) return refreshInFlight;
+  const run = (async () => {
+    try {
+      const data = await withTimeout(call("get_state"), 8000, null);
+      if (!data) return null;      // 没拿到就保持原样，别把 store 清空
+      store.state = data || {};
+      store.config = (data && data.config) || {};
+      store.ready = true;
+      const cfgLanguage = String((data && data.config && data.config.language) || "");
+      if (cfgLanguage) applyLang(cfgLanguage);
+      const cfgTheme = String((data && data.config && data.config.theme) || "");
+      const cfgAccent = String((data && data.config && data.config.theme_accent) || "");
+      if (cfgTheme || cfgAccent) {
+        const [base, accent] = normalizeTheme(cfgTheme || store.theme,
+                                              cfgAccent || store.themeAccent);
+        if (base !== store.theme || accent !== store.themeAccent) {
+          applyTheme(base, accent);
+          store.theme = base;
+          store.themeAccent = accent;
+        }
+      }
+      for (const hook of afterRefresh) {
+        try { hook(store.state); } catch (e) { /* 单个消费方出错不影响刷新本身 */ }
+      }
+      return data;
+    } finally {
+      if (refreshInFlight === run) refreshInFlight = null;
     }
-  }
-  // 刷新后的消费点（公告之类的"后台线程稍后才产出"的数据要靠这里补上 —— 见 App.vue）
-  for (const hook of afterRefresh) {
-    try { hook(store.state); } catch (e) { /* 单个消费方出错不影响刷新本身 */ }
-  }
-  return data;
+  })();
+  refreshInFlight = run;
+  return run;
 }
 
 // 主题拆成两件事（2026-11-28 用户：「背景色应该和强调色应该分开能选择」）：

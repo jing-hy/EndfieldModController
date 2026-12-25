@@ -10,17 +10,30 @@ from pathlib import Path
 def _copy_if_changed(src: Path, dst: Path) -> bool:
     """Copy a runtime file only when content differs.
 
-    This avoids unnecessary writes/locks when the destination is already the
-    current version, which is the common case on repeated launches.
+    先比对 (size, mtime_ns) 快速跳过；仅在大小相同但 mtime 不同时走流式分块 SHA-256，
+    避免把大 DLL（如百 MB 级运行库）整文件读进内存。
     """
     if not src.is_file():
         return False
     if dst.is_file():
         try:
-            if src.stat().st_size == dst.stat().st_size:
-                src_digest = hashlib.sha256(src.read_bytes()).hexdigest()
-                dst_digest = hashlib.sha256(dst.read_bytes()).hexdigest()
-                if src_digest == dst_digest:
+            src_st = src.stat()
+            dst_st = dst.stat()
+            if src_st.st_size == dst_st.st_size:
+                if src_st.st_mtime_ns == dst_st.st_mtime_ns:
+                    return False
+
+                def _stream_sha256(path: Path) -> str:
+                    digest = hashlib.sha256()
+                    with path.open("rb") as fh:
+                        while True:
+                            chunk = fh.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            digest.update(chunk)
+                    return digest.hexdigest()
+
+                if _stream_sha256(src) == _stream_sha256(dst):
                     return False
         except OSError:
             pass
@@ -69,15 +82,24 @@ def _write_ini_atomic(path: Path, text: str) -> None:
 
 
 def _copy_file_atomic(source: Path, target: Path) -> None:
-    """把文件**原子地**复制到目标位置（先写同目录临时文件，再 os.replace）。
-
-    2026-10-01 修（②）：往游戏目录放代理 DLL / `actions.tsv` 时直接 `copy2`
-    覆盖，任何人在"写了一半"的那个窗口里启动游戏都会读到半截文件；
-    改成原子替换后，目标要么是旧文件完整、要么是新文件完整。
-    """
-    from .. import fsutil
+    """把文件**原子地**复制到目标位置（流式分块写同目录临时文件，再 os.replace）。"""
+    import tempfile
 
     source = Path(source)
     target = Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
-    fsutil.write_bytes_atomic(target, source.read_bytes())
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
+    try:
+        with os.fdopen(fd, "wb") as out_fh, source.open("rb") as in_fh:
+            while True:
+                chunk = in_fh.read(1024 * 1024)
+                if not chunk:
+                    break
+                out_fh.write(chunk)
+        os.replace(tmp_name, target)
+    except Exception:
+        try:
+            os.unlink(tmp_name)
+        except OSError:
+            pass
+        raise

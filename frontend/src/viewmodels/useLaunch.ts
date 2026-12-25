@@ -8,7 +8,7 @@
 //
 // ⚠️ **一键启动的顺序一个字都不许动**（门禁 → 内置组件 → 版本表 → VC++ → launch → 跟日志 → 看结果）：
 //    它是用户实测踩出来的顺序，重排会把「静默下载 58MB」「拉起 4 个 EFMI」这类事故放回来。
-import { computed, onActivated, onMounted, onUnmounted, ref } from "vue";
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from "vue";
 import { call } from "../lib/bridge.js";
 import { t } from "../lib/i18n.js";
 import { loadSettings, saveSetting, settings, syncConfig } from "../lib/settings.js";
@@ -766,10 +766,16 @@ export function useLaunch() {
 
   // 官方文件修复补完 ⇒ 下载页置 autoLaunchPending 并切回本页：直接再跑一次一键启动。
   onActivated(() => {
+    void refreshGameLive();
+    if (!liveTimer) liveTimer = setInterval(() => { void refreshGameLive(); }, GAME_POLL_MS);
     if (!store.autoLaunchPending) return;
     store.autoLaunchPending = false;
     if (running.value) return;
     void oneClick();
+  });
+
+  onDeactivated(() => {
+    if (liveTimer) { clearInterval(liveTimer); liveTimer = null; }
   });
 
   onUnmounted(() => {

@@ -60,7 +60,7 @@ CATEGORIES_TTL_SECONDS = 7 * 24 * 3600  # 分类树（角色名单）：一周�
 #: 表现是"代码改了、界面没变"，而缓存文件本身完全正常，极难往缓存上想。
 #: 2026-10-07 一天内连踩三次（先加 `thumb_big`、再加 `thumb_tiny`、最后加 `character_zh`，
 #: 第三次才发现分类树**也有自己的缓存**）。所以：**每次动 `records.normalize()` 或分类树字段就 +1**。
-STORE_SCHEMA = 1
+STORE_SCHEMA = 2
 
 #: NSFW 判据：`Mod/Index` 与 `Subfeed` 都带 `_sInitialVisibility`；实测 "hide" 就是被
 #: 站点标为内容分级的那批（JASM 用同一条判据）。`_bHasContentRatings` 是它的旁证。

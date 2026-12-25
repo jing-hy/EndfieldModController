@@ -148,9 +148,10 @@ def _download_parallel(
     urls = [url] + [item for item in (alt_urls or []) if item and item != url]
     line_fails: dict[str, int] = {}
     dead_urls: set[str] = set()
+    total_spans = len(done_spans) + len(todo)
+    last_parts_flush = [time.monotonic()]
     if len(urls) > 1 and todo:
-        # 先体检：把"连得上但不给数据"的线路挡在门外（否则若干线程会一起挂到超时，
-        # 界面就是"速度横线 + 进度条不动"）
+        # 先体检：把"连得上但不给数据"的线路挡在门外
         urls = _http._probe_lines(urls, log=log)
         _log(log, f"多线路动态抢块：{len(urls)} 条线路共用 {len(todo)} 块"
                   f"（谁空谁领，连挂两次的线路本次淘汰）")
@@ -313,9 +314,11 @@ def _download_parallel(
                     state["n"] += len(data)
                     # 这块的"已接收"已经并入 `n`，从 live 里扣掉（否则同一份字节算两次）
                     state["live"] = max(0, state["live"] - len(data))
-                    # 每块都落盘，断电也不白下
-                    _parts._save_parts(dest, size, done_spans,
-                                       {s[0]: e for s, e in state["written_partial"].items()})
+                    now_mono = time.monotonic()
+                    if len(done_spans) >= total_spans or (now_mono - last_parts_flush[0]) >= 1.5:
+                        _parts._save_parts(dest, size, done_spans,
+                                           {s[0]: e for s, e in state["written_partial"].items()})
+                        last_parts_flush[0] = now_mono
                     if progress:
                         _cur = min(state["n"] + state["live"], size)
                         if _cur > state["reported"]:

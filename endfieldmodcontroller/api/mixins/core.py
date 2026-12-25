@@ -115,27 +115,45 @@ IMPORT_SUFFIX_HINT = " / ".join(IMPORT_SUFFIXES)
 
 
 def _tree_digest(root: Path) -> str:
-    """算一个目录的内容指纹（相对路径 + 每个文件内容的 sha256），用于**判重复**。
+    """算一个目录的内容指纹（相对路径 + 大小 + 内容 sha256），用于**判重复**。
 
-    只比"文件名 + 内容"，与大小写/时间戳无关。用户 2026-10-03 反馈「去重没做好，
-    现在莱万汀那里有两个一样的」——那两份 82 个文件的指纹逐一相同。
+    用 `os.scandir` 遍历并直接流式更新外层 sha256，避免每 1MB 多做一次内层 hash。
     """
     import hashlib
 
+    files: list[tuple[str, str, int]] = []
+    root_str = str(root)
+    stack = [root_str]
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False):
+                            rel = os.path.relpath(entry.path, root_str)
+                            files.append((rel, entry.path, entry.stat(follow_symlinks=False).st_size))
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    files.sort(key=lambda item: item[0])
     digest = hashlib.sha256()
-    files = sorted(p for p in root.rglob("*") if p.is_file())
-    for path in files:
-        digest.update(str(path.relative_to(root)).encode("utf-8", "surrogateescape"))
+    for rel, full_path, size in files:
+        digest.update(rel.encode("utf-8", "surrogateescape"))
+        digest.update(b"\0")
+        digest.update(str(size).encode("ascii"))
         digest.update(b"\0")
         try:
-            with open(path, "rb") as handle:
+            with open(full_path, "rb") as handle:
                 while True:
                     block = handle.read(1024 * 1024)
                     if not block:
                         break
-                    digest.update(hashlib.sha256(block).digest())
+                    digest.update(block)
         except OSError:
-            # 读不到的文件（被占用/权限）不该让判重崩掉，用路径占位并继续
             digest.update(b"<unreadable>")
         digest.update(b"\0")
     return digest.hexdigest()
@@ -232,19 +250,11 @@ class CoreMixin:
 
     @property
     def config(self):
-        """读取配置 —— **磁盘上变了就重新读一遍**。
-
-        为什么这么做：`self.config` 原先只是启动时 load 的一份内存副本，用户改了设置
-        （例如「Mod 备份目录」）之后，跑着的进程仍然按旧值干活，必须重启才生效 ——
-        他实测遇到的就是这个（改成了 mod集合，却还往 mod-backup 备份）。
-        判据用 **mtime**（比每次都读文件便宜），只有真的变了才重新 load；
-        load 会顺带做路径自愈与默认值迁移，与启动时走的是同一条路。
-        """
-        # ★★ 判据（要不要重载 / 内存里有未落盘改动就绝不重载）在用例层 config_reload_needed：
-        #    磁盘上那份**必然比内存旧**，reload 会把刚改的值整份丢掉，紧接着 save() 再把旧值
-        #    写回去 —— 用户看到的就是"关掉之后过一会又自己打开"（2026-10-06）。
+        """读取配置 —— 磁盘 mtime 变化时自动重载（内存有未落盘改动时绝不重载）。"""
         unsaved = bool(getattr(self._config, "has_unsaved_changes", None)
                        and self._config.has_unsaved_changes())
+        if unsaved:
+            return self._config
         mtime = self._config_file_mtime()
         path = getattr(self, "_config_path", None)
         if not uc_state.config_reload_needed(
@@ -252,7 +262,7 @@ class CoreMixin:
             return self._config
         try:
             reloaded = AppConfig.load(path)
-        except Exception:  # noqa: BLE001 —— 读坏了就继续用内存里这份，绝不因此崩
+        except Exception:  # noqa: BLE001
             return self._config
         self._config = reloaded
         self._config_mtime = mtime
@@ -263,23 +273,6 @@ class CoreMixin:
                 getattr(fastnet, setter)(value)
         except Exception:  # noqa: BLE001
             pass
-        mtime = self._config_file_mtime()
-        path = getattr(self, "_config_path", None)
-        if path and mtime and mtime != getattr(self, "_config_mtime", None):
-            try:
-                reloaded = AppConfig.load(path)
-            except Exception:  # noqa: BLE001 —— 读坏了就继续用内存里这份，绝不因此崩
-                return self._config
-            self._config = reloaded
-            self._config_mtime = mtime
-            try:
-                from ... import fastnet
-
-                fastnet.set_policy(getattr(reloaded, "download_boost", "auto"))
-                fastnet.set_line_mode(getattr(reloaded, "download_line", "auto"))
-                fastnet.set_proxy(getattr(reloaded, "download_proxy", ""))
-            except Exception:  # noqa: BLE001
-                pass
         return self._config
 
     @config.setter

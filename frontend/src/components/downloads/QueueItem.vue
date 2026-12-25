@@ -33,7 +33,7 @@ const fillTone = () => (failed() ? "danger" : "");
 <template>
   <div class="dl-queue-item">
     <div class="dl-cover">
-      <img v-if="item.cover_data" :src="item.cover_data" alt="" />
+      <img v-if="item.cover_data" :src="item.cover_data" alt="" loading="lazy" decoding="async" />
       <span v-else>{{ t("无图") }}</span>
     </div>
 

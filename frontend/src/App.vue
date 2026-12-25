@@ -145,8 +145,8 @@ watch(
 onMounted(() => {
   bootFallbackTimer = setTimeout(() => { bootStuck.value = true; }, 12000);
   bootTicker = setInterval(() => {
-    bootElapsed.value = Math.round((Date.now() - bootStartedAt) / 100) / 10;
-  }, 100);
+    bootElapsed.value = Math.round((Date.now() - bootStartedAt) / 500) / 2;
+  }, 500);
   badge.start();
   modDlTimer = setInterval(() => {
     if (currentPort()) void modDownloadWatch.check();

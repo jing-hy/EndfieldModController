@@ -35,7 +35,7 @@ const isDisabled = computed(() => !props.downloadable || action.value.disabled);
   <div class="card tile">
     <div class="tile-cover" :data-thumb="item.thumb" :data-thumb-tiny="item.thumb_tiny"
          @click="emit('open')">
-      <img v-if="cover" :src="cover" alt="" />
+      <img v-if="cover" :src="cover" alt="" loading="lazy" decoding="async" />
       <div v-else class="tile-cover-loading">{{ t("加载中…") }}</div>
       <!-- R18 = 模糊档：背光模糊 + 一句说明（设计稿 .r18-blur-cover） -->
       <div v-if="blur" class="r18-blur-cover">

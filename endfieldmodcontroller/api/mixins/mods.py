@@ -55,6 +55,18 @@ class ModsMixin:
                 continue
             if not mod.cover_path or not mod.cover_path.is_file():
                 return {"ok": False, "message": "no cover"}
+            try:
+                st = mod.cover_path.stat()
+                cache_key = (str(mod.cover_path), st.st_mtime_ns, st.st_size)
+            except OSError as exc:
+                return {"ok": False, "message": str(exc)}
+            cache = getattr(self, "_cover_thumb_cache", None)
+            if not isinstance(cache, dict):
+                cache = {}
+                self._cover_thumb_cache = cache
+            cached = cache.get(cache_key)
+            if cached is not None:
+                return dict(cached)
             suffix = mod.cover_path.suffix.lower()
             mime = {
                 ".png": "image/png",
@@ -72,7 +84,7 @@ class ModsMixin:
                     image = image.convert("RGB")
                     image.thumbnail((480, 300))
                     buffer = io.BytesIO()
-                    image.save(buffer, format="JPEG", quality=82, optimize=True)
+                    image.save(buffer, format="JPEG", quality=82)
                     raw = buffer.getvalue()
                     mime = "image/jpeg"
             except Exception:
@@ -82,11 +94,15 @@ class ModsMixin:
                     return {"ok": False, "message": str(exc)}
             if len(raw) > 6 * 1024 * 1024:
                 return {"ok": False, "message": "cover is too large"}
-            return {
+            payload = {
                 "ok": True,
                 "name": mod.cover_path.name,
                 "data_uri": f"data:{mime};base64," + base64.b64encode(raw).decode("ascii"),
             }
+            if len(cache) > 256:
+                cache.clear()
+            cache[cache_key] = payload
+            return dict(payload)
         return {"ok": False, "message": "mod not found"}
 
     # ------------------------------------------------------------------

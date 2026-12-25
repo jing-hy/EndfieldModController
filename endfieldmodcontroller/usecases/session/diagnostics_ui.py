@@ -240,12 +240,18 @@ def dep_progress_handlers(task_of: Callable[[], dict[str, Any] | None], now: Cal
         if expected:
             task["expected_bytes"] = max(0, int(task.get("expected_bytes", 0) or 0)
                                          - int(prev_expected) + int(expected))
-        task["percent"] = min(99.0, (done + min(max(inner, 0.0), 1.0)) / total_items * 100.0)
-        expected_all = int(task.get("expected_bytes", 0) or 0)
-        if expected_all > 0:
-            # **一位小数**（2026-10-03 用户报「23.76781745624384% 这是什么百分数」）
-            task["byte_percent"] = round(
-                min(99.0, int(task["computed_bytes"]) / expected_all * 100.0), 1)
+        overall = min(99.0, (done + min(max(inner, 0.0), 1.0)) / total_items * 100.0)
+        if task.get("plan_ready"):
+            prev_pct = float(task.get("percent") or 0.0)
+            monotone = round(max(prev_pct, overall), 1)
+            task["percent"] = monotone
+            task["byte_percent"] = monotone
+        else:
+            task["percent"] = round(overall, 1)
+            expected_all = int(task.get("expected_bytes", 0) or 0)
+            if expected_all > 0:
+                task["byte_percent"] = round(
+                    min(99.0, int(task["computed_bytes"]) / expected_all * 100.0), 1)
         if expected:
             task["message"] = (f"{key}: {received / 1048576:.1f}/"
                                f"{expected / 1048576:.1f} MB")

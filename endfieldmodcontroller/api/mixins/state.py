@@ -348,8 +348,12 @@ class StateMixin:
             self._enforce_master_switch_consistency()
         from ... import desktop_root, diagnostics, eff, poser, secondary_motion
 
+        cfg = self.config
         # 留痕：用来判断前端是否真的完成了初始化（界面空白时先看这几行有没有）
-        diagnostics.log_event(self.config, "UI 调用 get_state()", category="ui")
+        now_mono = time.monotonic()
+        if now_mono - float(getattr(self, "_last_get_state_log", 0.0) or 0.0) >= 30.0:
+            self._last_get_state_log = now_mono
+            diagnostics.log_event(cfg, "UI 调用 get_state()", category="ui")
         # 前端会在首屏、切页、刷新余量时**反复调**它（实测每 3 秒一次）。
         # 记下"界面此刻活着"：导出诊断包要先看这个，否则会把一阵忙碌误判成界面卡死。
         self._note_ui_alive()
@@ -358,32 +362,33 @@ class StateMixin:
         # **不扫盘**：本方法跑在 GUI 线程上，扫盘会把窗口渲染一起冻住（详见
         # reshade_integration.detect_game_dir 的注释）。从零启动时这里返回 None，
         # 后台预热完成后前端会自动再刷一次，那时就能经 official_launcher 推断出来。
-        game_dir = reshade_integration.detect_game_dir(self.config, allow_scan=False)
+        game_dir = reshade_integration.detect_game_dir(cfg, allow_scan=False)
         render_api = reshade_integration.detect_render_api(game_dir) if game_dir is not None else "unknown"
+        dep_report = self._dependency_report()
         payload: dict[str, Any] = {
-            "config": self.config.to_dict(),
+            "config": cfg.to_dict(),
             # 版本形态（前端据此灰掉 ReShade 相关开关）：Lite 恒为"轻量版不含 ReShade"。
             "edition": edition.current(),
             "reshade_forced_disabled": edition.is_lite(),
             # **主路径**（= 程序所在目录 = config.json / runtime / library 的基准）。
             # 设置页第一项显示它：用户把程序目录改名/搬走后，一眼就能看出程序认的是哪个
             # 目录（2026-10-02 群反馈：「我把主路径改了文件名，然后他没识别出来」）。
-            "data_root": str(self.config.base_dir),
+            "data_root": str(cfg.base_dir),
             # ★ 2026-12-13：中转目录的**派生值**（= 当前生效那个 EFMI 的 Mods）。
             #   设置页在「使用内置」开着时把这个框置灰，显示的就该是它、而不是配置里
             #   那个可能还是外部旧值的字段（判据见 usecases/config/staging.py）。
-            "staging_auto": str(self.config.staging_auto_value),
+            "staging_auto": str(cfg.staging_auto_value),
             "mods": mods_payload,
-            "dependency_report": self._dependency_report(),
+            "dependency_report": dep_report,
             "render_api": render_api,
-            "controller_ready": (self.config.controller_dir / "controller.ini").is_file(),
+            "controller_ready": (cfg.controller_dir / "controller.ini").is_file(),
             # 统一面板的现状（前端用它显示「整合 Mod 快捷键」滑块是否真的生效）。
             # 2026-11-29：载体可能是外部覆盖层 / ReShade addon / 关闭，判据统一在
             # `_panel_status_for_ui`（单一实现，别在这儿另写一套）。
             "hotkey_panel": self._panel_status_for_ui(),
             # Mod 备份仓现状（设置页显示"备份了几个、占多大、还差几个"）
             "mod_backup": self.mod_backup_status(),
-            "reshade_addon_ready": (self.config.dlss5_path / reshade_integration.ADDON_NAME).is_file(),
+            "reshade_addon_ready": (cfg.dlss5_path / reshade_integration.ADDON_NAME).is_file(),
             # 这三个探测**读缓存**，不在这里触发全盘扫描（否则加载页会被卡住十几秒）；
             # 缓存由后台预热线程填好，前端看到 warming=True 时会再刷新一次。
             # 有"已下载但没安装"的更新包时，前端启动后会问用户要不要现在装
@@ -391,7 +396,7 @@ class StateMixin:
             # 未初始化（组件没装齐/控制器没生成）时，前端启动后弹窗说明"再点一次一键启动"
             "first_run": self.first_run_state(),
             # 「程序放在桌面运行」提醒（用户 2026-10-26）：只做路径判断，不扫盘。
-            "desktop_root": desktop_root.report(self.config),
+            "desktop_root": desktop_root.report(cfg),
             "warming": uc_state.warming(self._warm_done),
             # ★ **一键启动当前走到哪一步**（2026-10-07 用户要求："启动到扫除mod还是很慢，
             #   要是要时间就显示加载页面"）。纯展示：没在启动时是空 dict。
@@ -401,14 +406,14 @@ class StateMixin:
             "detected_xxmi": cached_detect("xxmi"),
             "detected_migoto_loader": cached_detect("migoto"),
             "detected_official_launcher": cached_detect("launcher"),
-            "dlss5_status": launcher.dlss5_injection_status(self.config),
+            "dlss5_status": launcher.dlss5_injection_status(cfg),
             "component_addon_status": {
-                "status": launcher.component_addon_status(self.config),
+                "status": launcher.component_addon_status(cfg),
                 # ⚠️ **这一段是前端唯一能读到开关值的路径**
                 #    （store.state.component_addon_status.config）；字段加在别处等于没加。
-                "config": uc_state.component_addon_echo(self.config),
+                "config": uc_state.component_addon_echo(cfg),
             },
-            "secondary_motion_status": secondary_motion.status(self.config),
+            "secondary_motion_status": secondary_motion.status(cfg),
             # Endfield Poser（摆姿 / MMD 播放插件）：状态 + 它自带摆姿页的只读状态
             # ⚠️⚠️ **绝不能带 `include_web=True`**（2026-10-07 实测定位）：get_state 跑在
             #   GUI 线程上，而 Poser 的本地 HTTP 探测（`127.0.0.1:18923`）在 Poser 没运行时
@@ -416,8 +421,8 @@ class StateMixin:
             #   get_state 每次 1.6 秒里 **1.515 秒全在 socket.connect 上**。前端启动阶段是
             #   密集调 get_state 的（见过 1 秒内 5 次），于是整个界面都发滞。
             #   Poser 的 Web UI 现状改由专门接口 `poser_status()` 按需取。
-            "poser_status": poser.status(self.config, include_web=False),
-            "eff_status": eff.status(self.config),
+            "poser_status": poser.status(cfg, include_web=False),
+            "eff_status": eff.status(cfg),
             # Mod 修复工具是否就位（库页用它提示"找不到工具"的原因）
                 # 未读的公告（info/warning）：前端首屏就绪后弹一次，**不锁启动**。
             # 异常状态预警（critical）不在这里 —— 见 prelaunch_alerts()。

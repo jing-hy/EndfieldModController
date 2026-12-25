@@ -84,12 +84,19 @@ def run(ports: _ports.Ports, argv: list[str] | None = None) -> int:
         leaked = ports.temp.drop_leaked_env()
         if leaked:
             ports.logs.append(api.config, f"启动自检: 已清理 onefile 环境变量残留 {leaked}")
-        stale = ports.temp.cleanup_stale_mei_dirs()
-        if stale:
-            ports.logs.append(
-                api.config,
-                f"启动自检: 清理了 {len(stale)} 个上次没删掉的 PyInstaller 临时目录（{', '.join(stale[:4])}…）",
-            )
+        # 历史 _MEI* 目录清理放到后台线程，避免大量残留阻塞出窗
+        def _bg_cleanup_mei() -> None:
+            try:
+                stale = ports.temp.cleanup_stale_mei_dirs()
+                if stale:
+                    ports.logs.append(
+                        api.config,
+                        f"启动自检: 清理了 {len(stale)} 个上次没删掉的 PyInstaller 临时目录（{', '.join(stale[:4])}…）",
+                    )
+            except Exception:  # noqa: BLE001
+                pass
+
+        ports.runtime.spawn(_bg_cleanup_mei, name="cleanup-mei") if hasattr(ports.runtime, "spawn") else _bg_cleanup_mei()
     except Exception:  # noqa: BLE001
         pass
 

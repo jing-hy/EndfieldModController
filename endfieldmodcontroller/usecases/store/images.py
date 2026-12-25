@@ -13,43 +13,45 @@
 from __future__ import annotations
 
 import threading
+import time
 from typing import Any, Iterable
 
 from .ports import Logger
 
 #: 后台正在下载的图片（同一个 URL 不重复起任务）。
 _INFLIGHT: set[str] = set()
+_FAILED_AT: dict[str, float] = {}
+_FAILED_TTL_SECONDS = 60.0
 _INFLIGHT_LOCK = threading.Lock()
 
 
 def prepare_images(ports: Any, config: Any, urls: Iterable[str], *, timeout: int = 20,
                    workers: int = 6, background: bool = False,
                    log: Logger | None = None) -> dict:
-    """确保这批图都在本地，并返回**可以直接交给 `<img src>` 的本地 URL**。
-
-    * 已缓存的图不再下载（缓存按 URL 哈希，命中就是本地读）；
-    * 缺的图**并发下载**，默认 **6 路**；
-    * 单张失败**不中断其它**（项目既定规则：批量不 fail-fast），失败项如实回报。
-
-    返回 `{"base": "http://127.0.0.1:<port>", "files": {源URL: 文件名},
-    "failed": [源URL], "pending": [源URL]}`；本地服务起不来时 `base` 为空字符串，
-    调用方据此回退到 data URI。
-    """
+    """确保这批图都在本地，并返回**可以直接交给 `<img src>` 的本地 URL**。"""
     wanted = [str(url).strip() for url in urls if str(url or "").strip()]
     base = ports.images.base_url(config)
     if not base:
         return {"base": "", "files": {}, "failed": wanted, "pending": []}
 
+    now = time.monotonic()
     files: dict[str, str] = {}
     pending: list[str] = []
-    for url in wanted:
-        if ports.images.cached(config, url):
-            files[url] = ports.images.cache_name(config, url)
-        else:
+    cooling: list[str] = []
+    with _INFLIGHT_LOCK:
+        for url in wanted:
+            if ports.images.cached(config, url):
+                _FAILED_AT.pop(url, None)
+                files[url] = ports.images.cache_name(config, url)
+                continue
+            failed_ts = _FAILED_AT.get(url)
+            if failed_ts is not None and (now - failed_ts) < _FAILED_TTL_SECONDS:
+                cooling.append(url)
+                continue
             pending.append(url)
 
     if not pending:
-        return {"base": base, "files": files, "failed": [], "pending": []}
+        return {"base": base, "files": files, "failed": cooling, "pending": []}
 
     if background:
         with _INFLIGHT_LOCK:
@@ -59,25 +61,37 @@ def prepare_images(ports: Any, config: Any, urls: Iterable[str], *, timeout: int
             ports.tasks.spawn(
                 "mc-store-images",
                 lambda: _drain(ports, config, fresh, timeout, workers, log))
-        return {"base": base, "files": files, "failed": [], "pending": pending}
+        return {"base": base, "files": files, "failed": cooling, "pending": pending}
 
-    failed: list[str] = []
+    failed: list[str] = list(cooling)
     results = ports.images.fetch_many(config, pending, timeout=timeout, workers=workers,
                                       log=log)
-    for url, ok in zip(pending, results):
-        if ok:
-            files[url] = ports.images.cache_name(config, url)
-        else:
-            failed.append(url)
+    with _INFLIGHT_LOCK:
+        ts_now = time.monotonic()
+        for url, ok in zip(pending, results):
+            if ok:
+                _FAILED_AT.pop(url, None)
+                files[url] = ports.images.cache_name(config, url)
+            else:
+                _FAILED_AT[url] = ts_now
+                failed.append(url)
 
     return {"base": base, "files": files, "failed": failed, "pending": []}
 
 
 def _drain(ports: Any, config: Any, urls: list[str], timeout: int, workers: int,
            log: Logger | None) -> None:
-    """后台把一批图下完（**不阻塞调用方**），跑完把自己从在飞集合里摘掉。"""
+    """后台把一批图下完（**不阻塞调用方**），跑完把自己从在飞集合里摘掉并记失败冷却。"""
+    results: list[bool] = []
     try:
-        ports.images.fetch_many(config, urls, timeout=timeout, workers=workers, log=log)
+        results = list(ports.images.fetch_many(config, urls, timeout=timeout, workers=workers, log=log))
     finally:
+        ts_now = time.monotonic()
         with _INFLIGHT_LOCK:
+            if results:
+                for url, ok in zip(urls, results):
+                    if ok:
+                        _FAILED_AT.pop(url, None)
+                    else:
+                        _FAILED_AT[url] = ts_now
             _INFLIGHT.difference_update(urls)

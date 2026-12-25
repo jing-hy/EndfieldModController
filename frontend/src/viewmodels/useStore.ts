@@ -9,7 +9,7 @@
 // 图片通道（2026-10-07 三轮实测定下来，别再简化）：
 //   后端 `mod_store_prepare_images` 一次备好一页的图，返回本地只读服务地址；
 //   `<img>` 直接指向它，WebView2 自己并发取、自己缓存 —— 只有本地服务起不来时才降级 data URI。
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from "vue";
 import { call } from "../lib/bridge.js";
 import { t } from "../lib/i18n.js";
 import { store } from "../store.js";
@@ -873,6 +873,24 @@ const catalogTotal = computed(() => catalogTotalOf(counts.value) || total.value)
 
   // ── 生命周期 ────────────────────────────────────────────────────────────
   let scanTimer: ReturnType<typeof setInterval> | null = null;
+  function startStoreTimers() {
+    if (!scanTimer) scanTimer = setInterval(pollScan, 2000);
+    if (!headTimer) {
+      headTimer = setInterval(() => {
+        if (!document.hidden && !detail.value) refreshHead();
+      }, HEAD_REFRESH_MS);
+    }
+  }
+  function stopStoreTimers() {
+    if (scanTimer) {
+      clearInterval(scanTimer);
+      scanTimer = null;
+    }
+    if (headTimer) {
+      clearInterval(headTimer);
+      headTimer = null;
+    }
+  }
 
   onMounted(() => {
     // R18 以 config 为准（localStorage 只作回填）—— 换数据根/重启都记住
@@ -887,19 +905,19 @@ const catalogTotal = computed(() => catalogTotalOf(counts.value) || total.value)
     loadMore();
     refreshHead();
     pollScan();
-    scanTimer = setInterval(pollScan, 2000);
-    // 停留在商城页：每 60 秒继续增量刷新顶部（切走/在详情页时不做）
-    headTimer = setInterval(() => {
-      if (!document.hidden && !detail.value) refreshHead();
-    }, HEAD_REFRESH_MS);
+    startStoreTimers();
+  });
+
+  onActivated(() => {
+    startStoreTimers();
+  });
+
+  onDeactivated(() => {
+    stopStoreTimers();
   });
 
   onUnmounted(() => {
-    if (scanTimer) clearInterval(scanTimer);
-    if (headTimer) {
-      clearInterval(headTimer);
-      headTimer = null;
-    }
+    stopStoreTimers();
     if (headRetryTimer) {
       clearTimeout(headRetryTimer);
       headRetryTimer = null;

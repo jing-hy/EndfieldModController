@@ -31,7 +31,7 @@ const emit = defineEmits(["toggle", "menu", "menu-away"]);
     @keydown.space.prevent="emit('toggle')"
   >
     <div class="assist-wallpaper-cover">
-      <img v-if="cover" :src="cover" alt="" />
+      <img v-if="cover" :src="cover" alt="" loading="lazy" decoding="async" />
       <ImageOff v-else :size="20" />
     </div>
     <div class="assist-wallpaper-info">

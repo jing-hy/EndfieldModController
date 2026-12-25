@@ -86,12 +86,14 @@ def _load_parts(dest: Path, size: int) -> tuple[set[tuple[int, int]], dict[int, 
 
 def _save_parts(dest: Path, size: int, spans: set[tuple[int, int]],
                 partial: dict[int, int] | None = None) -> None:
-    """写 sidecar：`done` 是整块，`partial` 是「块起点 → 已写到哪」的成对区间。"""
+    """原子写 sidecar：`done` 是整块，`partial` 是「块起点 → 已写到哪」的成对区间。"""
     payload: dict[str, object] = {"total": size, "done": sorted(spans)}
     if partial:
         payload["partial"] = sorted([int(at), int(written)] for at, written in partial.items())
     try:
-        _parts_path(dest).write_text(json.dumps(payload), encoding="utf-8", newline="\n")
+        from .. import fsutil
+
+        fsutil.write_text_atomic(_parts_path(dest), json.dumps(payload), newline="\n")
     except OSError:
         pass
 

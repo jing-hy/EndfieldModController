@@ -370,7 +370,15 @@ def prepare_reshade_runtime(config: AppConfig, controller_dir: Path) -> dict[str
         for name in (reshade_integration.ADDON_NAME,) + reshade_integration.LEGACY_ADDON_NAMES:
             src = base / name
             if src.is_file():
-                shutil.copy2(src, addons_dir / name)
+                dst = addons_dir / name
+                try:
+                    if dst.is_file():
+                        s_st, d_st = src.stat(), dst.stat()
+                        if s_st.st_size == d_st.st_size and s_st.st_mtime_ns == d_st.st_mtime_ns:
+                            continue
+                except OSError:
+                    pass
+                shutil.copy2(src, dst)
     except OSError as exc:
         _state._append_log(config, f"往 runtime\\reshade\\Addons 放面板失败（忽略）: {exc}")
 

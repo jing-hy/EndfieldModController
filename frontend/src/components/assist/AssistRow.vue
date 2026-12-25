@@ -20,7 +20,7 @@ const emit = defineEmits(["toggle", "menu", "menu-away"]);
 <template>
   <div class="assist-row" @click="emit('toggle')">
     <div class="assist-row-thumb">
-      <img v-if="cover" :src="cover" alt="" />
+      <img v-if="cover" :src="cover" alt="" loading="lazy" decoding="async" />
       <ImageOff v-else :size="16" />
     </div>
     <div class="assist-row-info">

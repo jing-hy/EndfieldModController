@@ -188,6 +188,8 @@ export function dependencyProgress(snapshot: unknown): DependencyProgress {
   let percent = 0;
   if (!running && results.length) {
     percent = 100;
+  } else if (p.plan_ready && typeof p.percent === "number") {
+    percent = clampPercent(p.percent);
   } else if (typeof p.byte_percent === "number" && Number(p.expected_bytes || 0) > 0) {
     percent = clampPercent(p.byte_percent);
   } else if (typeof p.percent === "number") {

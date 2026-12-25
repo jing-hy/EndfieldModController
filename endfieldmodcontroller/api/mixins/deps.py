@@ -25,27 +25,37 @@ from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official
 class DepsMixin:
     """依赖报告与批量安装/更新进度。（方法与 js_api 一一对应，跨 mixin 用 self 调用。）"""
 
-    def _dependency_report(self):
+    def _dependency_report(self, *, force: bool = False):
         mods = self._mods()
-        selected = set(self.config.selected_mods or [])
+        cfg = self.config
+        selected_ids = tuple(sorted(set(cfg.selected_mods or [])))
+        mods_gen = int(getattr(self, "_mods_gen", 0) or 0)
+        cache_key = (mods_gen, selected_ids)
+        now = time.monotonic()
+        cached = getattr(self, "_dep_report_cache", None)
+        if not force and cached is not None:
+            key, ts, data = cached
+            if key == cache_key and (now - ts) < 5.0:
+                return data
+        selected = set(selected_ids)
         if selected:
             mods = [mod for mod in mods if mod.id in selected or mod.is_dependency]
         report = dependencies.dependency_report(
-            self.config.library_path,
+            cfg.library_path,
             mods,
-            self.config.dependency_manifest_path,
+            cfg.dependency_manifest_path,
         )
-        report.setdefault("manifest", {}).update(runtime_deps.builtin_report(self.config))
+        report.setdefault("manifest", {}).update(runtime_deps.builtin_report(cfg))
         # 随包分发的 DLSS 运行库 / DLSS5 组件（压缩分卷，缺失时首次启动自动展开）
         # Lite 跳过这两段：它们列的全是 ReShade / DLSS5 侧组件（本版本不装也不展开）。
         if not edition.is_lite():
             try:
-                report["manifest"].update(runtime_assets.asset_report(self.config))
+                report["manifest"].update(runtime_assets.asset_report(cfg))
             except Exception:  # noqa: BLE001
                 pass
             # 有公开上游的 DLSS5 组件（可在依赖页一键在线安装）
             try:
-                report["manifest"].update(dlss5_fetcher.component_report(self.config))
+                report["manifest"].update(dlss5_fetcher.component_report(cfg))
             except Exception:  # noqa: BLE001
                 pass
         # 乳摇插件也作为一个依赖项出现在列表里（与其他依赖同构，不单列按钮）
@@ -53,13 +63,10 @@ class DepsMixin:
             from ... import secondary_motion as sbm_mod
             from ... import updates as updates_mod
 
-            state = sbm_mod.status(self.config)
-            local = (updates_mod.component_versions(self.config).get("secondary_motion") or {}).get("version") or ""
+            state = sbm_mod.status(cfg)
+            local = (updates_mod.component_versions(cfg).get("secondary_motion") or {}).get("version") or ""
             report["manifest"]["secondary_motion"] = {
                 "display": "ShakingBreastManager（次级运动插件）",
-                # 版本号读不到（工具目录没配 / 文件被删）时**只显示「已安装」** ——
-                # 用户 2026-10-03：「已安装（版本号读不到）就不要显示版本号就行」。
-                # 读不到版本是内部细节，摆到状态列里只会让人以为装坏了。
                 "version": (f"v{local}" if (state["manager_exists"] and local) else ""),
                 "status": ("已安装" if state["manager_exists"]
                            else "未安装（点上方「自动安装/更新」会从官方仓库拉取并装好）"),
@@ -70,20 +77,17 @@ class DepsMixin:
             }
         except Exception:  # noqa: BLE001
             pass
-        # ⚠️ 2026-10-19：EndfieldJiggle（触摸形变 Mod）**不再作为依赖页组件列出** ——
-        # 用户要求「触摸 mod 移出自带、自动识别进辅助 mod」：它现在装在 Mod 库里，
-        # 在「辅助 Mod」页用普通勾选开关；更新入口在它卡片的「⋯ → 更新到最新版」。
-        # 「本管理器」也作为一项依赖并列显示，而且**排在最上面**（用户要求）
         try:
             manifest = {"endfieldmodcontroller": self._app_dependency_entry()}
             manifest.update(report.get("manifest") or {})
             report["manifest"] = manifest
         except Exception:  # noqa: BLE001
             pass
+        self._dep_report_cache = (cache_key, now, report)
         return report
 
     def dependency_status(self) -> dict[str, Any]:
-        return self._dependency_report()
+        return self._dependency_report(force=True)
 
     def update_dependencies(self, dry_run: bool = True) -> dict[str, Any]:
         manifest = dependencies.load_manifest(self.config.dependency_manifest_path)
@@ -242,12 +246,31 @@ class DepsMixin:
                 except Exception:  # noqa: BLE001
                     asset_count = 0
                 dlss5_count = 0 if lite else len(dlss5_fetcher.COMPONENTS)
+                # ── 阶段一：先统一检查全部项，再锁定本轮需要处理的项数分母与全进度 ──
+                self._dep_task["message"] = "正在检查所有组件与依赖状态…"
+                self._dep_task["log"].append("正在检查所有组件与依赖状态…")
+                self._dep_task["plan_ready"] = False
+                need_assets = False
+                if not lite:
+                    try:
+                        asset_rep = runtime_assets.asset_report(self.config)
+                        need_assets = any(bool(v.get("needed")) for k, v in asset_rep.items() if k != "bundle")
+                    except Exception:  # noqa: BLE001
+                        need_assets = True
+                need_builtin = bool(self.config.use_builtin_runtime)
+                need_dlss5 = False
+                if not lite:
+                    try:
+                        dlss5_rep = dlss5_fetcher.component_report(self.config)
+                        need_dlss5 = any(not bool(v.get("present")) for v in dlss5_rep.values())
+                    except Exception:  # noqa: BLE001
+                        need_dlss5 = True
                 self._dep_task["total"] = max(
                     len(combined_specs), 1,
-                ) + 3 + dlss5_count + asset_count + 1
-                # 把预估值单独留一份：完成时用它和实际项数比对，差得多就说明预估公式要校准
+                ) + (3 if need_builtin else 0) + (dlss5_count if need_dlss5 else 0) + (asset_count if need_assets else 0) + 2
                 self._dep_task["estimated_total"] = self._dep_task["total"]
                 self._dep_task["current"] = 0
+                self._dep_task["plan_ready"] = True
                 results = []
                 # 每阶段新增了几项：写进日志，用来校准"分母应该固定成多少"。
                 # 用户要求「总项目应该是固定值，如果检查了没问题也计入」—— 要满足它，
@@ -284,7 +307,10 @@ class DepsMixin:
                     _stage_mark[0] = len(results)
                     task["current"] = len(results)
                     task["total"] = max(int(task.get("total", 0)), len(results), 1)
-                    task["percent"] = min(99.0, len(results) / task["total"] * 100.0)
+                    pct = round(min(99.0, len(results) / task["total"] * 100.0), 1)
+                    monotone = max(float(task.get("percent") or 0.0), pct)
+                    task["percent"] = monotone
+                    task["byte_percent"] = monotone
                     task["log"].append(
                         f"阶段完成：新增 {added} 项，累计 {len(results)}/{task['total']} 项"
                     )

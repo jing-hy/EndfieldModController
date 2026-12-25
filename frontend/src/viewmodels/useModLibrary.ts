@@ -404,7 +404,7 @@ export function useModLibrary(deps: ModLibraryDeps) {
     window.addEventListener("keydown", onEscapeKey);
   });
   onMounted(async () => {
-    await refreshState().catch(() => {});
+    if (!store.ready) await refreshState().catch(() => {});
     loadSettings();
     queueCovers((store.state.mods || []) as Array<{ id?: string }>);
     if (characterView.value) loadGallery();

@@ -26,7 +26,8 @@ def asset_report(ports: _ports.Ports, config: Any) -> dict[str, dict[str, Any]]:
         effective = _dlssnr.select_dlssnr_variant(ports, config).effective
     except Exception:  # noqa: BLE001
         effective = ""
-    for group, root, name, entry in _sources.manifest_entries(ports, config):
+    entries = list(_sources.manifest_entries(ports, config))
+    for group, root, name, entry in entries:
         install_as = str(entry.get("install_as") or name)
         variant = _dlssnr.variant_from_name(name) if install_as == _kd.DLSSNR_TARGET else ""
         target = Path(config.dlss5_path) / install_as
@@ -84,7 +85,7 @@ def asset_report(ports: _ports.Ports, config: Any) -> dict[str, dict[str, Any]]:
             "arch": [int(item) for item in (entry.get("arch") or []) if str(item).isdigit()],
         }
     # 资产包整体一条：用 missing_asset_groups() 核对缺哪些组（避免单文件 exe 自带 dlss5 掩盖缺失 nvngx）。
-    groups = sorted({group for group, _root, _name, _entry in _sources.manifest_entries(ports, config)})
+    groups = sorted({group for group, _root, _name, _entry in entries})
     missing_groups = _expand.missing_asset_groups(ports, config) if hasattr(_expand, "missing_asset_groups") else []
     bundle_ok = bool(groups) and not missing_groups
     report["bundle"] = {
@@ -115,7 +116,8 @@ def stage_report(ports: _ports.Ports, config: Any) -> dict[str, Any]:
         return {"total": 0, "extracted": 0, "problems": []}
     present = extracted = 0
     problems: list[str] = []
-    for group, root, name, entry in _sources.manifest_entries(ports, config):
+    entries = list(_sources.manifest_entries(ports, config))
+    for group, root, name, entry in entries:
         install_name = str(entry.get("install_as") or name)
         target = Path(config.dlss5_path) / install_name
         if ports.files.is_file(target) and ports.files.size(target) == int(entry.get("size") or 0):

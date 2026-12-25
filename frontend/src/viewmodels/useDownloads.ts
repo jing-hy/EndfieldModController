@@ -9,7 +9,7 @@
 // ⚠️ 两条踩过坑的设计约束（改之前先读 pages/DownloadsPage.vue 的历史注释）：
 //   ① 数据只来自后端快照，前端**不再自己累积日志**（否则切走再回来日志就空了）；
 //   ② 进度一律字节口径优先（项数口径下 138 MB 资产包只算 1 项，进度条会长时间不动）。
-import { computed, onActivated, onMounted, onUnmounted, ref } from "vue";
+import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref } from "vue";
 import { call } from "../lib/bridge.js";
 import { showModalDialog, showToast } from "../lib/dialog.js";
 import { t } from "../lib/i18n.js";
@@ -562,22 +562,33 @@ export function useDownloads() {
     }
   }
 
-  onMounted(async () => {
-    await refresh();
-    timer = setInterval(() => { void refresh(); }, POLL_INTERVAL_MS);
-    await consumeAutoStart();
-  });
-  // ⚠️⚠️ KeepAlive 下 onMounted 只跑一次（App.vue 用 <KeepAlive> 包页面）。
-  // 依赖页「下载并补齐组件」、启动页完整性引导都是「设标志 + 切到本页」——
-  // onMounted 不会再触发 ⇒ 那些标志永远没人消费，用户看到「跳到下载页了但什么都没开始」。
-  onActivated(async () => {
-    await consumeAutoStart();
-  });
-  onUnmounted(() => {
+  function startPolling() {
+    if (!timer) timer = setInterval(() => { void refresh(); }, POLL_INTERVAL_MS);
+  }
+  function stopPolling() {
     if (timer) {
       clearInterval(timer);
       timer = null;
     }
+  }
+
+  onMounted(async () => {
+    await refresh();
+    startPolling();
+    await consumeAutoStart();
+  });
+  // ⚠️⚠️ KeepAlive 下 onMounted 只跑一次（App.vue 用 <KeepAlive> 包页面）。
+  // 切走时暂停轮询，切回时恢复并立即刷新一次。
+  onActivated(async () => {
+    startPolling();
+    void refresh();
+    await consumeAutoStart();
+  });
+  onDeactivated(() => {
+    stopPolling();
+  });
+  onUnmounted(() => {
+    stopPolling();
   });
 
   return {

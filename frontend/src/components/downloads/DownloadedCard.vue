@@ -31,7 +31,7 @@ const title = (item) => item.title || item.name || item.url || "";
 
     <div v-for="(item, index) in items" :key="'done-' + (item.id || index)" class="dl-downloaded-item">
       <div class="dl-cover">
-        <img v-if="item.cover_data" :src="item.cover_data" alt="" />
+        <img v-if="item.cover_data" :src="item.cover_data" alt="" loading="lazy" decoding="async" />
         <span v-else>{{ t("无图") }}</span>
       </div>
       <div class="dl-downloaded-info">

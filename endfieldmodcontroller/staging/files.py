@@ -102,21 +102,27 @@ def sleep(seconds: float) -> None:
 def dir_fingerprint(root: Path) -> str:
     """目录的**廉价指纹**：`文件数-总字节`（读不到返回空串）。
 
-    只用来判断"这次启动要不要重新复制这个 Mod"（2026-10-07，为"扫除 mod 慢"而加）。
-    ⚠️ **绝不能把 mtime 算进来**（第一版就是这么写的，实测**永远命中不了**）：
-    产物目录每次重拷都会刷新 mtime ⇒ "产物指纹"必然与上次记录不同 ⇒ 判据恒假 ⇒
-    快路径形同虚设（实测三次仍是 4.76 / 5.40 / 4.59 秒）。只用"文件数 + 总字节"，
-    重拷前后**不变** ⇒ 判据才可能为真。
-    ⚠️ 它**不参与任何校验语义** —— 拿不准（读不到 / 抛异常）就返回空串，
-    调用方据此走原路（老老实实删+拷），绝不因为"算不出指纹"而误跳过。
+    改用 `os.scandir` 递归遍历（复用 `DirEntry.stat()`），比 `Path.rglob` + 逐项 `stat` 快数倍。
+    绝不能把 mtime 算进来，只用"文件数 + 总字节"。
     """
+    import os
+
     try:
         count = 0
         size = 0
-        for item in Path(root).rglob("*"):
-            if item.is_file():
-                count += 1
-                size += item.stat().st_size
+        stack = [str(root)]
+        while stack:
+            current = stack.pop()
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False):
+                            count += 1
+                            size += entry.stat(follow_symlinks=False).st_size
+                    except OSError:
+                        continue
         return f"{count}-{size}"
     except OSError:
         return ""
