@@ -22,8 +22,8 @@ function remoteApi(): RemoteApi | undefined {
   return host()?.api;
 }
 
-/** 轮询间隔（旧实现就是 100ms；后端预热最慢 15 秒）。 */
-const POLL_MS = 100;
+/** 兜底轮询间隔（配合 pywebviewready 事件，缩短等待尾延迟）。 */
+const POLL_MS = 20;
 
 export function createPywebviewPort(): BridgePort {
   return {
@@ -36,12 +36,39 @@ export function createPywebviewPort(): BridgePort {
 
     async waitReady(method: ApiMethod, timeoutMs: number): Promise<boolean> {
       if (this.ready(method)) return true;
-      const started = Date.now();
-      while (Date.now() - started < timeoutMs) {
-        await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-        if (this.ready(method)) return true;
-      }
-      return false;
+      return new Promise<boolean>((resolve) => {
+        let done = false;
+        let timer: ReturnType<typeof setTimeout> | null = null;
+        const finish = (ok: boolean) => {
+          if (done) return;
+          done = true;
+          if (timer !== null) clearTimeout(timer);
+          if (typeof window !== "undefined") {
+            window.removeEventListener("pywebviewready", onReady);
+          }
+          resolve(ok);
+        };
+        const onReady = () => {
+          if (this.ready(method)) finish(true);
+        };
+        const started = Date.now();
+        const tick = () => {
+          if (done) return;
+          if (this.ready(method)) {
+            finish(true);
+            return;
+          }
+          if (Date.now() - started >= timeoutMs) {
+            finish(false);
+            return;
+          }
+          timer = setTimeout(tick, POLL_MS);
+        };
+        if (typeof window !== "undefined") {
+          window.addEventListener("pywebviewready", onReady);
+        }
+        timer = setTimeout(tick, POLL_MS);
+      });
     },
 
     async invoke<R>(method: ApiMethod, args: readonly unknown[]): Promise<R> {

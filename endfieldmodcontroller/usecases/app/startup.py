@@ -121,19 +121,29 @@ def run(ports: _ports.Ports, argv: list[str] | None = None) -> int:
 
     # ── 启动时清理过期的运行日志（2026-11-28 用户要求：「自动清理运行日志」）──
     #    开关 / 保留天数在 设置 → 通用 → 运行日志；只动 runtime\logs 下的文件。
-    try:
-        cleaned = ports.logs.auto_clear(api.config)
-        if cleaned.get("removed"):
-            ports.logs.append(
-                api.config,
-                f"启动清理：删除 {len(cleaned['removed'])} 个超过 "
-                f"{cleaned.get('kept_days')} 天的运行日志",
-            )
-    except Exception as exc:  # noqa: BLE001 —— 清理失败绝不能挡住启动
+    #    放到后台执行，避免目录遍历推迟 webview.start() 启动渲染进程。
+    def _bg_auto_clear_logs() -> None:
         try:
-            ports.logs.append(api.config, f"WARN 启动清理旧日志失败（忽略）: {exc}")
-        except Exception:  # noqa: BLE001
-            pass
+            cleaned = ports.logs.auto_clear(api.config)
+            if cleaned.get("removed"):
+                ports.logs.append(
+                    api.config,
+                    f"启动清理：删除 {len(cleaned['removed'])} 个超过 "
+                    f"{cleaned.get('kept_days')} 天的运行日志",
+                )
+        except Exception as exc:  # noqa: BLE001 —— 清理失败绝不能挡住启动
+            try:
+                ports.logs.append(api.config, f"WARN 启动清理旧日志失败（忽略）: {exc}")
+            except Exception:  # noqa: BLE001
+                pass
+
+    try:
+        if hasattr(ports.runtime, "spawn"):
+            ports.runtime.spawn(_bg_auto_clear_logs, name="cleanup-logs")
+        else:
+            _bg_auto_clear_logs()
+    except Exception:  # noqa: BLE001
+        pass
 
     # ── 本机无障碍 / 自动化通道（2026-11-17 用户要求：「能有个 api 或者命令行，
     #    允许 ai 操作 ui，比如切换页面，点击开关，滑动这种」）──────────────
