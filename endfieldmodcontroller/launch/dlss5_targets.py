@@ -108,24 +108,15 @@ def dlss5_injection_targets(config: AppConfig) -> list[str]:
         exe = getattr(config, "game_exe_path", None)
         if exe is not None:
             bridge = Path(exe).parent / "plugin" / "sbm_bootstrap.dll"
-            # 此时预启动净化刚把旧插件移走，桥要等后面的初始化自检才铺回；
-            # 只要随包资产（<数据根>/assets/secondary_motion/plugin）里有桥，
-            # 部署一定会铺它，就把目标路径写进注入库。
-            base = getattr(config, "base_dir", None)
-            asset_bridge = (Path(base) / "assets" / "secondary_motion" / "plugin"
-                            / "sbm_bootstrap.dll") if base is not None else None
-            if bridge.is_file() or (asset_bridge is not None and asset_bridge.is_file()):
+            # 只有游戏目录里真实存在才写进注入库：否则切开关或启动前未部署成功时，
+            # XXMI 会因“文件未找到”直接报错拦住启动。
+            if bridge.is_file():
                 targets.append(str(bridge))
     if bool(getattr(config, "eff_injection", True)):
         exe = getattr(config, "game_exe_path", None)
         if exe is not None:
             eff_dll = Path(exe).parent / "plugin" / "eff.dll"
-            eff_pack = getattr(config, "eff_path", None)
-            pack_ready = (eff_pack is not None and (
-                (eff_pack / "plugin" / "eff.dll").is_file()
-                or (eff_pack / "eff.dll").is_file()
-            ))
-            if eff_dll.is_file() or pack_ready:
+            if eff_dll.is_file():
                 targets.append(str(eff_dll))
     return targets
 

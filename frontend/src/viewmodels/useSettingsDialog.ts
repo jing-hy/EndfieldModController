@@ -1,19 +1,26 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// 设置浮窗的**视图模型**：左栏导航与正文的滚动联动、版本号、Esc 与焦点归还。
+// 设置浮窗的**视图模型**：左栏独立分区切换、版本号、Esc 与焦点归还。
 //
-// 分工：视图（SettingsDialog.vue）只负责结构与样式；这里决定"现在高亮哪一项、滚到哪里、
-// 什么时候聚焦关闭按钮"。分类表来自领域层 domain/settings（顺序即信息架构，冻结）。
+// 分工：视图（SettingsDialog.vue）只负责结构与样式；这里决定"当前显示哪一独立分区、
+// 切换时回顶、什么时候聚焦关闭按钮"。分类表来自领域层 domain/settings。
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { call } from "../lib/bridge.js";
 import { t } from "../lib/i18n.js";
 import { loadSettings } from "../lib/settings.js";
 import { backToSettings, closeSettings, refreshState, store } from "../store.js";
-import { SETTINGS_SECTIONS, isSettingsSection } from "../domain/settings";
+import {
+  DEFAULT_SETTINGS_SECTION,
+  SETTINGS_SECTIONS,
+  normalizeSettingsSection,
+} from "../domain/settings";
 
 export function useSettingsDialog() {
   /** 左栏分类（图标由视图按 id 映射，视图不认识"有哪些分类"这件事）。 */
   const sections = SETTINGS_SECTIONS;
-  const activeSection = ref(isSettingsSection(store.settingsSection) ? store.settingsSection : "general");
+  const resolveSection = (value: unknown): string =>
+    normalizeSettingsSection(value) || DEFAULT_SETTINGS_SECTION;
+
+  const activeSection = ref(resolveSection(store.settingsSection));
   const bodyRef = ref<HTMLElement | null>(null);
   const closeBtn = ref<HTMLElement | null>(null);
   const version = ref("");
@@ -27,55 +34,19 @@ export function useSettingsDialog() {
     return parts.join(" · ");
   });
 
-  // ── 滚动联动 ────────────────────────────────────────────────────────────
-  let scrollRaf = 0;
-
-  function sectionEl(id: string): HTMLElement | null {
-    return document.getElementById("settings-section-" + id);
-  }
-
-  /** 分组相对正文滚动容器的偏移（用 getBoundingClientRect 而不是 offsetTop：
-   *  offsetTop 会因为分组里有定位上下文而算错）。 */
-  function sectionTop(el: HTMLElement): number {
+  function scrollTop(): void {
     const body = bodyRef.value;
-    if (!body) return 0;
-    return el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop;
+    if (body && body.scrollTo) body.scrollTo({ top: 0, behavior: "auto" });
   }
 
-  function scrollToSection(id: string, smooth = true): void {
-    const el = sectionEl(id);
-    const body = bodyRef.value;
-    if (!el || !body) return;
-    body.scrollTo({ top: Math.max(0, sectionTop(el) - 8), behavior: smooth ? "smooth" : "auto" });
-  }
-
-  /** 点左栏：从「说明」回到设置，并滚到该分组。 */
+  /** 点左栏：从「说明」回到设置，并切换到该独立分区（回到顶部）。 */
   function pickSection(id: string): void {
-    if (!isSettingsSection(id)) return;
+    const resolved = normalizeSettingsSection(id);
+    if (!resolved) return;
     if (store.settingsMode === "about") backToSettings();
-    store.settingsSection = id;
-    activeSection.value = id;
-    void nextTick(() => scrollToSection(id));
-  }
-
-  /**
-   * 滚动时高亮左栏。
-   * ⚠️ 只改本地 activeSection，**不回写 store** —— 否则"打开到某分类"与"滚到哪算哪"
-   * 两个真源互相打架，会出现点了分类马上又跳回上一个的情况。
-   */
-  function onBodyScroll(): void {
-    if (scrollRaf) return;
-    scrollRaf = requestAnimationFrame(() => {
-      scrollRaf = 0;
-      if (!bodyRef.value || store.settingsMode !== "settings") return;
-      const marker = bodyRef.value.scrollTop + 24;
-      let current = sections[0].id;
-      for (const section of sections) {
-        const el = sectionEl(section.id);
-        if (el && sectionTop(el) <= marker) current = section.id;
-      }
-      activeSection.value = current;
-    });
+    store.settingsSection = resolved;
+    activeSection.value = resolved;
+    void nextTick(() => scrollTop());
   }
 
   // ── 版本号（与 UpdateBadge 同源：get_app_info，等桥就绪后再问）─────────
@@ -97,11 +68,11 @@ export function useSettingsDialog() {
     loadSettings();
     // 设置里的路径/状态卡依赖 store.state：刷新放后台，别卡住开窗。
     void refreshState().then(() => loadSettings()).catch(() => {});
-    const wanted = isSettingsSection(store.settingsSection) ? store.settingsSection : "general";
+    const wanted = resolveSection(store.settingsSection);
+    store.settingsSection = wanted;
     activeSection.value = wanted;
     await nextTick();
-    await nextTick();
-    scrollToSection(wanted, false);
+    scrollTop();
     if (closeBtn.value && closeBtn.value.focus) closeBtn.value.focus();
   }
 
@@ -125,33 +96,24 @@ export function useSettingsDialog() {
     { immediate: true },
   );
 
-  // 外部（新手引导第 4 步 / #settings 深链 / UI 自动化）指定了分类 ⇒ 滚过去
+  // 外部（新手引导第 4 步 / #settings 深链 / UI 自动化）指定了分类 ⇒ 切过去并回顶
   watch(
     () => store.settingsSection,
     (id) => {
+      const resolved = normalizeSettingsSection(id);
+      if (!resolved) return;
+      activeSection.value = resolved;
       if (!store.settingsOpen || store.settingsMode !== "settings") return;
-      if (!isSettingsSection(id)) return;
-      activeSection.value = id;
-      void nextTick(() => scrollToSection(id));
+      void nextTick(() => scrollTop());
     },
   );
 
-  // 设置 ↔ 说明切换：说明从**顶部**开始看（否则停在设置正文上次滚到的位置，
-  // 用户会说"点说明跳到了中间"）；回设置时回到原来的分类。
+  // 设置 ↔ 说明切换：回到顶部
   watch(
     () => store.settingsMode,
-    (mode) => {
+    () => {
       if (!store.settingsOpen) return;
-      void nextTick(() => {
-        const body = bodyRef.value;
-        if (!body) return;
-        if (mode === "about") {
-          body.scrollTo({ top: 0, behavior: "auto" });
-          return;
-        }
-        const wanted = isSettingsSection(store.settingsSection) ? store.settingsSection : "general";
-        scrollToSection(wanted, false);
-      });
+      void nextTick(() => scrollTop());
     },
   );
 
@@ -175,15 +137,11 @@ export function useSettingsDialog() {
   onMounted(() => window.addEventListener("keydown", onKeydown));
   onUnmounted(() => {
     window.removeEventListener("keydown", onKeydown);
-    if (scrollRaf) {
-      cancelAnimationFrame(scrollRaf);
-      scrollRaf = 0;
-    }
   });
 
   return {
     sections, activeSection, bodyRef, closeBtn, version, versionText,
-    isAbout, title, pickSection, onBodyScroll, scrollToSection, loadVersion,
+    isAbout, title, pickSection, loadVersion,
   };
 }
 

@@ -132,18 +132,23 @@ def test_efmi_dll_is_not_listed_in_extra_libraries(env_integrity) -> None:
     assert (any("d3d11.dll" in t for t in targets2)), f"开关打开时应列 d3d11.dll（改动前的写法）: {targets2}"
 
 
-def test_sbm_bootstrap_is_listed_only_when_asset_is_present(env_integrity) -> None:
-    """乳摇进程内桥：随包资产里有桥才把 <游戏目录>/plugin/sbm_bootstrap.dll 列进注入库。"""
+def test_sbm_bootstrap_is_listed_only_when_present_in_game_dir(env_integrity) -> None:
+    """乳摇进程内桥：只有游戏目录 plugin/ 里真实存在时才列进 XXMI 注入库，避免 XXMI 报文件未找到。"""
     from endfieldmodcontroller import launcher
 
     game = env_integrity.root / "game"
     (game / "plugin").mkdir(parents=True)
     env_integrity.config.game_exe = str(game / "Endfield.exe")
+
+    # 仅随包资产里有、游戏目录里没有时，绝不能写进注入库
+    asset_bridge = env_integrity.root / "assets" / "secondary_motion" / "plugin" / "sbm_bootstrap.dll"
+    asset_bridge.parent.mkdir(parents=True)
+    asset_bridge.write_bytes(b"MZ")
     assert not any("sbm_bootstrap.dll" in t for t in launcher.dlss5_injection_targets(env_integrity.config))
 
-    bridge = env_integrity.root / "assets" / "secondary_motion" / "plugin" / "sbm_bootstrap.dll"
-    bridge.parent.mkdir(parents=True)
-    bridge.write_bytes(b"MZ")
+    # 真实部署到游戏目录 plugin/ 后才列进注入库
+    game_bridge = game / "plugin" / "sbm_bootstrap.dll"
+    game_bridge.write_bytes(b"MZ")
     targets = launcher.dlss5_injection_targets(env_integrity.config)
     assert any(t.replace("/", "\\").endswith("plugin\\sbm_bootstrap.dll") for t in targets), targets
 

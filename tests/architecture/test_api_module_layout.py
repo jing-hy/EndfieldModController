@@ -417,6 +417,7 @@ PUBLIC_METHODS = {
     "set_mod_character",
     "set_mod_cover",
     "set_mod_group",
+    "set_eff_hotkey",
     "set_mod_kind",
     "set_panel_enabled",
     "set_poser_enabled",

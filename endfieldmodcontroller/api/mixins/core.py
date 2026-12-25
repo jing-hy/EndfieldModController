@@ -526,19 +526,28 @@ class CoreMixin:
 
         threading.Thread(target=lambda: func(*args, **kwargs), daemon=True).start()
 
+    def _resolve_dialog_dir(self, raw: str, *, is_dir: bool) -> str:
+        text = str(raw or "").strip()
+        if not text:
+            return ""
+        try:
+            target = self.config.resolve_path(text)
+        except Exception:  # noqa: BLE001
+            target = Path(text)
+        if not is_dir and target.suffix and not target.is_dir():
+            target = target.parent
+        for candidate in (target, *target.parents):
+            try:
+                if candidate.is_dir():
+                    return str(candidate)
+            except OSError:
+                continue
+        return ""
+
     def _native_file_dialog(self, directory: bool, title: str = "",
-                            file_types: tuple[str, ...] = ()) -> dict[str, Any]:
-        """用 **pywebview 的系统原生对话框**选路径。
-
-        返回 `{"ok": True, "path": …}` / `{"ok": False, "cancelled": True}` /
-        `{"ok": False, "message": …}`。
-
-        ⚠️ **为什么统一到这条路**（2026-10-03 用户报「mod 库的浏览点了没反应」）：
-        `tkinter` 被 `scripts/build_exe.py` 排除在打包之外（实测 exe 里
-        `tkinter`/`_tkinter` 各 0 次）⇒ 任何用 tkinter 的选择框在正式版里**必然失效**。
-        原生对话框不依赖 tkinter、也不要新依赖。所有"选路径"的地方都走这里，
-        别再各写一套（`choose_mod_backup_dir` 之前已经单独实现过一遍）。
-        """
+                            file_types: tuple[str, ...] = (),
+                            initial_dir: str = "") -> dict[str, Any]:
+        """用 pywebview 系统原生对话框选路径（tkinter 在打包版里被排除，统一走这里）。"""
         try:
             import webview  # type: ignore
         except Exception as exc:  # noqa: BLE001
@@ -556,6 +565,9 @@ class CoreMixin:
         # `file_types`（2026-10-05 加）：换预览图时**只列图片**，别让用户在一堆 dll 里翻。
         # pywebview 对空元组不保证兼容 ⇒ 只在真的有过滤条件时才带这个关键字。
         kwargs: dict[str, Any] = {"allow_multiple": False}
+        resolved_dir = self._resolve_dialog_dir(initial_dir, is_dir=directory)
+        if resolved_dir:
+            kwargs["directory"] = resolved_dir
         if file_types:
             kwargs["file_types"] = file_types
         try:

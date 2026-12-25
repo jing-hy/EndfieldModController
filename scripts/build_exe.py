@@ -356,10 +356,36 @@ def _write_spec(spec_dir: Path, *, app_name: str, data_items: list[tuple[str, st
     return path
 
 
+def _frontend_is_fresh() -> bool:
+    """检查主界面与覆盖层产物是否都存在且不旧于 frontend 输入文件。"""
+    dist_html = ROOT / "web" / "dist" / "index.html"
+    overlay_html = ROOT / "web" / "dist" / "overlay" / "overlay.html"
+    if not (dist_html.is_file() and overlay_html.is_file()):
+        return False
+    oldest_out = min(dist_html.stat().st_mtime, overlay_html.stat().st_mtime)
+    frontend_dir = ROOT / "frontend"
+    if not frontend_dir.is_dir():
+        return True
+    skip_dirs = {"node_modules", "dist", ".vite"}
+    for entry in frontend_dir.iterdir():
+        if entry.is_file():
+            if entry.name != "demo-state.json" and entry.stat().st_mtime > oldest_out:
+                return False
+            continue
+        if not entry.is_dir() or entry.name in skip_dirs:
+            continue
+        for item in entry.rglob("*"):
+            if item.is_file() and item.name != "demo-state.json" and not skip_dirs.intersection(item.parts):
+                if item.stat().st_mtime > oldest_out:
+                    return False
+    return True
+
+
 def main() -> int:
     args = list(sys.argv[1:])
     onefile = "--onedir" not in args
     keep_console = "--console" in args
+    clean_cache = "--clean" in args
     edition = parse_edition(args)
     app_name = app_name_for(edition)
     data_items = add_data_for(edition)
@@ -368,9 +394,7 @@ def main() -> int:
           f"{len(BIN_SKIP_PREFIXES)} 条 / 数据后缀 {len(DATA_SKIP_SUFFIXES)} 条", flush=True)
 
     # 面板必须在打之前就编好 —— 缺了它 exe 里就没有统一面板。
-    # （默认自动编；--skip-addon 只给"刚编过、确认没改源码"的场合用。）
-    # 轻量版**不带** assets/addon/ ⇒ 压根用不到它，编译整步跳过：否则 Lite 构建会白
-    # 依赖一套编面板的工具链（而它打出来的东西又不进包）。
+    # （默认增量检查；--skip-addon 跳过；轻量版不打包 assets/addon/ 直接跳过。）
     if edition == "lite":
         print("[edition] lite：跳过 ReShade 面板编译（assets/addon/ 不进包）", flush=True)
     elif "--skip-addon" not in args:
@@ -380,16 +404,14 @@ def main() -> int:
             print("\n!! ReShade 面板编译失败（可加 --skip-addon 沿用上次产物）")
             return result.returncode
 
-    # 统一面板的产物（web/dist/overlay/overlay.html）也必须先构建好。
-    # 2026-11-29 起面板走外部覆盖层，缺了它 exe 里就没有游戏内面板 —— 用户只会看到
-    # 启动日志里的"统一面板未构建"。两次构建的顺序（主界面 → 覆盖层）写死在
-    # scripts/build_frontend.py 里：主构建的 emptyOutDir 会把 overlay 目录清掉。
     overlay_html = ROOT / "web" / "dist" / "overlay" / "overlay.html"
     if "--skip-frontend" in args:
         print("[frontend] 跳过前端构建（--skip-frontend），沿用现有产物", flush=True)
         if not overlay_html.is_file():
             print(f"!! 缺覆盖层产物：{overlay_html}（去掉 --skip-frontend 让它重建）")
             return 1
+    elif "--force-frontend" not in args and _frontend_is_fresh():
+        print("[frontend] 前端产物已是最新，跳过重复构建（强制重建加 --force-frontend）", flush=True)
     else:
         frontend_script = ROOT / "scripts" / "build_frontend.py"
         result = subprocess.run([sys.executable, str(frontend_script)], cwd=str(ROOT))
@@ -401,9 +423,6 @@ def main() -> int:
             print(f"!! 缺少随包资源：{src}")
             return 1
 
-    # 轻量版额外打一份 edition.json 到**资源根**：edition.py 运行期按它判形态。
-    # 放临时目录（不污染仓库、不进 git），跑完就删。完整版**不打**它 —— 缺席时
-    # edition.current() 本来就返回 full，多一个文件反而会让完整版 exe 的字节内容变了。
     if edition == "lite":
         with tempfile.TemporaryDirectory(prefix="mc-edition-json-") as tmp:
             code = _run_pyinstaller(
@@ -411,10 +430,12 @@ def main() -> int:
                 data_items=data_items + [(str(_write_edition_json(Path(tmp), edition)), ".")],
                 onefile=onefile,
                 keep_console=keep_console,
+                clean_cache=clean_cache,
             )
             return _verify_bundled_overlay(app_name, code)
     code = _run_pyinstaller(app_name=app_name, data_items=data_items,
-                            onefile=onefile, keep_console=keep_console)
+                            onefile=onefile, keep_console=keep_console,
+                            clean_cache=clean_cache)
     return _verify_bundled_overlay(app_name, code)
 
 
@@ -445,15 +466,17 @@ def _verify_bundled_overlay(app_name: str, code: int) -> int:
 
 
 def _run_pyinstaller(*, app_name: str, data_items: list[tuple[str, str]],
-                     onefile: bool, keep_console: bool) -> int:
-    """生成 spec 并按它打包，核对产出。"""
+                     onefile: bool, keep_console: bool,
+                     clean_cache: bool = False) -> int:
+    """生成 spec 并按它打包，核对产出。默认复用 PyInstaller 缓存，加 --clean 才清空重建。"""
     with tempfile.TemporaryDirectory(prefix="mc-spec-") as spec_dir:
         spec_path = _write_spec(Path(spec_dir), app_name=app_name,
                                 data_items=data_items, onefile=onefile,
                                 keep_console=keep_console)
         cmd = [
             sys.executable, "-m", "PyInstaller",
-            "--noconfirm", "--clean",
+            "--noconfirm",
+            *(["--clean"] if clean_cache else []),
             "--distpath", str(ROOT / "dist"),
             "--workpath", str(ROOT / "build"),
             str(spec_path),

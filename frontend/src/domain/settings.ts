@@ -43,29 +43,41 @@ function bool(value: unknown): boolean {
   return value === true;
 }
 
-// ── 分区表（左栏导航与正文锚点共用，顺序即信息架构，冻结）────────────────────
+// ── 分区表（左栏导航与独立切页共用，按使用频率从高到低排）────────────────────
 export interface SettingsSectionMeta {
-  /** 锚点后缀：id 为 settings-section-<id>，左栏为 settings:section:<id>。 */
+  /** 分区标识：DOM id 为 settings-section-<id>，左栏为 settings:section:<id>。 */
   id: string;
   /** 中文分区名（走 t()）。 */
   name: string;
 }
 
+export const DEFAULT_SETTINGS_SECTION = "maintenance";
+
 export const SETTINGS_SECTIONS: readonly SettingsSectionMeta[] = [
+  { id: "maintenance", name: "维护与诊断" },
   { id: "general", name: "通用" },
   { id: "appearance", name: "外观" },
-  { id: "paths", name: "路径" },
   { id: "downloads", name: "下载" },
+  { id: "paths", name: "路径" },
   { id: "webserver", name: "Web 服务" },
-  { id: "maintenance", name: "维护" },
-  { id: "log", name: "日志" },
   { id: "about", name: "关于" },
 ];
 
-/** 合法分区 id（滚动 / 导航时校验用）。 */
+/** 历史分区 id 别名（原独立「日志」已并入「维护与诊断」）。 */
+const SECTION_ALIASES: Record<string, string> = {
+  log: "maintenance",
+};
+
+/** 归一化分区 id；非法值返回空串。 */
+export function normalizeSettingsSection(id: unknown): string {
+  const raw = str(id);
+  const mapped = SECTION_ALIASES[raw] ?? raw;
+  return SETTINGS_SECTIONS.some((section) => section.id === mapped) ? mapped : "";
+}
+
+/** 合法分区 id（导航时校验用）。 */
 export function isSettingsSection(id: unknown): boolean {
-  const text = str(id);
-  return SETTINGS_SECTIONS.some((section) => section.id === text);
+  return Boolean(normalizeSettingsSection(id));
 }
 
 // ── 版本分支 ─────────────────────────────────────────────────────────────────

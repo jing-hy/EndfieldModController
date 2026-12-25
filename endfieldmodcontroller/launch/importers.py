@@ -334,6 +334,16 @@ def ensure_injections(config: AppConfig) -> dict[str, Any]:
     actions.extend(report.get("actions", []))
     warnings.extend(report.get("warnings", []))
 
+    # 初始化自检会把乳摇进程内桥 / EFF 部署到游戏目录 plugin/；
+    # 现在再同步一次 XXMI 注入库，保证刚铺回的插件会被列入，同时绝不写入不存在的路径。
+    if lite or config.dlss5_injection:
+        try:
+            synced = _dlss5_targets.configure_dlss5_injection(
+                config, enabled=True, persist=not lite)
+            actions.append("XXMI 注入库已按实际在位文件同步: " + " + ".join(synced["extra_libraries"]))
+        except Exception as exc:  # noqa: BLE001
+            warnings.append(f"同步 XXMI 注入库失败: {exc}")
+
     # ★★ **Streamline 运行库要写进游戏目录**（2026-10-06 用户拍板）。
     #    为什么：多帧生成解锁的 6x 依赖 `nvngx_dlssg.dll` 310.9.x + Streamline 2.14.1
     #    （上游 README：`Exact DLSS-G 310.9.0/310.9.1 provider and payload validation`），

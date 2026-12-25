@@ -36,7 +36,7 @@ UC = PKG / "usecases" / "store"
 #: 接口层文件（怎么动手）
 STORE_MODULES = {"constants", "errors", "http", "paths", "images"}
 #: 用例层文件（顺序 + 判断）
-UC_MODULES = {"catalog", "categories", "detail", "images", "index", "installed",
+UC_MODULES = {"catalog", "categories", "compat", "detail", "images", "index", "installed",
               "names", "ports", "records", "updates"}
 MAX_LINES = 700
 FORBIDDEN_OS = {"os", "subprocess", "winreg", "urllib"}

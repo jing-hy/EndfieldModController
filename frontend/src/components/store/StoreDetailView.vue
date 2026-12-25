@@ -44,6 +44,10 @@ const isDisabled = computed(() => !props.downloadable || action.value.disabled);
         <span v-if="detail.nsfw" class="badge badge-r18" style="position: static">R18</span>
         <span v-if="detail.installed && detail.update_available" class="badge badge-warn">{{ t("有更新") }}</span>
         <span v-if="detail.installed" class="badge badge-success">{{ t("已安装") }}</span>
+        <span v-if="detail.maybe_unsupported" class="badge badge-warn"
+              :title="detail.unsupported_reason || t('可能不被当前加载方式支持')">
+          {{ t("可能不支持") }}
+        </span>
       </div>
       <div class="back-bar-actions">
         <button class="btn btn-sm"

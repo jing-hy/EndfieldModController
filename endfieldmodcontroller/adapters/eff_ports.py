@@ -41,6 +41,9 @@ class FilesAdapter:
     def read_text(self, path: Any) -> str:
         return _files.read_text(path)
 
+    def write_text(self, path: Any, content: str) -> None:
+        Path(path).write_text(str(content), encoding="utf-8")
+
     def list_dir(self, path: Any) -> list[Path]:
         return _files.list_dir(path)
 

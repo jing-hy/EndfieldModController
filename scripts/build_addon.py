@@ -107,15 +107,42 @@ def build_mingw() -> bool:
     ]) == 0
 
 
+def _newest_input_mtime() -> float:
+    """收集 addon 源码、依赖头文件和构建脚本自身的最新修改时间。"""
+    newest = Path(__file__).stat().st_mtime
+    for sub in (ADDON_DIR / "src", ADDON_DIR / "vendor"):
+        if not sub.is_dir():
+            continue
+        for item in sub.rglob("*"):
+            if item.is_file():
+                mtime = item.stat().st_mtime
+                if mtime > newest:
+                    newest = mtime
+    return newest
+
+
+def _is_up_to_date(target: Path) -> bool:
+    if not target.is_file():
+        return False
+    return target.stat().st_mtime >= _newest_input_mtime()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--msvc", action="store_true", help="强制用 MSVC")
     parser.add_argument("--mingw", action="store_true", help="强制用 mingw")
+    parser.add_argument("--force", action="store_true", help="忽略增量检查，强制重编")
     args = parser.parse_args()
 
     if not SOURCE.is_file():
         print(f"!! 源码不存在：{SOURCE}")
         return 1
+
+    target = DIST_DIR / ARTIFACT_NAME
+    if not args.force and not args.msvc and not args.mingw and _is_up_to_date(target):
+        digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        print(f"[SKIP] 面板源码未变化，复用现有产物：{target} ({target.stat().st_size:,} B, sha256 {digest[:16]}…)")
+        return 0
 
     ok = False
     if args.msvc:

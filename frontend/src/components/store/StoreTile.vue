@@ -64,6 +64,10 @@ const isDisabled = computed(() => !props.downloadable || action.value.disabled);
         <span v-if="item.version" class="badge badge-muted">v{{ item.version }}</span>
         <!-- 远端没有可下载文件时下载键是禁用的 —— 不说一句为什么，用户只会以为坏了 -->
         <span v-if="item.has_files === false" class="badge badge-danger">{{ t("暂无文件") }}</span>
+        <span v-if="item.maybe_unsupported" class="badge badge-warn"
+              :title="item.unsupported_reason || t('可能不被当前加载方式支持')">
+          {{ t("可能不支持") }}
+        </span>
       </div>
       <div class="tile-stats items-center">
         <span class="flex items-center gap-1" :title="t('点赞') + ' ' + likes">

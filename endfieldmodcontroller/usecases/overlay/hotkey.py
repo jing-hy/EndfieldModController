@@ -14,7 +14,11 @@ MOD_WIN = 0x0008
 _VK_NAMES = {"F1": 0x70, "F2": 0x71, "F3": 0x72, "F4": 0x73, "F5": 0x74, "F6": 0x75,
              "F7": 0x76, "F8": 0x77, "F9": 0x78, "F10": 0x79, "F11": 0x7A, "F12": 0x7B,
              "F13": 0x7C, "F14": 0x7D, "F15": 0x7E, "F16": 0x7F, "F17": 0x80, "F18": 0x81,
-             "F19": 0x82, "F20": 0x83, "F21": 0x84, "F22": 0x85, "F23": 0x86, "F24": 0x87}
+             "F19": 0x82, "F20": 0x83, "F21": 0x84, "F22": 0x85, "F23": 0x86, "F24": 0x87,
+             "INSERT": 0x2D, "DELETE": 0x2E, "HOME": 0x24, "END": 0x23,
+             "PAGEUP": 0x21, "PAGEDOWN": 0x22}
+
+_VK_ALIASES = {"INS": "INSERT", "DEL": "DELETE", "PGUP": "PAGEUP", "PGDN": "PAGEDOWN"}
 
 DEFAULT_HOTKEY = "Ctrl+Alt+F9"
 FALLBACK_HOTKEY = "Ctrl+Alt+F8"
@@ -30,7 +34,7 @@ def parse_hotkey(text: str) -> tuple[int, int] | None:
     mods = 0
     vk = None
     for part in parts:
-        upper = part.upper()
+        upper = _VK_ALIASES.get(part.upper(), part.upper())
         if upper in {"CTRL", "CONTROL"}:
             mods |= MOD_CONTROL
         elif upper == "ALT":
@@ -74,6 +78,14 @@ def format_hotkey(mods: int, vk: int) -> str:
         return "+".join(names)
     names.append(f"VK{vk:02X}")
     return "+".join(names)
+
+
+def canonical_hotkey(text: str) -> str:
+    """规范化热键用于显示与冲突比对；非法值返回空串。"""
+    parsed = parse_hotkey(text)
+    if parsed is None:
+        return ""
+    return format_hotkey(*parsed)
 
 
 def candidates(text: str) -> list[tuple[str, tuple[int, int]]]:

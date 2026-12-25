@@ -162,12 +162,12 @@ class SettingsMixin:
         except Exception:  # noqa: BLE001
             return {"ok": False, "message": msg("dialog.pywebview_missing_manual_path")}
         # 统一走原生 helper（原来这里自己实现了一套，与 choose_path 重复）
-        native = self._native_file_dialog(True, "选择 Mod 备份目录")
+        current = modbackup.backup_dir(self.config)
+        native = self._native_file_dialog(True, "选择 Mod 备份目录", initial_dir=str(current))
         if native.get("cancelled"):
             return {"ok": False, "cancelled": True, "message": msg("common.cancelled")}
         if not native.get("ok"):
             return native
-        current = modbackup.backup_dir(self.config)
         try:
             current.mkdir(parents=True, exist_ok=True)
         except OSError:
@@ -337,6 +337,23 @@ class SettingsMixin:
             f"统一面板开关{'开启' if enabled else '关闭'}（{note}）")
         return uc_components.panel_enabled_result(bool(enabled), instant=instant)
 
+    def _current_eff_hotkey(self) -> str:
+        """优先读取游戏目录 eff.ini 中实际生效的 gui 键，不存在时退回配置。"""
+        from ...effpack import constants as _eff_kd
+        from ...usecases.eff import hotkey as uc_eff_hotkey
+
+        game_exe = getattr(self.config, "game_exe_path", None)
+        if game_exe is not None:
+            ini_path = Path(game_exe).parent / _eff_kd.PLUGIN_DIR_NAME / _eff_kd.CONFIG_INI
+            if ini_path.is_file():
+                try:
+                    found = uc_eff_hotkey.read_gui_hotkey(ini_path.read_text(encoding="utf-8", errors="ignore"))
+                    if found:
+                        return found
+                except OSError:
+                    pass
+        return str(getattr(self.config, "eff_hotkey", "") or uc_eff_hotkey.DEFAULT_EFF_HOTKEY)
+
     def set_panel_hotkey(self, hotkey: str = "") -> dict[str, Any]:
         """自定义「统一面板」呼出/收起快捷键，校验通过后落盘并热更新。"""
         from ...usecases.overlay import hotkey as uc_hotkey
@@ -349,6 +366,12 @@ class SettingsMixin:
                 "message": msg("settings.panel_hotkey_invalid"),
             }
         normalized = uc_hotkey.format_hotkey(*parsed)
+        eff_current = uc_hotkey.canonical_hotkey(self._current_eff_hotkey())
+        if eff_current and eff_current == normalized:
+            return {
+                "ok": False,
+                "message": msg("settings.panel_hotkey_conflict_eff", hotkey=normalized),
+            }
         self.config.panel_hotkey = normalized
         try:
             self.config.save()
@@ -373,6 +396,62 @@ class SettingsMixin:
             "hotkey": normalized,
             "active": active or normalized,
             "instant": bool(active),
+            "message": message,
+        }
+
+    def set_eff_hotkey(self, hotkey: str = "") -> dict[str, Any]:
+        """自定义「EFF 菜单」呼出快捷键，拒绝与统一面板冲突并写回 plugin/eff.ini。"""
+        from ...effpack import constants as _eff_kd
+        from ...usecases.eff import hotkey as uc_eff_hotkey
+        from ...usecases.overlay import hotkey as uc_hotkey
+
+        raw = str(hotkey or "").strip()
+        parsed = uc_hotkey.parse_hotkey(raw)
+        if parsed is None:
+            return {
+                "ok": False,
+                "message": msg("settings.eff_hotkey_invalid"),
+            }
+        normalized = uc_hotkey.format_hotkey(*parsed)
+        panel_current = uc_hotkey.canonical_hotkey(
+            str(getattr(self.config, "panel_hotkey", "") or uc_hotkey.DEFAULT_HOTKEY)
+        )
+        if panel_current and panel_current == normalized:
+            return {
+                "ok": False,
+                "message": msg("settings.eff_hotkey_conflict_panel", hotkey=normalized),
+            }
+        self.config.eff_hotkey = normalized
+        try:
+            self.config.save()
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "message": msg("settings.config_save_failed", error=exc)}
+
+        applied_ini = False
+        game_exe = getattr(self.config, "game_exe_path", None)
+        if game_exe is not None:
+            ini_path = Path(game_exe).parent / _eff_kd.PLUGIN_DIR_NAME / _eff_kd.CONFIG_INI
+            if ini_path.is_file():
+                try:
+                    content = ini_path.read_text(encoding="utf-8", errors="ignore")
+                    updated = uc_eff_hotkey.apply_gui_hotkey(content, normalized)
+                    if updated != content:
+                        ini_path.write_text(updated, encoding="utf-8")
+                    applied_ini = True
+                except OSError as exc:
+                    return {
+                        "ok": False,
+                        "message": msg("settings.eff_hotkey_write_failed", error=exc),
+                    }
+        if applied_ini:
+            message = f"EFF 唤起快捷键已改为 {normalized}（游戏内按一次热重载键或重启游戏后生效）"
+        else:
+            message = f"EFF 唤起快捷键已保存为 {normalized}（安装并部署 EFF 后自动写入）"
+        self.session_ports.observe.log(message)
+        return {
+            "ok": True,
+            "hotkey": normalized,
+            "applied_ini": applied_ini,
             "message": message,
         }
 
@@ -409,7 +488,7 @@ class SettingsMixin:
             lock_enabled=bool(core.HOTKEY_LOCK_ENABLED), running=running, reprepared=reprepared)
 
     def choose_path(self, directory: bool = False, title: str = "选择路径",
-                    file_types: tuple = ()) -> dict[str, Any]:
+                    file_types: tuple = (), initial_dir: str = "") -> dict[str, Any]:
         """弹出**系统原生的**选择框，返回用户选中的路径。
 
         ⚠️ **为什么不用 tkinter**（2026-10-03 用户报「mod 库的浏览点了没反应」）：
@@ -424,7 +503,7 @@ class SettingsMixin:
         —— 而且这次前端**会把原因弹出来**，不再静默。
         """
         # ── 首选：pywebview 原生对话框（统一走 helper）──────────────────────
-        native = self._native_file_dialog(directory, title, file_types)
+        native = self._native_file_dialog(directory, title, file_types, initial_dir=initial_dir)
         if native.get("ok") or native.get("cancelled"):
             return native
         # 原生这条路走不通（比如源码模式下没有窗口）→ 记一条日志再退回 tkinter
@@ -443,10 +522,14 @@ class SettingsMixin:
             root = tk.Tk()
             root.withdraw()
             root.attributes("-topmost", True)
+            resolved_dir = self._resolve_dialog_dir(initial_dir, is_dir=directory)
+            dialog_kwargs: dict[str, Any] = {"title": title}
+            if resolved_dir:
+                dialog_kwargs["initialdir"] = resolved_dir
             if directory:
-                selected = filedialog.askdirectory(title=title)
+                selected = filedialog.askdirectory(**dialog_kwargs)
             else:
-                selected = filedialog.askopenfilename(title=title)
+                selected = filedialog.askopenfilename(**dialog_kwargs)
             root.destroy()
         except Exception as exc:  # noqa: BLE001
             launcher._append_log(self.config, f"选择路径失败：{exc}")
@@ -461,6 +544,7 @@ class SettingsMixin:
             directory=False,
             title="选择界面背景图片",
             file_types=("图片 (*.png;*.jpg;*.jpeg;*.webp;*.bmp;*.gif)",),
+            initial_dir=str(getattr(self.config, "ui_background_image", "") or ""),
         )
         if not picked.get("ok"):
             return picked

@@ -51,4 +51,18 @@ describe("统一面板快捷键录入器", () => {
     await wrapper.setProps({ values: { panel_hotkey: "Ctrl+Shift+F10" } });
     expect(btn.text()).toBe("Ctrl+Shift+F10");
   });
+
+  it("EFF 菜单快捷键录入支持单键 Insert 与组合键", async () => {
+    const wrapper = mountSection("Ctrl+Alt+F9");
+    const btn = wrapper.get('button[aria-label="EFF 菜单快捷键"]');
+    expect(btn.text()).toBe("INSERT");
+
+    await btn.trigger("click");
+    await btn.trigger("keydown", { key: "Home" });
+    expect(wrapper.emitted("eff-hotkey")).toEqual([["HOME"]]);
+
+    await btn.trigger("click");
+    await btn.trigger("keydown", { key: "Insert", ctrlKey: true });
+    expect(wrapper.emitted("eff-hotkey")).toEqual([["HOME"], ["Ctrl+INSERT"]]);
+  });
 });

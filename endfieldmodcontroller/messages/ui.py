@@ -179,6 +179,10 @@ MESSAGES: dict[str, str] = {
     "settings.no_extension": "（无扩展名）",
     "settings.no_logs_to_clear": "没有需要清理的旧日志",
     "settings.panel_hotkey_invalid": "快捷键格式不支持，请用 Ctrl / Alt / Shift / Win 搭配字母、数字或 F1–F24（例如 Ctrl+Alt+F9）",
+    "settings.panel_hotkey_conflict_eff": "「{hotkey}」已被 EFF 菜单占用，请换一个快捷键",
+    "settings.eff_hotkey_invalid": "快捷键格式不支持，请用 Ctrl / Alt / Shift / Win 搭配字母、数字、F1–F24 或 INSERT 等键",
+    "settings.eff_hotkey_conflict_panel": "「{hotkey}」已被统一面板占用，请换一个快捷键",
+    "settings.eff_hotkey_write_failed": "已保存设置，但写入 EFF 配置失败：{error}",
     "settings.skin_all_off": "皮肤 Mod 已全部关闭（Mods 目录已清空）",
     "settings.skin_restored": "皮肤 Mod 已恢复加载（{count} 个）",
     # ── 会话状态与预热（usecases/session/state.py）──

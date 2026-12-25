@@ -21,16 +21,27 @@ defineProps({
   langOptions: { type: Array, default: () => [] },
   retentionOptions: { type: Array, default: () => [] },
 });
-const emit = defineEmits(["save", "language", "clear-logs", "panel-hotkey"]);
+const emit = defineEmits(["save", "language", "clear-logs", "panel-hotkey", "eff-hotkey"]);
 
 function set(key, value) {
   emit("save", key, value);
 }
 
 const DEFAULT_PANEL_HOTKEY = "Ctrl+Alt+F9";
-const recordingHotkey = ref(false);
+const DEFAULT_EFF_HOTKEY = "INSERT";
+const recordingTarget = ref("");
 const pendingMods = ref("");
-const hotkeyBtnRef = ref(null);
+const panelHotkeyBtnRef = ref(null);
+const effHotkeyBtnRef = ref(null);
+
+const SPECIAL_KEY_MAP = {
+  Insert: "INSERT",
+  Delete: "DELETE",
+  Home: "HOME",
+  End: "END",
+  PageUp: "PAGEUP",
+  PageDown: "PAGEDOWN",
+};
 
 const hotkeyPrompt = computed(() => (
   pendingMods.value
@@ -51,6 +62,10 @@ function formatKeyCombo(event) {
   const key = event.key;
   if (["Control", "Alt", "Shift", "Meta"].includes(key)) return "";
   const parts = modifierParts(event);
+  if (SPECIAL_KEY_MAP[key]) {
+    parts.push(SPECIAL_KEY_MAP[key]);
+    return parts.join("+");
+  }
   const upper = key.toUpperCase();
   const isFnKey = upper.startsWith("F") && Number.isInteger(Number(upper.slice(1)))
     && Number(upper.slice(1)) >= 1 && Number(upper.slice(1)) <= 24;
@@ -62,28 +77,33 @@ function formatKeyCombo(event) {
   return parts.join("+");
 }
 
-function startRecordingHotkey() {
-  recordingHotkey.value = true;
+function startRecordingHotkey(target) {
+  recordingTarget.value = target;
   pendingMods.value = "";
 }
 
 function stopRecordingHotkey() {
-  recordingHotkey.value = false;
+  recordingTarget.value = "";
   pendingMods.value = "";
 }
 
-function onHotkeyKeydown(event) {
-  if (!recordingHotkey.value) {
+function blurTarget(target) {
+  if (target === "eff") effHotkeyBtnRef.value?.blur?.();
+  else panelHotkeyBtnRef.value?.blur?.();
+}
+
+function onHotkeyKeydown(target, event) {
+  if (recordingTarget.value !== target) {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      startRecordingHotkey();
+      startRecordingHotkey(target);
     }
     return;
   }
   if (event.key === "Escape") {
     event.preventDefault();
     stopRecordingHotkey();
-    hotkeyBtnRef.value?.blur?.();
+    blurTarget(target);
     return;
   }
   if (event.key === "Tab") {
@@ -98,12 +118,12 @@ function onHotkeyKeydown(event) {
   const combo = formatKeyCombo(event);
   if (!combo) return;
   stopRecordingHotkey();
-  hotkeyBtnRef.value?.blur?.();
-  emit("panel-hotkey", combo);
+  blurTarget(target);
+  emit(target === "eff" ? "eff-hotkey" : "panel-hotkey", combo);
 }
 
-function onHotkeyKeyup(event) {
-  if (!recordingHotkey.value) return;
+function onHotkeyKeyup(target, event) {
+  if (recordingTarget.value !== target) return;
   pendingMods.value = modifierParts(event).join("+");
 }
 </script>
@@ -189,13 +209,13 @@ function onHotkeyKeyup(event) {
       </div>
     </Card>
 
-    <!-- 统一面板（两版都有） -->
+    <!-- 统一面板与 EFF 快捷键（两版都有） -->
     <Card :title="t('统一面板')">
       <div class="path-row">
         <span class="path-label">{{ t("呼出 / 收起快捷键") }}</span>
         <div class="path-value-wrap">
           <button
-            ref="hotkeyBtnRef"
+            ref="panelHotkeyBtnRef"
             type="button"
             class="field"
             :aria-label="t('呼出 / 收起快捷键')"
@@ -204,15 +224,15 @@ function onHotkeyKeyup(event) {
               minWidth: 0,
               textAlign: 'left',
               cursor: 'pointer',
-              color: recordingHotkey ? 'var(--accent)' : 'var(--fg)',
-              borderColor: recordingHotkey ? 'var(--accent)' : undefined,
+              color: recordingTarget === 'panel' ? 'var(--accent)' : 'var(--fg)',
+              borderColor: recordingTarget === 'panel' ? 'var(--accent)' : undefined,
             }"
-            @click="startRecordingHotkey"
-            @keydown="onHotkeyKeydown"
-            @keyup="onHotkeyKeyup"
+            @click="startRecordingHotkey('panel')"
+            @keydown="onHotkeyKeydown('panel', $event)"
+            @keyup="onHotkeyKeyup('panel', $event)"
             @blur="stopRecordingHotkey"
           >
-            {{ recordingHotkey ? hotkeyPrompt : (values.panel_hotkey || DEFAULT_PANEL_HOTKEY) }}
+            {{ recordingTarget === 'panel' ? hotkeyPrompt : (values.panel_hotkey || DEFAULT_PANEL_HOTKEY) }}
           </button>
           <Btn
             size="sm"
@@ -221,8 +241,38 @@ function onHotkeyKeyup(event) {
           >{{ t("恢复默认") }}</Btn>
         </div>
       </div>
+      <div class="path-row" style="margin-top: var(--sp-2)">
+        <span class="path-label">{{ t("EFF 菜单快捷键") }}</span>
+        <div class="path-value-wrap">
+          <button
+            ref="effHotkeyBtnRef"
+            type="button"
+            class="field"
+            :aria-label="t('EFF 菜单快捷键')"
+            :style="{
+              flex: 1,
+              minWidth: 0,
+              textAlign: 'left',
+              cursor: 'pointer',
+              color: recordingTarget === 'eff' ? 'var(--accent)' : 'var(--fg)',
+              borderColor: recordingTarget === 'eff' ? 'var(--accent)' : undefined,
+            }"
+            @click="startRecordingHotkey('eff')"
+            @keydown="onHotkeyKeydown('eff', $event)"
+            @keyup="onHotkeyKeyup('eff', $event)"
+            @blur="stopRecordingHotkey"
+          >
+            {{ recordingTarget === 'eff' ? hotkeyPrompt : (values.eff_hotkey || DEFAULT_EFF_HOTKEY) }}
+          </button>
+          <Btn
+            size="sm"
+            :disabled="(values.eff_hotkey || DEFAULT_EFF_HOTKEY) === DEFAULT_EFF_HOTKEY"
+            @click="emit('eff-hotkey', DEFAULT_EFF_HOTKEY)"
+          >{{ t("恢复默认") }}</Btn>
+        </div>
+      </div>
       <div class="text-muted text-xs" style="margin-top: var(--sp-1)">
-        {{ t("点击上方按键框后按下组合键录入，支持 Ctrl / Alt / Shift / Win 搭配字母、数字或 F1–F24。") }}
+        {{ t("点击上方按键框后按下组合键录入，支持 Ctrl / Alt / Shift / Win 搭配字母、数字、F1–F24 或 INSERT 等键；两个快捷键不能相同。") }}
       </div>
     </Card>
 

@@ -379,7 +379,7 @@ class AppConfig:
     panel_x: int = 0
     panel_y: int = 0
     panel_backend: str = "overlay"
-    # 覆盖层面板的全局热键。默认避开 Mod 常用键与 F13-F24 协议键；被占用时自动退到备用组合。
+    # 覆盖层面板全局热键。
     panel_hotkey: str = "Ctrl+Alt+F9"
     # 覆盖层面板缩放（1.0 = 360×640）。高分屏可调大。
     panel_scale: float = 1.0
@@ -389,10 +389,8 @@ class AppConfig:
     # 用于"同角色但资源不冲突"的搭配（例如一个改服装、一个只改贴图）。
     # 默认 False：同角色两个 Mod 同时生效**常会崩游戏**，只在确认不冲突时才开。
     allow_same_character_mods: bool = False
-    # **乳摇（SBM）角色参数的拉取来源**（用户 2026-10-01 要求：「在作者改之前，mod 管理器
-    # 自行拉取新的参数文件」）。留空 = 上游仓库默认（`Sp1cHless/...Secondary-bodyphysics@main`）；
-    # 也可以填 `owner/repo` 或 `owner/repo@分支`（例如你自己 fork 的仓库 —— 在自己的仓库里
-    # 改角色数据、push 即生效，不用等我们发版）。只**补缺失的角色**，不覆盖你调过的数值。
+    # **乳摇（SBM）角色参数的拉取来源**：留空 = 上游默认（支持 `owner/repo` 或 `owner/repo@分支`）。
+    # 只补缺失的角色，不覆盖已调过的数值。
     sbm_data_source: str = ""
     # **游戏自带 DLSS 时，自动停用「喂帧组件」（`dlss5-feed.addon64`）**（用户 2026-10-01 要求，
     # 原话：「你把 2 做了，然后在设置留个这个开关，默认开启自动停用」）。
@@ -501,6 +499,7 @@ class AppConfig:
     auto_manage_paths: bool = False
     eff_dir: str = ""                         # EFF 安装包目录，留空 = <主路径>/runtime/eff
     eff_injection: bool = True                # 启动前自动补齐并注入 EFF（Lite 与完整版均保留）
+    eff_hotkey: str = ""                      # EFF 唤起热键；留空保留 eff.ini 原值（界面默认显示 INSERT）
 
     # ---------------------------------------------------------------
     # Persistence

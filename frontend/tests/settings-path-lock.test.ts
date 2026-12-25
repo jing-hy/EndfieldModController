@@ -74,6 +74,7 @@ const mountPage = () => mount(SettingsPage);
 beforeEach(() => {
   mocks.calls.length = 0;
   for (const key of Object.keys(settings)) delete (settings as Record<string, unknown>)[key];
+  store.settingsSection = "paths";
   applyLang("zh");
 });
 

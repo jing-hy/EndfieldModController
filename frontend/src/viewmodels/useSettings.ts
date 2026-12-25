@@ -324,11 +324,30 @@ export function useSettings() {
     loadSettings();
   }
 
+  // ── EFF 菜单快捷键 ───────────────────────────────────────────────────
+  async function saveEffHotkey(value: string): Promise<void> {
+    const raw = String(value == null ? "" : value).trim();
+    const result = asPayload(await call("set_eff_hotkey", raw));
+    if (result.ok === false) {
+      showToast(messageOf(result) || t("快捷键格式不支持"), "warn");
+      return;
+    }
+    const next = String(result.hotkey || raw);
+    syncConfig("eff_hotkey", next);
+    currentSettings().eff_hotkey = next;
+    showToast(messageOf(result) || t("EFF 唤起快捷键已保存"), "success");
+    loadSettings();
+  }
+
   // ── 路径 ──────────────────────────────────────────────────────────────
-  /** 带「选择…」的路径行：后端弹系统原生选择框；用户取消不算错误。 */
+  /** 带「选择…」的路径行：后端弹系统原生选择框；默认定位到当前显示的路径。 */
   async function browsePath(key: string, kind: string, label: string): Promise<void> {
     try {
-      const result = await call("choose_path", kind === "dir", label || "选择路径");
+      const cfg = currentSettings();
+      const raw = key === "staging_mods_dir"
+        ? String(paths.value.staging || cfg[key] || "")
+        : String(cfg[key] || "");
+      const result = await call("choose_path", kind === "dir", label || "选择路径", [], raw);
       const payload = asPayload(result);
       if (payload.ok && payload.path) {
         await save(key, String(payload.path));
@@ -764,8 +783,8 @@ export function useSettings() {
     pickMirror, clearDownloadLines, loadDownloadStatus,
     // Web 服务
     toggleUiApi, setUiPort, loadUiApi,
-    // 统一面板快捷键
-    savePanelHotkey,
+    // 统一面板 / EFF 快捷键
+    savePanelHotkey, saveEffHotkey,
     // 路径 / 目录
     browsePath, setModBackupDir, chooseModBackupDir, autodetectPaths,
     openRunDir, openModBackupDir, openDebugPath,

@@ -150,8 +150,15 @@ def test_dlss5_targets_include_eff_only_when_enabled(tmp_path: Path):
     cfg.dlss5_dir = str(dlss5_dir)
     _populate_eff_pack(cfg.eff_path)
 
+    game_plugin = cfg.game_exe_path.parent / "plugin"
+    game_plugin.mkdir(parents=True, exist_ok=True)
     with mock.patch("endfieldmodcontroller.edition.is_lite", return_value=True):
         cfg.eff_injection = True
+        # 仅组件包存在但游戏目录未部署时，不应写进注入库
+        targets_missing = dlss5_targets.dlss5_injection_targets(cfg)
+        assert not any("eff.dll" in t for t in targets_missing)
+
+        (game_plugin / "eff.dll").write_bytes(b"eff")
         targets_on = dlss5_targets.dlss5_injection_targets(cfg)
         assert any(t.endswith("plugin\\eff.dll") or t.endswith("plugin/eff.dll")
                    for t in targets_on)

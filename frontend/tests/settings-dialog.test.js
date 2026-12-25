@@ -63,7 +63,7 @@ import SettingsDialog from "../src/components/SettingsDialog.vue";
 import { i18n, applyLang } from "../src/lib/i18n.js";
 import { PAGE_IDS, backToSettings, closeSettings, openSettings, showAbout, store } from "../src/store.js";
 
-const SETTINGS_SECTIONS = ["general", "appearance", "paths", "downloads", "webserver", "maintenance", "log", "about"];
+const SETTINGS_SECTIONS = ["maintenance", "general", "appearance", "downloads", "paths", "webserver", "about"];
 
 const flush = async () => {
   for (let i = 0; i < 4; i += 1) { await Promise.resolve(); await nextTick(); }
@@ -105,7 +105,7 @@ beforeEach(() => {
   store.config = {};
   store.settingsOpen = false;
   store.settingsMode = "settings";
-  store.settingsSection = "general";
+  store.settingsSection = "maintenance";
   mocks.stateBox.value = store.state;
 });
 
@@ -124,7 +124,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
     wrapper.unmount();
   });
 
-  it("左栏渲染 8 个分类、底部「说明」入口与关闭按钮", async () => {
+  it("左栏渲染 7 个独立分类（维护与诊断置顶）、底部「说明」入口与关闭按钮", async () => {
     openSettings();
     const wrapper = mountDialog();
     await flush();
@@ -133,7 +133,7 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
       SETTINGS_SECTIONS.map((id) => "settings:section:" + id),
     );
     const text = wrapper.text();
-    for (const label of ["通用", "外观", "路径", "下载", "Web 服务", "维护", "日志", "关于"]) {
+    for (const label of ["维护与诊断", "通用", "外观", "下载", "路径", "Web 服务", "关于"]) {
       expect(text).toContain(label);
     }
     expect(wrapper.find('[data-mc-id="settings:about"]').exists()).toBe(true);
@@ -141,20 +141,20 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
     wrapper.unmount();
   });
 
-  it("点「维护」把 store.settingsSection 切过去并高亮该项", async () => {
+  it("点「通用」把 store.settingsSection 切过去并高亮该项", async () => {
     openSettings();
     const wrapper = mountDialog();
     await flush();
-    const maintenance = wrapper.find('[data-mc-id="settings:section:maintenance"]');
-    await maintenance.trigger("click");
+    const general = wrapper.find('[data-mc-id="settings:section:general"]');
+    await general.trigger("click");
     await flush();
-    expect(store.settingsSection).toBe("maintenance");
-    expect(maintenance.attributes("aria-current")).toBe("true");
-    expect(maintenance.classes()).toContain("active");
+    expect(store.settingsSection).toBe("general");
+    expect(general.attributes("aria-current")).toBe("true");
+    expect(general.classes()).toContain("active");
     // 其它项不再高亮（同时只该有一个当前项）
     const current = wrapper.findAll('[data-mc-id^="settings:section:"]')
       .filter((b) => b.attributes("aria-current") === "true");
-    expect(current.map((b) => b.attributes("data-mc-id"))).toEqual(["settings:section:maintenance"]);
+    expect(current.map((b) => b.attributes("data-mc-id"))).toEqual(["settings:section:general"]);
     wrapper.unmount();
   });
 
@@ -230,27 +230,33 @@ describe("设置浮窗骨架（SettingsDialog）", () => {
 describe("设置正文（SettingsPage）", () => {
   const mountPage = () => mount(SettingsPage);
 
-  it("8 个分组锚点同时存在：内容是一页连续滚动，不随分类切换", async () => {
+  it("7 个分区按独立切页显示：一次只展示当前选中的那一个分区", async () => {
     const wrapper = mountPage();
     await flush();
-    const idsOf = () => wrapper.findAll('section[id^="settings-section-"]').map((s) => s.attributes("id"));
-    expect(idsOf()).toEqual(SETTINGS_SECTIONS.map((id) => "settings-section-" + id));
+    const visibleIds = () => wrapper
+      .findAll('section[id^="settings-section-"]')
+      .filter((s) => s.element.style.display !== "none")
+      .map((s) => s.attributes("id"));
+    expect(visibleIds()).toEqual(["settings-section-maintenance"]);
 
-    store.settingsSection = "maintenance";
+    store.settingsSection = "paths";
     await flush();
-    // 换分类只影响左栏高亮与滚动位置，正文里 8 段必须**仍然都在**
-    expect(idsOf()).toHaveLength(8);
+    expect(visibleIds()).toEqual(["settings-section-paths"]);
     wrapper.unmount();
   });
 
-  it("维护分组里有引导第 4 步的落点「还原游戏本体」", async () => {
+  it("维护与诊断首屏同时包含「还原游戏本体」与「导出诊断包」两个常用主操作", async () => {
     const wrapper = mountPage();
     await flush();
-    const btn = wrapper.find("#game-restore-btn");
-    expect(btn.exists()).toBe(true);
-    expect(btn.text()).toContain("还原游戏本体");
+    const restoreBtn = wrapper.find("#game-restore-btn");
+    const exportBtn = wrapper.find("#export-log-btn");
+    expect(restoreBtn.exists()).toBe(true);
+    expect(restoreBtn.text()).toContain("还原游戏本体");
+    expect(exportBtn.exists()).toBe(true);
+    expect(exportBtn.text()).toContain("导出诊断包");
     const section = wrapper.find("#settings-section-maintenance");
-    expect(section.element.contains(btn.element)).toBe(true);
+    expect(section.element.contains(restoreBtn.element)).toBe(true);
+    expect(section.element.contains(exportBtn.element)).toBe(true);
     wrapper.unmount();
   });
 

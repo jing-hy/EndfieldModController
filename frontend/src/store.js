@@ -4,14 +4,19 @@ import { reactive } from "vue";
 import { call } from "./lib/bridge.js";
 import { applyLang } from "./lib/i18n.js";
 import { applyThemeToDocument, readStoredTheme } from "./viewmodels/useTheme";
+import {
+  DEFAULT_SETTINGS_SECTION,
+  SETTINGS_SECTIONS as SETTINGS_SECTION_LIST,
+  normalizeSettingsSection,
+} from "./domain/settings";
 
 // 页签白名单 —— **必须与 App.vue 的 pages/tabs 一一对应**（深链 `index.html#store` 也读它）。
 // 2026-11-28：设置与说明不再是页面 —— 从导航里拿掉，改为底部「设置」按钮 + 应用内浮窗。
 // 旧深链 `#settings` / `#about` 仍然可用（App.vue 启动时会把浮窗打开，底层落到上次的页面）。
 export const PAGE_IDS = ["library", "assist", "store", "downloads", "dependencies", "launch"];
 
-// 设置浮窗的四个分类（左栏顺序 = 这里的顺序）。
-export const SETTINGS_SECTIONS = ["general", "paths", "downloads", "maintenance"];
+// 设置浮窗的分类 id 列表（与领域层同源，按使用频率从高到低）。
+export const SETTINGS_SECTIONS = SETTINGS_SECTION_LIST.map((section) => section.id);
 
 export const store = reactive({
   // ⚠️ 依赖页的日志框内容放**全局**（2026-10-03 用户实测：「下载的时候切到其他页面，
@@ -52,7 +57,7 @@ export const store = reactive({
   // ── 设置浮窗（2026-11-28）────────────────────────────────────────────────
   // 单一真源：侧栏底部按钮 / 新手引导 / 深链 / UI 自动化都只改这里，浮窗自己读。
   settingsOpen: false,
-  settingsSection: "general",   // general | paths | downloads | maintenance
+  settingsSection: DEFAULT_SETTINGS_SECTION,   // maintenance | general | appearance | downloads | paths | webserver | about
   settingsMode: "settings",     // settings | about（说明在同一浮窗内切换）
   // 设置页点「依赖清空并重新下载」→ 清完跳到依赖页，由依赖页读这个标志自动开跑
   autoStartDeps: false,
@@ -153,10 +158,11 @@ export function currentAccent() {
   return readStoredTheme().accent;
 }
 
-/** 打开设置浮窗（section 非法时保持当前分类）。 */
+/** 打开设置浮窗（section 非法时保持当前分类；旧名 log 自动映射到 maintenance）。 */
 export function openSettings(section) {
   store.settingsMode = "settings";
-  if (section && SETTINGS_SECTIONS.includes(section)) store.settingsSection = section;
+  const resolved = normalizeSettingsSection(section);
+  if (resolved) store.settingsSection = resolved;
   store.settingsOpen = true;
 }
 

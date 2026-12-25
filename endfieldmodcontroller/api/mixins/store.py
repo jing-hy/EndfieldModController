@@ -16,8 +16,10 @@ from typing import Any
 
 from ... import activation, core, dependencies, diagnostics, dlss5_fetcher, downloads, edition, fsutil, hot_reload, integrity, launcher, moddl, modstore, reshade, reshade_integration, runtime_assets, runtime_deps, selfupdate
 from ...messages import msg
+from ...store import paths as store_paths
 from ...usecases.session import index_tasks as uc_index
 from ...usecases.session import state as uc_state
+from ...usecases.store import compat as uc_compat
 from ...usecases.store import installed as uc_installed
 from ...config import AppConfig, auto_detect_migoto_loader, auto_detect_official_launcher, auto_detect_xxmi, cached_detect
 
@@ -259,12 +261,13 @@ class StoreMixin:
         两个都只在该次列表确实来自本地索引时给 —— 界面据此把左边数字和右上角总数
         绑在同一份数据上（2026-11-07「分类数字和右上角不符」的修法）。
         """
+        items_compat = fsutil.read_json(store_paths.compat_path(self.config)).get("items")
         out: list[dict[str, Any]] = []
         for row in rows:
-            # 「已安装」以**库里现在有没有**为准（id 优先、名字兜底，口径只在用例层）
             item = dict(row)
             item.update(uc_installed.installed_flags(
                 installed, row, remote_updated=row.get("updated")))
+            item.update(uc_compat.apply_cached(item, items_compat))
             out.append(item)
         count = int(total or 0)
         payload = {
@@ -394,6 +397,16 @@ class StoreMixin:
         data.update(uc_installed.installed_flags(
             self._installed_maps(), {"id": mod_id, "name": data.get("name")},
             remote_updated=data.get("updated")))
+        compat = uc_compat.detect_unsupported(
+            data, files=data.get("files"), summary=data.get("summary"), description=data.get("description"))
+        data.update(compat)
+        try:
+            cpath = store_paths.compat_path(self.config)
+            updated_cache, changed = uc_compat.update_cache(fsutil.read_json(cpath), mod_id, compat)
+            if changed:
+                fsutil.write_json(cpath, updated_cache)
+        except Exception:  # noqa: BLE001 —— 缓存写入失败不影响详情展示
+            pass
         # 更新记录（用户 2026-10-07：「详情内容也参考 jasm」—— JASM 详情里有 Updates 页签）。
         # 直接复用现成实现：下载链路早就在用它决定"这一版需要下哪些文件"。
         try:

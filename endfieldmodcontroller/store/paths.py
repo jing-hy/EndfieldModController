@@ -27,6 +27,11 @@ def index_path(config: Any) -> Path:
     return Path(config.runtime_path) / "_state" / "modstore_index.json"
 
 
+def compat_path(config: Any) -> Path:
+    """商城兼容性初筛结果缓存（仅记录已识别为「可能不支持」的条目）。"""
+    return Path(config.runtime_path) / "_state" / "modstore_compat.json"
+
+
 def thumb_root(config: Any) -> Path:
     """图片缓存目录（`ThumbServer` 只服务这个目录）。"""
     return Path(config.runtime_path) / "cache" / "modstore" / "thumbs"

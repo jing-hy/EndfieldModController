@@ -483,10 +483,12 @@ def run(targets: list[str], *, attempts: int = 3, extra: list[str] | None = None
     if _is_full_targets(targets) and not _has_marker_or_parallel(extra_args):
         return _run_dual_lane(targets, attempts=attempts, extra=extra_args)
 
-    cmd = [sys.executable, "-m", "pytest", *targets, "-q", *extra_args]
+    cmd_base = [sys.executable, "-m", "pytest", *targets, "-q", *extra_args]
     last_output = ""
     started = time.time()
     for attempt in range(1, attempts + 1):
+        # 第 2 次起只重跑上次失败的用例（--lf），避免把几百个已通过测试傻跑 3 遍
+        cmd = [*cmd_base, "--lf"] if attempt > 1 else cmd_base
         result = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
                                 encoding="utf-8", errors="replace")
         last_output = (result.stdout or "") + (result.stderr or "")
@@ -549,6 +551,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"      挑出 {len(targets)} 个测试文件", flush=True)
         for item in targets:
             print(f"      {item}", flush=True)
+        # 日常 --changed 默认排除慢速/易波动的 @pytest.mark.online 联网用例（全量仍走双通道跑完）
+        if not _has_marker_or_parallel(extra):
+            extra = [*extra, "-m", "not online"]
     else:
         targets = list(args.targets) or list(DEFAULT_TARGETS)
 

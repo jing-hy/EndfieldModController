@@ -2,7 +2,7 @@
 // ⚠️ 自动生成，勿手改：由 scripts/gen_bridge_types.py 从后端接口层生成。
 // 改了后端接口层就跑一次脚本；忘了跑会被 tests/architecture/test_bridge_types_sync.py 拦下。
 
-/** 后端接口层的公开方法名（共 192 个）。 */
+/** 后端接口层的公开方法名（共 193 个）。 */
 export const API_METHODS = [
   "active_download_count",
   "alert_action",
@@ -169,6 +169,7 @@ export const API_METHODS = [
   "set_download_mirror",
   "set_download_settings",
   "set_eff_enabled",
+  "set_eff_hotkey",
   "set_hotkey_takeover",
   "set_minimal_injection",
   "set_mod_backup_dir",
@@ -376,6 +377,7 @@ export const API_METHODS_BY_GROUP = {
     "set_component_addon",
     "set_download_mirror",
     "set_download_settings",
+    "set_eff_hotkey",
     "set_hotkey_takeover",
     "set_minimal_injection",
     "set_mod_backup_dir",
@@ -588,7 +590,7 @@ export interface ApiSignatureMap {
   // ── settings ──
   "choose_background_image": { args: []; result: Record<string, unknown> };
   "choose_mod_backup_dir": { args: []; result: Record<string, unknown> };
-  "choose_path": { args: [directory?: boolean, title?: string, file_types?: unknown[]]; result: Record<string, unknown> };
+  "choose_path": { args: [directory?: boolean, title?: string, file_types?: unknown[], initial_dir?: string]; result: Record<string, unknown> };
   "clear_background_image": { args: []; result: Record<string, unknown> };
   "clear_download_lines": { args: []; result: Record<string, unknown> };
   "clear_run_logs": { args: []; result: Record<string, unknown> };
@@ -598,6 +600,7 @@ export interface ApiSignatureMap {
   "set_component_addon": { args: [component: string, enabled: boolean]; result: Record<string, unknown> };
   "set_download_mirror": { args: [name?: string]; result: Record<string, unknown> };
   "set_download_settings": { args: [policy?: string, line_mode?: string, mirror?: string | undefined]; result: Record<string, unknown> };
+  "set_eff_hotkey": { args: [hotkey?: string]; result: Record<string, unknown> };
   "set_hotkey_takeover": { args: [enabled: boolean]; result: Record<string, unknown> };
   "set_minimal_injection": { args: [enabled?: boolean]; result: Record<string, unknown> };
   "set_mod_backup_dir": { args: [value?: string]; result: Record<string, unknown> };

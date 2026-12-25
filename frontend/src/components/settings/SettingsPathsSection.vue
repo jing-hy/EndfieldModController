@@ -1,8 +1,7 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 路径：工作区与 Mod 库 / 游戏与启动器 / 组件目录 / 运行目录（只看，不做判断）。
-// 结构照设计稿 preview.html 的 §3：一行一个 .path-row（标签列 160px + 值列），
-// 只读值用 .path-value.path-readonly，行内校验用 .path-error-hint / .path-warn-hint。
+// 路径：平时很少改动，只把「路径管理」「游戏与启动器」「常用目录」放在外层，
+// 把不常用的工作区细节与各组件自定义目录收进可展开折叠区，避免满屏输入框。
 import { t } from "../../lib/i18n.js";
 import { normalizeInjection, stagingDisplayValue } from "../../domain/settings";
 import Card from "../ui/Card.vue";
@@ -24,13 +23,11 @@ const props = defineProps({
   configDataRoot: { type: String, default: "" },
   backupDirNote: { type: String, default: "" },
   injectionOptions: { type: Array, default: () => [] },
-  /** 「锁定所有路径」：每行**都要**跟着它置灰（后端已拒收这些键，界面不许显示成可改）。 */
+  /** 「锁定所有路径」：每行都要跟着它置灰（后端已拒收这些键，界面不许显示成可改）。 */
   lockedKeys: { type: Array, default: () => [] },
 });
 
-/** 这一行是不是被路径锁接管了（判据只有一份：后端给的 `locked_path_keys`）。 */
 function locked(key) {
-  // 开关自己永远是例外：否则用户锁上之后就关不掉了。
   if (key === "auto_manage_paths") return false;
   return (props.lockedKeys || []).includes(key);
 }
@@ -38,15 +35,11 @@ function locked(key) {
 const LOCKED_REASON = "路径已锁定：先关掉「锁定所有路径」。";
 const BUILTIN_LOCKED_REASON = "已启用「锁定内置 XXMI」：先关掉它才能自定义此路径。";
 
-/**
- * 一行该显示什么：锁着时显示后端算的默认值，未锁且为空时返回空串（让 placeholder 生效，不要把提示语当真实值填进输入框）。
- */
 function valueOf(key) {
   const shown = props.values && props.values[key];
   return String(shown == null ? "" : shown);
 }
 
-/** 每行的公共属性（置灰 + 原因 + 藏掉「选择…」）：模板里少写三遍。 */
 function rowState(key) {
   return { disabled: locked(key), disabledReason: LOCKED_REASON, hideBrowseOnDisabled: true };
 }
@@ -69,7 +62,7 @@ function set(key, value) {
 
 <template>
   <SettingsSection id="paths" :title="t('路径')">
-    <!-- 路径锁 + 用哪份 XXMI/EFMI（用户 2026-12-13：都放在路径区最上面） -->
+    <!-- 路径管理开关 -->
     <Card :title="t('路径管理')">
       <div style="display: flex; flex-direction: column; gap: var(--sp-2)">
         <SettingsRowSwitch
@@ -88,60 +81,7 @@ function set(key, value) {
       </div>
     </Card>
 
-    <!-- 工作区与 Mod 库 -->
-    <Card :title="t('工作区与 Mod 库')">
-      <div>
-        <div class="path-row">
-          <span class="path-label">{{ t("程序所在目录") }}</span>
-          <div>
-            <div class="path-value-wrap">
-              <span class="path-value path-readonly">{{ dataRoot || t("（未知）") }}</span>
-            </div>
-            <div v-if="configDataRoot && configDataRoot !== dataRoot" class="path-warn-hint">
-              ⚠ {{ t("上次记录：") }}{{ configDataRoot }}{{ t(" — 与当前位置不同，保存一次即生效。") }}
-            </div>
-          </div>
-        </div>
-
-        <SettingsRowInput k="data_root" :label="t('主路径')" readonly :placeholder="t('程序所在目录')" :hint="t('下面这些路径都相对它。')" :model-value="String(values.data_root ?? '')" @update="(v) => set('data_root', v)" />
-        <SettingsRowInput :label="t('运行数据目录')" placeholder="runtime" v-bind="rowState('runtime_dir')" :model-value="String(values.runtime_dir ?? '')" @update="(v) => set('runtime_dir', v)" />
-        <SettingsRowInput :label="t('Mod 库目录')" placeholder="library" browse v-bind="rowState('library_dir')" :model-value="String(values.library_dir ?? '')" @update="(v) => set('library_dir', v)" @browse="emit('browse', 'library_dir', 'dir', t('Mod 库目录'))" />
-
-        <SettingsRowSwitch
-          :label="t('Mod 备份')"
-          :hint="t('关掉后不再复制进备份仓。')"
-          :model-value="values.mod_backup_enabled !== false"
-          @update="(v) => set('mod_backup_enabled', v)"
-        />
-
-        <!-- Mod 备份目录：行内校验提示走 .path-error-hint -->
-        <div class="path-row">
-          <span class="path-label" :title="t('留空 = 主路径下的 mod-backup。')">{{ t("Mod 备份目录") }}</span>
-          <div style="min-width: 0">
-            <div class="path-value-wrap">
-              <input class="field" style="flex: 1; min-width: 0" :value="valueOf('mod_backup_dir')" placeholder="mod-backup" :disabled="locked('mod_backup_dir')"
-                     @change="emit('act', 'set-backup-dir', $event.target.value)" />
-              <Btn v-if="!locked('mod_backup_dir')" size="sm" @click="emit('act', 'choose-backup-dir')">{{ t("选择…") }}</Btn>
-            </div>
-            <div v-if="backupDirNote" class="path-error-hint">✕ {{ backupDirNote }}</div>
-          </div>
-        </div>
-
-        <SettingsRowInput
-          :label="t('中转 Mod 目录')"
-          :placeholder="t('留空 = 自动（内置目录）')"
-          :hint="builtinRuntime ? t('由当前使用的 EFMI 决定。') : t('EFMI 从这里加载 Mod。')"
-          v-bind="builtinRowState('staging_mods_dir')"
-          browse
-          :model-value="stagingDisplayValue(state, values, values.staging_mods_dir)"
-          @update="(v) => set('staging_mods_dir', v)"
-          @browse="emit('browse', 'staging_mods_dir', 'dir', t('中转 Mod 目录'))"
-        />
-        <SettingsRowInput :label="t('依赖清单')" placeholder="dependencies.json" v-bind="rowState('dependency_manifest')" :model-value="String(values.dependency_manifest ?? '')" @update="(v) => set('dependency_manifest', v)" />
-      </div>
-    </Card>
-
-    <!-- 游戏与启动器 -->
+    <!-- 游戏与启动器（最可能调整的路径） -->
     <Card :title="t('游戏与启动器')">
       <template #badge>
         <Btn size="sm" :disabled="locked('official_launcher')" @click="emit('act', 'autodetect')">{{ t("自动检测") }}</Btn>
@@ -157,21 +97,7 @@ function set(key, value) {
       </div>
     </Card>
 
-    <!-- 组件目录 -->
-    <Card :title="t('组件目录')">
-      <div>
-        <SettingsRowInput :label="t('乳摇工具目录')" :placeholder="t('留空 = 自动')" :hint="t('装在别处才填。')" browse v-bind="rowState('secondary_motion_dir')" :model-value="valueOf('secondary_motion_dir')" @update="(v) => set('secondary_motion_dir', v)" @browse="emit('browse', 'secondary_motion_dir', 'dir', t('乳摇工具目录'))" />
-        <SettingsRowInput :label="t('Endfield Poser 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('poser_dir')" :model-value="valueOf('poser_dir')" @update="(v) => set('poser_dir', v)" @browse="emit('browse', 'poser_dir', 'dir', t('Endfield Poser 安装包'))" />
-        <SettingsRowInput :label="t('EFF 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('eff_dir')" :model-value="valueOf('eff_dir')" @update="(v) => set('eff_dir', v)" @browse="emit('browse', 'eff_dir', 'dir', t('EFF 安装包'))" />
-        <template v-if="!lite">
-          <SettingsRowInput :label="t('DLSS5 / 第一人称')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('dlss5_dir')" :model-value="valueOf('dlss5_dir')" @update="(v) => set('dlss5_dir', v)" @browse="emit('browse', 'dlss5_dir', 'dir', t('DLSS5 / 第一人称'))" />
-          <SettingsRowInput :label="t('ReShade 底座')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('reshade_dll')" :model-value="valueOf('reshade_dll')" @update="(v) => set('reshade_dll', v)" @browse="emit('browse', 'reshade_dll', 'file', t('ReShade 底座'))" />
-          <SettingsRowSelect :label="t('ReShade 注入方式')" :options="injectionOptions" :auto-option="false" :disabled="locked('reshade_injection')" :disabled-reason="LOCKED_REASON" :model-value="normalizeInjection(values.reshade_injection)" @update="(v) => set('reshade_injection', v)" />
-        </template>
-      </div>
-    </Card>
-
-    <!-- 运行目录 -->
+    <!-- 常用目录快捷打开 -->
     <Card :title="t('运行目录')">
       <div>
         <div v-for="row in runDirs" :key="row.kind" class="path-row">
@@ -190,5 +116,80 @@ function set(key, value) {
         </div>
       </div>
     </Card>
+
+    <!-- 低频高级路径默认折叠，避免视觉压迫 -->
+    <details class="settings-fold">
+      <summary class="settings-fold-summary">
+        <span>{{ t("高级自定义路径（工作区、备份与组件目录）") }}</span>
+        <span class="text-muted text-xs">{{ t("通常保持默认即可") }}</span>
+      </summary>
+      <div class="settings-fold-body">
+        <!-- 工作区与 Mod 库 -->
+        <Card :title="t('工作区与 Mod 库')">
+          <div>
+            <div class="path-row">
+              <span class="path-label">{{ t("程序所在目录") }}</span>
+              <div>
+                <div class="path-value-wrap">
+                  <span class="path-value path-readonly">{{ dataRoot || t("（未知）") }}</span>
+                </div>
+                <div v-if="configDataRoot && configDataRoot !== dataRoot" class="path-warn-hint">
+                  ⚠ {{ t("上次记录：") }}{{ configDataRoot }}{{ t(" — 与当前位置不同，保存一次即生效。") }}
+                </div>
+              </div>
+            </div>
+
+            <SettingsRowInput k="data_root" :label="t('主路径')" readonly :placeholder="t('程序所在目录')" :hint="t('下面这些路径都相对它。')" :model-value="String(values.data_root ?? '')" @update="(v) => set('data_root', v)" />
+            <SettingsRowInput :label="t('运行数据目录')" placeholder="runtime" v-bind="rowState('runtime_dir')" :model-value="String(values.runtime_dir ?? '')" @update="(v) => set('runtime_dir', v)" />
+            <SettingsRowInput :label="t('Mod 库目录')" placeholder="library" browse v-bind="rowState('library_dir')" :model-value="String(values.library_dir ?? '')" @update="(v) => set('library_dir', v)" @browse="emit('browse', 'library_dir', 'dir', t('Mod 库目录'))" />
+
+            <SettingsRowSwitch
+              :label="t('Mod 备份')"
+              :hint="t('关掉后不再复制进备份仓。')"
+              :model-value="values.mod_backup_enabled !== false"
+              @update="(v) => set('mod_backup_enabled', v)"
+            />
+
+            <div class="path-row">
+              <span class="path-label" :title="t('留空 = 主路径下的 mod-backup。')">{{ t("Mod 备份目录") }}</span>
+              <div style="min-width: 0">
+                <div class="path-value-wrap">
+                  <input class="field" style="flex: 1; min-width: 0" :value="valueOf('mod_backup_dir')" placeholder="mod-backup" :disabled="locked('mod_backup_dir')"
+                         @change="emit('act', 'set-backup-dir', $event.target.value)" />
+                  <Btn v-if="!locked('mod_backup_dir')" size="sm" @click="emit('act', 'choose-backup-dir')">{{ t("选择…") }}</Btn>
+                </div>
+                <div v-if="backupDirNote" class="path-error-hint">✕ {{ backupDirNote }}</div>
+              </div>
+            </div>
+
+            <SettingsRowInput
+              :label="t('中转 Mod 目录')"
+              :placeholder="t('留空 = 自动（内置目录）')"
+              :hint="builtinRuntime ? t('由当前使用的 EFMI 决定。') : t('EFMI 从这里加载 Mod。')"
+              v-bind="builtinRowState('staging_mods_dir')"
+              browse
+              :model-value="stagingDisplayValue(state, values, values.staging_mods_dir)"
+              @update="(v) => set('staging_mods_dir', v)"
+              @browse="emit('browse', 'staging_mods_dir', 'dir', t('中转 Mod 目录'))"
+            />
+            <SettingsRowInput :label="t('依赖清单')" placeholder="dependencies.json" v-bind="rowState('dependency_manifest')" :model-value="String(values.dependency_manifest ?? '')" @update="(v) => set('dependency_manifest', v)" />
+          </div>
+        </Card>
+
+        <!-- 组件目录 -->
+        <Card :title="t('组件目录')">
+          <div>
+            <SettingsRowInput :label="t('乳摇工具目录')" :placeholder="t('留空 = 自动')" :hint="t('装在别处才填。')" browse v-bind="rowState('secondary_motion_dir')" :model-value="valueOf('secondary_motion_dir')" @update="(v) => set('secondary_motion_dir', v)" @browse="emit('browse', 'secondary_motion_dir', 'dir', t('乳摇工具目录'))" />
+            <SettingsRowInput :label="t('Endfield Poser 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('poser_dir')" :model-value="valueOf('poser_dir')" @update="(v) => set('poser_dir', v)" @browse="emit('browse', 'poser_dir', 'dir', t('Endfield Poser 安装包'))" />
+            <SettingsRowInput :label="t('EFF 安装包')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('eff_dir')" :model-value="valueOf('eff_dir')" @update="(v) => set('eff_dir', v)" @browse="emit('browse', 'eff_dir', 'dir', t('EFF 安装包'))" />
+            <template v-if="!lite">
+              <SettingsRowInput :label="t('DLSS5 / 第一人称')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('dlss5_dir')" :model-value="valueOf('dlss5_dir')" @update="(v) => set('dlss5_dir', v)" @browse="emit('browse', 'dlss5_dir', 'dir', t('DLSS5 / 第一人称'))" />
+              <SettingsRowInput :label="t('ReShade 底座')" :placeholder="t('留空 = 自动')" browse v-bind="rowState('reshade_dll')" :model-value="valueOf('reshade_dll')" @update="(v) => set('reshade_dll', v)" @browse="emit('browse', 'reshade_dll', 'file', t('ReShade 底座'))" />
+              <SettingsRowSelect :label="t('ReShade 注入方式')" :options="injectionOptions" :auto-option="false" :disabled="locked('reshade_injection')" :disabled-reason="LOCKED_REASON" :model-value="normalizeInjection(values.reshade_injection)" @update="(v) => set('reshade_injection', v)" />
+            </template>
+          </div>
+        </Card>
+      </div>
+    </details>
   </SettingsSection>
 </template>

@@ -1,45 +1,52 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 设置正文：一页连续滚动，8 个分区（顺序即信息架构，冻结）。
+// 设置正文：7 个独立分区，按使用频率从高到低排，每次只展示当前选中的分区（不再整页长滑动）。
 //
-// 这个文件只做**装配**：把视图模型的数据交给分区子组件，把它们的 emit 转成动作。
+// 这个文件只做装配：把视图模型的数据交给分区子组件，把它们的 emit 转成动作。
 // 判断在 domain/settings，编排在 viewmodels/useSettings，保存顺序也只有那一份。
-//
-// 2026-12-12（#64）：原「调试」分区并进「关于」（运行环境才是真需求，六个探针下线）。
 import { computed } from "vue";
 import { t } from "../lib/i18n.js";
 import { settings } from "../lib/settings.js";
 import { store } from "../store.js";
 import { useSettings } from "../viewmodels/useSettings";
 import {
+  DEFAULT_SETTINGS_SECTION,
   downloadBoostOptions,
   downloadLineOptions,
   injectionOptions,
   languageOptions,
+  normalizeSettingsSection,
   retentionOptions,
   updateChannelOptions,
 } from "../domain/settings";
+import SettingsMaintenanceSection from "../components/settings/SettingsMaintenanceSection.vue";
 import SettingsGeneralSection from "../components/settings/SettingsGeneralSection.vue";
 import SettingsAppearanceSection from "../components/settings/SettingsAppearanceSection.vue";
-import SettingsPathsSection from "../components/settings/SettingsPathsSection.vue";
 import SettingsDownloadsSection from "../components/settings/SettingsDownloadsSection.vue";
+import SettingsPathsSection from "../components/settings/SettingsPathsSection.vue";
 import SettingsWebServerSection from "../components/settings/SettingsWebServerSection.vue";
-import SettingsMaintenanceSection from "../components/settings/SettingsMaintenanceSection.vue";
-import SettingsLogSection from "../components/settings/SettingsLogSection.vue";
 import SettingsAboutSection from "../components/settings/SettingsAboutSection.vue";
+
+const props = defineProps({
+  /** 由 SettingsDialog 传入当前独立分区 id；直接挂载 SettingsPage 时回退到 store.settingsSection。 */
+  activeSection: { type: String, default: "" },
+});
 
 const vm = useSettings();
 
-// 解构出来的都是顶层绑定 ⇒ 模板里自动拆 ref（嵌套在对象里不会拆）。
 const {
   isLite, builtinRuntime, paths, pathLockedKeys, runDirs, backgroundUrl, themeBases, themeAccents,
   language, themeBase, themeAccent,
   download, mirrorsRead, debugInfo, uiApi, backupDirNote,
   status, versionLine, uiApiRunning, uiApiUrl, uiApiTokenFile,
-  save, act, changeLang, changeThemeBase, changeThemeAccent, setUiPort, toggleUiApi, savePanelHotkey,
+  save, act, changeLang, changeThemeBase, changeThemeAccent, setUiPort, toggleUiApi, savePanelHotkey, saveEffHotkey,
   browsePath, pickMirror, clearDownloadLines, openDebugPath,
   chooseBackground, clearBackgroundImage,
 } = vm;
+
+const currentSection = computed(() =>
+  normalizeSettingsSection(props.activeSection || store.settingsSection) || DEFAULT_SETTINGS_SECTION,
+);
 
 const langOptions = languageOptions();
 const retention = computed(() => retentionOptions(t));
@@ -50,7 +57,18 @@ const channels = computed(() => updateChannelOptions(t));
 </script>
 
 <template>
+  <SettingsMaintenanceSection
+    v-show="currentSection === 'maintenance'"
+    :values="settings"
+    :status="status"
+    :lite="isLite"
+    :channel-options="channels"
+    @save="save"
+    @act="act"
+  />
+
   <SettingsGeneralSection
+    v-show="currentSection === 'general'"
     :values="settings"
     :lite="isLite"
     :language="language"
@@ -60,9 +78,11 @@ const channels = computed(() => updateChannelOptions(t));
     @language="changeLang"
     @clear-logs="act('clear-logs')"
     @panel-hotkey="savePanelHotkey"
+    @eff-hotkey="saveEffHotkey"
   />
 
   <SettingsAppearanceSection
+    v-show="currentSection === 'appearance'"
     :values="settings"
     :theme="themeBase"
     :accent="themeAccent"
@@ -76,7 +96,20 @@ const channels = computed(() => updateChannelOptions(t));
     @clear-background="clearBackgroundImage"
   />
 
+  <SettingsDownloadsSection
+    v-show="currentSection === 'downloads'"
+    :values="settings"
+    :download="download"
+    :mirrors-read="mirrorsRead"
+    :boost-options="boosts"
+    :line-options="lines"
+    @save="save"
+    @pick-mirror="pickMirror"
+    @clear-lines="clearDownloadLines"
+  />
+
   <SettingsPathsSection
+    v-show="currentSection === 'paths'"
     :values="settings"
     :state="store.state"
     :paths="paths"
@@ -93,18 +126,8 @@ const channels = computed(() => updateChannelOptions(t));
     @act="act"
   />
 
-  <SettingsDownloadsSection
-    :values="settings"
-    :download="download"
-    :mirrors-read="mirrorsRead"
-    :boost-options="boosts"
-    :line-options="lines"
-    @save="save"
-    @pick-mirror="pickMirror"
-    @clear-lines="clearDownloadLines"
-  />
-
   <SettingsWebServerSection
+    v-show="currentSection === 'webserver'"
     :values="settings"
     :running="uiApiRunning"
     :url="uiApiUrl"
@@ -113,18 +136,8 @@ const channels = computed(() => updateChannelOptions(t));
     @port="setUiPort"
   />
 
-  <SettingsMaintenanceSection
-    :values="settings"
-    :status="status"
-    :lite="isLite"
-    :channel-options="channels"
-    @save="save"
-    @act="act"
-  />
-
-  <SettingsLogSection @act="act" />
-
   <SettingsAboutSection
+    v-show="currentSection === 'about'"
     :version-line="versionLine"
     :info="debugInfo"
     @act="act"

@@ -52,7 +52,7 @@ def _norm(relative: str) -> str:
     return str(relative or "").replace(chr(92), "/").strip("/").lower()
 
 
-def fetch_official_readonly(timeout: int = 30) -> dict[str, Any]:
+def fetch_official_readonly(timeout: int = 12) -> dict[str, Any]:
     """只读拉官方版本信息（**不写 official.json**，发版机不该被顺手改数据根）。"""
     query = urllib.parse.urlencode({
         "appcode": game_original.OFFICIAL_APPCODE,
@@ -87,7 +87,7 @@ def fetch_official_readonly(timeout: int = 30) -> dict[str, Any]:
 
 
 def probe_all(official: dict[str, Any], candidates: list[str],
-              timeout: int = 30) -> dict[str, dict[str, Any]]:
+              timeout: int = 10) -> dict[str, dict[str, Any]]:
     """对每个候选发一次 HEAD（8 路并发；并发库出问题就退回串行）。"""
     def _one(rel: str) -> tuple[str, dict[str, Any]]:
         return rel, game_original.official_probe(

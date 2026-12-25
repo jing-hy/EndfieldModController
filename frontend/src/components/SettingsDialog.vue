@@ -1,23 +1,15 @@
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
 <script setup>
-// 设置浮窗（2026-11-28 用户要求）：
-//   * 侧栏不再有「设置」「说明」两个页面；点底部齿轮在窗口中央浮出一个小窗，背景虚化；
-//   * 小窗内左侧是设置导航（8 类），但右侧是**一整页可连续滚动**的内容 ——
-//     点左栏只是滚到对应分组，不再"切标签"（用户明确：要能直接滑到底）；
+// 设置浮窗：
+//   * 点底部齿轮在窗口中央浮出一个小窗，背景虚化；
+//   * 左侧为 7 个独立分类导航（按使用频率排，最常用的「维护与诊断」放最上面）；
+//   * 右侧只显示当前选中的独立分区，不再把所有分类拼成整页长滚动；
 //   * 「说明」入口在左栏底部，点开在同一小窗内切换内容（左上角可返回）。
 //
 // ⚠️ 层级必须是 z-40：设置里的「还原游戏本体」等操作会弹 DialogHost（z-50），
 //    浮层高了就把确认框盖住了（用户会以为按钮没反应）。
-//
-// 结构 / 类名 100% 照设计稿 design-ref/pages/settings/preview.html：
-//   .settings-overlay > .settings-dialog > (.settings-topbar, .settings-body)
-//   .settings-body > (.settings-nav, .settings-content)
-// 样式整份在 styles/pages/settings.css（下面 <style src> 引入），本文件不再写视觉。
-//
-// 视图只管结构与样式：导航高亮/滚动联动、版本号、Esc 与焦点归还在
-// viewmodels/useSettingsDialog（纯 TS，可单测）。
 import {
-  Settings2, Palette, FolderOpen, Download, Globe, Wrench, FileText, Info, X, ArrowLeft,
+  Settings2, Palette, FolderOpen, Download, Globe, Wrench, Info, X, ArrowLeft,
 } from "lucide-vue-next";
 import { store, closeSettings, showAbout, backToSettings } from "../store.js";
 import { t } from "../lib/i18n.js";
@@ -27,19 +19,18 @@ import { useSettingsDialog } from "../viewmodels/useSettingsDialog";
 
 // 左栏图标（顺序来自领域层的分区表，这里只按 id 映射图标，不另立一份分类表）。
 const ICONS = {
+  maintenance: Wrench,
   general: Settings2,
   appearance: Palette,
-  paths: FolderOpen,
   downloads: Download,
+  paths: FolderOpen,
   webserver: Globe,
-  maintenance: Wrench,
-  log: FileText,
   about: Info,
 };
 
 const {
   sections, activeSection, bodyRef, closeBtn, versionText, isAbout, title,
-  pickSection, onBodyScroll,
+  pickSection,
 } = useSettingsDialog();
 
 /**
@@ -97,10 +88,10 @@ function navCurrent(id) {
           </div>
         </nav>
 
-        <!-- 正文滚动区：设置正文（8 个分区）或说明层，两态共用同一个滚动容器 -->
-        <div ref="bodyRef" class="settings-content" @scroll="onBodyScroll">
+        <!-- 右侧内容区：独立展示当前选中的设置分区或说明页 -->
+        <div ref="bodyRef" class="settings-content">
           <AboutPage v-if="isAbout" />
-          <SettingsPage v-else />
+          <SettingsPage v-else :active-section="activeSection" />
         </div>
       </div>
     </div>

@@ -9,6 +9,7 @@ from ...config import AppConfig
 from ...effpack import constants as _kd
 from ...messages import msg
 
+from . import hotkey as _hotkey
 from . import models as _models
 from . import ports as _ports
 
@@ -98,7 +99,8 @@ def ensure_injection(ports: _ports.Ports, config: AppConfig,
         actions.append(action)
         ports.observe.log(log, action)
 
-    # eff.ini 只在缺失时补一份默认配置，绝不覆盖用户改过的热键与参数。
+    # eff.ini 只在缺失时补一份默认配置，绝不覆盖用户改过的其它参数；
+    # 若用户在管理器设置页自定义了 EFF 呼出快捷键，则只同步 [Hotkeys] gui= 这一行。
     ini_target = plugin_dir / _kd.CONFIG_INI
     if not ports.files.is_file(ini_target):
         ini_source = _models.source_file(ports, root, _kd.CONFIG_INI)
@@ -110,6 +112,20 @@ def ensure_injection(ports: _ports.Ports, config: AppConfig,
                 ports.observe.log(log, action)
             except OSError as exc:
                 warnings.append(msg("eff.deploy_failed", error=exc))
+    desired_hotkey = str(getattr(config, "eff_hotkey", "") or "").strip()
+    if desired_hotkey and ports.files.is_file(ini_target):
+        try:
+            content = ports.files.read_text(ini_target)
+            current_hotkey = _hotkey.read_gui_hotkey(content)
+            if current_hotkey.upper() != desired_hotkey.upper():
+                updated = _hotkey.apply_gui_hotkey(content, desired_hotkey)
+                if updated != content:
+                    ports.files.write_text(ini_target, updated)
+                    action = f"同步 EFF 唤起快捷键 → {desired_hotkey}"
+                    actions.append(action)
+                    ports.observe.log(log, action)
+        except OSError as exc:
+            warnings.append(msg("eff.deploy_failed", error=exc))
 
     state = _models.build_status(ports, config)
     ok = bool(state.get("installed"))

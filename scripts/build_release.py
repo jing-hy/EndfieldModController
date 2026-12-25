@@ -61,7 +61,11 @@ python scripts/build_release.py --modtest-both     # 最新版与伪旧版**都*
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
+import csv
 import hashlib
+import io
+import py_compile
 import re
 import shutil
 import subprocess
@@ -121,12 +125,26 @@ def _fix_console() -> None:
         pass
 
 
+_SHA256_CACHE: dict[tuple[str, int, int], str] = {}
+
+
 def sha256_of(path: Path) -> str:
+    """按 (路径, 字节数, mtime_ns) 缓存 SHA256，避免同一轮构建对 50MB exe 重复哈希。"""
+    try:
+        st = path.stat()
+        key = (str(path.resolve()), st.st_size, st.st_mtime_ns)
+    except OSError:
+        key = None
+    if key is not None and key in _SHA256_CACHE:
+        return _SHA256_CACHE[key]
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for chunk in iter(lambda: handle.read(1 << 20), b""):
             digest.update(chunk)
-    return digest.hexdigest()
+    result = digest.hexdigest()
+    if key is not None:
+        _SHA256_CACHE[key] = result
+    return result
 
 
 def read_version() -> str:
@@ -308,30 +326,31 @@ def latest_release_version() -> str:
     return best
 
 
-def check_structure(args: list[str]) -> bool:
-    """结构树门禁：release / 构建前必须确认 `docs/structure/` 已更新，没更新直接拒。"""
+def _check_structure_raw(args: list[str]) -> tuple[bool, list[str]]:
     if "--skip-structure-check" in args:
         if "--release" in args:
-            print("!! 发版构建（--release）禁止使用 --skip-structure-check 跳过结构树校验。", flush=True)
-            return False
-        print("[结构树] 已按参数跳过（--skip-structure-check）", flush=True)
-        return True
-    print("[结构树] 核对 docs/structure/ 是否与当前源码同步…", flush=True)
+            return False, ["!! 发版构建（--release）禁止使用 --skip-structure-check 跳过结构树校验。"]
+        return True, ["[结构树] 已按参数跳过（--skip-structure-check）"]
     cmd = [sys.executable, "scripts/check_structure.py"]
     if "--release" in args:
         cmd.append("--check-stale")
-    completed = subprocess.run(cmd, cwd=str(ROOT))
-    return completed.returncode == 0
+    completed = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
+                               encoding="utf-8", errors="replace")
+    lines = (completed.stdout or "").strip().splitlines()
+    if completed.stderr and completed.stderr.strip():
+        lines.extend(completed.stderr.strip().splitlines())
+    return completed.returncode == 0, lines
 
 
-def check_docs() -> bool:
-    """对外文档与 skill 的合规检查（版本行中英四份 + 发布说明标题 + skill 违禁词）。
+def check_structure(args: list[str]) -> bool:
+    """结构树门禁：release / 构建前必须确认 `docs/structure/` 已更新，没更新直接拒。"""
+    ok, lines = _check_structure_raw(args)
+    for line in lines:
+        print(line, flush=True)
+    return ok
 
-    判据在 `scripts/check_docs.py`：构建脚本不 import 它（同 `parse_editions` 的取舍），
-    以子进程跑一份独立检查 —— 忘了改版本行、或往 skill 里写了日期与历史，在这里就红，
-    而不是等用户看到首页上的旧版本号。
-    """
-    print("[文档] 核对版本行与 skill 规范…", flush=True)
+
+def _check_docs_raw() -> tuple[bool, list[str]]:
     try:
         result = subprocess.run(
             [sys.executable, "scripts/check_docs.py"],
@@ -339,14 +358,21 @@ def check_docs() -> bool:
             errors="replace", timeout=120,
         )
     except Exception as exc:  # noqa: BLE001
-        print(f"[文档] 检查没跑起来：{exc} —— 本轮构建已中止。", flush=True)
-        return False
-    for line in (result.stdout or "").strip().splitlines():
-        print("  " + line, flush=True)
+        return False, [f"[文档] 检查没跑起来：{exc} —— 本轮构建已中止。"]
+    lines = ["  " + line for line in (result.stdout or "").strip().splitlines()]
     if result.returncode != 0:
-        print("[文档] ⚠ 上面列出的地方要改；**本轮构建已中止**。", flush=True)
-        return False
-    return True
+        lines.append("[文档] ⚠ 上面列出的地方要改；**本轮构建已中止**。")
+        return False, lines
+    return True, lines
+
+
+def check_docs() -> bool:
+    """对外文档与 skill 的合规检查（版本行中英四份 + 发布说明标题 + skill 违禁词）。"""
+    print("[文档] 核对版本行与 skill 规范…", flush=True)
+    ok, lines = _check_docs_raw()
+    for line in lines:
+        print(line, flush=True)
+    return ok
 
 def run(cmd: list[str], *, label: str) -> None:
     print(f"[build] {label} …", flush=True)
@@ -359,70 +385,57 @@ def run(cmd: list[str], *, label: str) -> None:
 
 def static_checks(*, tests_mode: str = "changed") -> None:
     print("[1/7] 静态检查", flush=True)
-    # ① Python 语法/编译
+    # ① Python 语法/编译（进程内执行，省去起子进程开销）
     modules = sorted((ROOT / "endfieldmodcontroller").glob("*.py"))
-    result = subprocess.run(
-        [sys.executable, "-m", "py_compile", *[str(p) for p in modules]],
-        cwd=str(ROOT), capture_output=True, text=True,
-    )
-    if result.returncode != 0:
-        raise SystemExit(f"!! py_compile 失败：\n{result.stderr.strip()[:2000]}")
+    for mod in modules:
+        try:
+            py_compile.compile(str(mod), doraise=True)
+        except py_compile.PyCompileError as exc:
+            raise SystemExit(f"!! py_compile 失败：\n{exc}") from exc
     print(f"      py_compile ok（{len(modules)} 个模块）", flush=True)
 
-    # ② 前端：新版走 Vite（产物 = `web/dist/index.html`，JS/CSS 全内联的单文件）——
-    #    这里校验**产物存在且不比源码旧**（"改了 frontend/ 忘了 npm run build" 是最容易犯的错，
-    #    否则会静默打出一个旧界面）。旧的原生前端已删除，所以产物缺失一律直接失败。
+    # ② 前端产物校验：若缺失或比 frontend/ 输入旧，自动调用一次 build_frontend.py 重建
+    #    （后续所有 build_exe.py 统一传 --skip-frontend，避免 full/lite 重复跑 Vite）。
     dist_html = ROOT / "web" / "dist" / "index.html"
+    overlay_html = ROOT / "web" / "dist" / "overlay" / "overlay.html"
     frontend_dir = ROOT / "frontend"
-    if dist_html.is_file():
-        # ⚠️ 参与比较的输入**不只 frontend/src**（2026-10-04 修）：
-        # `frontend/index.html`（主题内联脚本就在这里）、`vite.config.js`、
-        # `tailwind.config.js`、`postcss.config.js`、`package.json` 改了同样会改变产物，
-        # 而原判据只看 src ⇒ 改这些不重建也能通过（打出旧界面）。
-        # `demo-state.json` 要排除：它会被 make_demo / normify 刷新，mtime 变新会**误伤**
-        #（明明没改代码却拒绝构建）。`node_modules/` 直接跳过（几万个文件，且不是输入）。
+    need_rebuild = not (dist_html.is_file() and overlay_html.is_file())
+    if not need_rebuild and frontend_dir.is_dir():
+        oldest_out = min(dist_html.stat().st_mtime, overlay_html.stat().st_mtime)
         skip_dirs = {"node_modules", "dist", ".vite"}
-        inputs: list[Path] = []
         for path in frontend_dir.iterdir():
             if path.is_file():
-                if path.name != "demo-state.json":
-                    inputs.append(path)
+                if path.name != "demo-state.json" and path.stat().st_mtime > oldest_out:
+                    need_rebuild = True
+                    break
                 continue
             if not path.is_dir() or path.name in skip_dirs:
                 continue
-            inputs.extend(p for p in path.rglob("*")
-                          if p.is_file() and p.name != "demo-state.json"
-                          and not skip_dirs.intersection(p.parts))
-        newest = max((p.stat().st_mtime for p in inputs), default=0.0)
-        if newest and dist_html.stat().st_mtime < newest:
-            stale = sorted(
-                (p for p in inputs if p.stat().st_mtime > dist_html.stat().st_mtime),
-                key=lambda p: p.stat().st_mtime, reverse=True)[:5]
-            detail = "、".join(str(p.relative_to(ROOT)) for p in stale)
-            raise SystemExit(
-                f"!! web/dist/index.html 比前端输入旧 —— 请先 cd frontend && npm run build\n"
-                f"   比产物新的输入（前 5 个）：{detail}")
-        print(f"      前端产物 ok（web/dist/index.html {dist_html.stat().st_size:,} B）", flush=True)
-        # ⚠️ 产物还得**真的在 git 里**（2026-10-04）：`.gitignore` 曾用一条全局 `dist/` 把它
-        # 吃掉（而同一个文件的注释却写着"要提交构建产物"），于是别人 clone 下来没有它，
-        # `build_exe.py` 只能回退到 `web/` 兜底页 ⇒ 打出"界面产物缺失"的 exe。
-        # 这里只**提醒**不阻断（首次入库前它本来就没被跟踪）。
-        try:
-            tracked = subprocess.run(
-                ["git", "ls-files", "--error-unmatch", str(dist_html.relative_to(ROOT))],
-                cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
-            if tracked.returncode != 0:
-                print("      !! web/dist/index.html 还没提交进 git —— 别人 clone 后构建会退化成"
-                      "「界面产物缺失」兜底页，记得 `git add web/dist/index.html`", flush=True)
-        except Exception:  # noqa: BLE001 —— 不是 git 仓库 / 没有 git 都不该阻断构建
-            pass
-    else:
-        # 旧的原生前端已在 0.9.6 删除（归档在仓库外与 git 历史里），
-        # 现在只有这一条路：产物必须在。没有就直接失败，别静默打出没有界面的包。
-        raise SystemExit("!! 缺少 web/dist/index.html —— 先 cd frontend && npm install && npm run build")
+            if any(
+                p.is_file() and p.name != "demo-state.json"
+                and not skip_dirs.intersection(p.parts)
+                and p.stat().st_mtime > oldest_out
+                for p in path.rglob("*")
+            ):
+                need_rebuild = True
+                break
+    if need_rebuild:
+        print("      前端产物缺失或过期 → 自动重建一次（scripts/build_frontend.py）…", flush=True)
+        run([sys.executable, "scripts/build_frontend.py"], label="构建前端产物")
+    if not dist_html.is_file() or not overlay_html.is_file():
+        raise SystemExit("!! 缺少前端产物（web/dist/index.html 或 overlay.html）")
+    print(f"      前端产物 ok（web/dist/index.html {dist_html.stat().st_size:,} B）", flush=True)
+    try:
+        tracked = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", str(dist_html.relative_to(ROOT))],
+            cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if tracked.returncode != 0:
+            print("      !! web/dist/index.html 还没提交进 git —— 记得 `git add web/dist/index.html`",
+                  flush=True)
+    except Exception:  # noqa: BLE001
+        pass
 
     # ③ 单元测试：**已经拆出去**（见 `scripts/run_tests.py`；本文件不再自带 pytest 参数）。
-    #    默认只跑**与改动相关**的（构建就是验证"这次改的东西"；全量留给 --with-tests）。
     if tests_mode == "skip":
         print("      单元测试：已按 --skip-tests 跳过", flush=True)
     elif tests_mode == "full":
@@ -517,7 +530,7 @@ def build_fake_old(version: str, edition: str) -> None:
     VERSION_PY.write_text(original.replace(f'__version__ = "{version}"', f'__version__ = "{FAKE_VERSION}"'),
                           encoding="utf-8", newline="\n")
     try:
-        run([sys.executable, "scripts/build_exe.py", "--skip-addon", "--edition", edition],
+        run([sys.executable, "scripts/build_exe.py", "--skip-addon", "--skip-frontend", "--edition", edition],
             label=f"构建{edition_label(edition)}伪旧版（{FAKE_VERSION}）")
     finally:
         VERSION_PY.write_text(original, encoding="utf-8", newline="\n")
@@ -535,25 +548,25 @@ def build_fake_old(version: str, edition: str) -> None:
 
 
 def _running_processes() -> list[str]:
-    """返回正在运行的 **EMC** 进程名（完整版 / 轻量版都算；没有则空列表）。
-
-    ⚠️ 只查 EMC 自己（2026-11-28 用户要求）。游戏本体 / XXMI Launcher 开着**不影响**
-    把 exe 复制进测试目录 —— 以前它们也算"挡路"，于是游戏一开着，两版测试包根本放不进去。
-    """
-    script = (
-        "Get-Process -ErrorAction SilentlyContinue | "
-        f"Where-Object {{ $_.ProcessName -like '{GUARD_PROCESS_PREFIX}*' }} | "
-        "Select-Object -ExpandProperty ProcessName"
-    )
+    """返回正在运行的 **EMC** 进程名（改用 tasklist 毫秒级探测，避免起 PowerShell）。"""
     try:
         result = subprocess.run(
-            ["powershell", "-NoProfile", "-NonInteractive", "-Command", script],
-            capture_output=True, text=True, timeout=30,
+            ["tasklist", "/FO", "CSV", "/NH"],
+            capture_output=True, text=True, timeout=15,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except (OSError, subprocess.SubprocessError):
-        return []          # 查不到就当没在跑：后面拷完还有 sha256 核对兜底
-    return sorted({line.strip() for line in result.stdout.splitlines() if line.strip()})
+        return []
+    found: set[str] = set()
+    prefix = GUARD_PROCESS_PREFIX.lower()
+    for row in csv.reader(io.StringIO(result.stdout or "")):
+        if not row:
+            continue
+        name = row[0].strip()
+        stem = name[:-4] if name.lower().endswith(".exe") else name
+        if stem.lower().startswith(prefix):
+            found.add(stem)
+    return sorted(found)
 
 
 def _modtest_edition(name: str) -> str:
@@ -647,95 +660,176 @@ def sync_to_modtest(sources: list[Path], *, artifact: str = "latest") -> None:
     print(f"      现在测试目录里的 exe：{', '.join(remaining) or '(无)'}", flush=True)
 
 
-def check_component_version_table(args: list[str]) -> None:
-    """发版前核对「随包组件版本表」是不是上游最新（用户 2026-10-04 要求）。
-
-    用户原话：「**另外每次 release 要检查内置的依赖版本表是否最新**」。
-
-    为什么要查：`endfieldmodcontroller/component_versions.json` 是"随包快照"，一键启动前的
-    更新提示**只读它、不联网**（用户 2026-10-03 定的，联网要干等 6.1 秒）。所以它过期就会
-    误导用户 —— 提示了并不存在的新版，或漏掉真正的新版。发版是它唯一的刷新时机。
-
-    **联网**（几秒）。有差异就**中止构建**（这是"发版前检查"的本意，用户 2026-10-04
-    要的就是这个）；离线/限流查不到时不算过期、不阻断（脚本本身不误报）。
-    同一次 --strict 还会核对**离线依赖包**（表 vs `dist/deps-bundle.zip` 里的 manifest）：
-    包是旧版同样中止（重打命令见脚本输出）。
-
-    ★ **被拦下就是该更新表 / 重打离线包**（2026-12-05 用户：「只要被拦就要更新表」）。
-      `--skip-version-table-check` **只给离线 / 临时构建用，发版不要用** —— 用它会把这个
-      只在发版才刷新的表原样发出去，用户看到的"有新版"提示就是错的。
-    """
+def _check_component_version_table_raw(args: list[str]) -> tuple[bool, list[str]]:
     if "--skip-version-table-check" in args:
-        print("[组件版本表] 已按 --skip-version-table-check 跳过核对", flush=True)
-        return True
-    print("[组件版本表] 核对随包快照 vs 上游最新（联网）…", flush=True)
+        return True, ["[组件版本表] 已按 --skip-version-table-check 跳过核对"]
     try:
         result = subprocess.run(
-            # ⚠️ **必须带 `--strict`**（2026-10-05 修）：脚本默认"永远 return 0"，
-            #    原来这里没传 ⇒ 下面那段 `returncode != 0` 的警告**从来没打印过**，
-            #    过期表就这么静默跟着 Release 发出去了（v1.0.11 就是这么漏的：
-            #    Poser 0.5.18→0.5.31、乳摇 2.3.5→3.1.2 两项过期）。
             [sys.executable, "scripts/check_component_versions.py", "--strict"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
         )
     except Exception as exc:  # noqa: BLE001
-        print(f"[组件版本表] 检查没跑起来（忽略，不阻断构建）: {exc}", flush=True)
-        return True
-    for line in (result.stdout or "").strip().splitlines():
-        print("  " + line, flush=True)
+        return True, [f"[组件版本表] 检查没跑起来（忽略，不阻断构建）: {exc}"]
+    lines = ["  " + line for line in (result.stdout or "").strip().splitlines()]
     if result.returncode != 0:
-        print("[组件版本表] ⚠ 有组件对不上 —— 常见两种原因，按上面那段提示处理："
-              "① 表过期 → 更新 `endfieldmodcontroller/component_versions.json`；"
-              "② 离线包过期 → 跑 `python scripts\\build_deps_bundle.py --all-editions` 重打，再重跑本脚本；"
-              "**被拦就更新表 + 重打离线包，别用 --skip-version-table-check 绕过**"
-              "（那个参数只给离线/临时构建，发版不要用）。**本轮构建已中止**。", flush=True)
-        return False
-    return True
+        lines.append(
+            "[组件版本表] ⚠ 有组件对不上 —— 常见两种原因，按上面那段提示处理："
+            "① 表过期 → 更新 `endfieldmodcontroller/component_versions.json`；"
+            "② 离线包过期 → 跑 `python scripts\\build_deps_bundle.py --all-editions` 重打，再重跑本脚本；"
+            "**被拦就更新表 + 重打离线包，别用 --skip-version-table-check 绕过**"
+            "（那个参数只给离线/临时构建，发版不要用）。**本轮构建已中止**。"
+        )
+        return False, lines
+    return True, lines
 
 
-def check_official_candidate_list(args: list[str]) -> bool:
-    """发版前核对「官方候选文件清单」是否仍与官方 CDN 一致（用户 2026-12-06 要求）。
+def check_component_version_table(args: list[str]) -> bool:
+    """发版前核对「随包组件版本表」是不是上游最新。"""
+    print("[组件版本表] 核对随包快照 vs 上游最新（联网）…", flush=True)
+    ok, lines = _check_component_version_table_raw(args)
+    for line in lines:
+        print(line, flush=True)
+    return ok
 
-    用户原话：「这个清单要像版本表一样在发布前联网校验一次」。
 
-    为什么要查：endfieldmodcontroller/game_original.py 的 CANDIDATE_FILES 决定
-    净化 / 官方文件修复**认哪些位置是原版**（例如 CefView/d3dcompiler_47.dll）。
-    运行时只读随包快照 endfieldmodcontroller/official_candidates.json（不联网），
-    **发版是它唯一的刷新时机**；清单过期会让一键启动"移走官方原版 → 从官方补回 →
-    再移走"死循环（2026-12-06 实测），或者该补的文件永远补不回来。
-
-    **联网**（几秒）。有差异就**中止构建**；断网/限流查不到时不算过期、不阻断
-    （脚本本身不误报）。
-    """
+def _check_official_candidate_list_raw(args: list[str]) -> tuple[bool, list[str]]:
     if "--skip-official-candidates-check" in args:
-        print("[官方候选清单] 已按 --skip-official-candidates-check 跳过核对", flush=True)
-        return True
-    print("[官方候选清单] 核对随包快照 vs 官方 CDN（联网）…", flush=True)
+        return True, ["[官方候选清单] 已按 --skip-official-candidates-check 跳过核对"]
     try:
         result = subprocess.run(
             [sys.executable, "scripts/check_official_candidates.py", "--strict"],
             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180,
         )
     except Exception as exc:  # noqa: BLE001
-        print(f"[官方候选清单] 检查没跑起来（忽略，不阻断构建）: {exc}", flush=True)
-        return True
-    for line in (result.stdout or "").strip().splitlines():
-        print("  " + line, flush=True)
+        return True, [f"[官方候选清单] 检查没跑起来（忽略，不阻断构建）: {exc}"]
+    lines = ["  " + line for line in (result.stdout or "").strip().splitlines()]
     if result.returncode != 0:
-        print("[官方候选清单] ⚠ 清单与官方对不上 —— 跑 python scripts/check_official_candidates.py --update"
-              " 更新快照后重跑本脚本；**本轮构建已中止**。", flush=True)
-        return False
-    return True
+        lines.append(
+            "[官方候选清单] ⚠ 清单与官方对不上 —— 跑 python scripts/check_official_candidates.py --update"
+            " 更新快照后重跑本脚本；**本轮构建已中止**。"
+        )
+        return False, lines
+    return True, lines
+
+
+def check_official_candidate_list(args: list[str]) -> bool:
+    """发版前核对「官方候选文件清单」是否仍与官方 CDN 一致。"""
+    print("[官方候选清单] 核对随包快照 vs 官方 CDN（联网）…", flush=True)
+    ok, lines = _check_official_candidate_list_raw(args)
+    for line in lines:
+        print(line, flush=True)
+    return ok
+
+
+_PREFLIGHT_CACHE_PATH = ROOT / "build" / ".preflight_cache.json"
+_PREFLIGHT_TTL_SECONDS = 600.0
+
+
+def _file_sig(path: Path) -> str:
+    try:
+        st = path.stat()
+        return f"{st.st_size}:{st.st_mtime_ns}"
+    except OSError:
+        return "missing"
+
+
+def _preflight_fingerprints() -> dict[str, str]:
+    return {
+        "component_versions": "|".join([
+            _file_sig(ROOT / "endfieldmodcontroller" / "component_versions.json"),
+            _file_sig(ROOT / "endfieldmodcontroller" / "characters.json"),
+            _file_sig(DIST / "deps-bundle.zip"),
+            _file_sig(DIST / "deps-bundle-lite.zip"),
+        ]),
+        "official_candidates": _file_sig(ROOT / "endfieldmodcontroller" / "official_candidates.json"),
+    }
+
+
+def _read_preflight_cache() -> dict[str, dict[str, object]]:
+    import json as _json
+    try:
+        data = _json.loads(_PREFLIGHT_CACHE_PATH.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:  # noqa: BLE001
+        return {}
+
+
+def _write_preflight_cache(cache: dict[str, dict[str, object]]) -> None:
+    import json as _json
+    try:
+        _PREFLIGHT_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
+        _PREFLIGHT_CACHE_PATH.write_text(
+            _json.dumps(cache, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _run_preflight_checks(args: list[str]) -> bool:
+    """并发执行 4 项互不依赖的只读前置门禁；日常测试构建 10 分钟内缓存通过的联网校验，--release 永不缓存。"""
+    started = time.time()
+    is_release = "--release" in args
+    force_net = is_release or "--no-preflight-cache" in args
+    cache = {} if force_net else _read_preflight_cache()
+    sigs = _preflight_fingerprints()
+    now = time.time()
+
+    def _cached_ok(key: str, label: str) -> tuple[bool, list[str]] | None:
+        entry = cache.get(key)
+        if not isinstance(entry, dict):
+            return None
+        if entry.get("sig") != sigs.get(key):
+            return None
+        age = now - float(entry.get("checked_at") or 0)
+        if age < 0 or age > _PREFLIGHT_TTL_SECONDS:
+            return None
+        return True, [f"[{label}] {int(age)} 秒前已联网核对通过且本地清单未变，复用结果（--release 强制重查）"]
+
+    comp_cached = None if "--skip-version-table-check" in args else _cached_ok("component_versions", "组件版本表")
+    cand_cached = None if "--skip-official-candidates-check" in args else _cached_ok("official_candidates", "官方候选清单")
+
+    print("[预检] 并发校验文档、结构树、组件版本表与官方候选清单…", flush=True)
+    tasks = [
+        ("文档", None, lambda: _check_docs_raw()),
+        ("结构树", None, lambda: _check_structure_raw(args)),
+        ("组件版本表", "component_versions",
+         (lambda r=comp_cached: r) if comp_cached is not None
+         else (lambda: _check_component_version_table_raw(args))),
+        ("官方候选清单", "official_candidates",
+         (lambda r=cand_cached: r) if cand_cached is not None
+         else (lambda: _check_official_candidate_list_raw(args))),
+    ]
+    results: list[tuple[str, str | None, bool, list[str], bool]] = []
+    with ThreadPoolExecutor(max_workers=len(tasks)) as pool:
+        futs = [
+            (name, cache_key, (cache_key == "component_versions" and comp_cached is not None)
+             or (cache_key == "official_candidates" and cand_cached is not None), pool.submit(fn))
+            for name, cache_key, fn in tasks
+        ]
+        for name, cache_key, from_cache, fut in futs:
+            ok, lines = fut.result()
+            results.append((name, cache_key, ok, lines, from_cache))
+    all_ok = True
+    cache_dirty = False
+    for name, cache_key, ok, lines, from_cache in results:
+        for line in lines:
+            print(line, flush=True)
+        if not ok:
+            all_ok = False
+        elif cache_key and not from_cache and not is_release:
+            cache[cache_key] = {"sig": sigs.get(cache_key, ""), "checked_at": time.time()}
+            cache_dirty = True
+    if cache_dirty:
+        _write_preflight_cache(cache)
+    print(f"[预检] 4 项前置校验完成（{time.time() - started:.1f}s）", flush=True)
+    return all_ok
 
 
 def main() -> int:
     _fix_console()
+    total_started = time.time()
     args = sys.argv[1:]
     version = read_version()
-    # 版本号口径（2026-12-05 用户）：日常测试构建自动写 `<最新 Release + 1>-beta.<N>`；
-    # 发版构建（--release）必须已经是正式号 —— 带 beta 的 exe 会让用户自更新无限提示。
     if "--release" in args:
-        # 局部 import：本文件会被测试用 importlib 直接加载，顶层依赖 scripts/ 会 ImportError
         from release_gate import ensure_release_allowed
 
         ensure_release_allowed("build_release.py --release")
@@ -745,35 +839,23 @@ def main() -> int:
     editions = parse_editions(args)
     print(f"== 构建 EndfieldModController {version}（{' + '.join(edition_label(e) for e in editions)}） ==",
           flush=True)
-    # 先把产物名打出来：两版同时构建时，一眼就能看到这次到底会产出哪几个文件
     for edition in editions:
         print(f"   {edition_label(edition)}：dist\\{exe_name(edition)}"
               f"（带版本号副本 {versioned_name(edition, version)}）", flush=True)
-    if not check_docs():
+    if not _run_preflight_checks(args):
         return 1
-    if not check_structure(args):
-        return 1
-    # 版本号规则核对（用户 2026-10-02）：**只跟"最新 Release"比** —— 本地应为「最新 Release + 1」；
-    # 只推了源码没发 Release 时不动号。查不到只提示、不中止（这条是软约束）。
     report_version_rule()
-    # 随包组件版本表核对（用户 2026-10-04：「每次 release 要检查内置的依赖版本表是否最新」）：
-    # 联网比一遍上游最新版，**对不上就中止构建**（--skip-version-table-check 显式跳过）。
-    if not check_component_version_table(args):
-        return 1
-    # 官方候选文件清单（用户 2026-12-06：「这个清单要像版本表一样在发布前联网校验一次」）。
-    if not check_official_candidate_list(args):
-        return 1
 
-    # [0] 先编译统一控制面板（ReShade addon）：它要随进 exe，构建晚于它就等于带了旧面板。
-    #     ⚠️ 只有**完整版**用得上它（`build_exe.py --edition lite` 把 `assets/addon/` 整个
-    #     排除在包外）⇒ 纯轻量版构建整步跳过，省掉一套编面板的工具链。
     if "full" not in editions:
         print("[0/7] 跳过面板编译（本次只有轻量版，assets/addon/ 不进包）", flush=True)
     elif "--skip-addon" in args:
         print("[0/7] 已按参数跳过面板编译（--skip-addon）", flush=True)
     else:
-        print("[0/7] 编译统一控制面板（ReShade addon）", flush=True)
-        run([sys.executable, "scripts/build_addon.py"], label="编译 ReShade 面板")
+        print("[0/7] 检查 / 编译统一控制面板（ReShade addon）", flush=True)
+        addon_cmd = [sys.executable, "scripts/build_addon.py"]
+        if "--force-addon" in args or "--release" in args:
+            addon_cmd.append("--force")
+        run(addon_cmd, label="编译 ReShade 面板")
 
     if "--skip-checks" not in args:
         static_checks(tests_mode=("skip" if "--skip-tests" in args
@@ -786,10 +868,11 @@ def main() -> int:
     clean_dist_extras()
 
     print("[3/7] 构建最新版", flush=True)
+    clean_flag = ["--clean"] if ("--clean" in args or "--release" in args) else []
     for edition in editions:
-        # `--skip-addon` 是给 `build_exe.py` 的：面板在第 0 步已经编好（或本来就跳过），
-        # 打出第二份 exe 时不必再编一遍。`--edition` 决定产物名与包内资源。
-        run([sys.executable, "scripts/build_exe.py", "--skip-addon", "--edition", edition],
+        # 面板与前端已在前面校验/构建完毕，这里跳过重复编译；日常构建复用 PyInstaller 缓存
+        run([sys.executable, "scripts/build_exe.py", "--skip-addon", "--skip-frontend",
+             *clean_flag, "--edition", edition],
             label=f"构建最新版（{edition_label(edition)}）")
         latest = DIST / exe_name(edition)
         if not latest.is_file():
@@ -820,9 +903,12 @@ def main() -> int:
                 print(f"[4/7] 跳过{edition_label(edition)}伪旧版（要测自更新请加 --with-fake-old）",
                       flush=True)
 
-    print("[5/7] 把最新版放回 dist（伪旧版构建时临时占用过同名文件）", flush=True)
-    for edition in editions:
-        shutil.copy2(DIST / versioned_name(edition, version), DIST / exe_name(edition))
+    if need_fake_old:
+        print("[5/7] 把最新版放回 dist（伪旧版构建时临时占用过同名文件）", flush=True)
+        for edition in editions:
+            shutil.copy2(DIST / versioned_name(edition, version), DIST / exe_name(edition))
+    else:
+        print("[5/7] 跳过放回最新版（未构建伪旧版，dist 中最新版无需重拷）", flush=True)
 
     print("[6/7] 同步测试产物到 modtest（先清掉原有的 exe）", flush=True)
     if "--skip-modtest" in args:
@@ -900,7 +986,8 @@ def main() -> int:
             return pushed.returncode
         print("      已推 main ✓（注意：**没有**发 Release —— 发版仍需明确指示）", flush=True)
 
-    print("\n下一步：要发布就跑 `python scripts/prepare_release.py`（备齐附件并打印上传指引）。", flush=True)
+    print(f"\n总耗时：{time.time() - total_started:.1f}s", flush=True)
+    print("下一步：要发布就跑 `python scripts/prepare_release.py`（备齐附件并打印上传指引）。", flush=True)
     print("DONE", flush=True)
     return 0
 
