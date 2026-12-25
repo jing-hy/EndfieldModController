@@ -8,10 +8,15 @@
 from __future__ import annotations
 
 import datetime
+import re
 from typing import Sequence
 
 from ...messages import msg
 from .records import _int
+
+_DOWNLOAD_TIME_RE = re.compile(
+    r"^(\d{4})([-/.])(\d{2})\2(\d{2})\s+(\d{2}):(\d{2})(?::(\d{2}))?$"
+)
 
 
 def parse_download_time(text: object) -> float:
@@ -22,11 +27,20 @@ def parse_download_time(text: object) -> float:
     而不是当成"1970 年下载的"从而把每个 Mod 都判成有更新。
     """
     value = str(text or "").strip()
-    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y/%m/%d %H:%M:%S"):
-        try:
-            return datetime.datetime.strptime(value, fmt).timestamp()
-        except ValueError:
-            continue
+    if not value:
+        return 0.0
+    m = _DOWNLOAD_TIME_RE.match(value)
+    if m is not None:
+        sep = m.group(2)
+        sec_s = m.group(7)
+        if sep == "-" or (sep == "/" and sec_s is not None):
+            try:
+                return datetime.datetime(
+                    int(m.group(1)), int(m.group(3)), int(m.group(4)),
+                    int(m.group(5)), int(m.group(6)), int(sec_s or 0),
+                ).timestamp()
+            except ValueError:
+                return 0.0
     return 0.0
 
 

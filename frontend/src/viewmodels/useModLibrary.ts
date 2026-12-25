@@ -84,7 +84,10 @@ export function useModLibrary(deps: ModLibraryDeps) {
   function pollAvatars(pending: string[]) {
     if (avatarTimer || !(pending || []).length) return;
     let rounds = 0;
+    let avatarPolling = false;
     avatarTimer = setInterval(async () => {
+      if (document.hidden || avatarPolling) return;
+      avatarPolling = true;
       rounds += 1;
       try {
         const result = (await call("character_gallery")) as Record<string, unknown> | null;
@@ -101,6 +104,8 @@ export function useModLibrary(deps: ModLibraryDeps) {
         }
       } catch {
         /* 忽略这次，下一轮再来 */
+      } finally {
+        avatarPolling = false;
       }
     }, 400);
   }

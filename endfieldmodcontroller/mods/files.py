@@ -73,7 +73,22 @@ def _direct_images(path: Path) -> list[Path]:
 
 
 def has_any_ini(path: Path) -> bool:
-    return any(path.rglob("*.ini"))
+    stack = [str(path)]
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False) and entry.name.lower().endswith(".ini"):
+                            return True
+                    except OSError:
+                        continue
+        except OSError:
+            continue
+    return False
 
 
 def direct_ini(path: Path) -> bool:
@@ -136,18 +151,19 @@ def mod_fingerprint(path: Path, *, max_files: int = 400) -> str:
     root_str = str(path)
     collected: list[tuple[str, str, int, int]] = []
     try:
-        stack = [root_str]
+        stack: list[tuple[str, str]] = [(root_str, "")]
         while stack:
-            current = stack.pop()
+            current, rel_prefix = stack.pop()
             with os.scandir(current) as entries:
                 for entry in entries:
                     try:
+                        name = entry.name
+                        rel = f"{rel_prefix}/{name}" if rel_prefix else name
                         if entry.is_dir(follow_symlinks=False):
-                            stack.append(entry.path)
+                            stack.append((entry.path, rel))
                         elif entry.is_file(follow_symlinks=False):
                             st = entry.stat(follow_symlinks=False)
-                            rel = os.path.relpath(entry.path, root_str).lower()
-                            collected.append((rel, entry.path, st.st_size, st.st_mtime_ns))
+                            collected.append((rel.lower(), entry.path, st.st_size, st.st_mtime_ns))
                     except OSError:
                         continue
     except OSError:
@@ -184,21 +200,56 @@ def has_mod_resources(path: Path) -> bool:
     try:
         if any((path / name).is_dir() for name in ASSIST_RESOURCE_DIRS):
             return True
-        for item in path.rglob("*"):
-            if item.is_file() and item.suffix.lower() in ASSIST_RESOURCE_EXTS:
-                return True
+        stack = [str(path)]
+        while stack:
+            current = stack.pop()
+            try:
+                with os.scandir(current) as entries:
+                    for entry in entries:
+                        try:
+                            if entry.is_dir(follow_symlinks=False):
+                                stack.append(entry.path)
+                            elif entry.is_file(follow_symlinks=False):
+                                dot = entry.name.rfind(".")
+                                if dot >= 0 and entry.name[dot:].lower() in ASSIST_RESOURCE_EXTS:
+                                    return True
+                        except OSError:
+                            continue
+            except OSError:
+                continue
     except OSError:
         return False
     return False
 
 
 def iter_ini_files(mod_dir: Path) -> Iterator[Path]:
-    for path in sorted(mod_dir.rglob("*.ini")):
-        if any(part.startswith(".") for part in path.relative_to(mod_dir).parts):
+    found: list[tuple[str, str]] = []
+    root_str = str(mod_dir)
+    stack: list[tuple[str, str]] = [(root_str, "")]
+    while stack:
+        current, rel_prefix = stack.pop()
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        name = entry.name
+                        if name.startswith("."):
+                            continue
+                        if entry.is_dir(follow_symlinks=False):
+                            rel = f"{rel_prefix}/{name}" if rel_prefix else name
+                            stack.append((entry.path, rel))
+                        elif entry.is_file(follow_symlinks=False):
+                            low = name.lower()
+                            if low.endswith(".ini") and low not in {"d3dx.ini", "d3dx_user.ini"}:
+                                rel = f"{rel_prefix}/{name}" if rel_prefix else name
+                                found.append((rel, entry.path))
+                    except OSError:
+                        continue
+        except OSError:
             continue
-        if path.name.lower() in {"d3dx.ini", "d3dx_user.ini"}:
-            continue
-        yield path
+    found.sort(key=lambda item: item[0])
+    for _rel, full_path in found:
+        yield Path(full_path)
 
 
 def load_sidecar(path: Path) -> dict[str, Any]:
@@ -308,16 +359,24 @@ def scan_resource_kinds(root: Path) -> "tuple[bool, bool] | None":
     has_mesh = False
     has_texture = False
     try:
-        for item in Path(root).rglob("*"):
-            if not item.is_file():
-                continue
-            suffix = item.suffix.lower()
-            if suffix in MESH_EXTS:
-                has_mesh = True
-            elif suffix in TEXTURE_EXTS:
-                has_texture = True
-            if has_mesh:
-                break
+        stack = [str(root)]
+        while stack:
+            current = stack.pop()
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False):
+                            dot = entry.name.rfind(".")
+                            if dot >= 0:
+                                suffix = entry.name[dot:].lower()
+                                if suffix in MESH_EXTS:
+                                    return True, has_texture
+                                if suffix in TEXTURE_EXTS:
+                                    has_texture = True
+                    except OSError:
+                        continue
     except OSError:
         return None
     return has_mesh, has_texture

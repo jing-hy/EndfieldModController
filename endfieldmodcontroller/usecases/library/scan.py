@@ -121,13 +121,15 @@ def _make_mod_info(
     mods_root: Path,
     char_detail: dict[str, Any] | None = None,
 ) -> ModInfo:
+    source_resolved = source_root.resolve()
+    mod_resolved = source_resolved if mod_root == source_root else mod_root.resolve()
     name = str(meta.get("name") or source_root.name)
-    mod_id = str(meta.get("id") or stable_id(str(source_root.resolve()), name))
+    mod_id = str(meta.get("id") or stable_id(str(source_resolved), name))
     # **辅助 mod 不参与同角色互斥**（用户 2026-10-01）：它的 conflict_group 用自身路径，
     # 每个辅助 mod 独占一组 —— 于是"隐藏 UI"能和任意角色服装同时生效，多个辅助 mod
     # 也能一起开；否则它们会共用 group（例如都以目录名为组）而互相挤掉。
     if kind == "assist":
-        conflict_group = f"assist:{source_root.resolve()}"
+        conflict_group = f"assist:{source_resolved}"
     else:
         conflict_group = str(meta.get("conflict_group") or meta.get("character") or group)
         # 男女管理员已合并为同一角色「管理员」⇒ 旧名统一归到同一互斥组。
@@ -162,7 +164,7 @@ def _make_mod_info(
         requires_eff=requires_eff,
         id=mod_id,
         name=name,
-        path=mod_root.resolve(),
+        path=mod_resolved,
         group=group,
         kind=kind,
         conflict_group=conflict_group,
@@ -180,6 +182,6 @@ def _make_mod_info(
         actions=actions,
         meta_path=meta_path,
         cover_path=cover.resolve() if cover else None,
-        source_root=source_root.resolve(),
+        source_root=source_resolved,
     )
 

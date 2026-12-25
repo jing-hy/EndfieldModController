@@ -565,15 +565,16 @@ class AppConfig:
     # ---------------------------------------------------------------
     @property
     def base_dir(self) -> Path:
-        if self._config_path:
-            return Path(self._config_path).resolve().parent
-        return PROJECT_ROOT
+        if not (cp := self._config_path): return PROJECT_ROOT
+        if (c := getattr(self, "_base_dir_cache", None)) and c[0] == cp: return c[1]
+        object.__setattr__(self, "_base_dir_cache", (cp, r := Path(cp).resolve().parent)); return r
 
     def resolve_path(self, value: str | Path) -> Path:
-        path = Path(value).expanduser()
-        if path.is_absolute():
-            return path.resolve()
-        return (self.base_dir / path).resolve()
+        raw, path = str(value), Path(value).expanduser()
+        base = None if path.is_absolute() else self.base_dir
+        if (cache := getattr(self, "_resolve_cache", None)) is None: cache = {}; object.__setattr__(self, "_resolve_cache", cache)
+        if (hit := cache.get((base, raw))) is not None: return hit
+        return cache.setdefault((base, raw), (cache.clear() if len(cache) >= 256 else None) or (path.resolve() if base is None else (base / path).resolve()))
 
     @property
     def library_path(self) -> Path:

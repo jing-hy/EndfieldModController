@@ -258,27 +258,36 @@ export function useDownloads() {
     stalls.value = next;
   }
 
+  let refreshInFlight: Promise<void> | null = null;
+
   async function refresh(): Promise<void> {
-    try {
-      const result = (await call("downloads_snapshot")) as DownloadsSnapshot | null;
-      if (!result || result.ok === false) {
+    if (refreshInFlight) return refreshInFlight;
+    const run = (async () => {
+      try {
+        const result = (await call("downloads_snapshot")) as DownloadsSnapshot | null;
+        if (!result || result.ok === false) {
+          if (!loaded.value) errorMessage.value = t("读不到下载状态，点「重试」再试。");
+          return;
+        }
+        errorMessage.value = "";
+        loaded.value = true;
+        applySnapshot(result);
+        maybeSuggestOffline(depTask.value);
+        // Mod 下载刚跑完 ⇒ 主动刷新一次 Mod 库（服装/辅助页无需手动重扫）
+        maybeRefreshLibraryAfterMods();
+        // 角色立绘刚下完 ⇒ 归入「已下载」并自动跳回服装页
+        maybeReturnAfterAvatars();
+        // 官方文件修复跑完 ⇒ 若这次是启动页送来的，回启动页继续启动
+        maybeResumeAfterRepair();
+      } catch {
+        // 轮询失败保持上一次的显示，不打扰用户；但首屏一次都没拿到要说清楚。
         if (!loaded.value) errorMessage.value = t("读不到下载状态，点「重试」再试。");
-        return;
+      } finally {
+        if (refreshInFlight === run) refreshInFlight = null;
       }
-      errorMessage.value = "";
-      loaded.value = true;
-      applySnapshot(result);
-      maybeSuggestOffline(depTask.value);
-      // Mod 下载刚跑完 ⇒ 主动刷新一次 Mod 库（服装/辅助页无需手动重扫）
-      maybeRefreshLibraryAfterMods();
-      // 角色立绘刚下完 ⇒ 归入「已下载」并自动跳回服装页
-      maybeReturnAfterAvatars();
-      // 官方文件修复跑完 ⇒ 若这次是启动页送来的，回启动页继续启动
-      maybeResumeAfterRepair();
-    } catch {
-      // 轮询失败保持上一次的显示，不打扰用户；但首屏一次都没拿到要说清楚。
-      if (!loaded.value) errorMessage.value = t("读不到下载状态，点「重试」再试。");
-    }
+    })();
+    refreshInFlight = run;
+    return run;
   }
 
   /** 用户在出错态手动重试。 */
@@ -563,7 +572,11 @@ export function useDownloads() {
   }
 
   function startPolling() {
-    if (!timer) timer = setInterval(() => { void refresh(); }, POLL_INTERVAL_MS);
+    if (!timer) {
+      timer = setInterval(() => {
+        if (!document.hidden) void refresh();
+      }, POLL_INTERVAL_MS);
+    }
   }
   function stopPolling() {
     if (timer) {

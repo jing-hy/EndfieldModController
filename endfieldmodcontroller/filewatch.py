@@ -227,7 +227,23 @@ def _root(config: AppConfig) -> Path:
         return Path(config.runtime_path).parent
 
 
-def _path_for(config: AppConfig, item: WatchedFile) -> Path | None:
+_UNSET: Any = object()
+
+
+def _detect_game_dir_once(config: AppConfig) -> Path | None:
+    try:
+        from . import reshade_integration
+
+        # ⚠️ `prefer_actual=True`（2026-10-04）：盯错目录等于没盯。反馈者那台
+        #    `config.game_exe` 指向 D 盘、游戏实际跑 E 盘 —— 那些"文件缺失"的告警
+        #    全是在另一个安装上读出来的。
+        game = reshade_integration.detect_game_dir(config, prefer_actual=True)
+    except Exception:  # noqa: BLE001 —— 探测失败等同于"没定位到"
+        return None
+    return Path(game) if game else None
+
+
+def _path_for(config: AppConfig, item: WatchedFile, *, game_dir: Any = _UNSET) -> Path | None:
     """解析出这个项要盯的绝对路径；**当前环境里不适用时返回 None**（调用方必须跳过）。
 
     为什么不适用就返回 None、而不是退回去拼数据根：游戏目录探测不到时，
@@ -242,16 +258,8 @@ def _path_for(config: AppConfig, item: WatchedFile) -> Path | None:
         base = Path(root) / "System32"
         return (base / item.relative) if base.is_dir() else None
     if item.base_kind == "game":
-        try:
-            from . import reshade_integration
-
-            # ⚠️ `prefer_actual=True`（2026-10-04）：盯错目录等于没盯。反馈者那台
-            #    `config.game_exe` 指向 D 盘、游戏实际跑 E 盘 —— 那些"文件缺失"的告警
-            #    全是在另一个安装上读出来的。
-            game = reshade_integration.detect_game_dir(config, prefer_actual=True)
-        except Exception:  # noqa: BLE001 —— 探测失败等同于"没定位到"
-            game = None
-        return (Path(game) / item.relative) if game else None
+        resolved_game = _detect_game_dir_once(config) if game_dir is _UNSET else game_dir
+        return (Path(resolved_game) / item.relative) if resolved_game else None
     if item.base_attr:
         try:
             base = getattr(config, item.base_attr)
@@ -353,17 +361,24 @@ def _alertable(entry: dict[str, Any], *, isolated: bool) -> bool:
     return (missing - alerted) >= 2
 
 
-def _presence(config: AppConfig) -> tuple[dict[str, bool], dict[str, bool], set[str]]:
+def _resolve_paths(config: AppConfig) -> dict[str, Path | None]:
+    game_dir = _detect_game_dir_once(config)
+    return {item.key: _path_for(config, item, game_dir=game_dir) for item in WATCHED}
+
+
+def _presence(config: AppConfig, *, paths: dict[str, Path | None] | None = None
+              ) -> tuple[dict[str, bool], dict[str, bool], set[str]]:
     """当前各文件的在场情况 + 每个分组里是否还有活着的文件 + **本环境里不适用**的项。
 
     第三项（2026-10-04 加）是给"游戏目录 / System32"那几项用的：没定位到游戏目录时
     它们连路径都算不出来，**绝不能参与计数** —— 否则会被当成"被删了一次"。
     """
+    resolved = _resolve_paths(config) if paths is None else paths
     present: dict[str, bool] = {}
     alive: dict[str, bool] = {}
     applicable: set[str] = set()
     for item in WATCHED:
-        path = _path_for(config, item)
+        path = resolved.get(item.key)
         if path is None:
             continue
         applicable.add(item.key)
@@ -375,10 +390,12 @@ def _presence(config: AppConfig) -> tuple[dict[str, bool], dict[str, bool], set[
 
 
 def _collect(config: AppConfig, present: dict[str, bool], alive: dict[str, bool],
-             files: dict[str, Any], applicable: set[str] | None = None
+             files: dict[str, Any], applicable: set[str] | None = None,
+             *, paths: dict[str, Path | None] | None = None,
              ) -> tuple[list[dict[str, Any]], list[str]]:
     items: list[dict[str, Any]] = []
     dirs: list[str] = []
+    game_dir: Any = _UNSET
     for item in WATCHED:
         if applicable is not None and item.key not in applicable:
             continue                       # 本环境不适用（如游戏目录没定位到）—— 不算缺
@@ -397,7 +414,12 @@ def _collect(config: AppConfig, present: dict[str, bool], alive: dict[str, bool]
             )
         if not _alertable(entry, isolated=isolated):
             continue
-        path = _path_for(config, item)
+        if paths is not None:
+            path = paths.get(item.key)
+        else:
+            if item.base_kind == "game" and game_dir is _UNSET:
+                game_dir = _detect_game_dir_once(config)
+            path = _path_for(config, item, game_dir=game_dir)
         if path is None:
             continue
         items.append({
@@ -453,11 +475,12 @@ def scan(config: AppConfig, *, log: Callable[[str], None] | None = None) -> dict
             except Exception:  # noqa: BLE001
                 pass
 
+    paths = _resolve_paths(config)
     fresh_session = str(state.get("last_session") or "") != _SESSION
     if fresh_session:
         # —— 本次启动的第一次采样：更新计数 ——
         for item in WATCHED:
-            path = _path_for(config, item)
+            path = paths.get(item.key)
             if path is None:
                 # 本环境不适用 / 功能已被用户主动关掉 —— **连历史计数一起清掉**。
                 # 否则用户重新打开开关时，旧计数会立刻变成一次"被杀毒删了"的冤案。
@@ -477,8 +500,8 @@ def scan(config: AppConfig, *, log: Callable[[str], None] | None = None) -> dict
         state["scans"] = int(state.get("scans") or 0) + 1
         save_state(config, state)
 
-    present, alive, applicable = _presence(config)
-    items, dirs = _collect(config, present, alive, files, applicable)
+    present, alive, applicable = _presence(config, paths=paths)
+    items, dirs = _collect(config, present, alive, files, applicable, paths=paths)
     alert = _payload(config, items, dirs) if items else None
     if alert:
         _emit(
@@ -497,8 +520,9 @@ def scan(config: AppConfig, *, log: Callable[[str], None] | None = None) -> dict
 def pending(config: AppConfig) -> dict[str, Any] | None:
     """读回"当前该弹给用户的提醒"（**不重新采样**，供 get_state 用）。"""
     state = load_state(config)
-    present, alive, applicable = _presence(config)
-    items, dirs = _collect(config, present, alive, state["files"], applicable)
+    paths = _resolve_paths(config)
+    present, alive, applicable = _presence(config, paths=paths)
+    items, dirs = _collect(config, present, alive, state["files"], applicable, paths=paths)
     return _payload(config, items, dirs) if items else None
 
 
@@ -522,6 +546,7 @@ def ack(config: AppConfig, keys: list[str] | None = None) -> dict[str, Any]:
 def status(config: AppConfig) -> dict[str, Any]:
     """给设置页/排查看的历史（不采样）。"""
     state = load_state(config)
+    paths = _resolve_paths(config)
     rows = []
     for item in WATCHED:
         if _skipped(config, item):
@@ -529,7 +554,7 @@ def status(config: AppConfig) -> dict[str, Any]:
         entry = state["files"].get(item.key)
         if not isinstance(entry, dict):
             continue
-        path = _path_for(config, item)
+        path = paths.get(item.key)
         rows.append({
             "key": item.key,
             "label": item.label,

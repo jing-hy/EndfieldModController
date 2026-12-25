@@ -26,12 +26,22 @@ def find_manual_mods(ports: Ports, staging_root: Path) -> list[Path]:
     return out
 
 
-def same_mod(ports: Ports, a: Path, b: Path) -> bool:
+def same_mod(ports: Ports, a: Path, b: Path,
+             _ns_cache: dict[Path, set[str]] | None = None) -> bool:
     """两个目录是不是同一个 Mod：先比目录名，再比 namespace 特征。"""
     if a.name == b.name:
         return True
-    sig_a = ports.ini.read_namespaces(a)
-    return bool(sig_a) and sig_a == ports.ini.read_namespaces(b)
+    if _ns_cache is None:
+        sig_a = ports.ini.read_namespaces(a)
+        return bool(sig_a) and sig_a == ports.ini.read_namespaces(b)
+    if a not in _ns_cache:
+        _ns_cache[a] = ports.ini.read_namespaces(a)
+    sig_a = _ns_cache[a]
+    if not sig_a:
+        return False
+    if b not in _ns_cache:
+        _ns_cache[b] = ports.ini.read_namespaces(b)
+    return sig_a == _ns_cache[b]
 
 
 def import_manual_mods(ports: Ports, config: Any, log: Logger | None = None) -> dict[str, Any]:
@@ -66,9 +76,10 @@ def import_manual_mods(ports: Ports, config: Any, log: Logger | None = None) -> 
 
     ports.files.mkdirs(library_root)
     known = [p for p in ports.files.iter_dir(library_root) if ports.files.is_dir(p)]
+    ns_cache: dict[Path, set[str]] = {}
 
     for src in manual:
-        target = next((p for p in known if same_mod(ports, src, p)), None)
+        target = next((p for p in known if same_mod(ports, src, p, ns_cache)), None)
         if target is None:
             target = library_root / src.name
             if ports.files.exists(target):

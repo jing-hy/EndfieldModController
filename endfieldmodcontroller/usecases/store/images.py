@@ -36,14 +36,28 @@ def prepare_images(ports: Any, config: Any, urls: Iterable[str], *, timeout: int
 
     now = time.monotonic()
     files: dict[str, str] = {}
+    missing: list[str] = []
+    cached_name_fn = getattr(ports.images, "cached_name", None)
+    if callable(cached_name_fn):
+        for url in wanted:
+            name = cached_name_fn(config, url)
+            if name:
+                files[url] = name
+            else:
+                missing.append(url)
+    else:
+        for url in wanted:
+            if ports.images.cached(config, url):
+                files[url] = ports.images.cache_name(config, url)
+            else:
+                missing.append(url)
+
     pending: list[str] = []
     cooling: list[str] = []
     with _INFLIGHT_LOCK:
-        for url in wanted:
-            if ports.images.cached(config, url):
-                _FAILED_AT.pop(url, None)
-                files[url] = ports.images.cache_name(config, url)
-                continue
+        for url in files:
+            _FAILED_AT.pop(url, None)
+        for url in missing:
             failed_ts = _FAILED_AT.get(url)
             if failed_ts is not None and (now - failed_ts) < _FAILED_TTL_SECONDS:
                 cooling.append(url)

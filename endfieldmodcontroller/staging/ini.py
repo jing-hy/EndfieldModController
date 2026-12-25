@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import Any
 
@@ -30,19 +31,34 @@ def read_namespaces(path: Path) -> set[str]:
     读不到的文件跳过 —— 少一条特征只会让比对更保守，不会误判成同一个 Mod。
     """
     sig: set[str] = set()
+    inis: list[str] = []
     try:
-        inis = list(Path(path).rglob("*.ini"))
+        stack = [str(path)]
+        while stack:
+            current = stack.pop()
+            try:
+                with os.scandir(current) as entries:
+                    for entry in entries:
+                        try:
+                            if entry.is_dir(follow_symlinks=False):
+                                stack.append(entry.path)
+                            elif entry.is_file(follow_symlinks=False) and entry.name.lower().endswith(".ini"):
+                                inis.append(entry.path)
+                        except OSError:
+                            continue
+            except OSError:
+                continue
     except OSError:
         return sig
     for ini in inis:
         try:
-            text = ini.read_text(encoding="utf-8", errors="replace")
+            with open(ini, encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    stripped = line.strip()
+                    if stripped.startswith("namespace"):
+                        sig.add(stripped.replace(" ", "").lower())
         except OSError:
             continue
-        for line in text.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("namespace"):
-                sig.add(stripped.replace(" ", "").lower())
     return sig
 
 

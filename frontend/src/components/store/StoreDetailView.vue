@@ -77,7 +77,7 @@ const isDisabled = computed(() => !props.downloadable || action.value.disabled);
         <div class="thumb-row">
           <div v-for="(img, index) in images" :key="index" class="thumb-cell"
                :data-thumb="thumbUrl(img)" @click="emit('lightbox', img)">
-            <img v-if="imageSrc(img)" :src="imageSrc(img)" alt="" />
+            <img v-if="imageSrc(img)" :src="imageSrc(img)" alt="" loading="lazy" decoding="async" />
             <!-- 连续 2 分钟没进展：说一句实话 + 给重试入口（占位块仍是它的直接子 div） -->
             <div v-else-if="stalled" class="flex flex-col items-center gap-1">
               <span style="font-size: var(--fs-xs); color: var(--text-muted)">{{ t("图没取回来") }}</span>

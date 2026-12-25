@@ -93,22 +93,24 @@ def empty_selection(ports: Ports, library_root: Path, staging_root: Path, runtim
     #    （`MC_` 前缀 / manifest 里记过的路径）。用户手动放进 Mods 的目录留着 ——
     #    `staging_mods_dir` 可能就是他自己那份 XXMI 的 Mods，删了就真没了。
     kept_manual: list[str] = []
-    manifest_targets: list[str] = []
+    manifest_targets: set[str] = set()
     manifest_path = staging_root / MANAGED_DIR_NAME / "active_targets.json"
     if ports.files.is_file(manifest_path):
         try:
-            manifest_targets = [
+            manifest_targets = {
                 str(ports.files.resolve(Path(item)))
                 for item in ports.files.read_json(manifest_path) or []
-            ]
+            }
         except Exception:
-            manifest_targets = []
+            manifest_targets = set()
     try:
         for child in list(ports.files.iter_dir(staging_root)):
             if ports.files.is_dir(child) and child.name not in keep:
                 if not ports.safety.is_library_safe(library_root, child):
                     continue                      # 双保险：绝不删库里的任何东西
-                if child.name.startswith("MC_") or str(ports.files.resolve(child)) in manifest_targets:
+                if child.name.startswith("MC_") or (
+                    manifest_targets and str(ports.files.resolve(child)) in manifest_targets
+                ):
                     ports.files.remove_tree(child, ignore_errors=True)
                     cleared += 1
                 else:

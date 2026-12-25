@@ -245,6 +245,7 @@ def mesh_tokens(
     source = list(lines) if lines is not None else ini_text.splitlines()
     if not source:
         return []
+    needle = "$" + var_name
     ref = re.compile(r"\$" + re.escape(var_name) + r"(?![A-Za-z0-9_])")
     found: list[str] = []
     seen: set[str] = set()
@@ -257,7 +258,7 @@ def mesh_tokens(
         found.append(text)
 
     for index, line in enumerate(source):
-        if not ref.search(line):
+        if needle not in line or not ref.search(line):
             continue
         for probe in range(max(0, index - window), min(len(source), index + window + 1)):
             for match in _MESH_RE.finditer(source[probe]):

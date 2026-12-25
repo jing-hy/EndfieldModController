@@ -251,6 +251,7 @@ class DepsMixin:
                 self._dep_task["log"].append("正在检查所有组件与依赖状态…")
                 self._dep_task["plan_ready"] = False
                 need_assets = False
+                asset_rep: dict[str, Any] | None = None
                 if not lite:
                     try:
                         asset_rep = runtime_assets.asset_report(self.config)
@@ -259,6 +260,7 @@ class DepsMixin:
                         need_assets = True
                 need_builtin = bool(self.config.use_builtin_runtime)
                 need_dlss5 = False
+                dlss5_rep: dict[str, Any] | None = None
                 if not lite:
                     try:
                         dlss5_rep = dlss5_fetcher.component_report(self.config)
@@ -319,7 +321,8 @@ class DepsMixin:
                 #    放在最前 —— 后面的 DLSS5 组件与游戏目录补齐都可能用到它。
                 try:
                     if dry_run:
-                        for name, item in runtime_assets.asset_report(self.config).items():
+                        items = asset_rep if asset_rep is not None else runtime_assets.asset_report(self.config)
+                        for name, item in items.items():
                             results.append(_NS(
                                 key=f"nvngx:{name}",
                                 status=str(item.get("status") or ""),
@@ -378,7 +381,8 @@ class DepsMixin:
                 # ② DLSS5 组件：有公开上游的那几个（ReShade 底座 / DLSS5-Feeder / iMMERSE shader）
                 try:
                     if dry_run:
-                        for key, item in dlss5_fetcher.component_report(self.config).items():
+                        items = dlss5_rep if dlss5_rep is not None else dlss5_fetcher.component_report(self.config)
+                        for key, item in items.items():
                             results.append(_NS(
                                 key=key,
                                 status=str(item.get("status") or ""),

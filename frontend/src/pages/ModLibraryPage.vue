@@ -125,7 +125,7 @@ const libraryModCount = computed(() =>
           <button v-for="c in gallery.characters" :key="c.name" class="char-cell"
                   :title="`${c.name}${c.codename ? ' · ' + c.codename : ''} · ${c.count} ${t('个 Mod')}`"
                   @click="openCharacter(c.name)">
-            <img v-if="avatarSrc(c)" :src="avatarSrc(c)" class="char-avatar" alt="" />
+            <img v-if="avatarSrc(c)" :src="avatarSrc(c)" class="char-avatar" alt="" loading="lazy" decoding="async" />
             <span v-else class="char-avatar is-letter">
               {{ (c.name || "?").slice(0, 1) }}
             </span>

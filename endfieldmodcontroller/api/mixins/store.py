@@ -187,18 +187,20 @@ class StoreMixin:
         名单本身走会话态缓存（启动预热建一次、库一变就失效），见 UC_STATE.installed_rows_snapshot。
         """
         facts: list[dict[str, Any]] = []
+        info_name = moddl.DOWNLOAD_INFO_NAME
         for mod in self._mods():
-            folder = Path(str(getattr(mod, "path", "") or ""))
+            folder_str = str(getattr(mod, "path", "") or "")
+            folder = Path(folder_str)
             try:
-                mtime = folder.stat().st_mtime
+                mtime = os.stat(folder_str).st_mtime
             except OSError:
                 mtime = 0.0
             facts.append({
-                "id": mod.id, "name": mod.name, "folder": str(folder),
+                "id": mod.id, "name": mod.name, "folder": folder_str,
                 "source": str(getattr(mod, "source", "") or ""),
                 "source_id": str(getattr(mod, "source_id", "") or ""),
                 "source_page": str(getattr(mod, "source_page", "") or ""),
-                "info": fsutil.read_json(folder / moddl.DOWNLOAD_INFO_NAME),
+                "info": _sc.read_json_file_cached(self, folder / info_name),
                 "mtime": mtime,
             })
         return uc_installed.build_rows(facts, banana_id_of=moddl.gamebanana_id)
@@ -211,7 +213,12 @@ class StoreMixin:
         """
         rows = uc_state.installed_rows_snapshot(
             self.session_ports, self.mod_store_installed_list, self._mods_lock)
-        return uc_installed.build_maps(rows)
+        cached = getattr(self, "_installed_maps_mem", None)
+        if cached is not None and cached[0] is rows:
+            return cached[1]
+        built = uc_installed.build_maps(rows)
+        self._installed_maps_mem = (rows, built)
+        return built
 
     def mod_store_installed_map(self) -> dict[str, Any]:
         """给商城卡片标注用：`{香蕉网 mod id(字符串): {...}}`（只含认得出 id 的那些）。"""
@@ -221,26 +228,20 @@ class StoreMixin:
     def _store_filter(items: list[dict[str, Any]], *, category: int = 0, character: str = "",
                       sort: str = "updated", nsfw: str = "blur",
                       query: str = "") -> list[dict[str, Any]]:
-        """本地筛选 + 排序（分类、角色、R18 档位、关键词）。"""
-        rows = list(items)
-        if category:
-            root = moddl.GAMEBANANA_ROOT_CATEGORIES.get(int(category), "")
-            if root:
-                rows = [row for row in rows
-                        if str(row.get("root_category") or "").strip().lower() == root.lower()]
-        if character:
-            want = character.strip().lower()
-            rows = [row for row in rows
-                    if str(row.get("character") or "").strip().lower() == want]
-        if str(nsfw) == "hide":
-            rows = [row for row in rows if not row.get("nsfw")]
-        if query:
-            needle = query.lower()
-            rows = [row for row in rows
-                    if needle in str(row.get("name") or "").lower()
-                    or needle in str(row.get("author") or "").lower()
-                    or needle in str(row.get("character") or "").lower()
-                    or needle in str(row.get("root_category") or "").lower()]
+        """本地筛选 + 排序（分类、角色、R18 档位、关键词）—— 单遍过滤。"""
+        root_want = str(moddl.GAMEBANANA_ROOT_CATEGORIES.get(int(category), "")).lower() if category else ""
+        char_want = character.strip().lower() if character else ""
+        hide_nsfw, needle = str(nsfw) == "hide", query.lower() if query else ""
+        if not (root_want or char_want or hide_nsfw or needle):
+            return modstore.sort_items(items, sort)
+        rows = [
+            row for row in items
+            if (not hide_nsfw or not row.get("nsfw"))
+            and (not root_want or str(row.get("root_category") or "").strip().lower() == root_want)
+            and (not char_want or str(row.get("character") or "").strip().lower() == char_want)
+            and (not needle or any(needle in str(row.get(k) or "").lower()
+                                   for k in ("name", "author", "character", "root_category")))
+        ]
         return modstore.sort_items(rows, sort)
 
     def _store_payload(self, rows: list[dict[str, Any]], *, total: int, page: int,

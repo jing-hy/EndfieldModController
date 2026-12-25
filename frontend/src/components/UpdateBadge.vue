@@ -41,7 +41,10 @@ function stopPolling() {
   if (dlTimer.value) { clearInterval(dlTimer.value); dlTimer.value = null; }
 }
 
+let pollInFlight = false;
 async function pollDownload() {
+  if (pollInFlight) return;
+  pollInFlight = true;
   try {
     const p = await call("get_dependency_progress");
     const pct = Math.round(Number(p && p.percent) || 0);
@@ -95,7 +98,9 @@ async function pollDownload() {
         await showAlert(t("更新失败"), msg || t("没下成，稍后再试。"));
       }
     }
-  } catch (e) { /* 拿不到就下一轮再试 */ }
+  } catch (e) { /* 拿不到就下一轮再试 */ } finally {
+    pollInFlight = false;
+  }
 }
 
 /** 问用户要不要**立刻重启安装**（用户 2026-10-01 要求：下载完要弹窗让他选）。 */

@@ -55,7 +55,7 @@ const emit = defineEmits(["save", "theme-base", "theme-accent", "choose-backgrou
           <!-- 已设置：缩略图 + 选择 / 清除；未设置：只有「选择图片…」 -->
           <div v-if="backgroundUrl" class="bg-preview-wrap">
             <div class="bg-thumb">
-              <img :src="backgroundUrl" :alt="t('背景预览')" />
+              <img :src="backgroundUrl" :alt="t('背景预览')" decoding="async" />
             </div>
             <div style="display: flex; flex-direction: column; gap: var(--sp-2)">
               <Btn size="sm" @click="emit('choose-background')">{{ t("选择图片…") }}</Btn>

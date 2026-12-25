@@ -26,12 +26,32 @@ def available_drives() -> list[str]:
     """动态列出当前可用盘符（不写死 C:/D:/E:）。"""
     import string
 
-    drives: list[str] = []
-    for letter in string.ascii_uppercase:
-        root = Path(f"{letter}:/")
+    if os.name == "nt":
         try:
-            if root.is_dir():
-                drives.append(f"{letter}:/")
+            import ctypes
+
+            mask = ctypes.windll.kernel32.GetLogicalDrives()
+        except (AttributeError, OSError):
+            mask = 0
+        if mask:
+            drives: list[str] = []
+            for idx, letter in enumerate(string.ascii_uppercase):
+                if not (mask & (1 << idx)):
+                    continue
+                root = f"{letter}:/"
+                try:
+                    if os.path.isdir(root):
+                        drives.append(root)
+                except OSError:
+                    continue
+            return drives
+
+    drives = []
+    for letter in string.ascii_uppercase:
+        root = f"{letter}:/"
+        try:
+            if os.path.isdir(root):
+                drives.append(root)
         except OSError:
             continue
     return drives
@@ -88,33 +108,36 @@ def _scan_game_dir() -> str:
         "EndField Game",
         "Arknights Endfield",
     )
+    drives = available_drives()
     # ① 常见启动器目录
-    for drive in available_drives():
+    for drive in drives:
         for parent in ("Hypergryph Launcher", "GRYPHLINK", "Program Files/GRYPHLINK", "Games/Hypergryph Launcher"):
-            base = Path(drive) / parent
-            if not base.is_dir():
+            base = os.path.join(drive, parent)
+            if not os.path.isdir(base):
                 continue
             for layout in layouts:
-                candidate = base / layout
-                if (candidate / "Endfield.exe").is_file():
-                    return str(candidate)
+                candidate = os.path.join(base, layout)
+                if os.path.isfile(os.path.join(candidate, "Endfield.exe")):
+                    return str(Path(candidate))
     # ② 盘符下一层扫描（覆盖自定义安装位置）
-    for drive in available_drives():
-        base = Path(drive)
+    for drive in drives:
         try:
-            children = list(base.iterdir())
+            with os.scandir(drive) as scan:
+                for entry in scan:
+                    try:
+                        if not entry.is_dir(follow_symlinks=False):
+                            continue
+                    except OSError:
+                        continue
+                    for layout in layouts:
+                        candidate = os.path.join(entry.path, layout)
+                        try:
+                            if os.path.isfile(os.path.join(candidate, "Endfield.exe")):
+                                return str(Path(candidate))
+                        except OSError:
+                            continue
         except OSError:
             continue
-        for child in children:
-            if not child.is_dir():
-                continue
-            for layout in layouts:
-                candidate = child / layout
-                try:
-                    if (candidate / "Endfield.exe").is_file():
-                        return str(candidate)
-                except OSError:
-                    continue
     return ""
 
 
@@ -162,22 +185,24 @@ def _scan_xxmi() -> str:
                 return str(candidate)
     # Shallow scan of common drive roots for folders whose name contains xxmi.
     for drive in available_drives():
-        base = Path(drive)
-        if not base.is_dir():
-            continue
         try:
-            children = list(base.iterdir())
+            with os.scandir(drive) as scan:
+                for entry in scan:
+                    if "xxmi" not in entry.name.lower():
+                        continue
+                    try:
+                        if not entry.is_dir(follow_symlinks=False):
+                            continue
+                    except OSError:
+                        continue
+                    for candidate in (
+                        os.path.join(entry.path, "Resources", "Bin", "XXMI Launcher.exe"),
+                        os.path.join(entry.path, "XXMI Launcher.exe"),
+                    ):
+                        if os.path.isfile(candidate):
+                            return str(Path(candidate))
         except OSError:
             continue
-        for child in children:
-            if "xxmi" not in child.name.lower() or not child.is_dir():
-                continue
-            for candidate in (
-                child / "Resources" / "Bin" / "XXMI Launcher.exe",
-                child / "XXMI Launcher.exe",
-            ):
-                if candidate.is_file():
-                    return str(candidate)
     found = shutil.which("XXMI Launcher.exe")
     return found or ""
 
@@ -195,29 +220,27 @@ def auto_detect_secondary_motion() -> str:
         if candidate.is_file():
             return str(builtin)
 
-    candidates: list[Path] = []
-    for root in [Path(d) for d in available_drives()]:
-        if not root.is_dir():
-            continue
+    for drive in available_drives():
         try:
-            children = list(root.iterdir())
+            with os.scandir(drive) as scan:
+                for entry in scan:
+                    low = entry.name.lower()
+                    if not ("shakingbreast" in low or low.startswith("secondarymotion") or "secondary-motion" in low):
+                        continue
+                    try:
+                        if not entry.is_dir(follow_symlinks=False):
+                            continue
+                    except OSError:
+                        continue
+                    for candidate in (
+                        os.path.join(entry.path, "SecondaryMotion", "SecondaryMotion.Manager.exe"),
+                        os.path.join(entry.path, "SecondaryMotion.Manager.exe"),
+                    ):
+                        if os.path.isfile(candidate):
+                            return str(Path(entry.path))
         except OSError:
             continue
-        for child in children:
-            if not child.is_dir():
-                continue
-            low = child.name.lower()
-            if "shakingbreast" in low or low.startswith("secondarymotion") or "secondary-motion" in low:
-                for candidate in (
-                    child / "SecondaryMotion" / "SecondaryMotion.Manager.exe",
-                    child / "SecondaryMotion.Manager.exe",
-                ):
-                    if candidate.is_file():
-                        candidates.append(child)
-                        break
-        if candidates:
-            break
-    return str(candidates[0]) if candidates else ""
+    return ""
 
 
 def auto_detect_migoto_loader(refresh: bool = False) -> str:
@@ -234,38 +257,67 @@ def auto_detect_migoto_loader(refresh: bool = False) -> str:
     return result
 
 
+_MIGOTO_SKIP_ROOT_DIRS = frozenset({
+    "$recycle.bin",
+    "system volume information",
+    "windows",
+    "recovery",
+    "perflogs",
+    "msocache",
+    "config.msi",
+    "programdata",
+})
+
+
+def _walk_migoto_dir(dirpath: str, depth: int, max_depth: int = 4) -> str:
+    """用 os.scandir 递归浅扫目录，找 loader.exe + d3d11.dll + d3dx.ini。"""
+    try:
+        with os.scandir(dirpath) as scan:
+            subdirs: list[str] = []
+            has_loader = False
+            for entry in scan:
+                name_low = entry.name.lower()
+                if name_low == "loader.exe":
+                    try:
+                        if entry.is_file(follow_symlinks=False):
+                            has_loader = True
+                    except OSError:
+                        pass
+                    continue
+                if depth < max_depth:
+                    if depth == 0 and name_low in _MIGOTO_SKIP_ROOT_DIRS:
+                        continue
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            subdirs.append(entry.path)
+                    except OSError:
+                        continue
+    except OSError:
+        return ""
+    if has_loader:
+        if os.path.isfile(os.path.join(dirpath, "d3d11.dll")) and os.path.isfile(os.path.join(dirpath, "d3dx.ini")):
+            return str(Path(dirpath) / "loader.exe")
+    for sub in subdirs:
+        found = _walk_migoto_dir(sub, depth + 1, max_depth)
+        if found:
+            return found
+    return ""
+
+
 def _scan_migoto_loader() -> str:
     """Find a working 3DMigoto loader directory (loader.exe + d3d11.dll + d3dx.ini)."""
     # 打包后 `__file__` 指向 PyInstaller 的临时解包目录，这里必须用 PROJECT_ROOT
     # （= exe 所在目录），否则永远找不到内嵌的 runtime/migoto ——
     # 与 detect_project_root() 的约定保持一致（2026-10-01 修）。
     root = PROJECT_ROOT
-    candidates: list[Path] = []
     for internal in (root / "runtime" / "migoto" / "loader.exe", root / "runtime" / "builtin" / "XXMI" / "EFMI" / "loader.exe"):
         if internal.is_file():
-            candidates.append(internal)
-    roots = [Path(d) for d in available_drives()]
-    for root in roots:
-        if not root.is_dir():
-            continue
-        base_depth = len(root.parts)
-        try:
-            for dirpath, dirnames, filenames in os.walk(root):
-                depth = len(Path(dirpath).parts) - base_depth
-                if depth > 4:
-                    dirnames[:] = []
-                    continue
-                if "loader.exe" not in {name.lower() for name in filenames}:
-                    continue
-                directory = Path(dirpath)
-                if (directory / "d3d11.dll").is_file() and (directory / "d3dx.ini").is_file():
-                    candidates.append(directory / "loader.exe")
-                    break
-        except OSError:
-            continue
-        if candidates:
-            break
-    return str(candidates[0]) if candidates else ""
+            return str(internal)
+    for drive in available_drives():
+        found = _walk_migoto_dir(drive, 0, 4)
+        if found:
+            return found
+    return ""
 
 
 def auto_detect_official_launcher(refresh: bool = False) -> str:
@@ -281,44 +333,54 @@ def auto_detect_official_launcher(refresh: bool = False) -> str:
 def _launcher_candidates(root: Path) -> list[Path]:
     """在启动器根目录下找 `Launcher.exe`（根目录或任意版本号子目录）。"""
     found: list[Path] = []
-    direct = root / "Launcher.exe"
-    if direct.is_file():
-        found.append(direct)
+    root_str = str(root)
+    direct = os.path.join(root_str, "Launcher.exe")
+    if os.path.isfile(direct):
+        found.append(Path(direct))
+    sub_found: list[tuple[str, str]] = []
     try:
-        children = sorted(root.iterdir(), key=lambda p: p.name, reverse=True)
+        with os.scandir(root_str) as scan:
+            for entry in scan:
+                try:
+                    if not entry.is_dir(follow_symlinks=False):
+                        continue
+                except OSError:
+                    continue
+                candidate = os.path.join(entry.path, "Launcher.exe")
+                if os.path.isfile(candidate):
+                    sub_found.append((entry.name, candidate))
     except OSError:
         return found
-    for child in children:
-        if not child.is_dir():
-            continue
-        candidate = child / "Launcher.exe"
-        if candidate.is_file():
-            found.append(candidate)
+    sub_found.sort(key=lambda item: item[0], reverse=True)
+    for _name, candidate in sub_found:
+        found.append(Path(candidate))
     return found
 
 
 def _scan_official_launcher() -> str:
     """Find the Hypergryph / Gryphline official launcher near the game directory."""
-    candidates: list[Path] = []
     # 先由自动搜到的游戏目录反推启动器（游戏目录通常是 <root>\\games\\Endfield Game）
     game = auto_detect_game_dir()
     if game:
         for parent in list(Path(game).parents)[:3]:
-            candidates.extend(_launcher_candidates(parent))
-    if candidates:
-        return str(candidates[0])
+            found = _launcher_candidates(parent)
+            if found:
+                return str(found[0])
     for drive in available_drives():
-        base = Path(drive)
-        if not base.is_dir():
-            continue
         try:
-            for child in base.iterdir():
-                low = child.name.lower()
-                if not child.is_dir() or not any(tag in low for tag in ("hypergryph", "gryphline", "gryphlink")):
-                    continue
-                found = _launcher_candidates(child)
-                if found:
-                    return str(found[0])
+            with os.scandir(drive) as scan:
+                for entry in scan:
+                    low = entry.name.lower()
+                    if not any(tag in low for tag in ("hypergryph", "gryphline", "gryphlink")):
+                        continue
+                    try:
+                        if not entry.is_dir(follow_symlinks=False):
+                            continue
+                    except OSError:
+                        continue
+                    found = _launcher_candidates(Path(entry.path))
+                    if found:
+                        return str(found[0])
         except OSError:
             continue
     return ""

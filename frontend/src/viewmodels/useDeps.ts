@@ -135,6 +135,7 @@ export function useDeps() {
   }
 
   let wasRunning = false;
+  let polling = false;
 
   /**
    * 轮询一次依赖任务状态。
@@ -143,6 +144,8 @@ export function useDeps() {
    * 原先"装完了还显示待补齐"就是因为这里只更新进度、从不刷新清单（2026-10-03 修）。
    */
   async function pollProgress() {
+    if (polling) return;
+    polling = true;
     try {
       const snapshot = (await call("get_dependency_progress")) as Record<string, unknown> | null;
       if (!snapshot) return;
@@ -174,12 +177,18 @@ export function useDeps() {
       wasRunning = view.running;
     } catch {
       /* 轮询失败保持上一次显示，不打扰用户 */
+    } finally {
+      polling = false;
     }
   }
 
   let timer: ReturnType<typeof setInterval> | null = null;
   function startPolling() {
-    if (!timer) timer = setInterval(() => { void pollProgress(); }, POLL_MS);
+    if (!timer) {
+      timer = setInterval(() => {
+        if (!document.hidden) void pollProgress();
+      }, POLL_MS);
+    }
   }
   function stopPolling() {
     if (timer) {

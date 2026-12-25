@@ -73,6 +73,10 @@ class ImagesAdapter:
     def cache_name(self, config: Any, url: str) -> str:
         return _paths.thumb_path(config, url).name
 
+    def cached_name(self, config: Any, url: str) -> str:
+        path = _paths.thumb_path(config, url)
+        return path.name if path.is_file() else ""
+
     def fetch_many(self, config: Any, urls: list[str], *, timeout: int, workers: int,
                    log: Logger | None) -> list[bool]:
         return _images.fetch_many(config, urls, timeout=timeout, workers=workers, log=log)

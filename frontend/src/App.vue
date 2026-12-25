@@ -149,7 +149,7 @@ onMounted(() => {
   }, 500);
   badge.start();
   modDlTimer = setInterval(() => {
-    if (currentPort()) void modDownloadWatch.check();
+    if (!document.hidden && currentPort()) void modDownloadWatch.check();
   }, 2000);
 });
 

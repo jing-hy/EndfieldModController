@@ -11,22 +11,29 @@ export const POLL_INTERVAL_MS = 2000;
 
 export function useDownloadsBadge() {
   let timer: ReturnType<typeof setInterval> | null = null;
+  let polling = false;
 
   async function pollOnce(): Promise<void> {
+    if (polling) return;
     // 没有端口（预览页 / 浏览器直开）时直接跳过，别让 call() 等满 15 秒。
     if (!currentPort()) return;
+    polling = true;
     try {
       const result = (await call("downloads_active_count")) as { active?: number } | null;
       store.activeDownloads = Number((result && result.active) || 0);
     } catch {
       /* 静默：下次轮询再说 */
+    } finally {
+      polling = false;
     }
   }
 
   function start(intervalMs: number = POLL_INTERVAL_MS): void {
     stop();
     void pollOnce();
-    timer = setInterval(() => void pollOnce(), intervalMs);
+    timer = setInterval(() => {
+      if (!document.hidden) void pollOnce();
+    }, intervalMs);
   }
 
   function stop(): void {

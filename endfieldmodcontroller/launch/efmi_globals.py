@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 """EFMI d3dx.ini 的全局变量与早加载纠正。"""
 from __future__ import annotations
+import os
 import re
 from pathlib import Path
 from typing import Iterable
@@ -26,10 +27,22 @@ def _efmi_core_global_keys(core_dir: Path | None) -> set[str]:
     """壳：遍历 core 目录的 ini 读成文本，判定交给 `extract_global_keys`。"""
     if core_dir is None or not core_dir.is_dir():
         return set()
-    try:
-        files = list(core_dir.rglob("*.ini"))
-    except OSError:
-        return set()
+    files: list[Path] = []
+    stack = [str(core_dir)]
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False) and entry.name.lower().endswith(".ini"):
+                            files.append(Path(entry.path))
+                    except OSError:
+                        continue
+        except OSError:
+            continue
     texts: list[str] = []
     for candidate in files:
         try:
@@ -53,10 +66,22 @@ def ensure_efmi_library_globals(d3dx_ini: Path, library_root: Path, core_dir: Pa
     if not d3dx_ini.is_file() or not library_root.is_dir():
         return False
     declarations: dict[str, str] = {}
-    try:
-        candidates = list(library_root.rglob("d3dx.ini"))
-    except OSError:
-        candidates = []
+    candidates: list[Path] = []
+    stack = [str(library_root)]
+    while stack:
+        current = stack.pop()
+        try:
+            with os.scandir(current) as entries:
+                for entry in entries:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            stack.append(entry.path)
+                        elif entry.is_file(follow_symlinks=False) and entry.name.lower() == "d3dx.ini":
+                            candidates.append(Path(entry.path))
+                    except OSError:
+                        continue
+        except OSError:
+            continue
     for candidate in candidates:
         try:
             lines = candidate.read_text(encoding="utf-8", errors="replace").splitlines()

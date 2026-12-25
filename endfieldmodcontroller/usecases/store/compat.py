@@ -40,6 +40,12 @@ _TEXT_RULES: tuple[tuple[re.Pattern[str], str], ...] = (
 
 _ARCHIVE_SUFFIXES = (".zip", ".7z", ".rar")
 
+# 单次快速粗筛：绝大多数正常 Mod 标题都不含这些关键词，命中后再逐条匹配确定文案。
+_ANY_TEXT_SIGNAL_RE = re.compile(
+    r"bem|better\s*endfield|ini|eff",
+    re.I,
+)
+
 
 def _check_files(files: Iterable[dict[str, Any]] | None) -> tuple[bool, str]:
     names = [
@@ -59,8 +65,14 @@ def _check_files(files: Iterable[dict[str, Any]] | None) -> tuple[bool, str]:
 
 
 def _check_text(*parts: Any) -> tuple[bool, str]:
-    joined = "\n".join(str(part or "") for part in parts if part)
-    if not joined.strip():
+    if len(parts) == 1:
+        joined = str(parts[0] or "")
+    else:
+        non_empty = [str(part) for part in parts if part]
+        if not non_empty:
+            return False, ""
+        joined = non_empty[0] if len(non_empty) == 1 else "\n".join(non_empty)
+    if not joined or not _ANY_TEXT_SIGNAL_RE.search(joined):
         return False, ""
     for pattern, reason in _TEXT_RULES:
         if pattern.search(joined):
@@ -76,11 +88,15 @@ def detect_unsupported(
     description: Any = "",
 ) -> dict[str, Any]:
     """返回 `{"maybe_unsupported": bool, "unsupported_reason": str}`。"""
-    flagged, reason = _check_files(files)
-    if flagged:
-        return {"maybe_unsupported": True, "unsupported_reason": reason}
+    if files:
+        flagged, reason = _check_files(files)
+        if flagged:
+            return {"maybe_unsupported": True, "unsupported_reason": reason}
     title = (item or {}).get("name") if isinstance(item, dict) else ""
-    flagged, reason = _check_text(title, summary, description)
+    if not summary and not description:
+        flagged, reason = _check_text(title)
+    else:
+        flagged, reason = _check_text(title, summary, description)
     return {
         "maybe_unsupported": bool(flagged),
         "unsupported_reason": reason if flagged else "",
@@ -89,14 +105,18 @@ def detect_unsupported(
 
 def apply_cached(item: dict[str, Any], cached_items: Any) -> dict[str, Any]:
     """按缓存结果（优先）或标题规则给列表条目打标。"""
-    table = cached_items if isinstance(cached_items, dict) else {}
-    hit = table.get(str(item.get("id") or ""))
-    if isinstance(hit, dict) and hit.get("maybe_unsupported"):
-        return {
-            "maybe_unsupported": True,
-            "unsupported_reason": str(hit.get("unsupported_reason") or ""),
-        }
-    return detect_unsupported(item)
+    if isinstance(cached_items, dict) and cached_items:
+        hit = cached_items.get(str(item.get("id") or ""))
+        if isinstance(hit, dict) and hit.get("maybe_unsupported"):
+            return {
+                "maybe_unsupported": True,
+                "unsupported_reason": str(hit.get("unsupported_reason") or ""),
+            }
+    flagged, reason = _check_text(item.get("name"))
+    return {
+        "maybe_unsupported": bool(flagged),
+        "unsupported_reason": reason if flagged else "",
+    }
 
 
 def update_cache(cached: Any, mod_id: Any, compat: dict[str, Any]) -> tuple[dict[str, Any], bool]:

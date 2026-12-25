@@ -259,8 +259,11 @@ export function useOverlay() {
     }
   }
 
+  let statusPolling = false;
+
   async function refreshStatus() {
-    if (!ready("status")) return;
+    if (statusPolling || !ready("status")) return;
+    statusPolling = true;
     try {
       const next = (await call("status")) as OverlayStatus | null;
       const wasBusy = !!status.value.reload_busy;
@@ -285,6 +288,8 @@ export function useOverlay() {
       lastRevision = revision;
     } catch {
       /* 状态轮询失败不打扰用户，下一轮再试 */
+    } finally {
+      statusPolling = false;
     }
   }
 
@@ -385,7 +390,9 @@ export function useOverlay() {
     await bootstrap();
     lastOpenSeq = Number((status.value && status.value.open_seq) || 0);
     lastRevision = String((status.value && status.value.actions_revision) || "");
-    statusTimer = window.setInterval(refreshStatus, POLL_MS);
+    statusTimer = window.setInterval(() => {
+      if (!document.hidden) void refreshStatus();
+    }, POLL_MS);
     window.addEventListener("keydown", onKeydown);
   });
 

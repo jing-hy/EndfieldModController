@@ -236,20 +236,27 @@ export function useLaunch() {
   }
 
   // ── 日志：轮询后端 launch.log（先立刻拉一次，再 1.5 秒一次，60 秒后停）────
+  let logInFlight = false;
   async function pullLaunchLog(): Promise<void> {
+    if (logInFlight) return;
+    logInFlight = true;
     try {
       const reply = await call<LaunchLogReply>("read_launch_log", 200);
       const text = normalizeLogText(reply && reply.text);
       if (text) logText.value = text;
     } catch {
       /* 读不到就保持原样 */
+    } finally {
+      logInFlight = false;
     }
   }
 
   function startLogPolling(): void {
     logPolling.value = true;
     if (logTimer) return;
-    logTimer = setInterval(() => { void pullLaunchLog(); }, LOG_POLL_MS);
+    logTimer = setInterval(() => {
+      if (!document.hidden) void pullLaunchLog();
+    }, LOG_POLL_MS);
     logStopTimer = setTimeout(() => stopLogPolling(), LOG_POLL_WINDOW_MS);
   }
 
@@ -265,12 +272,17 @@ export function useLaunch() {
   }
 
   // ── 「游戏在不在跑」：只用来决定按钮布局，一次 IPC 查询开销极小 ──────────
+  let liveInFlight = false;
   async function refreshGameLive(): Promise<void> {
+    if (liveInFlight) return;
+    liveInFlight = true;
     try {
       const reply = await call<RunningReply>("game_running");
       gameLive.value = !!(reply && reply.running);
     } catch {
       /* 查询失败保持原状态，不能因为一次失败把按钮弹回去 */
+    } finally {
+      liveInFlight = false;
     }
   }
 
@@ -757,7 +769,11 @@ export function useLaunch() {
   // ── 生命周期（KeepAlive：切走切回状态还在）────────────────────────────────
   onMounted(() => {
     void refreshGameLive();
-    if (!liveTimer) liveTimer = setInterval(() => { void refreshGameLive(); }, GAME_POLL_MS);
+    if (!liveTimer) {
+      liveTimer = setInterval(() => {
+        if (!document.hidden) void refreshGameLive();
+      }, GAME_POLL_MS);
+    }
     // 杀毒检测走 PowerShell（1~3 秒），页面一加载就发、**不 await**：点启动时结果通常已经回来了。
     call<AntivirusReply>("antivirus_check")
       .then((reply) => { antivirusInfo.value = reply || null; })
@@ -767,7 +783,11 @@ export function useLaunch() {
   // 官方文件修复补完 ⇒ 下载页置 autoLaunchPending 并切回本页：直接再跑一次一键启动。
   onActivated(() => {
     void refreshGameLive();
-    if (!liveTimer) liveTimer = setInterval(() => { void refreshGameLive(); }, GAME_POLL_MS);
+    if (!liveTimer) {
+      liveTimer = setInterval(() => {
+        if (!document.hidden) void refreshGameLive();
+      }, GAME_POLL_MS);
+    }
     if (!store.autoLaunchPending) return;
     store.autoLaunchPending = false;
     if (running.value) return;

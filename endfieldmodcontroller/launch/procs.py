@@ -324,7 +324,7 @@ def xxmi_process_running(config: AppConfig) -> bool:
     path = config.xxmi_launcher_path
     if path is None:
         return False
-    return bool(_image_pids(Path(str(path)).name))
+    return bool(_running_process_names([Path(str(path)).name]))
 
 
 GAME_PROCESS_NAMES = ("Endfield.exe",)

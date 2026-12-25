@@ -207,7 +207,10 @@ def stage_and_prepare(
     # 只删已不存在/未选中的旧 MC_* 目录，保留仍选中且指纹未变的目录让快路径真正生效。
     planned_names = {f"MC_{safe_name(mod.group)}_{safe_name(mod.name)}" for mod in efmi_plan}
     keep = {"MC_Controller", "DISABLED"}
-    previous_targets = {str(ports.files.resolve(Path(item))) for item in manifest_targets}
+    previous_targets = (
+        {str(ports.files.resolve(Path(item))) for item in manifest_targets}
+        if manifest_targets else set()
+    )
     kept_manual: list[str] = []
     try:
         for child in list(ports.files.iter_dir(staging_root)):
@@ -218,7 +221,9 @@ def stage_and_prepare(
             if child.name in ("_endfieldmodcontroller_managed", "EndfieldModControllerManaged", "ModeControllerManaged"):
                 ports.files.remove_tree(child, ignore_errors=True)
                 continue
-            if child.name.startswith("MC_") or str(ports.files.resolve(child)) in previous_targets:
+            if child.name.startswith("MC_") or (
+                previous_targets and str(ports.files.resolve(child)) in previous_targets
+            ):
                 if child.name not in planned_names:
                     ports.files.remove_tree(child, ignore_errors=True)
                 continue
@@ -268,10 +273,11 @@ def stage_and_prepare(
     #    手动那份已经躺在 Mods 里生效，不需要也不该再补一份副本。
     #    手动目录**不做任何移动/删除**（用户 2026-10-01 红线：宁可留着让他自己删）。
     manual_paths = [staging_root / name for name in kept_manual]
+    ns_cache: dict[Path, set[str]] = {}
     skipped_manual_conflict: list[str] = []
     for mod in efmi_plan:
         if manual_paths:
-            clash = next((p for p in manual_paths if same_mod(ports, mod.path, p)), None)
+            clash = next((p for p in manual_paths if same_mod(ports, mod.path, p, ns_cache)), None)
             if clash is not None:
                 skipped_manual_conflict.append(mod.name)
                 log_line(log,

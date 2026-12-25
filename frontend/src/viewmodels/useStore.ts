@@ -189,7 +189,9 @@ export function useStore() {
     imagesStalled.value = false;
     let lastCount = Object.keys(thumbFiles.value).length;
     let lastProgressAt = Date.now();
+    let pendingInFlight = false;
     pendingTimer = setInterval(async () => {
+      if (document.hidden || pendingInFlight) return;
       // 别的批次（比如列表滚出来的图）到位也算进展 —— 只要缓存还在长，就别急着放弃
       const count = Object.keys(thumbFiles.value).length;
       if (count !== lastCount) {
@@ -209,7 +211,12 @@ export function useStore() {
         stopPending();
         return;
       }
-      await prepareBatch(Array.from(pendingImages));
+      pendingInFlight = true;
+      try {
+        await prepareBatch(Array.from(pendingImages));
+      } finally {
+        pendingInFlight = false;
+      }
     }, PENDING_POLL_MS);
   }
 
@@ -700,8 +707,11 @@ export function useStore() {
 
   /** 上一轮轮询时"索引任务"是否在跑 —— 用来捕捉"刚跑完"这个时刻。 */
   let indexTaskRunning = false;
+  let scanPolling = false;
 
   async function pollScan(): Promise<void> {
+    if (scanPolling) return;
+    scanPolling = true;
     try {
       const result = (await call("mod_store_task_status")) as StoreTaskStatus | null;
       if (!result || result.ok === false) return;
@@ -727,6 +737,8 @@ export function useStore() {
       }
     } catch {
       /* 轮询失败忽略 */
+    } finally {
+      scanPolling = false;
     }
   }
 
@@ -874,7 +886,11 @@ const catalogTotal = computed(() => catalogTotalOf(counts.value) || total.value)
   // ── 生命周期 ────────────────────────────────────────────────────────────
   let scanTimer: ReturnType<typeof setInterval> | null = null;
   function startStoreTimers() {
-    if (!scanTimer) scanTimer = setInterval(pollScan, 2000);
+    if (!scanTimer) {
+      scanTimer = setInterval(() => {
+        if (!document.hidden) void pollScan();
+      }, 2000);
+    }
     if (!headTimer) {
       headTimer = setInterval(() => {
         if (!document.hidden && !detail.value) refreshHead();

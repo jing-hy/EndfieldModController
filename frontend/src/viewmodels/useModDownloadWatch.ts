@@ -41,6 +41,7 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
   let manualShown = false;
   /** 上一轮是否有任务在跑 —— 用来捕捉"刚下完"那一刻，只弹一次。 */
   let wasActive = false;
+  let checking = false;
 
   const nameOf = (item: ModDownloadItem) => item.name || item.url || t("（未命名）");
 
@@ -173,6 +174,8 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
 
   /** 轮询一次（依赖页的定时器调用它）。任何失败都静默 —— 没有 Mod 下载任务很正常。 */
   async function check() {
+    if (checking) return;
+    checking = true;
     try {
       const snapshot = (await call("mod_download_progress")) as ModDownloadSnapshot | null;
       if (!snapshot) return;
@@ -194,6 +197,8 @@ export function useModDownloadWatch(options: { onNeedConfirm?: () => void | Prom
       wasActive = active;
     } catch {
       /* 没有 Mod 下载任务很正常 */
+    } finally {
+      checking = false;
     }
   }
 

@@ -93,7 +93,7 @@ def parse_mod_actions(ports: Ports, mod_dir: Path, mods_root: Path) -> list[Acti
             original_keys = [line.split("=", 1)[1].strip() for line in key_lines]
             if type_match == "hold":
                 label_match = next((m.group(1).strip() for m in (
-                    __import__("re").match(r"^\s*label\s*=\s*(.+)$", line) for line in sec.lines) if m), "")
+                    re.match(r"^\s*label\s*=\s*(.+)$", line) for line in sec.lines) if m), "")
                 for target, own_ns, short, values in var_assignments:
                     group = hold_groups.setdefault(target, {
                         "namespace": own_ns, "short": short, "values": set(),

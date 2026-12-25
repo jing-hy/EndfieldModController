@@ -16,7 +16,7 @@ const emit = defineEmits(["close"]);
 <template>
   <div class="lightbox z-50" @click="emit('close')">
     <div class="lightbox-img-wrap" @click.stop>
-      <img v-if="src" :src="src" alt="" />
+      <img v-if="src" :src="src" alt="" decoding="async" />
       <!-- 取不回来：遮罩上当一块牌子说清楚，点任意处关闭 -->
       <div v-else class="lightbox-fail">
         {{ slow ? t("这张大图取不回来") : t("大图加载中…") }}

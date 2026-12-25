@@ -7,6 +7,7 @@ import base64
 import io
 import json
 import shutil
+import stat as _stat
 from pathlib import Path
 from typing import Any
 
@@ -53,13 +54,15 @@ class ModsMixin:
         for mod in self._mods():
             if mod.id != mod_id:
                 continue
-            if not mod.cover_path or not mod.cover_path.is_file():
+            if not mod.cover_path:
                 return {"ok": False, "message": "no cover"}
             try:
                 st = mod.cover_path.stat()
-                cache_key = (str(mod.cover_path), st.st_mtime_ns, st.st_size)
-            except OSError as exc:
-                return {"ok": False, "message": str(exc)}
+            except OSError:
+                return {"ok": False, "message": "no cover"}
+            if not _stat.S_ISREG(st.st_mode):
+                return {"ok": False, "message": "no cover"}
+            cache_key = (str(mod.cover_path), st.st_mtime_ns, st.st_size)
             cache = getattr(self, "_cover_thumb_cache", None)
             if not isinstance(cache, dict):
                 cache = {}

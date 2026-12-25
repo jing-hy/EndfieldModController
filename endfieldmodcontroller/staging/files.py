@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import time
 from pathlib import Path
@@ -105,8 +106,6 @@ def dir_fingerprint(root: Path) -> str:
     改用 `os.scandir` 递归遍历（复用 `DirEntry.stat()`），比 `Path.rglob` + 逐项 `stat` 快数倍。
     绝不能把 mtime 算进来，只用"文件数 + 总字节"。
     """
-    import os
-
     try:
         count = 0
         size = 0
