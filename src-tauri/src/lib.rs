@@ -11,7 +11,7 @@ use backend::BackendManager;
 use overlay::OverlayState;
 use std::path::PathBuf;
 use std::sync::Arc;
-use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
+use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
 
 fn detect_data_root() -> PathBuf {
     if cfg!(debug_assertions) {
@@ -50,6 +50,25 @@ pub fn run() {
     let app = tauri::Builder::default()
         .manage(Arc::clone(&manager))
         .manage(Arc::clone(&overlay_state))
+        .on_window_event(|window, event| {
+            // 隐藏的 overlay 窗口存活时，关掉 main 主窗口不会自动触发 Tauri 退出，
+            // 导致进程与 emc-backend.exe 永远残留在后台。
+            if window.label() == "main"
+                && matches!(event, WindowEvent::CloseRequested { .. } | WindowEvent::Destroyed)
+            {
+                let app_handle = window.app_handle();
+                if let Some(ov) = app_handle.try_state::<Arc<OverlayState>>() {
+                    ov.request_stop();
+                }
+                if let Some(ov_win) = app_handle.get_webview_window(overlay::OVERLAY_LABEL) {
+                    let _ = ov_win.destroy();
+                }
+                if let Some(mgr) = app_handle.try_state::<Arc<BackendManager>>() {
+                    mgr.shutdown();
+                }
+                app_handle.exit(0);
+            }
+        })
         .invoke_handler(tauri::generate_handler![
             router::backend_status,
             router::backend_invoke,

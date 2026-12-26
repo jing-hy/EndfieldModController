@@ -66,6 +66,7 @@ class OverlayApi:
         #: 面板「呼出」次数。每次 show 递增，前端据此重读档位（2026-12-06 用户要求：
         #  「每次开面板的时候就记录一次」）。
         self._open_seq = 0
+        self._key_lock = threading.Lock()
 
     # -- 内部 ----------------------------------------------------------------
 
@@ -220,26 +221,38 @@ class OverlayApi:
         if game_running:
             # ★ **先按控制器协议发一串键**（2026-12-13 现场）：只写值 + F10 的话，Mod 里
             #    由命令列表算出来的状态不会重算 —— 变量改了、模型不变（"按了没反应"）。
-            #    F13+n 逐位 + F24 会让 controller.ini 提交，并 run 注入在 Mod 里的
-            #    MC_Panel<动作号>；写值那一步保留（没有注入段的老 Mod 仍然靠它）。
-            keys: dict[str, Any] = {}
-            try:
-                keys = self._ports.reload.send_controller_keys(
-                    self._config, target_wire, log=self._log)
-            except Exception as exc:  # noqa: BLE001 —— 发键失败不该让"已写值"回滚
-                self._log(f"面板切档：发送控制键失败（忽略）：{exc}")
-            if not keys.get("ok"):
-                self._log("面板切档：控制键没发出去 —— 只靠写值 + F10"
-                          "（对靠命令列表出画面的 Mod 会没反应）")
-            result["keys"] = "sent" if keys.get("ok") else "failed"
-            self._reload.schedule()
-            result["reload"] = "queued"
+            #    2026-12-26 优化：改为后台线程**串行异步**发键（每个键 hold+gap 约 0.3s，
+            #    同步发送会让面板每次点击硬卡 1.5~2 秒）；写值已同步完成，前端可立刻响应。
+            def _dispatch_keys(wire: int = target_wire) -> None:
+                with self._key_lock:
+                    try:
+                        keys = self._ports.reload.send_controller_keys(
+                            self._config, wire, log=self._log)
+                    except Exception as exc:  # noqa: BLE001 —— 发键失败不该让"已写值"回滚
+                        self._log(f"面板切档：发送控制键失败（忽略）：{exc}")
+                        return
+                    if not keys.get("ok"):
+                        self._log("面板切档：控制键没发出去 —— 只靠写值 + F10"
+                                  "（对靠命令列表出画面的 Mod 会没反应）")
+
+            threading.Thread(
+                target=_dispatch_keys, name=f"mc-panel-keys-{target_wire}", daemon=True
+            ).start()
+            result["keys"] = "queued"
+            if bool(getattr(self._config, "panel_skip_auto_reload", True)):
+                result["reload"] = "skipped_by_setting"
+                reload_note = "不自动重载"
+            else:
+                self._reload.schedule()
+                result["reload"] = "queued"
+                reload_note = "已排队重载"
         else:
             result["reload"] = "skipped"
             result["message"] = "已保存；终末地没在运行，下次启动时生效"
+            reload_note = "游戏未运行"
         self._log(
             f"面板动作 #{target_wire} {view.label}：{result.get('from')!r} → {result.get('to')!r}"
-            f"（{'已排队重载' if game_running else '游戏未运行'}）"
+            f"（{reload_note}）"
         )
         return result
 

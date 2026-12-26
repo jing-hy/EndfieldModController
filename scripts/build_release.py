@@ -964,9 +964,11 @@ def main() -> int:
         else:
             print(f"      !! 缺失 {item}", flush=True)
     if OLD_DIR.is_dir():
-        olds = sorted(p.name for p in OLD_DIR.glob("*.exe"))
+        olds = sorted(OLD_DIR.glob("*.exe"), key=lambda p: p.stat().st_mtime, reverse=True)
         if olds:
-            print(f"      dist\\_old 已归置：{', '.join(olds)}", flush=True)
+            preview = ", ".join(p.name for p in olds[:3])
+            more = f" 等（共 {len(olds)} 个）" if len(olds) > 3 else f"（共 {len(olds)} 个）"
+            print(f"      dist\\_old 已归置：{preview}{more}", flush=True)
     # 可选：把"这一版构建时的环境"留一份快照（推 main 时 `scripts/push.py` 会自动做，这里供手动）
     if "--snapshot" in args:
         print("[8/8] 快照当前状态（--snapshot）", flush=True)

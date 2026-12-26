@@ -211,6 +211,13 @@ function onHotkeyKeyup(target, event) {
 
     <!-- 统一面板与 EFF 快捷键（两版都有） -->
     <Card :title="t('统一面板')">
+      <SettingsRowSwitch
+        style="margin-bottom: var(--sp-2)"
+        :label="t('切换 Mod 不自动重载')"
+        :hint="t('开：仅改配置与发控制键，不自动发 F10 重载（更快）；个别 Mod 不生效时可关掉或点面板「重载」。')"
+        :model-value="values.panel_skip_auto_reload !== false"
+        @update="(value) => set('panel_skip_auto_reload', value)"
+      />
       <div class="path-row">
         <span class="path-label">{{ t("呼出 / 收起快捷键") }}</span>
         <div class="path-value-wrap">

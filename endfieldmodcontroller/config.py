@@ -500,6 +500,9 @@ class AppConfig:
     eff_dir: str = ""                         # EFF 安装包目录，留空 = <主路径>/runtime/eff
     eff_injection: bool = True                # 启动前自动补齐并注入 EFF（Lite 与完整版均保留）
     eff_hotkey: str = ""                      # EFF 唤起热键；留空保留 eff.ini 原值（界面默认显示 INSERT）
+    # 切换 Mod 时不自动发 F10 重载（用户 2026-12-26 要求默认开启：改配置即可切换，更快；
+    # 若个别老 Mod 不生效，可在设置页关闭或点面板「重载」按钮）。必须追加在类末尾。
+    panel_skip_auto_reload: bool = True
 
     # ---------------------------------------------------------------
     # Persistence

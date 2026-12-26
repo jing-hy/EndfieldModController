@@ -133,3 +133,50 @@ def test_patch_mod_hotkeys_skips_mouse_buttons(tmp_path: Path) -> None:
     assert "key = no_modifiers VK_F23" in text
 
 
+def test_panel_skip_auto_reload_defaults_true_and_skips_schedule(tmp_path: Path, monkeypatch) -> None:
+    """`panel_skip_auto_reload` 默认开启：游戏在跑时切档不再自动排队 F10 重载。"""
+    from endfieldmodcontroller import overlay_api
+    from endfieldmodcontroller.config import AppConfig
+    from endfieldmodcontroller.usecases.panel import api as panel_api_mod
+
+    cfg = AppConfig(
+        library_dir=str(tmp_path / "library"),
+        runtime_dir=str(tmp_path / "runtime"),
+        staging_mods_dir=str(tmp_path / "runtime" / "EFMI" / "Mods"),
+    )
+    assert cfg.panel_skip_auto_reload is True
+
+    scheduled: list[str] = []
+    view = SimpleNamespace(action_id="act1", wire_id=1, label="测试动作")
+
+    ports = SimpleNamespace(
+        storage=SimpleNamespace(is_file=lambda _p: False, read_text=lambda _p, errors="strict": "",
+                                write_user_var=lambda *_a: None, signature=lambda _p: (0, 0)),
+        reload=SimpleNamespace(send_f10=lambda *_a, **_kw: {"ok": True},
+                               alt_down=lambda: False,
+                               send_controller_keys=lambda *_a, **_kw: {"ok": True}),
+        logs=SimpleNamespace(write=lambda *_a: None),
+        games=SimpleNamespace(state=lambda: {"running": True, "pids": [123]}),
+    )
+    app_api = SimpleNamespace(config=cfg, game_running=lambda: {"running": True, "pids": [123]})
+    panel = overlay_api.OverlayApi(app_api, ports=ports)
+    panel._load_views = lambda: [view]  # type: ignore[method-assign]
+    panel._reload = SimpleNamespace(schedule=lambda: scheduled.append("f10"), stop=lambda: None)  # type: ignore[assignment]
+    monkeypatch.setattr(panel_api_mod._apply, "apply_action",
+                        lambda *_a, **_kw: {"ok": True, "from": "0", "to": "1"})
+
+    res_skip = panel.apply_action(1)
+    assert res_skip["ok"] is True
+    assert res_skip["reload"] == "skipped_by_setting"
+    assert scheduled == []
+
+    cfg.panel_skip_auto_reload = False
+    view2 = SimpleNamespace(action_id="act2", wire_id=2, label="测试动作2")
+    panel._load_views = lambda: [view, view2]  # type: ignore[method-assign]
+    res_queue = panel.apply_action(2)
+    assert res_queue["ok"] is True
+    assert res_queue["reload"] == "queued"
+    assert scheduled == ["f10"]
+
+
+

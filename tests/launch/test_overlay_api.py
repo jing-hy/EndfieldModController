@@ -127,6 +127,7 @@ def test_apply_action_without_game_saves_and_skips_reload(
 
 def test_apply_action_with_game_queues_one_reload(tmp_path: Path, no_f10) -> None:
     config, controller, user_ini = _config(tmp_path)
+    config.panel_skip_auto_reload = False
     _write_manifest(controller, _action(key="$" + BS + "m" + BS + "x" + BS + "v"))
     api = overlay_api.OverlayApi(FakeGameApi(config, running=True), reload_debounce=0)
 
@@ -135,7 +136,7 @@ def test_apply_action_with_game_queues_one_reload(tmp_path: Path, no_f10) -> Non
     assert result["reload"] == "queued"
     # 切档的主通道是控制器按键（F13+n 逐位 + F24），写值只是兜底
     assert no_f10.keys_sent == [1], no_f10.keys_sent
-    assert result["keys"] == "sent"
+    assert result["keys"] == "queued"
 
     deadline = time.time() + 3.0
     while not no_f10 and time.time() < deadline:
