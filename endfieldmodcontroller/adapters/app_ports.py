@@ -280,8 +280,6 @@ class OverlayAdapter:
     def create_bridge_gui_host(self) -> Any:
         from . import overlay_ports as _overlay_ports
 
-        if _webview.webview is None:
-            return None
         return _overlay_ports.activate_bridge_gui_host(_webview.webview)
 
     def release_bridge_gui_host(self) -> None:

@@ -300,12 +300,12 @@ class LaunchMixin:
         `pids` 是给统一面板的门禁用的（2026-12-04）：要拿进程句柄去枚举模块，判「XXMI 到底
         注进去了没有」—— 光看进程名在跑就开面板是这次要修的问题。
         """
-        pids: set[int] = set()
-        for name in uc_preflight.GAME_IMAGE_NAMES:
-            try:
-                pids |= launcher._image_pids(name)
-            except Exception:  # noqa: BLE001
-                continue
+        from ...launch import procs as _procs
+
+        try:
+            pids = _procs._images_pids(uc_preflight.GAME_IMAGE_NAMES)
+        except Exception:  # noqa: BLE001
+            pids = set()
         return {"running": bool(pids), "count": len(pids), "pids": sorted(pids)}
 
     # ------------------------------------------------------------------

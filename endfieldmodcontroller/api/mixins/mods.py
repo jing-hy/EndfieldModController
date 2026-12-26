@@ -359,8 +359,8 @@ class ModsMixin:
         return {"ok": True, "id": mod_id, "name": new, "path": str(target),
                 "meta_path": str(meta_path)}
 
-    def set_mod_cover(self, mod_id: str) -> dict[str, Any]:
-        """换预览图：弹**系统原生**的选图框，把选中的图拷进 Mod 目录。
+    def set_mod_cover(self, mod_id: str, picked_path: str = "") -> dict[str, Any]:
+        """换预览图：弹**系统原生**的选图框（或接受桌面壳传入的已选路径），把图拷进 Mod 目录。
 
         落点是 `<mod>\\cover.<ext>` —— 与下载入库时那份通道完全一致
         （`core.find_cover()` 的 COVER_HINTS 认 `cover`），另外再往 sidecar 写一条
@@ -370,8 +370,11 @@ class ModsMixin:
         mod = next((m for m in self._mods() if m.id == mod_id), None)
         if mod is None:
             return uc_modlib.mod_not_found(mod_id)
-        picked = self._native_file_dialog(
-            False, "选一张图片当预览图", file_types=COVER_FILE_TYPES)
+        if picked_path:
+            picked = {"ok": True, "path": str(picked_path)}
+        else:
+            picked = self._native_file_dialog(
+                False, "选一张图片当预览图", file_types=COVER_FILE_TYPES)
         refusal = uc_modlib.cover_pick_gate(picked)
         if refusal is not None:
             return refusal

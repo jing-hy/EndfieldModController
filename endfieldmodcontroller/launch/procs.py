@@ -292,12 +292,78 @@ def _stop_locked_files_processes(config: AppConfig, *, include_game: bool = Fals
     return running
 
 
-def _image_pids(image_name: str) -> set[int]:
-    """当前正在运行的某映像名的 PID 集合。
+def _snapshot_process_pids(image_names: set[str]) -> set[int] | None:
+    """Windows 下用 CreateToolhelp32Snapshot 一次枚举匹配多个映像名（零子进程）。
 
-    用于"只收掉自己拉起的那一个进程"：`taskkill /IM <名>` 会连带杀掉用户
-    自己刚打开的实例（2026-10-01 修 ⑨）。
+    返回 None 表示当前平台不支持或快照调用失败，需要回退 tasklist。
     """
+    if os.name != "nt" or not image_names:
+        return None
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class _PROCESSENTRY32W(ctypes.Structure):
+            _fields_ = [
+                ("dwSize", wintypes.DWORD),
+                ("cntUsage", wintypes.DWORD),
+                ("th32ProcessID", wintypes.DWORD),
+                ("th32DefaultHeapID", ctypes.c_size_t),
+                ("th32ModuleID", wintypes.DWORD),
+                ("cntThreads", wintypes.DWORD),
+                ("th32ParentProcessID", wintypes.DWORD),
+                ("pcPriClassBase", wintypes.LONG),
+                ("dwFlags", wintypes.DWORD),
+                ("szExeFile", wintypes.WCHAR * 260),
+            ]
+
+        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        kernel32.CreateToolhelp32Snapshot.restype = ctypes.c_void_p
+        kernel32.CreateToolhelp32Snapshot.argtypes = [wintypes.DWORD, wintypes.DWORD]
+        kernel32.Process32FirstW.restype = wintypes.BOOL
+        kernel32.Process32FirstW.argtypes = [ctypes.c_void_p, ctypes.POINTER(_PROCESSENTRY32W)]
+        kernel32.Process32NextW.restype = wintypes.BOOL
+        kernel32.Process32NextW.argtypes = [ctypes.c_void_p, ctypes.POINTER(_PROCESSENTRY32W)]
+        kernel32.CloseHandle.restype = wintypes.BOOL
+        kernel32.CloseHandle.argtypes = [ctypes.c_void_p]
+
+        snap = kernel32.CreateToolhelp32Snapshot(0x00000002, 0)
+        invalid = ctypes.c_void_p(-1).value
+        if not snap or snap == invalid:
+            return None
+        pids: set[int] = set()
+        try:
+            entry = _PROCESSENTRY32W()
+            entry.dwSize = ctypes.sizeof(_PROCESSENTRY32W)
+            ok = kernel32.Process32FirstW(snap, ctypes.byref(entry))
+            while ok:
+                exe = entry.szExeFile
+                if exe and exe.lower() in image_names:
+                    pids.add(int(entry.th32ProcessID))
+                ok = kernel32.Process32NextW(snap, ctypes.byref(entry))
+            return pids
+        finally:
+            kernel32.CloseHandle(ctypes.c_void_p(snap))
+    except Exception:
+        return None
+
+
+def _images_pids(image_names) -> set[int]:
+    """一次快照查询多个映像名对应的运行中 PID 集合（零子进程优先）。"""
+    wanted = {str(name).lower() for name in image_names if str(name).strip()}
+    if not wanted:
+        return set()
+    fast = _snapshot_process_pids(wanted)
+    if fast is not None:
+        return fast
+    pids: set[int] = set()
+    for name in wanted:
+        pids |= _image_pids_tasklist(name)
+    return pids
+
+
+def _image_pids_tasklist(image_name: str) -> set[int]:
+    """回退方案：用 tasklist 查询单个映像名的 PID 集合。"""
     pids: set[int] = set()
     try:
         result = subprocess.run(
@@ -317,6 +383,21 @@ def _image_pids(image_name: str) -> set[int]:
             except ValueError:
                 continue
     return pids
+
+
+def _image_pids(image_name: str) -> set[int]:
+    """当前正在运行的某映像名的 PID 集合。
+
+    用于"只收掉自己拉起的那一个进程"：`taskkill /IM <名>` 会连带杀掉用户
+    自己刚打开的实例（2026-10-01 修 ⑨）。
+    优先使用 Windows 进程快照（零子进程，约 1~2 ms），失败再回退 tasklist。
+    """
+    if not image_name:
+        return set()
+    fast = _snapshot_process_pids({str(image_name).lower()})
+    if fast is not None:
+        return fast
+    return _image_pids_tasklist(image_name)
 
 
 def xxmi_process_running(config: AppConfig) -> bool:

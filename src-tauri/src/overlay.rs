@@ -2,10 +2,10 @@
 //! Tauri 原生覆盖层窗口：无边框、透明、置顶、不进任务栏、不抢焦点。
 //!
 //! 职责边界：
-//! - 窗口创建 / 显隐 / 拖动 / 全局热键（Windows `RegisterHotKey`）全在 Rust 侧完成，
-//!   不再依赖 Python 子进程里的 `pywebview` / WinForms 事件循环；
-//! - 门禁判断（什么时候允许显示）与动作读写（bootstrap / apply_action / reload …）
-//!   仍由 Python 后端提供，这里每 2 秒轮询一次 `overlay_panel_state`。
+//! - 窗口创建 / 显隐 / 拖动 / 全局热键（Windows `RegisterHotKey`）全在 Rust 侧完成；
+//! - 所有窗口操作统一派发至界面主线程（修复 M1，避免 WebView2 跨线程异常）；
+//! - 热键解析复用 `domain::boot::parse_hotkey_spec`，失败时记录日志并暴露错误状态（修复 M1）；
+//! - 监督线程使用独立短超时客户端并支持关窗立即中断（修复 M2）。
 
 use crate::backend::BackendManager;
 use serde_json::{json, Value};
@@ -24,6 +24,7 @@ pub struct OverlayState {
     shown_this_session: AtomicBool,
     stop: AtomicBool,
     hotkey: Mutex<String>,
+    hotkey_error: Mutex<Option<String>>,
 }
 
 impl OverlayState {
@@ -33,11 +34,16 @@ impl OverlayState {
             shown_this_session: AtomicBool::new(false),
             stop: AtomicBool::new(false),
             hotkey: Mutex::new(DEFAULT_HOTKEY.to_string()),
+            hotkey_error: Mutex::new(None),
         })
     }
 
     pub fn request_stop(&self) {
         self.stop.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_stopping(&self) -> bool {
+        self.stop.load(Ordering::SeqCst)
     }
 
     pub fn is_visible(&self) -> bool {
@@ -50,9 +56,19 @@ impl OverlayState {
             .map(|g| g.clone())
             .unwrap_or_else(|_| DEFAULT_HOTKEY.to_string())
     }
+
+    pub fn set_hotkey_error(&self, err: Option<String>) {
+        if let Ok(mut guard) = self.hotkey_error.lock() {
+            *guard = err;
+        }
+    }
+
+    pub fn hotkey_error(&self) -> Option<String> {
+        self.hotkey_error.lock().ok().and_then(|g| g.clone())
+    }
 }
 
-fn ensure_overlay_window(app: &AppHandle) -> Result<WebviewWindow, String> {
+fn ensure_overlay_window_on_main(app: &AppHandle) -> Result<WebviewWindow, String> {
     if let Some(win) = app.get_webview_window(OVERLAY_LABEL) {
         return Ok(win);
     }
@@ -74,33 +90,70 @@ fn ensure_overlay_window(app: &AppHandle) -> Result<WebviewWindow, String> {
     .map_err(|e| format!("创建覆盖层窗口失败: {e}"))
 }
 
-pub fn show_overlay(app: &AppHandle, state: &OverlayState) -> Result<(), String> {
-    let win = ensure_overlay_window(app)?;
-    let _ = win.set_always_on_top(true);
-    let _ = win.show();
-    state.visible.store(true, Ordering::SeqCst);
-    Ok(())
-}
-
-pub fn hide_overlay(app: &AppHandle, state: &OverlayState) -> Result<(), String> {
-    if let Some(win) = app.get_webview_window(OVERLAY_LABEL) {
-        let _ = win.hide();
+fn show_overlay_dispatch(app: &AppHandle, state: &Arc<OverlayState>) {
+    if state.is_stopping() {
+        return;
     }
-    state.visible.store(false, Ordering::SeqCst);
+    let handle = app.clone();
+    let st = Arc::clone(state);
+    let _ = app.run_on_main_thread(move || {
+        if st.is_stopping() {
+            return;
+        }
+        if let Ok(win) = ensure_overlay_window_on_main(&handle) {
+            let _ = win.set_always_on_top(true);
+            let _ = win.show();
+            st.visible.store(true, Ordering::SeqCst);
+        }
+    });
+}
+
+fn hide_overlay_dispatch(app: &AppHandle, state: &Arc<OverlayState>) {
+    let handle = app.clone();
+    let st = Arc::clone(state);
+    let _ = app.run_on_main_thread(move || {
+        if let Some(win) = handle.get_webview_window(OVERLAY_LABEL) {
+            let _ = win.hide();
+        }
+        st.visible.store(false, Ordering::SeqCst);
+    });
+}
+
+pub fn show_overlay(app: &AppHandle, state: &Arc<OverlayState>) -> Result<(), String> {
+    show_overlay_dispatch(app, state);
     Ok(())
 }
 
-pub fn toggle_overlay(app: &AppHandle, state: &OverlayState) -> Result<bool, String> {
+pub fn hide_overlay(app: &AppHandle, state: &Arc<OverlayState>) -> Result<(), String> {
+    hide_overlay_dispatch(app, state);
+    Ok(())
+}
+
+pub fn toggle_overlay(app: &AppHandle, state: &Arc<OverlayState>) -> Result<bool, String> {
     if state.is_visible() {
-        hide_overlay(app, state)?;
+        hide_overlay_dispatch(app, state);
         Ok(false)
     } else {
-        show_overlay(app, state)?;
+        show_overlay_dispatch(app, state);
         Ok(true)
     }
 }
 
-/// 后台协调线程：每 2 秒询问后端覆盖层门禁状态，决定自动显示或随游戏退出收起。
+/// 可中断等待：关窗时最多 100ms 内退出监督线程。
+fn interruptible_sleep(state: &OverlayState, total_ms: u64) -> bool {
+    let mut elapsed = 0u64;
+    while elapsed < total_ms {
+        if state.is_stopping() {
+            return false;
+        }
+        let step = (total_ms - elapsed).min(100);
+        std::thread::sleep(Duration::from_millis(step));
+        elapsed += step;
+    }
+    !state.is_stopping()
+}
+
+/// 后台协调线程：每 2 秒用独立短超时客户端询问覆盖层门禁状态。
 pub fn spawn_supervisor(
     app: AppHandle,
     manager: Arc<BackendManager>,
@@ -109,18 +162,17 @@ pub fn spawn_supervisor(
     std::thread::Builder::new()
         .name("tauri-overlay-supervisor".into())
         .spawn(move || {
-            while !state.stop.load(Ordering::SeqCst) {
-                std::thread::sleep(Duration::from_secs(2));
-                if state.stop.load(Ordering::SeqCst) {
-                    break;
-                }
+            while interruptible_sleep(&state, 2000) {
                 if !manager.is_ready() {
                     continue;
                 }
-                let reply = match manager.invoke("overlay_panel_state", vec![]) {
+                let reply = match manager.invoke_fast("overlay_panel_state", vec![]) {
                     Ok(v) => v,
                     Err(_) => continue,
                 };
+                if state.is_stopping() {
+                    break;
+                }
                 let enabled = reply.get("enabled").and_then(Value::as_bool).unwrap_or(false);
                 let should_show = reply
                     .get("should_show")
@@ -141,39 +193,33 @@ pub fn spawn_supervisor(
                 if !enabled {
                     state.shown_this_session.store(false, Ordering::SeqCst);
                     if state.is_visible() {
-                        let _ = hide_overlay(&app, &state);
+                        hide_overlay_dispatch(&app, &state);
                     }
                     continue;
                 }
                 if should_show && !state.shown_this_session.load(Ordering::SeqCst) {
-                    if show_overlay(&app, &state).is_ok() {
-                        state.shown_this_session.store(true, Ordering::SeqCst);
-                    }
+                    show_overlay_dispatch(&app, &state);
+                    state.shown_this_session.store(true, Ordering::SeqCst);
                 } else if !game_running && state.shown_this_session.load(Ordering::SeqCst) {
                     state.shown_this_session.store(false, Ordering::SeqCst);
-                    let _ = hide_overlay(&app, &state);
+                    hide_overlay_dispatch(&app, &state);
                 }
             }
         })
         .ok();
 }
 
-// ── Windows 全局热键（零额外 crate 依赖）──────────────────────────────────
+// ── Windows 全局热键（复用领域层严格解析 + 冲突上报）────────────────────
 
 #[cfg(target_os = "windows")]
 mod win_hotkey {
     use super::{toggle_overlay, OverlayState};
-    use std::sync::atomic::Ordering;
+    use crate::domain::boot::parse_hotkey_spec;
     use std::sync::Arc;
     use std::time::Duration;
     use tauri::AppHandle;
 
     const WM_HOTKEY: u32 = 0x0312;
-    const MOD_ALT: u32 = 0x0001;
-    const MOD_CONTROL: u32 = 0x0002;
-    const MOD_SHIFT: u32 = 0x0004;
-    const MOD_WIN: u32 = 0x0008;
-    const MOD_NOREPEAT: u32 = 0x4000;
     const HOTKEY_ID: i32 = 1;
     const PM_REMOVE: u32 = 0x0001;
 
@@ -200,37 +246,30 @@ mod win_hotkey {
         fn PeekMessageW(lp_msg: *mut Msg, hwnd: isize, min: u32, max: u32, remove: u32) -> i32;
     }
 
-    fn parse_hotkey(text: &str) -> (u32, u32) {
-        let mut mods = MOD_NOREPEAT;
-        let mut vk: u32 = 0;
-        for part in text.split('+').map(str::trim).filter(|s| !s.is_empty()) {
-            let upper = part.to_ascii_uppercase();
-            match upper.as_str() {
-                "CTRL" | "CONTROL" => mods |= MOD_CONTROL,
-                "ALT" => mods |= MOD_ALT,
-                "SHIFT" => mods |= MOD_SHIFT,
-                "WIN" | "SUPER" | "META" => mods |= MOD_WIN,
-                s if s.starts_with('F') => {
-                    if let Ok(n) = s[1..].parse::<u32>() {
-                        if (1..=24).contains(&n) {
-                            vk = 0x6F + n; // VK_F1 = 0x70
-                        }
-                    }
-                }
-                s if s.len() == 1 => {
-                    let b = s.as_bytes()[0];
-                    if b.is_ascii_alphanumeric() {
-                        vk = b as u32;
-                    }
-                }
-                _ => {}
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GetLastError() -> u32;
+    }
+
+    unsafe fn register_spec(state: &OverlayState, text: &str) -> bool {
+        let spec = match parse_hotkey_spec(text) {
+            Ok(s) => s,
+            Err(err) => {
+                eprintln!("[overlay-hotkey] {err}");
+                state.set_hotkey_error(Some(err));
+                return false;
             }
-        }
-        if vk == 0 {
-            (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT, 0x78) // Ctrl+Alt+F9
+        };
+        let ok = RegisterHotKey(0, HOTKEY_ID, spec.modifiers, spec.vk) != 0;
+        if ok {
+            state.set_hotkey_error(None);
         } else {
-            (mods, vk)
+            let code = GetLastError();
+            let err = format!("全局热键「{text}」注册失败（可能被其他程序占用，错误码 {code}）");
+            eprintln!("[overlay-hotkey] {err}");
+            state.set_hotkey_error(Some(err));
         }
+        ok
     }
 
     pub fn spawn(app: AppHandle, state: Arc<OverlayState>) {
@@ -238,20 +277,16 @@ mod win_hotkey {
             .name("tauri-overlay-hotkey".into())
             .spawn(move || unsafe {
                 let mut active = state.current_hotkey();
-                let (mut mods, mut vk) = parse_hotkey(&active);
-                let mut registered = RegisterHotKey(0, HOTKEY_ID, mods, vk) != 0;
+                let mut registered = register_spec(&state, &active);
                 let mut msg = std::mem::zeroed::<Msg>();
-                while !state.stop.load(Ordering::SeqCst) {
+                while !state.is_stopping() {
                     let desired = state.current_hotkey();
                     if desired != active {
                         if registered {
                             let _ = UnregisterHotKey(0, HOTKEY_ID);
                         }
                         active = desired;
-                        let (m, v) = parse_hotkey(&active);
-                        mods = m;
-                        vk = v;
-                        registered = RegisterHotKey(0, HOTKEY_ID, mods, vk) != 0;
+                        registered = register_spec(&state, &active);
                     }
                     while PeekMessageW(&mut msg, 0, 0, 0, PM_REMOVE) != 0 {
                         if msg.message == WM_HOTKEY && msg.w_param == HOTKEY_ID as usize {
@@ -317,6 +352,7 @@ pub fn overlay_status(state: tauri::State<'_, Arc<OverlayState>>) -> Value {
     json!({
         "visible": state.is_visible(),
         "hotkey": state.current_hotkey(),
+        "hotkey_error": state.hotkey_error(),
         "backend": "tauri",
     })
 }

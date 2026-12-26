@@ -1,27 +1,32 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 //! 受管 Python 后台生命周期与单 exe 首次释放复用。
 //!
-//! 打包形态（真·单 exe）：
-//! - 主壳 exe 尾部附加 `[backend.zip][u64_le zip_len][8-byte magic "EMCBNDL1"]`；
-//! - 首次运行 / 版本变更 / 直接拷贝到新机器时，原子解压到
-//!   `%LOCALAPPDATA%\EndfieldModController\backend\<tag>\` 并写 `.ready` 标记；
-//! - 后续启动直接复用缓存目录，零重复解压；
-//! - 数据根 `EMC_DATA_ROOT` 始终指向用户 exe 所在目录，不污染用户目录也不依赖外部文件夹。
+//! 第 0 批加固：
+//! - H1：拉起后台时注入 `EMC_SHELL_EXE` 与 `EMC_VERSION`，确保自更新始终操作主壳；
+//! - H4：通过 Windows 作业对象（Job Object）强绑定后台子进程，防止主壳强杀后留孤儿；
+//! - H5：引入启动状态守卫与代次号 `generation`，拦截并发重复拉起及旧连接干扰；
+//! - M2：提供独立短超时客户端 `invoke_fast`，隔离监督轮询与 120s 普通请求；
+//! - M3：内嵌包采用轻量头尾采样指纹、兼容反斜杠目录条目，并后台清理历史旧缓存与残余目录。
 
+use crate::domain::boot::{can_begin_start, LifecyclePhase};
+use crate::infra::job::ProcessJob;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::fs::{self, File};
-use std::io::{BufRead, BufReader, Cursor, Read, Seek, SeekFrom, Write};
+use std::io::{BufRead, BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
-use std::time::Duration;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 const OVERLAY_MAGIC: &[u8; 8] = b"EMCBNDL1";
 const OVERLAY_FOOTER_LEN: u64 = 16;
 const BACKEND_ARCHIVE_NAME: &str = "backend-bundle.zip";
 const BACKEND_EXE_NAME: &str = "emc-backend.exe";
 const READY_MARKER: &str = ".ready";
+const SAMPLE_WINDOW_BYTES: u64 = 64 * 1024;
+const STALE_CACHE_MAX_AGE: Duration = Duration::from_secs(3600);
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -33,6 +38,7 @@ pub struct StatusSnapshot {
 
 #[derive(Debug, Clone)]
 pub enum BackendState {
+    Idle,
     Preparing(String),
     Starting(String),
     Ready { port: u16, token: String },
@@ -40,15 +46,30 @@ pub enum BackendState {
 }
 
 impl BackendState {
+    pub fn phase(&self) -> LifecyclePhase {
+        match self {
+            BackendState::Idle => LifecyclePhase::Idle,
+            BackendState::Preparing(_) => LifecyclePhase::Preparing,
+            BackendState::Starting(_) => LifecyclePhase::Starting,
+            BackendState::Ready { .. } => LifecyclePhase::Ready,
+            BackendState::Failed(_) => LifecyclePhase::Failed,
+        }
+    }
+
     pub fn snapshot(&self) -> StatusSnapshot {
         match self {
-            BackendState::Preparing(msg) => StatusSnapshot {
-                state: "preparing".into(),
-                message: msg.clone(),
+            BackendState::Idle => StatusSnapshot {
+                state: "starting".into(),
+                message: "正在启动后台服务…".into(),
                 detail: None,
             },
             BackendState::Starting(msg) => StatusSnapshot {
                 state: "starting".into(),
+                message: msg.clone(),
+                detail: None,
+            },
+            BackendState::Preparing(msg) => StatusSnapshot {
+                state: "preparing".into(),
                 message: msg.clone(),
                 detail: None,
             },
@@ -79,7 +100,10 @@ pub struct BackendManager {
     pub data_root: PathBuf,
     state: Mutex<BackendState>,
     child: Mutex<Option<Child>>,
+    job: Option<ProcessJob>,
+    generation: AtomicU64,
     http: ureq::Agent,
+    http_fast: ureq::Agent,
 }
 
 impl BackendManager {
@@ -88,11 +112,18 @@ impl BackendManager {
             .timeout_connect(Duration::from_secs(3))
             .timeout_read(Duration::from_secs(120))
             .build();
+        let http_fast = ureq::AgentBuilder::new()
+            .timeout_connect(Duration::from_secs(1))
+            .timeout_read(Duration::from_secs(5))
+            .build();
         Arc::new(Self {
             data_root,
-            state: Mutex::new(BackendState::Starting("正在准备启动…".into())),
+            state: Mutex::new(BackendState::Idle),
             child: Mutex::new(None),
+            job: ProcessJob::create(),
+            generation: AtomicU64::new(0),
             http,
+            http_fast,
         })
     }
 
@@ -114,27 +145,52 @@ impl BackendManager {
     }
 
     pub fn is_ready(&self) -> bool {
-        matches!(self.state.lock().ok().as_deref(), Some(BackendState::Ready { .. }))
+        matches!(
+            self.state.lock().ok().as_deref(),
+            Some(BackendState::Ready { .. })
+        )
     }
 
-    /// 异步启动后台流程（避免阻塞主窗口首帧渲染）。
+    /// 异步启动后台流程：原子检查状态守卫，防止并发重复拉起（修复 H5）。
     pub fn spawn_start(self: &Arc<Self>) {
-        let mgr = Arc::clone(self);
-        std::thread::spawn(move || {
-            if let Err(err) = mgr.start_blocking() {
-                mgr.set_state(BackendState::Failed(err));
+        let my_gen = {
+            let Ok(mut guard) = self.state.lock() else {
+                return;
+            };
+            if !can_begin_start(guard.phase()) {
+                return;
             }
-        });
+            *guard = BackendState::Starting("正在准备启动…".into());
+            self.generation.fetch_add(1, Ordering::SeqCst) + 1
+        };
+
+        let mgr = Arc::clone(self);
+        std::thread::Builder::new()
+            .name(format!("emc-backend-boot-{my_gen}"))
+            .spawn(move || {
+                if let Err(err) = mgr.start_blocking(my_gen) {
+                    if mgr.generation.load(Ordering::SeqCst) == my_gen {
+                        mgr.set_state(BackendState::Failed(err));
+                    }
+                }
+            })
+            .ok();
     }
 
-    fn start_blocking(&self) -> Result<(), String> {
+    fn start_blocking(&self, my_gen: u64) -> Result<(), String> {
         let mut cmd = self.resolve_backend_command()?;
         cmd.env("EMC_DATA_ROOT", &self.data_root)
             .env("EMC_MANAGED_BRIDGE", "1")
+            .env("EMC_VERSION", env!("CARGO_PKG_VERSION"))
             .env("PYTHONIOENCODING", "utf-8")
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+
+        // 修复 H1：显式透传主壳 exe 路径，供自更新与关于信息使用。
+        if let Ok(shell_exe) = std::env::current_exe() {
+            cmd.env("EMC_SHELL_EXE", shell_exe);
+        }
 
         self.set_state(BackendState::Starting("正在启动后台服务…".into()));
 
@@ -148,6 +204,11 @@ impl BackendManager {
         let mut child = cmd
             .spawn()
             .map_err(|e| format!("无法启动 Python 后台进程: {e}"))?;
+
+        // 修复 H4：立刻将子进程绑定进 Job Object，主壳被强杀时内核自动回收。
+        if let Some(ref job) = self.job {
+            let _ = job.assign(&child);
+        }
 
         let stdout = child
             .stdout
@@ -190,10 +251,16 @@ impl BackendManager {
         let token = handshake.token.ok_or_else(|| "握手缺少 token".to_string())?;
 
         let health_url = format!("http://127.0.0.1:{port}/health");
-        self.http
+        self.http_fast
             .get(&health_url)
             .call()
             .map_err(|e| format!("后台健康检查失败: {e}"))?;
+
+        if self.generation.load(Ordering::SeqCst) != my_gen {
+            let _ = child.kill();
+            let _ = child.wait();
+            return Ok(());
+        }
 
         if let Ok(mut guard) = self.child.lock() {
             *guard = Some(child);
@@ -269,6 +336,33 @@ impl BackendManager {
         Ok(Some((zip_offset, zip_len)))
     }
 
+    /// 修复 M3：轻量头尾采样指纹（首尾各 64 KB + 长度），避免冷启动全量读几十 MB。
+    fn light_overlay_fingerprint(exe_path: &Path, zip_offset: u64, zip_len: u64) -> Result<u64, String> {
+        let mut file = File::open(exe_path).map_err(|e| format!("无法打开主程序: {e}"))?;
+        let mut hash: u64 = 0xcbf29ce484222325;
+        fnv_update(&mut hash, &zip_len.to_le_bytes());
+
+        let head_len = zip_len.min(SAMPLE_WINDOW_BYTES) as usize;
+        let mut buf = vec![0u8; head_len];
+        file.seek(SeekFrom::Start(zip_offset))
+            .map_err(|e| format!("定位内嵌包头部失败: {e}"))?;
+        file.read_exact(&mut buf)
+            .map_err(|e| format!("读取内嵌包头部失败: {e}"))?;
+        fnv_update(&mut hash, &buf);
+
+        if zip_len > SAMPLE_WINDOW_BYTES {
+            let tail_len = (zip_len - SAMPLE_WINDOW_BYTES).min(SAMPLE_WINDOW_BYTES) as usize;
+            let tail_offset = zip_offset + zip_len - tail_len as u64;
+            buf.resize(tail_len, 0);
+            file.seek(SeekFrom::Start(tail_offset))
+                .map_err(|e| format!("定位内嵌包尾部失败: {e}"))?;
+            file.read_exact(&mut buf)
+                .map_err(|e| format!("读取内嵌包尾部失败: {e}"))?;
+            fnv_update(&mut hash, &buf);
+        }
+        Ok(hash)
+    }
+
     /// 检测并释放当前 exe 尾部的内嵌后端包。
     fn ensure_embedded_overlay_backend(&self, exe_path: &Path) -> Result<Option<PathBuf>, String> {
         let Some((zip_offset, zip_len)) = Self::read_overlay_range(exe_path)? else {
@@ -281,6 +375,16 @@ impl BackendManager {
             .to_lowercase();
         let edition_tag = if exe_stem.contains("lite") { "lite" } else { "full" };
 
+        let fingerprint = Self::light_overlay_fingerprint(exe_path, zip_offset, zip_len)?;
+        let tag = format!("{edition_tag}-v{}-{fingerprint:016x}", env!("CARGO_PKG_VERSION"));
+        let cache_root = Self::cache_root()?;
+
+        if let Some(existing) = Self::find_ready_backend(&cache_root, &tag) {
+            Self::spawn_cache_cleanup(cache_root, tag);
+            return Ok(Some(existing));
+        }
+
+        // 仅在首次解压/版本变更时读取 zip 字节
         let mut file = File::open(exe_path).map_err(|e| format!("无法打开主程序: {e}"))?;
         file.seek(SeekFrom::Start(zip_offset))
             .map_err(|e| format!("定位内嵌包数据失败: {e}"))?;
@@ -289,9 +393,8 @@ impl BackendManager {
             .read_to_end(&mut zip_bytes)
             .map_err(|e| format!("读取内嵌包数据失败: {e}"))?;
 
-        let fingerprint = simple_fnv1a64(&zip_bytes);
-        let tag = format!("{edition_tag}-v{}-{fingerprint:016x}", env!("CARGO_PKG_VERSION"));
-        let backend_exe = self.extract_zip_reader(Cursor::new(zip_bytes), &tag)?;
+        let backend_exe = self.extract_zip_into(&cache_root, std::io::Cursor::new(zip_bytes), &tag)?;
+        Self::spawn_cache_cleanup(cache_root, tag);
         Ok(Some(backend_exe))
     }
 
@@ -299,13 +402,15 @@ impl BackendManager {
     fn ensure_cached_backend_file(&self, archive_path: &Path) -> Result<PathBuf, String> {
         let size = fs::metadata(archive_path).map(|m| m.len()).unwrap_or(0);
         let tag = format!("ext-v{}-{size}", env!("CARGO_PKG_VERSION"));
-        let cache_exe = Self::cache_root()?.join(&tag).join(BACKEND_EXE_NAME);
-        let marker = Self::cache_root()?.join(&tag).join(READY_MARKER);
-        if marker.is_file() && cache_exe.is_file() {
-            return Ok(cache_exe);
+        let cache_root = Self::cache_root()?;
+        if let Some(existing) = Self::find_ready_backend(&cache_root, &tag) {
+            Self::spawn_cache_cleanup(cache_root, tag);
+            return Ok(existing);
         }
         let file = File::open(archive_path).map_err(|e| format!("无法打开后端包: {e}"))?;
-        self.extract_zip_reader(file, &tag)
+        let exe = self.extract_zip_into(&cache_root, file, &tag)?;
+        Self::spawn_cache_cleanup(cache_root, tag);
+        Ok(exe)
     }
 
     fn cache_root() -> Result<PathBuf, String> {
@@ -313,6 +418,41 @@ impl BackendManager {
             .map(PathBuf::from)
             .ok_or_else(|| "无法定位系统 LOCALAPPDATA 目录".to_string())?;
         Ok(local_app_data.join("EndfieldModController").join("backend"))
+    }
+
+    /// 后台静默清理过期旧版本缓存及未就绪的残余 `.tmp-*` 目录（修复 M3）。
+    fn spawn_cache_cleanup(cache_root: PathBuf, active_tag: String) {
+        std::thread::Builder::new()
+            .name("emc-cache-cleanup".into())
+            .spawn(move || {
+                Self::cleanup_stale_caches(&cache_root, &active_tag, STALE_CACHE_MAX_AGE);
+            })
+            .ok();
+    }
+
+    fn cleanup_stale_caches(cache_root: &Path, active_tag: &str, max_age: Duration) {
+        let Ok(entries) = fs::read_dir(cache_root) else {
+            return;
+        };
+        let active_tmp_prefix = format!("{active_tag}.tmp-");
+        let now = SystemTime::now();
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            let name = entry.file_name();
+            let Some(name_str) = name.to_str() else {
+                continue;
+            };
+            if name_str == active_tag || name_str.starts_with(&active_tmp_prefix) {
+                continue;
+            }
+            let modified = entry.metadata().and_then(|m| m.modified()).unwrap_or(now);
+            if now.duration_since(modified).unwrap_or(Duration::ZERO) >= max_age {
+                let _ = fs::remove_dir_all(&path);
+            }
+        }
     }
 
     fn find_ready_backend(cache_root: &Path, tag: &str) -> Option<PathBuf> {
@@ -341,11 +481,6 @@ impl BackendManager {
         None
     }
 
-    fn extract_zip_reader<R: Read + Seek>(&self, reader: R, tag: &str) -> Result<PathBuf, String> {
-        let cache_root = Self::cache_root()?;
-        self.extract_zip_into(&cache_root, reader, tag)
-    }
-
     fn extract_zip_into<R: Read + Seek>(
         &self,
         cache_root: &Path,
@@ -362,7 +497,11 @@ impl BackendManager {
         ));
 
         fs::create_dir_all(cache_root).map_err(|e| format!("无法创建缓存目录: {e}"))?;
-        let staging_dir = cache_root.join(format!("{tag}.tmp-{}", std::process::id()));
+        let nonce = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let staging_dir = cache_root.join(format!("{tag}.tmp-{}-{nonce}", std::process::id()));
         if staging_dir.exists() {
             let _ = fs::remove_dir_all(&staging_dir);
         }
@@ -377,7 +516,8 @@ impl BackendManager {
                 Some(p) => staging_dir.join(p),
                 None => continue,
             };
-            if entry.name().ends_with('/') {
+            let is_dir = entry.is_dir() || entry.name().ends_with('/') || entry.name().ends_with('\\');
+            if is_dir {
                 fs::create_dir_all(&out_path).map_err(|e| format!("创建目录失败: {e}"))?;
             } else {
                 if let Some(parent) = out_path.parent() {
@@ -398,14 +538,12 @@ impl BackendManager {
             return Err(format!("后端包缺少 {BACKEND_EXE_NAME}"));
         }
 
-        let mut ready_file =
-            File::create(staging_dir.join(READY_MARKER)).map_err(|e| format!("写入就绪标记失败: {e}"))?;
+        let mut ready_file = File::create(staging_dir.join(READY_MARKER))
+            .map_err(|e| format!("写入就绪标记失败: {e}"))?;
         let _ = writeln!(ready_file, "ok");
         let _ = ready_file.flush();
         drop(ready_file);
 
-        // Windows Defender 会短时扫描刚写完的 exe/dll，导致 rename 偶发 os error 5。
-        // 这里做退避重试；若仍被目录级占用，直接复用已校验完整的 staging_dir，绝不启动失败。
         let mut last_err = None;
         for attempt in 0..10 {
             if let Some(existing) = Self::find_ready_backend(cache_root, tag) {
@@ -433,7 +571,6 @@ impl BackendManager {
             }
         }
 
-        // 兜底：staging_dir 本身已解压完整并写入 .ready，直接从它启动，下次 find_ready_backend 也能直接命中。
         if staging_exe.is_file() && staging_dir.join(READY_MARKER).is_file() {
             return Ok(staging_exe);
         }
@@ -446,17 +583,23 @@ impl BackendManager {
         ))
     }
 
-    /// 转发一次 API 调用到 Python Bridge。
-    pub fn invoke(&self, method: &str, args: Vec<Value>) -> Result<Value, String> {
-        let (port, token) = match self.state.lock().ok().as_deref() {
-            Some(BackendState::Ready { port, token }) => (*port, token.clone()),
-            Some(BackendState::Failed(err)) => return Err(err.clone()),
-            _ => return Err("后台服务尚未就绪".into()),
+    fn invoke_with_agent(
+        &self,
+        agent: &ureq::Agent,
+        method: &str,
+        args: Vec<Value>,
+    ) -> Result<Value, String> {
+        let (port, token, call_gen) = {
+            let gen = self.generation.load(Ordering::SeqCst);
+            match self.state.lock().ok().as_deref() {
+                Some(BackendState::Ready { port, token }) => (*port, token.clone(), gen),
+                Some(BackendState::Failed(err)) => return Err(err.clone()),
+                _ => return Err("后台服务尚未就绪".into()),
+            }
         };
 
         let url = format!("http://127.0.0.1:{port}/invoke");
-        let resp = self
-            .http
+        let resp = agent
             .post(&url)
             .set("Authorization", &format!("Bearer {token}"))
             .send_json(json!({ "method": method, "args": args }));
@@ -484,8 +627,24 @@ impl BackendManager {
                     .unwrap_or("后台返回错误")
                     .to_string())
             }
-            Err(err) => Err(format!("通信失败: {err}")),
+            Err(err) => {
+                if self.generation.load(Ordering::SeqCst) != call_gen {
+                    Err("后台服务已重启，请重试".into())
+                } else {
+                    Err(format!("通信失败: {err}"))
+                }
+            }
         }
+    }
+
+    /// 转发一次 API 调用到 Python Bridge（默认 120s 读超时）。
+    pub fn invoke(&self, method: &str, args: Vec<Value>) -> Result<Value, String> {
+        self.invoke_with_agent(&self.http, method, args)
+    }
+
+    /// 短超时转发（供覆盖层监督轮询等轻量状态检查使用，避免被慢请求堵死）。
+    pub fn invoke_fast(&self, method: &str, args: Vec<Value>) -> Result<Value, String> {
+        self.invoke_with_agent(&self.http_fast, method, args)
     }
 
     /// 优雅退出：通知 `/shutdown`、关闭 stdin 管道，超时后强制结束。
@@ -496,7 +655,7 @@ impl BackendManager {
         }) {
             let url = format!("http://127.0.0.1:{port}/shutdown");
             let _ = self
-                .http
+                .http_fast
                 .post(&url)
                 .set("Authorization", &format!("Bearer {token}"))
                 .timeout(Duration::from_millis(800))
@@ -520,18 +679,17 @@ impl BackendManager {
     }
 }
 
-fn simple_fnv1a64(bytes: &[u8]) -> u64 {
-    let mut hash: u64 = 0xcbf29ce484222325;
+fn fnv_update(hash: &mut u64, bytes: &[u8]) {
     for b in bytes {
-        hash ^= *b as u64;
-        hash = hash.wrapping_mul(0x100000001b3);
+        *hash ^= *b as u64;
+        *hash = hash.wrapping_mul(0x100000001b3);
     }
-    hash
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Cursor;
     use zip::write::SimpleFileOptions;
 
     fn make_test_zip() -> Vec<u8> {
@@ -559,7 +717,6 @@ mod tests {
         assert!(first.is_file());
         assert!(first.parent().unwrap().join(READY_MARKER).is_file());
 
-        // 第二次应直接命中缓存复用
         let second = mgr
             .extract_zip_into(&tmp, Cursor::new(data), "lite-test")
             .expect("second reuse should succeed");
@@ -581,5 +738,31 @@ mod tests {
         assert_eq!(found, Some(fallback_dir.join(BACKEND_EXE_NAME)));
 
         let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn cleanup_stale_caches_keeps_active_dir() {
+        let tmp = std::env::temp_dir().join(format!("emc-cleanup-test-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&tmp);
+        let active = tmp.join("full-v2-active");
+        let old = tmp.join("full-v2-old");
+        fs::create_dir_all(&active).unwrap();
+        fs::create_dir_all(&old).unwrap();
+
+        BackendManager::cleanup_stale_caches(&tmp, "full-v2-active", Duration::ZERO);
+        assert!(active.is_dir());
+        assert!(!old.exists());
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn light_fingerprint_changes_with_payload() {
+        let tmp = std::env::temp_dir().join(format!("emc-fp-test-{}", std::process::id()));
+        fs::write(&tmp, b"hello-world-zip-bytes").unwrap();
+        let h1 = BackendManager::light_overlay_fingerprint(&tmp, 0, 10).unwrap();
+        let h2 = BackendManager::light_overlay_fingerprint(&tmp, 5, 10).unwrap();
+        assert_ne!(h1, h2);
+        let _ = fs::remove_file(&tmp);
     }
 }

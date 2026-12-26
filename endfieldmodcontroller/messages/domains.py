@@ -6,4 +6,8 @@
 from __future__ import annotations
 
 MESSAGES: dict[str, str] = {
+    # 覆盖层面板状态与转发
+    "overlay.disabled": "已关闭",
+    "overlay.unsupported_method": "不支持的覆盖层方法: {name}",
+    "overlay.unavailable_method": "覆盖层方法不可用: {name}",
 }

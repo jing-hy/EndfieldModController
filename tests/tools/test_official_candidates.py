@@ -99,7 +99,7 @@ def test_official_absent_root_vulkan_is_moved_without_missing_module(env, monkey
         {"relative": "vulkan-1.dll", "exists": False, "size": 0},
     ])
 
-    result = game_clean.auto_clean_before_launch(config)
+    result = game_clean.backup_and_clean(config, preserve_enabled_plugins=False, restore_modules=True)
 
     moved = {item["relative"] for item in result["moved"]}
     assert "vulkan-1.dll" in moved, result
@@ -154,7 +154,7 @@ def test_removed_subdir_module_is_restored_back_to_subdir(env, monkeypatch):
         {"relative": "CefView/d3dcompiler_47.dll", "exists": True, "size": 999_999},
     ])
 
-    result = game_clean.auto_clean_before_launch(config)
+    result = game_clean.backup_and_clean(config, preserve_enabled_plugins=False, restore_modules=True)
 
     moved = {item["relative"] for item in result["moved"]}
     assert "CefView/d3dcompiler_47.dll" in moved, result

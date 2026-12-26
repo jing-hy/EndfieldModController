@@ -2,7 +2,7 @@
 // ⚠️ 自动生成，勿手改：由 scripts/gen_bridge_types.py 从后端接口层生成。
 // 改了后端接口层就跑一次脚本；忘了跑会被 tests/architecture/test_bridge_types_sync.py 拦下。
 
-/** 后端接口层的公开方法名（共 193 个）。 */
+/** 后端接口层的公开方法名（共 195 个）。 */
 export const API_METHODS = [
   "active_download_count",
   "alert_action",
@@ -133,6 +133,8 @@ export const API_METHODS = [
   "open_path",
   "open_path_in_explorer",
   "open_poser_web_ui",
+  "overlay_call",
+  "overlay_panel_state",
   "pause_mod_downloads",
   "pending_characters",
   "pending_component_updates",
@@ -374,6 +376,8 @@ export const API_METHODS_BY_GROUP = {
     "get_download_settings",
     "mod_backup_status",
     "open_mod_backup_dir",
+    "overlay_call",
+    "overlay_panel_state",
     "set_component_addon",
     "set_download_mirror",
     "set_download_settings",
@@ -545,7 +549,7 @@ export interface ApiSignatureMap {
   "rename_mod": { args: [mod_id: string, new_name: string]; result: Record<string, unknown> };
   "scan": { args: []; result: Record<string, unknown> };
   "set_mod_character": { args: [mod_id: string, character: string]; result: Record<string, unknown> };
-  "set_mod_cover": { args: [mod_id: string]; result: Record<string, unknown> };
+  "set_mod_cover": { args: [mod_id: string, picked_path?: string]; result: Record<string, unknown> };
   "set_mod_group": { args: [mod_id: string, group: string]; result: Record<string, unknown> };
   "set_mod_kind": { args: [mod_id: string, kind: string]; result: Record<string, unknown> };
   // ── plugins ──
@@ -597,6 +601,8 @@ export interface ApiSignatureMap {
   "get_download_settings": { args: []; result: Record<string, unknown> };
   "mod_backup_status": { args: []; result: Record<string, unknown> };
   "open_mod_backup_dir": { args: []; result: Record<string, unknown> };
+  "overlay_call": { args: [method?: string, ...args?: unknown[]]; result: unknown };
+  "overlay_panel_state": { args: []; result: Record<string, unknown> };
   "set_component_addon": { args: [component: string, enabled: boolean]; result: Record<string, unknown> };
   "set_download_mirror": { args: [name?: string]; result: Record<string, unknown> };
   "set_download_settings": { args: [policy?: string, line_mode?: string, mirror?: string | undefined]; result: Record<string, unknown> };

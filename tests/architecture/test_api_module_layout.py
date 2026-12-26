@@ -433,6 +433,8 @@ PUBLIC_METHODS = {
     "ui_automation_status",
     "ui_ready",
     "undo_alert_safe_mode",
+    "overlay_call",
+    "overlay_panel_state",
     "update_component",
     "update_dependencies",
     "vc_runtime_status",

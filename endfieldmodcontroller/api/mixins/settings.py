@@ -425,70 +425,48 @@ class SettingsMixin:
         import time as _time
         from ... import launcher, overlay_host
 
+        def _safe_bool(fn: Any) -> bool:
+            try:
+                return bool(fn())
+            except Exception:  # noqa: BLE001
+                return False
+
         backend = str(getattr(self.config, "panel_backend", "overlay") or "overlay").strip().lower()
         enabled = backend == "overlay" and bool(getattr(self.config, "panel_enabled", True))
         hotkey = str(getattr(self.config, "panel_hotkey", "") or overlay_host.DEFAULT_HOTKEY)
         if not enabled:
-            self._tauri_overlay_since = 0.0
-            self._tauri_overlay_xxmi = False
-            self._tauri_overlay_injected = False
-            return {"enabled": False, "hotkey": hotkey, "game_running": False, "should_show": False, "reason": "已关闭"}
+            self._tauri_overlay_since, self._tauri_overlay_xxmi, self._tauri_overlay_injected = 0.0, False, False
+            return {"enabled": False, "hotkey": hotkey, "game_running": False, "should_show": False, "reason": msg("overlay.disabled")}
 
         state = self.game_running()
         running = bool(state.get("running"))
-        pids = [int(pid) for pid in (state.get("pids") or [])]
+        if not running:
+            self._tauri_overlay_since, self._tauri_overlay_xxmi, self._tauri_overlay_injected = 0.0, False, False
+            return {"enabled": True, "hotkey": hotkey, "game_running": False, "should_show": False, "reason": ""}
+
         now = _time.monotonic()
-        if running:
-            if not getattr(self, "_tauri_overlay_since", 0.0):
-                self._tauri_overlay_since = now
-            if not getattr(self, "_tauri_overlay_xxmi", False):
-                if float(getattr(self, "_xxmi_launched_at", 0.0) or 0.0) > 0.0:
-                    self._tauri_overlay_xxmi = True
-                else:
-                    try:
-                        self._tauri_overlay_xxmi = bool(launcher.xxmi_process_running(self.config))
-                    except Exception:  # noqa: BLE001
-                        self._tauri_overlay_xxmi = False
-            if not getattr(self, "_tauri_overlay_injected", False):
-                for pid in pids:
-                    try:
-                        if overlay_host.injected_in_process(pid):
-                            self._tauri_overlay_injected = True
-                            break
-                    except Exception:  # noqa: BLE001
-                        pass
-            decision = overlay_host.evaluate_overlay_gate(
-                running=True,
-                running_since=float(self._tauri_overlay_since),
-                now=now,
-                launch_intent_at=float(getattr(self, "_launch_intent_at", 0.0) or 0.0),
-                xxmi_seen=bool(getattr(self, "_tauri_overlay_xxmi", False)),
-                injected=bool(getattr(self, "_tauri_overlay_injected", False)),
-                injected_unreadable=False,
-                delay=overlay_host.OVERLAY_READY_DELAY,
-                injected_grace=overlay_host.INJECTION_GRACE,
-            )
-            return {
-                "enabled": True,
-                "hotkey": hotkey,
-                "game_running": True,
-                "should_show": bool(decision.get("show")),
-                "reason": str(decision.get("reason") or ""),
-            }
-        self._tauri_overlay_since = 0.0
-        self._tauri_overlay_xxmi = False
-        self._tauri_overlay_injected = False
-        return {"enabled": True, "hotkey": hotkey, "game_running": False, "should_show": False, "reason": ""}
+        if not getattr(self, "_tauri_overlay_since", 0.0):
+            self._tauri_overlay_since = now
+        if not getattr(self, "_tauri_overlay_xxmi", False):
+            self._tauri_overlay_xxmi = float(getattr(self, "_xxmi_launched_at", 0.0) or 0.0) > 0.0 or _safe_bool(lambda: launcher.xxmi_process_running(self.config))
+        if not getattr(self, "_tauri_overlay_injected", False):
+            self._tauri_overlay_injected = any(_safe_bool(lambda p=int(pid): overlay_host.injected_in_process(p)) for pid in (state.get("pids") or []))
+        decision = overlay_host.evaluate_overlay_gate(
+            running=True, running_since=float(self._tauri_overlay_since), now=now,
+            launch_intent_at=float(getattr(self, "_launch_intent_at", 0.0) or 0.0),
+            xxmi_seen=bool(self._tauri_overlay_xxmi), injected=bool(self._tauri_overlay_injected),
+            injected_unreadable=False, delay=overlay_host.OVERLAY_READY_DELAY, injected_grace=overlay_host.INJECTION_GRACE,
+        )
+        return {"enabled": True, "hotkey": hotkey, "game_running": True, "should_show": bool(decision.get("show")), "reason": str(decision.get("reason") or "")}
 
     def overlay_call(self, method: str = "", *args: Any) -> Any:
         """供 Tauri 原生覆盖层前端调用现有面板 API（白名单转发）。"""
         name = str(method or "").strip()
         if name not in self._OVERLAY_CALL_ALLOWLIST:
-            return {"ok": False, "message": f"不支持的覆盖层方法: {name}"}
-        panel = self._ensure_tauri_panel_api()
-        fn = getattr(panel, name, None)
+            return {"ok": False, "message": msg("overlay.unsupported_method", name=name)}
+        fn = getattr(self._ensure_tauri_panel_api(), name, None)
         if not callable(fn):
-            return {"ok": False, "message": f"覆盖层方法不可用: {name}"}
+            return {"ok": False, "message": msg("overlay.unavailable_method", name=name)}
         return fn(*args)
 
     def set_eff_hotkey(self, hotkey: str = "") -> dict[str, Any]:

@@ -196,7 +196,9 @@ class BridgeGuiHost:
                 break
 
 
-def activate_bridge_gui_host(webview: Any) -> BridgeGuiHost:
+def activate_bridge_gui_host(webview: Any) -> BridgeGuiHost | None:
+    if webview is None:
+        return None
     global _BRIDGE_GUI_HOST
     host = BridgeGuiHost(webview)
     _BRIDGE_GUI_HOST = host

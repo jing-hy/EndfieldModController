@@ -22,7 +22,16 @@ def is_frozen() -> bool:
 
 
 def executable_path() -> Path | None:
-    """当前 exe 的绝对路径；源码运行时返回 None。"""
+    """当前对外主程序 exe 的绝对路径；源码运行时返回 None。
+
+    Tauri 单 exe 形态下，Python 后端被释放到 `%LOCALAPPDATA%` 缓存目录运行，
+    此时必须优先采用父壳注入的 `EMC_SHELL_EXE`，避免自更新误替换缓存子程序。
+    """
+    shell_exe = os.environ.get("EMC_SHELL_EXE", "").strip()
+    if shell_exe:
+        candidate = Path(shell_exe)
+        if candidate.is_file() and candidate.suffix.lower() == ".exe":
+            return candidate.resolve()
     if is_frozen():
         return Path(sys.executable).resolve()
     return None

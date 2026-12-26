@@ -503,11 +503,45 @@ def _zip_directory(src_dir: Path, out_zip: Path) -> None:
                 zf.write(item, item.relative_to(src_dir).as_posix())
 
 
+def _sync_tauri_version() -> str:
+    """将项目唯一版本号（version.py）同步到 Cargo.toml 与 tauri.conf.json（修复 M5）。"""
+    import json
+    import re
+
+    ver_file = ROOT / "endfieldmodcontroller" / "version.py"
+    text = ver_file.read_text(encoding="utf-8")
+    m = re.search(r'^__version__\s*=\s*["\']([^"\']+)["\']', text, re.MULTILINE)
+    if not m:
+        raise RuntimeError(f"无法从 {ver_file} 读取 __version__")
+    version = m.group(1).strip()
+
+    cargo_path = TAURI_DIR / "Cargo.toml"
+    cargo_text = cargo_path.read_text(encoding="utf-8")
+    new_cargo, count = re.subn(
+        r'(?m)^(version\s*=\s*)"[^"]+"',
+        rf'\1"{version}"',
+        cargo_text,
+        count=1,
+    )
+    if count == 1 and new_cargo != cargo_text:
+        cargo_path.write_text(new_cargo, encoding="utf-8")
+
+    conf_path = TAURI_DIR / "tauri.conf.json"
+    conf = json.loads(conf_path.read_text(encoding="utf-8"))
+    if conf.get("version") != version:
+        conf["version"] = version
+        conf_path.write_text(json.dumps(conf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    return version
+
+
 def _build_tauri_single_exe(*, app_name: str, edition: str,
                             data_items: list[tuple[str, str]],
                             keep_console: bool,
                             clean_cache: bool = False) -> int:
     """构建真·单 exe：Tauri 壳（自带管理员权限）+ 尾部内嵌无 UAC 目录后端压缩包。"""
+    synced_version = _sync_tauri_version()
+    print(f"[版本] 已同步 Tauri 壳版本：{synced_version}", flush=True)
     backend_name = f"{BACKEND_APP_NAME}-{edition}"
     code = _run_pyinstaller(
         app_name=backend_name,

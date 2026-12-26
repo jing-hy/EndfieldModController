@@ -233,7 +233,7 @@ def test_official_repair_worker_retries_cancels_and_always_clears_running(env, m
     guard = _FakeGuard()
     attempts = {"n": 0}
 
-    def _flaky_download(cfg, rel, *, timeout=30, expected_size=0, log=None, cancel_check=None):
+    def _flaky_download(cfg, rel, *, timeout=30, expected_size=0, log=None, cancel_check=None, on_progress=None):
         attempts["n"] += 1
         if attempts["n"] < 3:
             return {"ok": False, "message": f"transient-{attempts['n']}"}

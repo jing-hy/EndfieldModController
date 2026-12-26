@@ -34,7 +34,8 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 
 ## 2. 通用纪律（不限于本场景）
 
-- **先修根因**：能修根因就别加重试 / 延迟；用户要重试时先给根因分析再执行。
+- **先修根因**：能修根因就别加重试 / 延迟，技术路线选更能根除问题的方案；用户要重试时先给根因分析再执行。
+- **顺手修计划外问题**：遇到报错或计划外 bug，影响面小且副作用可控就当场修掉，不跳过留债。
 - **修 bug 先 `grep` 全部调用方**，在共享代码里修一次——只修一个调用点＝换个入口复现。
 - **改签名 / 返回值 / 导出名**：先列出**必须到达的每个位置**（调用方 / 测试 / fixture / 配置 / 导出），再谈最小做法。
 - **最小实现阶梯**：需要存在吗 → 本仓库已有吗 → 标准库 / 平台自带吗 → 已装依赖够用吗 → 能一行写完吗 → 否则最小实现。
@@ -91,7 +92,7 @@ Network / Packages / ThirdParty / Observe），接口层去**实现**它，编�
 - 改过 `frontend/` ⇒ `python scripts/build_frontend.py`（程序加载的是产物）。
 - 改过后端 ⇒ 结构树：refresh → validate(0 error) → build → render → `python scripts/sync_structure.py`；一文件一节点、容器只装同一模块的子模块、不留悬空边与旧 id（判据见 `emc-refactor` 的「结构树验收」）。
 - 开关类改动：开 / 关 / 启动时重放三条路径都实测，读回真实状态。
-- 改完一个模块就构建一次（构建 ≠ 发版）：`python scripts\build_release.py --no-push`，见 `emc-refactor`。
+- 每次改完给用户核验前必须构建（构建 ≠ 发版）：`python scripts\build_release.py --no-push`；等待构建时可并行同步结构树（有结构变更先四步刷新再 sync）。
 
 ## 验收
 

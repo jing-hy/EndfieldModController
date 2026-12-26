@@ -741,13 +741,7 @@ class AppConfig:
         return self.staging_mods_path / "MC_Controller"
 
     def store_path(self, value: str | Path) -> str:
-        """把「程序自己算出来的路径」按配置该有的存法归一化（规则见 config_paths.store_relative）。
-
-        * 落在**数据根里**的 → 存**相对路径**：数据根改名/搬家后天然跟随；
-        * 落在数据根外的（你自己那份 XXMI、游戏目录、外部 Mod 库…）→ **原样保留**绝对路径。
-
-        凡是「把程序算出来的路径写进配置」的地方都该过这一道，别再直接写 `str(path)`。
-        """
+        """把程序算出来的路径按配置存法归一化：数据根内相对、根外绝对（见 config_paths）。"""
         return _store_relative(self.base_dir, value)
 
     def normalize_blank_paths(self) -> list[str]:

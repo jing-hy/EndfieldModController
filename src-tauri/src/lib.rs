@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-//! Tauri 壳入口：单窗口直出主界面（第一时间渲染现有 `BootOverlay.vue` 加载页），
-//! 后台线程并行拉起 Python Bridge，就绪后无缝进入主界面。
+//! Tauri 壳入口（组合根）：单实例锁 → 单窗口直出主界面 → 后台并行拉起 Python Bridge。
 
 mod backend;
+mod domain;
+mod infra;
 mod overlay;
 mod router;
 mod splash;
 
 use backend::BackendManager;
+use domain::boot::parse_rgb_safe;
+use infra::single_instance::SingleInstanceGuard;
 use overlay::OverlayState;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -32,18 +35,20 @@ fn detect_data_root() -> PathBuf {
         .unwrap_or_else(|| PathBuf::from("."))
 }
 
-fn parse_rgb(hex: &str) -> tauri::window::Color {
-    let clean = hex.trim_start_matches('#');
-    let r = u8::from_str_radix(&clean[0..2], 16).unwrap_or(238);
-    let g = u8::from_str_radix(&clean[2..4], 16).unwrap_or(242);
-    let b = u8::from_str_radix(&clean[4..6], 16).unwrap_or(247);
+fn rgb_to_tauri_color(hex: &str) -> tauri::window::Color {
+    let (r, g, b) = parse_rgb_safe(hex);
     tauri::window::Color(r, g, b, 255)
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    // 修复 H3：主壳启动最早期抢占单实例互斥锁；若已有实例运行，唤醒其窗口后立即退出。
+    let Some(_instance_guard) = SingleInstanceGuard::acquire() else {
+        return;
+    };
+
     let data_root = detect_data_root();
-    let bg_color = parse_rgb(splash::detect_background_hex(&data_root));
+    let bg_color = rgb_to_tauri_color(splash::detect_background_hex(&data_root));
     let manager = BackendManager::new(data_root);
     let overlay_state = OverlayState::new();
 
@@ -74,6 +79,7 @@ pub fn run() {
             router::backend_invoke,
             router::retry_backend,
             router::open_logs_dir,
+            router::pick_native_path,
             overlay::overlay_show,
             overlay::overlay_hide,
             overlay::overlay_toggle,
