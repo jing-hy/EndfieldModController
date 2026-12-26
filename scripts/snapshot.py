@@ -134,7 +134,11 @@ class Snapshot:
             size = src.stat().st_size
         except OSError:
             return
-        self.manifest["hashes"][rel] = sha256_of(src)
+        try:
+            self.manifest["hashes"][rel] = sha256_of(src)
+        except OSError as exc:
+            self.manifest["copied"].append(f"!! {rel} (占用跳过): {exc}")
+            return
         if size > SIZE_LIMIT:
             self.manifest["copied"].append(f"{rel}  ({size:,} B) —— 仅记 hash（超过 {SIZE_LIMIT // 1024 // 1024} MB）")
             return
