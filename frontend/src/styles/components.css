@@ -1157,22 +1157,145 @@ button.switch:focus-visible > .switch-track {
 .content-scroll { flex: 1; overflow-y: auto; padding: var(--sp-5) var(--sp-6); }
 .stack > * + * { margin-top: var(--sp-5); }
 
-/* 首屏加载遮罩（状态没到之前盖住界面，免得把"还没读到"看成"库是空的"） */
+/* 首屏加载遮罩（跟随主题底色与强调色，居中品牌卡片 + 流光进度条） */
 .boot-overlay {
   position: fixed;
   inset: 0;
   z-index: var(--z-overlay);
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--sp-2);
+  padding: var(--sp-6);
   background: var(--bg);
   color: var(--text);
+  overflow: hidden;
 }
-.boot-title { font-size: var(--fs-xl); font-weight: 650; letter-spacing: -0.01em; }
-.boot-sub { font-size: var(--fs-md); color: var(--text-muted); }
-.boot-hint { font-size: var(--fs-sm); color: var(--text-muted); }
+.boot-glow {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 999px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent, #2563eb) 18%, transparent) 0%, transparent 68%);
+  pointer-events: none;
+  filter: blur(18px);
+}
+.boot-card {
+  position: relative;
+  width: min(400px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 36px 32px 30px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface, var(--card, #ffffff)) 86%, transparent);
+  border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
+  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(14px);
+}
+.boot-emblem {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  margin-bottom: 6px;
+  color: var(--accent, #2563eb);
+  background: color-mix(in srgb, var(--accent, #2563eb) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 28%, transparent);
+}
+.boot-emblem.is-error {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.boot-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--accent, #2563eb) 36%, transparent);
+  animation: boot-pulse 2s ease-in-out infinite;
+}
+.boot-emblem.is-error .boot-ring {
+  display: none;
+}
+.boot-icon {
+  width: 28px;
+  height: 28px;
+}
+.boot-title {
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.boot-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  min-height: 20px;
+}
+.boot-progress {
+  position: relative;
+  width: 100%;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.boot-progress-bar {
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--accent, #2563eb),
+    color-mix(in srgb, var(--accent, #2563eb) 65%, #ffffff),
+    transparent
+  );
+  animation: boot-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.boot-error-box {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.24);
+  color: #ef4444;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  word-break: break-word;
+  max-height: 110px;
+  overflow-y: auto;
+  user-select: text;
+}
+.boot-hint {
+  font-size: 12px;
+  color: var(--text-muted);
+  opacity: 0.85;
+  margin-top: 2px;
+}
+.boot-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+@keyframes boot-slide {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(260%); }
+}
+@keyframes boot-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.96); }
+  50% { opacity: 0.7; transform: scale(1.03); }
+}
 
 /* 拖放提示层：松手就消失，只管告诉你"松手能导入" */
 .drop-overlay {

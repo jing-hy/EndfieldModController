@@ -24,6 +24,7 @@ from typing import Any, Callable
 from .. import diagnostics, edition, launcher, overlay_host, startup_trace
 from .. import ui_automation, watchsample
 from ..config import AppConfig
+from ..shell import bridge_server as _bridge_server
 from ..shell import desktop as _desktop
 from ..shell import paths as _shell_paths
 from ..shell import runtime as _runtime
@@ -40,7 +41,8 @@ class AppPorts:
     """
 
     __slots__ = ("paths", "instance", "temp", "webview", "desktop", "trace", "logs", "config",
-                 "environment", "runtime", "application", "automation", "overlay", "launch")
+                 "environment", "runtime", "application", "automation", "overlay", "launch",
+                 "bridge")
 
     def __init__(self) -> None:
         self.paths = PathsAdapter()
@@ -57,6 +59,7 @@ class AppPorts:
         self.automation = AutomationAdapter()
         self.overlay = OverlayAdapter()
         self.launch = LaunchAdapter()
+        self.bridge = BridgeAdapter()
 
 
 def build_ports() -> AppPorts:
@@ -236,6 +239,9 @@ class RuntimeAdapter:
     def print_line(self, text: str) -> None:
         return _runtime.print_line(text)
 
+    def managed_bridge(self) -> bool:
+        return _runtime.managed_bridge()
+
 
 class ApplicationAdapter:
     """界面接口载体。"""
@@ -270,6 +276,13 @@ class OverlayAdapter:
     def create_service(self, config: Any, api: Any, *,
                        log: Callable[[str], None]) -> Any:
         return overlay_host.create_service(config, _webview.webview, api, log=log)
+
+
+class BridgeAdapter:
+    """本地回环 RPC 服务转发。"""
+
+    def serve_until_shutdown(self, api: Any, *, watch_stdin: bool = True) -> int:
+        return _bridge_server.serve_until_shutdown(api, watch_stdin=watch_stdin)
 
 
 class LaunchAdapter:

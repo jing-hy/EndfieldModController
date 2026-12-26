@@ -15,6 +15,7 @@
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -25,7 +26,13 @@ def detect_project_root() -> Path:
     **打包成 exe 时必须落在 exe 所在目录**：PyInstaller 会把 `__file__` 指向它自己的
     临时解压目录（`sys._MEIPASS`），若照旧用 `parents[1]`，用户的配置、Mod 库和日志
     会被写进临时目录，一退出就凭空消失。
+
+    Tauri 壳将后端释放到系统缓存目录运行时，会通过 `EMC_DATA_ROOT` 显式传入用户 exe
+    所在目录，优先采纳该环境变量。
     """
+    override = os.environ.get("EMC_DATA_ROOT", "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     return Path(__file__).resolve().parents[1]

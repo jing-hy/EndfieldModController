@@ -95,6 +95,7 @@ let dragDepth = 0;
 // 现在用一层加载页盖住：拿到状态就消失；**超过 12 秒还没拿到也放行**（下面那个按钮），
 // 免得桥/后端出问题时把人永久锁在加载页上。
 const bootStuck = ref(false);
+const bootError = ref("");
 let bootFallbackTimer = null;
 // 加载页上显示"已经等了多少秒"（用户 2026-11-05：「出加载页面和在加载页面都很久」——
 // 干等没有反馈最像卡死；给个在走的数字，至少能分清真慢和真卡）。
@@ -104,6 +105,20 @@ let bootTicker = null;
 const bootPhase = ref(t("正在启动界面"));   // 桥就绪前 / 之后就绪；文案跟着走
 function stopBootTicker() {
   if (bootTicker) { clearInterval(bootTicker); bootTicker = null; }
+}
+function retryBoot() {
+  bootError.value = "";
+  const inv = window.__TAURI_INTERNALS__?.invoke;
+  if (typeof inv === "function") {
+    void inv("retry_backend");
+  }
+  location.reload();
+}
+function openBootLogs() {
+  const inv = window.__TAURI_INTERNALS__?.invoke;
+  if (typeof inv === "function") {
+    void inv("open_logs_dir");
+  }
 }
 function enterAnyway() {
   bootStuck.value = true;
@@ -313,6 +328,11 @@ onMounted(async () => {
   // 于是紧跟其后的 `call("ui_ready")` 撞上"api 在、方法还没挂上"的窗口期，
   // 抛 `api[e] is not a function`（用户截图反馈的那条红框）。
   // 现在等的是 boot 真正要用的第一个方法 `ui_ready` 出现为止。
+  const onBootError = (e) => {
+    stopBootTicker();
+    bootError.value = String((e && e.detail) || t("后台服务启动失败"));
+  };
+  window.addEventListener("emc-boot-error", onBootError);
   if (await waitForBridge(15000, "ui_ready")) {
     bootPhase.value = t("正在读取 Mod 库与配置");
     // 告诉后端"界面已经起来了" —— `_warm_up` 第一件事就是等这个信号（最多 15 秒），
@@ -451,7 +471,10 @@ window.addEventListener("pagehide", clearAnnounceTimers);
       :stuck="bootStuck"
       :phase="bootPhase"
       :elapsed="bootElapsed"
+      :error="bootError"
       @enter="enterAnyway"
+      @retry="retryBoot"
+      @open-logs="openBootLogs"
     />
 
     <!-- 侧栏：页签 + 下载徽标 + 自更新入口 + 设置入口（data-mc-current-tab 在它根节点上） -->

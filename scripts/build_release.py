@@ -809,18 +809,27 @@ def _run_preflight_checks(args: list[str]) -> bool:
             ok, lines = fut.result()
             results.append((name, cache_key, ok, lines, from_cache))
     all_ok = True
+    warn_count = 0
     cache_dirty = False
     for name, cache_key, ok, lines, from_cache in results:
         for line in lines:
             print(line, flush=True)
         if not ok:
-            all_ok = False
+            if is_release or "--strict-preflight" in args:
+                all_ok = False
+            else:
+                warn_count += 1
+                print(
+                    f"[预检 WARN] {name} 未通过（非发布 beta 构建仅警告，不中止；--release 时会拦截）",
+                    flush=True,
+                )
         elif cache_key and not from_cache and not is_release:
             cache[cache_key] = {"sig": sigs.get(cache_key, ""), "checked_at": time.time()}
             cache_dirty = True
     if cache_dirty:
         _write_preflight_cache(cache)
-    print(f"[预检] 4 项前置校验完成（{time.time() - started:.1f}s）", flush=True)
+    suffix = f"，{warn_count} 项警告已放行" if warn_count else ""
+    print(f"[预检] 4 项前置校验完成（{time.time() - started:.1f}s{suffix}）", flush=True)
     return all_ok
 
 

@@ -36,4 +36,14 @@ describe("辅助 Mod 的开关互斥（domain/assist）", () => {
     expect(new Set(free)).toEqual(new Set(["u1", "u2"]));
     expect(autoDisabledNames(["u1"], free, MODS)).toEqual([]);
   });
+
+  it("手动关闭自己时不误报被互斥关掉", () => {
+    const nextW = assistToggle(["w1"], MODS[0], MODS);
+    expect(nextW).toEqual([]);
+    expect(autoDisabledNames(["w1"], nextW, MODS, "w1")).toEqual([]);
+
+    const nextU = assistToggle(["u1", "u2"], MODS[2], MODS);
+    expect(nextU).toEqual(["u2"]);
+    expect(autoDisabledNames(["u1", "u2"], nextU, MODS, "u1")).toEqual([]);
+  });
 });

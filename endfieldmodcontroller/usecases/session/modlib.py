@@ -41,8 +41,8 @@ def meta_failed(exc: Any, *, lead: str = "写入失败") -> dict[str, Any]:
 
 
 def apply_selection_busy() -> dict[str, Any]:
-    """上一次同步还没结束：明确回「忙」，不排队也不假装成功。"""
-    return {"ok": True, "busy": True, "message": msg("mod.sync_busy")}
+    """上一次同步还没结束：记下排队标记，结束后自动追平最新开关，不回滚状态。"""
+    return {"ok": True, "busy": True, "queued": True, "message": ""}
 
 
 def apply_selection_payload(result: dict[str, Any], *, running: bool) -> dict[str, Any]:

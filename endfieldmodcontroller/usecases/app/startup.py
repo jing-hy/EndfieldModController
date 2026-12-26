@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 
 from ...version import WINDOW_TITLE
+from . import bridge_mode as _bridge_mode
 from . import lock as _lock
 from . import overlay_wiring as _overlay
 from . import ports as _ports
@@ -26,6 +27,10 @@ def run(ports: _ports.Ports, argv: list[str] | None = None) -> int:
     # 启动时间线第一点（2026-11-05）：此处距**进程创建**的差值 = onefile 解压 + Python 引导。
     # 之后的点见 api.ui_ready() / api.get_state()，整行由 startup_trace.report_line() 汇总。
     _trace.mark(ports, "entry")
+    # 受管 Bridge 后端（由 Tauri 壳先建窗后拉起）必须在搬迁与抢单实例锁之前直接分流：
+    # 否则 startup 会把父进程自己的 EndfieldModController 窗口误判成“已有实例”直接退出。
+    if "--bridge" in argv:
+        return _bridge_mode.run(ports)
     # ① 桌面启动 ⇒ 自动搬到 D 盘（回退 C 盘）、建桌面快捷方式、在那里重启（用户 2026-10-26 要求）。
     #    数据根就是 exe 所在目录，放桌面等于把 config.json / runtime / assets 全铺在桌面。
     #    必须赶在**抢单实例锁、建窗口之前**——搬成功了本进程就直接收工，桌面那份不再运行。

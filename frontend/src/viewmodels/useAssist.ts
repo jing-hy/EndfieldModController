@@ -92,7 +92,7 @@ export function useAssist(deps: AssistDeps) {
     const allMods = (store.state.mods || []) as ModItem[];
     const before = Array.from(selected.value);
     const next = assistToggle(before, mod, allMods);
-    const autoOff = autoDisabledNames(before, next, allMods);
+    const autoOff = autoDisabledNames(before, next, allMods, String(mod.id));
     const ids = new Set(next);
     try {
       // 同服装页：**不调 refreshState()**（全量重拉会重新扫整个库，点一下要等很久）；
@@ -129,6 +129,8 @@ export function useAssist(deps: AssistDeps) {
       try {
         const result = (await call("apply_selection")) as Record<string, unknown> | null;
         if (token !== applyToken) return;
+        // queued 表示后端已接住本次改动，会在当前同步结束后自动追平最新开关，不打扰用户
+        if (result && result.queued) return;
         if (result && result.message) {
           showToast(String(result.message), result.ok === false ? "danger" : "success");
         }

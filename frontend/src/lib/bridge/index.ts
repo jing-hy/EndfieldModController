@@ -8,6 +8,7 @@
 import type { BridgeErrorSink, BridgePort } from "./ports";
 import type { ApiArgs, ApiMethod, ApiResult } from "./types.gen";
 import { createPywebviewPort } from "./pywebview";
+import { createTauriPort, hasTauriBridge } from "./tauri";
 
 export type { BridgePort, BridgeErrorSink } from "./ports";
 export type { ApiArgs, ApiMethod, ApiResult, ApiSignatureMap } from "./types.gen";
@@ -53,6 +54,10 @@ export async function ensureBridge(): Promise<BridgePort> {
     // ⚠️ 条件必须能**编译期折叠**：正式构建里 __UI_DEMO__ 是 false、PROD 是 true，
     // 整个 if 变成 false ⇒ 下面两个动态 import 与 mock/fixtures 一起被摇掉。
     pending = (async () => {
+      if (hasTauriBridge()) {
+        cache = createTauriPort();
+        return cache;
+      }
       if (__UI_DEMO__ || (!import.meta.env.PROD && !hasRealBridge())) {
         const [{ createMockPort }, { scenarioFromUrl }] = await Promise.all([
           import("./mock"),

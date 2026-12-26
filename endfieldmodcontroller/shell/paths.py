@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -41,7 +42,11 @@ def instance_root() -> Path:
 
     打包后 = `sys.executable` 所在目录（与全局口径一致：**数据根 = exe 旁边**）；
     源码运行时退回模块所在目录（保持开发/测试时的原行为）。
+    Tauri 壳通过 `EMC_DATA_ROOT` 传入用户 exe 所在目录时优先采纳。
     """
+    override = os.environ.get("EMC_DATA_ROOT", "").strip()
+    if override:
+        return Path(override).expanduser().resolve()
     if getattr(sys, "frozen", False):
         return Path(sys.executable).resolve().parent
     # ⚠️ 本文件比门面 `app.py` 深一层（`endfieldmodcontroller/shell/paths.py`）：

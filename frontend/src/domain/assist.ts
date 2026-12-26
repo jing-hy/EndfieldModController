@@ -106,14 +106,19 @@ export function assistToggle(
   return toggleSelection(current, target, mods, { allowSameCharacter: !isWallpaper(target) });
 }
 
-/** 这次切换**顺带关掉**了哪些（返回名字；用于 toast「壁纸是互斥的，已自动关掉：X」）。 */
+/** 这次切换**顺带关掉**了哪些（返回名字；用于 toast「壁纸互斥，已关掉：X」）。
+ *  必须传入 `targetId` 排除用户亲手关掉的那一项，否则每次手动关闭都会误报“互斥关掉”。 */
 export function autoDisabledNames(
   before: readonly string[],
   after: readonly string[],
   mods: readonly ModItem[],
+  targetId?: string,
 ): string[] {
   const kept = new Set(after.map(String));
-  const turnedOff = before.map(String).filter((id) => !kept.has(id));
+  const selfId = targetId !== undefined ? String(targetId) : "";
+  const turnedOff = before
+    .map(String)
+    .filter((id) => !kept.has(id) && (!selfId || id !== selfId));
   if (!turnedOff.length) return [];
   const nameOf = new Map(mods.map((mod) => [String(mod.id), String(mod.name || mod.id)]));
   return turnedOff.map((id) => nameOf.get(id) || id);

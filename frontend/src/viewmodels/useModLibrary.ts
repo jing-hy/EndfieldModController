@@ -263,6 +263,8 @@ export function useModLibrary(deps: ModLibraryDeps) {
       try {
         const r = (await call("apply_selection")) as Record<string, unknown> | null;
         if (token !== applyToken) return;
+        // queued 表示后端已接住本次改动，会在当前同步结束后自动追平最新开关，不打扰用户
+        if (r && r.queued) return;
         if (r && r.message) showToast(String(r.message), r.ok === false ? "danger" : "success");
       } catch {
         /* call 已弹窗 */

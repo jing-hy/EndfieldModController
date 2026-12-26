@@ -42,9 +42,9 @@ UC = PKG / "usecases" / "app"
 FACADE = PKG / "app.py"
 
 #: 接口层文件（怎么动手）
-IFACE_MODULES = {"desktop", "paths", "runtime", "single_instance", "temp", "webview"}
+IFACE_MODULES = {"bridge_server", "desktop", "paths", "runtime", "single_instance", "temp", "webview"}
 #: 用例层文件（顺序 + 判断）
-UC_MODULES = {"lock", "overlay_wiring", "ports", "shutdown", "startup", "trace"}
+UC_MODULES = {"bridge_mode", "lock", "overlay_wiring", "ports", "shutdown", "startup", "trace"}
 MAX_LINES = 700
 #: 门面只是组合根 + 旧名兼容面 —— 再过 200 行就说明又有判断回流了。
 FACADE_MAX_LINES = 200

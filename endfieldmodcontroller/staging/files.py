@@ -6,6 +6,7 @@
 """
 from __future__ import annotations
 
+import fnmatch
 import json
 import os
 import shutil
@@ -14,6 +15,13 @@ from pathlib import Path
 from typing import Any, Iterable
 
 from .. import fsutil
+
+#: 只读大二进制资产后缀：同盘优先用 NTFS 硬链接（零字节拷贝、瞬时完成）；
+#: .ini / .cfg / .txt / .json 等可能被改写的文本配置始终走真实复制，绝不污染 library/。
+_HARDLINK_SUFFIXES = frozenset({
+    ".buf", ".dds", ".ib", ".vb", ".png", ".jpg", ".jpeg", ".webp",
+    ".bmp", ".tga", ".bin", ".dat", ".wav", ".ogg", ".mp3", ".flac",
+})
 
 
 def exists(path: Path) -> bool:
@@ -58,12 +66,44 @@ def remove_tree(path: Path, *, ignore_errors: bool = False) -> None:
     shutil.rmtree(Path(path), ignore_errors=ignore_errors)
 
 
+def _copy_or_link_file(src_path: str, dst_path: str) -> None:
+    """只读大资产优先硬链接（同盘 O(1)），跨盘或失败自动回退真实复制。"""
+    ext = os.path.splitext(src_path)[1].lower()
+    if ext in _HARDLINK_SUFFIXES:
+        try:
+            if os.path.exists(dst_path):
+                os.unlink(dst_path)
+            os.link(src_path, dst_path)
+            return
+        except OSError:
+            pass
+    shutil.copy2(src_path, dst_path)
+
+
 def copy_tree(src: Path, dest: Path, *, dirs_exist_ok: bool = False,
               ignore_names: Iterable[str] = ()) -> None:
-    """整棵复制；`ignore_names` 里的文件不抄（3DMigoto 的 `d3dx*.ini` 由控制器自己写）。"""
+    """整棵复制（混合硬链接加速）；`ignore_names` 里的文件不抄（3DMigoto 的 `d3dx*.ini` 由控制器自己写）。"""
+    src_root = Path(src)
+    dest_root = Path(dest)
     patterns = tuple(ignore_names)
-    ignore = shutil.ignore_patterns(*patterns) if patterns else None
-    shutil.copytree(Path(src), Path(dest), dirs_exist_ok=dirs_exist_ok, ignore=ignore)
+    if dest_root.exists() and not dirs_exist_ok:
+        raise FileExistsError(f"目标目录已存在: {dest_root}")
+    dest_root.mkdir(parents=True, exist_ok=True)
+    stack = [(str(src_root), str(dest_root))]
+    while stack:
+        cur_src, cur_dst = stack.pop()
+        os.makedirs(cur_dst, exist_ok=True)
+        with os.scandir(cur_src) as entries:
+            for entry in entries:
+                name = entry.name
+                if patterns and any(fnmatch.fnmatch(name, pat) for pat in patterns):
+                    continue
+                s_path = entry.path
+                d_path = os.path.join(cur_dst, name)
+                if entry.is_dir(follow_symlinks=False):
+                    stack.append((s_path, d_path))
+                elif entry.is_file(follow_symlinks=False):
+                    _copy_or_link_file(s_path, d_path)
 
 
 def copy_file(src: Path, dest: Path) -> None:

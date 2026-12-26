@@ -55,9 +55,12 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
+import struct
 import subprocess
 import sys
 import tempfile
+import zipfile
 
 
 def _fix_console() -> None:
@@ -316,7 +319,8 @@ def _write_edition_json(tmp_dir: Path, edition: str) -> Path:
 
 
 def render_spec(*, app_name: str, data_items: list[tuple[str, str]],
-                onefile: bool, keep_console: bool) -> str:
+                onefile: bool, keep_console: bool,
+                uac_admin: bool | None = None) -> str:
     """按当前裁剪规则渲染出 PyInstaller 的 spec 文本。
 
     为什么不用命令行参数：excludes / hidden-import 只能**加**模块，而我们要**删**
@@ -324,11 +328,12 @@ def render_spec(*, app_name: str, data_items: list[tuple[str, str]],
     只有 spec 里改 a.binaries / a.datas 才做得到。
     """
     datas = [[str((ROOT / src).resolve()), dest] for src, dest in data_items]
+    use_uac = (os.name == "nt") if uac_admin is None else bool(uac_admin)
     replacements = {
         "__NAME__": repr(app_name),
         "__CONSOLE__": repr(bool(keep_console)),
         "__ICON__": repr(str(ICON) if ICON.is_file() else None),
-        "__UAC_ADMIN__": repr(os.name == "nt"),
+        "__UAC_ADMIN__": repr(use_uac),
         "__ONEFILE__": repr(bool(onefile)),
         "__ENTRY__": repr(str(ENTRY)),
         "__DATAS__": repr(datas),
@@ -347,11 +352,13 @@ def render_spec(*, app_name: str, data_items: list[tuple[str, str]],
 
 
 def _write_spec(spec_dir: Path, *, app_name: str, data_items: list[tuple[str, str]],
-                onefile: bool, keep_console: bool) -> Path:
+                onefile: bool, keep_console: bool,
+                uac_admin: bool | None = None) -> Path:
     """写 spec 到临时目录；文件名 = 产物名，这样 build/<产物名> 的布局与以前一致。"""
     path = spec_dir / f"{app_name}.spec"
     path.write_text(render_spec(app_name=app_name, data_items=data_items,
-                                onefile=onefile, keep_console=keep_console),
+                                onefile=onefile, keep_console=keep_console,
+                                uac_admin=uac_admin),
                     encoding="utf-8")
     return path
 
@@ -386,8 +393,14 @@ def main() -> int:
     onefile = "--onedir" not in args
     keep_console = "--console" in args
     clean_cache = "--clean" in args
+    no_uac = "--no-uac" in args
+    legacy_pywebview = "--legacy-pywebview" in args
     edition = parse_edition(args)
     app_name = app_name_for(edition)
+    if "--name" in args:
+        idx = args.index("--name")
+        if idx + 1 < len(args) and args[idx + 1].strip():
+            app_name = args[idx + 1].strip()
     data_items = add_data_for(edition)
     print(f"[edition] {edition} → dist/{app_name}.exe（随包数据 {len(data_items)} 项）", flush=True)
     print(f"[trim] 裁掉模块 {len(EXCLUDED_MODULE_PREFIXES)} 类 / 二进制前缀 "
@@ -395,6 +408,24 @@ def main() -> int:
 
     # 面板必须在打之前就编好 —— 缺了它 exe 里就没有统一面板。
     # （默认增量检查；--skip-addon 跳过；轻量版不打包 assets/addon/ 直接跳过。）
+    if onefile and not legacy_pywebview:
+        if edition == "lite":
+            with tempfile.TemporaryDirectory(prefix="mc-edition-json-") as tmp:
+                return _build_tauri_single_exe(
+                    app_name=app_name,
+                    edition=edition,
+                    data_items=data_items + [(str(_write_edition_json(Path(tmp), edition)), ".")],
+                    keep_console=keep_console,
+                    clean_cache=clean_cache,
+                )
+        return _build_tauri_single_exe(
+            app_name=app_name,
+            edition=edition,
+            data_items=data_items,
+            keep_console=keep_console,
+            clean_cache=clean_cache,
+        )
+
     if edition == "lite":
         print("[edition] lite：跳过 ReShade 面板编译（assets/addon/ 不进包）", flush=True)
     elif "--skip-addon" not in args:
@@ -423,6 +454,24 @@ def main() -> int:
             print(f"!! 缺少随包资源：{src}")
             return 1
 
+    if onefile and not legacy_pywebview:
+        if edition == "lite":
+            with tempfile.TemporaryDirectory(prefix="mc-edition-json-") as tmp:
+                return _build_tauri_single_exe(
+                    app_name=app_name,
+                    edition=edition,
+                    data_items=data_items + [(str(_write_edition_json(Path(tmp), edition)), ".")],
+                    keep_console=keep_console,
+                    clean_cache=clean_cache,
+                )
+        return _build_tauri_single_exe(
+            app_name=app_name,
+            edition=edition,
+            data_items=data_items,
+            keep_console=keep_console,
+            clean_cache=clean_cache,
+        )
+
     if edition == "lite":
         with tempfile.TemporaryDirectory(prefix="mc-edition-json-") as tmp:
             code = _run_pyinstaller(
@@ -431,12 +480,98 @@ def main() -> int:
                 onefile=onefile,
                 keep_console=keep_console,
                 clean_cache=clean_cache,
+                uac_admin=False if no_uac else None,
             )
-            return _verify_bundled_overlay(app_name, code)
+            return code if not onefile else _verify_bundled_overlay(app_name, code)
     code = _run_pyinstaller(app_name=app_name, data_items=data_items,
                             onefile=onefile, keep_console=keep_console,
-                            clean_cache=clean_cache)
-    return _verify_bundled_overlay(app_name, code)
+                            clean_cache=clean_cache,
+                            uac_admin=False if no_uac else None)
+    return code if not onefile else _verify_bundled_overlay(app_name, code)
+
+
+OVERLAY_MAGIC = b"EMCBNDL1"
+TAURI_DIR = ROOT / "src-tauri"
+TAURI_SHELL_EXE = TAURI_DIR / "target" / "release" / "endfield-mod-controller-shell.exe"
+BACKEND_APP_NAME = "emc-backend"
+
+
+def _zip_directory(src_dir: Path, out_zip: Path) -> None:
+    with zipfile.ZipFile(out_zip, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for item in sorted(src_dir.rglob("*")):
+            if item.is_file():
+                zf.write(item, item.relative_to(src_dir).as_posix())
+
+
+def _build_tauri_single_exe(*, app_name: str, edition: str,
+                            data_items: list[tuple[str, str]],
+                            keep_console: bool,
+                            clean_cache: bool = False) -> int:
+    """构建真·单 exe：Tauri 壳（自带管理员权限）+ 尾部内嵌无 UAC 目录后端压缩包。"""
+    backend_name = f"{BACKEND_APP_NAME}-{edition}"
+    code = _run_pyinstaller(
+        app_name=backend_name,
+        data_items=data_items,
+        onefile=False,
+        keep_console=keep_console,
+        clean_cache=clean_cache,
+        uac_admin=False,
+    )
+    if code != 0:
+        return code
+
+    backend_dir = ROOT / "dist" / backend_name
+    raw_backend_exe = backend_dir / f"{backend_name}.exe"
+    target_backend_exe = backend_dir / f"{BACKEND_APP_NAME}.exe"
+    if raw_backend_exe.is_file() and raw_backend_exe != target_backend_exe:
+        if target_backend_exe.exists():
+            target_backend_exe.unlink()
+        raw_backend_exe.rename(target_backend_exe)
+    if not target_backend_exe.is_file():
+        print(f"!! 缺少后端可执行文件：{target_backend_exe}")
+        return 1
+
+    overlay_ok = (backend_dir / "_internal" / "web" / "overlay" / "overlay.html").is_file() or (
+        backend_dir / "web" / "overlay" / "overlay.html"
+    ).is_file()
+    if not overlay_ok:
+        print("!! 后端包内缺少 web/overlay/overlay.html —— 请检查 frontend 构建与 ADD_DATA")
+        return 1
+    print("[OK] 覆盖层页面已打进后端包")
+
+    # 编译 / 复用 Tauri release 主壳（自带 requireAdministrator 清单）
+    tauri_cmd = ["cargo", "+stable-x86_64-pc-windows-msvc", "build", "--release"]
+    print("构建 Tauri 主壳：\n  " + " ".join(tauri_cmd) + "\n", flush=True)
+    result = subprocess.run(tauri_cmd, cwd=str(TAURI_DIR))
+    if result.returncode != 0:
+        print("\n!! Tauri 主壳编译失败")
+        return result.returncode
+    if not TAURI_SHELL_EXE.is_file():
+        print(f"!! 未找到 Tauri 主壳产物：{TAURI_SHELL_EXE}")
+        return 1
+
+    # 合包：[Tauri shell][backend.zip][u64_le zip_len][b"EMCBNDL1"]
+    out_exe = ROOT / "dist" / f"{app_name}.exe"
+    with tempfile.TemporaryDirectory(prefix="mc-tauri-zip-") as tmp:
+        zip_path = Path(tmp) / f"backend-{edition}.zip"
+        print(f"[合包] 正在压缩 {edition} 后端包…", flush=True)
+        _zip_directory(backend_dir, zip_path)
+        zip_size = zip_path.stat().st_size
+        print(f"[合包] 后端包大小：{zip_size / 1024 / 1024:.2f} MB → 写入 {out_exe.name}", flush=True)
+        with open(out_exe, "wb") as dst:
+            with open(TAURI_SHELL_EXE, "rb") as shell_f:
+                shutil.copyfileobj(shell_f, dst, length=1 << 20)
+            with open(zip_path, "rb") as zip_f:
+                shutil.copyfileobj(zip_f, dst, length=1 << 20)
+            dst.write(struct.pack("<Q", zip_size))
+            dst.write(OVERLAY_MAGIC)
+
+    # 清理临时目录模式后端产物，保持 dist/ 与之前完全一致
+    shutil.rmtree(backend_dir, ignore_errors=True)
+    size_mb = out_exe.stat().st_size / 1024 / 1024
+    print(f"\n[OK] 单 exe 产出 {out_exe}  ({size_mb:.1f} MB)  [Tauri + 内嵌 {edition} 后端]")
+    print("提示：首次启动会自动释放到 %LOCALAPPDATA%\\EndfieldModController\\backend\\ 并按版本复用。")
+    return 0
 
 
 def _verify_bundled_overlay(app_name: str, code: int) -> int:
@@ -467,12 +602,13 @@ def _verify_bundled_overlay(app_name: str, code: int) -> int:
 
 def _run_pyinstaller(*, app_name: str, data_items: list[tuple[str, str]],
                      onefile: bool, keep_console: bool,
-                     clean_cache: bool = False) -> int:
+                     clean_cache: bool = False,
+                     uac_admin: bool | None = None) -> int:
     """生成 spec 并按它打包，核对产出。默认复用 PyInstaller 缓存，加 --clean 才清空重建。"""
     with tempfile.TemporaryDirectory(prefix="mc-spec-") as spec_dir:
         spec_path = _write_spec(Path(spec_dir), app_name=app_name,
                                 data_items=data_items, onefile=onefile,
-                                keep_console=keep_console)
+                                keep_console=keep_console, uac_admin=uac_admin)
         cmd = [
             sys.executable, "-m", "PyInstaller",
             "--noconfirm",

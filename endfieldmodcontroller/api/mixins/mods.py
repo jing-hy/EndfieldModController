@@ -132,9 +132,15 @@ class ModsMixin:
         #    （tests/test_launch_dedup.py）数这个写法的出现次数，确保启动锁只有一把。
         #    这里是一把完全无关的同步锁，不该被算进那个计数。
         if not lock.acquire(False):
+            # 不丢弃本次改动：置脏标记，当前同步结束后自动再跑一轮追平最新勾选
+            self._apply_pending = True
             return uc_modlib.apply_selection_busy()
         try:
-            result = self.prepare()
+            while True:
+                self._apply_pending = False
+                result = self.prepare()
+                if not getattr(self, "_apply_pending", False):
+                    break
             try:
                 running = bool(self.game_running().get("running"))
             except Exception:  # noqa: BLE001 —— 判游戏在不在跑失败不能影响同步结果

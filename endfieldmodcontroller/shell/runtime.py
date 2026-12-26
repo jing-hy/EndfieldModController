@@ -65,3 +65,8 @@ def stdout_utf8() -> None:
 def print_line(text: str) -> None:
     """往标准输出打一行（`--cli` 的 JSON 与缺 pywebview 的提示都走它）。"""
     print(text)
+
+
+def managed_bridge() -> bool:
+    """是否由受管父进程（Tauri 壳）拉起的 `--bridge` 模式。"""
+    return os.environ.get("EMC_MANAGED_BRIDGE", "").strip() == "1"

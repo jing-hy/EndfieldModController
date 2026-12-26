@@ -137,6 +137,8 @@ class Runtime(Protocol):
 
     def print_line(self, text: str) -> None: ...
 
+    def managed_bridge(self) -> bool: ...
+
 
 class Application(Protocol):
     """界面接口的载体（命令行模式与窗口加载的是同一个对象）。"""
@@ -168,6 +170,12 @@ class Overlay(Protocol):
                        log: Callable[[str], None]) -> Any: ...
 
 
+class Bridge(Protocol):
+    """本地回环 RPC 服务（供 Tauri/Rust 壳在无窗口模式下调用后端）。"""
+
+    def serve_until_shutdown(self, api: Any, *, watch_stdin: bool = True) -> int: ...
+
+
 class Launch(Protocol):
     """一键启动域的旁观事实：XXMI 在不在、游戏退出后清掉采样证据。"""
 
@@ -193,3 +201,4 @@ class Ports(Protocol):
     automation: Automation
     overlay: Overlay
     launch: Launch
+    bridge: Bridge
