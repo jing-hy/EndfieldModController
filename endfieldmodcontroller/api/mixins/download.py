@@ -622,9 +622,16 @@ class DownloadMixin:
         counts = moddl.summarize(items_ref)
         with self._avatar_lock:
             avatar_task = dict(self._avatar_task) if self._avatar_task else None
+        dep_view = dict(self._dep_task) if self._dep_task else None
+        if dep_view is not None and dep_view.get("running"):
+            from ... import fastnet as _fastnet
+
+            dep_view["chunks"] = _fastnet.global_chunks()
+        elif dep_view is not None:
+            dep_view["chunks"] = []
         return downloads.snapshot(
             mod_dl=mod_dl,
-            dep_task=self._dep_task,
+            dep_task=dep_view,
             avatar_task=avatar_task,
             official_task=self._official_task,
             downloads_dir=str(moddl.downloads_dir(self.config)),

@@ -535,6 +535,7 @@ class StateMixin:
 
             fastnet.set_policy(getattr(self.config, "download_boost", "auto"))
             fastnet.set_line_mode(getattr(self.config, "download_line", "auto"))
+            fastnet.set_mirror_bypass_proxy(bool(getattr(self.config, "download_mirror_bypass_proxy", True)))
             fastnet.set_proxy(getattr(self.config, "download_proxy", ""))
         except Exception:  # noqa: BLE001
             pass

@@ -43,6 +43,7 @@ def ensure_streamline(
     log: Callable[[str], None] | None = None,
     *,
     force: bool = False,
+    check_only: bool = False,
 ) -> _catalog.BuiltinResult:
     """下载 Streamline SDK，**只取 `bin\\x64` 里那几个运行库**（不落地 263 MB 的完整 SDK）。
 
@@ -117,6 +118,8 @@ def ensure_streamline(
         if progress:
             progress(3, 3, key, "up_to_date")
         return _catalog.BuiltinResult(key, "up_to_date", "already current", version, str(target))
+    if check_only:
+        return _catalog.BuiltinResult(key, "pending_download", asset_name, version, str(target))
 
     with ports.files.temporary("mc-streamline-") as tmp:
         if ports.files.is_file(url):

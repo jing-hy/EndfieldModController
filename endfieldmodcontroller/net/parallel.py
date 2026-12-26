@@ -15,6 +15,7 @@ from typing import Callable
 from urllib.parse import urlsplit
 
 from ..messages import msg
+from . import chunks as _chunks
 from . import http as _http
 from . import pacing as _pacing
 from . import parts as _parts
@@ -184,202 +185,278 @@ def _download_parallel(
             _parts._save_parts(dest, size, done_spans,
                                {s[0]: e for s, e in state["written_partial"].items()})
 
-    def fetch(span: tuple[int, int], worker_stop: threading.Event | None = None) -> None:
+    # 尾块动态分裂 / 竞争接管阈值
+    TAIL_SPLIT_MIN_BYTES = 1 << 20     # 剩余 >= 1 MB 才对半切分，避免把 512 KB 小块切碎撞限流
+    TAIL_MIN_AGE_SECONDS = 3.0         # 至少跑满 3.0s 才介入，避免正常收尾块误切
+    TAIL_HEDGE_SECONDS = 4.0           # 分不了的小尾块跑满 4.0s 且有备用线路时才开竞争接管
+    active_jobs: dict[int, dict[str, object]] = {}
+    job_seq = [0]
+    last_chunks_pub = [0.0]
+
+    def _maybe_publish_chunks(force: bool = False) -> None:
+        now_m = time.monotonic()
+        if not force and (now_m - last_chunks_pub[0]) < 0.25:
+            return
+        last_chunks_pub[0] = now_m
+        _chunks.publish_chunks(spans, done_spans, active_jobs, size)
+
+    def _steal_tail_or_hedge() -> tuple[str, tuple[int, int], dict[str, object] | None]:
+        """当待领队列为空时，检查是否有慢尾块可动态切分或竞争接管。
+
+        返回：("split", new_span, None) | ("hedge", span, target_job) | ("none", (0, 0), None)
+        """
+        now_m = time.monotonic()
+        with lock:
+            if not active_jobs:
+                return ("none", (0, 0), None)
+            # 挑剩余字节最多的在跑块
+            candidates = sorted(
+                active_jobs.values(),
+                key=lambda j: int(j["end"]) - int(j["cur"]),  # type: ignore[arg-type]
+                reverse=True,
+            )
+            for job in candidates:
+                age = now_m - float(job["started"])  # type: ignore[arg-type]
+                if age < TAIL_MIN_AGE_SECONDS:
+                    continue
+                cur = int(job["cur"])  # type: ignore[arg-type]
+                old_end = int(job["end"])  # type: ignore[arg-type]
+                remain = old_end - cur + 1
+                if remain >= TAIL_SPLIT_MIN_BYTES:
+                    mid = cur + remain // 2
+                    if cur <= mid < old_end:
+                        job["end"] = mid
+                        orig_s = job["orig_span"]
+                        new_span = (mid + 1, old_end)
+                        # 把 spans 里的原区间精确替换为两段不重叠子区间，避免断电续传时误判整块完成
+                        if orig_s in spans:
+                            spans.remove(orig_s)
+                            left_span = (int(orig_s[0]), mid)  # type: ignore[index]
+                            spans.append(left_span)
+                            job["orig_span"] = left_span
+                        spans.append(new_span)
+                        _log(log, f"尾块切分：剩余 {remain // 1024} KB 偏慢 → 分出 {mid + 1}-{old_end} 并行加速")
+                        return ("split", new_span, None)
+            # 分不了（剩余 < 1 MB）：仅当存在备用线路时才对跑满 4 秒的慢小尾块启动竞争接管
+            if len(urls) > 1:
+                for job in candidates:
+                    age = now_m - float(job["started"])  # type: ignore[arg-type]
+                    if age < TAIL_HEDGE_SECONDS or job.get("hedged"):
+                        continue
+                    cur = int(job["cur"])  # type: ignore[arg-type]
+                    end = int(job["end"])  # type: ignore[arg-type]
+                    if cur > end:
+                        continue
+                    job["hedged"] = True
+                    _log(log, f"尾块接管：剩余 {(end - cur + 1) // 1024} KB 无法再切分，交由备用线路竞争完成")
+                    return ("hedge", (cur, end), job)
+        return ("none", (0, 0), None)
+
+    def fetch(span: tuple[int, int], worker_stop: threading.Event | None = None,
+              hedge_of: dict[str, object] | None = None) -> None:
+        orig_span = span
         begin, end = span
         # 续传：这一块上次已经写入到哪了？从它后面接着读。
         with lock:
-            written_to = state["written_partial"].get(span)
-        if written_to is not None and written_to >= begin:
+            written_to = state["written_partial"].get(orig_span)
+        if hedge_of is None and written_to is not None and written_to >= begin:
             begin = min(end + 1, written_to + 1)
         if begin > end:                     # 上次其实已经写满这一块
             with lock:
-                done_spans.add(span)
-                state["written_partial"].pop(span, None)
+                done_spans.add(orig_span)
+                state["written_partial"].pop(orig_span, None)
                 _parts._save_parts(dest, size, done_spans,
                                    {s[0]: e for s, e in state["written_partial"].items()})
             return
+        with lock:
+            job_seq[0] += 1
+            job_id = job_seq[0]
+            job: dict[str, object] = {
+                "orig_span": orig_span,
+                "begin": begin,
+                "end": end,
+                "cur": begin,
+                "started": time.monotonic(),
+                "hedged": hedge_of is not None,
+                "stop": threading.Event(),
+            }
+            if hedge_of is None:
+                active_jobs[job_id] = job
+        _maybe_publish_chunks()
         last_error: Exception | None = None
-        for attempt in range(4):
-            # ⚠️ 每次重试都从零记「本轮读了多少 / 花了多久」—— 窗口与进度都只认这两个数
-            #    （见下面 `_live_mbps` 与失败分支的 `state["live"]` 扣减）。
-            attempt_started = time.time()
-            attempt_read = 0
-            if cancel and cancel():
-                raise Cancelled(msg("download.cancelled_user"))
-            if worker_stop is not None and worker_stop.is_set():
-                raise _WorkerRemoved()
-            # 换线路：第 1 次用**最快的**主线路，失败才轮到别的（连续失败的已淘汰）。
-            # ⚠️ 不要按块序号分散 —— 那等于"静态等分"，会被最慢的线路拖住（实测慢 4.4 倍）
-            target_url = _pick_line_url(urls, dead_urls, attempt)
-            try:
-                headers = {"Range": f"bytes={begin}-{end}"}
-                with _http._open(target_url, headers=headers, timeout=timeout) as response:
-                    # ⚠️⚠️ **必须分块读 + 单块间隔超时**（2026-10-03 修「下载到一半一直不动」）。
-                    # 原来是 `data = response.read()` **一次性读整块** —— 那个调用只在
-                    # `timeout` 到点或数据读完时才返回，**中途一个字节都不给就无限期挂着**，
-                    # 单连接那条路的 `STALL_SECONDS` 保护在这里完全不生效。
-                    # 实测现场：912 MB 的包切了 20 个并发连接，**全部挂起**，
-                    # sidecar 里 `done: []`（一个块都没完成），文件停在 768 KB 不动，
-                    # 日志里连一条重试都没有（因为失败路径不记日志）。
-                    # 现在跟单连接一个规格：每读一小块就重设"多久没数据算卡死"。
-                    # ⚠️ **自适应无数据窗口**（2026-10-03）：固定 20 秒对极慢但通的线路是误杀
-                    #（0.008 MB/s 时读满 256 KB 要 32 秒 ⇒ 每块都"超时→重试→再超时"）。
-                    # 这里按"这块多大 ÷ 已知速度"给窗口，拿不到速度就用下限兜底。
-                    # 速度优先用"这块已经读了多少 / 花了多久"（更贴近当下），
-                    # 没有就用调用方给的探测值 —— 两者都没有就落到窗口下限。
-                    # ⚠️⚠️ 2026-11-28 修：这里原来用**全局** `state["live"]` 除以**本块**耗时 ——
-                    #   20 条并发线程时等于把别人的字节算进自己的速度，虚高几十倍 ⇒ 窗口被压到
-                    #   20 秒下限 ⇒ 慢/抖线路每块都「20s 没数据」超时、重试 4 次整单失败。
-                    #   用户现场正是：进度 994.9/994.9 MB 却报「分块 839504693-847655223
-                    #   重试 4 次仍失败：连接建立后 20s 内没有收到任何数据」。
-                    #   现在只认**本块本轮**读到的字节与耗时。
-                    _elapsed = max(time.time() - attempt_started, 1e-6)
-                    _live_mbps = _pacing._chunk_mbps(attempt_read, _elapsed)
-                    _window = _pacing._stall_window(max(1, end - begin + 1),
-                                            _live_mbps or float(expected_mbps or 0.0))
-                    try:
-                        response.fp.raw._sock.settimeout(POLL_SECONDS)  # type: ignore[attr-defined]
-                    except (AttributeError, OSError):
-                        pass
-                    buf = bytearray()
-                    # ⚠️⚠️ **轮询用 `select()` 探测，绝不"重试 read()"**（2026-10-03）：
-                    # 上一版我在超时后又调了一次 `response.read()` —— 而 `http.client` 的
-                    # 响应对象**一旦超时就不能再读**（`cannot read from timed out object`），
-                    # 于是每轮"轮询"都变成一次失败、白触发重试，还让进度往回跳。
-                    # `select.select([sock], [], [], POLL_SECONDS)` 只是"看一眼有没有数据"，
-                    # **不改变 socket 状态**，超时了可以继续等。
-                    _waited = 0.0
-                    while True:
-                        if cancel and cancel():
-                            raise Cancelled(msg("download.cancelled_pause"))
-                        if worker_stop is not None and worker_stop.is_set():
-                            raise _WorkerRemoved()
-                        if not _http._readable(response, POLL_SECONDS):
-                            _waited += POLL_SECONDS
-                            if _waited >= _window:
-                                raise TimeoutError(msg(
-                                    "download.no_data_after_connect", waited=int(_waited)))
-                            continue
-                        # ⚠️⚠️ **真读之前要把超时预算放回去**（2026-10-03 修「下载到最后崩了」）：
-                        # `select()` 只是"看一眼有没有数据"，1 秒粒度正好；
-                        # 但 `read()` 要用**这个块的窗口**做预算 —— 慢线路上读满 256 KB
-                        # 可能要几十秒，用 1 秒必然超时 ⇒ 每一块都被记成"失败"。
-                        _http._restore_sock_timeout(response, _window)
-                        # 优先使用 read1() 只读缓冲区已到字节（毫秒级返回），避免慢网阻塞到 read(256KB) 满才响应暂停
-                        read_size = _pacing._adaptive_read_size(_live_mbps)
-                        read1 = getattr(response, "read1", None)
-                        chunk = read1(read_size) if callable(read1) else response.read(read_size)
-                        # 读完立刻收回短超时，下一轮轮询才能 1 秒内响应"暂停"
-                        _http._sock_timeout(response, POLL_SECONDS)
-                        if not chunk:
-                            break
-                        _waited = 0.0
-                        buf.extend(chunk)
-                        attempt_read += len(chunk)
-                        # ⚠️⚠️ **边下边报字节**（2026-10-03 修「进度条不动、速度横杠」）。
-                        # 原来只在**整块下完**才 `progress()` 一次，而 912 MB 的包一块是
-                        # 11.4 MB ⇒ 在 0.01 MB/s 的线路上要 **19 分钟**才报一次，
-                        # 界面看起来就是完全卡住。现在每读一小块（256 KB）就报一次。
-                        with lock:
-                            state["live"] += len(chunk)
-                            if progress:
-                                # ⚠️ **单调不减**（高水位）：重试会把 live 清零，
-                                # 直接上报 `n + live` 就会往回跳（用户实测报过）。
-                                _cur = min(state["n"] + state["live"], size)
-                                if _cur > state["reported"]:
-                                    state["reported"] = _cur
-                                progress(state["reported"], size)
-                    data = bytes(buf)
-                if len(data) != end - begin + 1:
-                    raise OSError(msg("download.chunk_length_mismatch",
-                                      actual=len(data), expected=end - begin + 1))
-                # 每个线程自己开句柄 + seek，互不干扰
+        try:
+            for attempt in range(4):
+                # 竞争接管请求优先从备用线路起步（attempt + 1）
+                attempt_started = time.time()
+                attempt_read = 0
+                if cancel and cancel():
+                    raise Cancelled(msg("download.cancelled_user"))
+                if (worker_stop is not None and worker_stop.is_set()) or job["stop"].is_set():  # type: ignore[union-attr]
+                    if hedge_of is not None or job["stop"].is_set():  # type: ignore[union-attr]
+                        return
+                    raise _WorkerRemoved()
+                target_url = (
+                    _pick_line_url(urls, dead_urls, attempt + 1)
+                    if hedge_of is not None
+                    else _pick_line_url(urls, dead_urls, attempt)
+                )
                 try:
-                    with open(dest, "r+b") as fh:
-                        fh.seek(begin)
-                        fh.write(data)
-                except FileNotFoundError as exc:
-                    # ⚠️ 2026-11-07 实测现场：日志里只有一句
-                    #   「线路 ghproxy.net 失败：No such file or directory: ...zip.mcdownload」
-                    # —— 工作文件在下载**过程中**消失了（杀软隔离这类会真删文件的行为，
-                    # 或上一轮失败清理与本轮重试撞车）。此时**分块记录必须一起作废**：
-                    # 那些"已完成"的块对应的字节已经不在文件里了，照旧续传就会写出一份
-                    # 内部是空洞、长度却正确的坏包（本项目踩过这个数据损坏级坑）。
-                    _parts._clear_parts(dest)
-                    raise OSError(msg("download.workfile_vanished_midway",
-                                      name=dest.name)) from exc
-                with lock:
-                    done_spans.add(span)
-                    state["written_partial"].pop(span, None)
-                    state["n"] += len(data)
-                    # 这块的"已接收"已经并入 `n`，从 live 里扣掉（否则同一份字节算两次）
-                    state["live"] = max(0, state["live"] - len(data))
-                    now_mono = time.monotonic()
-                    if len(done_spans) >= total_spans or (now_mono - last_parts_flush[0]) >= 1.5:
-                        _parts._save_parts(dest, size, done_spans,
-                                           {s[0]: e for s, e in state["written_partial"].items()})
-                        last_parts_flush[0] = now_mono
-                    if progress:
-                        _cur = min(state["n"] + state["live"], size)
-                        if _cur > state["reported"]:
-                            state["reported"] = _cur
-                        progress(state["reported"], size)
-                return
-            except Cancelled:
-                # 用户点了暂停 / 终止：这一块已经读到的字节先落盘，下次从它后面接着下。
-                # （不落盘 = 白白丢掉一整块：块最小 2 MiB，几 MB 的 Mod 就是"从头来"。）
-                if "buf" in locals():
-                    _flush_partial(span, begin, bytes(buf))
-                raise
-            except _WorkerRemoved:
-                if "buf" in locals() and buf:
-                    _flush_partial(span, begin, bytes(buf))
-                return
-            except (urllib.error.URLError, OSError, TimeoutError) as exc:
-                if isinstance(exc, urllib.error.HTTPError):
-                    exc.close()      # 带文件体：不关会漏句柄（ResourceWarning）
-                last_error = exc
-                # ⚠️⚠️ 2026-12-13（用户：「有没有办法如果下失败只删除每块最后一点」）：
-                #   这一轮已经读到的字节**先落盘，然后从它后面接着重试** —— 而不是整块重来。
-                #   以前这些字节只活在内存的 `buf` 里，一失败就整段丢弃，重试又从块首下
-                #   ⇒ 慢线路上每块 4 MB，失败一次白下 4 MB（还是最容易出事的那 4 MB）。
-                #   现在失败的代价 = **这一块里还没下到的那一小截**，其它一个字节都不重下。
-                #   （重试用的是**更靠后的 Range 起点**，服务端按偏移返回的字节是确定的，
-                #     所以"接着下"不会拼出错位内容 —— 这一点和暂停续传是同一个道理。）
-                flushed = 0
-                if "buf" in locals() and buf:
-                    flushed = len(buf)
-                    _flush_partial(span, begin, bytes(buf))
                     with lock:
-                        new_begin = state["written_partial"].get(span)
-                    if new_begin is not None and new_begin >= begin:
-                        begin = min(end + 1, new_begin + 1)
-                    buf = bytearray()
-                # 多线路：连续失败两次就淘汰这条（只淘汰它的 URL，不影响别人）
-                if len(urls) > 1:
-                    line_fails[target_url] = line_fails.get(target_url, 0) + 1
-                    if line_fails[target_url] >= 2 and len(dead_urls) < len(urls) - 1:
-                        dead_urls.add(target_url)
-                        _log(log, f"多线路：{_short(target_url)} 连挂两次，本次不再用它")
+                        end = int(job["end"]) if hedge_of is None else int(hedge_of["end"])  # type: ignore[arg-type]
+                    if begin > end:
+                        return
+                    headers = {"Range": f"bytes={begin}-{end}"}
+                    with _http._open(target_url, headers=headers, timeout=timeout) as response:
+                        _elapsed = max(time.time() - attempt_started, 1e-6)
+                        _live_mbps = _pacing._chunk_mbps(attempt_read, _elapsed)
+                        _window = _pacing._stall_window(max(1, end - begin + 1),
+                                                _live_mbps or float(expected_mbps or 0.0))
+                        try:
+                            response.fp.raw._sock.settimeout(POLL_SECONDS)  # type: ignore[attr-defined]
+                        except (AttributeError, OSError):
+                            pass
+                        buf = bytearray()
+                        _waited = 0.0
+                        while True:
+                            if cancel and cancel():
+                                raise Cancelled(msg("download.cancelled_pause"))
+                            if job["stop"].is_set():  # type: ignore[union-attr]
+                                return
+                            if worker_stop is not None and worker_stop.is_set():
+                                raise _WorkerRemoved()
+                            if not _http._readable(response, POLL_SECONDS):
+                                _waited += POLL_SECONDS
+                                if _waited >= _window:
+                                    raise TimeoutError(msg(
+                                        "download.no_data_after_connect", waited=int(_waited)))
+                                continue
+                            _http._restore_sock_timeout(response, _window)
+                            read_size = _pacing._adaptive_read_size(_live_mbps)
+                            read1 = getattr(response, "read1", None)
+                            chunk = read1(read_size) if callable(read1) else response.read(read_size)
+                            _http._sock_timeout(response, POLL_SECONDS)
+                            if not chunk:
+                                break
+                            _waited = 0.0
+                            with lock:
+                                cur_end = int(job["end"]) if hedge_of is None else int(hedge_of["end"])  # type: ignore[arg-type]
+                                need = cur_end - begin + 1
+                                remaining = max(0, need - len(buf))
+                                if remaining <= 0:
+                                    break
+                                if len(chunk) > remaining:
+                                    chunk = chunk[:remaining]
+                                buf.extend(chunk)
+                                attempt_read += len(chunk)
+                                end = cur_end
+                                if hedge_of is None:
+                                    job["cur"] = begin + attempt_read
+                                state["live"] += len(chunk)
+                                if progress:
+                                    _cur = min(state["n"] + state["live"], size)
+                                    if _cur > state["reported"]:
+                                        state["reported"] = _cur
+                                    progress(state["reported"], size)
+                                if len(buf) >= need:
+                                    break
+                        data = bytes(buf)
+                    with lock:
+                        end = int(job["end"]) if hedge_of is None else int(hedge_of["end"])  # type: ignore[arg-type]
+                    expected_len = end - begin + 1
+                    if expected_len <= 0:
+                        return
+                    if len(data) != expected_len:
+                        raise OSError(msg("download.chunk_length_mismatch",
+                                          actual=len(data), expected=expected_len))
+                    # 竞争接管：先检查原块是否已由另一条连接完成
+                    if hedge_of is not None:
+                        with lock:
+                            if hedge_of["stop"].is_set():  # type: ignore[union-attr]
+                                return
+                            # 抢先完成：叫停原慢连接
+                            hedge_of["stop"].set()  # type: ignore[union-attr]
+                    try:
+                        with open(dest, "r+b") as fh:
+                            fh.seek(begin)
+                            fh.write(data)
+                    except FileNotFoundError as exc:
+                        _parts._clear_parts(dest)
+                        raise OSError(msg("download.workfile_vanished_midway",
+                                          name=dest.name)) from exc
+                    with lock:
+                        target_span = job["orig_span"] if hedge_of is None else hedge_of["orig_span"]  # type: ignore[assignment]
+                        if hedge_of is not None:
+                            done_spans.add(target_span)  # type: ignore[arg-type]
+                            state["written_partial"].pop(target_span, None)  # type: ignore[arg-type]
+                        else:
+                            # 原块可能被尾块切分收缩过，只记录实际完成的不重叠子区间
+                            actual_done_span = (int(target_span[0]), end)  # type: ignore[index]
+                            done_spans.add(actual_done_span)
+                            state["written_partial"].pop(orig_span, None)
+                            state["written_partial"].pop(target_span, None)  # type: ignore[arg-type]
+                        state["n"] += len(data)
+                        state["live"] = max(0, state["live"] - len(data))
+                        now_mono = time.monotonic()
+                        if len(done_spans) >= total_spans or (now_mono - last_parts_flush[0]) >= 1.5:
+                            _parts._save_parts(dest, size, done_spans,
+                                               {s[0]: e for s, e in state["written_partial"].items()})
+                            last_parts_flush[0] = now_mono
+                        if progress:
+                            _cur = min(state["n"] + state["live"], size)
+                            if _cur > state["reported"]:
+                                state["reported"] = _cur
+                            progress(state["reported"], size)
+                        _maybe_publish_chunks(force=len(done_spans) >= total_spans)
+                    return
+                except Cancelled:
+                    if hedge_of is None and "buf" in locals():
+                        _flush_partial(orig_span, begin, bytes(buf))
+                    raise
+                except _WorkerRemoved:
+                    if hedge_of is None and "buf" in locals() and buf:
+                        _flush_partial(orig_span, begin, bytes(buf))
+                    return
+                except (urllib.error.URLError, OSError, TimeoutError) as exc:
+                    last_error = exc
+                    if isinstance(exc, urllib.error.HTTPError):
+                        exc.close()
+                    if hedge_of is not None:
+                        # 竞争接管失败安静退出，不影响原块继续完成
+                        with lock:
+                            _pacing._discard_unflushed(state, attempt_read)
+                        return
+                    flushed = 0
+                    if "buf" in locals() and buf:
+                        flushed = len(buf)
+                        _flush_partial(orig_span, begin, bytes(buf))
+                        with lock:
+                            new_begin = state["written_partial"].get(orig_span)
+                        if new_begin is not None and new_begin >= begin:
+                            begin = min(end + 1, new_begin + 1)
+                            job["cur"] = begin
+                        buf = bytearray()
+                    if len(urls) > 1:
+                        line_fails[target_url] = line_fails.get(target_url, 0) + 1
+                        if line_fails[target_url] >= 2 and len(dead_urls) < len(urls) - 1:
+                            dead_urls.add(target_url)
+                            _log(log, f"多线路：{_short(target_url)} 连挂两次，本次不再用它")
+                    with lock:
+                        state["retries"] += 1
+                        retry_no = state["retries"]
+                        if flushed:
+                            state["n"] += flushed
+                            state["live"] = max(0, int(state.get("live") or 0) - flushed)
+                        _pacing._discard_unflushed(state, attempt_read - flushed)
+                    if retry_no <= 6:
+                        _log(log, f"分块 {begin}-{end} 第 {attempt + 1} 次失败：{exc}")
+                    time.sleep(0.4 * (attempt + 1))
+            if hedge_of is None:
+                raise OSError(msg("download.chunk_retries_exhausted",
+                                  begin=begin, end=end, last_error=last_error))
+        finally:
+            if hedge_of is None:
                 with lock:
-                    state["retries"] += 1
-                    retry_no = state["retries"]
-                    if flushed:
-                        # 这些字节已经真的写进文件了 ⇒ 从"已接收未落盘"挪进"已完成"
-                        state["n"] += flushed
-                        state["live"] = max(0, int(state.get("live") or 0) - flushed)
-                    # ⚠️⚠️ 2026-11-28 修「进度显示 994.9/994.9 MB，结果整单报失败」：
-                    #   这一块本轮读到但**没有落盘**的字节必须先扣回去 —— 否则重试会再读一遍，
-                    #   `n + live` 越滚越高、一路顶到 size（进度条满格），而块本身仍然没完成。
-                    #   扣减在锁内做，别的线程的 live 不受影响。
-                    _pacing._discard_unflushed(state, attempt_read - flushed)
-                # ⚠️ **失败必须可见**（原来这条路径一声不响：20 个连接全挂、日志里什么都没有，
-                # 用户只能看到"下载中但进度条不动"）。前几次记一条，避免刷屏。
-                if retry_no <= 6:
-                    _log(log, f"分块 {begin}-{end} 第 {attempt + 1} 次失败：{exc}")
-                time.sleep(0.4 * (attempt + 1))
-        raise OSError(msg("download.chunk_retries_exhausted",
-                          begin=begin, end=end, last_error=last_error))
+                    active_jobs.pop(job_id, None)
 
     def _run_adaptive(todo_spans: list[tuple[int, int]]) -> int:
         """边下载边加减并发：先 1 路真实下载，按窗口实测速度逐档加倍；
@@ -390,7 +467,9 @@ def _download_parallel(
         failure: list[BaseException] = []
         failure_lock = threading.Lock()
         workers: list[dict[str, object]] = []
-        cap = int(max_threads or 32)
+        # 公共镜像站按连接严格限流（32 路必撞 HTTP 429）：识别为镜像站时自适应并发封顶 8 路
+        is_mirror = any(host in url.lower() for host in ("ghproxy.", "gh.monlor.", "gh.nxnow.", "gh-proxy."))
+        cap = min(int(max_threads or 32), 8) if is_mirror else int(max_threads or 32)
         limit = max(1.0, float(step_seconds or 5.0))
 
         def _worker(stop_ev: threading.Event) -> None:
@@ -398,21 +477,34 @@ def _download_parallel(
                 with failure_lock:
                     if failure:
                         return
+                span: tuple[int, int] | None = None
+                hedge_target: dict[str, object] | None = None
                 with pending_lock:
-                    if not pending:
+                    if pending:
+                        span = pending.popleft()
+                if span is None:
+                    action, stolen_span, target_job = _steal_tail_or_hedge()
+                    if action == "split":
+                        span = stolen_span
+                    elif action == "hedge":
+                        span = stolen_span
+                        hedge_target = target_job
+                    else:
                         return
-                    span = pending.popleft()
                 try:
-                    fetch(span, stop_ev)
+                    fetch(span, stop_ev, hedge_of=hedge_target)
                 except BaseException as exc:  # noqa: BLE001
+                    if hedge_target is not None:
+                        continue
                     with failure_lock:
                         failure.append(exc)
                     with pending_lock:
                         pending.appendleft(span)
                     return
                 if stop_ev.is_set():
-                    with pending_lock:
-                        pending.appendleft(span)
+                    if hedge_target is None:
+                        with pending_lock:
+                            pending.appendleft(span)
                     return
 
         def _spawn(count: int) -> list[dict[str, object]]:
@@ -447,6 +539,7 @@ def _download_parallel(
         best_threads = start_n
         best_mbps = 0.0
         first_window = True
+        zero_grace_used = False
         last_time = time.time()
         last_sample = state["n"] + state["live"]
         def _notify_tuned() -> None:
@@ -484,8 +577,12 @@ def _download_parallel(
                 last_sample = total
                 count = len(alive)
                 if first_window:
-                    first_window = False
+                    # 刚建连首个窗口若为 0 字节，多给一个窗口等待首包（避免把正常慢镜像直接误杀）
                     if dead_mbps and mbps < dead_mbps:
+                        if mbps <= 0.0 and not zero_grace_used:
+                            zero_grace_used = True
+                            _log(log, f"边下边测：{count} 路首窗口暂未收到数据，再等一轮确认…")
+                            continue
                         err = OSError(msg("download.probe_too_slow",
                                           mbps=mbps, dead=dead_mbps))
                         try:
@@ -494,6 +591,7 @@ def _download_parallel(
                             pass
                         _stop_workers(list(workers))
                         raise err
+                    first_window = False
                     best_mbps = mbps
                     best_threads = count
                     _log(log, f"边下边测：{count} 路 {mbps:.2f} MB/s")

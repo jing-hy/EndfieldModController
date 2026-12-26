@@ -89,3 +89,61 @@ def test_missing_content_length_keeps_previous_total(env):
 
     assert api._dep_task["expected_bytes"] == size
     assert api._dep_task["computed_bytes"] == 2048
+
+
+def test_speed_uses_windowed_cumulative_bytes_not_burst_or_file_reset(env):
+    """速度采样回归：
+    1) 毫秒级突发回调不更新速度基准，不算出几百 MB/s 的虚高假速度；
+    2) 攒够 0.4s 后按总字节增量/时间差计算，与进度条实际推进一致；
+    3) 切换下一个组件（received 从 0 起）仍按累计 computed_bytes 平滑计算。
+    """
+    from endfieldmodcontroller.usecases.session import diagnostics_ui as uc_diag
+
+    clock = [100.0]
+    task = _fresh_task(total_items=2)
+    _progress, byte_progress, _bump = uc_diag.dep_progress_handlers(
+        lambda: task, lambda: clock[0]
+    )
+
+    mb = 1024 * 1024
+    # 初始采样点
+    byte_progress(0, 2, "A", 1 * mb, 20 * mb)
+    assert task.get("speed_bps", 0.0) == 0.0
+
+    # 1ms 突发吐出 1MB（若无窗口会算出 1000 MB/s）
+    clock[0] = 100.001
+    byte_progress(0, 2, "A", 2 * mb, 20 * mb)
+    assert task.get("speed_bps", 0.0) == 0.0
+
+    # 累计 0.5s 共增量 2MB ⇒ 真实速度 4 MB/s
+    clock[0] = 100.5
+    byte_progress(0, 2, "A", 3 * mb, 20 * mb)
+    assert task["speed_bps"] == pytest.approx(4 * mb, rel=0.05)
+
+    # 切换到组件 B（received 从 1MB 开始，但 A 已贡献 3MB，总增量 +1MB / 0.5s = 2 MB/s）
+    clock[0] = 101.0
+    byte_progress(1, 2, "B", 1 * mb, 10 * mb)
+    expected_ema = (4 * mb) * 0.6 + (2 * mb) * 0.4
+    assert task["speed_bps"] == pytest.approx(expected_ema, rel=0.05)
+    assert task["bytes_received"] == 4 * mb
+
+
+def test_progress_log_dedups_same_state_and_translates_status(env):
+    """同一组件连续上报相同状态（如重试checking/双写installed）只记录一次且统一中文。"""
+    from endfieldmodcontroller.usecases.session import diagnostics_ui as uc_diag
+
+    task = _fresh_task(total_items=2)
+    progress, _byte_progress, _bump = uc_diag.dep_progress_handlers(lambda: task, lambda: 1.0)
+
+    progress(0, 2, "XXMI", "start")
+    progress(0, 2, "XXMI", "checking")
+    progress(0, 2, "XXMI", "checking")
+    progress(1, 2, "XXMI-Libs", "installed")
+    progress(1, 2, "XXMI-Libs", "installed")
+
+    assert task["log"] == [
+        "XXMI: 开始",
+        "XXMI: 检查中",
+        "XXMI-Libs: 已安装",
+    ]
+    assert task["message"] == "XXMI-Libs: 已安装"

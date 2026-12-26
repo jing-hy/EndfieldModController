@@ -112,6 +112,7 @@ const {
       :percent="depPercent"
       :text="depText"
       :entries="logEntries"
+      :chunks="depTask.chunks || []"
     />
 
     <!-- 空态：说清"这里会出现什么"，而不是一片空白 -->

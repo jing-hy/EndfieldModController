@@ -36,12 +36,13 @@ def ensure_xxmi(
     log: Callable[[str], None] | None = None,
     *,
     force: bool = False,
+    check_only: bool = False,
 ) -> _catalog.BuiltinResult:
     # ★ 更新目标 = **用户指向的那份**（`xxmi_launcher` 指到哪就更新哪；留空/内置才用副本）
     root, external = _catalog.xxmi_target_root(ports, config)
     existing = ports.targets.find_xxmi_exe(root)
     marker = ports.files.read_marker(root)
-    if progress:
+    if progress and check_only:
         progress(0, 3, "XXMI", "checking")
     # ★ 本地根本没有 ⇒ 只报告、不下载（2026-11-28：一键启动会自己下 58 MB 的 XXMI，
     #   界面停在"正在启动…"看着像卡死）。下载归「下载」页，见 `needs_download`。
@@ -68,6 +69,8 @@ def ensure_xxmi(
     # 走到这里只有两种情形：**本地根本没有**（必须下载，否则没法用），或者用户显式点了
     # 「一键更新全部组件」（`force=True`）/ 开着「自动更新依赖」—— 都要真的下。
     # 「关着开关、本地旧版」那条路已经在 `skip_online_check` 里提前返回了。
+    if check_only:
+        return _catalog.BuiltinResult("XXMI", "pending_download", asset_name, version, str(root))
     if external:
         ports.launcher.note(config, f"XXMI：更新目标是**你正在用的那份** —— {root}")
         if ports.processes.launcher_running():
@@ -108,13 +111,14 @@ def ensure_xxmi_libs(
     log: Callable[[str], None] | None = None,
     *,
     force: bool = False,
+    check_only: bool = False,
 ) -> _catalog.BuiltinResult:
     # 跟随用户指向的那份 XXMI（与 `ensure_xxmi` 同一判据）
     root, _external = _catalog.xxmi_target_root(ports, config)
     target = root / "Resources" / "Packages" / "XXMI"
     d3d11 = target / "d3d11.dll"
     marker = ports.files.read_marker(target)
-    if progress:
+    if progress and check_only:
         progress(0, 3, "XXMI-Libs", "checking")
     # ★ 同一口径（2026-11-28）：启动流程不下载，只报告
     if not ports.files.is_file(d3d11) and not force:
@@ -173,6 +177,8 @@ def ensure_xxmi_libs(
                 if installed_libs_ver != version else "already current")
         return _catalog.BuiltinResult("XXMI-Libs", "up_to_date", note,
                                       installed_libs_ver, str(target))
+    if check_only:
+        return _catalog.BuiltinResult("XXMI-Libs", "pending_download", zip_name, version, str(target))
     ports.archives.install_archive(archive_url, zip_name, target, byte_progress, 2, 3,
                                    "XXMI-Libs", expected_sha256=zip_digest, log=log)
     if manifest_local is not None:
@@ -197,10 +203,11 @@ def ensure_efmi(
     log: Callable[[str], None] | None = None,
     *,
     force: bool = False,
+    check_only: bool = False,
 ) -> _catalog.BuiltinResult:
     xxmi_root, external = _catalog.xxmi_target_root(ports, config)
     xxmi_exe = ports.targets.find_xxmi_exe(xxmi_root)
-    if xxmi_exe is None:
+    if xxmi_exe is None and not check_only:
         ensure_xxmi(ports, config, progress, byte_progress, log=log, force=force)
         xxmi_root, external = _catalog.xxmi_target_root(ports, config)
     # EFMI 的落点 = **他实际在用的那个目录**（XXMI 配置里的 `importer_folder`）；
@@ -208,7 +215,7 @@ def ensure_efmi(
     target = _catalog.efmi_target_root(ports, config, xxmi_root, external=external)
     core_ini = target / "Core" / "EFMI" / "main.ini"
     marker = ports.files.read_marker(target)
-    if progress:
+    if progress and check_only:
         progress(0, 3, "EFMI", "checking")
     # ★ 同一口径（2026-11-28）：启动流程不下载，只报告
     if not ports.files.is_file(core_ini) and not force:
@@ -232,6 +239,8 @@ def ensure_efmi(
         note = (msg("builtin.offline_older_kept", current=installed_efmi_ver, offline=version)
                 if installed_efmi_ver != version else "already current")
         return _catalog.BuiltinResult("EFMI", "up_to_date", note, installed_efmi_ver, str(target))
+    if check_only:
+        return _catalog.BuiltinResult("EFMI", "pending_download", asset_name, version, str(target))
     ports.archives.install_archive(url, asset_name, target, byte_progress, 3, 3, "EFMI",
                                    expected_sha256=digest, log=log)
     ports.files.write_marker(target, {"version": version, "asset": asset_name,
@@ -259,6 +268,7 @@ def ensure_poser(
     log: Callable[[str], None] | None = None,
     *,
     force: bool = False,
+    check_only: bool = False,
 ) -> _catalog.BuiltinResult:
     """下载/更新 Endfield Poser 安装包（**只落到数据目录，绝不碰游戏目录**）。
     包解压到 `<主路径>/runtime/poser`；把 proxy 与 `plugin\\poser.dll` 装进游戏目录
@@ -310,6 +320,8 @@ def ensure_poser(
                 if installed_poser_ver.lstrip("vV") != str(version or "").lstrip("vV")
                 else "already current")
         return _catalog.BuiltinResult("Poser", "up_to_date", note, installed_poser_ver, str(root))
+    if check_only:
+        return _catalog.BuiltinResult("Poser", "pending_download", asset_name, version, str(root))
     ports.archives.install_archive(url, asset_name, root, byte_progress, 1, 1, "Poser",
                                    expected_sha256=digest, log=log)
     if not (ports.files.is_file(root / "plugin" / "poser.dll")
@@ -330,6 +342,7 @@ def ensure_eff(
     log: Callable[[str], None] | None = None,
     *,
     force: bool = False,
+    check_only: bool = False,
 ) -> _catalog.BuiltinResult:
     """下载/更新 EFF（Endfield Framework）安装包（只落到数据目录，绝不碰游戏目录）。"""
     if not force and not getattr(config, "eff_injection", True):
@@ -363,6 +376,8 @@ def ensure_eff(
                 if installed_eff_ver.lstrip("vV") != str(version or "").lstrip("vV")
                 else "already current")
         return _catalog.BuiltinResult("EFF", "up_to_date", note, installed_eff_ver, str(root))
+    if check_only:
+        return _catalog.BuiltinResult("EFF", "pending_download", asset_name, version, str(root))
     ports.archives.install_archive(url, asset_name, root, byte_progress, 1, 1, "EFF",
                                    expected_sha256=digest, log=log)
     if not (ports.files.is_file(root / "plugin" / "eff.dll")

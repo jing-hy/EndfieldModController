@@ -9,6 +9,7 @@ import Btn from "../ui/Btn.vue";
 import SettingsSection from "./SettingsSection.vue";
 import SettingsRowInput from "./SettingsRowInput.vue";
 import SettingsRowSelect from "./SettingsRowSelect.vue";
+import SettingsRowSwitch from "./SettingsRowSwitch.vue";
 
 defineProps({
   values: { type: Object, default: () => ({}) },
@@ -45,6 +46,7 @@ function isSelected(name, selected) {
     <Card :title="t('下载与网络')">
       <div style="display: flex; flex-direction: column; gap: var(--sp-3)">
         <SettingsRowInput :label="t('下载代理')" :placeholder="t('留空 = 自动识别系统代理。')" :model-value="String(values.download_proxy ?? '')" @update="(v) => set('download_proxy', v)" />
+        <SettingsRowSwitch :label="t('GitHub 镜像站不使用代理')" :hint="t('开启后访问镜像中转站直接走本地网络，避免代理绕路变慢或触发限流。')" :model-value="values.download_mirror_bypass_proxy !== false" @update="(v) => set('download_mirror_bypass_proxy', v)" />
         <SettingsRowSelect :label="t('下载加速')" :options="boostOptions" :auto-option="false" :model-value="String(values.download_boost ?? '')" @update="(v) => set('download_boost', v)" />
         <SettingsRowSelect :label="t('下载线路')" :options="lineOptions" :auto-option="false" :model-value="String(values.download_line ?? '')" @update="(v) => set('download_line', v)" />
 

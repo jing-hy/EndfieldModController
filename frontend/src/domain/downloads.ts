@@ -81,6 +81,7 @@ export interface DownloadTask {
   done_bytes: number;
   total_bytes: number;
   speed_bps: number;
+  chunks?: number[];
   message: string;
   log: string[];
   items: DownloadItem[];

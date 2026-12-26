@@ -21,6 +21,8 @@ const props = defineProps({
   text: { type: String, default: "" },
   /** [{ text, tone }] —— 分级判断在视图模型里做。 */
   entries: { type: Array, default: () => [] },
+  /** 分块池状态：0=待下 1=下载中 2=已完成（最多 96 格）。 */
+  chunks: { type: Array, default: () => [] },
 });
 
 // 日志框自动滚到底（不抢鼠标、没新内容不动）
@@ -33,6 +35,15 @@ useLogAutoScroll(logBox, () => props.entries);
     <template #badge><span class="card-badge">{{ badge }}</span></template>
     <div class="dl-message-line">{{ message || t("等待开始…") }}</div>
     <ProgressBar :value="percent" :label="text" />
+    <!-- 分块池可视化：直观展示每个并发分块（灰=待下，亮=下载中，实=已完成） -->
+    <div v-if="chunks && chunks.length" class="dl-chunk-grid" :aria-label="t('分块下载进度')">
+      <span
+        v-for="(state, idx) in chunks"
+        :key="idx"
+        class="dl-chunk-cell"
+        :class="state === 2 ? 'is-done' : state === 1 ? 'is-active' : 'is-pending'"
+      ></span>
+    </div>
     <div class="dl-footer-note">
       {{ t('组件补齐不能暂停，要停请关闭程序。') }}
     </div>

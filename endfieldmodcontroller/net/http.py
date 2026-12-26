@@ -15,13 +15,30 @@ from urllib.parse import urlsplit
 
 from ..messages import msg
 from . import env as _env
-from .constants import BASE_HEADERS, DIRECT_TCP_TIMEOUT, POLL_SECONDS, Cancelled, HttpStatusError, Log
+from .constants import BASE_HEADERS, DEFAULT_LINES, DIRECT_TCP_TIMEOUT, POLL_SECONDS, Cancelled, HttpStatusError, Log
 from .log import _log
 from .urls import _host_of
 
 _OPENER_CACHE: dict[str, urllib.request.OpenerDirector] = {}
 _OPENER_LOCK = threading.Lock()
 _KEEPALIVE_LOCAL = threading.local()
+_NO_PROXY_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+_MIRROR_HOSTS = frozenset(_host_of(line.prefix) for line in DEFAULT_LINES[1:] if line.prefix)
+_MIRROR_BYPASS_PROXY = True
+
+
+def set_mirror_bypass_proxy(enabled: bool) -> None:
+    global _MIRROR_BYPASS_PROXY
+    _MIRROR_BYPASS_PROXY = bool(enabled)
+
+
+def get_mirror_bypass_proxy() -> bool:
+    return bool(_MIRROR_BYPASS_PROXY)
+
+
+def _is_mirror_url(url: str) -> bool:
+    host = _host_of(url).lower()
+    return bool(host) and host in _MIRROR_HOSTS
 
 
 def _get_opener(proxy: str) -> urllib.request.OpenerDirector:
@@ -36,6 +53,8 @@ def _get_opener(proxy: str) -> urllib.request.OpenerDirector:
 
 def _open(url: str, *, headers: dict[str, str] | None = None, timeout: int = 30):
     request = urllib.request.Request(url, headers={**BASE_HEADERS, **(headers or {})})
+    if _MIRROR_BYPASS_PROXY and _is_mirror_url(url):
+        return _NO_PROXY_OPENER.open(request, timeout=timeout)
     proxy = _env.get_proxy()
     if proxy:
         return _get_opener(proxy).open(request, timeout=timeout)

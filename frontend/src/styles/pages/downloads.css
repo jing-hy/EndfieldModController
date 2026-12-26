@@ -138,6 +138,37 @@
   overflow: hidden;
 }
 
+/* ── 分块池可视化格子条 ─────────────────────────────────────────────────────── */
+.dl-chunk-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.dl-chunk-cell {
+  flex: 1 0 6px;
+  max-width: 12px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--progress-track);
+  transition: background-color 0.2s ease;
+}
+
+.dl-chunk-cell.is-done {
+  background: var(--success);
+}
+
+.dl-chunk-cell.is-active {
+  background: var(--accent);
+  animation: dl-chunk-pulse 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes dl-chunk-pulse {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
 .dl-progress-fill {
   height: 100%;
   border-radius: 999px;

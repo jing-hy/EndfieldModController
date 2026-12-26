@@ -321,7 +321,8 @@ def attempt_line(
         remember_tuning = getattr(ports.lines, "remember_tuning", None)
         saved_tune = (load_tuning(tune_key) if callable(load_tuning) else {}) or {}
         remembered_threads = int(saved_tune.get("best_threads") or 0)
-        start_threads = (max(1, min(MAX_THREADS, remembered_threads))
+        # 起步并发温和封顶 4 路：避免小文件或免费镜像一上来就被 32 路记忆值打成 429
+        start_threads = (max(1, min(4, remembered_threads))
                          if (can_ramp and remembered_threads > 1) else 1)
         report.boosted = can_ramp
         report.threads = (start_threads if remembered_threads > 1

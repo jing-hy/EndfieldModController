@@ -22,6 +22,7 @@ from pathlib import Path  # noqa: F401
 from .adapters.net_ports import build_ports as _build_ports
 from .net import env as _env
 from .net import files as _files
+from .net import chunks as _chunks
 from .net import http as _http
 from .net import lines_cache as _lines_cache
 from .net import locks as _locks
@@ -128,6 +129,9 @@ from .usecases.net.state import (  # noqa: F401
 
 # 接口层原语（名字沿用拆包前，测试与调用方按旧名取用）
 _open = _http._open
+global_chunks = _chunks.global_chunks
+get_mirror_bypass_proxy = _http.get_mirror_bypass_proxy
+set_mirror_bypass_proxy = _http.set_mirror_bypass_proxy
 probe = _http.probe
 _probe_lines = _http._probe_lines
 _readable = _http._readable
@@ -244,9 +248,9 @@ __all__ = [
     "_probe_lines", "_readable", "_remember_line", "_restore_sock_timeout",
     "_save_parts", "_set_speed", "_sock_timeout", "_stall_window", "_tcp_reachable",
     "_known_mirror_names", "clear_line_cache", "discard_partial", "download",
-    "fetch", "get_line_mode", "get_mirror", "get_policy", "get_proxy",
+    "fetch", "get_line_mode", "get_mirror", "get_mirror_bypass_proxy", "get_policy", "get_proxy",
     "global_speed", "has_partial_parts", "line_status", "mirror_table",
     "norm_sha256", "probe", "proxy_in_use", "recommended_threads",
-    "resolve_lines", "set_line_mode", "set_mirror", "set_policy", "set_proxy",
+    "resolve_lines", "set_line_mode", "set_mirror", "set_mirror_bypass_proxy", "set_policy", "set_proxy",
     "sha256_file", "status", "token_present", "validate_payload",
 ]

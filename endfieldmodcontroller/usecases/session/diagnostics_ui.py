@@ -210,15 +210,37 @@ def dep_progress_handlers(task_of: Callable[[], dict[str, Any] | None], now: Cal
     它报 total=3）；现在各模块报的 (current,total) 只用来显示"当前在做什么"，
     全局进度由 `bump()` 按**实际完成的项数**累加。
     """
+    _STATUS_LABELS = {
+        "start": "开始",
+        "checking": "检查中",
+        "installed": "已安装",
+        "up_to_date": "已是最新",
+        "skipped": "已跳过",
+        "present": "已就位",
+        "complete": "已完成",
+        "update_available": "有新版本",
+        "needs_install": "待安装",
+        "error": msg("common.failed"),
+    }
+
     def progress(current: int, total: int, key: str, status: str) -> None:
         task = task_of()
         if task is None:
             return
-        task["message"] = f"{key}: {status}"
+        display_status = _STATUS_LABELS.get(str(status), str(status))
+        line = f"{key}: {display_status}"
+        task["message"] = line
+        # 同一组件状态未变化时不重复刷屏（如重试/多处重复上报 installed / checking）
+        last_by_key = task.get("_last_status_by_key")
+        if last_by_key is None:
+            last_by_key = task["_last_status_by_key"] = {}
+        if last_by_key.get(key) == display_status:
+            return
+        last_by_key[key] = display_status
         log = task.get("log")
         if log is None:
             log = task["log"] = []
-        log.append(f"{key}: {status}")
+        log.append(line)
 
     def byte_progress(index: int, total: int, key: str, received: int, expected: int) -> None:
         task = task_of()
@@ -240,34 +262,49 @@ def dep_progress_handlers(task_of: Callable[[], dict[str, Any] | None], now: Cal
         if expected:
             task["expected_bytes"] = max(0, int(task.get("expected_bytes", 0) or 0)
                                          - int(prev_expected) + int(expected))
-        overall = min(99.0, (done + min(max(inner, 0.0), 1.0)) / total_items * 100.0)
-        if task.get("plan_ready"):
+        expected_all = int(task.get("expected_bytes", 0) or 0)
+        computed_all = int(task.get("computed_bytes", 0) or 0)
+        if expected_all > 0:
+            # 统一按总字节算进度（不再在 plan_ready 下强行退回项数均分），确保进度条与「已下/总大小」完全一致
+            byte_pct = round(min(99.0, computed_all / expected_all * 100.0), 1)
+            task["byte_percent"] = byte_pct
+            task["percent"] = byte_pct
+        else:
+            overall = min(99.0, (done + min(max(inner, 0.0), 1.0)) / total_items * 100.0)
             prev_pct = float(task.get("percent") or 0.0)
             monotone = round(max(prev_pct, overall), 1)
             task["percent"] = monotone
             task["byte_percent"] = monotone
-        else:
-            task["percent"] = round(overall, 1)
-            expected_all = int(task.get("expected_bytes", 0) or 0)
-            if expected_all > 0:
-                task["byte_percent"] = round(
-                    min(99.0, int(task["computed_bytes"]) / expected_all * 100.0), 1)
+        # received == 0 且 expected > 0 为开下前的总分母预登记，不刷 message、不污染速度采样
+        if received <= 0 and expected > 0:
+            return
         if expected:
             task["message"] = (f"{key}: {received / 1048576:.1f}/"
                                f"{expected / 1048576:.1f} MB")
         else:
             task["message"] = f"{key}: 下载中 {received / 1048576:.1f} MB"
-        # 实时速度（依赖页顶部卡片）：前后两次采样的字节差 / 时间差，指数平滑免得每个分块乱跳
+        # 实时速度（依赖页顶部卡片）：
+        # 1. 必须用跨文件单调累计的 computed_bytes（而不是单文件 received），
+        #    避免切换下一个文件或并发回调时基准跌回 0 导致速度失真；
+        # 2. 必须攒够最小采样窗口（0.4s）才计算并滑动基准点，避免 1~5ms 的
+        #    缓冲突发回调把瞬时速度算成几百 MB/s、与进度条实际推进速度脱节。
         at = now()
+        total_done = int(task["computed_bytes"])
         prev_bytes, prev_at = task.get("_speed_bytes"), task.get("_speed_at")
-        if prev_bytes is not None and prev_at is not None and at > float(prev_at):
-            instant = (int(received) - int(prev_bytes)) / (at - float(prev_at))
-            if instant >= 0:
-                old = float(task.get("speed_bps") or 0.0)
-                task["speed_bps"] = instant if old <= 0 else old * 0.6 + instant * 0.4
-        task["_speed_bytes"] = int(received)
-        task["_speed_at"] = at
-        task["bytes_received"] = int(received)
+        if prev_bytes is None or prev_at is None:
+            task["_speed_bytes"] = total_done
+            task["_speed_at"] = at
+        else:
+            span = at - float(prev_at)
+            if span >= SPEED_SAMPLE_MIN_SECONDS:
+                delta = total_done - int(prev_bytes)
+                if delta >= 0:
+                    instant = delta / span
+                    old = float(task.get("speed_bps") or 0.0)
+                    task["speed_bps"] = instant if old <= 0 else old * 0.6 + instant * 0.4
+                task["_speed_bytes"] = total_done
+                task["_speed_at"] = at
+        task["bytes_received"] = total_done
 
     def bump(count: int = 1, label: str = "") -> None:
         task = task_of()
@@ -289,6 +326,10 @@ def no_dep_task_payload(speed_bps: Any) -> dict[str, Any]:
             "speed_bps": float(speed_bps or 0.0), "bytes_received": 0}
 
 
+#: 速度采样最小时间窗口（秒）：与 usecases/net/state.py 的 _note_speed 对齐，
+#: 防止毫秒级突发回调算出虚高速度，确保显示速度与进度条实际推进速度一致。
+SPEED_SAMPLE_MIN_SECONDS = 0.4
+
 #: 速度样本多久算"旧"（秒）。超过就把 speed_bps 归零，改用全局速度。
 SPEED_STALE_SECONDS = 3.0
 
@@ -308,10 +349,11 @@ def speed_is_stale(task: dict[str, Any], now: float) -> bool:
 
 
 def dep_snapshot_payload(task: dict[str, Any]) -> dict[str, Any]:
-    """轮询返回给前端的进度快照：**内部字段不进载荷**（`_speed_bytes` / `_speed_at` 是记账用的）。"""
+    """轮询返回给前端的进度快照：**内部字段不进载荷**（`_speed_bytes` / `_speed_at` 等是记账用的）。"""
     snapshot = dict(task)
     snapshot.pop("_speed_bytes", None)
     snapshot.pop("_speed_at", None)
+    snapshot.pop("_last_status_by_key", None)
     return snapshot
 
 

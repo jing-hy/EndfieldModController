@@ -55,17 +55,46 @@ def ensure_all(
     if progress:
         progress(0, total, "builtin", "start")
 
+    # ── 阶段一：全检查（不发任何下载请求）────────────────────────────────────
+    final_by_index: dict[int, _catalog.BuiltinResult] = {}
+    to_download: list[tuple[str, Callable[..., _catalog.BuiltinResult], int]] = []
+    for step in steps:
+        key, function, index = step
+        if progress:
+            progress(index, total, key, "checking")
+        try:
+            checked = function(
+                ports, config, progress, byte_progress, log=log, force=force, check_only=True
+            )
+        except Exception as exc:  # noqa: BLE001 —— 检查失败同样交阶段二重试
+            if log:
+                log(f"{key}: 检查失败（将重试）: {exc}")
+            to_download.append(step)
+            continue
+        if isinstance(checked, _catalog.BuiltinResult) and checked.status == "pending_download":
+            to_download.append(step)
+        elif isinstance(checked, _catalog.BuiltinResult):
+            final_by_index[index] = checked
+            if progress:
+                progress(index + 1, total, key, checked.status)
+        else:
+            to_download.append(step)
+
+    if to_download:
+        names = "、".join(s[0] for s in to_download)
+        if log:
+            log(f"检查完成：共 {len(to_download)} 项需要下载/更新（{names}）")
+    else:
+        if log:
+            log("检查完成：所有内置组件均已是最新，无需下载")
+
+    # ── 阶段二：统一开始下载（仅处理阶段一确认需要下载/更新的项）──────────────
     def worker(step: tuple[str, Callable[..., _catalog.BuiltinResult], int],
                attempt: int) -> _catalog.BuiltinResult:
         key, function, index = step
-        if progress:
-            progress(index, total, key, "start" if attempt == 0 else f"重试第 {attempt} 次")
-        # ⚠️ **必须把 log 传下去**（2026-10-03）：下面这几个 `ensure_*` 会去
-        # `install_archive`，而那里的 `log=log` 是用来把「尝试直连 / 换线路 X /
-        # 重试」写进日志的 —— 不传的话那些行全都消失，用户看到的就是
-        # "卡了十几分钟、日志停在 checking"。
-        # force=True（用户显式点「一键更新全部组件」）时让每个组件都不受
-        # 「启动时自动更新」开关限制 —— 那是"启动时"的语义，不是"永远不许更新"。
+        # 重试文案已由 on_retry 统一带分母上报（重试第 N/M 次），这里只在首次开始时报 start
+        if progress and attempt == 0:
+            progress(index, total, key, "start")
         result = function(ports, config, progress, byte_progress, log=log, force=force)
         if not isinstance(result, _catalog.BuiltinResult):
             raise RuntimeError(msg("builtin.install_no_result", key=key))
@@ -83,12 +112,29 @@ def ensure_all(
                 progress(index, total, key,
                          f"重试第 {attempt}/{ports.batches.retry_limit()} 次")
 
-    outcomes, _pending = ports.batches.run_with_retry(steps, worker, on_retry=on_retry)
+    dl_outcomes: dict[int, tuple[str, object]] = {}
+    if to_download:
+        # XXMI 是 XXMI-Libs / EFMI 的前置依赖：若在待下载清单中必须先单独完成，
+        # 避免 EFMI 并发进来找不到 XXMI 可执行文件而递归重下第二遍 58 MB。
+        xxmi_batch = [s for s in to_download if s[0] == "XXMI"]
+        rest_batch = [s for s in to_download if s[0] != "XXMI"]
+        if xxmi_batch:
+            raw_xxmi, _pending = ports.batches.run_with_retry(xxmi_batch, worker, on_retry=on_retry)
+            for pos, (_key, _fn, orig_index) in enumerate(xxmi_batch):
+                dl_outcomes[orig_index] = raw_xxmi[pos]
+        if rest_batch:
+            raw_outcomes, _pending = ports.batches.run_with_retry(rest_batch, worker, on_retry=on_retry)
+            for pos, (_key, _fn, orig_index) in enumerate(rest_batch):
+                dl_outcomes[orig_index] = raw_outcomes[pos]
+
     results: list[_catalog.BuiltinResult] = []
-    for index, (key, _function, _i) in enumerate(steps):
-        kind, payload = outcomes[index]
+    for key, _function, orig_index in steps:
+        if orig_index in final_by_index:
+            results.append(final_by_index[orig_index])
+            continue
+        kind, payload = dl_outcomes.get(orig_index, ("err", "未执行"))
         if kind == "ok":
-            results.append(payload)
+            results.append(payload)  # type: ignore[arg-type]
         else:
             results.append(_catalog.BuiltinResult(key=key, status="error", message=str(payload)))
     # VC++ 运行库（2026-10-05 加）：**它不是我们的组件**（得跑微软官方安装器，不是解压包），

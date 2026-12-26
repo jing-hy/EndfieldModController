@@ -503,6 +503,8 @@ class AppConfig:
     # 切换 Mod 时不自动发 F10 重载（用户 2026-12-26 要求默认开启：改配置即可切换，更快；
     # 若个别老 Mod 不生效，可在设置页关闭或点面板「重载」按钮）。必须追加在类末尾。
     panel_skip_auto_reload: bool = True
+    # GitHub 镜像站是否绕过代理直连（默认开：镜像站多为国内可直连中转，走代理反而变慢/报证书或 429）。
+    download_mirror_bypass_proxy: bool = True
 
     # ---------------------------------------------------------------
     # Persistence

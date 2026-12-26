@@ -28,7 +28,7 @@ def test_dataclass_fields_and_asdict_contract():
     data = cfg.to_dict()
     assert data == {k: v for k, v in dataclasses.asdict(cfg).items() if not k.startswith("_")}
     assert "_config_path" not in data and "_relocated" not in data
-    assert len(dataclasses.fields(AppConfig)) == 91, "字段数量变了：新增/删除字段请同轮更新守护"
+    assert len(dataclasses.fields(AppConfig)) == 92, "字段数量变了：新增/删除字段请同轮更新守护"
 
 
 def test_field_order_is_stable_against_head():

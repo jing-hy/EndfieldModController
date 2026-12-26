@@ -177,6 +177,7 @@ def normalize_dep_task(dep_task: dict | None) -> dict | None:
         "done_bytes": int(dep_task.get("computed_bytes") or dep_task.get("bytes_received") or 0),
         "total_bytes": int(dep_task.get("expected_bytes") or 0),
         "speed_bps": float(dep_task.get("speed_bps") or 0.0),
+        "chunks": list(dep_task.get("chunks") or []),
         "message": str(dep_task.get("message") or ""),
         "log": list(dep_task.get("log") or []),
         "items": [],

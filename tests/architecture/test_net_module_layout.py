@@ -36,7 +36,7 @@ UC = PKG / "usecases" / "net"
 
 #: 接口层文件（怎么动手）
 NET_MODULES = {
-    "constants", "env", "files", "http", "lines_cache", "locks", "log",
+    "chunks", "constants", "env", "files", "http", "lines_cache", "locks", "log",
     "pacing", "parallel", "parts", "sequential", "urls",
 }
 #: 用例层文件（顺序 + 判断）

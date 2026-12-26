@@ -309,13 +309,15 @@ class DepsMixin:
                     _stage_mark[0] = len(results)
                     task["current"] = len(results)
                     task["total"] = max(int(task.get("total", 0)), len(results), 1)
-                    pct = round(min(99.0, len(results) / task["total"] * 100.0), 1)
-                    monotone = max(float(task.get("percent") or 0.0), pct)
-                    task["percent"] = monotone
-                    task["byte_percent"] = monotone
-                    task["log"].append(
-                        f"阶段完成：新增 {added} 项，累计 {len(results)}/{task['total']} 项"
-                    )
+                    if int(task.get("expected_bytes") or 0) <= 0:
+                        pct = round(min(99.0, len(results) / task["total"] * 100.0), 1)
+                        monotone = max(float(task.get("percent") or 0.0), pct)
+                        task["percent"] = monotone
+                        task["byte_percent"] = monotone
+                    if added > 0:
+                        task["log"].append(
+                            f"阶段完成：新增 {added} 项，累计 {len(results)}/{task['total']} 项"
+                        )
                 _phase_assets = _phase("随包 DLSS 运行库检查")
                 # ① 随包分发的 DLSS 运行库（压缩分卷）：离线可用，缺失/损坏才展开。
                 #    放在最前 —— 后面的 DLSS5 组件与游戏目录补齐都可能用到它。
@@ -349,6 +351,20 @@ class DepsMixin:
                     results.append(_NS(key="nvngx", status="失败", message=str(exc)))
                 _phase_assets()
                 stage_done()
+                # 阶段一补充：提前检查乳摇 / Poser 的上游版本，真正做到「全部检查完再顺序下载」
+                from ... import updates as updates_mod
+
+                def _extras_log(message: str) -> None:
+                    launcher._append_log(self.config, str(message))
+
+                ureport = None
+                try:
+                    _extras_log("[组件] 乳摇/Poser：正在检查上游版本…")
+                    progress(0, 1, "乳摇/Poser", "checking")
+                    ureport = updates_mod.check_updates(self.config, log=_extras_log)
+                except Exception as exc:  # noqa: BLE001
+                    _extras_log(f"[组件] 乳摇/Poser：检查上游版本失败（稍后跳过）: {exc}")
+
                 _phase_builtin = _phase("内置组件（XXMI / Libs / EFMI）")
                 if self.config.use_builtin_runtime:
                     if dry_run:
@@ -391,7 +407,7 @@ class DepsMixin:
                     else:
                         for item in dlss5_fetcher.ensure_all(
                             self.config,
-                            log=lambda line: self._dep_task["log"].append(line),
+                            log=lambda line: launcher._append_log(self.config, f"[DLSS5] {line}"),
                         ):
                             results.append(_NS(
                                 key=str(item.get("key") or "dlss5"),
@@ -426,18 +442,16 @@ class DepsMixin:
                 #   乳摇/Poser 包全在同一步，网络慢时就是纯静默）。所以这三步的日志要接上。
                 from types import SimpleNamespace
 
-                from ... import updates as updates_mod
-
-                def _extras_log(message: str) -> None:
-                    self._dep_task["log"].append(str(message))
-
                 try:
-                    _extras_log("[组件] 乳摇/Poser：正在检查上游版本…（网络慢时会停在这一步）")
-                    ureport = updates_mod.check_updates(self.config, log=_extras_log)
+                    if ureport is None:
+                        _extras_log("[组件] 乳摇/Poser：正在检查上游版本…（网络慢时会停在这一步）")
+                        progress(0, 1, "乳摇/Poser", "checking")
+                        ureport = updates_mod.check_updates(self.config, log=_extras_log)
                     for row in updates_mod.run_component_updates(
                             self.config, ureport, dry_run=dry_run, log=_extras_log):
                         results.append(SimpleNamespace(
                             key=row["key"], status=row["status"], message=row["message"]))
+                        progress(1, 1, str(row.get("key") or "secondary_motion"), str(row.get("status") or "完成"))
                 except Exception as exc:  # noqa: BLE001
                     results.append(SimpleNamespace(key="secondary_motion", status="跳过",
                                                    message=str(exc)))
@@ -618,4 +632,10 @@ class DepsMixin:
             from ... import fastnet as _fastnet
 
             snapshot["speed_bps"] = _fastnet.global_speed()
+        if snapshot.get("running"):
+            from ... import fastnet as _fastnet
+
+            snapshot["chunks"] = _fastnet.global_chunks()
+        else:
+            snapshot["chunks"] = []
         return snapshot
