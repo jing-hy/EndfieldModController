@@ -209,107 +209,21 @@ pub fn spawn_supervisor(
         .ok();
 }
 
-// ── Windows 全局热键（复用领域层严格解析 + 冲突上报）────────────────────
-
-#[cfg(target_os = "windows")]
-mod win_hotkey {
-    use super::{toggle_overlay, OverlayState};
-    use crate::domain::boot::parse_hotkey_spec;
-    use std::sync::Arc;
-    use std::time::Duration;
-    use tauri::AppHandle;
-
-    const WM_HOTKEY: u32 = 0x0312;
-    const HOTKEY_ID: i32 = 1;
-    const PM_REMOVE: u32 = 0x0001;
-
-    #[repr(C)]
-    struct Point {
-        x: i32,
-        y: i32,
-    }
-
-    #[repr(C)]
-    struct Msg {
-        hwnd: isize,
-        message: u32,
-        w_param: usize,
-        l_param: isize,
-        time: u32,
-        pt: Point,
-    }
-
-    #[link(name = "user32")]
-    extern "system" {
-        fn RegisterHotKey(hwnd: isize, id: i32, fs_modifiers: u32, vk: u32) -> i32;
-        fn UnregisterHotKey(hwnd: isize, id: i32) -> i32;
-        fn PeekMessageW(lp_msg: *mut Msg, hwnd: isize, min: u32, max: u32, remove: u32) -> i32;
-    }
-
-    #[link(name = "kernel32")]
-    extern "system" {
-        fn GetLastError() -> u32;
-    }
-
-    unsafe fn register_spec(state: &OverlayState, text: &str) -> bool {
-        let spec = match parse_hotkey_spec(text) {
-            Ok(s) => s,
-            Err(err) => {
-                eprintln!("[overlay-hotkey] {err}");
-                state.set_hotkey_error(Some(err));
-                return false;
-            }
-        };
-        let ok = RegisterHotKey(0, HOTKEY_ID, spec.modifiers, spec.vk) != 0;
-        if ok {
-            state.set_hotkey_error(None);
-        } else {
-            let code = GetLastError();
-            let err = format!("全局热键「{text}」注册失败（可能被其他程序占用，错误码 {code}）");
-            eprintln!("[overlay-hotkey] {err}");
-            state.set_hotkey_error(Some(err));
-        }
-        ok
-    }
-
-    pub fn spawn(app: AppHandle, state: Arc<OverlayState>) {
-        std::thread::Builder::new()
-            .name("tauri-overlay-hotkey".into())
-            .spawn(move || unsafe {
-                let mut active = state.current_hotkey();
-                let mut registered = register_spec(&state, &active);
-                let mut msg = std::mem::zeroed::<Msg>();
-                while !state.is_stopping() {
-                    let desired = state.current_hotkey();
-                    if desired != active {
-                        if registered {
-                            let _ = UnregisterHotKey(0, HOTKEY_ID);
-                        }
-                        active = desired;
-                        registered = register_spec(&state, &active);
-                    }
-                    while PeekMessageW(&mut msg, 0, 0, 0, PM_REMOVE) != 0 {
-                        if msg.message == WM_HOTKEY && msg.w_param == HOTKEY_ID as usize {
-                            let _ = toggle_overlay(&app, &state);
-                        }
-                    }
-                    std::thread::sleep(Duration::from_millis(35));
-                }
-                if registered {
-                    let _ = UnregisterHotKey(0, HOTKEY_ID);
-                }
-            })
-            .ok();
-    }
-}
+// ── Windows 全局热键（已下沉至 infra::hotkey）────────────────────────────
 
 pub fn spawn_hotkey(app: AppHandle, state: Arc<OverlayState>) {
-    #[cfg(target_os = "windows")]
-    win_hotkey::spawn(app, state);
-    #[cfg(not(target_os = "windows"))]
-    {
-        let _ = (app, state);
-    }
+    let st_stop = Arc::clone(&state);
+    let st_get = Arc::clone(&state);
+    let st_err = Arc::clone(&state);
+    let st_trig = Arc::clone(&state);
+    crate::infra::hotkey::spawn(
+        move || st_stop.is_stopping(),
+        move || st_get.current_hotkey(),
+        move |err| st_err.set_hotkey_error(err),
+        move || {
+            let _ = toggle_overlay(&app, &st_trig);
+        },
+    );
 }
 
 // ── Tauri Commands ────────────────────────────────────────────────────────

@@ -7,11 +7,17 @@ mod infra;
 mod overlay;
 mod router;
 mod splash;
+mod usecases;
 
 use backend::BackendManager;
 use domain::boot::parse_rgb_safe;
+use infra::device_win::WinDeviceAdapter;
+use infra::fs_primitives::FsAdapter;
+use infra::process::WinProcessAdapter;
 use infra::single_instance::SingleInstanceGuard;
+use infra::window_input::WinWindowInputAdapter;
 use overlay::OverlayState;
+use router::SensingServices;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder, WindowEvent};
@@ -51,10 +57,17 @@ pub fn run() {
     let bg_color = rgb_to_tauri_color(splash::detect_background_hex(&data_root));
     let manager = BackendManager::new(data_root);
     let overlay_state = OverlayState::new();
+    let sensing_services = Arc::new(SensingServices {
+        files: Arc::new(FsAdapter),
+        procs: Arc::new(WinProcessAdapter),
+        sysinfo: Arc::new(WinDeviceAdapter),
+        input: Arc::new(WinWindowInputAdapter),
+    });
 
     let app = tauri::Builder::default()
         .manage(Arc::clone(&manager))
         .manage(Arc::clone(&overlay_state))
+        .manage(Arc::clone(&sensing_services))
         .on_window_event(|window, event| {
             // 隐藏的 overlay 窗口存活时，关掉 main 主窗口不会自动触发 Tauri 退出，
             // 导致进程与 emc-backend.exe 永远残留在后台。
@@ -80,6 +93,8 @@ pub fn run() {
             router::retry_backend,
             router::open_logs_dir,
             router::pick_native_path,
+            router::device_info_rust,
+            router::lock_holders_rust,
             overlay::overlay_show,
             overlay::overlay_hide,
             overlay::overlay_toggle,
