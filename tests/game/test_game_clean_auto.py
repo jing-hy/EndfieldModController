@@ -67,6 +67,7 @@ def test_default_is_on():
 
 def test_switch_off_does_nothing(env):
     config, game = env
+    config.poser_injection = False
     proxy = game / "d3dcompiler_47.dll"
     proxy.write_bytes(b"MZ" + b"\x00" * 2048)
     config.clear_game_injections_on_launch = False
@@ -80,6 +81,7 @@ def test_switch_off_does_nothing(env):
 
 def test_skips_while_game_running(env, monkeypatch):
     config, game = env
+    config.poser_injection = False
     proxy = game / "d3dcompiler_47.dll"
     proxy.write_bytes(b"MZ" + b"\x00" * 2048)
     monkeypatch.setattr(game_clean, "_game_running", lambda *a, **k: True)
@@ -102,6 +104,7 @@ def test_foreign_proxy_is_moved_but_not_faked_as_original(env):
     （见 test_bundled_system_module_survives_without_baseline）。
     """
     config, game = env
+    config.poser_injection = False
     proxy = game / "d3dcompiler_47.dll"
     original = b"[LOADER] started " + b"\x00" * 2048
     proxy.write_bytes(original)
@@ -159,6 +162,7 @@ def test_root_vulkan_without_marker_is_still_moved(env, tmp_path):
     保守只针对「游戏原版就会自带」的那几处位置 —— 不能顺手把真正的顶替放过去。
     """
     config, game = env
+    config.poser_injection = False
     system32 = tmp_path / "windows" / "System32"
     (system32 / "vulkan-1.dll").write_bytes(b"MZ" + b"\x00" * 900_000)
     (game / "vulkan-1.dll").write_bytes(b"MZ" + b"\x00" * 1000)
@@ -193,6 +197,7 @@ def test_with_baseline_the_module_is_restored(env, monkeypatch):
     from endfieldmodcontroller import game_original
 
     config, game = env
+    config.poser_injection = False
     proxy = game / "d3dcompiler_47.dll"
     genuine = b"MZ" + b"\x00" * 300_000
     proxy.write_bytes(genuine)
@@ -204,7 +209,7 @@ def test_with_baseline_the_module_is_restored(env, monkeypatch):
 
     monkeypatch.setattr(game_original, "download_official_file", _fake_download)
     proxy.write_bytes(b"[LOADER] started" + b"\x00" * 2048)
-    result = game_clean.auto_clean_before_launch(config)
+    result = game_clean.backup_and_clean(config)
 
     assert result["moved"], result
     assert proxy.is_file(), "有基线就该把原版放回去"
@@ -214,9 +219,53 @@ def test_with_baseline_the_module_is_restored(env, monkeypatch):
     assert names == sorted(set(names), key=names.index), f"还原记录重复了: {names}"
 
 
+def test_auto_clean_before_launch_defers_download_to_ui(env, monkeypatch):
+    """启动前自动净化不阻塞同步下载官方原版，而是上报 system_module_missing 交下载页补回。"""
+    from endfieldmodcontroller import game_original
+
+    config, game = env
+    config.poser_injection = False
+    proxy = game / "d3dcompiler_47.dll"
+    genuine = b"MZ" + b"\x00" * 300_000
+    proxy.write_bytes(genuine)
+    assert game_original.capture(config, reason="manual")["ok"] is True
+
+    downloaded: list[str] = []
+
+    def _should_not_download(cfg, relpath, *, timeout=120, log=None, expected_size=0):
+        downloaded.append(relpath)
+        raise AssertionError("auto_clean_before_launch 不应在后端同步联网下载官方文件")
+
+    monkeypatch.setattr(game_original, "download_official_file", _should_not_download)
+    proxy.write_bytes(b"[LOADER] started" + b"\x00" * 2048)
+    result = game_clean.auto_clean_before_launch(config)
+
+    assert result["moved"], result
+    assert downloaded == []
+    assert "d3dcompiler_47.dll" in result["system_module_missing"]
+
+
+def test_auto_clean_keeps_poser_proxy_when_poser_enabled(env):
+    """启用 Poser 时，启动前自动净化保留 Poser 所需的 d3dcompiler_47.dll / vulkan-1.dll。"""
+    config, game = env
+    config.poser_injection = True
+    proxy = game / "d3dcompiler_47.dll"
+    vulkan = game / "vulkan-1.dll"
+    proxy.write_bytes(b"[LOADER] started" + b"\x00" * 2048)
+    vulkan.write_bytes(b"[LOADER] vulkan" + b"\x00" * 2048)
+
+    result = game_clean.auto_clean_before_launch(config)
+    moved = {item["relative"] for item in result["moved"]}
+    assert "d3dcompiler_47.dll" not in moved
+    assert "vulkan-1.dll" not in moved
+    assert proxy.is_file()
+    assert vulkan.is_file()
+
+
 def test_our_own_loader_proxy_is_cleared_too(env):
     """「不管是不是管理器注入的」—— 我们自己铺的 loader proxy 同样要清掉。"""
     config, game = env
+    config.poser_injection = False
     proxy = game / "d3dcompiler_47.dll"
     proxy.write_bytes(b"[LOADER] started" + b"\x00" * 2048)
 
@@ -252,6 +301,7 @@ def test_clean_game_dir_needs_no_action_when_already_clean(env):
 def test_restore_puts_the_originals_back(env):
     """备份语义闭环：清除之后 `restore()` 能把原来那份 proxy 与 ini 原样放回。"""
     config, game = env
+    config.poser_injection = False
     proxy = game / "d3dcompiler_47.dll"
     original = b"MZ" + b"\x00" * 2048
     proxy.write_bytes(original)

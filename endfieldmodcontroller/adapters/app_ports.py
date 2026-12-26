@@ -277,6 +277,18 @@ class OverlayAdapter:
                        log: Callable[[str], None]) -> Any:
         return overlay_host.create_service(config, _webview.webview, api, log=log)
 
+    def create_bridge_gui_host(self) -> Any:
+        from . import overlay_ports as _overlay_ports
+
+        if _webview.webview is None:
+            return None
+        return _overlay_ports.activate_bridge_gui_host(_webview.webview)
+
+    def release_bridge_gui_host(self) -> None:
+        from . import overlay_ports as _overlay_ports
+
+        _overlay_ports.deactivate_bridge_gui_host()
+
 
 class BridgeAdapter:
     """本地回环 RPC 服务转发。"""

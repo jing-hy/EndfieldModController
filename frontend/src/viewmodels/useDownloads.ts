@@ -151,7 +151,16 @@ export function useDownloads() {
     }));
   });
   const officialPercent = computed(() => taskPercent(officialTask.value));
-  const officialText = computed(() => official.value.done + " / " + official.value.total);
+  const officialText = computed(() => {
+    const task = officialTask.value;
+    if (task) {
+      const total = Number(task.total_bytes || 0);
+      if (total > 0) {
+        return humanSize(Number(task.done_bytes || 0)) + " / " + humanSize(total);
+      }
+    }
+    return official.value.done + " / " + official.value.total;
+  });
   const officialBadge = computed(() => {
     const task = officialTask.value;
     const base = officialText.value;

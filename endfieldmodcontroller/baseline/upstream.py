@@ -92,7 +92,8 @@ def probe(url: str, *, timeout: int = _constants.OFFICIAL_TIMEOUT) -> dict[str, 
 
 
 def download_to(url: str, dest: Path, *, timeout: int = 120,
-                cancel_check: Callable[[], bool] | None = None) -> int:
+                cancel_check: Callable[[], bool] | None = None,
+                on_progress: Callable[[int, int], None] | None = None) -> int:
     """把官方 CDN 上的文件**流式**写进 dest，返回写入的字节数。
 
     ⚠️ 这里只负责"写进临时文件"：校验与**原子替换**由用例层的 `download_official_file`
@@ -102,6 +103,11 @@ def download_to(url: str, dest: Path, *, timeout: int = 120,
     if cancel_check and cancel_check():
         raise InterruptedError("cancelled")
     with _official_opener().open(url, timeout=timeout) as resp, Path(dest).open("wb") as handle:
+        total = 0
+        try:
+            total = int(resp.headers.get("Content-Length") or 0)
+        except (TypeError, ValueError):
+            total = 0
         while True:
             if cancel_check and cancel_check():
                 raise InterruptedError("cancelled")
@@ -112,4 +118,9 @@ def download_to(url: str, dest: Path, *, timeout: int = 120,
                 break
             handle.write(chunk)
             written += len(chunk)
+            if on_progress is not None:
+                try:
+                    on_progress(written, total)
+                except Exception:  # noqa: BLE001 —— 进度回调失败绝不能打断下载
+                    pass
     return written

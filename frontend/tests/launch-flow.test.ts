@@ -95,7 +95,14 @@ afterEach(() => {
 
 describe("一键启动：先门禁、再 launch、最后跟日志", () => {
   it("点下去会把门禁问完再调 launch，并把日志拉进日志框", async () => {
-    installBackend();
+    let readCount = 0;
+    installBackend({
+      read_launch_log: () => {
+        readCount += 1;
+        if (readCount <= 1) return { ok: true, text: "旧日志" };
+        return { ok: true, text: "旧日志\n正在重建 Mod 目录…" };
+      },
+    });
     const wrapper = mountPage();
     await flushPromises();
 
@@ -109,7 +116,7 @@ describe("一键启动：先门禁、再 launch、最后跟日志", () => {
     expect(indexOf("prelaunch_alerts")).toBeGreaterThanOrEqual(0);
     expect(indexOf("prelaunch_alerts")).toBeLessThan(indexOf("launch"));
     expect(indexOf("prelaunch_risks")).toBeLessThan(indexOf("launch"));
-    expect(indexOf("read_launch_log")).toBeGreaterThan(indexOf("launch"));
+    expect(methods.lastIndexOf("read_launch_log")).toBeGreaterThan(indexOf("launch"));
     // 日志进了框（不是把 launch() 的返回值 JSON 化）
     expect(wrapper.text()).toContain("重建 Mod 目录");
     wrapper.unmount();
@@ -191,11 +198,17 @@ describe("一键启动：先门禁、再 launch、最后跟日志", () => {
 
 describe("运行日志：按行渲染并着色（长时间盯着看靠它找重点）", () => {
   it("进行中/失败/已就位三类行各自带上对应的语气类", async () => {
+    let readCount = 0;
     installBackend({
-      read_launch_log: () => ({
-        ok: true,
-        text: "正在重建 Mod 目录…\n启动失败：XXMI 没起来\n已就位 plugin\\sbm.dll",
-      }),
+      read_launch_log: () => {
+        readCount += 1;
+        // 第一次是启动前基线；启动后才产生本次启动的新日志
+        if (readCount <= 1) return { ok: true, text: "上次历史日志" };
+        return {
+          ok: true,
+          text: "上次历史日志\n正在重建 Mod 目录…\n启动失败：XXMI 没起来\n已就位 plugin\\sbm.dll",
+        };
+      },
     });
     const wrapper = mountPage();
     await flushPromises();

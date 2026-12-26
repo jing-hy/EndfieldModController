@@ -1175,7 +1175,7 @@ button.switch:focus-visible > .switch-track {
   width: 520px;
   height: 520px;
   border-radius: 999px;
-  background: radial-gradient(circle, color-mix(in srgb, var(--accent, #2563eb) 18%, transparent) 0%, transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 68%);
   pointer-events: none;
   filter: blur(18px);
 }
@@ -1189,9 +1189,9 @@ button.switch:focus-visible > .switch-track {
   gap: 10px;
   padding: 36px 32px 30px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--surface, var(--card, #ffffff)) 86%, transparent);
-  border: 1px solid var(--border, rgba(148, 163, 184, 0.28));
-  box-shadow: 0 22px 60px rgba(15, 23, 42, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  border: 1px solid var(--border);
+  box-shadow: var(--sh-lg);
   backdrop-filter: blur(14px);
 }
 .boot-emblem {
@@ -1203,20 +1203,20 @@ button.switch:focus-visible > .switch-track {
   justify-content: center;
   border-radius: 16px;
   margin-bottom: 6px;
-  color: var(--accent, #2563eb);
-  background: color-mix(in srgb, var(--accent, #2563eb) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--accent, #2563eb) 28%, transparent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
 }
 .boot-emblem.is-error {
-  color: #ef4444;
-  background: rgba(239, 68, 68, 0.12);
-  border-color: rgba(239, 68, 68, 0.3);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
 }
 .boot-ring {
   position: absolute;
   inset: -6px;
   border-radius: 20px;
-  border: 1.5px solid color-mix(in srgb, var(--accent, #2563eb) 36%, transparent);
+  border: 1.5px solid color-mix(in srgb, var(--accent) 36%, transparent);
   animation: boot-pulse 2s ease-in-out infinite;
 }
 .boot-emblem.is-error .boot-ring {
@@ -1253,8 +1253,8 @@ button.switch:focus-visible > .switch-track {
   background: linear-gradient(
     90deg,
     transparent,
-    var(--accent, #2563eb),
-    color-mix(in srgb, var(--accent, #2563eb) 65%, #ffffff),
+    var(--accent),
+    color-mix(in srgb, var(--accent) 65%, var(--accent-contrast)),
     transparent
   );
   animation: boot-slide 1.25s cubic-bezier(0.4, 0, 0.2, 1) infinite;
@@ -1264,9 +1264,9 @@ button.switch:focus-visible > .switch-track {
   margin-top: 4px;
   padding: 10px 12px;
   border-radius: 10px;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.24);
-  color: #ef4444;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--danger) 24%, transparent);
+  color: var(--danger);
   font-size: 12px;
   line-height: 1.5;
   text-align: left;

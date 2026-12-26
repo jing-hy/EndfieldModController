@@ -11,6 +11,7 @@ from .. import reshade_integration
 from ..config import AppConfig
 from ..messages import msg
 
+from . import fs as _fs
 from . import state as _state
 
 def _multi_loader_path() -> Path | None:
@@ -120,14 +121,19 @@ def xxmi_importer_folder(config: AppConfig) -> dict[str, Any]:
         return state
     state["config_path"] = Path(config_path)
     try:
-        data = json.loads(Path(config_path).read_text(encoding="utf-8"))
+        data = _fs._read_json_dict(Path(config_path))
     except (OSError, ValueError):
         return state
-    importers = data.get("Importers") or {}
-    active = str((data.get("Launcher") or {}).get("active_importer") or "EFMI")
+    importers = data.get("Importers") if isinstance(data.get("Importers"), dict) else {}
+    launcher_block = data.get("Launcher") if isinstance(data.get("Launcher"), dict) else {}
+    active = str(launcher_block.get("active_importer") or "EFMI")
     state["active"] = active
-    block = importers.get(active) or importers.get("EFMI") or {}
-    raw = str((block.get("Importer") or {}).get("importer_folder") or "")
+    raw_block = importers.get(active)
+    if not isinstance(raw_block, dict):
+        raw_block = importers.get("EFMI")
+    block = raw_block if isinstance(raw_block, dict) else {}
+    importer = block.get("Importer") if isinstance(block.get("Importer"), dict) else {}
+    raw = str(importer.get("importer_folder") or "")
     state["raw"] = raw
     if not raw.strip():
         # 字段为空 = 用 XXMI 的默认布局（`<XXMI 根>\\<IMPORTER>`）
@@ -262,22 +268,21 @@ def ensure_efmi_importer_folder(config: AppConfig, *,
         result["after"] = new_value
         return result
     try:
-        data = json.loads(Path(config_path).read_text(encoding="utf-8"))
+        data = _fs._read_json_dict(Path(config_path))
     except (OSError, ValueError) as exc:
         result["ok"] = False
         result["message"] = f"XXMI 配置文件读不出来，没法自动改回 EFMI 目录: {exc}"
         _state._append_log(config, "注入自检: " + result["message"])
         return result
-    importers = data.setdefault("Importers", {})
+    importers = _fs._ensure_dict_path(data, "Importers")
     active = str(state.get("active") or "EFMI")
-    block = importers.setdefault(active if active in importers else "EFMI", {})
-    importer = block.setdefault("Importer", {})
+    importer = _fs._ensure_dict_path(importers, active if active in importers else "EFMI", "Importer")
     importer["importer_folder"] = new_value
     stamp = time.strftime("%Y%m%d-%H%M%S")
     backup = Path(config_path).with_name(f"{Path(config_path).name}.mc-before-importer-folder-{stamp}.bak")
     try:
         shutil.copy2(config_path, backup)
-        Path(config_path).write_text(json.dumps(data, ensure_ascii=False, indent=4), encoding="utf-8")
+        _fs._write_json_atomic(Path(config_path), data, indent=4)
     except OSError as exc:
         result["ok"] = False
         result["message"] = f"写入 XXMI 配置失败（{exc}）—— EFMI 目录仍是 {folder}"

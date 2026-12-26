@@ -206,9 +206,23 @@ def normalize_official_task(task: dict | None) -> dict | None:
     failed = sum(1 for item in items if str(item.get("status") or "") == "失败")
     running = bool(task.get("running"))
     cancelled = bool(task.get("cancelled"))
-    percent = round(done / total * 100.0, 1) if total else 0.0
+    done_bytes = int(task.get("done_bytes") or 0)
+    total_bytes = int(task.get("total_bytes") or 0)
+    if total_bytes <= 0:
+        # 兜底：若任务外层没汇总字节数，从条目 size / received 里求和
+        total_bytes = sum(int(item.get("size") or 0) for item in items if isinstance(item, dict))
+        done_bytes = sum(
+            int(item.get("received") or (item.get("size") if str(item.get("status") or "") == "已完成" else 0) or 0)
+            for item in items if isinstance(item, dict)
+        )
+    if total_bytes > 0:
+        percent = round(min(100.0, max(0.0, done_bytes / total_bytes * 100.0)), 1)
+    else:
+        percent = round(done / total * 100.0, 1) if total else 0.0
     if not running and total and not cancelled and not failed:
         percent = 100.0
+        if total_bytes > 0:
+            done_bytes = total_bytes
     return {
         "id": KIND_OFFICIAL,
         "kind": KIND_OFFICIAL,
@@ -223,8 +237,8 @@ def normalize_official_task(task: dict | None) -> dict | None:
         "cancelled": cancelled,
         "percent": percent,
         "byte_percent": percent,
-        "done_bytes": int(task.get("done_bytes") or 0),
-        "total_bytes": int(task.get("total_bytes") or 0),
+        "done_bytes": done_bytes,
+        "total_bytes": total_bytes,
         "speed_bps": float(task.get("speed_bps") or 0.0),
         "message": str(task.get("message") or ""),
         "log": list(task.get("log") or []),

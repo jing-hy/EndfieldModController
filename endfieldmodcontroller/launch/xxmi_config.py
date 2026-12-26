@@ -11,6 +11,7 @@ from ..config import AppConfig
 from ..messages import msg
 
 from . import errors as _errors
+from . import fs as _fs
 from . import signing as _signing
 from . import state as _state
 from . import procs as _procs
@@ -37,8 +38,11 @@ def dlss5_injection_status(config: AppConfig) -> dict[str, Any]:
         return status
     status["config_path"] = str(config_path)
     try:
-        data = json.loads(config_path.read_text(encoding="utf-8"))
-        importer = data.get("Importers", {}).get("EFMI", {}).get("Importer", {})
+        data = _fs._read_json_dict(config_path)
+        importers = data.get("Importers") if isinstance(data.get("Importers"), dict) else {}
+        efmi = importers.get("EFMI") if isinstance(importers.get("EFMI"), dict) else {}
+        importer = efmi.get("Importer") if isinstance(efmi.get("Importer"), dict) else {}
+        security = data.get("Security") if isinstance(data.get("Security"), dict) else {}
         libs = str(importer.get("extra_libraries") or "")
         status["extra_libraries"] = libs
         # ⚠️ **签名也要带出来**（2026-10-06 加）：XXMI 靠 `extra_libraries_signature`
@@ -47,7 +51,7 @@ def dlss5_injection_status(config: AppConfig) -> dict[str, Any]:
         # 时间线上那条判据等于没有（反馈者 1.0.15 的包里实测：jsonl 里 sig=0，
         # 而 summary 另一段却读出 140 —— 同一份文件两个结论）。
         status["extra_libraries_signature"] = str(importer.get("extra_libraries_signature") or "")
-        status["user_signature"] = str((data.get("Security") or {}).get("user_signature") or "")
+        status["user_signature"] = str(security.get("user_signature") or "")
         status["enabled"] = bool(importer.get("extra_libraries_enabled")) and bool(libs.strip())
         status["has_dlss5"] = str(config.dlss5_dll_path).lower() in libs.lower()
     except Exception as exc:  # noqa: BLE001
@@ -134,8 +138,11 @@ def configure_xxmi_extra_libraries(config: AppConfig) -> dict[str, Any]:
     config_path = reshade_integration.xxmi_config_path(launcher)
     if config_path is None:
         raise _errors.LaunchError("XXMI Launcher Config.json was not found next to XXMI Launcher")
-    data = json.loads(config_path.read_text(encoding="utf-8"))
-    importer = data.setdefault("Importers", {}).setdefault("EFMI", {}).setdefault("Importer", {})
+    try:
+        data = _fs._read_json_dict(config_path)
+    except (OSError, ValueError) as exc:
+        raise _errors.LaunchError(msg("launch.xxmi_config_read_failed", error=exc)) from exc
+    importer = _fs._ensure_dict_path(data, "Importers", "EFMI", "Importer")
     # ⚠️ 先把**已经不存在的路径**剔掉再写：这里以前只追加、从不清理，于是程序目录
     # 改名/搬家之后，注入库里会一直躺着旧位置的死路径（XXMI 会去加载一个不存在的 DLL，
     # 而注入列表里的死项还会参与签名）。与「一键启动」的全量重写互为兜底。
@@ -152,9 +159,12 @@ def configure_xxmi_extra_libraries(config: AppConfig) -> dict[str, Any]:
     importer["extra_libraries_signature"] = _signing.sign_xxmi_setting(
         config_path, importer["extra_libraries"])
     backup = config_path.with_suffix(config_path.suffix + ".mc.bak")
-    if not backup.exists():
-        shutil.copy2(config_path, backup)
-    config_path.write_text(json.dumps(data, ensure_ascii=False, indent=4), encoding="utf-8")
+    try:
+        if not backup.exists():
+            shutil.copy2(config_path, backup)
+        _fs._write_json_atomic(config_path, data, indent=4)
+    except OSError as exc:
+        raise _errors.LaunchError(msg("launch.xxmi_config_write_failed", error=exc)) from exc
     # 顺便告诉 XXMI 游戏装在哪 —— 否则它界面里不会出现终末地的启动按钮（2026-09-29 实测）
     game_folder = ensure_xxmi_game_folder(config)
     return {
@@ -230,19 +240,17 @@ def ensure_xxmi_game_folder(config: AppConfig, *, log: Callable[[str], None] | N
         _log(f"WARN XXMI 游戏目录: {message}")
         return {"ok": False, "changed": False, "message": message}
     try:
-        data = json.loads(config_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        data = _fs._read_json_dict(config_path)
+    except (OSError, ValueError) as exc:
         return {"ok": False, "changed": False,
             "message": msg("launch.xxmi_config_read_failed", error=exc)}
-    if not isinstance(data, dict):
-        return {"ok": False, "changed": False, "message": msg("launch.xxmi_config_bad_format")}
 
     changed: list[str] = []
-    importer = data.setdefault("Importers", {}).setdefault("EFMI", {}).setdefault("Importer", {})
+    importer = _fs._ensure_dict_path(data, "Importers", "EFMI", "Importer")
     if str(importer.get("game_folder") or "") != str(game_dir):
         importer["game_folder"] = str(game_dir)
         changed.append("Importers.EFMI.Importer.game_folder")
-    launcher_block = data.setdefault("Launcher", {})
+    launcher_block = _fs._ensure_dict_path(data, "Launcher")
     if launcher_block.get("active_importer") != "EFMI":
         launcher_block["active_importer"] = "EFMI"
         changed.append("Launcher.active_importer")
@@ -276,16 +284,18 @@ def ensure_xxmi_game_folder(config: AppConfig, *, log: Callable[[str], None] | N
         return {"ok": True, "changed": False, "game_dir": str(game_dir),
                 "message": msg("launch.xxmi_already_pointed", name=game_dir.name)}
     try:
-        config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        _fs._write_json_atomic(config_path, data, indent=2)
     except OSError as exc:
         return {"ok": False, "changed": False,
             "message": msg("launch.xxmi_config_write_failed", error=exc)}
     # **写完必须回读校验**（2026-10-01 现场教训：写入"成功"但用户那头配置里还是空的 ——
     # 「重下 XXMI 之后终末地的启动按钮没了」。宁可当场报出来，也不要写了个寂寞）。
     try:
-        back = json.loads(config_path.read_text(encoding="utf-8"))
-        back_importer = ((back.get("Importers") or {}).get("EFMI") or {}).get("Importer") or {}
-        back_launcher = back.get("Launcher") or {}
+        back = _fs._read_json_dict(config_path)
+        back_importers = back.get("Importers") if isinstance(back.get("Importers"), dict) else {}
+        back_efmi = back_importers.get("EFMI") if isinstance(back_importers.get("EFMI"), dict) else {}
+        back_importer = back_efmi.get("Importer") if isinstance(back_efmi.get("Importer"), dict) else {}
+        back_launcher = back.get("Launcher") if isinstance(back.get("Launcher"), dict) else {}
         back_enabled = back_launcher.get("enabled_importers") or []
         if (str(back_importer.get("game_folder") or "") != str(game_dir)
                 or back_launcher.get("active_importer") != "EFMI"
@@ -297,7 +307,7 @@ def ensure_xxmi_game_folder(config: AppConfig, *, log: Callable[[str], None] | N
                 "game_dir": str(game_dir),
                 "message": msg("launch.xxmi_config_write_unverified"),
             }
-    except (OSError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError) as exc:
         return {"ok": False, "changed": True,
             "message": msg("launch.xxmi_config_reread_failed", error=exc)}
     return {"ok": True, "changed": True, "game_dir": str(game_dir),
@@ -314,5 +324,8 @@ def restore_xxmi_extra_libraries(config: AppConfig) -> dict[str, Any]:
     backup = config_path.with_suffix(config_path.suffix + ".mc.bak")
     if not backup.is_file():
         return {"ok": False, "message": "no XXMI config backup found"}
-    shutil.copy2(backup, config_path)
+    try:
+        shutil.copy2(backup, config_path)
+    except OSError as exc:
+        return {"ok": False, "message": msg("launch.xxmi_config_write_failed", error=exc)}
     return {"ok": True, "config_path": str(config_path), "backup": str(backup)}

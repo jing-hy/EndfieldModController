@@ -585,10 +585,12 @@ def ensure_injection(config: AppConfig, log: Log = None) -> dict[str, Any]:
 
     state = status(config, include_web=False)
     needs, reason = _needs_install(state)
-    # ⚠️ **"缺 loader"自己补，别去麻烦上游向导**（2026-10-03 用户实测：向导会拒绝干活 ——
-    # 它看到游戏目录里那个系统原版的 d3dcompiler_47.dll，判定"不是本插件"就 exit 1）。
-    # 补完重新判一次，真的还缺 dll / 记录 / 表情资源时才跑向导（那时它会认自己的 proxy）。
-    if needs and "loader" in reason:
+    # ⚠️ **只要缺 loader 就先自己补，别等 reason 里正好写着 "loader"**（2026-12-26 实测：
+    # 启动前净化会同时移走 `plugin\poser.dll` 和 loader proxy，`_needs_install()` 优先返回
+    # `"plugin\poser.dll 缺失"`，原条件 `"loader" in reason` 不成立 ⇒ 跳过 ensure_loader()
+    # 直接跑上游向导 ⇒ 向导看到净化补回的官方原版 d3dcompiler_47.dll 判定"不是本插件"
+    # 并 exit 1 失败）。补完再跑向导，它就能认出自己的 proxy 正常完成安装。
+    if needs and not state.get("loader_kind"):
         loader = ensure_loader(config, log=log)
         actions.extend(loader.get("actions") or [])
         warnings.extend(loader.get("warnings") or [])

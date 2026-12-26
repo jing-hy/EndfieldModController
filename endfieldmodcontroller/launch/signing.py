@@ -8,6 +8,7 @@ from typing import Any
 from ..messages import msg
 
 from . import errors as _errors
+from . import fs as _fs
 
 def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
     """确保 XXMI 的签名密钥**和** `Security.user_signature` 都在；缺了就生成一对。
@@ -44,15 +45,10 @@ def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
     data: dict[str, Any] = {}
     if config_path.is_file():
         try:
-            loaded = json.loads(config_path.read_text(encoding="utf-8"))
-            if isinstance(loaded, dict):
-                data = loaded
-        except (OSError, json.JSONDecodeError):
+            data = _fs._read_json_dict(config_path)
+        except (OSError, ValueError):
             data = {}
-    security_block = data.setdefault("Security", {})
-    if not isinstance(security_block, dict):
-        security_block = {}
-        data["Security"] = security_block
+    security_block = _fs._ensure_dict_path(data, "Security")
 
     if key_file.is_file() and pub_file.is_file() and str(security_block.get("user_signature") or ""):
         return {"ok": True, "generated": False,
@@ -84,7 +80,7 @@ def ensure_xxmi_signing_key(config_path: Path) -> dict[str, Any]:
         security_block["user_signature"] = base64.b64encode(
             key.sign(login.encode("utf-8"), ec.ECDSA(hashes.SHA256()))
         ).decode("ascii")
-        config_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        _fs._write_json_atomic(config_path, data, indent=2)
     except (OSError, ValueError) as exc:
         return {"ok": False, "generated": False,
             "message": msg("launch.signing_key_generate_failed", error=exc)}

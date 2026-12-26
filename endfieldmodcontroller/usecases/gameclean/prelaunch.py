@@ -47,7 +47,7 @@ def auto_clean_before_launch(ports: Ports, config: Any, *, log: Logger = None,
                 "message": msg("gameclean.prelaunch_game_running")}
     run_clean = clean or (
         lambda cfg, log=None: _clean.backup_and_clean(
-            ports, cfg, log=log, preserve_enabled_plugins=True))
+            ports, cfg, log=log, preserve_enabled_plugins=True, restore_modules=False))
     report = run_clean(config, log=log)
     moved = report.get("moved") or []
     if moved:

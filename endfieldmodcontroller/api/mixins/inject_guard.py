@@ -392,12 +392,29 @@ class InjectGuardMixin:
         from ... import game_original
 
         result: dict[str, Any] = {"ok": False, "message": ""}
+        task = self._official_task
+        base_done = sum(
+            int(it.get("received") or (it.get("size") if str(it.get("status") or "") == "已完成" else 0) or 0)
+            for it in (task.get("items") or []) if it is not item
+        ) if task else 0
+        started_at = time.time()
+
+        def _on_progress(written: int, _total: int) -> None:
+            item["received"] = int(written)
+            if task is not None:
+                cur_done = base_done + int(written)
+                task["done_bytes"] = cur_done
+                elapsed = max(0.05, time.time() - started_at)
+                task["speed_bps"] = float(written) / elapsed
+
         for attempt in range(1, self._OFFICIAL_MAX_RETRIES + 1):
             if self._official_cancel.is_set():
                 return {"ok": False, "cancelled": True,
                         "message": msg("game_original.repair_cancelled")}
             item["status"] = ("下载中" if attempt == 1
                               else f"重试中 ({attempt}/{self._OFFICIAL_MAX_RETRIES})")
+            item["received"] = 0
+            started_at = time.time()
             try:
                 result = game_original.download_official_file(
                     self.config,
@@ -406,6 +423,7 @@ class InjectGuardMixin:
                     expected_size=expected_size,
                     log=log,
                     cancel_check=self._official_cancel.is_set,
+                    on_progress=_on_progress,
                 )
             except Exception as exc:  # noqa: BLE001
                 result = {"ok": False, "message": str(exc)}

@@ -44,7 +44,7 @@ const {
     <LaunchToolsCard :notice="renderNotice" @run="(method) => run(method)" />
 
     <!-- ④ 运行日志（主角）：等宽、低对比底、按行着色、贴底才自动跟随 -->
-    <LaunchLogCard :text="logText" :badge="logBadge" @clear="clearLaunchLog" />
+    <LaunchLogCard :text="logText" :badge="logBadge" :running="running || hotReloading" @clear="clearLaunchLog" />
   </div>
 </template>
 

@@ -11,6 +11,8 @@
 """
 from __future__ import annotations
 
+import queue
+import threading
 from pathlib import Path
 from typing import Any, Callable
 
@@ -118,6 +120,97 @@ class ProcessAdapter:
         return _process.forget()
 
 
+_BRIDGE_GUI_HOST: "BridgeGuiHost | None" = None
+
+
+class BridgeGuiHost:
+    """无窗 `--bridge` 模式专用的主线程 pywebview 事件循环托管器。
+
+    pywebview（WinForms）必须在 STA 主线程运行 `webview.start()` 才会创建真实的
+    `window.native.Handle`；原 GUI 模式由主窗口启动事件循环，而 `--bridge` 模式没有
+    主窗口。这里让主线程待命：监督线程需要建面板窗口时投递请求，主线程执行
+    `create_window()` + `start()`，直到桥接关停时销毁窗口并退出循环。
+    """
+
+    def __init__(self, webview: Any) -> None:
+        self._webview = webview
+        self._requests: "queue.Queue[tuple[Callable[[], Any], threading.Event, dict[str, Any]] | None]" = queue.Queue()
+        self._stop = threading.Event()
+        self._started = False
+        self._lock = threading.Lock()
+        self._windows: list[Any] = []
+
+    def create_window(self, factory: Callable[[], Any], timeout: float = 15.0) -> Any:
+        done = threading.Event()
+        box: dict[str, Any] = {}
+        self._requests.put((factory, done, box))
+        if not done.wait(timeout=timeout):
+            raise RuntimeError("主线程创建覆盖层窗口超时")
+        if "error" in box:
+            raise box["error"]
+        return box.get("window")
+
+    def request_stop(self) -> None:
+        self._stop.set()
+        self._requests.put(None)
+        for win in list(self._windows):
+            try:
+                win.destroy()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def serve_until_stopped(self) -> None:
+        while not self._stop.is_set():
+            item = self._requests.get()
+            if item is None or self._stop.is_set():
+                break
+            factory, done, box = item
+            try:
+                win = factory()
+                self._windows.append(win)
+                box["window"] = win
+            except Exception as exc:  # noqa: BLE001
+                box["error"] = exc
+                done.set()
+                continue
+            with self._lock:
+                if self._started:
+                    done.set()
+                    continue
+                self._started = True
+            # 第一次建窗：在 STA 主线程启动 pywebview 事件循环，回调就绪后立刻放行监督线程
+            def _on_ready() -> None:
+                done.set()
+
+            try:
+                self._webview.start(_on_ready)
+            except Exception as exc:  # noqa: BLE001
+                if not done.is_set():
+                    box["error"] = exc
+                    done.set()
+            finally:
+                with self._lock:
+                    self._started = False
+                self._windows.clear()
+            if self._stop.is_set():
+                break
+
+
+def activate_bridge_gui_host(webview: Any) -> BridgeGuiHost:
+    global _BRIDGE_GUI_HOST
+    host = BridgeGuiHost(webview)
+    _BRIDGE_GUI_HOST = host
+    return host
+
+
+def deactivate_bridge_gui_host() -> None:
+    global _BRIDGE_GUI_HOST
+    host = _BRIDGE_GUI_HOST
+    _BRIDGE_GUI_HOST = None
+    if host is not None:
+        host.request_stop()
+
+
 class ShellAdapter:
     """覆盖层窗口本身（pywebview 那层）。
 
@@ -135,21 +228,27 @@ class ShellAdapter:
         return _html.overlay_html_path().is_file()
 
     def create_window(self, js_api: Any, size: tuple[int, int]) -> Any:
-        return self._webview.create_window(
-            "统一面板",
-            str(_html.overlay_html_path()),
-            js_api=js_api,
-            width=int(size[0]),
-            height=int(size[1]),
-            frameless=True,
-            on_top=True,
-            transparent=True,
-            focus=False,
-            resizable=False,
-            easy_drag=False,
-            hidden=True,
-            text_select=False,
-        )
+        def _build() -> Any:
+            return self._webview.create_window(
+                "统一面板",
+                str(_html.overlay_html_path()),
+                js_api=js_api,
+                width=int(size[0]),
+                height=int(size[1]),
+                frameless=True,
+                on_top=True,
+                transparent=True,
+                focus=False,
+                resizable=False,
+                easy_drag=False,
+                hidden=True,
+                text_select=False,
+            )
+
+        host = _BRIDGE_GUI_HOST
+        if host is not None:
+            return host.create_window(_build)
+        return _build()
 
     def destroy_window(self, window: Any) -> None:
         window.destroy()

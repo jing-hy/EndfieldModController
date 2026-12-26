@@ -2,10 +2,12 @@
 """磁盘原语：按内容拷贝、原子写 ini、不冲突的备份名。不依赖任何其它 launch 模块。"""
 from __future__ import annotations
 import hashlib
+import json
 import os
 import shutil
 import time
 from pathlib import Path
+from typing import Any
 
 def _copy_if_changed(src: Path, dst: Path) -> bool:
     """Copy a runtime file only when content differs.
@@ -103,3 +105,41 @@ def _copy_file_atomic(source: Path, target: Path) -> None:
         except OSError:
             pass
         raise
+
+
+def _read_json_dict(path: Path) -> dict[str, Any]:
+    """按 UTF-8（兼容 BOM）读取 JSON，并保证顶层是 dict。
+
+    外部 XXMI 配置可能被手改、截断、带 BOM、或整个写成列表/空值；
+    这里统一把编码/语法/顶层类型异常收口成 `ValueError`（IO 错误保留 `OSError`）。
+    """
+    from ..messages import msg
+
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise ValueError(msg("launch.json_encoding_invalid", error=exc)) from exc
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ValueError(msg("launch.json_not_object"))
+    return data
+
+
+def _ensure_dict_path(root: dict[str, Any], *keys: str) -> dict[str, Any]:
+    """沿 `keys` 逐层确保节点为 dict（遇到 null/数组/标量等脏类型安全重建）。"""
+    node: dict[str, Any] = root
+    for key in keys:
+        child = node.get(key)
+        if not isinstance(child, dict):
+            child = {}
+            node[key] = child
+        node = child
+    return node
+
+
+def _write_json_atomic(path: Path, data: dict[str, Any], *, indent: int = 2) -> None:
+    """复用 `fsutil.write_text_atomic` 原子写入 JSON，防止中断把配置写残。"""
+    from .. import fsutil
+
+    text = json.dumps(data, ensure_ascii=False, indent=indent)
+    fsutil.write_text_atomic(Path(path), text, newline=chr(10))

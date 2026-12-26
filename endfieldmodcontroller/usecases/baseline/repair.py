@@ -215,7 +215,8 @@ def plan_repair(ports: _ports.Ports, config: AppConfig, *, log: Log = None,
 def download_official_file(ports: _ports.Ports, config: AppConfig, relpath: str, *,
                            timeout: int = 120, log: Log = None,
                            expected_size: int = 0,
-                           cancel_check: Callable[[], bool] | None = None) -> dict[str, Any]:
+                           cancel_check: Callable[[], bool] | None = None,
+                           on_progress: Callable[[int, int], None] | None = None) -> dict[str, Any]:
     """把官方 CDN 上的某个文件下载回来，**先写临时文件、校验通过再原子替换**。"""
     if cancel_check and cancel_check():
         return {"ok": False, "cancelled": True,
@@ -234,6 +235,8 @@ def download_official_file(ports: _ports.Ports, config: AppConfig, relpath: str,
         dl_kwargs: dict[str, Any] = {"timeout": timeout}
         if cancel_check is not None:
             dl_kwargs["cancel_check"] = cancel_check
+        if on_progress is not None:
+            dl_kwargs["on_progress"] = on_progress
         written = ports.upstream.download_to(url, temp, **dl_kwargs)
         if expected_size and written != expected_size:
             ports.files.unlink(temp)

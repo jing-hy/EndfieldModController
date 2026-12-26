@@ -358,7 +358,13 @@ def ensure_injections(config: AppConfig) -> dict[str, Any]:
     #       依赖页**下载好了 263 MB**、游戏目录里却还是 660 KB 的旧 `sl.common.dll`
     #       ⇒ 判据每次都命中、每次都没救到。（判断依据：旧版 674,432 B / 新版 843,392 B）
     #    ⇒ **判据命中也算部署理由**：那是在**修故障**，与用不用多帧生成无关。
-    if _streamline_repair_needed(config):
+    # 2026-12-26：不再无条件自动覆盖游戏目录的 9 个官方 DLSS/Streamline 运行库。
+    # 之前只要 server manifest 缓存读不懂就自动调用 deploy_streamline_libs()，
+    # 会把官方修复刚补回来的原版再次覆盖成新版，导致 Lite/未开 DLSS5 用户陷入
+    # “补回 10 个官方文件 → 7 秒后又被自己覆盖 → 下次再补 10 个”的死循环。
+    # 坏掉的 server manifest 缓存仍由上方/独立步骤正常清空（备份移走）。
+    # 手动/显式升级运行库仍可通过 runtime_deps.deploy_streamline_libs() 调用。
+    if False and _streamline_repair_needed(config):
         try:
             deployed = runtime_deps.deploy_streamline_libs(
                 config, log=lambda message: _state._append_log(config, message))

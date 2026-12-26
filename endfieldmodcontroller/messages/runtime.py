@@ -286,4 +286,17 @@ MESSAGES: dict[str, str] = {
     "filewatch.missing_files_note": "这些文件本来是在的，最近连续几次启动却不见了（补上以后又没了）。\n最常见的原因是被安全软件当成威胁隔离了（Windows Defender / 360 / 火绒），其次是被「清理垃圾 / 优化」类工具删掉。\n建议把下面的目录加入杀毒软件的「白名单 / 排除项」。如果用的是 Windows Defender，也可以用下面的按钮一键加。",
     "pedeps.not_pe": "不是 PE 文件或读不出来",
     "pedeps.no_import_table": "没有静态导入表（或解析失败）",
+
+    # ── 启动脏环境防御（launch/fs.py、usecases/bootstrap.py）─────────────
+    "launch.json_encoding_invalid": "编码异常: {error}",
+    "launch.json_not_object": "顶层必须是 JSON 对象",
+    "launch.stage_failed": "重建 Mod 目录失败（请确认游戏与 XXMI 已关闭，且文件未被占用或杀毒软件拦截）：{error}",
+    "launch.reshade_prepare_failed": "准备 ReShade 底座与游戏内面板失败（请检查运行目录权限或文件是否被占用）：{error}",
+    "launch.ensure_injections_failed": "铺设注入组件失败（请检查 XXMI 配置是否损坏或文件被占用）：{error}",
+    "launch.spawn_xxmi_failed": "拉起 XXMI 启动器失败（请确认路径有效、未被杀毒软件拦截且权限足够）：{error}",
+
+    # ── 桌面运行提示 / 暂存原语（desktop_root.py、staging/files.py）───────
+    "desktop.dismiss_save_failed": "记不下「已忽略」：{error}",
+    "desktop.dismiss_saved": "已记住：以后不再提醒",
+    "staging.dest_exists": "目标目录已存在: {path}",
 }

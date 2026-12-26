@@ -316,6 +316,97 @@
 [data-page="launch"] .log-line--active { color: var(--log-line-active);   }
 /* .log-line--normal 不需要额外类，默认即 --log-line-normal */
 
+/* 按流程分组折叠视图 */
+[data-page="launch"] .log-box--grouped {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+[data-page="launch"] .log-group {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--surface) 45%, transparent);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+[data-page="launch"] .log-group--warn {
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}
+[data-page="launch"] .log-group--error {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+}
+[data-page="launch"] .log-group-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--fs-sm);
+  text-align: left;
+  cursor: pointer;
+}
+[data-page="launch"] .log-group-head:hover {
+  background: color-mix(in srgb, var(--surface-2) 60%, transparent);
+}
+[data-page="launch"] .log-group-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 15%, transparent);
+}
+[data-page="launch"] .log-group--warn .log-group-icon {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 18%, transparent);
+}
+[data-page="launch"] .log-group--error .log-group-icon {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+}
+[data-page="launch"] .log-group--busy .log-group-icon {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+}
+[data-page="launch"] .log-group-title {
+  font-weight: 600;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+[data-page="launch"] .log-group-meta {
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+[data-page="launch"] .log-group-caret {
+  font-size: 11px;
+  color: var(--text-muted);
+  transition: transform 0.14s ease;
+}
+[data-page="launch"] .log-group-caret.is-open {
+  transform: rotate(90deg);
+}
+[data-page="launch"] .log-group-body {
+  padding: 6px 10px 8px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+}
+
 /* ═══════════════════════════════════════════════════════════════════════════
  * 12. 日志空态
  * ═══════════════════════════════════════════════════════════════════════════ */

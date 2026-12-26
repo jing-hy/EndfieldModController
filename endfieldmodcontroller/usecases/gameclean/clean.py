@@ -115,6 +115,7 @@ def backup_and_clean(
     include_plugin_data: bool = True,
     include_user_data: bool = False,
     preserve_enabled_plugins: bool = False,
+    restore_modules: bool = True,
     scan: ScanFn | None = None,
 ) -> dict[str, Any]:
     """先整体备份，再把游戏目录净化成原版状态（只移动，不删除）。
@@ -232,7 +233,13 @@ def backup_and_clean(
         if relative.lower() in restored_names:
             continue
         restored_names.add(relative.lower())
-        module = restore_system_module(ports, config, game_dir, relative, log)
+        # restore_modules=False（一键启动前自动净化）时不在后端同步阻塞下载官方原版，
+        # 而是直接记进 system_module_missing，交给前端跳「下载」页展示进度并自动跳回续跑。
+        module = (
+            restore_system_module(ports, config, game_dir, relative, log)
+            if restore_modules
+            else None
+        )
         if module:
             restored_modules.append(module)
             if module.get("source") == "system32":

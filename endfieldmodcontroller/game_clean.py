@@ -174,6 +174,7 @@ def backup_and_clean(
     include_plugin_data: bool = True,
     include_user_data: bool = False,
     preserve_enabled_plugins: bool = False,
+    restore_modules: bool = True,
 ) -> dict[str, Any]:
     """先整体备份，再把游戏目录净化成原版状态（只移动，不删除）。"""
     scan_fn = (
@@ -186,6 +187,7 @@ def backup_and_clean(
         include_plugin_data=include_plugin_data,
         include_user_data=include_user_data,
         preserve_enabled_plugins=preserve_enabled_plugins,
+        restore_modules=restore_modules,
         scan=scan_fn,
     )
 
@@ -207,7 +209,9 @@ def auto_clean_before_launch(config: Any, *, log: Log = None) -> dict[str, Any]:
     """一键启动前的自动净化（设置页开关 `clear_game_injections_on_launch`，**默认开**）。"""
     def _run_clean(cfg: Any, log: Log = None) -> dict[str, Any]:
         if backup_and_clean is _default_backup_and_clean:
-            return backup_and_clean(cfg, log=log, preserve_enabled_plugins=True)
+            return backup_and_clean(
+                cfg, log=log, preserve_enabled_plugins=True, restore_modules=False
+            )
         return backup_and_clean(cfg, log=log)
 
     return _prelaunch.auto_clean_before_launch(

@@ -237,18 +237,61 @@ export function useLaunch() {
 
   // ── 日志：轮询后端 launch.log（先立刻拉一次，再 1.5 秒一次，60 秒后停）────
   let logInFlight = false;
+  let logBaselineTail: string[] = [];
+  let logBaselineLen = 0;
+  let logSessionCleared = false;
+
+  function sliceAfterBaseline(text: string): string {
+    if (!logSessionCleared) return text;
+    const all = logLines(text);
+    if (!all.length) return "";
+    if (!logBaselineTail.length) return text;
+    // 优先按基线锚点切出新增行；若行数增加但锚点失配（例如日志轮转或重复行），
+    // 直接回退到行数切片或最新内容，避免出现“启动完了还显示没有启动日志”。
+    const anchor = logBaselineTail[logBaselineTail.length - 1];
+    const idx = all.lastIndexOf(anchor);
+    if (idx >= 0) {
+      const tail = all.slice(idx + 1);
+      if (tail.length > 0) return tail.join("\n");
+      return all.length > logBaselineLen ? all.slice(logBaselineLen).join("\n") : "";
+    }
+    return text;
+  }
+
   async function pullLaunchLog(): Promise<void> {
     if (logInFlight) return;
     logInFlight = true;
     try {
       const reply = await call<LaunchLogReply>("read_launch_log", 200);
-      const text = normalizeLogText(reply && reply.text);
-      if (text) logText.value = text;
+      const raw = normalizeLogText(reply && reply.text);
+      const next = sliceAfterBaseline(raw);
+      if (next) {
+        logText.value = next;
+      } else if (!running.value && !logText.value && raw) {
+        // 启动已结束但切片为空：兜底展示当前最新日志，绝不留空态误导用户
+        logText.value = raw;
+      }
     } catch {
       /* 读不到就保持原样 */
     } finally {
       logInFlight = false;
     }
+  }
+
+  async function resetLogViewForNewLaunch(): Promise<void> {
+    // 仅清空前端显示并记住基线锚点，绝不删除磁盘上的日志文件。
+    try {
+      const reply = await call<LaunchLogReply>("read_launch_log", 200);
+      const raw = normalizeLogText(reply && reply.text);
+      const all = logLines(raw);
+      logBaselineLen = all.length;
+      logBaselineTail = all.slice(-1);
+    } catch {
+      logBaselineLen = 0;
+      logBaselineTail = [];
+    }
+    logSessionCleared = true;
+    logText.value = "";
   }
 
   function startLogPolling(): void {
@@ -565,6 +608,8 @@ export function useLaunch() {
     //（用户实测两个进程相隔 68 毫秒，任务管理器里 4 个 XXMI Launcher）。
     if (running.value) return;
     running.value = true;
+    // 每次点击一键启动先清空前端显示（只看本次启动，不删磁盘日志文件）
+    await resetLogViewForNewLaunch();
     if (!(await preflightGate())) { running.value = false; return; }
 
     // 内置组件本地根本没有 ⇒ 直接送到「下载」页（绝不在这里静默下几十 MB）。

@@ -87,7 +87,9 @@ def copy_tree(src: Path, dest: Path, *, dirs_exist_ok: bool = False,
     dest_root = Path(dest)
     patterns = tuple(ignore_names)
     if dest_root.exists() and not dirs_exist_ok:
-        raise FileExistsError(f"目标目录已存在: {dest_root}")
+        from ..messages import msg
+
+        raise FileExistsError(msg("staging.dest_exists", path=dest_root))
     dest_root.mkdir(parents=True, exist_ok=True)
     stack = [(str(src_root), str(dest_root))]
     while stack:

@@ -108,9 +108,10 @@ class UpstreamAdapter:
         return _upstream.probe(url, timeout=timeout)
 
     def download_to(self, url: str, dest: Any, *, timeout: int = 120,
-                    cancel_check: Any = None) -> int:
+                    cancel_check: Any = None, on_progress: Any = None) -> int:
         return _upstream.download_to(
-            url, Path(dest), timeout=timeout, cancel_check=cancel_check)
+            url, Path(dest), timeout=timeout,
+            cancel_check=cancel_check, on_progress=on_progress)
 
 
 class DetectAdapter:

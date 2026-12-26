@@ -130,9 +130,10 @@
  * ══════════════════════════════════════════════════════════════════════════ */
 [data-theme-accent="emerald"] .badge-success,
 [data-theme-accent="cyan"]    .badge-success {
-  /* hsl 偏移拉开 hue 差异，不影响 badge-accent */
-  background: color-mix(in srgb, var(--success) 15%,
-    color-mix(in hsl, var(--success), var(--dep-badge-success-tint) 15%));
+  /* hsl 偏移拉开 hue 差异，但保持 15% 浅底透明度，避免不透明底色盖住文字 */
+  background: color-mix(in srgb,
+    color-mix(in hsl, var(--success), var(--dep-badge-success-tint) 15%) 15%,
+    transparent);
   border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
 }
 
@@ -399,8 +400,9 @@
 /* emerald/cyan 配色下 badge-success 防撞色（见 tokens.css §4） */
 [data-theme-accent="emerald"] .badge-success,
 [data-theme-accent="cyan"]    .badge-success {
-  background: color-mix(in srgb, var(--success) 15%,
-    color-mix(in hsl, var(--success), var(--dep-badge-success-tint) 15%));
+  background: color-mix(in srgb,
+    color-mix(in hsl, var(--success), var(--dep-badge-success-tint) 15%) 15%,
+    transparent);
   border: 1px solid color-mix(in srgb, var(--success) 40%, transparent);
 }
 

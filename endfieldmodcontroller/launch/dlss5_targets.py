@@ -12,6 +12,7 @@ from ..config import AppConfig
 from ..messages import msg
 
 from . import errors as _errors
+from . import fs as _fs
 from . import state as _state
 from . import signing as _signing
 from . import efmi_layout as _efmi_layout
@@ -153,11 +154,12 @@ def configure_dlss5_injection(config: AppConfig, enabled: bool = True, *,
         folder_state = {"ok": False, "changed": False,
                         "message": msg("launch.efmi_folder_check_failed", error=exc)}
         _state._append_log(config, "注入自检: " + str(folder_state["message"]))
-    data = json.loads(config_path.read_text(encoding="utf-8"))
-    importer = data.setdefault("Importers", {}).setdefault("EFMI", {}).setdefault("Importer", {})
+    try:
+        data = _fs._read_json_dict(config_path)
+    except (OSError, ValueError) as exc:
+        raise _errors.LaunchError(msg("launch.xxmi_config_read_failed", error=exc)) from exc
+    importer = _fs._ensure_dict_path(data, "Importers", "EFMI", "Importer")
     backup = config_path.with_suffix(config_path.suffix + ".mc.bak")
-    if not backup.exists():
-        shutil.copy2(config_path, backup)
     if enabled:
         targets = dlss5_injection_targets(config)
         importer["extra_libraries_enabled"] = True
@@ -168,7 +170,12 @@ def configure_dlss5_injection(config: AppConfig, enabled: bool = True, *,
         importer["extra_libraries"] = ""
     # 同步签名：不然 XXMI 判定为 unsecure setting 会弹 Reset/Keep，点 Reset 就清空注入列表
     importer["extra_libraries_signature"] = _signing.sign_xxmi_setting(config_path, importer["extra_libraries"])
-    config_path.write_text(json.dumps(data, ensure_ascii=False, indent=4), encoding="utf-8")
+    try:
+        if not backup.exists():
+            shutil.copy2(config_path, backup)
+        _fs._write_json_atomic(config_path, data, indent=4)
+    except OSError as exc:
+        raise _errors.LaunchError(msg("launch.xxmi_config_write_failed", error=exc)) from exc
     # Lite 一律不落这两个键：它们是 ReShade 侧的配置，写进去就占了共用数据根
     # （切回 Universal 时用户原来的值必须原样还在）。
     if persist and not edition.is_lite():

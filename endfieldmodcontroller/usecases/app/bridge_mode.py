@@ -37,6 +37,20 @@ def run(ports: _ports.Ports) -> int:
     api = ports.application.create_api()
     _trace.mark(ports, "api")
 
+    # 与 GUI 模式一致：按开关启动本机 UI 自动化通道（覆盖层窗口与热键已由 Tauri 原生托管）。
+    try:
+        if bool(getattr(api.config, "ui_api_enabled", False)):
+            ports.automation.start(
+                api.config,
+                log=lambda message: ports.logs.append(api.config, message),
+                port=int(getattr(api.config, "ui_api_port", 0) or 0),
+            )
+    except Exception as exc:  # noqa: BLE001 —— 自动化通道失败绝不阻断主后端握手
+        try:
+            ports.logs.append(api.config, f"WARN 无障碍通道没能启动（忽略）: {exc}")
+        except Exception:  # noqa: BLE001
+            pass
+
     # 后台清理历史 _MEI* 与过期日志，绝不推迟握手输出
     def _bg_cleanup() -> None:
         try:

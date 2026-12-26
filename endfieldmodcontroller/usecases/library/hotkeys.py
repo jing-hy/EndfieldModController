@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import Callable, Sequence
 
@@ -20,6 +21,24 @@ from ...mods.ini_parse import _KEY_RE, split_ini
 from ...mods.text import stable_id
 from .models import PatchRecord
 from .ports import Ports
+
+_MOUSE_BUTTON_TOKENS = frozenset({
+    "lbutton", "rbutton", "mbutton", "xbutton1", "xbutton2",
+    "vk_lbutton", "vk_rbutton", "vk_mbutton", "vk_xbutton1", "vk_xbutton2",
+    "mouse1", "mouse2", "mouse3", "mouse4", "mouse5",
+})
+
+
+def _is_mouse_button_key_line(line: str) -> bool:
+    """`key = ...` 右侧是否包含鼠标按键（如左键/右键/中键/侧键）。"""
+    if "=" not in line:
+        return False
+    value = line.split("=", 1)[1].split(";", 1)[0].strip().lower()
+    if not value:
+        return False
+    tokens = re.split(r"[\s+]+", value)
+    return any(tok in _MOUSE_BUTTON_TOKENS for tok in tokens)
+
 
 def hotkey_for_mod(mod_id: str) -> str:
     """Mod 被锁后统一绑定的键（所有 Mod 相同：它是"没人按的键"）。"""
@@ -56,7 +75,8 @@ def patch_mod_hotkeys(
         key_line_indexes: set[int] = set()
         for sec in sections:
             for idx in range(sec.start_line, sec.end_line):
-                if _KEY_RE.match(lines[idx]):
+                line = lines[idx]
+                if _KEY_RE.match(line) and not _is_mouse_button_key_line(line):
                     key_line_indexes.add(idx)
         patched, changed = ports.patches.rewrite_key_lines(
             original, key_line_indexes, _assigned)

@@ -122,6 +122,7 @@ def dismissed(config: Any) -> bool:
 def dismiss(config: Any) -> dict[str, Any]:
     """记下「用户已经知道这事、仍然要放桌面」。"""
     from . import fsutil
+    from .messages import msg
 
     payload = {
         "dismissed": True,
@@ -131,8 +132,8 @@ def dismiss(config: Any) -> dict[str, Any]:
     try:
         fsutil.write_json(_notice_path(config), payload)
     except OSError as exc:
-        return {"ok": False, "message": f"记不下「已忽略」：{exc}", **payload}
-    return {"ok": True, "message": "已记住：以后不再提醒", **payload}
+        return {"ok": False, "message": msg("desktop.dismiss_save_failed", error=exc), **payload}
+    return {"ok": True, "message": msg("desktop.dismiss_saved"), **payload}
 
 
 def report(config: Any) -> dict[str, Any]:

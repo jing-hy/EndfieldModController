@@ -31,6 +31,9 @@ from .launch.fs import (
     _unique_backup_path,
     _write_ini_atomic,
     _copy_file_atomic,
+    _read_json_dict,
+    _ensure_dict_path,
+    _write_json_atomic,
 )
 from .launch.procs import (
     _running_process_names,
@@ -181,6 +184,7 @@ __all__ = [
     "_built_addon_path",
     "_copy_file_atomic",
     "_copy_if_changed",
+    "_ensure_dict_path",
     "_efmi_core_global_keys",
     "_efmi_folder_is_sane",
     "_elevated_target_is_trusted",
@@ -193,6 +197,7 @@ __all__ = [
     "_looks_like_efmi_home",
     "_merge_disabled_addons",
     "_multi_loader_path",
+    "_read_json_dict",
     "_recall_injection",
     "_remember_injection",
     "_restore_blocker_images",
@@ -211,6 +216,7 @@ __all__ = [
     "_taskkill_image",
     "_unique_backup_path",
     "_write_ini_atomic",
+    "_write_json_atomic",
     "active_efmi_loader",
     "align_staging",
     "apply_minimal_injection",

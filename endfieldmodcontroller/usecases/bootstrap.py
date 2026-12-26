@@ -393,18 +393,23 @@ def launch(
         except Exception as exc:  # noqa: BLE001 —— 可选 Mod，失败绝不能拦启动
             log(f"WARN EndfieldJiggle 识别/收编失败（继续启动）: {exc}")
         ports.observe.set_stage("正在重建 Mod 目录（按当前勾选，可能要复制较大的 Mod）…")
-        ports.files.stage_and_prepare(
-            config,
-            selected_ids=config.effective_selected_mods,
-            hotkey_takeover=ports.thirdparty.resolve_hotkey_takeover(config),
-            allow_same_character=bool(getattr(config, "allow_same_character_mods", False)),
-            prefer_internal_dependencies=bool(
-                getattr(config, "prefer_internal_dependencies", True)
-            ),
-            # 把 staging 的警告（复制失败、旧产物没删干净）写进启动日志 ——
-            # 这样"某个 Mod 没就绪"能查到原因，而不是只看到一句无头无尾的失败。
-            log=log,
-        )
+        try:
+            ports.files.stage_and_prepare(
+                config,
+                selected_ids=config.effective_selected_mods,
+                hotkey_takeover=ports.thirdparty.resolve_hotkey_takeover(config),
+                allow_same_character=bool(getattr(config, "allow_same_character_mods", False)),
+                prefer_internal_dependencies=bool(
+                    getattr(config, "prefer_internal_dependencies", True)
+                ),
+                # 把 staging 的警告（复制失败、旧产物没删干净）写进启动日志 ——
+                # 这样"某个 Mod 没就绪"能查到原因，而不是只看到一句无头无尾的失败。
+                log=log,
+            )
+        except _errors.LaunchError:
+            raise
+        except Exception as exc:  # noqa: BLE001 —— 文件占用/权限/磁盘满转人话
+            raise _errors.LaunchError(msg("launch.stage_failed", error=exc)) from exc
 
     problems = ports.files.validate_config(config)
     if problems:
@@ -415,7 +420,10 @@ def launch(
         raise _errors.LaunchError("Controller files are missing. Run prepare first.")
 
     if config.auto_update_dependencies and not dry_run:
-        dependency_updates += ports.files.update_all_dependencies(config)
+        try:
+            dependency_updates += ports.files.update_all_dependencies(config)
+        except Exception as exc:  # noqa: BLE001 —— 自动更新失败不拦启动
+            log(f"WARN 自动更新依赖失败（继续启动）: {exc}")
 
     ports.observe.set_stage("正在准备注入环境…" if lite else "正在准备 ReShade 底座与游戏内面板…")
     if lite:
@@ -424,7 +432,12 @@ def launch(
                    "user_ini_path": str(config.user_ini_path), "deploy": {},
                    "skipped": "轻量版不含 ReShade"}
     else:
-        reshade = ports.files.prepare_reshade_runtime(config, controller_dir)
+        try:
+            reshade = ports.files.prepare_reshade_runtime(config, controller_dir)
+        except _errors.LaunchError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            raise _errors.LaunchError(msg("launch.reshade_prepare_failed", error=exc)) from exc
     # 只读检测保留：Lite 用它告诉用户"残留会被启动前净化移走"。
     existing_reshade = ports.thirdparty.detect_existing_reshade(config)
     if not dry_run and game_dir is not None:
@@ -473,6 +486,7 @@ def launch(
     purged: set[str] | None = None      # 净化后的"干净基线"，用来算"铺回了哪些"
     missing_modules: list[str] = []     # 净化后缺失的系统模块（补不回原版时）
     if not dry_run:
+        ports.observe.set_stage("正在净化游戏目录与检查系统模块…")
         try:
             clean_report = ports.thirdparty.auto_clean_before_launch(config, log)
             if clean_report.get("moved"):
@@ -498,7 +512,12 @@ def launch(
         return blocked
 
     if not dry_run:
-        injection_report = ports.thirdparty.ensure_injections(config)
+        try:
+            injection_report = ports.thirdparty.ensure_injections(config)
+        except _errors.LaunchError:
+            raise
+        except Exception as exc:  # noqa: BLE001
+            raise _errors.LaunchError(msg("launch.ensure_injections_failed", error=exc)) from exc
         reshade["injection_report"] = injection_report
         for warning in injection_report.get("warnings", []):
             log(f"WARN 注入自检: {warning}")
@@ -526,7 +545,10 @@ def launch(
         # 这里再同步一次是**幂等**的，只补差异项，不会覆盖用户自己调过的值。
         # Lite 跳过：这一步写的就是 runtime\reshade\ReShade.ini（Lite 一个 ReShade 文件都不写）。
         if not lite:
-            ports.files.sync_effective_reshade_ini(config, log)
+            try:
+                ports.files.sync_effective_reshade_ini(config, log)
+            except Exception as exc:  # noqa: BLE001 —— ini 同步失败只记日志，不拦启动
+                log(f"WARN 同步 ReShade.ini 失败（继续启动）: {exc}")
 
     # ⚠ **2026-10-01 根因修复：EFMI 的 `skip_early_includes_load` 必须为 0。**
     #   EFMI 的 `d3dx.ini` 出厂默认是 `skip_early_includes_load = 1`（配套
@@ -643,7 +665,12 @@ def launch(
         ports.observe.start_process_monitor(config, game_dir, 1800.0)
         ports.observe.start_secondary_motion_injection(config, log)
         return result
-    process = ports.processes.spawn(config, command, str(launcher_path.parent), env)
+    try:
+        process = ports.processes.spawn(config, command, str(launcher_path.parent), env)
+    except _errors.LaunchError:
+        raise
+    except OSError as exc:
+        raise _errors.LaunchError(msg("launch.spawn_xxmi_failed", error=exc)) from exc
     if process is not None:
         result["pid"] = process.pid
     else:

@@ -68,6 +68,9 @@ def is_user_config(relative: str) -> bool:
     return str(relative or "").replace("\\", "/").lower() in USER_CONFIG_PATHS_LOWER
 
 
+_POSER_PROXY_LOWER = frozenset({"d3dcompiler_47.dll", "vulkan-1.dll"})
+
+
 def is_enabled_plugin_generated(
     category: str,
     relative: str,
@@ -76,8 +79,16 @@ def is_enabled_plugin_generated(
     sbm_enabled: bool = False,
     eff_enabled: bool = False,
 ) -> bool:
-    """该项是否属于本次启动已启用插件自身生成的数据或日志（自动净化保留）。"""
+    """该项是否属于本次启动已启用插件自身的文件/数据/日志（自动净化保留）。
+
+    2026-12-26 用户要求：启用 Poser 时，启动前自动净化不再移走 Poser 的
+    `d3dcompiler_47.dll` / `vulkan-1.dll` loader proxy —— 否则每次启动都要
+    “移走 37KB proxy → 联网重下 4.5MB 官方原版 → Poser 再盖回 proxy”。
+    手动点击「清理游戏目录注入」不传 `preserve_enabled_plugins`，或关闭 Poser 开关后仍会正常清理。
+    """
     rel = str(relative or "").replace("\\", "/").lower()
+    if poser_enabled and category == "loader_proxy" and rel in _POSER_PROXY_LOWER:
+        return True
     specs = (
         (poser_enabled, "poser_data", _POSER_GENERATED_LOGS_LOWER),
         (sbm_enabled, "plugin_data", _SBM_GENERATED_LOGS_LOWER),

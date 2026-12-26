@@ -3,10 +3,12 @@
 //! 后台线程并行拉起 Python Bridge，就绪后无缝进入主界面。
 
 mod backend;
+mod overlay;
 mod router;
 mod splash;
 
 use backend::BackendManager;
+use overlay::OverlayState;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
@@ -43,14 +45,21 @@ pub fn run() {
     let data_root = detect_data_root();
     let bg_color = parse_rgb(splash::detect_background_hex(&data_root));
     let manager = BackendManager::new(data_root);
+    let overlay_state = OverlayState::new();
 
     let app = tauri::Builder::default()
         .manage(Arc::clone(&manager))
+        .manage(Arc::clone(&overlay_state))
         .invoke_handler(tauri::generate_handler![
             router::backend_status,
             router::backend_invoke,
             router::retry_backend,
             router::open_logs_dir,
+            overlay::overlay_show,
+            overlay::overlay_hide,
+            overlay::overlay_toggle,
+            overlay::overlay_drag,
+            overlay::overlay_status,
         ])
         .setup(move |app| {
             // 直接创建并显示主窗口，立刻呈现原设计的 BootOverlay.vue 加载页
@@ -68,6 +77,13 @@ pub fn run() {
 
             // 后台线程并行拉起 Python Bridge（零阻塞出窗）
             manager.spawn_start();
+            // 原生 Tauri 覆盖层：门禁协调 + Windows 全局热键（不依赖 pywebview）
+            overlay::spawn_supervisor(
+                app.handle().clone(),
+                Arc::clone(&manager),
+                Arc::clone(&overlay_state),
+            );
+            overlay::spawn_hotkey(app.handle().clone(), Arc::clone(&overlay_state));
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -75,6 +91,9 @@ pub fn run() {
 
     app.run(move |app_handle, event| {
         if let RunEvent::Exit = event {
+            if let Some(ov) = app_handle.try_state::<Arc<OverlayState>>() {
+                ov.request_stop();
+            }
             if let Some(mgr) = app_handle.try_state::<Arc<BackendManager>>() {
                 mgr.shutdown();
             }

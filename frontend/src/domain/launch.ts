@@ -317,7 +317,7 @@ export type LogLineTone = "error" | "warn" | "ok" | "busy" | "normal";
 
 const ERROR_RE = /失败|错误|异常|Error|error|Traceback/;
 const WARN_RE = /警告|缺失|未找到|warn|Warn|WARN|杀毒|拦截/;
-const OK_RE = /已(完成|就位|清空|还原|同步|拉起|启动)|就绪|成功|完成/;
+const OK_RE = /已(完成|就位|清空|还原|同步|拉起|启动)|就绪|成功|完成|READY/;
 const BUSY_RE = /正在|…|\.\.\./;
 
 /**
@@ -327,6 +327,8 @@ const BUSY_RE = /正在|…|\.\.\./;
 export function logLineTone(line: string): LogLineTone {
   const text = String(line || "");
   if (ERROR_RE.test(text)) return "error";
+  // 正常补齐 Poser 的 [INFO] 日志里带了触发原因“plugin\poser.dll 缺失”，不应误判成警告
+  if (/\[INFO\s*\]/.test(text) && /运行 Poser 安装向导/.test(text)) return "ok";
   if (WARN_RE.test(text)) return "warn";
   if (OK_RE.test(text)) return "ok";
   if (BUSY_RE.test(text)) return "busy";
@@ -353,6 +355,71 @@ export function logStatus(input: { polling: boolean; running: boolean; hasText: 
   if (input.polling) return { key: "日志实时跟随中", tone: "accent" };
   if (input.hasText) return { key: "已停止跟随", tone: "muted" };
   return { key: "未开始", tone: "muted" };
+}
+
+// ── 运行日志按流程分组（成功默认折叠，失败/警告默认展开）────────────────
+
+export interface LaunchLogGroup {
+  id: string;
+  title: string;
+  lines: string[];
+  tone: LogLineTone;
+  defaultOpen: boolean;
+}
+
+const LOG_STEP_RULES: ReadonlyArray<{ id: string; title: string; match: RegExp }> = [
+  { id: "snapshot", title: "环境与文件快照", match: /\[snapshot\]|\[diag\]|运行时快照|系统信息|应用配置|inject_order\.txt/i },
+  { id: "builtin", title: "随包组件检查", match: /\bbuiltin\b|本地已就位|随包组件/i },
+  { id: "staging", title: "Mod 暂存与快捷键", match: /\bstaging\b|Mod 快捷键|EFF 跳过|MC_|prepare complete|依赖启用|勾选清理/i },
+  { id: "clean", title: "原版基线与启动前净化", match: /原版基线|启动前净化|备份并移走|系统模块|d3dcompiler_47|vulkan-1|着色器缓存/i },
+  { id: "sbm", title: "乳摇注入", match: /乳摇注入/i },
+  { id: "inject", title: "注入与插件部署", match: /注入库|注入自检|初始化自检|初始化补齐|Poser|部署 plugin|安装插件|sbm\.dll|eff\.dll|完整性检查|Streamline|NGX|ReShade/i },
+  { id: "launch", title: "拉起启动器与监视", match: /launch command|RESHADE_BASE_PATH|进程监视|检测到游戏进程|官方启动器|EFMI（服装 Mod）|注入时间线|游戏正常退出/i },
+  { id: "panel", title: "统一面板与覆盖层", match: /统一面板|面板样式|面板窗口|面板打开/i },
+  { id: "prep", title: "启动准备", match: /启动时间线|文件守护|商城|启动流程开始|launch requested|UI 调用|无障碍通道/i },
+];
+
+function classifyLogStep(line: string): { id: string; title: string } {
+  for (const rule of LOG_STEP_RULES) {
+    if (rule.match.test(line)) return { id: rule.id, title: rule.title };
+  }
+  return { id: "other", title: "其他记录" };
+}
+
+function mergeGroupTone(current: LogLineTone, next: LogLineTone): LogLineTone {
+  // error / warn 一旦出现就保持提醒；否则若后续已出现 ok（如 READY/完成），
+  // 应覆盖前面的 busy（如“等待游戏进程…”），避免启动完仍显示进行中。
+  if (current === "error" || next === "error") return "error";
+  if (current === "warn" || next === "warn") return "warn";
+  if (next === "ok") return "ok";
+  if (current === "ok") return "ok";
+  if (next === "busy" || current === "busy") return "busy";
+  return "normal";
+}
+
+/** 按流程 id 全局合并成一个卡片（每一项只有一张卡；成功默认折叠，失败/警告默认展开）。 */
+export function groupLaunchLogs(text: string): LaunchLogGroup[] {
+  const lines = logLines(text);
+  const byId = new Map<string, LaunchLogGroup>();
+  for (const line of lines) {
+    const step = classifyLogStep(line);
+    const tone = logLineTone(line);
+    const existing = byId.get(step.id);
+    if (existing) {
+      existing.lines.push(line);
+      existing.tone = mergeGroupTone(existing.tone, tone);
+      existing.defaultOpen = existing.tone === "error" || existing.tone === "warn";
+    } else {
+      byId.set(step.id, {
+        id: step.id,
+        title: step.title,
+        lines: [line],
+        tone,
+        defaultOpen: tone === "error" || tone === "warn",
+      });
+    }
+  }
+  return Array.from(byId.values());
 }
 
 // ── 启动前预警（三段）──────────────────────────────────────────────────────
